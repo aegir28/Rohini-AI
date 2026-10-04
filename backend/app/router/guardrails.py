@@ -4,7 +4,10 @@ clinical content."""
 
 from collections.abc import Collection, Sequence
 
+from app.agents.registry import SpecialtyRegistry
 from app.router.contracts import Candidate, GuardrailOutcome, RouterInput
+
+CAPABILITY_ORDER = {"structural": 0, "benchmarked": 1, "clinically_reviewed": 2}
 
 
 class RequireReasonGuardrail:
@@ -35,4 +38,30 @@ class AllowedSpecialtiesGuardrail:
             for c in candidates
             if c.specialty not in self._allowed
         ]
+        return GuardrailOutcome(kept, notes)
+
+
+class MinimumCapabilityGuardrail:
+    """Drops a specialist whose `capability_status` is below the configured minimum. The shipped minimum is
+    `structural` (offline, synthetic use); raising it in registry/orchestration.yaml is how an operator
+    makes sure
+    specialists nobody has benchmarked or clinically reviewed cannot be consulted, with no code change."""
+
+    name = "minimum_capability"
+
+    def __init__(self, registry: SpecialtyRegistry, minimum: str) -> None:
+        if minimum not in CAPABILITY_ORDER:
+            raise ValueError("unknown capability status")
+        self._registry = registry
+        self._minimum = CAPABILITY_ORDER[minimum]
+        self._minimum_name = minimum
+
+    def apply(self, candidates: Sequence[Candidate], routing_input: RouterInput) -> GuardrailOutcome:
+        del routing_input
+        kept, notes = [], []
+        for c in candidates:
+            if CAPABILITY_ORDER[self._registry.spec(c.specialty).capability_status] >= self._minimum:
+                kept.append(c)
+            else:
+                notes.append(f"dropped {c.specialty}: capability status below {self._minimum_name}")
         return GuardrailOutcome(kept, notes)

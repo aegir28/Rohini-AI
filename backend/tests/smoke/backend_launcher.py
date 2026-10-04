@@ -69,15 +69,15 @@ if os.environ.get("SMOKE_PROVIDER", "fake") == "wire":
 else:
     factory.build_provider = lambda settings: SmokeProvider()
 
-# Every agent ships disabled in registry/agents.yaml (no clinical prompts are enabled yet). The smoke test enables
-# two of them, in this process only, exactly as the unit-test rig does.
+# registry/agents.yaml enables all 51 specialists. The smoke test narrows that to two (SMOKE_ENABLED_AGENTS), in this
+# process only, exactly as the unit-test rig does, so its fixed expectations about one case stay small.
 _ENABLED = tuple(os.environ.get("SMOKE_ENABLED_AGENTS", "general_medicine,medication_safety").split(","))
 _from_file = SpecialtyRegistry.from_file.__func__  # type: ignore[attr-defined]
 
 
 def _enabled_registry(cls: type[SpecialtyRegistry], *args: Any, **kwargs: Any) -> SpecialtyRegistry:
-    base = _from_file(cls, *args, **kwargs)
-    return SpecialtyRegistry([s.model_copy(update={"enabled": s.id in _ENABLED}) for s in base.specs()])
+    base: SpecialtyRegistry = _from_file(cls, *args, **kwargs)
+    return base.with_enabled(set(_ENABLED))
 
 
 SpecialtyRegistry.from_file = classmethod(_enabled_registry)  # type: ignore[method-assign,assignment]

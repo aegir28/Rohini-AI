@@ -16,12 +16,20 @@ reading:
   when_unmet: needs_review
 
 limits:
-  # Most perspectives a single case may use (the router cap) and how many n8n may run at once.
-  max_active_agents: 6
-  max_parallel_agents: 3
+  # Most perspectives a single case may use (the router cap) and how many n8n may run at once. The registry holds
+  # 50+ specialists and the router selects only the relevant ones; this cap, not a constant in code, bounds a run's
+  # cost and size. Mandatory candidates are never dropped silently: more of them than the cap fails routing loudly.
+  max_active_agents: 8
+  max_parallel_agents: 4
   # Cross-agent review needs at least this many usable specialist reports; fewer skips it with a note.
   min_specialists_for_cross_review: 2
   max_documents: 30
+
+specialists:
+  # Specialists below this capability status (structural < benchmarked < clinically_reviewed, see registry/agents.yaml)
+  # are never consulted. `structural` is right for the offline, synthetic prototype. Raise it before any real
+  # provider is used, so specialists nobody has benchmarked or clinically reviewed cannot run.
+  minimum_capability_status: structural
 
 conditions:
   # Run a second, deeper verification pass when verification found at least this many contradicted claims.

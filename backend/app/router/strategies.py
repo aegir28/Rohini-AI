@@ -102,7 +102,7 @@ class RegistryRuleStrategy:
             if not spec.enabled:
                 continue
             for trigger in spec.triggers:
-                if not signals.has(trigger.signal):
+                if not signals.has(trigger.signal) or not all(signals.has(s) for s in trigger.all_of):
                     continue
                 n = signals.count(trigger.signal)
                 reason = (
@@ -110,7 +110,7 @@ class RegistryRuleStrategy:
                     if trigger.signal == "always"
                     else f"{trigger.reason} ({n} matching mention{'s' if n != 1 else ''})"
                 )
-                candidates.append(Candidate(spec.id, trigger.priority, reason, self.name))
+                candidates.append(Candidate(spec.id, trigger.priority, reason, self.name, n))
         missing = (
             []
             if routing_input.case.medications or routing_input.case.symptoms

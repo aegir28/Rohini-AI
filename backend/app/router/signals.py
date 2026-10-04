@@ -15,7 +15,23 @@ import yaml
 from app.schemas.case import CaseV1
 
 DEFAULT_FILE = Path(__file__).resolve().parents[3] / "registry" / "signals.yaml"
-BUILTIN_SIGNALS = frozenset({"always", "medications_present"})
+# Built-in signals come from the STRUCTURE of the case (a list is non-empty, an age crosses a line), not
+# from words.
+# Ages and counts are fixed, neutral thresholds; they decide who is asked to look, never what is found.
+BUILTIN_SIGNALS = frozenset(
+    {
+        "always",
+        "medications_present",
+        "polypharmacy",
+        "imaging_present",
+        "pathology_present",
+        "pediatric_age",
+        "older_adult",
+    }
+)
+PEDIATRIC_MAX_AGE = 17
+OLDER_ADULT_MIN_AGE = 65
+POLYPHARMACY_MIN_MEDICINES = 5
 
 
 class SignalConfigError(Exception):
@@ -75,6 +91,11 @@ class SignalExtractor:
     def lexicon_signals(self) -> frozenset[str]:
         return frozenset(self._patterns)
 
+    @property
+    def signal_names(self) -> frozenset[str]:
+        """Every signal this extractor can produce: word-list signals plus the built-in structural ones."""
+        return frozenset(self._patterns) | BUILTIN_SIGNALS
+
     def extract(self, case: CaseV1) -> CaseSignals:
         parts = _case_text_by_field(case)
         hits: dict[str, SignalHit] = {"always": SignalHit("always", 1, ())}
@@ -82,6 +103,28 @@ class SignalExtractor:
             hits["medications_present"] = SignalHit(
                 "medications_present", len(case.medications), ("medications",)
             )
+        builtin: dict[str, tuple[bool, int, tuple[str, ...]]] = {
+            "polypharmacy": (
+                len(case.medications) >= POLYPHARMACY_MIN_MEDICINES,
+                len(case.medications),
+                ("medications",),
+            ),
+            "imaging_present": (
+                bool(case.investigations.imaging),
+                len(case.investigations.imaging),
+                ("investigations",),
+            ),
+            "pathology_present": (
+                bool(case.investigations.pathology),
+                len(case.investigations.pathology),
+                ("investigations",),
+            ),
+            "pediatric_age": (case.demographics.age <= PEDIATRIC_MAX_AGE, 1, ("demographics",)),
+            "older_adult": (case.demographics.age >= OLDER_ADULT_MIN_AGE, 1, ("demographics",)),
+        }
+        for name, (present, count, where) in builtin.items():
+            if present:
+                hits[name] = SignalHit(name, count, where)
         for name, pattern in self._patterns.items():
             total = 0
             matched_fields: list[str] = []

@@ -103,9 +103,10 @@ async def run_demo() -> list[str]:
         say(f"{line} attempts={record.attempts} cost={record.cost_micro_usd}")
     say(f"   metrics: {metrics.snapshot()}")
 
-    say("4. What still blocks the five specialists (enable, prompt, implementation)")
-    for specialty, blockers in SpecialtyRegistry.from_file().readiness(PromptStore()).items():
-        say(f"   {specialty}: {', '.join(blockers) or 'ready'}")
+    say("4. What still blocks the registered specialists (enabled flag, written prompt)")
+    readiness = SpecialtyRegistry.from_file().readiness(PromptStore())
+    blockers_seen = sorted({b for blockers in readiness.values() for b in blockers})
+    say(f"   {len(readiness)} registered; open blockers: {', '.join(blockers_seen) or 'none'}")
     return out
 
 
