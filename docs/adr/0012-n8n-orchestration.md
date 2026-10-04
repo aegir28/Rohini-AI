@@ -34,9 +34,16 @@ Frontend → FastAPI → n8n → (backend capability API) → AI Gateway → pro
   claims never reach the report), cross-review that preserves disagreement (no voting), reviewer fallback.
 * **The native engine stays** for non-clinical use; it is not extended for clinical orchestration.
 
+* **Hardening and live validation (after the review).** Reviewer output is re-verified against what it cites; the
+  patient report's reading level is a configured requirement (`needs_review` or fail, never a silent normal
+  report); `data_mode=real_data` is structurally impossible unless a provider is *verified with evidence* and the
+  whole configuration passes the privacy gate; the cumulative budget is reserved atomically in Postgres so it holds
+  across backend processes. The workflows were then executed in a real n8n (docs/n8n.md, `backend/tests/smoke`).
+  n8n remains the one orchestration platform; nothing here adds another.
+
 ## Consequences / gaps
 A genuinely new capability (a new kind of model step) still needs a handler in the backend; once it exists it is
-usable in any workflow. n8n JSON cannot be executed in this repo's CI (structure and contract tests only; `drive()` is a Python
-reference of the master flow). Second-opinion run lifecycle is designed (contracts, comparison builder,
+usable in any workflow. n8n JSON is still not executed in this repo's CI (structure and contract tests only; `drive()` is a Python
+reference of the master flow); it HAS been run live, locally, with the offline provider (`backend/tests/smoke`, opt-in). Second-opinion run lifecycle is designed (contracts, comparison builder,
 prompt) but has no stage service/workflow yet. No OCR, no embeddings/RAG (stages say `skipped`). The person's
 display name cannot be read on the system path, so known-identifier scrubbing is rule-based only.

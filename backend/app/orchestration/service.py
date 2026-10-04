@@ -235,7 +235,9 @@ class OrchestrationService:
             return StageResult.model_validate({**cached.payload, "cached": True})
         if run.cancel_requested or run.status not in ("queued", "running"):
             await self._store.set_step(run_id, stage_id, "skipped", note="cancelled")
-            return self._result(run_id, stage_id, "cancelled", "run_cancelled")
+            return self._result(
+                run_id, stage_id, "cancelled", "run_cancelled" if run.cancel_requested else "run_not_active"
+            )
         steps = await self._store.step_statuses(run_id)
         if any(steps.get(dep, ("pending", None, None))[0] not in _FINISHED for dep in spec.depends_on):
             return await self._failed(run_id, stage_id, spec.critical, "dependency_not_met", False)
@@ -637,7 +639,8 @@ class OrchestrationService:
         if item_id not in {i.id for i in plan.items}:
             raise StageError("item_not_planned")
         if run.cancel_requested or run.status not in ("queued", "running"):
-            return self._item_result(run_id, stage_id, item_id, "cancelled", "run_cancelled", False)
+            why = "run_cancelled" if run.cancel_requested else "run_not_active"
+            return self._item_result(run_id, stage_id, item_id, "cancelled", why, False)
         spec = (await self._definition(run)).stage(stage_id)
         handler = self._handlers[spec.handler]
         assert handler.item is not None
@@ -727,7 +730,7 @@ class OrchestrationService:
                     task="specialist",
                     max_output_tokens=spec.max_output_tokens,
                     max_call_cost_micro_usd=spec.max_call_cost_micro_usd,
-                    context=self._ctx(run, f"agent:{agent_id}", f"specialist.{agent_id}"),
+                    context=self._ctx(run, f"agent.{agent_id}"[:64], f"specialist.{agent_id}"[:64]),
                 )
             )
         except GatewayError as exc:
