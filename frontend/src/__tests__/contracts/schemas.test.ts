@@ -92,6 +92,13 @@ describe("specialist_report.v1", () => {
 
 describe("report.v1", () => {
   it("accepts a valid report", () => expect(PatientReportSchema.safeParse(validReport()).success).toBe(true));
+  it("carries an optional review status; only ready / needs_review exist", () => {
+    for (const review_status of ["ready", "needs_review"]) {
+      expect(PatientReportSchema.safeParse({ ...validReport(), review_status }).success).toBe(true);
+    }
+    expect(PatientReportSchema.safeParse({ ...validReport(), review_status: "approved" }).success).toBe(false);
+    expect(PatientReportSchema.safeParse({ ...validReport(), review_reasons: ["Not A Code"] }).success).toBe(false);
+  });
   it("rejects a wrong schema_version", () => {
     expect(PatientReportSchema.safeParse({ ...validReport(), schema_version: "report.v2" }).success).toBe(false);
   });

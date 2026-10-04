@@ -227,6 +227,7 @@ async def make_rig(
     workflows: WorkflowRegistry | None = None,
     workflow: str = "case_analysis",
     concern: str = "I want a second opinion on my diabetes treatment.",
+    policy: OrchestrationPolicy | None = None,
 ) -> Rig:
     store = InMemoryOrchestrationStore()
     store.inputs[CASE] = CaseInputs(
@@ -254,7 +255,7 @@ async def make_rig(
         store,
         gateway,
         registry,
-        OrchestrationPolicy.from_file(),
+        policy or OrchestrationPolicy.from_file(),
         SignalExtractor.from_file(),
         workflows,
         storage=FakeStorage({DOC: pdf if pdf is not None else make_pdf([PAGE])}),

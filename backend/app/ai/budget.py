@@ -7,6 +7,9 @@ layers cooperate, all in integer micro-USD:
 * `LedgerBudgetGuard` (here): a cap on CUMULATIVE spend, read from the `model_usage` ledger, with a reserve
   kept back, alerts as the budget is consumed, and a hard stop. Every call reserves its worst-case cost BEFORE
   it is made (input estimate + the maximum output tokens), so parallel specialist calls cannot overshoot.
+  WHERE the reservation lives is a `ReservationStore`: in Postgres (`PostgresReservationStore`, atomic across
+  every backend process, the production path) or in this process (`InMemoryReservationStore`, tests and the
+  offline demo, where there is one process).
 * a per-call cap (`GatewayRequest.max_call_cost_micro_usd`, from the agent's registry entry).
 
 A model whose price is not entered has an unknown cost, and unknown cost cannot be budgeted: while a guard is
@@ -22,7 +25,7 @@ from decimal import Decimal
 from typing import Protocol
 
 from app.ai.types import GatewayError
-from app.ai.usage import AIMetrics
+from app.ai.usage import AIMetrics, Reservation
 
 logger = logging.getLogger("advisorai.ai")
 _MICROS = 1_000_000
@@ -60,12 +63,52 @@ class HasTotal(Protocol):
     def total_cost_micro_usd(self) -> int: ...
 
 
+class ReservationStore(Protocol):
+    async def reserve(self, micro_usd: int, usable_micro_usd: int, ttl_seconds: int) -> Reservation:
+        """Check-and-reserve in ONE indivisible step."""
+        ...
+
+    async def release(self, token: str) -> None: ...
+
+    async def totals(self) -> tuple[int, int]:
+        """(spent, in flight), for status and alerts."""
+        ...
+
+
+class InMemoryReservationStore:
+    """Single-process reservations behind an asyncio lock. NOT cross-process: with several workers use
+    `PostgresReservationStore` (app/ai/usage.py), whose reservation is atomic in the database."""
+
+    def __init__(self, reader: SpendReader) -> None:
+        self._reader = reader
+        self._lock = asyncio.Lock()
+        self._held: dict[str, int] = {}
+        self._ids = itertools.count(1)
+
+    async def reserve(self, micro_usd: int, usable_micro_usd: int, ttl_seconds: int) -> Reservation:
+        del ttl_seconds  # in-process reservations cannot outlive the process
+        async with self._lock:
+            spent = await self._reader.total_micro_usd()
+            in_flight = sum(self._held.values())
+            if spent + in_flight + micro_usd > usable_micro_usd:
+                return Reservation(None, spent, in_flight)
+            token = f"mem-{next(self._ids)}"
+            self._held[token] = micro_usd
+            return Reservation(token, spent, in_flight + micro_usd)
+
+    async def release(self, token: str) -> None:
+        self._held.pop(token, None)
+
+    async def totals(self) -> tuple[int, int]:
+        return await self._reader.total_micro_usd(), sum(self._held.values())
+
+
 class BudgetGuard(Protocol):
-    async def reserve(self, estimated_micro_usd: int | None) -> int:
+    async def reserve(self, estimated_micro_usd: int | None) -> str:
         """Reserve the worst-case cost of one call. Raises GatewayError when the budget would be exceeded."""
         ...
 
-    def release(self, reservation: int) -> None: ...
+    async def release(self, reservation: str) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,49 +131,56 @@ class LedgerBudgetGuard:
     def __init__(
         self,
         cap_micro_usd: int,
-        reader: SpendReader,
+        reader: SpendReader | None = None,
         *,
+        store: ReservationStore | None = None,
         reserve_fraction: float = 0.10,
         alert_fractions: tuple[float, ...] = (0.5, 0.8, 0.95),
+        reservation_ttl_seconds: int = 1800,
         metrics: AIMetrics | None = None,
     ) -> None:
         if cap_micro_usd <= 0 or not 0 <= reserve_fraction < 1:
             raise ValueError("a positive cap and a reserve fraction in [0, 1) are required")
+        if store is None:
+            if reader is None:
+                raise ValueError("a spend reader or a reservation store is required")
+            store = InMemoryReservationStore(reader)
         self._cap = cap_micro_usd
         self._reserve = int(cap_micro_usd * reserve_fraction)
-        self._reader = reader
+        self._store = store
         self._alerts = sorted(alert_fractions)
         self._alerted: set[float] = set()
+        self._ttl = reservation_ttl_seconds
         self._metrics = metrics or AIMetrics()
-        self._lock = asyncio.Lock()
-        self._reservations: dict[int, int] = {}
-        self._ids = itertools.count(1)
 
     async def status(self) -> BudgetStatus:
-        return BudgetStatus(
-            self._cap, self._reserve, await self._reader.total_micro_usd(), sum(self._reservations.values())
-        )
+        spent, in_flight = await self._store.totals()
+        return BudgetStatus(self._cap, self._reserve, spent, in_flight)
 
-    async def reserve(self, estimated_micro_usd: int | None) -> int:
+    async def reserve(self, estimated_micro_usd: int | None) -> str:
         if estimated_micro_usd is None:
             self._metrics.incr("budget_unpriced_refused")
             raise GatewayError("budget_unpriced_model")
-        async with self._lock:
-            status = await self.status()
-            self._alert(status)
-            if (
-                status.spent_micro_usd + status.in_flight_micro_usd + estimated_micro_usd
-                > status.usable_micro_usd
-            ):
-                self._metrics.incr("budget_total_refused")
-                logger.warning("model budget stop: the next call would pass the usable budget")
-                raise GatewayError("total_budget_exceeded")
-            token = next(self._ids)
-            self._reservations[token] = estimated_micro_usd
-            return token
+        if estimated_micro_usd <= 0:
+            # A free call needs no reservation, but it is still checked against a spent budget.
+            estimated_micro_usd = 1
+        usable = self._cap - self._reserve
+        outcome = await self._store.reserve(estimated_micro_usd, usable, self._ttl)
+        self._alert(
+            BudgetStatus(self._cap, self._reserve, outcome.spent_micro_usd, outcome.in_flight_micro_usd)
+        )
+        if outcome.token is None:
+            self._metrics.incr("budget_total_refused")
+            logger.warning("model budget stop: the next call would pass the usable budget")
+            raise GatewayError("total_budget_exceeded")
+        return outcome.token
 
-    def release(self, reservation: int) -> None:
-        self._reservations.pop(reservation, None)
+    async def release(self, reservation: str) -> None:
+        try:
+            await self._store.release(reservation)
+        except Exception:
+            # The reservation expires on its own (ttl); a failed release must not fail a finished call.
+            logger.error("budget reservation release failed; it will expire", exc_info=True)
 
     def _alert(self, status: BudgetStatus) -> None:
         for fraction in self._alerts:

@@ -7,6 +7,7 @@ note. Model-written text was linted when it entered the synthesis; the final rep
 sees it.
 """
 
+from collections.abc import Iterable
 from datetime import UTC, datetime
 
 from app.orchestration.contracts import CaseContext, RunSummary, SynthesisArtifact
@@ -230,8 +231,48 @@ def report_safety(report: PatientReport) -> list[str]:
     return sorted({v.rule for _, v in lint_document(report.model_dump(mode="json"))})
 
 
-def report_grade(report: PatientReport) -> float:
-    prose = " ".join(
-        i.text for s in report.sections if s.number != 19 for i in s.items if i.kind != "template"
+def _prose(items: Iterable[ReportItem]) -> str:
+    """The sentences of a section. A bare term ("Metformin", "HbA1c") is a label in a list, not prose: with no
+    sentence end it would be scored as one endless sentence, so only items of at least five words count."""
+    return " ".join(
+        i.text if i.text.rstrip().endswith((".", "!", "?")) else i.text + "."
+        for i in items
+        if i.kind != "template" and len(i.text.split()) >= 5
     )
-    return grade_level(prose)
+
+
+def reading_findings(report: PatientReport, max_grade: float, max_section_grade: float) -> list[str]:
+    """Codes for every readability requirement the report misses (empty = it meets them)."""
+    out: list[str] = []
+    if report_grade(report) > max_grade:
+        out.append("reading_level_above_target")
+    for section in report.sections:
+        if section.number == 19:
+            continue
+        if grade_level(_prose(section.items)) > max_section_grade:
+            out.append(f"section_{section.number}_above_limit")
+    return out
+
+
+NEEDS_REVIEW_NOTE = (
+    "This report has been marked for review: some of its wording is harder to read than we aim for. "
+    "A person should check it with you before you rely on it."
+)
+
+
+def mark_review_status(report: PatientReport, reasons: list[str]) -> PatientReport:
+    """`ready` when there is no reason; otherwise `needs_review` with the reasons and a plain note in the
+    disclaimer section. The medical content is not touched."""
+    if not reasons:
+        return report.model_copy(update={"review_status": "ready", "review_reasons": None})
+    sections = [
+        s.model_copy(update={"items": [*s.items, _note(NEEDS_REVIEW_NOTE)]}) if s.number == 19 else s
+        for s in report.sections
+    ]
+    return report.model_copy(
+        update={"sections": sections, "review_status": "needs_review", "review_reasons": reasons}
+    )
+
+
+def report_grade(report: PatientReport) -> float:
+    return grade_level(_prose(i for s in report.sections if s.number != 19 for i in s.items))

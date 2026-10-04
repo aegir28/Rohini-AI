@@ -24,7 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.ai.factory import build_gateway
-from app.ai.usage import PostgresSpendReader, PostgresUsageSink
+from app.ai.usage import PostgresReservationStore, PostgresSpendReader, PostgresUsageSink
 from app.api.internal_orchestrator import router as internal_orchestrator
 from app.api.router import api_v1
 from app.audit.writer import AuditWriter
@@ -104,6 +104,12 @@ def create_app(
         sink=PostgresUsageSink(database) if database is not None else None,
         audit=audit,
         spend_reader=PostgresSpendReader(database) if database is not None else None,
+        # With the system database configured the reservation is atomic across every backend process.
+        reservation_store=(
+            PostgresReservationStore(database)
+            if database is not None and settings.system_database_url is not None
+            else None
+        ),
     )
     node_registry = NodeRegistry()
     register_nodes(node_registry, ai_gateway)  # empty until clinical nodes are added (app/workflow/nodes.py)

@@ -3,12 +3,12 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select * from no_plan();
 
--- ── The 17 tables (15 from Phase 2B + model_usage, the AI usage ledger + analysis_artifacts, n8n stage results) ───────────────────────────────────────────────────────────────────────────────
+-- ── The 18 tables (15 from Phase 2B + model_usage, the AI usage ledger + analysis_artifacts, n8n stage results + ai_budget_reservations, the budget lock) ───────────────────────────────────────────────────────────────────────────────
 select tables_are(
   'public',
   array['profiles', 'patients', 'cases', 'documents', 'document_pages', 'medical_records', 'facts',
         'timeline_events', 'medications', 'lab_results', 'diagnoses', 'procedures',
-        'workflow_runs', 'workflow_steps', 'model_usage', 'analysis_artifacts', 'audit_logs'],
+        'workflow_runs', 'workflow_steps', 'model_usage', 'analysis_artifacts', 'ai_budget_reservations', 'audit_logs'],
   'public schema has exactly the expected tables'
 );
 

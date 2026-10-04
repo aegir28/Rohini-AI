@@ -142,3 +142,46 @@ class PostgresSpendReader:
                 )
             ).scalar_one()
         return int(total)
+
+
+@dataclass(frozen=True, slots=True)
+class Reservation:
+    """The outcome of one reservation attempt. `token` is None when the budget refused it. The two totals are
+    what the reserver saw atomically (spent so far, reserved in flight INCLUDING this one when granted)."""
+
+    token: str | None
+    spent_micro_usd: int
+    in_flight_micro_usd: int
+
+
+class PostgresReservationStore:
+    """Budget reservations in Postgres (migration 20261009000001): `ai_budget_reserve` takes a global advisory
+    lock, so "spent + in flight + this call <= usable budget" and the insert are one indivisible step for
+    EVERY backend process. The system role can only EXECUTE the two functions; it cannot read or edit the
+    reservation table."""
+
+    def __init__(self, database: Database) -> None:
+        self._database = database
+
+    async def reserve(self, micro_usd: int, usable_micro_usd: int, ttl_seconds: int) -> Reservation:
+        async with self._database.system_session(SystemOperation.AI_BUDGET_RESERVE) as connection:
+            row = (
+                await connection.execute(
+                    text(
+                        "select token, spent_micro_usd, in_flight_micro_usd"
+                        " from public.ai_budget_reserve(:m, :u, :t)"
+                    ),
+                    {"m": micro_usd, "u": usable_micro_usd, "t": ttl_seconds},
+                )
+            ).one()
+        token = str(row.token) if row.token is not None else None
+        return Reservation(token, int(row.spent_micro_usd), int(row.in_flight_micro_usd))
+
+    async def release(self, token: str) -> None:
+        async with self._database.system_session(SystemOperation.AI_BUDGET_RESERVE) as connection:
+            await connection.execute(text("select public.ai_budget_release(:t)"), {"t": uuid.UUID(token)})
+
+    async def totals(self) -> tuple[int, int]:
+        spent = await PostgresSpendReader(self._database).total_micro_usd()
+        # In-flight is not readable on the system path (no table privilege) and is not needed for status.
+        return spent, 0

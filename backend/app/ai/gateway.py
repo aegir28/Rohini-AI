@@ -30,6 +30,7 @@ from app.ai.budget import BudgetGuard, estimate_input_tokens
 from app.ai.provider import Provider
 from app.ai.registry import Candidate, ModelRegistry, ModelSpec
 from app.ai.types import (
+    AIConfigError,
     CallContext,
     ChatMessage,
     GatewayError,
@@ -89,6 +90,13 @@ class GatewayResult[T: BaseModel]:
     request_id: str | None
 
 
+@dataclass(slots=True)
+class _Held:
+    """The budget reservation of the candidate being tried (released by `invoke` after the ledger write)."""
+
+    token: str | None = None
+
+
 @dataclass(frozen=True, slots=True)
 class GatewayConfig:
     request_timeout_s: float = 60.0
@@ -98,6 +106,15 @@ class GatewayConfig:
     run_budget_micro_usd: int = 0  # 0 = no cap
     # `allow_unverified_synthetic` or `require_verified` (see registry.ProviderPolicy).
     privacy_policy: str = "allow_unverified_synthetic"
+    # `synthetic_only` (the prototype) or `real_data`. Real data is structurally stricter: see `_plan`.
+    data_mode: str = "synthetic_only"
+
+    def __post_init__(self) -> None:
+        if self.data_mode not in ("synthetic_only", "real_data"):
+            raise AIConfigError("unknown_data_mode")
+        if self.data_mode == "real_data" and self.privacy_policy != "require_verified":
+            # Fail closed even if a caller builds a gateway by hand and forgets the policy.
+            raise AIConfigError("real_data_requires_verified_policy")
 
 
 # Failures worth trying the next candidate for: the provider could not answer, or its answer was unusable.
@@ -150,6 +167,12 @@ class AIGateway:
             c
             for c in available
             if self._registry.provider_policy(c.provider).allowed_under(self._config.privacy_policy)
+            # Real data: only a provider whose retention status the project HOLDS as verified. The offline
+            # fake (`not_applicable`) passes `require_verified` for synthetic work but never qualifies here.
+            and (
+                self._config.data_mode != "real_data"
+                or self._registry.provider_policy(c.provider).strictly_verified
+            )
         ]
         if not allowed:
             self.metrics.incr("privacy_policy_blocked")
@@ -181,23 +204,35 @@ class AIGateway:
         for index, candidate in enumerate(chain):
             spec, provider = candidate.spec, candidate.provider
             attempt_started = time.monotonic()
+            held = _Held()
             try:
-                output, used, attempts = await self._attempt(request, candidate, messages)
-            except _CandidateError as failed:
-                usage_total = usage_total + failed.usage
-                attempts_total += failed.attempts
-                self.metrics.incr(f"failed.{failed.error.code}")
-                await self._finish(
-                    request, spec, provider, failed.usage, failed.attempts, attempt_started, failed.error.code
-                )
-                last_error = failed.error
-                if failed.error.code in FALLBACK_CODES and index < len(chain) - 1:
-                    self.metrics.incr("fallbacks")
-                    continue
-                raise failed.error from None
-            usage_total = usage_total + used
-            attempts_total += attempts
-            await self._finish(request, spec, provider, used, attempts, attempt_started, "success")
+                try:
+                    output, used, attempts = await self._attempt(request, candidate, messages, held)
+                except _CandidateError as failed:
+                    usage_total = usage_total + failed.usage
+                    attempts_total += failed.attempts
+                    self.metrics.incr(f"failed.{failed.error.code}")
+                    await self._finish(
+                        request,
+                        spec,
+                        provider,
+                        failed.usage,
+                        failed.attempts,
+                        attempt_started,
+                        failed.error.code,
+                    )
+                    last_error = failed.error
+                    if failed.error.code in FALLBACK_CODES and index < len(chain) - 1:
+                        self.metrics.incr("fallbacks")
+                        continue
+                    raise failed.error from None
+                usage_total = usage_total + used
+                attempts_total += attempts
+                await self._finish(request, spec, provider, used, attempts, attempt_started, "success")
+            finally:
+                # Released only AFTER the usage row is written, so the call's cost is never uncounted for a
+                # moment (reservation gone, ledger row not yet there). A crash here is covered by the ttl.
+                await self._release(held)
             self.metrics.incr("calls_ok")
             return GatewayResult(
                 output=output,
@@ -213,8 +248,17 @@ class AIGateway:
         assert last_error is not None  # the chain is never empty
         raise last_error
 
+    async def _release(self, held: "_Held") -> None:
+        if held.token is not None and self._guard is not None:
+            token, held.token = held.token, None
+            await self._guard.release(token)
+
     async def _attempt[T: BaseModel](
-        self, request: GatewayRequest[T], candidate: Candidate, messages: tuple[ChatMessage, ...]
+        self,
+        request: GatewayRequest[T],
+        candidate: Candidate,
+        messages: tuple[ChatMessage, ...],
+        held: "_Held",
     ) -> tuple[T, Usage, int]:
         """One candidate: reserve budget, call with retries, validate (bounded re-asks). Raises
         `_CandidateError` carrying the usage already spent so a failed attempt is still metered."""
@@ -231,7 +275,6 @@ class AIGateway:
             max_output_tokens=max_output,
             timeout_s=self._config.request_timeout_s,
         )
-        reservation: int | None = None
         try:
             estimate = spec.cost_micro_usd(
                 Usage(estimate_input_tokens("".join(m.content for m in messages)), max_output)
@@ -243,7 +286,7 @@ class AIGateway:
             ):
                 raise GatewayError("call_cost_cap_exceeded")
             if self._guard is not None:
-                reservation = await self._guard.reserve(estimate)
+                held.token = await self._guard.reserve(estimate)
             provider = self._providers[candidate.provider]
             output: T | None = None
             schema_failures = 0
@@ -262,9 +305,6 @@ class AIGateway:
                         raise GatewayError("budget_exceeded")
         except GatewayError as exc:
             raise _CandidateError(exc, usage, attempts) from None
-        finally:
-            if reservation is not None and self._guard is not None:
-                self._guard.release(reservation)
         return output, usage, attempts
 
     # ── steps ──────────────────────────────────────────────────────────────────────────────────

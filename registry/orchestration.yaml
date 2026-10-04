@@ -6,6 +6,15 @@
 # retry/timeout overrides also live there; the values below are the defaults. Nothing here names a specialty.
 version: 1
 
+reading:
+  # Reading level of the patient report (Flesch-Kincaid grade of its prose; about 5th-6th class is the aim, a little
+  # above it is allowed because necessary medical words add syllables). If the report is still above this after
+  # one simplification pass it is NOT shipped as a normal final report: `needs_review` marks it (and the run is
+  # `partial`), `fail` fails the report stage safely. The medically faithful draft is always kept.
+  max_grade: 8.0
+  max_section_grade: 10.0
+  when_unmet: needs_review
+
 limits:
   # Most perspectives a single case may use (the router cap) and how many n8n may run at once.
   max_active_agents: 6

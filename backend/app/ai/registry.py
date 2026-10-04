@@ -53,6 +53,15 @@ class ProviderPolicy:
     source: str = ""
     checked_on: str = ""
     notes: str = ""
+    # For `verified` only: who/what confirmed it (an agreement reference). A bare "verified" with no
+    # evidence is refused when the registry is loaded, so the state cannot be flipped by editing one word.
+    approval_reference: str = ""
+
+    @property
+    def strictly_verified(self) -> bool:
+        """The project holds a confirmation for this provider. `not_applicable` (the offline fake) is NOT
+        verified: it sends nothing anywhere, so it can never be the provider for real data."""
+        return self.zero_retention == "verified"
 
     def allowed_under(self, policy: str) -> bool:
         """`allow_unverified_synthetic` (the prototype default, legitimate only because the data is
@@ -147,6 +156,9 @@ class ModelRegistry:
     def has_task(self, task: str) -> bool:
         return task in self._tasks
 
+    def task_names(self) -> list[str]:
+        return sorted(self._tasks)
+
     def candidates(self, task: str, default_provider: str, default_tier: int) -> list[Candidate]:
         """The ordered models to try for a task. A task without a chain is the single (provider, tier) route.
         Entries whose model is disabled, a placeholder or unknown are skipped here, never guessed."""
@@ -202,13 +214,20 @@ def _parse_policy(
             state = str(handling.get("zero_retention", "unverified"))
             if state not in RETENTION_STATES:
                 raise AIConfigError("model_registry_invalid")
-            providers[str(name)] = ProviderPolicy(
+            policy = ProviderPolicy(
                 name=str(name),
                 zero_retention=state,
                 source=str(handling.get("source", "")),
                 checked_on=str(handling.get("checked_on", "")),
                 notes=str(handling.get("notes", "")),
+                approval_reference=str(handling.get("approval_reference", "")),
             )
+            if state == "verified" and not (
+                policy.source and policy.checked_on and policy.approval_reference
+            ):
+                # `verified` is a claim about a document the project holds: it must name it.
+                raise AIConfigError("model_registry_invalid")
+            providers[str(name)] = policy
         tasks: dict[str, list[ChainEntry]] = {}
         for task, chain in (raw.get("tasks") or {}).items():
             entries = []

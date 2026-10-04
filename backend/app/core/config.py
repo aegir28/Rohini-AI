@@ -37,9 +37,11 @@ class Settings(BaseSettings):
     # Comma-separated in the environment (ADVISORAI_CORS_ORIGINS=a,b), a list here.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
 
-    # Prototype guard (ADR 0004): the only accepted value. Real patient data stays locked out until a
-    # deliberate migration and ADR change this, so it cannot be enabled by configuration alone.
-    data_mode: Literal["synthetic_only"] = "synthetic_only"
+    # Prototype guard (ADR 0004). `synthetic_only` is the only mode it runs. `real_data` exists as a
+    # value only so that it can be REFUSED structurally: it is accepted solely when the privacy gate
+    # (app/ai/privacy_gate.py) finds no blocker, and the database lock (ADR 0004) still refuses real data
+    # until a deliberate migration and ADR change it. It cannot be enabled by configuration alone.
+    data_mode: Literal["synthetic_only", "real_data"] = "synthetic_only"
 
     # Direct Postgres access as the fail-closed `app_backend` role: the USER path (ADR 0005).
     database_url: SecretStr | None = None
@@ -89,6 +91,9 @@ class Settings(BaseSettings):
     ai_inr_per_usd: Decimal = Field(default=Decimal("95"), gt=0, le=Decimal("1000"))
     # Share of the budget kept unspent so a fix or a re-run is always affordable.
     ai_budget_reserve_fraction: float = Field(default=0.10, ge=0, lt=1)
+    # How long a budget reservation holds before it expires on its own (a worker that died mid-call must not
+    # lock the budget forever). Must outlast the longest possible call (see `_reservation_outlasts_a_call`).
+    ai_budget_reservation_ttl_seconds: int = Field(default=1800, ge=60, le=86_400)
     # `allow_unverified_synthetic` or `require_verified` (registry/models.yaml, `providers:`).
     ai_privacy_policy: Literal["allow_unverified_synthetic", "require_verified"] = (
         "allow_unverified_synthetic"
@@ -174,6 +179,42 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "a live AI provider requires system_database_url (the budget ledger is read there)"
                 )
+        return self
+
+    @model_validator(mode="after")
+    def _reservation_outlasts_a_call(self) -> Self:
+        worst_call = self.ai_request_timeout_seconds * self.ai_max_attempts * (self.ai_schema_retries + 1)
+        if self.ai_budget_reservation_ttl_seconds <= worst_call:
+            raise ValueError(
+                "ai_budget_reservation_ttl_seconds must be longer than the worst-case duration of one call"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _real_data_needs_the_privacy_gate(self) -> Self:
+        """Fail closed: a non-synthetic data mode is refused unless every privacy-gate condition holds."""
+        if self.data_mode == "synthetic_only":
+            return self
+        from app.ai.privacy_gate import GateInputs, blockers
+        from app.ai.registry import ModelRegistry
+        from app.ai.types import AIConfigError
+
+        try:
+            registry = ModelRegistry.from_file(self.ai_models_file)
+        except AIConfigError as exc:
+            raise ValueError("real data is refused: the model registry is not valid") from exc
+        found = blockers(
+            GateInputs(
+                data_mode=self.data_mode,
+                privacy_policy=self.ai_privacy_policy,
+                provider=self.ai_provider,
+                total_budget_inr_positive=self.ai_total_budget_inr > 0,
+                system_database_configured=self.system_database_url is not None,
+            ),
+            registry,
+        )
+        if found:
+            raise ValueError("real data is refused by the privacy gate: " + ", ".join(found))
         return self
 
     @model_validator(mode="after")
