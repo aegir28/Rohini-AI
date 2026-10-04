@@ -7,7 +7,7 @@ import pytest
 from app.ai.providers.fake import FakeProvider, FakeStep, tokens_of
 from app.ai.registry import ModelRegistry
 from app.ai.types import AIConfigError, ChatMessage, GatewayError, ModelRequest, ProviderTimeoutError, Usage
-from tests.ai_support import REGISTRY_FILE
+from tests.ai_support import REGISTRY_FILE, VERIFIED_FIXTURE, fixture_model
 
 pytestmark = pytest.mark.anyio
 
@@ -30,17 +30,9 @@ def test_openai_routes_are_placeholders_until_you_fill_them_in() -> None:
 def test_an_enabled_priced_openai_route_resolves_and_costs_in_micro_usd() -> None:
     registry = ModelRegistry.from_dict(
         {
+            "providers": {"openai": {"data_handling": dict(VERIFIED_FIXTURE)}},
             "routes": {"openai": {1: "m1"}},
-            "models": {
-                "m1": {
-                    "provider": "openai",
-                    "enabled": True,
-                    "priced": True,
-                    "input_per_mtok_usd": 2.5,
-                    "output_per_mtok_usd": 10,
-                    "max_output_tokens": 2048,
-                }
-            },
+            "models": {"m1": fixture_model("openai", 2.5, 10)},
         }
     )
     spec = registry.resolve("openai", 1)
@@ -51,6 +43,7 @@ def test_an_enabled_priced_openai_route_resolves_and_costs_in_micro_usd() -> Non
 def test_an_unpriced_model_reports_unknown_cost_instead_of_inventing_one() -> None:
     registry = ModelRegistry.from_dict(
         {
+            "providers": {"openai": {"data_handling": dict(VERIFIED_FIXTURE)}},
             "routes": {"openai": {1: "m1"}},
             "models": {
                 "m1": {

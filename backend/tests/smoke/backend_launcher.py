@@ -1,7 +1,9 @@
 """Runs the REAL backend (uvicorn + app.main) for the live n8n smoke test, with exactly two test-only additions:
 
 1. The AI provider is the offline `FakeProvider` with a scripted responder (the same one the unit tests use), so
-   the whole run goes through the real AI Gateway, ledger and budget guard but no model is ever called.
+   the whole run goes through the real AI Gateway, ledger and budget guard but no model is ever called. In
+   `SMOKE_PROVIDER=wire` mode the REAL OpenAI adapter talks HTTP to a local wire-compatible server instead
+   (still NOT a real provider: it is scripted, local, and holds only a canary key).
 2. A fault-injection / request-log ASGI wrapper. It is controlled by a JSON file the test edits while the server
    runs: `{"faults": [{"match": "<regex on path>", "status": 503, "times": 1, "delay_s": 0}],
    "fail_medication": false}`. Every request is appended to a JSONL log (method, path, status, count).
@@ -57,7 +59,15 @@ class SmokeProvider(FakeProvider):
         super().__init__(responder=responder)
 
 
-factory.build_provider = lambda settings: SmokeProvider()
+if os.environ.get("SMOKE_PROVIDER", "fake") == "wire":
+    # `wire` mode: the REAL OpenAI adapter talks HTTP to a LOCAL wire-compatible server (NOT a real provider).
+    # Nothing is patched in the provider path; only the registry that "verifies" the provider is the test's own
+    # throw-away file, declared to be the repository registry for this process (see tests/smoke/conftest.py).
+    import app.core.config as config_module
+
+    config_module.REPOSITORY_REGISTRY = Path(os.environ["SMOKE_WIRE_REGISTRY"])
+else:
+    factory.build_provider = lambda settings: SmokeProvider()
 
 # Every agent ships disabled in registry/agents.yaml (no clinical prompts are enabled yet). The smoke test enables
 # two of them, in this process only, exactly as the unit-test rig does.

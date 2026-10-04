@@ -58,9 +58,13 @@ ADVISORAI_OPENAI_API_KEY=sk-...        # your key
 
 Tiers: 1 cheap/fast, 2 reasoning workhorse, 3 highest quality (escalation). In `registry/models.yaml` the three
 `openai` routes point at `REPLACE_ME_TIERn_MODEL_ID` placeholders on purpose: replace the **route** *and* the
-matching **model entry** (same id), set `enabled: true`, enter the two per-million-token prices and `priced: true`.
-A placeholder or disabled route is refused with `model_not_configured`; an unpriced model still works and records
-its cost as unknown (NULL). Run `uv run python -m app.ai.status` to see what is still open.
+matching **model entry** (same id), set `enabled: true`, enter the two per-million-token prices and `priced: true`,
+**with their official source and date** (`pricing:` block), **and only after the provider itself is VERIFIED in the
+registry with complete evidence** (docs/provider-research.md lists it). The registry refuses to load an enabled model of
+an unverified provider, a priced model without its source/date, a zero price, or a non-USD price; the backend refuses
+to start with a provider that is not verified in the repository's own registry. A placeholder or disabled route is
+refused with `model_not_configured`; an unpriced model is refused by the budget guard (unknown cost cannot be
+budgeted). Run `uv run python -m app.ai.status` to see what is still open.
 
 ## 4. Where the clinical workflow DAG goes
 

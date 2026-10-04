@@ -19,6 +19,9 @@ from app import __version__
 API_PREFIX = "/api/v1"
 # Maximum lifetime of any signed URL the backend issues (blueprint: 5 minutes).
 MAX_SIGNED_URL_TTL_SECONDS = 300
+# The ONE registry the project verifies providers in. A real provider is only accepted from this file, never
+# from a path an environment variable names (a redirected registry could claim any verification).
+REPOSITORY_REGISTRY = Path(__file__).resolve().parents[3] / "registry" / "models.yaml"
 
 
 class Settings(BaseSettings):
@@ -78,7 +81,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     openai_base_url: str = "https://api.openai.com/v1"
     # Tier -> model map and prices. Default: the repository's registry/models.yaml.
-    ai_models_file: Path = Path(__file__).resolve().parents[3] / "registry" / "models.yaml"
+    ai_models_file: Path = REPOSITORY_REGISTRY
     ai_request_timeout_seconds: float = Field(default=60.0, ge=1, le=300)
     ai_max_attempts: int = Field(default=3, ge=1, le=5)
     ai_schema_retries: int = Field(default=1, ge=0, le=3)
@@ -94,10 +97,9 @@ class Settings(BaseSettings):
     # How long a budget reservation holds before it expires on its own (a worker that died mid-call must not
     # lock the budget forever). Must outlast the longest possible call (see `_reservation_outlasts_a_call`).
     ai_budget_reservation_ttl_seconds: int = Field(default=1800, ge=60, le=86_400)
-    # `allow_unverified_synthetic` or `require_verified` (registry/models.yaml, `providers:`).
-    ai_privacy_policy: Literal["allow_unverified_synthetic", "require_verified"] = (
-        "allow_unverified_synthetic"
-    )
+    # Kept only so that the old, relaxed value FAILS LOUDLY instead of being ignored: there is one policy,
+    # `require_verified`, and no setting relaxes it (see app/ai/privacy_gate.py).
+    ai_privacy_policy: Literal["require_verified"] = "require_verified"
     # ── n8n orchestration (ADR 0012) ───────────────────────────────────────────────────────────────────
     # n8n sequences the clinical pipeline; it holds NO database login and NO provider key. FastAPI starts a
     # run by calling `n8n_webhook_url` (signed); n8n calls back into /internal/orchestrator, signed.
@@ -191,6 +193,27 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def _a_real_provider_must_be_verified_in_the_repository_registry(self) -> Self:
+        """Fail closed at startup: a provider other than the offline fake can only be configured when the
+        project's own registry (not a file an environment variable points at) holds its verification."""
+        if self.ai_provider == "fake":
+            return self
+        from app.ai.registry import ModelRegistry
+        from app.ai.types import AIConfigError
+
+        if self.ai_models_file.resolve() != REPOSITORY_REGISTRY.resolve():
+            raise ValueError(
+                "a real provider requires the repository's registry/models.yaml (no redirection)"
+            )
+        try:
+            registry = ModelRegistry.from_file(self.ai_models_file)
+        except AIConfigError as exc:
+            raise ValueError("a real provider is refused: the model registry is not valid") from exc
+        if not registry.provider_policy(self.ai_provider).strictly_verified:
+            raise ValueError(f"provider {self.ai_provider!r} is not verified in registry/models.yaml")
+        return self
+
+    @model_validator(mode="after")
     def _real_data_needs_the_privacy_gate(self) -> Self:
         """Fail closed: a non-synthetic data mode is refused unless every privacy-gate condition holds."""
         if self.data_mode == "synthetic_only":
@@ -206,7 +229,6 @@ class Settings(BaseSettings):
         found = blockers(
             GateInputs(
                 data_mode=self.data_mode,
-                privacy_policy=self.ai_privacy_policy,
                 provider=self.ai_provider,
                 total_budget_inr_positive=self.ai_total_budget_inr > 0,
                 system_database_configured=self.system_database_url is not None,

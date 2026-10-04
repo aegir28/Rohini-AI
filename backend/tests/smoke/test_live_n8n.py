@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 import pytest
 
-from tests.smoke.conftest import Case, Stack, run_sql
+from tests.smoke.conftest import SMOKE_PROVIDER, Case, Stack, run_sql
 from tests.smoke.stack import (
     CANARY_PROVIDER_KEY,
     CANARY_SERVICE_ROLE,
@@ -187,7 +187,10 @@ def test_generic_fanout_ran_a_plan_then_every_item_then_fanned_in(stack: Stack, 
 def test_the_model_path_is_n8n_to_backend_to_gateway_to_the_fake_provider(stack: Stack, happy: Happy) -> None:
     usage = stack.usage(happy.run_id)
     assert usage, "the AI Gateway recorded every model call in the ledger"
-    assert {u["provider"] for u in usage} == {"fake"}, "no other provider was ever involved"
+    expected = (
+        "openai" if SMOKE_PROVIDER == "wire" else "fake"
+    )  # `openai` = the REAL adapter, LOCAL wire server
+    assert {u["provider"] for u in usage} == {expected}, "no other provider was ever involved"
     nodes = {u["node"] for u in usage}
     assert {"fact_extraction", "agent.general_medicine", "agent.medication_safety", "interim_review"} <= nodes
     assert all(u["outcome"] == "success" for u in usage)
@@ -348,7 +351,14 @@ def test_a_stage_that_times_out_is_retried_and_the_retry_is_cached_not_billed_tw
     run_id = started_run_id(stack.start_analysis(case))
     run = stack.wait_for_end(run_id)
     stack.set_control()
-    calls = [r for r in stack.requests_for(run_id) if r["path"].endswith("/stages/fact_extraction")]
+    # The delayed first request is logged when the backend finally answers it (after n8n gave up and the run
+    # moved on), so wait for that line before counting.
+    deadline = time.time() + 20
+    while time.time() < deadline:
+        calls = [r for r in stack.requests_for(run_id) if r["path"].endswith("/stages/fact_extraction")]
+        if len(calls) >= 2:
+            break
+        time.sleep(0.5)
     assert len(calls) == 2, "n8n timed out once and retried"
     assert run["status"] == "complete"
     extraction = [u for u in stack.usage(run_id) if u["node"] == "fact_extraction"]

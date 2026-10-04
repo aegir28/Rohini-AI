@@ -36,7 +36,10 @@ from tests.support import ISSUER, claims, mint
 
 ENV_N8N = "ADVISORAI_TEST_N8N_BIN"
 ENV_ADMIN = "ADVISORAI_TEST_ADMIN_DATABASE_URL"
-PORT_BACKEND, PORT_N8N, PORT_JWKS, PORT_STORAGE = 18000, 15678, 18101, 18102
+PORT_BACKEND, PORT_N8N, PORT_JWKS, PORT_STORAGE, PORT_WIRE = 18000, 15678, 18101, 18102, 18215
+# `fake` (default): the offline FakeProvider. `wire`: the REAL adapter against a LOCAL wire-compatible server.
+# Neither is a real provider. Select with ADVISORAI_TEST_SMOKE_PROVIDER=wire.
+SMOKE_PROVIDER = os.environ.get("ADVISORAI_TEST_SMOKE_PROVIDER", "fake")
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
@@ -217,6 +220,17 @@ def stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Stack]:
     storage = ServerThread(storage_app(objects), PORT_STORAGE)
     jwks.start()
     storage.start()
+    wire = None
+    if SMOKE_PROVIDER == "wire":
+        from tests.ai_support import verified_registry_raw, write_registry
+        from tests.smoke import wire_responder
+        from tests.wire_provider import WireServer
+
+        wire = WireServer(port=PORT_WIRE, expected_key=CANARY_PROVIDER_KEY)
+        wire.responder = wire_responder.make(workdir / "control.json")
+        wire.start()
+        (workdir / "wire-registry").mkdir()
+        write_registry(workdir / "wire-registry", verified_registry_raw())
 
     # The two application logins get throw-away passwords, exactly as the integration tests do.
     urls: dict[str, str] = {}
@@ -260,7 +274,15 @@ def stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Stack]:
         "ADVISORAI_N8N_ENABLED": "true",
         "ADVISORAI_N8N_WEBHOOK_URL": f"http://127.0.0.1:{PORT_N8N}/webhook/advisorai-case-analysis",
         "ADVISORAI_N8N_HMAC_SECRET": HMAC_SECRET,
-        "ADVISORAI_AI_PROVIDER": "fake",
+        "ADVISORAI_AI_PROVIDER": "openai" if SMOKE_PROVIDER == "wire" else "fake",
+        "SMOKE_PROVIDER": SMOKE_PROVIDER,
+        "SMOKE_WIRE_REGISTRY": str(workdir / "wire-registry" / "models.yaml"),
+        "ADVISORAI_OPENAI_BASE_URL": f"http://127.0.0.1:{PORT_WIRE}/v1",
+        **(
+            {"ADVISORAI_AI_MODELS_FILE": str(workdir / "wire-registry" / "models.yaml")}
+            if SMOKE_PROVIDER == "wire"
+            else {}
+        ),
         # A provider key that exists ONLY here. The fake provider never reads it; the test proves n8n never sees it.
         "ADVISORAI_OPENAI_API_KEY": CANARY_PROVIDER_KEY,
         "ADVISORAI_CORS_ORIGINS": "http://localhost:3000",
@@ -279,3 +301,5 @@ def stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Stack]:
         n8n.stop()
         jwks.stop()
         storage.stop()
+        if wire is not None:
+            wire.stop()

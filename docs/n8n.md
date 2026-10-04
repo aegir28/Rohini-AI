@@ -100,5 +100,16 @@ its database holds no credential and no provider/database node, its only outboun
 whole run) are to the backend, and none of the canary secrets (provider key, service-role key, HMAC secret, both
 database passwords) appears in n8n's log or storage, the backend log or the request log.
 
+**Two modes, both without a real provider** (`ADVISORAI_TEST_SMOKE_PROVIDER`):
+
+| | `fake` (default) | `wire` |
+|---|---|---|
+| REAL | n8n, FastAPI, backend capability API, AI Gateway, Postgres, ledger, budget | the same, plus the REAL OpenAI adapter's HTTP contract |
+| FAKE | the model provider (in-process `FakeProvider`) | the model provider (a local wire-compatible server holding only a canary key) |
+
+In `wire` mode the ledger rows say provider `openai` and model `test-fixture-model-*`: that is the adapter talking to
+the local stand-in, **not** OpenAI. The test registry that "verifies" it is a throw-away file declared to be the
+repository registry for that process only; the repository's registry verifies nothing.
+
 What it does NOT prove: any real provider call (none has ever been made), zero retention of any provider, behaviour
 on other n8n versions or under load, or that the stubs match Supabase byte for byte.

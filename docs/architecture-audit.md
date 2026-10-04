@@ -75,6 +75,11 @@ node/purpose against the migration's own patterns. Everything else behaved as de
 (`ledger_unavailable`), its reservation is held durably and new reservations pause (ADR 0012, "Accounting
 invariant"; migration `20261010000001`; `test_ledger_fail_closed.py`, integration and live tests).
 
+**Phase 3A foundation (provider still NOT enabled).** Removed the relaxed `allow_unverified_synthetic` privacy mode;
+complete verification and pricing records are required before a provider can load; ambiguous provider failures are
+never retried and are paid for at the worst-case estimate; reservations cover schema re-asks; the OpenAI adapter was
+hardened and exercised against a local wire-compatible server (ADR 0012, docs/provider-research.md).
+
 Remaining gaps: a process that dies between a provider answer and its ledger write is covered only by the
 reservation ttl; the smoke test covers n8n 2.35.7 with the fake provider only
 (no real provider call has ever been made, zero retention is unverified for every provider); no OCR, embeddings/RAG;

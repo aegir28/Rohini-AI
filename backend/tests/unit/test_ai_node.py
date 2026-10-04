@@ -1,6 +1,7 @@
 """The generic AI workflow node: gateway errors become engine errors, correlation is complete, nothing registered."""
 
 import uuid
+from pathlib import Path
 
 import pytest
 
@@ -110,8 +111,14 @@ async def test_the_documented_demo_runs_offline_and_is_deterministic() -> None:
     assert "no_implementation" in text
 
 
-async def test_status_lists_every_open_item_for_real_calls_and_never_prints_a_key() -> None:
+async def test_status_lists_every_open_item_for_real_calls_and_never_prints_a_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from app.ai.status import activation_checklist
+    from tests.ai_support import verified_registry_raw, write_registry
+
+    registry = write_registry(tmp_path, verified_registry_raw())
+    monkeypatch.setattr("app.core.config.REPOSITORY_REGISTRY", registry)
 
     checks = {c.name: c for c in activation_checklist(Settings(environment="test", _env_file=None))}
     assert not checks["provider"].ok and not checks["api key"].ok and not checks["openai tier 1 model"].ok
@@ -121,6 +128,7 @@ async def test_status_lists_every_open_item_for_real_calls_and_never_prints_a_ke
             environment="test",
             _env_file=None,
             ai_provider="openai",
+            ai_models_file=registry,
             openai_api_key="sk-test-" + "z" * 32,
             system_database_url="postgresql+asyncpg://app_system@localhost/advisorai",
         )

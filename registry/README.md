@@ -20,6 +20,16 @@ Configuration, not code. Everything that shapes the analysis pipeline lives here
 Prompts live in `backend/app/orchestration/prompts/` (shared) and `backend/app/agents/prompts/`.
 
 
+## Provider verification and model pricing records
+`models.yaml: providers.<name>.data_handling` carries the explicit record; every value is `unverified`/null until a
+person holds the evidence. A provider may be `zero_retention: verified` only with ALL of: `privacy_status: verified`,
+`retention_status: zero_retention_verified`, `training_status: no_training_verified`, `zdr_status: approved`, an https
+`verification_source`, a `verified_at` date and an `approval_reference` (the file does not load otherwise). Per model:
+`pricing: {currency: USD, pricing_source: <https>, verified_at: <date>}` is required to be `priced: true` for a real
+provider, prices must be > 0, and an unpriced model carries 0 (no guessed number). A model of a provider that is not
+verified cannot be `enabled`. There is no setting that relaxes any of this; see docs/provider-research.md for the
+evidence list.
+
 ## Reading level and verified providers
 `orchestration.yaml: reading` sets the patient report's readability requirement (`max_grade`, `max_section_grade`,
 `when_unmet: needs_review|fail`). `models.yaml: providers.<name>.data_handling.zero_retention: verified` is accepted

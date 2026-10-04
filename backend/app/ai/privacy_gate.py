@@ -7,7 +7,7 @@ checks that the project HOLDS a verification record for the provider (`zero_rete
 source, a check date and an approval reference, see registry/models.yaml) and that the whole configuration
 around it is safe.
 
-  1. the privacy policy is `require_verified`;
+  1. (there is no policy switch: an unverified provider is refused in EVERY data mode);
   2. the active provider is a real provider whose retention status is strictly `verified` (the offline fake is
      `not_applicable` and never qualifies: it is not a real-data provider);
   3. every task has at least one candidate model, each candidate is verified, enabled and priced (a price is
@@ -29,7 +29,6 @@ REAL = "real_data"
 @dataclass(frozen=True, slots=True)
 class GateInputs:
     data_mode: str
-    privacy_policy: str
     provider: str
     total_budget_inr_positive: bool
     system_database_configured: bool
@@ -43,8 +42,6 @@ def blockers(inputs: GateInputs, registry: ModelRegistry) -> list[str]:
     out: list[str] = []
     if inputs.data_mode != REAL:
         return ["unknown_data_mode"]
-    if inputs.privacy_policy != "require_verified":
-        out.append("privacy_policy_must_be_require_verified")
     if not registry.provider_policy(inputs.provider).strictly_verified:
         out.append("active_provider_not_verified")
     tasks = registry.task_names()
@@ -71,3 +68,10 @@ def require_open(inputs: GateInputs, registry: ModelRegistry) -> None:
     """Raise `AIConfigError("real_data_gate_closed")` unless the gate is open (synthetic mode always is)."""
     if blockers(inputs, registry):
         raise AIConfigError("real_data_gate_closed")
+
+
+def require_permitted_provider(provider: str, registry: ModelRegistry) -> None:
+    """Raise `AIConfigError("provider_not_verified")` unless `provider` is the offline fake or verified in
+    the registry. Applies in EVERY data mode: no synthetic-data exception, no setting that relaxes it."""
+    if not registry.provider_policy(provider).permitted:
+        raise AIConfigError("provider_not_verified")

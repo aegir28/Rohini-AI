@@ -12,6 +12,7 @@ from app.ai.providers.openai import OpenAIProvider
 from app.ai.types import (
     ChatMessage,
     ModelRequest,
+    ProviderAmbiguousError,
     ProviderRateLimitedError,
     ProviderRejectedError,
     ProviderTimeoutError,
@@ -100,7 +101,11 @@ async def test_incomplete_output_is_reported_as_length() -> None:
     ("status", "headers", "error"),
     [
         (429, {"retry-after": "12"}, ProviderRateLimitedError),
-        (500, {}, ProviderUnavailableError),
+        (500, {}, ProviderAmbiguousError),
+        (502, {}, ProviderAmbiguousError),
+        (504, {}, ProviderAmbiguousError),
+        (408, {}, ProviderAmbiguousError),
+        (404, {}, ProviderRejectedError),
         (503, {}, ProviderUnavailableError),
         (401, {}, ProviderRejectedError),
         (403, {}, ProviderRejectedError),
@@ -132,9 +137,9 @@ async def test_transport_failures_map_to_timeout_and_unavailable() -> None:
         await provider(httpx.MockTransport(refused)).complete(REQUEST)
 
 
-async def test_a_malformed_success_body_is_a_rejection_not_a_crash() -> None:
+async def test_a_malformed_success_body_is_ambiguous_because_it_may_have_been_billed() -> None:
     p = provider(httpx.MockTransport(lambda r: httpx.Response(200, text="<html>not json</html>")))
-    with pytest.raises(ProviderRejectedError) as exc:
+    with pytest.raises(ProviderAmbiguousError) as exc:
         await p.complete(REQUEST)
     assert exc.value.code == "provider_bad_response"
 

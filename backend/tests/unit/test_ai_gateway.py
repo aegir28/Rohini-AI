@@ -111,12 +111,23 @@ async def test_retries_run_out_and_the_failure_is_marked_retryable_for_the_workf
     assert len(provider.requests) == 3
 
 
-async def test_a_slow_provider_times_out_and_is_retried() -> None:
+async def test_a_slow_provider_times_out_and_is_never_retried_because_it_may_have_been_billed() -> None:
+    """A timeout after the request was sent is AMBIGUOUS: retrying could pay twice. One provider call, no
+    retry, and the call's worst-case cost is what the ledger records."""
     script = [FakeStep(text=GOOD, delay_s=1.0), step()]
-    gateway, provider, _, _ = make_gateway(FakeProvider(script), config=GatewayConfig(request_timeout_s=0.05))
-    result = await gateway.invoke(request())
-    assert result.attempts == 2 and len(provider.requests) == 2
-    assert gateway.metrics.snapshot()["provider_errors"] == 1
+    gateway, provider, sink, _ = make_gateway(
+        FakeProvider(script), config=GatewayConfig(request_timeout_s=0.05)
+    )
+    with pytest.raises(GatewayError) as failed:
+        await gateway.invoke(request())
+    assert failed.value.code == "provider_timeout" and failed.value.ambiguous
+    assert len(provider.requests) == 1
+    snapshot = gateway.metrics.snapshot()
+    assert snapshot["provider_ambiguous"] == 1 and "retries" not in snapshot
+    row = sink.records[0]
+    assert row.outcome == "ambiguous_provider_timeout"
+    assert row.input_tokens == 0 and row.output_tokens == 0, "usage is never fabricated"
+    assert row.cost_micro_usd and row.cost_micro_usd > 0, "cost is recorded at the worst-case estimate"
 
 
 async def test_invalid_output_is_re_asked_once_then_succeeds() -> None:

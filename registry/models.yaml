@@ -19,24 +19,38 @@ tiers:
   3: {description: "highest quality, escalation only"}
 
 # Provider data handling, as far as the project can honestly say. `zero_retention` is one of:
-#   verified       the project HOLDS a confirmation (an approved zero-data-retention agreement or equivalent)
+#   verified       the project HOLDS the confirmation AND every field of the verification record below says so
 #   requestable    the provider's official documentation says it is available on approval; we do NOT hold it
 #   unverified     nothing is known
 #   unsuitable     cannot meet the privacy requirement: never used
-#   not_applicable no data leaves the process (the fake provider)
-# ADVISORAI_AI_PRIVACY_POLICY=allow_unverified_synthetic (default) lets a provider that is not `unsuitable` be
-# used, which is acceptable ONLY because the prototype data is synthetic. ADVISORAI_AI_PRIVACY_POLICY=
-# require_verified refuses every provider that is not `verified`: use it before any real data, and only after
-# the confirmation exists. Sources and the check date are in docs/provider-research.md.
+#   not_applicable no data leaves the process (the offline fake provider)
+# There is NO setting that lets an unverified provider run: not for synthetic data, not by environment variable,
+# not by pointing the backend at another registry file. A provider is usable only if it is `not_applicable` (the
+# offline fake) or `verified`. A `verified` entry must carry ALL of: privacy_status: verified,
+# retention_status: zero_retention_verified, training_status: no_training_verified, zdr_status: approved, an
+# official https `verification_source`, a `verified_at` date and an `approval_reference`; otherwise this file
+# does not load. Do not fill any of them from memory or from marketing text. See docs/provider-research.md.
+#
+# Pricing is per model (below). For a real provider a model may be `priced: true` only with `pricing.currency: USD`,
+# an official https `pricing.pricing_source`, `pricing.verified_at`, and prices > 0; otherwise it stays
+# `priced: false` with prices 0 (unknown cost: the budget guard refuses it). A model of a provider that is not
+# `verified` cannot be `enabled`.
 providers:
   fake:
     data_handling: {zero_retention: not_applicable, notes: "Deterministic offline provider; nothing leaves the process."}
   openai:
     data_handling:
-      zero_retention: requestable
-      source: https://developers.openai.com/api/docs/guides/your-data
+      zero_retention: requestable          # documented as available on approval; NOT held by this project
+      privacy_status: unverified
+      retention_status: unverified         # (the page excerpt reads: abuse-monitoring logs up to 30 days by default)
+      training_status: unverified
+      zdr_status: requestable
+      verification_source: null            # the official page could not be read from the build environment
+      verified_at: null
+      approval_reference: null
+      source: https://developers.openai.com/api/docs/guides/your-data   # where the "requestable" finding came from
       checked_on: "2026-10-03"
-      notes: "Abuse-monitoring logs kept up to 30 days by default; Zero Data Retention / Modified Abuse Monitoring need OpenAI approval. Not held by this project."
+      notes: "Search excerpt only (official domain blocked). Abuse-monitoring logs up to 30 days by default; Zero Data Retention / Modified Abuse Monitoring need OpenAI approval. Not held by this project. UNVERIFIED, DISABLED."
 
 # Task classes -> ordered candidates (fallback). {tier: N} means "tier N of the ACTIVE provider"; add
 # {provider: X, tier: N} or {model: id} entries for a second provider or model. A candidate that is disabled,
@@ -92,6 +106,7 @@ models:
     input_per_mtok_usd: 0
     output_per_mtok_usd: 0
     max_output_tokens: 4096
+    pricing: {currency: null, pricing_source: null, verified_at: null}   # unverified: no price, no source
   REPLACE_ME_TIER2_MODEL_ID:
     provider: openai
     enabled: false
@@ -99,6 +114,7 @@ models:
     input_per_mtok_usd: 0
     output_per_mtok_usd: 0
     max_output_tokens: 4096
+    pricing: {currency: null, pricing_source: null, verified_at: null}
   REPLACE_ME_TIER3_MODEL_ID:
     provider: openai
     enabled: false
@@ -106,3 +122,4 @@ models:
     input_per_mtok_usd: 0
     output_per_mtok_usd: 0
     max_output_tokens: 4096
+    pricing: {currency: null, pricing_source: null, verified_at: null}

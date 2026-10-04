@@ -65,6 +65,23 @@ Frontend → FastAPI → n8n → (backend capability API) → AI Gateway → pro
   `model_usage` row if the call's real cost is known (or accept the worst-case), then
   `select public.ai_budget_release('<id>');`.
 
+## Phase 3A: the real-provider foundation (provider still NOT enabled)
+Provider-independent hardening for the day a provider is verified; none of it enables one.
+* **No relaxed privacy mode.** The `allow_unverified_synthetic` policy is gone. A provider other than the offline
+  fake is usable only if the repository's `registry/models.yaml` holds its complete verification record
+  (`privacy_status`, `retention_status`, `training_status`, `zdr_status`, `verification_source`, `verified_at`,
+  `approval_reference`, `zero_retention: verified`). Startup refuses an unverified provider; the registry refuses to
+  load an incomplete `verified`, an enabled model of an unverified provider, a priced model without source/date, a
+  zero or non-USD price; the backend refuses a registry path redirected by environment; the gateway re-checks per call.
+* **Ambiguous failures.** The adapter classifies failures as retryable (certainly unprocessed), ambiguous (may have
+  been billed) or rejected. Ambiguous calls are never retried; their cost is recorded at the worst-case estimate.
+  A reservation now covers every paid call of a candidate (schema re-asks included).
+* **Adapter.** Usage only from the provider's own `usage` (absent = ambiguous, never fabricated), strict parsing,
+  refusals are final, the key only over HTTPS (loopback for the local test server), fixed error codes only.
+* **Verification without a provider.** A local wire-compatible server (`backend/tests/wire_provider.py`, scripted, no
+  network, canary key) exercises the REAL adapter, gateway, ledger and budget over HTTP, including a live n8n run
+  (`ADVISORAI_TEST_SMOKE_PROVIDER=wire`). It is labelled everywhere as NOT a real provider.
+
 ## Consequences / gaps
 A genuinely new capability (a new kind of model step) still needs a handler in the backend; once it exists it is
 usable in any workflow. n8n JSON is still not executed in this repo's CI (structure and contract tests only; `drive()` is a Python

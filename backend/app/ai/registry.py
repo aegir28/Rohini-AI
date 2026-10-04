@@ -4,7 +4,8 @@ The registry refuses rather than guesses: an unknown tier, a disabled model or a
 `GatewayError("model_not_configured")`. Money is integer micro-USD (1 USD = 1_000_000).
 """
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,12 @@ class ModelSpec:
     input_per_mtok_usd: Decimal
     output_per_mtok_usd: Decimal
     max_output_tokens: int
+    # Where the price comes from. For a real provider's model a price is accepted only with its source and the
+    # date it was verified; otherwise the model is `priced: false` (unknown cost, refused by the budget
+    # guard).
+    currency: str = "USD"
+    pricing_source: str | None = None
+    pricing_verified_at: str | None = None
 
     def cost_micro_usd(self, usage: Usage) -> int | None:
         """Integer micro-USD for this usage, or None when the model has no price entered yet."""
@@ -43,7 +50,12 @@ class ModelSpec:
 # project holds a confirmation (an approved zero-retention agreement, or equivalent). `requestable` means the
 # provider's official documentation says it is available on approval and we do not hold it yet.
 RETENTION_STATES = ("verified", "requestable", "unverified", "unsuitable", "not_applicable")
-PRIVACY_POLICIES = ("allow_unverified_synthetic", "require_verified")
+# The explicit verification record. EVERY value is "unverified" (or absent) until a person has the evidence;
+# the registry refuses to load a provider marked `verified` unless all of these are at their verified value.
+PRIVACY_STATUSES = ("unverified", "verified")
+RETENTION_STATUSES = ("unverified", "default_retention_documented", "zero_retention_verified")
+TRAINING_STATUSES = ("unverified", "no_training_verified", "training_possible")
+ZDR_STATUSES = ("unverified", "not_available", "requestable", "approved")
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +68,12 @@ class ProviderPolicy:
     # For `verified` only: who/what confirmed it (an agreement reference). A bare "verified" with no
     # evidence is refused when the registry is loaded, so the state cannot be flipped by editing one word.
     approval_reference: str = ""
+    privacy_status: str = "unverified"
+    retention_status: str = "unverified"
+    training_status: str = "unverified"
+    zdr_status: str = "unverified"
+    verification_source: str = ""
+    verified_at: str = ""
 
     @property
     def strictly_verified(self) -> bool:
@@ -63,14 +81,12 @@ class ProviderPolicy:
         verified: it sends nothing anywhere, so it can never be the provider for real data."""
         return self.zero_retention == "verified"
 
-    def allowed_under(self, policy: str) -> bool:
-        """`allow_unverified_synthetic` (the prototype default, legitimate only because the data is
-        synthetic) refuses just `unsuitable`; `require_verified` also refuses everything not verified."""
-        if self.zero_retention == "unsuitable":
-            return False
-        if policy == "require_verified":
-            return self.zero_retention in ("verified", "not_applicable")
-        return True
+    @property
+    def permitted(self) -> bool:
+        """May a call be sent to this provider at all? Only the offline fake (`not_applicable`: nothing leaves
+        the process) or a provider whose retention status the project HOLDS as verified. There is no
+        "synthetic data, so unverified is fine" mode: that shortcut was removed."""
+        return self.zero_retention in ("verified", "not_applicable")
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +139,9 @@ class ModelRegistry:
                     input_per_mtok_usd=Decimal(str(spec["input_per_mtok_usd"])),
                     output_per_mtok_usd=Decimal(str(spec["output_per_mtok_usd"])),
                     max_output_tokens=int(spec["max_output_tokens"]),
+                    currency=_currency(spec.get("pricing")),
+                    pricing_source=_opt_str((spec.get("pricing") or {}).get("pricing_source")),
+                    pricing_verified_at=_opt_str((spec.get("pricing") or {}).get("verified_at")),
                 )
                 for mid, spec in raw["models"].items()
             }
@@ -140,6 +159,7 @@ class ModelRegistry:
                     raise AIConfigError("model_registry_invalid")
                 models[mid] = _with_tier(models[mid], tier)
         providers, tasks = _parse_policy(raw, models, routes)
+        _check_models_against_providers(models, providers)
         return cls(models, routes, providers=providers, tasks=tasks)
 
     def resolve(self, provider: str, tier: int) -> ModelSpec:
@@ -192,16 +212,7 @@ class ModelRegistry:
 
 
 def _with_tier(spec: ModelSpec, tier: int) -> ModelSpec:
-    return ModelSpec(
-        id=spec.id,
-        provider=spec.provider,
-        tier=tier,
-        enabled=spec.enabled,
-        priced=spec.priced,
-        input_per_mtok_usd=spec.input_per_mtok_usd,
-        output_per_mtok_usd=spec.output_per_mtok_usd,
-        max_output_tokens=spec.max_output_tokens,
-    )
+    return replace(spec, tier=tier)
 
 
 def _parse_policy(
@@ -217,15 +228,26 @@ def _parse_policy(
             policy = ProviderPolicy(
                 name=str(name),
                 zero_retention=state,
-                source=str(handling.get("source", "")),
-                checked_on=str(handling.get("checked_on", "")),
-                notes=str(handling.get("notes", "")),
-                approval_reference=str(handling.get("approval_reference", "")),
+                source=str(handling.get("source") or ""),
+                checked_on=str(handling.get("checked_on") or ""),
+                notes=str(handling.get("notes") or ""),
+                approval_reference=str(handling.get("approval_reference") or ""),
+                privacy_status=str(handling.get("privacy_status", "unverified")),
+                retention_status=str(handling.get("retention_status", "unverified")),
+                training_status=str(handling.get("training_status", "unverified")),
+                zdr_status=str(handling.get("zdr_status", "unverified")),
+                verification_source=str(handling.get("verification_source") or ""),
+                verified_at=str(handling.get("verified_at") or ""),
             )
-            if state == "verified" and not (
-                policy.source and policy.checked_on and policy.approval_reference
+            if (
+                policy.privacy_status not in PRIVACY_STATUSES
+                or policy.retention_status not in RETENTION_STATUSES
+                or policy.training_status not in TRAINING_STATUSES
+                or policy.zdr_status not in ZDR_STATUSES
             ):
-                # `verified` is a claim about a document the project holds: it must name it.
+                raise AIConfigError("model_registry_invalid")
+            if state == "verified" and not _evidence_complete(policy):
+                # `verified` is a claim about documents the project holds: ALL of the evidence must be named.
                 raise AIConfigError("model_registry_invalid")
             providers[str(name)] = policy
         tasks: dict[str, list[ChainEntry]] = {}
@@ -248,3 +270,58 @@ def _parse_policy(
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
         raise AIConfigError("model_registry_invalid") from exc
     return providers, tasks
+
+
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _currency(pricing: object) -> str:
+    """ "USD" when the model has no `pricing` block (offline fixtures); otherwise exactly what the record says
+    (empty when unverified): a currency is never assumed for a real provider's price."""
+    if not isinstance(pricing, dict):
+        return "USD"
+    value = pricing.get("currency")
+    return "" if value is None else str(value)
+
+
+def _opt_str(value: object) -> str | None:
+    return None if value is None else str(value)
+
+
+def _https(value: str | None) -> bool:
+    return bool(value) and str(value).startswith("https://")
+
+
+def _evidence_complete(policy: ProviderPolicy) -> bool:
+    """What `zero_retention: verified` needs: every status at its verified value, an official https source, a
+    verification date and an approval reference. Nothing here is ever filled in by guesswork."""
+    return (
+        policy.privacy_status == "verified"
+        and policy.retention_status == "zero_retention_verified"
+        and policy.training_status == "no_training_verified"
+        and policy.zdr_status == "approved"
+        and _https(policy.verification_source)
+        and bool(_DATE.match(policy.verified_at))
+        and bool(policy.approval_reference.strip())
+    )
+
+
+def _check_models_against_providers(
+    models: dict[str, ModelSpec], providers: dict[str, ProviderPolicy]
+) -> None:
+    """Cross-checks that make a bad registry unloadable instead of merely refused at call time."""
+    for spec in models.values():
+        provider = providers.get(spec.provider, ProviderPolicy(spec.provider))
+        offline = provider.zero_retention == "not_applicable"
+        if spec.priced and (spec.input_per_mtok_usd <= 0 or spec.output_per_mtok_usd <= 0):
+            raise AIConfigError("model_registry_invalid")  # a zero price is not a price
+        if spec.priced and spec.currency != "USD":
+            raise AIConfigError("model_registry_invalid")  # the guard works in USD; no silent conversion
+        if offline:
+            continue
+        if spec.priced and not (_https(spec.pricing_source) and _DATE.match(spec.pricing_verified_at or "")):
+            raise AIConfigError("model_registry_invalid")  # a real provider's price needs source + date
+        if not spec.priced and (spec.input_per_mtok_usd != 0 or spec.output_per_mtok_usd != 0):
+            raise AIConfigError("model_registry_invalid")  # an unpriced model carries no guessed number
+        if spec.enabled and not provider.strictly_verified:
+            raise AIConfigError("model_registry_invalid")  # no enabled model for an unverified provider

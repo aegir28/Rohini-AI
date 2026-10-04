@@ -3,6 +3,7 @@
 import asyncio
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -12,7 +13,7 @@ from app.ai.providers.fake import FakeProvider, FakeStep
 from app.ai.registry import ModelRegistry
 from app.ai.types import GatewayError, ProviderRejectedError, ProviderUnavailableError, Usage
 from app.ai.usage import AIMetrics, InMemoryUsageSink
-from tests.ai_support import GOOD, Sleeper, request
+from tests.ai_support import GOOD, VERIFIED_FIXTURE, Sleeper, request
 
 pytestmark = pytest.mark.anyio
 
@@ -30,17 +31,13 @@ def model(provider: str, in_price: float = 1.0, out_price: float = 4.0, **kw: ob
 
 
 def registry(**extra: object) -> ModelRegistry:
+    """alpha is test-verified. beta/gamma are NOT, yet carry enabled models: the loader would refuse that, so the
+    load-time cross-check is switched off HERE to prove the GATEWAY still refuses them per call (defence in depth)."""
     raw: dict[str, object] = {
         "providers": {
-            "alpha": {
-                "data_handling": {
-                    "zero_retention": "verified",
-                    "source": "synthetic-test-fixture",
-                    "checked_on": "2026-01-01",
-                    "approval_reference": "TEST-ONLY",
-                }
-            },
-            "beta": {
+            "alpha": {"data_handling": dict(VERIFIED_FIXTURE)},
+            "beta": {"data_handling": dict(VERIFIED_FIXTURE)},
+            "delta": {
                 "data_handling": {
                     "zero_retention": "requestable",
                     "source": "https://example.test",
@@ -52,12 +49,15 @@ def registry(**extra: object) -> ModelRegistry:
         "tasks": {
             "specialist": [{"provider": "alpha", "tier": 2}, {"provider": "beta", "tier": 2}],
             "only_gamma": [{"provider": "gamma", "tier": 1}],
+            "alpha_then_delta": [{"provider": "alpha", "tier": 2}, {"provider": "delta", "tier": 2}],
+            "only_delta": [{"provider": "delta", "tier": 2}],
             "chain_by_model": [{"model": "alpha-big"}, {"model": "alpha-small"}],
         },
         "routes": {
             "alpha": {1: "alpha-small", 2: "alpha-big"},
             "beta": {1: "beta-small", 2: "beta-big"},
             "gamma": {1: "gamma-small"},
+            "delta": {1: "delta-small", 2: "delta-big"},
         },
         "models": {
             "alpha-small": model("alpha", 0.1, 0.4),
@@ -65,10 +65,13 @@ def registry(**extra: object) -> ModelRegistry:
             "beta-small": model("beta", 0.1, 0.4),
             "beta-big": model("beta", 2.0, 8.0),
             "gamma-small": model("gamma", 0.1, 0.4),
+            "delta-small": model("delta", 0.1, 0.4),
+            "delta-big": model("delta", 2.0, 8.0),
         },
     }
     raw.update(extra)
-    return ModelRegistry.from_dict(raw)
+    with patch("app.ai.registry._check_models_against_providers"):
+        return ModelRegistry.from_dict(raw)
 
 
 def gateway(
@@ -194,24 +197,25 @@ async def test_an_unsuitable_provider_is_never_used() -> None:
 
 async def test_require_verified_refuses_everything_that_is_not_verified() -> None:
     a = FakeProvider([FakeStep(error=ProviderUnavailableError()) for _ in range(3)], name="alpha")
-    b = FakeProvider([FakeStep(text=GOOD)], name="beta")  # beta is only `requestable`
-    strict = GatewayConfig(privacy_policy="require_verified")
-    gw, _, _ = gateway({"alpha": a, "beta": b}, config=strict)
+    d = FakeProvider([FakeStep(text=GOOD)], name="delta")  # delta is only `requestable`: not verified
+    gw, _, _ = gateway({"alpha": a, "delta": d}, config=GatewayConfig())  # there is no weaker setting
     with pytest.raises(GatewayError) as exc:
-        await gw.invoke(req())
-    assert exc.value.code == "retries_exhausted" and not b.requests  # beta was filtered out of the chain
-    only_beta = gateway({"beta": FakeProvider(name="beta")}, default="beta", config=strict)[0]
+        await gw.invoke(req("alpha_then_delta"))
+    assert exc.value.code == "retries_exhausted" and not d.requests  # delta was filtered out of the chain
+    only_delta = gateway({"delta": FakeProvider(name="delta")}, default="delta")[0]
     with pytest.raises(GatewayError) as exc2:
-        await only_beta.invoke(req())
+        await only_delta.invoke(req("only_delta"))
     assert exc2.value.code == "privacy_policy_blocked"
 
 
 def test_unlisted_providers_are_unverified_and_the_fake_provider_is_not_applicable() -> None:
     reg = ModelRegistry.from_file(Path(__file__).resolve().parents[3] / "registry" / "models.yaml")
     assert reg.provider_policy("nobody").zero_retention == "unverified"
-    assert reg.provider_policy("fake").allowed_under("require_verified")
+    assert reg.provider_policy("fake").permitted
     openai = reg.provider_policy("openai")
-    assert openai.zero_retention == "requestable" and not openai.allowed_under("require_verified")
+    assert openai.zero_retention == "requestable" and not openai.permitted
+    assert (openai.privacy_status, openai.retention_status, openai.training_status) == ("unverified",) * 3
+    assert openai.verification_source == "" and openai.verified_at == "" and openai.approval_reference == ""
     assert openai.source.startswith("https://") and openai.checked_on == "2026-10-03"
 
 
@@ -231,6 +235,8 @@ def budgeted(
         providers,
         reg or registry(),
         default_provider="alpha",
+        # one paid call per candidate here, so a reservation is one call's worst case (see the schema-retry test)
+        config=GatewayConfig(schema_retries=0),
         sink=sink,
         metrics=metrics,
         guard=g,
@@ -274,10 +280,11 @@ async def test_parallel_calls_reserve_their_worst_case_so_they_cannot_overshoot_
 async def test_an_unpriced_model_is_refused_while_a_budget_is_active() -> None:
     unpriced = ModelRegistry.from_dict(
         {
+            "providers": {"alpha": {"data_handling": dict(VERIFIED_FIXTURE)}},
             "routes": {"alpha": {1: "alpha-small", 2: "alpha-big"}},
             "models": {
-                "alpha-small": model("alpha", priced=False),
-                "alpha-big": model("alpha", priced=False),
+                "alpha-small": model("alpha", 0, 0, priced=False),
+                "alpha-big": model("alpha", 0, 0, priced=False),
             },
         }
     )

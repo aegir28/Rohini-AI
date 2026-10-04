@@ -53,9 +53,15 @@ class AIError(Exception):
 
 
 class ProviderError(AIError):
-    """A provider call failed. `retryable` decides whether the gateway tries again."""
+    """A provider call failed.
+
+    `retryable`: the request was certainly NOT processed (never sent, rate-limited, overloaded), so sending it
+    again cannot be billed twice. `ambiguous`: the request may have been processed and billed even though no
+    usable answer came back (a read timeout, a 5xx after the request was sent, a malformed 2xx). An ambiguous
+    failure is NEVER retried (that could pay twice) and its cost is recorded at the worst-case estimate."""
 
     retryable = False
+    ambiguous = False
 
 
 class ProviderRateLimitedError(ProviderError):
@@ -67,10 +73,19 @@ class ProviderRateLimitedError(ProviderError):
 
 
 class ProviderTimeoutError(ProviderError):
-    retryable = True
+    """Sent, and no answer arrived in time: the provider may still have processed (and billed) it."""
+
+    ambiguous = True
 
     def __init__(self) -> None:
         super().__init__("provider_timeout")
+
+
+class ProviderAmbiguousError(ProviderError):
+    """Sent, but the outcome is unknown or unusable: connection lost mid-request, a 5xx other than 503, a 2xx
+    whose body cannot be parsed or has no usage. Never retried; cost recorded at the worst-case estimate."""
+
+    ambiguous = True
 
 
 class ProviderUnavailableError(ProviderError):
@@ -94,9 +109,10 @@ class GatewayError(AIError):
     """The gateway refused or could not complete a call. Codes: pii_blocked, budget_exceeded,
     model_not_configured, provider_failed, schema_validation_failed, retries_exhausted."""
 
-    def __init__(self, code: str, *, retryable: bool = False):
+    def __init__(self, code: str, *, retryable: bool = False, ambiguous: bool = False):
         super().__init__(code)
         self.retryable = retryable
+        self.ambiguous = ambiguous
 
 
 @dataclass(slots=True)
