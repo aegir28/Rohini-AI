@@ -41,7 +41,7 @@ from app.ai.types import (
     ProviderTimeoutError,
     Usage,
 )
-from app.ai.usage import AIMetrics, RunBudget, UsageRecord, UsageSink
+from app.ai.usage import AIMetrics, LedgerWriteError, RunBudget, UsageRecord, UsageSink
 from app.audit.writer import AuditAction, AuditRecorder
 from app.core.request_id import get_request_id
 from app.safety.deidentify import deidentify, find_residual
@@ -185,6 +185,7 @@ class AIGateway:
         started = time.monotonic()
         usage_total = Usage()
         attempts_total = 0
+        call_id = uuid.uuid4().hex  # one id per invoke: ledger entry keys are `<call_id>:<candidate index>`
         try:
             chain = self._plan(request)
         except GatewayError as exc:
@@ -205,6 +206,7 @@ class AIGateway:
             spec, provider = candidate.spec, candidate.provider
             attempt_started = time.monotonic()
             held = _Held()
+            entry_key = f"{call_id}:{index}"
             try:
                 try:
                     output, used, attempts = await self._attempt(request, candidate, messages, held)
@@ -220,6 +222,7 @@ class AIGateway:
                         failed.attempts,
                         attempt_started,
                         failed.error.code,
+                        entry_key,
                     )
                     last_error = failed.error
                     if failed.error.code in FALLBACK_CODES and index < len(chain) - 1:
@@ -228,7 +231,18 @@ class AIGateway:
                     raise failed.error from None
                 usage_total = usage_total + used
                 attempts_total += attempts
-                await self._finish(request, spec, provider, used, attempts, attempt_started, "success")
+                await self._finish(
+                    request, spec, provider, used, attempts, attempt_started, "success", entry_key
+                )
+            except LedgerWriteError:
+                # The call happened (and cost something) but its cost is not durably recorded. It is NOT
+                # a success, its output is discarded, its reservation is HELD (still counted, never
+                # released) and new reservations pause: unrecorded cost never becomes an under-spent budget.
+                self.metrics.incr("ledger_write_failed")
+                if held.token is not None and self._guard is not None:
+                    token, held.token = held.token, None
+                    await self._guard.hold(token)
+                raise GatewayError("ledger_unavailable") from None
             finally:
                 # Released only AFTER the usage row is written, so the call's cost is never uncounted for a
                 # moment (reservation gone, ledger row not yet there). A crash here is covered by the ttl.
@@ -375,6 +389,7 @@ class AIGateway:
         attempts: int,
         started: float,
         outcome: str,
+        entry_key: str | None = None,
     ) -> int:
         latency_ms = int((time.monotonic() - started) * 1000)
         ctx = request.context
@@ -398,25 +413,31 @@ class AIGateway:
             ctx.node_id,
         )
         if spec is not None and self._sink is not None:
-            await self._sink.record(
-                UsageRecord(
-                    purpose=ctx.purpose,
-                    provider=provider,
-                    model=model,
-                    tier=request.tier,
-                    input_tokens=usage.input_tokens,
-                    output_tokens=usage.output_tokens,
-                    cost_micro_usd=cost,
-                    latency_ms=latency_ms,
-                    attempts=max(attempts, 1),
-                    outcome=outcome,
-                    request_id=ctx.request_id,
-                    run_id=ctx.run_id,
-                    case_id=ctx.case_id,
-                    owner_user_id=ctx.owner_user_id,
-                    node_id=ctx.node_id,
+            try:
+                await self._sink.record(
+                    UsageRecord(
+                        purpose=ctx.purpose,
+                        provider=provider,
+                        model=model,
+                        tier=request.tier,
+                        input_tokens=usage.input_tokens,
+                        output_tokens=usage.output_tokens,
+                        cost_micro_usd=cost,
+                        latency_ms=latency_ms,
+                        attempts=max(attempts, 1),
+                        outcome=outcome,
+                        request_id=ctx.request_id,
+                        run_id=ctx.run_id,
+                        case_id=ctx.case_id,
+                        owner_user_id=ctx.owner_user_id,
+                        node_id=ctx.node_id,
+                        entry_key=entry_key,
+                    )
                 )
-            )
+            except LedgerWriteError:
+                if usage.input_tokens or usage.output_tokens or outcome == "success":
+                    raise  # a call that cost something must be on the ledger
+                logger.error("zero-cost usage row not written (request %s)", ctx.request_id)
         if self._audit is not None and ctx.owner_user_id is not None:
             await self._audit.record_completed(
                 AuditAction.AI_CALL,

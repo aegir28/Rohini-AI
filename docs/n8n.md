@@ -94,7 +94,7 @@ and are never re-billed; a transient 503 is retried after the configured backoff
 and the retry is served from the stored result (one model call); a persistent failure of a critical stage fails the
 run with nothing after it executed and no report; one failed specialist gives a `partial` run with the specialist
 recorded `unavailable` and no invented output; a second workflow definition (`second_opinion`) runs through the
-unchanged master; a master that crashes is failed by workflow 90; a run whose n8n was SIGKILLed mid-run is resumed
+unchanged master; a ledger write failure fails the call, holds its budget reservation and fails the run with nothing invented; a master that crashes is failed by workflow 90; a run whose n8n was SIGKILLed mid-run is resumed
 without redoing completed work; n8n's process environment holds no provider key, database URL or service-role key,
 its database holds no credential and no provider/database node, its only outbound connections (sampled during a
 whole run) are to the backend, and none of the canary secrets (provider key, service-role key, HMAC secret, both

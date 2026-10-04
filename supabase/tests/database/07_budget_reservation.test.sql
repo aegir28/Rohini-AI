@@ -64,5 +64,26 @@ select throws_ok($$select * from public.ai_budget_reserve(1, 0, 3600)$$, '22023'
 select throws_ok($$select * from public.ai_budget_reserve(1, 100, 5)$$, '22023', null, 'a ttl under a minute is refused');
 select throws_ok($$insert into public.ai_budget_reservations (micro_usd, expires_at) values (0, now() + interval '1 hour')$$, '23514', null, 'the table refuses a non-positive reservation');
 
+-- ── Held reservations (a call whose cost could not be recorded): they keep counting, forever, until reconciled ──
+select is(tests.try_as('app_system', 'select public.ai_budget_hold(gen_random_uuid())'), 'ok:1', 'app_system can hold');
+select is(tests.try_as('app_backend', 'select public.ai_budget_hold(gen_random_uuid())'), 'err:42501', 'app_backend cannot hold');
+select is(tests.try_as('authenticated', 'select public.ai_budget_hold(gen_random_uuid())'), 'err:42501', 'authenticated cannot hold');
+select is(tests.try_as('anon', 'select public.ai_budget_hold(gen_random_uuid())'), 'err:42501', 'anon cannot hold');
+
+delete from public.ai_budget_reservations;
+create temp table h1 as select * from public.ai_budget_reserve(60, (select v from spent_now) + 100, 3600);
+select public.ai_budget_hold((select token from h1));
+select ok((select held and expires_at = 'infinity' from public.ai_budget_reservations where id = (select token from h1)), 'a held reservation never expires');
+select ok((select token is null from public.ai_budget_reserve(60, (select v from spent_now) + 100, 3600)), 'a held reservation still counts against the budget');
+select ok((select token is not null from public.ai_budget_reserve(40, (select v from spent_now) + 100, 3600)), 'only what is left is available');
+update public.ai_budget_reservations set created_at = now() - interval '5 years' where held;
+select is((select count(*)::int from public.ai_budget_reservations where held), 1, 'a hold survives the expiry sweep, however old');
+select public.ai_budget_release((select token from h1));
+select is((select count(*)::int from public.ai_budget_reservations where held), 0, 'a person reconciles it with release');
+
+-- ── The ledger keeps one row per entry_key ──────────────────────────────────────────────────────
+select throws_ok($$insert into public.model_usage (owner_user_id, case_id, purpose, provider, model, tier, input_tokens, output_tokens, latency_ms, attempts, outcome, entry_key)
+  values (gen_random_uuid(), gen_random_uuid(), 'x', 'fake', 'm', 1, 1, 1, 1, 1, 'success', 'bad key with spaces')$$, '23514', null, 'entry_key must match its pattern');
+
 select * from finish();
 rollback;

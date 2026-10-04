@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 import pytest
 
-from tests.smoke.conftest import Case, Stack
+from tests.smoke.conftest import Case, Stack, run_sql
 from tests.smoke.stack import (
     CANARY_PROVIDER_KEY,
     CANARY_SERVICE_ROLE,
@@ -466,6 +466,34 @@ def test_a_run_survives_n8n_being_killed_and_resumes_without_redoing_work(stack:
     assert "fact_extraction" in done_before
     after = [u["node"] for u in stack.usage(run_id)]
     assert after.count("fact_extraction") == billed_before.count("fact_extraction") == 1, "not re-billed"
+
+
+# ── 7b. accounting integrity: a call whose cost cannot be recorded fails closed ─────────────────────
+def test_a_ledger_write_failure_fails_the_call_and_holds_its_budget_reservation(stack: Stack) -> None:
+    case = stack.new_case()
+    run_sql("delete from public.ai_budget_reservations")
+    stack.set_control(fail_ledger=True)
+    run_id = started_run_id(stack.start_analysis(case))
+    run = stack.wait_for_end(run_id)
+    stack.set_control()
+    assert run["status"] == "failed", "the first model call (fact extraction, critical) could not be recorded"
+    steps = stack.steps(run_id)
+    assert (
+        steps["fact_extraction"]["status"] == "failed" and steps["fact_extraction"]["reason_code"] is not None
+    )
+    assert "report:-" not in stack.artifacts(run_id) and "facts:-" not in stack.artifacts(run_id)
+    held = run_sql(
+        "select micro_usd, held, expires_at = 'infinity' as forever from public.ai_budget_reservations"
+    )
+    assert held and all(r["held"] and r["forever"] and r["micro_usd"] > 0 for r in held), (
+        "cost is still counted"
+    )
+    assert stack.usage(run_id) == [], "no usage row was written: the held reservation carries the cost"
+    # A person reconciles the hold (here: nothing real was spent, so it is simply released), and the next case runs.
+    run_sql("delete from public.ai_budget_reservations where held")
+    time.sleep(31)  # the backend pauses new reservations for its cooldown after a ledger failure
+    ok = stack.new_case()
+    assert stack.wait_for_end(started_run_id(stack.start_analysis(ok)))["status"] == "complete"
 
 
 # ── 8. the boundary, and no secrets ─────────────────────────────────────────────────────────────────

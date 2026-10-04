@@ -75,6 +75,10 @@ class SpyStore:
             raise RuntimeError("database unreachable")
         await self.inner.release(token)
 
+    async def hold(self, token: str) -> None:
+        self.events.append("hold")
+        await self.inner.hold(token)
+
     async def totals(self) -> tuple[int, int]:
         return await self.inner.totals()
 

@@ -84,6 +84,20 @@ if _workflows_file:
 
     WorkflowRegistry.from_file = classmethod(_wf_override)  # type: ignore[method-assign,assignment]
 
+# `fail_ledger` in the control file makes the REAL usage sink fail its write, to prove the call fails closed.
+from app.ai.usage import LedgerWriteError, PostgresUsageSink  # noqa: E402
+
+_real_record = PostgresUsageSink.record
+
+
+async def _record(self: PostgresUsageSink, record: Any) -> None:
+    if control().get("fail_ledger"):
+        raise LedgerWriteError("write_failed")
+    await _real_record(self, record)
+
+
+PostgresUsageSink.record = _record  # type: ignore[method-assign]
+
 from app.main import app as fastapi_app  # noqa: E402  (import AFTER the provider is patched)
 
 _hits: dict[str, int] = {}

@@ -20,6 +20,8 @@ import asyncio
 import itertools
 import logging
 import math
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Protocol
@@ -70,6 +72,10 @@ class ReservationStore(Protocol):
 
     async def release(self, token: str) -> None: ...
 
+    async def hold(self, token: str) -> None:
+        """Keep this reservation counting until a person reconciles it (it no longer expires)."""
+        ...
+
     async def totals(self) -> tuple[int, int]:
         """(spent, in flight), for status and alerts."""
         ...
@@ -99,6 +105,10 @@ class InMemoryReservationStore:
     async def release(self, token: str) -> None:
         self._held.pop(token, None)
 
+    async def hold(self, token: str) -> None:
+        # An in-process reservation never expires on its own: holding it means simply not releasing it.
+        return None
+
     async def totals(self) -> tuple[int, int]:
         return await self._reader.total_micro_usd(), sum(self._held.values())
 
@@ -109,6 +119,10 @@ class BudgetGuard(Protocol):
         ...
 
     async def release(self, reservation: str) -> None: ...
+
+    async def hold(self, reservation: str) -> None:
+        """The call's cost could not be recorded: keep the reservation counting; pause new reservations."""
+        ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,6 +152,8 @@ class LedgerBudgetGuard:
         alert_fractions: tuple[float, ...] = (0.5, 0.8, 0.95),
         reservation_ttl_seconds: int = 1800,
         metrics: AIMetrics | None = None,
+        ledger_cooldown_seconds: float = 30.0,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         if cap_micro_usd <= 0 or not 0 <= reserve_fraction < 1:
             raise ValueError("a positive cap and a reserve fraction in [0, 1) are required")
@@ -151,6 +167,9 @@ class LedgerBudgetGuard:
         self._alerts = sorted(alert_fractions)
         self._alerted: set[float] = set()
         self._ttl = reservation_ttl_seconds
+        self._cooldown = ledger_cooldown_seconds
+        self._clock = clock
+        self._blocked_until = 0.0
         self._metrics = metrics or AIMetrics()
 
     async def status(self) -> BudgetStatus:
@@ -158,6 +177,11 @@ class LedgerBudgetGuard:
         return BudgetStatus(self._cap, self._reserve, spent, in_flight)
 
     async def reserve(self, estimated_micro_usd: int | None) -> str:
+        if self._clock() < self._blocked_until:
+            # The usage ledger recently failed to record a call: spend may be uncounted, so reserve nothing
+            # more until the cooldown ends (fail closed).
+            self._metrics.incr("budget_ledger_blocked")
+            raise GatewayError("ledger_unavailable")
         if estimated_micro_usd is None:
             self._metrics.incr("budget_unpriced_refused")
             raise GatewayError("budget_unpriced_model")
@@ -174,6 +198,15 @@ class LedgerBudgetGuard:
             logger.warning("model budget stop: the next call would pass the usable budget")
             raise GatewayError("total_budget_exceeded")
         return outcome.token
+
+    async def hold(self, reservation: str) -> None:
+        self._blocked_until = self._clock() + self._cooldown
+        self._metrics.incr("budget_reservation_held")
+        try:
+            await self._store.hold(reservation)
+        except Exception:
+            # The reservation row stays until its ttl, and this process refuses new reservations meanwhile.
+            logger.critical("budget reservation could not be held; it will expire (ttl)", exc_info=True)
 
     async def release(self, reservation: str) -> None:
         try:

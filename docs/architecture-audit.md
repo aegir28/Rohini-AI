@@ -71,8 +71,12 @@ usage ledger** (`node` was `agent:<id>`, which the `model_usage_node_check` patt
 continues, so the budget silently under-counted). Fixed (`agent.<id>`), with a test that checks every ledger
 node/purpose against the migration's own patterns. Everything else behaved as designed; see `docs/n8n.md`.
 
-Remaining gaps: a ledger write failure is still logged-not-raised (a finished call must not fail), so its cost is
-uncounted unless the reservation is kept until it expires; the smoke test covers n8n 2.35.7 with the fake provider only
+**Ledger integrity (follow-up).** A ledger write failure is no longer logged-and-swallowed: the call fails closed
+(`ledger_unavailable`), its reservation is held durably and new reservations pause (ADR 0012, "Accounting
+invariant"; migration `20261010000001`; `test_ledger_fail_closed.py`, integration and live tests).
+
+Remaining gaps: a process that dies between a provider answer and its ledger write is covered only by the
+reservation ttl; the smoke test covers n8n 2.35.7 with the fake provider only
 (no real provider call has ever been made, zero retention is unverified for every provider); no OCR, embeddings/RAG;
 the second-opinion comparison is not built; the frontend is not wired to the report endpoints (it does show a
 `needs_review` banner when given one); clinical prompts are unreviewed.
