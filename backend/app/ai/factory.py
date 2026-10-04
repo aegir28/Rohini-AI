@@ -2,7 +2,7 @@
 
 from app.ai.budget import BudgetGuard, LedgerBudgetGuard, ReservationStore, SpendReader, inr_to_micro_usd
 from app.ai.gateway import AIGateway, GatewayConfig
-from app.ai.privacy_gate import GateInputs, require_open
+from app.ai.privacy_gate import GateInputs, require_open, require_permitted_provider
 from app.ai.provider import Provider
 from app.ai.providers.fake import FakeProvider
 from app.ai.providers.openai import OpenAIProvider
@@ -38,13 +38,14 @@ def build_gateway(
     require_open(
         GateInputs(
             data_mode=settings.data_mode,
-            privacy_policy=settings.ai_privacy_policy,
             provider=settings.ai_provider,
             total_budget_inr_positive=settings.ai_total_budget_inr > 0,
             system_database_configured=settings.system_database_url is not None,
         ),
         registry,
     )
+    # No provider is ever built unless the project HOLDS its verification (the offline fake needs none).
+    require_permitted_provider(settings.ai_provider, registry)
     provider = provider or build_provider(settings)
     guard: BudgetGuard | None = None
     if settings.ai_total_budget_inr > 0 and (spend_reader is not None or reservation_store is not None):
@@ -69,7 +70,6 @@ def build_gateway(
             max_attempts=settings.ai_max_attempts,
             schema_retries=settings.ai_schema_retries,
             run_budget_micro_usd=int(settings.ai_run_budget_usd * _MICROS),
-            privacy_policy=settings.ai_privacy_policy,
             data_mode=settings.data_mode,
         ),
         sink=sink,

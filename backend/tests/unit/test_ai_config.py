@@ -11,6 +11,7 @@ from app.ai.providers.fake import FakeProvider
 from app.ai.providers.openai import OpenAIProvider
 from app.core.config import Settings
 from app.core.logging import RedactingFormatter, redact
+from tests.ai_support import verified_registry_raw, write_registry
 
 KEY = "sk-test-" + "k" * 32
 SYSTEM_URL = "postgresql+asyncpg://app_system@localhost/advisorai"
@@ -26,10 +27,23 @@ def test_the_default_is_the_offline_fake_provider_with_no_key_required() -> None
     assert isinstance(build_provider(s), FakeProvider)
 
 
-def test_openai_requires_a_key_and_the_key_is_never_shown() -> None:
+def verified_openai(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The gate's OPEN path, for tests only: openai TEST-verified in a throw-away registry that this test run
+    declares to be "the repository registry". Production has no such door (see test_privacy_bypass.py)."""
+    path = write_registry(tmp_path, verified_registry_raw())
+    monkeypatch.setattr("app.core.config.REPOSITORY_REGISTRY", path)
+    return path
+
+
+def test_openai_requires_a_key_and_the_key_is_never_shown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     with pytest.raises(ValidationError, match="ADVISORAI_OPENAI_API_KEY"):
         settings(ai_provider="openai")
-    s = settings(ai_provider="openai", openai_api_key=KEY, system_database_url=SYSTEM_URL)
+    registry = verified_openai(tmp_path, monkeypatch)
+    s = settings(
+        ai_provider="openai", openai_api_key=KEY, system_database_url=SYSTEM_URL, ai_models_file=registry
+    )
     assert isinstance(build_provider(s), OpenAIProvider)
     assert KEY not in repr(s) and KEY not in str(s) and KEY not in repr(s.model_dump())
 
@@ -48,7 +62,10 @@ def test_an_obviously_wrong_key_is_rejected_at_startup() -> None:
         settings(openai_api_key="abc")
 
 
-def test_the_key_is_read_from_the_backend_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_key_is_read_from_the_backend_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ADVISORAI_AI_MODELS_FILE", str(verified_openai(tmp_path, monkeypatch)))
     monkeypatch.setenv("ADVISORAI_AI_PROVIDER", "openai")
     monkeypatch.setenv("ADVISORAI_OPENAI_API_KEY", KEY)
     monkeypatch.setenv("ADVISORAI_SYSTEM_DATABASE_URL", SYSTEM_URL)

@@ -1,17 +1,34 @@
-"""OpenAI adapter over plain HTTPS (httpx): no vendor SDK, so no new dependency and no import the repo guard
-has to special-case. It uses the Responses API with `store: false` (nothing is retained for the provider's
-own use) and JSON-Schema structured output.
+"""OpenAI adapter over plain HTTPS (httpx): no vendor SDK, so no new dependency. It speaks the Responses API
+wire format (`POST /responses`, JSON-Schema structured output).
 
-IMPORTANT: this adapter has been exercised only against a mocked transport
-(tests/unit/test_ai_openai_adapter.py). It has NOT been run against the live API, because no key existed
-when it was written. The first real call is the smoke test in docs/handoff-ai-phase.md ("Enabling real
-calls"); treat the request and response field names as the thing to check.
+STATUS: DISABLED / UNVERIFIED. Nothing in this repository enables this adapter: the registry marks the
+provider `unverified` and the gateway refuses a provider that is not verified. It has only ever been exercised
+against a local wire-compatible test server (backend/tests/wire_provider.py), never against the live API.
+`store: false` is sent, but that is a request parameter, NOT proof of zero retention (the provider's own abuse
+monitoring may still keep data unless a zero-retention arrangement is in place, which this project does not
+hold).
 
-The key is a SecretStr read from ADVISORAI_OPENAI_API_KEY in the BACKEND environment. It is put in the
-Authorization header at call time and is never logged, stored, or included in an exception.
+What this module guarantees, whatever the provider (or the network) does:
+
+* The key is a SecretStr from the BACKEND environment, put in the Authorization header at call time. It is
+  never logged, never in a repr, never in an exception, never in an error code. Errors are fixed codes: no
+  response body (it can echo the prompt) and no exception text (it can carry a URL) ever leaves this module.
+* The key is only ever sent over HTTPS (plain HTTP is accepted for a loopback host only: the local test
+  server).
+* Every failure is classified, deterministically, into exactly one of:
+    - RETRYABLE, certainly not processed: connect failure, 429, 503. A retry cannot be billed twice.
+    - AMBIGUOUS, may have been processed and billed: read/write timeout, connection lost after sending, 408,
+      any other 5xx, an unexpected 2xx, a 2xx whose body cannot be parsed, a failed/unknown generation
+      status, or a 2xx without authoritative usage. NEVER retried; the gateway records its worst-case cost.
+    - REJECTED, definitely not billed: 401/403, other 4xx, a redirect. Retrying cannot help.
+  (The split of 5xx codes is an ASSUMPTION made conservatively: the provider's own error documentation could
+  not be read from this environment.)
+* Usage is taken from the provider's own `usage` object. If it is absent or malformed the call is AMBIGUOUS
+  (`provider_usage_missing`): usage is never fabricated.
 """
 
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 from pydantic import SecretStr
@@ -19,6 +36,7 @@ from pydantic import SecretStr
 from app.ai.types import (
     ModelRequest,
     ModelResponse,
+    ProviderAmbiguousError,
     ProviderRateLimitedError,
     ProviderRejectedError,
     ProviderTimeoutError,
@@ -27,6 +45,19 @@ from app.ai.types import (
 )
 
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
+_LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+_SAFE_ID = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.:-")
+
+
+def _safe_id(value: object) -> str | None:
+    """A provider request id for correlation, only if it is plainly an identifier (never echoed free text)."""
+    if isinstance(value, str) and 1 <= len(value) <= 128 and set(value) <= _SAFE_ID:
+        return value
+    return None
+
+
+def _non_negative_int(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
 class OpenAIProvider:
@@ -42,9 +73,13 @@ class OpenAIProvider:
     ) -> None:
         if not api_key.get_secret_value():
             raise ValueError("an API key is required to build the OpenAI adapter")
+        parts = urlsplit(base_url)
+        if parts.scheme != "https" and not (parts.scheme == "http" and parts.hostname in _LOOPBACK):
+            # The Authorization header never travels in clear text (loopback: the local test server only).
+            raise ValueError("the provider base URL must be https")
         self._key = api_key
         self._base_url = base_url.rstrip("/")
-        self._client = client or httpx.AsyncClient()
+        self._client = client or httpx.AsyncClient(follow_redirects=False)
         self._strict = strict_schema
 
     def __repr__(self) -> str:  # never show the key, even by accident
@@ -76,47 +111,83 @@ class OpenAIProvider:
                 headers={"Authorization": f"Bearer {self._key.get_secret_value()}"},
                 timeout=request.timeout_s,
             )
-        except httpx.TimeoutException as exc:
-            raise ProviderTimeoutError() from exc
-        except httpx.HTTPError as exc:
-            raise ProviderUnavailableError() from exc
+        except (httpx.ConnectTimeout, httpx.PoolTimeout, httpx.ConnectError):
+            raise ProviderUnavailableError from None  # never sent: safe to retry
+        except httpx.TimeoutException:
+            raise ProviderTimeoutError from None  # sent, no answer in time: may have been billed
+        except httpx.TransportError:
+            raise ProviderAmbiguousError("provider_connection_lost") from None
+        except httpx.HTTPError:
+            raise ProviderAmbiguousError("provider_transport_error") from None
         return self._parse(response, request)
 
     def _parse(self, response: httpx.Response, request: ModelRequest) -> ModelResponse:
         status = response.status_code
         if status == 429:
-            retry_after = response.headers.get("retry-after")
-            raise ProviderRateLimitedError(
-                float(retry_after) if retry_after and retry_after.isdigit() else None
-            )
-        if status >= 500:
-            raise ProviderUnavailableError()
+            retry_after = response.headers.get("retry-after", "")
+            try:
+                wait = float(retry_after) if retry_after else None
+            except ValueError:
+                wait = None
+            raise ProviderRateLimitedError(wait if wait is not None and wait >= 0 else None)
+        if status == 503:
+            raise ProviderUnavailableError
+        if status == 408 or status >= 500:
+            raise ProviderAmbiguousError("provider_server_error")
         if status in (401, 403):
             raise ProviderRejectedError("provider_auth_failed")
+        if 300 <= status < 400:
+            raise ProviderRejectedError("provider_unexpected_redirect")
         if status >= 400:
             raise ProviderRejectedError("provider_bad_request")
+        if status != 200:
+            raise ProviderAmbiguousError("provider_unexpected_status")
         try:
             body = response.json()
-            text = "".join(
-                part["text"]
-                for item in body.get("output", [])
-                if item.get("type") == "message"
-                for part in item.get("content", [])
-                if part.get("type") == "output_text"
-            )
-            usage = body.get("usage") or {}
-            finish = (
-                "length"
-                if (body.get("incomplete_details") or {}).get("reason") == "max_output_tokens"
-                else "stop"
-            )
-            return ModelResponse(
-                text=text,
-                usage=Usage(int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))),
-                model=str(body.get("model", request.model)),
-                provider=self.name,
-                finish_reason=finish,
-                provider_request_id=body.get("id"),
-            )
-        except (ValueError, KeyError, TypeError, AttributeError) as exc:
-            raise ProviderRejectedError("provider_bad_response") from exc
+        except ValueError:
+            raise ProviderAmbiguousError("provider_bad_response") from None
+        if not isinstance(body, dict):
+            raise ProviderAmbiguousError("provider_bad_response")
+
+        usage = body.get("usage")
+        tokens_in = _non_negative_int(usage.get("input_tokens")) if isinstance(usage, dict) else None
+        tokens_out = _non_negative_int(usage.get("output_tokens")) if isinstance(usage, dict) else None
+        if tokens_in is None or tokens_out is None:
+            raise ProviderAmbiguousError("provider_usage_missing")  # paid, but not by an amount we can trust
+
+        generation = body.get("status")
+        if generation not in (None, "completed", "incomplete"):
+            raise ProviderAmbiguousError("provider_generation_failed")
+        output = body.get("output")
+        if not isinstance(output, list):
+            raise ProviderAmbiguousError("provider_bad_response")
+        pieces: list[str] = []
+        refused = False
+        for item in output:
+            if not isinstance(item, dict) or item.get("type") != "message":
+                continue
+            for part in item.get("content") or []:
+                if not isinstance(part, dict):
+                    raise ProviderAmbiguousError("provider_bad_response")
+                if part.get("type") == "refusal":
+                    refused = True
+                elif part.get("type") == "output_text":
+                    if not isinstance(part.get("text"), str):
+                        raise ProviderAmbiguousError("provider_bad_response")
+                    pieces.append(part["text"])
+        reason = (body.get("incomplete_details") or {}).get("reason") if generation == "incomplete" else None
+        if refused or reason == "content_filter":
+            finish = "refusal"
+        elif generation == "incomplete":
+            finish = "length"  # truncated output is never trusted by the gateway
+        else:
+            finish = "stop"
+        model = body.get("model")
+        return ModelResponse(
+            text="".join(pieces),
+            usage=Usage(tokens_in, tokens_out),
+            model=model if isinstance(model, str) and model else request.model,
+            provider=self.name,
+            finish_reason=finish,
+            provider_request_id=_safe_id(body.get("id")) or _safe_id(response.headers.get("x-request-id")),
+        )

@@ -56,7 +56,9 @@ select count(*) filter (where attempts > 1) retried, count(*) total from model_u
 - **Audit**: action `ai.call` (model, provider, tier, attempts, outcome, step). **Logs**: `advisorai.ai` lines with
   outcome, model, tier, tokens, latency and ids; never a prompt, response or document text.
 - **In-process counters** (`gateway.metrics.snapshot()`): `calls_ok`, `provider_calls`, `provider_errors`, `retries`,
-  `schema_failures`, `pii_blocked`, `redactions`, `input_tokens`, `output_tokens`, `cost_micro_usd`, `failed.<code>`.
+  `schema_failures`, `pii_blocked`, `redactions`, `input_tokens`, `output_tokens`, `cost_micro_usd`, `failed.<code>`,
+  `provider_ambiguous` (a sent call whose outcome is unknown: never retried, recorded at its worst-case cost),
+  `ledger_write_failed`, `budget_reservation_held`, `budget_ledger_blocked` (see ADR 0012, accounting invariant).
 
 ## Deferred (and why)
 

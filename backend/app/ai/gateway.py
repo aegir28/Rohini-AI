@@ -104,17 +104,12 @@ class GatewayConfig:
     schema_retries: int = 1  # extra provider calls when the output fails validation
     backoff_base_s: float = 1.0
     run_budget_micro_usd: int = 0  # 0 = no cap
-    # `allow_unverified_synthetic` or `require_verified` (see registry.ProviderPolicy).
-    privacy_policy: str = "allow_unverified_synthetic"
     # `synthetic_only` (the prototype) or `real_data`. Real data is structurally stricter: see `_plan`.
     data_mode: str = "synthetic_only"
 
     def __post_init__(self) -> None:
         if self.data_mode not in ("synthetic_only", "real_data"):
             raise AIConfigError("unknown_data_mode")
-        if self.data_mode == "real_data" and self.privacy_policy != "require_verified":
-            # Fail closed even if a caller builds a gateway by hand and forgets the policy.
-            raise AIConfigError("real_data_requires_verified_policy")
 
 
 # Failures worth trying the next candidate for: the provider could not answer, or its answer was unusable.
@@ -166,7 +161,7 @@ class AIGateway:
         allowed = [
             c
             for c in available
-            if self._registry.provider_policy(c.provider).allowed_under(self._config.privacy_policy)
+            if self._registry.provider_policy(c.provider).permitted
             # Real data: only a provider whose retention status the project HOLDS as verified. The offline
             # fake (`not_applicable`) passes `require_verified` for synthetic work but never qualifies here.
             and (
@@ -223,6 +218,7 @@ class AIGateway:
                         attempt_started,
                         failed.error.code,
                         entry_key,
+                        failed.unbilled_estimate,
                     )
                     last_error = failed.error
                     if failed.error.code in FALLBACK_CODES and index < len(chain) - 1:
@@ -289,10 +285,12 @@ class AIGateway:
             max_output_tokens=max_output,
             timeout_s=self._config.request_timeout_s,
         )
+        estimate_for_ambiguous: int | None = None
         try:
             estimate = spec.cost_micro_usd(
                 Usage(estimate_input_tokens("".join(m.content for m in messages)), max_output)
             )
+            estimate_for_ambiguous = estimate
             if (
                 request.max_call_cost_micro_usd
                 and estimate is not None
@@ -300,7 +298,9 @@ class AIGateway:
             ):
                 raise GatewayError("call_cost_cap_exceeded")
             if self._guard is not None:
-                held.token = await self._guard.reserve(estimate)
+                # Worst case for this candidate: every allowed paid re-ask (schema retries) is a paid call.
+                worst = None if estimate is None else estimate * (self._config.schema_retries + 1)
+                held.token = await self._guard.reserve(worst)
             provider = self._providers[candidate.provider]
             output: T | None = None
             schema_failures = 0
@@ -309,6 +309,9 @@ class AIGateway:
                 attempts += used_attempts
                 usage = usage + response.usage
                 self._budget.charge(ctx.run_id, spec.cost_micro_usd(response.usage))
+                if response.finish_reason == "refusal":
+                    # A refusal is final: no re-ask (another paid call) and never shopped around.
+                    raise GatewayError("provider_refused")
                 output = self._parse(request.schema, response)
                 if output is None:
                     schema_failures += 1
@@ -318,7 +321,8 @@ class AIGateway:
                     if self._budget.exceeded(ctx.run_id):
                         raise GatewayError("budget_exceeded")
         except GatewayError as exc:
-            raise _CandidateError(exc, usage, attempts) from None
+            unknown = estimate_for_ambiguous if exc.ambiguous else None
+            raise _CandidateError(exc, usage, attempts, unknown) from None
         return output, usage, attempts
 
     # ── steps ──────────────────────────────────────────────────────────────────────────────────
@@ -359,6 +363,10 @@ class AIGateway:
             except ProviderError as exc:
                 last = exc
             self.metrics.incr("provider_errors")
+            if last.ambiguous:
+                # Sent, outcome unknown: it may have been billed. Never retried (that could pay twice).
+                self.metrics.incr("provider_ambiguous")
+                raise GatewayError(last.code, ambiguous=True)
             if not last.retryable:
                 raise GatewayError(last.code)
             if attempt < self._config.max_attempts:
@@ -390,11 +398,18 @@ class AIGateway:
         started: float,
         outcome: str,
         entry_key: str | None = None,
+        unbilled_estimate: int | None = None,
     ) -> int:
         latency_ms = int((time.monotonic() - started) * 1000)
         ctx = request.context
         model = spec.id if spec else "unresolved"
         cost = spec.cost_micro_usd(usage) if spec else None
+        if unbilled_estimate is not None:
+            # An ambiguous call: its real cost is unknown, so the worst-case estimate IS its recorded cost
+            # (the row's outcome says so). It can only over-count, never under-count.
+            cost = (cost or 0) + unbilled_estimate
+            outcome = f"ambiguous_{outcome}"[:64]
+            self._budget.charge(ctx.run_id, unbilled_estimate)
         self.metrics.incr("input_tokens", usage.input_tokens)
         self.metrics.incr("output_tokens", usage.output_tokens)
         if cost:
@@ -435,7 +450,7 @@ class AIGateway:
                     )
                 )
             except LedgerWriteError:
-                if usage.input_tokens or usage.output_tokens or outcome == "success":
+                if usage.input_tokens or usage.output_tokens or outcome == "success" or unbilled_estimate:
                     raise  # a call that cost something must be on the ledger
                 logger.error("zero-cost usage row not written (request %s)", ctx.request_id)
         if self._audit is not None and ctx.owner_user_id is not None:
@@ -459,6 +474,10 @@ class AIGateway:
 class _CandidateError(Exception):
     """Internal: one candidate failed. Carries the error and what it already cost."""
 
-    def __init__(self, error: GatewayError, usage: Usage, attempts: int) -> None:
+    def __init__(
+        self, error: GatewayError, usage: Usage, attempts: int, unbilled_estimate: int | None = None
+    ) -> None:
         super().__init__(error.code)
         self.error, self.usage, self.attempts = error, usage, attempts
+        # AMBIGUOUS failure only: worst-case cost of the call whose outcome is unknown (recorded as its cost).
+        self.unbilled_estimate = unbilled_estimate
