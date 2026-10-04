@@ -47,6 +47,11 @@ export function ReportView({ report, caseId }: { report: PatientReport; caseId: 
 
   return (
     <div>
+      {report.review_status === "needs_review" && (
+        <p role="note" data-testid="report-needs-review" className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          This report is marked for review: some of its wording is harder to read than we aim for. Please go through it with a person before you rely on it.
+        </p>
+      )}
       <div className="no-print mb-2 flex justify-end">
         <button
           type="button"

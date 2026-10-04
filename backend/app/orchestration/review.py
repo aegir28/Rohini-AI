@@ -9,13 +9,20 @@ guarantees, whatever a reviewer model returns:
    certainty, no invented citation.
 3. Disagreement and missing information are PRESERVED by construction: any cross-review row of those kinds
    that no reviewer item covers is added back as a fixed-text item. A model cannot smooth a conflict away.
-4. If the reviewer is unavailable or unusable, a fallback synthesis is assembled from the verified claims
+4. Every item is RE-VERIFIED against what it cites (`verify_items`), with the same deterministic floor evidence
+   verification uses: a valid citation is not enough. The numbers an item states must appear in the cited
+   record, the item must share its content with the cited claims, the record's own facts and the cross-review
+   rows it rests on, and it may not turn an affirmative record into a negative statement. An item that fails
+   is removed (counted by reason, text never kept); it is never "repaired".
+5. If the reviewer is unavailable or unusable, a fallback synthesis is assembled from the verified claims
    themselves (`produced_by: "fallback"`): nothing is invented and the pipeline continues.
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
+from app.evidence.contracts import EvidenceItem
 from app.orchestration.contracts import ReviewItem, ReviewModelOutput, SynthesisArtifact
+from app.orchestration.verification import PARTIAL, negates, overlap_ratio, unsupported_numbers
 from app.orchestration.wire import make
 from app.safety.output_lint import TextKind, lint_text
 from app.schemas.cross_review import CrossReviewData
@@ -41,6 +48,9 @@ SECTIONS_FOR_GROUP: dict[str, tuple[int, ...]] = {
     "medication": (6, 11),
     "proposal": (7,),
 }
+# A reviewer rewrites a fact in the patient's voice ("Your records show you take ..."), so the record's own words
+# are a smaller share of the sentence than in a specialist's claim: 0.4 here, against 0.6 for a specialist claim.
+FACT_OVERLAP = 0.4
 _STATUS_CONFIDENCE = {"supported": "high", "partially_supported": "moderate", "unclear": "low"}
 
 
@@ -106,6 +116,93 @@ def validate_items(
             or any(d.startswith("f_") or d in ok_ids for d in item.derived_from)
         ):
             item = item.model_copy(update={"kind": "interpretation"})
+        kept.append(item)
+    return kept, dropped
+
+
+def _source_pool(
+    item: ReviewItem,
+    claim_by_id: Mapping[str, Claim],
+    cross: CrossReviewData,
+    reports: Iterable[SpecialistReport],
+    evidence_by_fact: Mapping[str, EvidenceItem],
+    record_text: Mapping[str, str],
+) -> str:
+    """Everything the item's citations actually say: the cited claims (already verified), the record items and
+    structured facts under them, the cross-review rows, and the specialists' own uncertainties / gaps."""
+    parts: list[str] = []
+    reports = list(reports)
+    rows = {r.id: r for r in cross.rows}
+    row_by_item: dict[str, list[str]] = {}
+    for r in cross.rows:
+        for i in r.item_ids:
+            row_by_item.setdefault(i, []).append(r.id)
+
+    def add_fact(fact_id: str) -> None:
+        ev = evidence_by_fact.get(fact_id.removeprefix("ev_"))
+        if ev is not None:
+            parts.append(ev.snippet)
+        if fact_id in record_text:
+            parts.append(record_text[fact_id])
+
+    for d in item.derived_from:
+        claim = claim_by_id.get(d)
+        if claim is not None and not claim.removed:
+            parts.append(claim.text)
+            for fid in claim.patient_fact_ids:
+                add_fact(fid)
+        add_fact(d)
+        row = rows.get(d)
+        if row is not None:
+            parts.append(row.topic)
+            parts.append(row.summary)
+            parts.extend(p.reasoning for p in row.perspectives)
+        for rid in row_by_item.get(d, ()):
+            parts.append(rows[rid].topic)
+        for rep in reports:
+            for u in rep.uncertainties:
+                if d == f"unc_{rep.specialist}_{u.id}":
+                    parts.append(u.text)
+            for m in rep.missing_info:
+                if d == f"miss_{rep.specialist}_{m.id}":
+                    parts.extend([m.item, m.why_it_matters])
+    return " ".join(p for p in parts if p)
+
+
+def verify_items(
+    items: Iterable[ReviewItem],
+    claims: list[Claim],
+    cross: CrossReviewData,
+    reports: Iterable[SpecialistReport],
+    evidence: Iterable[EvidenceItem],
+    record_text: Mapping[str, str],
+) -> tuple[list[ReviewItem], dict[str, int]]:
+    """Re-verify reviewer items against what they cite. Returns (items that hold, dropped-by-reason)."""
+    claim_by_id = {c.id: c for c in claims}
+    reports = list(reports)
+    by_fact = {e.id.removeprefix("ev_"): e for e in evidence}
+    kept: list[ReviewItem] = []
+    dropped: dict[str, int] = {}
+
+    def drop(code: str) -> None:
+        dropped[code] = dropped.get(code, 0) + 1
+
+    for item in items:
+        pool = _source_pool(item, claim_by_id, cross, reports, by_fact, record_text)
+        if not pool.strip():
+            drop("reviewer_no_checkable_source")
+            continue
+        if unsupported_numbers(item.text, pool):
+            drop("reviewer_number_not_in_source")
+            continue
+        # A fact restates the record and must stay close to it; an interpretation may add connecting words.
+        need = FACT_OVERLAP if item.kind == "patient_fact" else PARTIAL
+        if overlap_ratio(item.text, pool) < need:
+            drop("reviewer_not_supported_by_source")
+            continue
+        if negates(item.text) and not negates(pool):
+            drop("reviewer_negation_not_in_source")
+            continue
         kept.append(item)
     return kept, dropped
 

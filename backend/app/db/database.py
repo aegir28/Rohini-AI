@@ -50,6 +50,9 @@ class SystemOperation(StrEnum):
     AI_USAGE_RECORD = "ai.usage_record"
     # Read-only totals of the usage ledger (migration 20261007000001): the cumulative budget guard.
     AI_USAGE_READ = "ai.usage_read"
+    # Atomic budget reservation across processes (migration 20261009000001): EXECUTE on two SECURITY DEFINER
+    # functions, no table privilege.
+    AI_BUDGET_RESERVE = "ai.budget_reserve"
     # n8n orchestration (migration 20261007000002): active-run case reads, artifact append, run extras.
     ORCHESTRATION = "orchestration.run"
 

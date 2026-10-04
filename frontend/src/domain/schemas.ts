@@ -344,6 +344,9 @@ export const PatientReportSchema = z
     runId: Id,
     generatedAt: IsoDate,
     sections: z.array(ReportSectionSchema),
+    // "needs_review": the report did not meet the readability requirement; it must be shown as such.
+    review_status: z.enum(["ready", "needs_review"]).optional(),
+    review_reasons: z.array(z.string().regex(/^[a-z][a-z0-9_]{0,63}$/)).optional(),
   })
   .refine((r) => r.sections.length === 19 && r.sections.every((s, i) => s.number === i + 1), {
     message: "a report has exactly the 19 blueprint sections, numbered 1..19 in order",

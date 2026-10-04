@@ -37,6 +37,46 @@ The review found three medium gaps against "configuration-driven and extensible"
 
 Still hard-coded, deliberately: the *handlers* (capabilities) are Python; the patient-facing progress grouping in the
 frontend maps step numbers 1..14 to five groups (steps of other workflows outside 1..14 are not grouped; groups
-with no steps are hidden); the native engine (ADR 0008) still has its own 14-step rule. Not changed: the other
-gaps from the review (reviewer-text re-verification, reading-level enforcement, structural privacy gate,
-cross-process budget reservations).
+with no steps are hidden); the native engine (ADR 0008) still has its own 14-step rule.
+
+## Hardening after PR #15, and the first LIVE n8n run
+The four remaining quality gaps from the review are closed, then the workflows were run in a real n8n:
+4. **Reviewer text was only checked for valid citations.** → every reviewer item is re-verified against what it
+   cites (`review.verify_items`, same deterministic floor as evidence verification): a number the cited record
+   does not contain, text that shares too little with the cited claims/facts/cross-review rows, or an affirmative
+   record turned negative is removed (counted by reason, never repaired). Tests: `test_reviewer_reverification.py`.
+5. **Reading level was reported, not enforced.** → `registry/orchestration.yaml: reading` (overall and per-section
+   Flesch-Kincaid limits, `when_unmet`). After one simplification pass (a rewrite is kept per item only if it adds
+   no number and no negation) a report still above the limit is marked `review_status: needs_review` with reasons
+   and a plain note, the stage is `unavailable` and the run `partial`; with `when_unmet: fail` the stage fails safely
+   and only a `report_draft` artifact (never served as the report) is kept. Content is never changed to win a
+   score. Tests: `test_reading_level_enforcement.py`. Bare terms (a medicine name) are not scored as sentences.
+6. **The privacy policy was a setting, not a structure.** → `data_mode=real_data` exists only as a fail-closed value
+   (`app/ai/privacy_gate.py`): it needs `require_verified`, a provider whose retention status is strictly `verified`
+   in `registry/models.yaml` (which now requires a source, a check date and an `approval_reference`, or the registry
+   will not load), enabled and priced models for every task with only verified providers in every chain, the budget
+   guard and its ledger. The offline fake is never a real-data provider. It is enforced in `Settings`, in
+   `build_gateway` and per call in the gateway; the database lock (ADR 0004) is unchanged. No provider is verified.
+   Tests: `test_privacy_gate.py` (each unsafe combination closes the gate).
+7. **Budget reservations were per process.** → `public.ai_budget_reserve/release` (migration `20261009000001`):
+   one advisory-locked, atomic check-and-insert across every backend process, with a ttl so a dead worker cannot lock
+   the budget; the system role can only EXECUTE them. The gateway releases a reservation after the usage row is
+   written. Unpriced models are still refused; 50/80/95 % alerts unchanged. Tests: `test_budget_reservation.py`
+   (integration, 4 separate pools, exactly the budget's worth granted), pgTAP `07`.
+
+**Live n8n smoke test** (`backend/tests/smoke/`, `docs/n8n.md`): the five workflows were imported, published and run
+in n8n 2.35.7 against the real backend, PostgreSQL (real roles, RLS), AI Gateway and ledger with the offline fake
+provider. It found one real defect that no offline test could: specialist model calls were **not recorded in the
+usage ledger** (`node` was `agent:<id>`, which the `model_usage_node_check` pattern rejects; the sink logs and
+continues, so the budget silently under-counted). Fixed (`agent.<id>`), with a test that checks every ledger
+node/purpose against the migration's own patterns. Everything else behaved as designed; see `docs/n8n.md`.
+
+**Ledger integrity (follow-up).** A ledger write failure is no longer logged-and-swallowed: the call fails closed
+(`ledger_unavailable`), its reservation is held durably and new reservations pause (ADR 0012, "Accounting
+invariant"; migration `20261010000001`; `test_ledger_fail_closed.py`, integration and live tests).
+
+Remaining gaps: a process that dies between a provider answer and its ledger write is covered only by the
+reservation ttl; the smoke test covers n8n 2.35.7 with the fake provider only
+(no real provider call has ever been made, zero retention is unverified for every provider); no OCR, embeddings/RAG;
+the second-opinion comparison is not built; the frontend is not wired to the report endpoints (it does show a
+`needs_review` banner when given one); clinical prompts are unreviewed.

@@ -59,6 +59,7 @@ from app.orchestration.contracts import (
 from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.promptstore import PromptError, load, specialist_prompt
 from app.orchestration.store import CaseInputs, OrchestrationStore, RunRecord
+from app.orchestration.verification import negates, unsupported_numbers
 from app.orchestration.wire import make
 from app.orchestration.workflows import (
     StageDef,
@@ -74,7 +75,6 @@ from app.router.router import Router
 from app.router.signals import SignalExtractor
 from app.router.strategies import RegistryRuleStrategy
 from app.safety.output_lint import lint_document
-from app.safety.readability import MAX_GRADE
 from app.schemas.cross_review import CrossReviewData
 from app.schemas.evidence import Claim
 from app.schemas.medication_review import MedicationReview
@@ -235,7 +235,9 @@ class OrchestrationService:
             return StageResult.model_validate({**cached.payload, "cached": True})
         if run.cancel_requested or run.status not in ("queued", "running"):
             await self._store.set_step(run_id, stage_id, "skipped", note="cancelled")
-            return self._result(run_id, stage_id, "cancelled", "run_cancelled")
+            return self._result(
+                run_id, stage_id, "cancelled", "run_cancelled" if run.cancel_requested else "run_not_active"
+            )
         steps = await self._store.step_statuses(run_id)
         if any(steps.get(dep, ("pending", None, None))[0] not in _FINISHED for dep in spec.depends_on):
             return await self._failed(run_id, stage_id, spec.critical, "dependency_not_met", False)
@@ -637,7 +639,8 @@ class OrchestrationService:
         if item_id not in {i.id for i in plan.items}:
             raise StageError("item_not_planned")
         if run.cancel_requested or run.status not in ("queued", "running"):
-            return self._item_result(run_id, stage_id, item_id, "cancelled", "run_cancelled", False)
+            why = "run_cancelled" if run.cancel_requested else "run_not_active"
+            return self._item_result(run_id, stage_id, item_id, "cancelled", why, False)
         spec = (await self._definition(run)).stage(stage_id)
         handler = self._handlers[spec.handler]
         assert handler.item is not None
@@ -727,7 +730,7 @@ class OrchestrationService:
                     task="specialist",
                     max_output_tokens=spec.max_output_tokens,
                     max_call_cost_micro_usd=spec.max_call_cost_micro_usd,
-                    context=self._ctx(run, f"agent:{agent_id}", f"specialist.{agent_id}"),
+                    context=self._ctx(run, f"agent.{agent_id}"[:64], f"specialist.{agent_id}"[:64]),
                 )
             )
         except GatewayError as exc:
@@ -968,6 +971,13 @@ class OrchestrationService:
             kept, dropped = review.validate_items(
                 review.model_output_items(result.output), ver.claims, ok_ids, removed
             )
+            # A valid citation is not enough: re-verify what each item SAYS against what it cites.
+            ctx = await self._load(run, "case_context", CaseContext)
+            kept, unverified = review.verify_items(
+                kept, ver.claims, cross, reports, ctx.evidence_index, record_text(ctx.case)
+            )
+            for code, n in unverified.items():
+                dropped[code] = dropped.get(code, 0) + n
             if kept:
                 produced, items = "model", kept
         except GatewayError as exc:
@@ -976,8 +986,10 @@ class OrchestrationService:
             str(run.id), items, cross, produced_by=produced, reviewer=reviewer, dropped=dropped
         )
         await self._save(run, "synthesis", art, "synthesis_artifact.v1")
-        status, code = ("ok", None) if produced == "model" else ("unavailable", "reviewer_fallback")
-        return status, code, {"items": len(art.synthesis.items)}, {"escalated": escalated}
+        counts = {"items": len(art.synthesis.items), "reviewer_items_dropped": sum(dropped.values())}
+        if produced == "model":
+            return "ok", None, counts, {"escalated": escalated}
+        return "unavailable", "reviewer_fallback", counts, {"escalated": escalated}
 
     # ═══ stage 13: questions ═════════════════════════════════════════════════════════════════════════
     async def _questions(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
@@ -1044,20 +1056,32 @@ class OrchestrationService:
             if report.report_safety(built):
                 raise StageError("report_unsafe")
         grade = report.report_grade(built)
+        reading = self._policy.reading
+        findings = report.reading_findings(built, reading.max_grade, reading.max_section_grade)
+        counts = {
+            "grade_x10": int(grade * 10),
+            "removed_unsafe_items": len(violations),
+            "simplified": int(simplified),
+            "reading_findings": len(findings),
+        }
+        if findings and reading.when_unmet == "fail":
+            # Fail safely: no report is served as final, but the faithful draft is kept for a person to review.
+            await self._store.put_artifact(run.id, "report_draft", "-", "report.v1", "ok", _dump(built))
+            raise StageError("reading_level_not_met")
+        built = report.mark_review_status(built, findings)
+        if report.report_safety(built):
+            raise StageError("report_unsafe")
         await self._store.put_artifact(run.id, "report", "-", "report.v1", "ok", _dump(built))
-        return (
-            "ok",
-            None,
-            {
-                "grade_x10": int(grade * 10),
-                "removed_unsafe_items": len(violations),
-                "simplified": int(simplified),
-            },
-            {"reading_level_ok": grade <= MAX_GRADE},
-        )
+        flags = {"reading_level_ok": not findings}
+        if findings:
+            # Shipped but NOT as a normal final report: the stage is unavailable (so the run is `partial`)
+            # and the report itself says `needs_review`.
+            return "unavailable", "reading_level_not_met", counts, flags
+        return "ok", None, counts, flags
 
     async def _simplify_if_hard(self, run: RunRecord, built: PatientReport) -> tuple[PatientReport, bool]:
-        if report.report_grade(built) <= MAX_GRADE:
+        reading = self._policy.reading
+        if not report.reading_findings(built, reading.max_grade, reading.max_section_grade):
             return built, False
         items = {i.id: i.text for s in built.sections for i in s.items if i.id and i.kind != "template"}
         try:
@@ -1073,7 +1097,14 @@ class OrchestrationService:
             )
         except GatewayError:
             return built, False
-        new = {s.id: s.text for s in result.output.items if s.id in items}
+        # A rewrite is kept per item and only if it stays faithful: no number the original did not have, no
+        # negation the original did not have. Anything else keeps the original wording (reading level is never
+        # bought with a changed fact).
+        new = {
+            s.id: s.text
+            for s in result.output.items
+            if s.id in items and _faithful_rewrite(items[s.id], s.text)
+        }
         sections = [
             sec.model_copy(
                 update={
@@ -1120,6 +1151,11 @@ def _selection(agent_id: str, priority: str, reason: str) -> Any:
     from app.schemas.routing import RoutingSelection
 
     return RoutingSelection(specialist=agent_id, priority=priority, reason=reason)  # type: ignore[arg-type]
+
+
+def _faithful_rewrite(original: str, rewrite: str) -> bool:
+    """A simplified sentence may not add a number or a negation the original did not have."""
+    return not unsupported_numbers(rewrite, original) and not (negates(rewrite) and not negates(original))
 
 
 def _strip_unsafe(built: PatientReport) -> PatientReport:

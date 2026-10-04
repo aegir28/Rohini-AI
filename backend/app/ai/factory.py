@@ -1,7 +1,8 @@
 """Build the gateway from settings: where a provider is chosen and where the key is read."""
 
-from app.ai.budget import BudgetGuard, LedgerBudgetGuard, SpendReader, inr_to_micro_usd
+from app.ai.budget import BudgetGuard, LedgerBudgetGuard, ReservationStore, SpendReader, inr_to_micro_usd
 from app.ai.gateway import AIGateway, GatewayConfig
+from app.ai.privacy_gate import GateInputs, require_open
 from app.ai.provider import Provider
 from app.ai.providers.fake import FakeProvider
 from app.ai.providers.openai import OpenAIProvider
@@ -30,15 +31,31 @@ def build_gateway(
     sink: UsageSink | None = None,
     audit: AuditRecorder | None = None,
     spend_reader: SpendReader | None = None,
+    reservation_store: ReservationStore | None = None,
 ) -> AIGateway:
     registry = ModelRegistry.from_file(settings.ai_models_file)
+    # Belt to Settings' braces: a gateway for real data is never built unless the privacy gate is open.
+    require_open(
+        GateInputs(
+            data_mode=settings.data_mode,
+            privacy_policy=settings.ai_privacy_policy,
+            provider=settings.ai_provider,
+            total_budget_inr_positive=settings.ai_total_budget_inr > 0,
+            system_database_configured=settings.system_database_url is not None,
+        ),
+        registry,
+    )
     provider = provider or build_provider(settings)
     guard: BudgetGuard | None = None
-    if settings.ai_total_budget_inr > 0 and spend_reader is not None:
+    if settings.ai_total_budget_inr > 0 and (spend_reader is not None or reservation_store is not None):
+        # With a reservation store (Postgres) the reservation is atomic across every backend process; the
+        # reader-only form keeps reservations in this process (tests and the offline demo).
         guard = LedgerBudgetGuard(
             inr_to_micro_usd(settings.ai_total_budget_inr, settings.ai_inr_per_usd),
             spend_reader,
+            store=reservation_store,
             reserve_fraction=settings.ai_budget_reserve_fraction,
+            reservation_ttl_seconds=settings.ai_budget_reservation_ttl_seconds,
         )
     elif settings.ai_provider != "fake":
         # Settings already demands the ledger for a live provider; this is the belt to that braces.
@@ -53,6 +70,7 @@ def build_gateway(
             schema_retries=settings.ai_schema_retries,
             run_budget_micro_usd=int(settings.ai_run_budget_usd * _MICROS),
             privacy_policy=settings.ai_privacy_policy,
+            data_mode=settings.data_mode,
         ),
         sink=sink,
         audit=audit,

@@ -138,6 +138,28 @@ def _numbers(text: str) -> set[str]:
     return {n for n in found if len(n) > 1}
 
 
+def overlap_ratio(text: str, evidence_text: str) -> float:
+    """Share of `text`'s content words that appear in `evidence_text` (0..1)."""
+    words = content_words(text)
+    return len(words & content_words(evidence_text)) / max(len(words), 1)
+
+
+def unsupported_numbers(text: str, evidence_text: str) -> set[str]:
+    """Numbers `text` commits to that `evidence_text` does not contain (see `_numbers`)."""
+    return _numbers(text) - _numbers(evidence_text)
+
+
+_NEGATION = frozenset(
+    ["no", "not", "without", "denies", "denied", "absent", "negative", "never", "none", "nor"]
+)
+
+
+def negates(text: str) -> bool:
+    """Whether `text` states something negative. Stop-words are dropped by `content_words`, so negation is
+    detected on the raw words."""
+    return any(w in _NEGATION for w in re.findall(r"[a-z']+", text.lower().replace("n't", " not")))
+
+
 @dataclass(frozen=True, slots=True)
 class Verdict:
     status: VerificationStatus
@@ -170,8 +192,7 @@ def judge(
     # The quoted snippet plus what the structured record says about the same fact (value, unit, date): a
     # claim is checked against everything the record holds for the facts it cites, not only the quote.
     evidence_text = " ".join(f"{evidence_by_fact[f].snippet} {(record_text or {}).get(f, '')}" for f in facts)
-    claim_words = content_words(text)
-    overlap = len(claim_words & content_words(evidence_text)) / max(len(claim_words), 1)
+    overlap = overlap_ratio(text, evidence_text)
     claim_numbers, evidence_numbers = _numbers(text), _numbers(evidence_text)
     if claim_numbers and evidence_numbers and not claim_numbers <= evidence_numbers:
         if overlap >= 0.3:

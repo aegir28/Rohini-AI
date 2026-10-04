@@ -18,3 +18,11 @@ Configuration, not code. Everything that shapes the analysis pipeline lives here
 - `orchestration.yaml`: policy defaults (limits, escalation thresholds, retry, timeouts) the stage graph inherits.
 
 Prompts live in `backend/app/orchestration/prompts/` (shared) and `backend/app/agents/prompts/`.
+
+
+## Reading level and verified providers
+`orchestration.yaml: reading` sets the patient report's readability requirement (`max_grade`, `max_section_grade`,
+`when_unmet: needs_review|fail`). `models.yaml: providers.<name>.data_handling.zero_retention: verified` is accepted
+only with `source`, `checked_on` and `approval_reference`; without all three the registry will not load. Real data
+(`ADVISORAI_DATA_MODE=real_data`) is refused unless the privacy gate (`backend/app/ai/privacy_gate.py`) finds every
+condition satisfied; no provider in this repository is verified.

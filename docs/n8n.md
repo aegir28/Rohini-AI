@@ -47,7 +47,9 @@ Internal (signed, hidden from OpenAPI): `/internal/orchestrator/v1/runs/{id}/beg
 ## Local development
 1. Backend: `cd backend && uv run uvicorn app.main:app`, with the n8n variables above and `AI_PROVIDER=fake`.
 2. n8n: `npx n8n` (or Docker) with the environment above; import each file:
-   `n8n import:workflow --input=n8n/workflows/advisorai-00-master.json` (repeat for all five). Code nodes call the backend with `this.helpers.httpRequest`; this has not been run in a live n8n.
+   `n8n import:workflow --input=n8n/workflows/advisorai-00-master.json` (repeat for all five), then
+   `n8n publish:workflow --id=<workflow id>` (n8n 2.x; `activate` was renamed) and restart n8n. Code nodes call the
+   backend with `this.helpers.httpRequest`. Verified live on n8n 2.35.7 (below).
 3. Activate in this order: 05, 10, 20, 90, then 00. Deactivate 00 first to stop accepting runs.
 4. Without n8n: tests drive the same API with `drive()` (`backend/tests/orch_support.py`).
 
@@ -57,5 +59,46 @@ sides; n8n execution data saving is off for successful runs (set in the exports)
 every call is signature- and timestamp-checked. Re-run `generate_workflows.py` after any change and commit.
 
 ## Operations
+Readiness: n8n's `/healthz` answers before the published workflows' webhooks are registered (the live test saw a 404
+for several seconds, longer on a cold start). Treat n8n as ready when `POST /webhook/advisorai-case-analysis`
+answers anything other than 404; a start sent earlier makes the backend fail the run with `orchestrator_unavailable`.
 Stuck run (n8n restarted): `POST /analysis/{id}/resume` (completed stages are not redone). Stop a run:
 `POST /analysis/{id}/cancel` (takes effect at the next stage/agent). A crashed master is failed by workflow 90.
+
+
+## Live smoke test (n8n 2.35.7, fake provider)
+`backend/tests/smoke/` runs the real thing: n8n (sanitised environment: only `ADVISORAI_API_BASE_URL`,
+`ADVISORAI_N8N_HMAC_SECRET`, `ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS` and n8n's own settings), the FastAPI backend, the
+backend capability API, the AI Gateway with its ledger and budget guard, PostgreSQL with the real `app_backend` /
+`app_system` roles and RLS. Only three things are doubles: the model provider (the offline `FakeProvider`: no
+network, no key, no cost), and Supabase's JWKS and Storage endpoints (tiny HTTP stubs; the JWT check and the
+storage client are the production code). Two test-only additions in the launcher: two agents are enabled in this
+process (all ship disabled) and an ASGI wrapper that injects faults (503, delays, corrupted replies) and logs every
+request. It starts nothing in production and is skipped unless you provide an n8n binary.
+
+    supabase/native/run.sh up                       # local Postgres, prints the admin URL
+    npm install n8n                                  # anywhere outside the repo
+    export ADVISORAI_TEST_ADMIN_DATABASE_URL=postgresql+asyncpg://postgres@127.0.0.1:54322/advisorai
+    export ADVISORAI_TEST_N8N_BIN=/path/to/node_modules/.bin/n8n
+    cd backend && pytest tests/smoke -v
+
+What it proves (each is a test): the five workflows import and publish; a run started through FastAPI is executed by
+n8n to `complete` in the order the backend's descriptors give; every n8n call is signed; the conditional stage
+(`vision_ocr`, `needs_ocr` false) is skipped by n8n with `condition_not_met:needs_ocr` preserved, and a flag-driven
+skip (`cross_review` when only one specialist is usable) works; the generic fan-out ran one plan, one call per
+specialist, then fanned in; every model call went n8n → backend → gateway → fake provider and is in the ledger; the
+report and artifacts are persisted and served; unsigned, wrongly signed, stale, future, tampered and
+replayed-on-another-path calls are refused by the backend, and unsigned/badly signed starts are refused by n8n;
+a retried start returns the same run and n8n runs it once; finished stages of an active run return the stored result
+and are never re-billed; a transient 503 is retried after the configured backoff; a stage that times out is retried
+and the retry is served from the stored result (one model call); a persistent failure of a critical stage fails the
+run with nothing after it executed and no report; one failed specialist gives a `partial` run with the specialist
+recorded `unavailable` and no invented output; a second workflow definition (`second_opinion`) runs through the
+unchanged master; a ledger write failure fails the call, holds its budget reservation and fails the run with nothing invented; a master that crashes is failed by workflow 90; a run whose n8n was SIGKILLed mid-run is resumed
+without redoing completed work; n8n's process environment holds no provider key, database URL or service-role key,
+its database holds no credential and no provider/database node, its only outbound connections (sampled during a
+whole run) are to the backend, and none of the canary secrets (provider key, service-role key, HMAC secret, both
+database passwords) appears in n8n's log or storage, the backend log or the request log.
+
+What it does NOT prove: any real provider call (none has ever been made), zero retention of any provider, behaviour
+on other n8n versions or under load, or that the stubs match Supabase byte for byte.

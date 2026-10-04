@@ -46,8 +46,20 @@ class Timeouts(_Strict):
     agent_seconds: Annotated[int, Field(ge=10, le=600)]
 
 
+class Reading(_Strict):
+    """The readability requirement of the patient report (Flesch-Kincaid grade of its prose)."""
+
+    max_grade: Annotated[float, Field(ge=4, le=12)]
+    # No single section may be harder than this, even when the whole report averages under `max_grade`.
+    max_section_grade: Annotated[float, Field(ge=4, le=14)]
+    # What a report that cannot meet it becomes: `needs_review` (shipped, plainly marked, run `partial`) or
+    # `fail` (the report stage fails safely; the unmodified draft is kept as an artifact, never served as final).
+    when_unmet: Literal["needs_review", "fail"]
+
+
 class OrchestrationPolicy(_Strict):
     version: Literal[1]
+    reading: Reading
     limits: Limits
     conditions: Conditions
     retry: Retry

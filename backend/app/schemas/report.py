@@ -54,6 +54,10 @@ class PatientReport(WireModel):
     run_id: Id
     generated_at: IsoDate
     sections: list[ReportSection]
+    # `ready`: the report meets the configured readability requirement. `needs_review`: it does not; it is
+    # marked as such and never presented as a normal final report. Absent on reports that predate the field.
+    review_status: Literal["ready", "needs_review"] | None = None
+    review_reasons: list[Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")]] | None = None
 
     @model_validator(mode="after")
     def _exactly_the_nineteen_sections(self) -> Self:

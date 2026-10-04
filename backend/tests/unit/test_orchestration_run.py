@@ -202,7 +202,7 @@ async def test_usage_is_recorded_per_call_with_run_case_agent_and_cost() -> None
     records = rig.usage.records
     assert records and all(r.run_id == str(rig.run_id) and r.case_id for r in records)
     nodes = {r.node_id for r in records}
-    assert {"agent:general_medicine", "agent:medication_safety", "fact_extraction", "interim_review"} <= nodes
+    assert {"agent.general_medicine", "agent.medication_safety", "fact_extraction", "interim_review"} <= nodes
     assert all(r.cost_micro_usd is not None for r in records)
     # identity never reached the provider
     assert all("@" not in m.content for req in rig.provider.requests for m in req.messages)
@@ -286,3 +286,25 @@ async def test_the_budget_guard_stops_calls_and_the_run_ends_honestly_instead_of
     assert result["finish"] == "failed" and len(rig.provider.requests) == 1
     art = await rig.store.get_artifact(rig.run_id, "specialist", "general_medicine")
     assert art is not None and art.payload["reason_code"] == "budget_exceeded"
+
+
+async def test_every_ledger_node_and_purpose_satisfies_the_database_constraints() -> None:
+    """The ledger rejects a `node`/`purpose` that does not match its CHECK pattern, and a rejected write is only
+    logged (a finished call must not fail), so a bad name would silently leave calls OUT of the budget. The live
+    n8n smoke test found exactly this (`agent:<id>`). The patterns are read from the migration itself."""
+    import re
+    from pathlib import Path
+
+    sql = (
+        Path(__file__).resolve().parents[3] / "supabase" / "migrations" / "20261006000001_model_usage.sql"
+    ).read_text()
+    node_re = re.search(r"node\s+text check \(node is null or node ~ '([^']+)'\)", sql)
+    purpose_re = re.search(r"purpose\s+text not null check \(purpose ~ '([^']+)'\)", sql)
+    assert node_re and purpose_re
+    rig = await make_rig()
+    await drive(rig)
+    records = rig.usage.records
+    assert records
+    for r in records:
+        assert r.node_id is not None and re.match(node_re.group(1), r.node_id), r.node_id
+        assert re.match(purpose_re.group(1), r.purpose), r.purpose

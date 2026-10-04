@@ -32,7 +32,14 @@ def model(provider: str, in_price: float = 1.0, out_price: float = 4.0, **kw: ob
 def registry(**extra: object) -> ModelRegistry:
     raw: dict[str, object] = {
         "providers": {
-            "alpha": {"data_handling": {"zero_retention": "verified"}},
+            "alpha": {
+                "data_handling": {
+                    "zero_retention": "verified",
+                    "source": "synthetic-test-fixture",
+                    "checked_on": "2026-01-01",
+                    "approval_reference": "TEST-ONLY",
+                }
+            },
             "beta": {
                 "data_handling": {
                     "zero_retention": "requestable",

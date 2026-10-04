@@ -34,9 +34,40 @@ Frontend → FastAPI → n8n → (backend capability API) → AI Gateway → pro
   claims never reach the report), cross-review that preserves disagreement (no voting), reviewer fallback.
 * **The native engine stays** for non-clinical use; it is not extended for clinical orchestration.
 
+* **Hardening and live validation (after the review).** Reviewer output is re-verified against what it cites; the
+  patient report's reading level is a configured requirement (`needs_review` or fail, never a silent normal
+  report); `data_mode=real_data` is structurally impossible unless a provider is *verified with evidence* and the
+  whole configuration passes the privacy gate; the cumulative budget is reserved atomically in Postgres so it holds
+  across backend processes. The workflows were then executed in a real n8n (docs/n8n.md, `backend/tests/smoke`).
+  n8n remains the one orchestration platform; nothing here adds another.
+
+## Accounting invariant (ledger integrity)
+**A model call is a success only if its cost is durably recorded; otherwise its worst-case cost stays counted.**
+* The usage sink FAILS CLOSED: a usage row that cannot be written raises `LedgerWriteError` (it used to be logged and
+  swallowed, which let a paid call vanish from the cumulative budget). Transient database errors are retried
+  (3 tries, short backoff); a permanent error or a call with no case context to record against is not retried.
+* Writes are idempotent: each gateway candidate attempt has an `entry_key` (`<call id>:<candidate index>`, unique per
+  call, stable across the sink's own retries) and the ledger has one row per key (`ON CONFLICT DO NOTHING`), so an
+  UNCERTAIN write that is retried can never double-count.
+* If a call that cost something (tokens spent, or a success) cannot be recorded, the gateway does NOT return its
+  output: it raises `ledger_unavailable`, never tries another model for it (no second paid call), HOLDS the call's
+  reservation (`ai_budget_hold`: it stops expiring and keeps counting, durably, until a person reconciles it) and
+  refuses new reservations for a cooldown (30 s, per process). The reservation is the call's worst-case cost, so a
+  hold can only over-count. A call that cost nothing (refused before the provider) keeps its original error.
+* A reservation is released only after the usage row is durable (unchanged). If the process dies between the provider
+  answer and the write, the reservation still counts until its ttl; that window (a crash at exactly that moment) is the
+  one remaining way a paid call can age out of the budget view, and is bounded by the ttl (default 30 min).
+* Retries above the gateway (n8n re-running a stage after `ledger_unavailable`) are new calls with new keys: the held
+  cost of the first stays counted and the second is counted on its own, so the budget is never UNDER-counted; the
+  provider may be paid twice, which is the price of not caching model output.
+* Reconciling a hold (operator): find them with
+  `select id, micro_usd, created_at from public.ai_budget_reservations where held;`, insert the missing
+  `model_usage` row if the call's real cost is known (or accept the worst-case), then
+  `select public.ai_budget_release('<id>');`.
+
 ## Consequences / gaps
 A genuinely new capability (a new kind of model step) still needs a handler in the backend; once it exists it is
-usable in any workflow. n8n JSON cannot be executed in this repo's CI (structure and contract tests only; `drive()` is a Python
-reference of the master flow). Second-opinion run lifecycle is designed (contracts, comparison builder,
+usable in any workflow. n8n JSON is still not executed in this repo's CI (structure and contract tests only; `drive()` is a Python
+reference of the master flow); it HAS been run live, locally, with the offline provider (`backend/tests/smoke`, opt-in). Second-opinion run lifecycle is designed (contracts, comparison builder,
 prompt) but has no stage service/workflow yet. No OCR, no embeddings/RAG (stages say `skipped`). The person's
 display name cannot be read on the system path, so known-identifier scrubbing is rule-based only.
