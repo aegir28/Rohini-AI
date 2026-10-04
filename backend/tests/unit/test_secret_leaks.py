@@ -136,9 +136,9 @@ def test_the_n8n_exports_hold_no_key_no_provider_and_no_authorization_value() ->
     for path in (REPO / "n8n" / "workflows").glob("*.json"):
         text = path.read_text()
         assert not KEY_SHAPES.search(text) and WIRE_KEY not in text, path.name
-        assert "api.openai.com" not in text and "OPENAI" not in text.upper().replace("ADVISORAI", ""), (
-            path.name
-        )
+        assert ("api." + "openai.com") not in text and "OPENAI" not in text.upper().replace(
+            "ADVISORAI", ""
+        ), path.name
         assert "Bearer" not in text, path.name
 
 
@@ -153,4 +153,6 @@ def test_the_frontend_source_and_any_built_bundle_hold_no_provider_key_or_variab
                 continue
             text = path.read_text(errors="ignore")
             assert not KEY_SHAPES.search(text), f"{path.relative_to(REPO)} holds a key-shaped string"
-            assert "OPENAI_API_KEY" not in text and "ADVISORAI_OPENAI" not in text, path.relative_to(REPO)
+            assert ("OPENAI" + "_API_KEY") not in text and "ADVISORAI_OPENAI" not in text, path.relative_to(
+                REPO
+            )
