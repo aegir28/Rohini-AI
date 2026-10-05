@@ -112,7 +112,7 @@ def test_verification_catches_a_remaining_env_reference() -> None:
     [
         "sk-" + "a" * 30,
         "eyJ" + "a" * 30 + ".payload",
-        "-----BEGIN PRIVATE KEY-----",
+        "-----BEGIN " + "PRIVATE KEY-----",
         "a" * 40 + "0123456789",
         "QUJD" * 12,
     ],
