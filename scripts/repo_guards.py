@@ -90,7 +90,10 @@ _ENDPOINT_ALLOWLIST = {
 _AI_SQL = re.compile(r"(?i)\bcreate\s+extension\b[^;]*\bvector\b|\bvector\s*\(\s*\d+\s*\)")
 # The single migration allowed to use pgvector: curated synthetic reference chunks (never patient data), embedded by
 # the local deterministic embedder. Any other vector column is a new decision and a new entry here.
-_VECTOR_SQL_ALLOWLIST = {"supabase/migrations/20261013000001_reference_chunks.sql"}
+_VECTOR_SQL_ALLOWLIST = {
+    "supabase/migrations/20261013000001_reference_chunks.sql",
+    "supabase/tests/database/10_reference_chunks.test.sql",
+}
 _DEPENDENCY_FILES = {"pyproject.toml", "package.json", "requirements.txt", "requirements-dev.txt"}
 # Files that may name provider env vars: the Supabase CLI's own Studio setting, and the guard + its tests.
 _AI_ALLOWLIST = {
