@@ -28,3 +28,9 @@ services:
       - {key: ADVISORAI_AUDIT_IP_HMAC_SECRET, sync: false}       # >= 32 random characters
       - {key: ADVISORAI_AI_PROVIDER, value: fake}                # switch to `openai` only with a key and real model ids
       - {key: ADVISORAI_OPENAI_API_KEY, sync: false}             # backend only; leave unset until real calls are enabled
+      # n8n orchestration (docs/n8n.md, docs/deployment.md). With n8n enabled the app REFUSES TO START until both
+      # values below are set (config.py validates them; the webhook must be https in production). The skew (300 s)
+      # and request timeout (10 s) keep their defaults from config.py and are deliberately not repeated here.
+      - {key: ADVISORAI_N8N_ENABLED, value: "true"}
+      - {key: ADVISORAI_N8N_WEBHOOK_URL, sync: false}            # the n8n Cloud master's PRODUCTION webhook URL (https)
+      - {key: ADVISORAI_N8N_HMAC_SECRET, sync: false}            # >= 32 characters; the SAME value as n8n's ADVISORAI_N8N_HMAC_SECRET

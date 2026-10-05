@@ -35,12 +35,42 @@ backups, agreements and a security review, and a migration + ADR that lifts the 
    ```
 
    Use the **pooler** (transaction mode, port 6543) host in both URLs; the backend disables prepared statements for it.
-4. **Render:** create the service from `render.yaml`; fill every `sync: false` value (see `backend/.env.example`).
+4. **n8n Cloud, part 1 (before Render).** Follow `docs/n8n-cloud.md` to import the five workflows, then:
+   - Generate one HMAC secret of at least 32 random characters, by hand, outside the repository
+     (`python3 -c "import secrets;print(secrets.token_hex(32))"`). It is entered in exactly two places: n8n and Render.
+   - Create the n8n Cloud variable `ADVISORAI_N8N_HMAC_SECRET` (and `ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS` only if you
+     want a value other than the 300 s default). Custom variables need an n8n plan that includes them, and storing the
+     secret in an n8n variable is an open security decision recorded in `docs/n8n-cloud.md`, not an approved exception.
+   - Publish (activate) the workflows in the order 05, 10, 20, 90, then 00, and copy the master's **production**
+     webhook URL (`https://<tenant>.app.n8n.cloud/webhook/advisorai-case-analysis`). A test URL does not work here.
+5. **Render:** create the service from `render.yaml`; fill every `sync: false` value (see `backend/.env.example`).
    `ADVISORAI_ENVIRONMENT=production` makes the app refuse to start unless every security setting is present and the
-   Supabase URLs are `https`. Docs are off in production.
-5. **Netlify:** connect the repository, base directory `frontend`, set the five public variables, deploy.
-6. **Smoke test:** `GET <backend>/api/v1/health`, then `/health/ready` (database reachable), then sign in with Google
-   and create a case with a fictional document.
+   Supabase URLs are `https`. Docs are off in production. `render.yaml` sets `ADVISORAI_N8N_ENABLED=true`, so the app
+   also **refuses to start** until `ADVISORAI_N8N_WEBHOOK_URL` (the production URL from step 4, `https`) and
+   `ADVISORAI_N8N_HMAC_SECRET` (the same value as in n8n, at least 32 characters) are set. The clock skew (300 s) and
+   request timeout (10 s) keep their defaults from `app/core/config.py`. Keep `ADVISORAI_AI_PROVIDER=fake`,
+   `ADVISORAI_DATA_MODE=synthetic_only` and leave `ADVISORAI_OPENAI_API_KEY` unset.
+6. **Backend public HTTPS URL.** Render shows it after the service is created (`https://<name>.onrender.com`). It is the
+   value n8n needs as `ADVISORAI_API_BASE_URL` (origin only, no path).
+7. **n8n Cloud, part 2.** Create the n8n variable `ADVISORAI_API_BASE_URL` with that origin. The webhook path is part of
+   the signature, so nothing between n8n and the backend may rewrite paths.
+8. **Netlify:** connect the repository, base directory `frontend`, set the five public variables, deploy.
+9. **Synthetic-only / fake-provider verification** (no real data, no provider call):
+   1. `GET <backend>/api/v1/health` returns 200, then `/api/v1/health/ready` (database reachable).
+   2. `POST <backend>/internal/orchestrator/v1/runs/<any uuid>/begin` without a signature returns **401**: the signed
+      internal API is up and refuses unsigned calls.
+   3. Sign in with Google, create a case with a **fictional** document, and start an analysis. Confirm in n8n's
+      executions that the master ran the stage workflows, and in the database that `model_usage` rows say provider
+      `fake`. No `ADVISORAI_OPENAI_API_KEY` exists anywhere.
+
+> **Render free-tier cold start.** A free service sleeps when idle, and waking it can take about a minute. n8n's first
+> signed call after a sleep can wait that long or time out, and a stage retries only as many times as its descriptor
+> allows, so a run started against a sleeping backend can fail. Wake the backend (`GET /api/v1/health`) before starting
+> a run, or use an always-on instance. Free tier is fine for looking at the canvas and for a short synthetic demo only.
+
+> **Image build not verified here.** The Docker image has still not been built in the build environment (the base-image
+> registries rate-limit or block it). The production configuration was validated with the same locked dependencies and
+> settings code instead; build the image once (locally or in CI) before relying on it.
 
 ## Deploying migrations to Supabase Cloud (manual workflow)
 
@@ -100,6 +130,8 @@ manual-only, gains one of those commands, points at another project, or reads a 
 | Supabase service-role key | Render env | frontend, `NEXT_PUBLIC_*`, logs |
 | `ADVISORAI_AUDIT_IP_HMAC_SECRET` | Render env | the database (only the HMAC is stored) |
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | GitHub Actions secrets (cloud deployment workflow only) | repository files, logs |
+| `ADVISORAI_N8N_HMAC_SECRET` | Render env **and** n8n Cloud variable (same value; see the open decision in `docs/n8n-cloud.md`) | the repository, the frontend, the database, logs |
+| `ADVISORAI_N8N_WEBHOOK_URL` | Render env | the frontend |
 | `ADVISORAI_OPENAI_API_KEY` | Render env (backend only; unset while `ADVISORAI_AI_PROVIDER=fake`) | nowhere: never logged, stored or sent to the frontend |
 | Google OAuth client secret | Supabase Auth settings | backend, frontend, repository |
 | Supabase anon key, project URL | Netlify env (public by design) | n/a: it grants nothing alone |
