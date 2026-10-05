@@ -1,13 +1,14 @@
 """Builds n8n CLOUD variants of the five committed workflow files. The committed `n8n/workflows/*.json` are never
 modified; the variants are written to `n8n/cloud-build/` (git-ignored).
 
-n8n Cloud differs from the self-hosted setup in two ways this tool compensates for, and changes NOTHING else:
+The committed Code nodes already read their deployment values through one accessor that prefers n8n Cloud custom
+variables (`$vars`) and falls back to `$env` (self-hosted), so the variable mechanism needs no rewriting. What
+differs on Cloud is the ids: Cloud assigns its own workflow ids on import, so every Execute Workflow reference (and
+the master's `errorWorkflow` setting) is rewritten from the repository id to the id Cloud assigned. That is the ONLY
+change this tool makes.
 
-  1. `$env` is blocked in Cloud Code nodes, so `$env.ADVISORAI_*` becomes `$vars.ADVISORAI_*` (Cloud custom
-     variables). The variables themselves are a deployment prerequisite you supply by hand; no value is read,
-     written or printed here.
-  2. Cloud assigns its own workflow ids on import, so every Execute Workflow reference (and the master's
-     `errorWorkflow` setting) is rewritten from the repository id to the id Cloud assigned.
+The Cloud variables themselves (see `python3 n8n/tools/cloud_build.py variables`) are a deployment prerequisite you
+supply by hand; no value is read, written or printed here.
 
 Workflows are imported leaves first, so ids are learned one import at a time. Run `build` again after each import
 with every id learned so far; it writes the files whose references are all resolvable and lists the rest:
@@ -43,7 +44,7 @@ FILES = {
 REPO_ID = {key: rid for key, (_f, rid) in FILES.items()}
 KEY_OF = {rid: key for key, rid in REPO_ID.items()}
 IMPORT_ORDER = ("signed", "stage", "fanout", "error", "master")  # leaves first
-VARS_PREFIX = "ADVISORAI_"
+CONFIG_PREFIX = "ADVISORAI_"
 CLOUD_ID = re.compile(r"^[A-Za-z0-9]{8,32}$")
 
 # Shapes that must never be written to a generated file.
@@ -93,25 +94,10 @@ def references(flow: dict[str, Any]) -> set[str]:
     return refs
 
 
-# ── the transform: the ONLY two kinds of change ──────────────────────────────────────────────────────
-def _vars(text: str) -> str:
-    return text.replace("$env." + VARS_PREFIX, "$vars." + VARS_PREFIX)
-
-
-def _walk_strings(value: Any) -> Any:
-    if isinstance(value, str):
-        return _vars(value)
-    if isinstance(value, list):
-        return [_walk_strings(v) for v in value]
-    if isinstance(value, dict):
-        return {k: _walk_strings(v) for k, v in value.items()}
-    return value
-
-
+# ── the transform: the ONLY kind of change (workflow ids) ──────────────────────────────────────────────────────
 def transform(flow: dict[str, Any], ids: dict[str, str]) -> dict[str, Any]:
     """Returns the Cloud variant of one workflow. Raises when a reference has no Cloud id."""
     out = copy.deepcopy(flow)
-    out["nodes"] = _walk_strings(out["nodes"])
     for node in _execute_workflow_nodes(out):
         key = KEY_OF[node["parameters"]["workflowId"]["value"]]
         if key not in ids:
@@ -135,8 +121,8 @@ def verify_flow(key: str, flow: dict[str, Any], ids: dict[str, str]) -> list[str
     """Problems with one generated file; empty when it is sound."""
     problems: list[str] = []
     raw = json.dumps(flow)
-    if "$env" in raw:
-        problems.append(f"{key}: a $env reference remains")
+    if re.search(r"\$env\.", raw):
+        problems.append(f"{key}: a direct $env.NAME access remains (use the cfg() accessor)")
     cloud_ids = set(ids.values())
     for node in _execute_workflow_nodes(flow):
         ref = node["parameters"]["workflowId"]["value"]
@@ -185,10 +171,10 @@ def build(ids: dict[str, str], out_dir: Path = OUT) -> tuple[list[str], dict[str
 
 
 def required_variables() -> list[str]:
-    """Names (never values) of the Cloud variables the generated workflows read."""
+    """Names (never values) of the Cloud variables the workflows read through `cfg('NAME')`."""
     names: set[str] = set()
     for flow in load_sources().values():
-        names |= set(re.findall(r"\$env\.(" + VARS_PREFIX + r"[A-Z0-9_]+)", json.dumps(flow)))
+        names |= set(re.findall(r"cfg\('(" + CONFIG_PREFIX + r"[A-Z0-9_]+)'\)", json.dumps(flow)))
     return sorted(names)
 
 

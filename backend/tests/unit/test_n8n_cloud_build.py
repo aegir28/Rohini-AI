@@ -1,10 +1,12 @@
-"""The n8n Cloud build step: it changes `$env.ADVISORAI_*` to `$vars.ADVISORAI_*` and workflow-id references
-(Execute Workflow nodes and `errorWorkflow`), and nothing else. The committed files are never touched."""
+"""The n8n Cloud build step: it rewrites workflow-id references (Execute Workflow nodes and `errorWorkflow`) and
+nothing else. Variable access (`$vars` first, `$env` fallback) is already in the committed files. The committed files
+are never touched."""
 
 import copy
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -30,13 +32,11 @@ def _strip(flow: dict[str, Any]) -> dict[str, Any]:
     """The workflow with everything the transform is allowed to change neutralised."""
     out = copy.deepcopy(flow)
     for node in out["nodes"]:
-        params = node["parameters"]
         if node["type"] == "n8n-nodes-base.executeWorkflow":
-            params["workflowId"]["value"] = "<ID>"
+            node["parameters"]["workflowId"]["value"] = "<ID>"
     if out["settings"].get("errorWorkflow"):
         out["settings"]["errorWorkflow"] = "<ID>"
-    neutral: dict[str, Any] = json.loads(json.dumps(out).replace("$vars.ADVISORAI_", "$env.ADVISORAI_"))
-    return neutral
+    return out
 
 
 def test_the_five_logical_keys_and_repository_ids_are_preserved() -> None:
@@ -53,10 +53,10 @@ def test_the_five_logical_keys_and_repository_ids_are_preserved() -> None:
 
 
 @pytest.mark.parametrize("key", list(cb.FILES))
-def test_the_transform_changes_only_env_and_workflow_ids(key: str) -> None:
+def test_the_transform_changes_only_workflow_ids(key: str) -> None:
     out = cb.transform(SOURCES[key], IDS)
     assert json.dumps(_strip(out), sort_keys=True) == json.dumps(_strip(SOURCES[key]), sort_keys=True)
-    assert "$env" not in json.dumps(out)
+    assert not re.search(r"\$env\.", json.dumps(out))  # variable access is untouched and already Cloud-safe
     # the graph is identical
     assert out["connections"] == SOURCES[key]["connections"]
     assert [n["name"] for n in out["nodes"]] == [n["name"] for n in SOURCES[key]["nodes"]]
@@ -102,9 +102,16 @@ def test_verification_catches_an_unresolved_execute_workflow_reference(tmp_path:
     assert any("not in the Cloud id map" in p for p in problems)
 
 
-def test_verification_catches_a_remaining_env_reference() -> None:
-    flow = copy.deepcopy(SOURCES["signed"])  # the untouched file still has $env
+def test_verification_catches_a_direct_env_access() -> None:
+    flow = cb.transform(SOURCES["signed"], IDS)
+    code = next(n for n in flow["nodes"] if "jsCode" in n["parameters"])
+    code["parameters"]["jsCode"] += "\nconst x = $env.ADVISORAI_N8N_HMAC_SECRET;"
     assert any("$env" in p for p in cb.verify_flow("signed", flow, IDS))
+
+
+def test_the_committed_files_already_pass_the_env_check() -> None:
+    for key, flow in SOURCES.items():
+        assert not any("$env" in p for p in cb.verify_flow(key, flow, {**IDS})), key
 
 
 @pytest.mark.parametrize(

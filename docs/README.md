@@ -6,7 +6,7 @@
 - [`observability.md`](observability.md): what is logged, measured and deliberately not.
 - [`handoff-ai-phase.md`](handoff-ai-phase.md): **start here.** What is built, where the key / model config / workflow / prompts go, and how to turn real calls on.
 - [`n8n.md`](n8n.md): n8n workflows, env vars, local/prod, activation.
-- [`n8n-cloud.md`](n8n-cloud.md): importing the workflows into n8n Cloud for canvas inspection (Cloud ids, `$vars`; prerequisites still blocked).
+- [`n8n-cloud.md`](n8n-cloud.md): importing the workflows into n8n Cloud for canvas inspection (Cloud ids, custom variables).
 - [`provider-research.md`](provider-research.md): provider retention/cost research (dated, with limits).
 - [`specialist-ecosystem-inventory.md`](specialist-ecosystem-inventory.md): the state of the specialist registry before Phase 3C.
 - [`architecture-audit.md`](architecture-audit.md): the Stage-1 audit and decisions.
