@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADVISOR_API_METHODS, ApiError, ApiNotAvailableError, createHttpApi, createHttpClient, fetchHealth } from "@/lib/api/http";
+import { ADVISOR_API_METHODS, ApiError, createHttpClient, fetchHealth } from "@/lib/api/http";
 import { mockApi } from "@/mocks/mock-api";
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
@@ -96,10 +96,4 @@ describe("httpApi", () => {
     expect([...ADVISOR_API_METHODS].sort()).toEqual(Object.keys(mockApi).sort());
   });
 
-  it("reports, rather than fakes, what needs the AI pipeline", async () => {
-    const api = createHttpApi(clientWith(() => json(200, {})).client);
-    await expect(api.startAnalysis("c_1")).rejects.toBeInstanceOf(ApiNotAvailableError);
-    await expect(api.updateQuestion("c_1", "q", {})).rejects.toThrow(/not available from the backend yet/);
-    await expect(api.submitSecondOpinion("c_1", { name: "x.pdf" })).rejects.toBeInstanceOf(ApiNotAvailableError);
-  });
 });

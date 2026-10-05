@@ -77,6 +77,10 @@ export interface AdvisorApi {
   getTrace(caseId: string, itemId: string): Promise<Trace | null>;
 
   getSecondOpinion(caseId: string): Promise<SecondOpinionState>;
-  submitSecondOpinion(caseId: string, file: { name: string }): Promise<SecondOpinionState>;
+  /**
+   * `blob` is the second doctor's file. The mock ignores it; the HTTP implementation uploads it (marked as a second
+   * opinion, never mixed into the person's records) and starts the comparison with the first analysis.
+   */
+  submitSecondOpinion(caseId: string, file: { name: string; blob?: Blob }): Promise<SecondOpinionState>;
   getComparison(caseId: string): Promise<Comparison | null>;
 }

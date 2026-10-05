@@ -43,6 +43,8 @@ export interface HttpClientOptions {
 export interface RequestOptions {
   body?: unknown;
   signal?: AbortSignal;
+  /** Extra request headers (for example `Idempotency-Key`). Never used for credentials. */
+  headers?: Record<string, string>;
 }
 
 export interface HttpClient {
@@ -58,7 +60,7 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
   const root = baseUrl.replace(/\/+$/, "");
 
   return {
-    async request(method, path, { body, signal } = {}) {
+    async request(method, path, { body, signal, headers: extra } = {}) {
       const sentRequestId = newRequestId();
       const doFetch = fetchImpl ?? fetch;
 
@@ -74,6 +76,7 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
             [REQUEST_ID_HEADER]: sentRequestId,
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+            ...extra,
           },
           body: body !== undefined ? JSON.stringify(body) : undefined,
         });

@@ -57,6 +57,10 @@ export const DOMAIN_TO_WIRE: Readonly<Record<string, string>> = {
   questionId: "question_id",
   notSelected: "not_selected",
   missingForRouting: "missing_for_routing",
+  // Timeline and second-opinion state (Phase 5 result reads)
+  factId: "fact_id",
+  afterEventId: "after_event_id",
+  documentName: "document_name",
 };
 
 /**
@@ -65,7 +69,21 @@ export const DOMAIN_TO_WIRE: Readonly<Record<string, string>> = {
  * wire -> domain direction depends on the contract. These wire keys stay as they are in the domain
  * for the listed contract (domain -> wire is unambiguous and needs no context).
  */
-export type WireContract = "case.v1" | "specialist_report.v1" | "report.v1" | "trace.v1" | "run.v1";
+export type WireContract =
+  | "case.v1"
+  | "specialist_report.v1"
+  | "report.v1"
+  | "trace.v1"
+  | "run.v1"
+  // The result reads: aggregates of the versioned contracts above (see `wire.ts`).
+  | "timeline"
+  | "perspectives"
+  | "evidence"
+  | "cross_review"
+  | "synthesis"
+  | "question"
+  | "comparison"
+  | "second_opinion";
 
 const KEPT_AS_WIRE: Readonly<Record<WireContract, readonly string[]>> = {
   "case.v1": ["case_id"],
@@ -73,6 +91,15 @@ const KEPT_AS_WIRE: Readonly<Record<WireContract, readonly string[]>> = {
   "report.v1": [],
   "trace.v1": [],
   "run.v1": [],
+  timeline: [],
+  // Its reports are `specialist_report.v1`, which keeps `case_id` / `run_id` in snake_case.
+  perspectives: ["case_id", "run_id"],
+  evidence: [],
+  cross_review: [],
+  synthesis: [],
+  question: [],
+  comparison: [],
+  second_opinion: [],
 };
 
 function wireToDomain(contract: WireContract): Readonly<Record<string, string>> {

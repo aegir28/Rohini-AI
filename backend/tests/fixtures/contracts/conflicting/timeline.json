@@ -1,0 +1,50 @@
+{
+  "events": [
+    {
+      "id": "tl1",
+      "date": "2026-05-10",
+      "precision": "approx",
+      "title": "Headaches with flashing lights begin",
+      "detail": "Recurrent since May.",
+      "fact_id": "f_a1"
+    },
+    {
+      "id": "tl2",
+      "date": "2026-06-30",
+      "precision": "day",
+      "title": "Neurology consultation",
+      "detail": "Migraine with aura suspected; MRI requested.",
+      "fact_id": "f_a6"
+    },
+    {
+      "id": "tl3",
+      "date": "2026-07-14",
+      "precision": "day",
+      "title": "MRI brain: report says no abnormality",
+      "detail": "Impression: no intracranial abnormality.",
+      "fact_id": "f_a2",
+      "conflict": "The discharge summary dates the MRI 17 July and describes a small lesion. See the next event."
+    },
+    {
+      "id": "tl4",
+      "date": "2026-07-17",
+      "precision": "day",
+      "title": "Discharge summary describes a small lesion",
+      "detail": "Follow-up MRI in 3 months advised.",
+      "fact_id": "f_a3",
+      "conflict": "This conflicts with the MRI report above. Both are kept; neither is treated as the correct one."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "gap1",
+      "after_event_id": "tl4",
+      "text": "No note from the reporting radiologist explaining the difference between the two documents."
+    }
+  ],
+  "checks": [
+    "Two documents describe the same MRI differently. Both are kept.",
+    "The MRI has two possible dates (14 and 17 July).",
+    "One possible gap: no radiologist clarification on file."
+  ]
+}

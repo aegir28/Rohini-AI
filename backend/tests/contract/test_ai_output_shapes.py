@@ -23,6 +23,8 @@ FILES: dict[str, tuple[str, bool]] = {
     "synthesis.json": ("synthesis", False),
     "questions.json": ("question", True),
     "comparison.json": ("comparison", False),
+    "timeline.json": ("timeline", False),
+    "perspectives.json": ("perspectives", False),
 }
 SCENARIOS = scenario_names()
 
