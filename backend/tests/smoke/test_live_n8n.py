@@ -24,6 +24,7 @@ from tests.smoke.stack import (
     CANARY_PROVIDER_KEY,
     CANARY_SERVICE_ROLE,
     HMAC_SECRET,
+    REPO,
     read_jsonl,
 )
 
@@ -399,6 +400,41 @@ def test_one_specialist_failing_does_not_fail_the_run_and_nothing_is_invented(st
     assert summary["agents_unavailable"] == ["medication_safety"] and summary["agents_ok"] == [
         "general_medicine"
     ]
+
+
+# ── 5b. any set of specialists through the same, unchanged workflows ────────────────────────────────
+def test_a_larger_registry_selects_more_specialists_and_the_unchanged_n8n_workflows_run_them(
+    stack: Stack,
+) -> None:
+    """Enable the whole library in the backend (a registry/configuration change only) and run the same case: the router
+    selects the perspectives its signals justify (diabetes: diabetology and endocrinology join the baseline and the
+    medicine review), the plan carries their ids, and the SAME imported n8n workflows fan out and in."""
+    import hashlib
+
+    workflows = sorted((REPO / "n8n" / "workflows").glob("*.json"))
+    before = [hashlib.sha256(p.read_bytes()).hexdigest() for p in workflows]
+    every = "general_medicine,medication_safety,diabetology,endocrinology,cardiology,neurology,orthopedics,radiology"
+    stack.backend.stop()
+    stack.backend.env["SMOKE_ENABLED_AGENTS"] = every
+    stack.backend.start()
+    try:
+        case = stack.new_case()
+        run_id = started_run_id(stack.start_analysis(case))
+        run = stack.wait_for_end(run_id)
+    finally:
+        stack.backend.stop()
+        stack.backend.env["SMOKE_ENABLED_AGENTS"] = "general_medicine,medication_safety"
+        stack.backend.start()
+    assert run["status"] in ("complete", "partial"), run
+    paths = [r["path"].split(run_id)[1] for r in stack.requests_for(run_id)]
+    items = sorted(p.rsplit("/", 1)[1] for p in paths if p.startswith("/stages/specialist_fanout/items/"))
+    assert items == ["diabetology", "endocrinology", "general_medicine", "medication_safety"]
+    assert paths.count("/stages/specialist_fanout/plan") == 1  # one plan, however many items
+    arts = stack.artifacts(run_id)
+    assert all(arts[f"specialist:{i}"]["status"] == "ok" for i in items)
+    assert not any(k.startswith("specialist:") and k.split(":")[1] not in items for k in arts)
+    assert stack.steps(run_id)["cross_review"]["status"] == "done"
+    assert before == [hashlib.sha256(p.read_bytes()).hexdigest() for p in workflows]
 
 
 # ── 6. another workflow definition through the same, unchanged master ───────────────────────────────

@@ -4,6 +4,8 @@ This is where the specialist prompts go. One folder per specialty, one file per 
 
     prompts/<specialty_id>/v<N>.md
 
+Each file holds the specialty's own guidance (scope, evidence to examine, findings to extract, uncertainty, missing information, contradictions, permitted questions, limits). The orchestrator ADDS it to the shared safety rules (`specialist_base`), so a prompt file can never replace or drop them.
+
 A file whose first line starts with `<!-- PLACEHOLDER` is treated as "not written": `PromptStore.get` refuses it
 (`PromptNotWritten`), so an agent with no real prompt cannot run by accident. Replace the file's whole content with
 the real prompt, then bump `prompt_version` in `registry/agents.yaml` if you add a new version rather than edit v1.

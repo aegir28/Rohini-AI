@@ -70,7 +70,11 @@ from app.orchestration.workflows import (
     resolved,
 )
 from app.router.contracts import RouterInput
-from app.router.guardrails import RequireReasonGuardrail
+from app.router.guardrails import (
+    MinimumCapabilityGuardrail,
+    RequireReasonGuardrail,
+    meets_minimum_capability,
+)
 from app.router.router import Router
 from app.router.signals import SignalExtractor
 from app.router.strategies import RegistryRuleStrategy
@@ -154,6 +158,9 @@ class OrchestrationService:
     ) -> None:
         self._store, self._gw, self._reg, self._policy = store, gateway, registry, policy
         self._extractor, self._storage, self._prompts = extractor, storage, prompts or PromptStore()
+        if unknown := registry.unknown_signals(extractor.signal_names):
+            # A trigger on a signal nobody produces would silently never select its specialist.
+            raise ValueError(f"agent_signal_unknown: {', '.join(unknown)}")
         self._text = text_extractor or PypdfTextExtractor()
         self._wf = workflows
         self._handlers: dict[str, Handler] = {
@@ -583,7 +590,10 @@ class OrchestrationService:
         router = Router(
             self._reg,
             [RegistryRuleStrategy(self._reg, self._extractor)],
-            [RequireReasonGuardrail()],
+            [
+                RequireReasonGuardrail(),
+                MinimumCapabilityGuardrail(self._reg, self._policy.specialists.minimum_capability_status),
+            ],
             max_active_agents=self._policy.limits.max_active_agents,
         )
         decision = await router.route(RouterInput(case=ctx.case))
@@ -708,6 +718,12 @@ class OrchestrationService:
         spec = self._reg.spec(agent_id)
         if not spec.enabled:
             return self._unavailable(agent_id, "agent_disabled")
+        # Defense in depth: the plan may have been made under an earlier policy, so the current minimum is
+        # re-checked here, before any prompt is built or the gateway is called.
+        if not meets_minimum_capability(
+            spec.capability_status, self._policy.specialists.minimum_capability_status
+        ):
+            return self._unavailable(agent_id, "capability_below_minimum")
         try:
             system = self._agent_prompt(spec)
         except (PromptNotWrittenError, PromptError):
@@ -789,9 +805,18 @@ class OrchestrationService:
         )
 
     def _agent_prompt(self, spec: AgentSpec) -> str:
-        if spec.prompt_mode == "shared":
-            return specialist_prompt(spec.focus, medication=spec.extension == "medication_review").text
-        return self._prompts.get(spec.id, spec.prompt_version).text
+        """The shared safety rules, always, then the specialty's own guidance. A prompt file can add scope and
+        detail but can never replace or drop the shared rules."""
+        specialty_text = (
+            self._prompts.get(spec.id, spec.prompt_version).text if spec.prompt_mode == "file" else ""
+        )
+        return specialist_prompt(
+            spec.focus or spec.name,
+            medication=spec.extension == "medication_review",
+            specialty_text=specialty_text,
+            context=spec.context_requirements,
+            safety_rules=spec.safety_rules,
+        ).text
 
     async def _collect(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         routing = await self._load(run, "routing_plan", RoutingArtifact)

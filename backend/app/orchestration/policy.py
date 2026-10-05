@@ -24,6 +24,14 @@ class Limits(_Strict):
     max_documents: Annotated[int, Field(ge=1, le=100)]
 
 
+class Specialists(_Strict):
+    """Which specialists may be consulted at all, whatever the router proposes."""
+
+    # structural | benchmarked | clinically_reviewed (see AgentSpec.capability_status). Raise it to exclude
+    # specialists that have not reached that level; nothing in code names a specialty.
+    minimum_capability_status: Literal["structural", "benchmarked", "clinically_reviewed"] = "structural"
+
+
 class Escalation(_Strict):
     tier: Literal[2, 3]
     if_disagreements_at_least: Annotated[int, Field(ge=1)]
@@ -61,6 +69,7 @@ class OrchestrationPolicy(_Strict):
     version: Literal[1]
     reading: Reading
     limits: Limits
+    specialists: Specialists = Specialists()
     conditions: Conditions
     retry: Retry
     timeouts: Timeouts

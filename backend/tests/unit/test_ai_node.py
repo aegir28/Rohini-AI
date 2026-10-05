@@ -108,7 +108,7 @@ async def test_the_documented_demo_runs_offline_and_is_deterministic() -> None:
     text = "\n".join(first)
     assert "refused: pii_blocked" in text and "attempts=2" in text and "[EMAIL]" in text
     assert "asha.verma@example.org" not in text.split("prompt the provider received:")[1].split("\n")[0]
-    assert "no_implementation" in text
+    assert "51 registered; open blockers: none" in text
 
 
 async def test_status_lists_every_open_item_for_real_calls_and_never_prints_a_key(
@@ -122,7 +122,7 @@ async def test_status_lists_every_open_item_for_real_calls_and_never_prints_a_ke
 
     checks = {c.name: c for c in activation_checklist(Settings(environment="test", _env_file=None))}
     assert not checks["provider"].ok and not checks["api key"].ok and not checks["openai tier 1 model"].ok
-    assert not checks["agent cardiology"].ok and not checks["worker"].ok
+    assert checks["specialists ready"].ok and not checks["worker"].ok
     keyed = activation_checklist(
         Settings(
             environment="test",

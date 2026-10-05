@@ -36,3 +36,5 @@ read from (`evals/cases/`), and writing the scorer are AI-phase work.
   Using real cases, even de-identified, needs explicit separate consent, a documented purpose and legal sign-off.
 - No identity keys anywhere in a ground-truth file.
 - A change to a prompt, schema, model or agent must be scored on this set before it ships (blueprint p. 47).
+
+`specialist_routing/cases.yaml`: invented routing cases and the perspectives the starter signals are expected to select (used by `backend/tests/unit/test_specialist_routing.py` and linked from `routing_cases` in `registry/agents.yaml`). They test registry-driven routing, not medical correctness: `routing_cases` proves routing coverage only and must not be read as clinical benchmarking or validation.

@@ -20,6 +20,10 @@ from app.router.contracts import (
 )
 from app.schemas.routing import RoutingNotSelected, RoutingPlan, RoutingSelection
 
+# Used only when a caller gives no cap. The deployed cap is `limits.max_active_agents` in
+# registry/orchestration.yaml, which the orchestration service passes in; nothing else sets it.
+DEFAULT_MAX_ACTIVE_AGENTS = 8
+
 
 class Router:
     def __init__(
@@ -28,7 +32,7 @@ class Router:
         strategies: Sequence[RoutingStrategy] = (),
         guardrails: Sequence[Guardrail] = (),
         *,
-        max_active_agents: int = 5,
+        max_active_agents: int = DEFAULT_MAX_ACTIVE_AGENTS,
     ) -> None:
         if max_active_agents < 1:
             raise ValueError("max_active_agents must be at least 1")
@@ -102,7 +106,11 @@ class Router:
             priority: Priority = "mandatory" if "mandatory" in (existing.priority, c.priority) else "optional"
             reason = existing.reason if c.reason in existing.reason else f"{existing.reason}; {c.reason}"
             merged[c.specialty] = Candidate(
-                existing.specialty, priority, reason, f"{existing.proposed_by}+{c.proposed_by}"
+                existing.specialty,
+                priority,
+                reason,
+                f"{existing.proposed_by}+{c.proposed_by}",
+                max(existing.score, c.score),
             )
         return list(merged.values())
 
@@ -111,7 +119,9 @@ class Router:
         if len(mandatory) > self._max_active:
             raise RoutingError("too_many_mandatory")
         room = self._max_active - len(mandatory)
-        optional = [c for c in candidates if c.priority == "optional"]
+        # Best-supported optional candidates stay; ties keep their first-seen (registry) order (sort is
+        # stable).
+        optional = sorted((c for c in candidates if c.priority == "optional"), key=lambda c: -c.score)
         keep_optional = optional[:room]
         keep_ids = {id(c) for c in mandatory} | {id(c) for c in keep_optional}
         kept = [c for c in candidates if id(c) in keep_ids]  # original order

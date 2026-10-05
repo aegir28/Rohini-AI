@@ -1,116 +1,1181 @@
 # Specialty / agent registry (v2): one entry per specialist perspective. Read by backend/app/agents/registry.py.
 #
-# THIS FILE IS HOW SPECIALISTS ARE ADDED. A new specialty or sub-specialty is an entry here (id, name, kind,
-# parent, focus, triggers) and nothing else: the master workflow, the router and the n8n workflows read this
-# registry and never name a specialty (ADR 0012). The five MVP entries are a starting set, not a ceiling.
+# THIS FILE IS HOW SPECIALISTS ARE ADDED. A new specialty or sub-specialty is an entry here plus a prompt file and
+# nothing else: the master workflow, the router and the n8n workflows read this registry and never name a specialty
+# (ADR 0012, ADR 0013). Specialist #52 is one more entry.
+#
+# These are specialist PERSPECTIVES, not doctors. None diagnoses, prescribes, tells the person to start, stop or change
+# a medicine, says a doctor is right or wrong, or makes a treatment decision. Each is an evidence-aware
+# decision-support view over the person's own records (synthetic data only in this prototype).
 #
 # Fields
 #   kind         specialty | subspecialty (needs `parent`, a registered specialty) | capability (cross-cutting
 #                review such as medication safety, not a medical area)
-#   focus        ONE neutral sentence on what this perspective looks at. It is inserted into the shared
-#                specialist prompt (backend/app/orchestration/prompts/specialist/). It makes no clinical claim.
-#   prompt_mode  shared (shared base prompt + focus; no per-agent file) | file (prompts/<id>/v<N>.md, refused
-#                while it is a placeholder)
-#   triggers     "select this agent when this case signal is present" (signals: registry/signals.yaml). The
-#                reason is fixed text; the router appends only COUNTS of what matched, never case content.
+#   group        the specialty family (core_general, medication, cardiovascular, ... dental_oral)
+#   description  neutral note for people reading this file
+#   focus        ONE neutral sentence on what this perspective looks at; goes into its prompt. No clinical claim.
+#   prompt_mode  file: backend/app/agents/prompts/<id>/v<prompt_version>.md holds the specialty guidance. It is ADDED to
+#                the shared safety rules (specialist_base) and can never replace them. shared: focus only.
+#   triggers     "select this agent when this case signal is present" (signals: registry/signals.yaml). `all_of` lists
+#                further signals that must also be present. The reason is fixed text; the router appends only COUNTS
+#                of what matched, never case content. mandatory = always run when it fires; optional = may be dropped
+#                by the active-agent cap (best-supported first kept).
 #   extension    none | medication_review (a structured addition to the report with its own contract)
-#   tier         model tier 1..3 (registry/models.yaml). tools: names of optional tools (none exist yet).
-#
-# Every agent ships DISABLED: a disabled agent cannot be selected by the router and cannot run. Enable one only
-# after its focus and the shared prompt have been reviewed and it has been scored on the synthetic benchmark
-# (evals/). The values below are neutral starting points, not decisions.
+#   tier         model tier 1..3 (registry/models.yaml): provider-independent; no provider or model is named here.
+#   tools        capability PERMISSIONS from registry/tools.yaml (none is implemented yet; see that file)
+#   evidence_scopes   scopes from registry/evidence_scopes.yaml (no corpus is connected yet: see that file)
+#   context_requirements  the parts of case.v1 this perspective most needs
+#   safety_rules specialty-specific limits, added to the shared safety rules in its prompt
+#   capability_status  structural | benchmarked | clinically_reviewed. EVERY entry below is `structural`: it is
+#                registered, routable and runs through the generic pipeline with the offline provider, and its output
+#                passes the shared contract. It has NOT been scored on a medical-knowledge benchmark and NO clinician has
+#                reviewed it. registry/orchestration.yaml `specialists.minimum_capability_status` excludes lower levels.
+#   routing_cases   ids in evals/specialist_routing/cases.yaml that expect this specialist to be selected
+#   enabled      every entry is enabled for the offline/synthetic prototype. No real model provider is enabled
+#                (registry/models.yaml), so no specialist can reach one.
 version: 2
 agents:
   - id: general_medicine
-    name: General Medicine
+    name: "General Medicine"
     kind: specialty
+    group: core_general
+    description: "The broad baseline perspective: how history, findings, treatments and open questions fit together across the whole case."
     focus: "Looks at the whole case broadly: how the history, findings, treatments and open questions fit together."
-    prompt_mode: shared
-    version: "0.1.0"
+    prompt_mode: file
+    version: "0.2.0"
     tier: 2
     prompt_version: 1
     timeout_s: 90
-    enabled: false
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference]
+    evidence_scopes: [general_medicine_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, diagnoses, history, medications, labs, treatment_history, recommendations]
     triggers:
       - {signal: always, priority: mandatory, reason: "Always included to give a broad view."}
+    safety_rules:
+      - "Do not narrow the case to one organ system; point out which specialty perspectives a question belongs to instead of answering for them."
+    routing_cases: [cardiac_pci, neuro_headache_mri, acute_emergency, primary_care_review]
+
+  - id: family_medicine
+    name: "Family Medicine"
+    kind: specialty
+    group: core_general
+    description: "A primary-care perspective on long-term conditions, prevention and continuity: what is being followed up, screened or left unattended."
+    focus: "Looks at long-term conditions, preventive care, lifestyle factors and follow-up continuity documented in the case."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [primary_care_guidelines, lab_reference_ranges]
+    context_requirements: [demographics, history, diagnoses, medications, treatment_history, recommendations]
+    triggers:
+      - {signal: primary_care_terms, priority: optional, reason: "Preventive care or long-term condition management is documented."}
+    safety_rules:
+      - "Do not tell the person to change a lifestyle plan or screening schedule; phrase screening gaps as questions for their own doctor."
+    routing_cases: [primary_care_review]
+
+  - id: emergency_medicine
+    name: "Emergency Medicine"
+    kind: specialty
+    group: core_general
+    description: "An acute-care perspective on sudden or rapidly changing presentations documented in the record: timing, severity markers and what was done."
+    focus: "Looks at sudden-onset or rapidly changing findings documented in the case: timing, documented severity markers and the actions already recorded."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference]
+    evidence_scopes: [emergency_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, history, labs, ecg, imaging, procedures, treatment_history]
+    triggers:
+      - {signal: acute_presentation, priority: optional, reason: "A sudden-onset or acute presentation is documented."}
+    safety_rules:
+      - "Never state that a situation is or is not an emergency; if the record describes an urgent symptom, say that the person's urgent-care guidance applies and stop."
+    routing_cases: [acute_emergency]
 
   - id: medication_safety
-    name: Medication Safety
+    name: "Medication Safety"
     kind: capability
-    extension: medication_review
+    group: medication
+    description: "A cross-cutting review of the documented medicines: purpose, dose, frequency, duration, duplication, documented conflicts and missing medicine information."
     focus: "Reviews the documented current medicines: purpose, dose, frequency, duration, duplication, documented conflicts and missing medicine information."
-    prompt_mode: shared
-    version: "0.1.0"
+    prompt_mode: file
+    version: "0.2.0"
     tier: 2
     prompt_version: 1
     timeout_s: 90
-    enabled: false
+    enabled: true
+    capability_status: structural
+    extension: medication_review
+    tools: [medication_info, evidence_search, document_retrieval]
+    evidence_scopes: [medication_safety, drug_interaction_reference, lab_reference_ranges]
+    context_requirements: [medications, allergies, labs, diagnoses, history, treatment_history]
     triggers:
       - {signal: medications_present, priority: mandatory, reason: "A medicine list is present, so it is always reviewed."}
+    safety_rules:
+      - "Never advise starting, stopping, changing, skipping or adjusting a medicine or dose; every concern is a discussion point for the prescriber or pharmacist."
+    routing_cases: [cardiac_pci, arrhythmia_syncope, rheumatology_arthritis, endocrine_thyroid_diabetes, mental_health, older_polypharmacy]
 
   - id: cardiology
-    name: Cardiology
+    name: "Cardiology"
     kind: specialty
+    group: cardiovascular
+    description: "A heart and blood-vessel perspective on documented symptoms, rhythm and imaging results, risk factors and treatments."
     focus: "Looks at heart and blood-vessel findings documented in the case."
-    prompt_mode: shared
-    version: "0.1.0"
+    prompt_mode: file
+    version: "0.2.0"
     tier: 2
     prompt_version: 1
     timeout_s: 90
-    enabled: false
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference, medication_info, calculator]
+    evidence_scopes: [cardio_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, diagnoses, ecg, labs, imaging, medications, history, proposed]
     triggers:
       - {signal: cardiac, priority: mandatory, reason: "Cardiac findings are documented."}
+      - {signal: arrhythmia, priority: mandatory, reason: "A heart-rhythm finding is documented."}
+    safety_rules:
+      - "Do not state a cardiac risk level or score as a conclusion; if a score appears in the record, quote it as documented and say who calculated it."
+    routing_cases: [cardiac_pci, arrhythmia_syncope, cardiac_surgery_valve]
 
-  - id: interventional_cardiology
-    name: Interventional Cardiology
+  - id: electrophysiology
+    name: "Electrophysiology"
     kind: subspecialty
     parent: cardiology
-    focus: "Looks at whether a catheter-based heart procedure is documented as proposed, and what the record says about it."
-    prompt_mode: shared
-    version: "0.1.0"
+    group: cardiovascular
+    description: "A heart-rhythm perspective on documented arrhythmias, monitoring results, devices and rhythm treatments."
+    focus: "Looks at heart-rhythm findings documented in the case: monitoring results, devices and rhythm treatments."
+    prompt_mode: file
+    version: "0.2.0"
     tier: 2
     prompt_version: 1
     timeout_s: 90
-    enabled: false
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [rhythm_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, ecg, diagnoses, medications, procedures, proposed]
+    triggers:
+      - {signal: arrhythmia, priority: optional, reason: "A heart-rhythm finding is documented."}
+    safety_rules:
+      - "Do not comment on whether a rhythm device or ablation should or should not be done; describe what the record says and what is not documented."
+    routing_cases: [arrhythmia_syncope]
+
+  - id: interventional_cardiology
+    name: "Interventional Cardiology"
+    kind: subspecialty
+    parent: cardiology
+    group: cardiovascular
+    description: "A catheter-based heart procedure perspective: what the record says about a proposed or past procedure and the findings it rests on."
+    focus: "Looks at whether a catheter-based heart procedure is documented as proposed, and what the record says about it."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [cardiac_intervention_guidelines, lab_reference_ranges]
+    context_requirements: [diagnoses, imaging, ecg, labs, proposed, procedures, medications]
     triggers:
       - {signal: cardiac_procedure_proposed, priority: optional, reason: "A heart procedure is documented as proposed."}
+    safety_rules:
+      - "Do not recommend for or against a procedure; list what the record documents for and against discussing it, with sources, and what is missing."
+    routing_cases: [cardiac_pci]
 
-  - id: orthopedics
-    name: Orthopedics
+  - id: cardiothoracic_surgery
+    name: "Cardiothoracic Surgery"
     kind: specialty
-    focus: "Looks at bone, joint and muscle findings documented in the case."
-    prompt_mode: shared
-    version: "0.1.0"
+    group: cardiovascular
+    description: "A chest and heart operation perspective: documented findings, proposed operations and the information a surgical discussion would need."
+    focus: "Looks at documented findings and proposals about heart or chest operations, and the information such a discussion needs."
+    prompt_mode: file
+    version: "0.2.0"
     tier: 2
     prompt_version: 1
     timeout_s: 90
-    enabled: false
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference]
+    evidence_scopes: [cardiac_surgery_guidelines, lab_reference_ranges]
+    context_requirements: [diagnoses, imaging, ecg, labs, proposed, procedures, surgeries, history]
     triggers:
-      - {signal: musculoskeletal, priority: mandatory, reason: "Bone or joint findings are documented."}
+      - {signal: cardiac_surgery_proposed, priority: optional, reason: "A heart or chest operation is documented as proposed."}
+    safety_rules:
+      - "Do not state that surgery is needed or avoidable; describe the documented findings and the questions a surgical team would typically be asked."
+    routing_cases: [cardiac_surgery_valve]
 
   - id: neurology
-    name: Neurology
+    name: "Neurology"
     kind: specialty
+    group: neurology
+    description: "A nervous-system perspective on documented symptoms, examination findings, imaging and treatments."
     focus: "Looks at nervous-system findings documented in the case."
-    prompt_mode: shared
-    version: "0.1.0"
+    prompt_mode: file
+    version: "0.2.0"
     tier: 2
     prompt_version: 1
     timeout_s: 90
-    enabled: false
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info, lab_reference]
+    evidence_scopes: [neuro_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, diagnoses, imaging, history, medications, treatment_history]
     triggers:
       - {signal: neurological, priority: mandatory, reason: "Neurological findings are documented."}
+    safety_rules:
+      - "Do not name a neurological disease as the person's diagnosis; refer to documented diagnoses and describe patterns only as possibilities the treating doctor may weigh."
+    routing_cases: [neuro_headache_mri, neurosurgery_tumour]
 
-  # Example of how the registry grows (disabled; no prompt file and no workflow change needed):
-  - id: oncology
-    name: Oncology
+  - id: neurosurgery
+    name: "Neurosurgery"
     kind: specialty
-    focus: "Looks at cancer-related findings documented in the case."
-    prompt_mode: shared
-    version: "0.1.0"
+    group: neurology
+    description: "A brain, spine and nerve operation perspective on documented lesions, proposed operations and the information such a decision needs."
+    focus: "Looks at documented brain, spine or nerve lesions and any proposed operation, and the information such a discussion needs."
+    prompt_mode: file
+    version: "0.2.0"
     tier: 2
     prompt_version: 1
     timeout_s: 90
-    enabled: false
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [neurosurgery_guidelines, neuroimaging_reference]
+    context_requirements: [symptoms, imaging, diagnoses, proposed, procedures, history]
+    triggers:
+      - {signal: neurosurgical, priority: optional, reason: "A brain, spine or nerve operation or lesion needing surgical review is documented."}
+    safety_rules:
+      - "Do not recommend for or against an operation; describe what the record documents about the lesion, the proposal and the missing information."
+    routing_cases: [neurosurgery_tumour]
+
+  - id: neuro_radiology
+    name: "Neuro-radiology"
+    kind: subspecialty
+    parent: radiology
+    group: neurology
+    description: "A brain and spine imaging perspective: how each scan report describes findings, comparisons and the limits of the report."
+    focus: "Looks at brain and spine imaging reports as written: findings, comparisons with earlier scans and the limits of each report."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [neuroimaging_reference, radiology_reference]
+    context_requirements: [imaging, symptoms, history, diagnoses]
+    triggers:
+      - {signal: neuro_imaging, priority: optional, reason: "A brain or spine imaging report is documented."}
+    safety_rules:
+      - "Do not re-read or interpret images; work only from the written reports and say when a report is the only source."
+    routing_cases: [neuro_headache_mri, neurosurgery_tumour]
+
+  - id: orthopedics
+    name: "Orthopedics"
+    kind: specialty
+    group: musculoskeletal
+    description: "A bone, joint and muscle perspective on documented injuries, wear, imaging and treatment history."
+    focus: "Looks at bone, joint and muscle findings documented in the case."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [ortho_guidelines]
+    context_requirements: [symptoms, imaging, diagnoses, treatment_history, proposed, recommendations, medications]
+    triggers:
+      - {signal: musculoskeletal, priority: mandatory, reason: "Bone or joint findings are documented."}
+    safety_rules:
+      - "Do not state that an operation is or is not needed; describe the documented findings, the non-surgical care recorded and what is missing."
+    routing_cases: [spine_sciatica, sports_acl, imaging_heavy]
+
+  - id: spine_surgery
+    name: "Spine Surgery"
+    kind: subspecialty
+    parent: orthopedics
+    group: musculoskeletal
+    description: "A spine operation perspective on documented back or neck symptoms, imaging, non-surgical care and proposed spinal procedures."
+    focus: "Looks at documented spine findings and any proposed spinal operation, and the information such a discussion needs."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [spine_guidelines, neuroimaging_reference]
+    context_requirements: [symptoms, imaging, treatment_history, proposed, procedures, medications, history]
+    triggers:
+      - {signal: spinal, priority: optional, reason: "A spine finding with a proposed operation is documented.", all_of: [surgery_proposed]}
+    safety_rules:
+      - "Do not recommend for or against spinal surgery; never describe a symptom as a sign that surgery is urgent, point to the urgent-care guidance instead."
+    routing_cases: [spine_sciatica]
+
+  - id: sports_medicine
+    name: "Sports Medicine"
+    kind: subspecialty
+    parent: orthopedics
+    group: musculoskeletal
+    description: "A sport and exercise perspective on injuries, load, recovery timelines and return-to-activity information in the record."
+    focus: "Looks at documented sport- or exercise-related injuries, recovery timelines and return-to-activity information."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [sports_medicine_guidelines]
+    context_requirements: [symptoms, imaging, treatment_history, history, recommendations]
+    triggers:
+      - {signal: sports_injury, priority: optional, reason: "A sport or exercise-related injury is documented."}
+    safety_rules:
+      - "Do not give a return-to-sport date or training plan; phrase timelines as questions for the treating clinician."
+    routing_cases: [sports_acl]
+
+  - id: rheumatology
+    name: "Rheumatology"
+    kind: specialty
+    group: musculoskeletal
+    description: "An inflammatory joint and autoimmune perspective on documented joint symptoms, antibody and inflammation tests and immune-modifying medicines."
+    focus: "Looks at documented inflammatory joint or autoimmune findings: symptoms, antibody and inflammation tests and related medicines."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [rheumatology_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, labs, imaging, medications, diagnoses, history]
+    triggers:
+      - {signal: rheumatic, priority: optional, reason: "An inflammatory joint or autoimmune finding is documented."}
+    safety_rules:
+      - "Do not name a rheumatic disease as the person's diagnosis; do not comment on whether an immune-modifying medicine should continue."
+    routing_cases: [rheumatology_arthritis]
+
+  - id: medical_oncology
+    name: "Medical Oncology"
+    kind: specialty
+    group: cancer
+    description: "A cancer drug-treatment perspective on documented diagnosis, staging, pathology, systemic treatments and follow-up."
+    focus: "Looks at cancer-related findings documented in the case: diagnosis, staging, pathology and medicine-based treatment."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [oncology_guidelines, lab_reference_ranges]
+    context_requirements: [diagnoses, pathology, imaging, labs, treatment_history, proposed, medications]
     triggers:
       - {signal: oncological, priority: mandatory, reason: "Cancer-related findings are documented."}
+    safety_rules:
+      - "Do not state a prognosis, stage or survival figure unless the record states it, and then quote it as documented; never compare treatments as better or worse."
+    routing_cases: [oncology_breast, interventional_radiology, rehab_palliative]
+
+  - id: surgical_oncology
+    name: "Surgical Oncology"
+    kind: subspecialty
+    parent: medical_oncology
+    group: cancer
+    description: "A cancer operation perspective: documented extent of disease, proposed operations and what a surgical decision rests on."
+    focus: "Looks at documented cancer operations and proposals: extent of disease, pathology and the information the discussion needs."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [surgical_oncology_guidelines, oncology_guidelines]
+    context_requirements: [diagnoses, pathology, imaging, proposed, procedures, surgeries, history]
+    triggers:
+      - {signal: oncology_surgery_proposed, priority: optional, reason: "A cancer operation is documented as proposed.", all_of: [oncological]}
+    safety_rules:
+      - "Do not recommend for or against an operation or its extent; list what the record documents and what is missing."
+    routing_cases: [oncology_breast]
+
+  - id: radiation_oncology
+    name: "Radiation Oncology"
+    kind: subspecialty
+    parent: medical_oncology
+    group: cancer
+    description: "A radiation treatment perspective on documented cancer sites, planned or past radiotherapy and related information."
+    focus: "Looks at documented radiotherapy plans or history and the information such a treatment discussion needs."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [radiation_oncology_guidelines, oncology_guidelines]
+    context_requirements: [diagnoses, imaging, pathology, proposed, treatment_history, history]
+    triggers:
+      - {signal: oncology_radiation, priority: optional, reason: "Radiotherapy is documented as planned or given.", all_of: [oncological]}
+    safety_rules:
+      - "Do not recommend for or against radiotherapy or state expected benefit figures; quote only what the record contains."
+    routing_cases: [oncology_breast]
+
+  - id: hematology
+    name: "Hematology"
+    kind: specialty
+    group: cancer
+    description: "A blood-disorder perspective on documented blood counts, clotting findings, blood cancers and related tests and treatments."
+    focus: "Looks at documented blood findings: counts, clotting tests, blood-related diagnoses and their tests and treatments."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [hematology_guidelines, lab_reference_ranges]
+    context_requirements: [labs, diagnoses, pathology, medications, history, treatment_history]
+    triggers:
+      - {signal: haematological, priority: optional, reason: "A blood-related finding is documented."}
+    safety_rules:
+      - "Do not tell the person to start or stop a blood-thinning or blood-building medicine; describe the documented results and the questions to bring."
+    routing_cases: [hematology_anemia]
+
+  - id: gastroenterology
+    name: "Gastroenterology"
+    kind: specialty
+    group: gastrointestinal_liver
+    description: "A digestive-system perspective on documented symptoms, endoscopy and bowel findings, tests and treatments."
+    focus: "Looks at digestive-system findings documented in the case: symptoms, endoscopy, stool and blood tests, and treatments."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [gi_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, diagnoses, imaging, pathology, labs, medications, history]
+    triggers:
+      - {signal: gastrointestinal, priority: mandatory, reason: "Digestive-system findings are documented."}
+    safety_rules:
+      - "Do not name a bowel or stomach disease as the person's diagnosis; describe the findings the record states and questions for the treating doctor."
+    routing_cases: [gi_liver]
+
+  - id: hepatology
+    name: "Hepatology"
+    kind: specialty
+    group: gastrointestinal_liver
+    description: "A liver and bile-duct perspective on documented liver tests, imaging, viral and metabolic factors and treatments."
+    focus: "Looks at documented liver and bile-duct findings: liver tests, imaging, causes explored and treatments."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [hepatology_guidelines, lab_reference_ranges]
+    context_requirements: [labs, imaging, diagnoses, medications, history, pathology]
+    triggers:
+      - {signal: hepatic, priority: optional, reason: "A liver or bile-duct finding is documented."}
+    safety_rules:
+      - "Do not comment on whether a medicine is harming the liver; list documented liver results and the medicines present, and phrase it as a question for the prescriber."
+    routing_cases: [gi_liver, interventional_radiology]
+
+  - id: gi_surgery
+    name: "GI Surgery"
+    kind: specialty
+    group: gastrointestinal_liver
+    description: "A digestive-system operation perspective on documented findings, proposed operations and what an operation discussion needs."
+    focus: "Looks at documented digestive-system operations and proposals, and the information such a discussion needs."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference]
+    evidence_scopes: [gi_surgery_guidelines, gi_guidelines]
+    context_requirements: [diagnoses, imaging, pathology, proposed, procedures, surgeries, history, labs]
+    triggers:
+      - {signal: gi_surgery_proposed, priority: optional, reason: "A digestive-system operation is documented as proposed."}
+    safety_rules:
+      - "Do not recommend for or against an operation; describe the findings it is said to rest on, the alternatives mentioned and what is missing."
+    routing_cases: [gi_liver]
+
+  - id: endocrinology
+    name: "Endocrinology"
+    kind: specialty
+    group: endocrine_metabolic
+    description: "A hormone and metabolism perspective on documented thyroid, adrenal, pituitary, bone and other hormone findings and treatments."
+    focus: "Looks at documented hormone-related findings: thyroid, adrenal, pituitary, bone and metabolic results and treatments."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference, medication_info, calculator]
+    evidence_scopes: [endocrine_guidelines, lab_reference_ranges]
+    context_requirements: [labs, diagnoses, medications, symptoms, imaging, history]
+    triggers:
+      - {signal: endocrine, priority: mandatory, reason: "A hormone-related finding is documented."}
+      - {signal: diabetic, priority: optional, reason: "A diabetes-related finding is documented."}
+    safety_rules:
+      - "Do not tell the person to change a hormone dose; describe the documented results and timing of tests relative to medicines."
+    routing_cases: [endocrine_thyroid_diabetes]
+
+  - id: diabetology
+    name: "Diabetology"
+    kind: subspecialty
+    parent: endocrinology
+    group: endocrine_metabolic
+    description: "A diabetes-care perspective on documented blood sugar results, treatments, complications screening and monitoring."
+    focus: "Looks at documented diabetes-related findings: sugar results, treatments, complication checks and monitoring."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference, medication_info, calculator]
+    evidence_scopes: [diabetes_guidelines, lab_reference_ranges]
+    context_requirements: [labs, diagnoses, medications, symptoms, history, treatment_history]
+    triggers:
+      - {signal: diabetic, priority: mandatory, reason: "A diabetes-related finding is documented."}
+    safety_rules:
+      - "Do not tell the person to change an insulin or tablet dose or a target; describe the documented results and questions for the diabetes team."
+    routing_cases: [endocrine_thyroid_diabetes]
+
+  - id: nephrology
+    name: "Nephrology"
+    kind: specialty
+    group: kidney_urinary
+    description: "A kidney perspective on documented kidney function, urine findings, imaging, causes explored and treatments."
+    focus: "Looks at documented kidney findings: creatinine and filtration results, urine tests, imaging and kidney-relevant medicines."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference, medication_info, calculator]
+    evidence_scopes: [renal_guidelines, lab_reference_ranges]
+    context_requirements: [labs, diagnoses, imaging, medications, history]
+    triggers:
+      - {signal: renal, priority: mandatory, reason: "A kidney finding is documented."}
+    safety_rules:
+      - "Do not comment on whether a medicine dose should be changed for the kidneys; list documented kidney results and the medicines present as a question for the prescriber."
+    routing_cases: [kidney_stones]
+
+  - id: urology
+    name: "Urology"
+    kind: specialty
+    group: kidney_urinary
+    description: "A urinary-tract and male-reproductive perspective on documented stones, prostate, bladder and urine findings and proposed procedures."
+    focus: "Looks at documented urinary-tract and prostate findings: stones, bladder symptoms, tests and procedures."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [urology_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, imaging, labs, diagnoses, proposed, procedures, medications]
+    triggers:
+      - {signal: urological, priority: optional, reason: "A urinary-tract finding is documented."}
+    safety_rules:
+      - "Do not recommend for or against a procedure; describe the documented findings and the questions a urology discussion typically covers."
+    routing_cases: [kidney_stones]
+
+  - id: pulmonology
+    name: "Pulmonology"
+    kind: specialty
+    group: respiratory
+    description: "A lung and breathing perspective on documented symptoms, breathing tests, imaging, oxygen levels and treatments."
+    focus: "Looks at lung and breathing findings documented in the case: symptoms, lung function, imaging and treatments."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [respiratory_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, imaging, diagnoses, labs, medications, history]
+    triggers:
+      - {signal: respiratory, priority: mandatory, reason: "A lung or breathing finding is documented."}
+    safety_rules:
+      - "Do not tell the person to change an inhaler or oxygen use; describe the documented tests and treatments and questions for the chest doctor."
+    routing_cases: [respiratory_copd]
+
+  - id: obstetrics
+    name: "Obstetrics"
+    kind: specialty
+    group: womens_health
+    description: "A pregnancy perspective on documented antenatal findings, scans, blood tests and delivery plans."
+    focus: "Looks at documented pregnancy-related findings: antenatal results, scans and delivery plans."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference, medication_info, calculator]
+    evidence_scopes: [obstetric_guidelines, lab_reference_ranges]
+    context_requirements: [demographics, symptoms, labs, imaging, medications, history, diagnoses]
+    triggers:
+      - {signal: obstetric, priority: mandatory, reason: "A pregnancy-related finding is documented."}
+    safety_rules:
+      - "Do not comment on whether a medicine is safe in pregnancy; list the medicines and the stage of pregnancy documented and phrase it as a question for the maternity team."
+    routing_cases: [pregnancy_antenatal]
+
+  - id: gynecology
+    name: "Gynecology"
+    kind: specialty
+    group: womens_health
+    description: "A female reproductive-system perspective on documented periods, pelvic findings, scans, screening and proposed procedures."
+    focus: "Looks at documented gynaecological findings: periods, pelvic symptoms, scans, screening and procedures."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [gynecology_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, imaging, pathology, labs, proposed, procedures, medications, history]
+    triggers:
+      - {signal: gynecological, priority: mandatory, reason: "A gynaecological finding is documented."}
+    safety_rules:
+      - "Do not recommend for or against hysterectomy or another procedure; describe the documented findings, the alternatives mentioned and what is missing."
+    routing_cases: [gyn_fertility]
+
+  - id: reproductive_medicine
+    name: "Reproductive Medicine"
+    kind: subspecialty
+    parent: gynecology
+    group: womens_health
+    description: "A fertility perspective on documented conception history, hormone and semen tests, scans and treatment plans."
+    focus: "Looks at documented fertility findings: time trying to conceive, hormone and semen tests, scans and treatments."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [reproductive_guidelines, lab_reference_ranges]
+    context_requirements: [history, labs, imaging, procedures, medications, proposed, demographics]
+    triggers:
+      - {signal: reproductive, priority: optional, reason: "A fertility-related finding is documented."}
+    safety_rules:
+      - "Do not state a likelihood of pregnancy or success rate unless the record states it; describe the documented tests and the plan only."
+    routing_cases: [gyn_fertility]
+
+  - id: pediatrics
+    name: "Pediatrics"
+    kind: specialty
+    group: children
+    description: "A child-health perspective on documented growth, development, infections, vaccinations and age-specific results and medicines."
+    focus: "Looks at documented child-health findings: growth, development, vaccination, infections and age-specific results."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference, medication_info, calculator]
+    evidence_scopes: [pediatric_guidelines, lab_reference_ranges]
+    context_requirements: [demographics, symptoms, diagnoses, medications, labs, history, treatment_history]
+    triggers:
+      - {signal: pediatric_age, priority: mandatory, reason: "The person is a child."}
+      - {signal: pediatric_terms, priority: mandatory, reason: "A child-health finding is documented."}
+    safety_rules:
+      - "Do not state a dose or a normal range for a child unless the record states it; flag that adult ranges may not apply and ask the child's doctor."
+    routing_cases: [child_murmur, child_surgical]
+
+  - id: pediatric_surgery
+    name: "Pediatric Surgery"
+    kind: subspecialty
+    parent: pediatrics
+    group: children
+    description: "A child operation perspective on documented findings, proposed operations and what a family and surgeon need to discuss."
+    focus: "Looks at documented operations proposed for a child and the information such a discussion needs."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [pediatric_surgery_guidelines, pediatric_guidelines]
+    context_requirements: [demographics, diagnoses, imaging, proposed, procedures, history]
+    triggers:
+      - {signal: pediatric_surgical, priority: optional, reason: "A surgical condition or operation is documented for a child.", all_of: [pediatric_age]}
+    safety_rules:
+      - "Do not recommend for or against an operation; describe the findings, the stated timing and the questions for the child's surgeon."
+    routing_cases: [child_surgical]
+
+  - id: pediatric_cardiology
+    name: "Pediatric Cardiology"
+    kind: subspecialty
+    parent: pediatrics
+    group: children
+    description: "A child heart perspective on documented murmurs, congenital heart findings, echocardiograms and treatment plans."
+    focus: "Looks at documented child heart findings: murmurs, congenital conditions, echocardiograms and plans."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [pediatric_cardiology_guidelines, pediatric_guidelines]
+    context_requirements: [demographics, symptoms, ecg, imaging, diagnoses, medications, history]
+    triggers:
+      - {signal: pediatric_cardiac, priority: optional, reason: "A heart finding is documented for a child.", all_of: [pediatric_age]}
+    safety_rules:
+      - "Do not state that a murmur is harmless or serious; quote the documented findings and ask the child's heart doctor."
+    routing_cases: [child_murmur]
+
+  - id: radiology
+    name: "Radiology"
+    kind: specialty
+    group: imaging
+    description: "An imaging-report perspective: how each scan report describes findings, comparisons and the limits of the report."
+    focus: "Looks at imaging reports as written: findings, comparisons with earlier studies and the limits of each report."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [radiology_reference]
+    context_requirements: [imaging, symptoms, history, diagnoses, proposed]
+    triggers:
+      - {signal: imaging_present, priority: optional, reason: "Imaging results are documented."}
+      - {signal: imaging, priority: optional, reason: "An imaging report is documented."}
+    safety_rules:
+      - "Do not re-read or interpret images; work only from the written reports and say when a report is the only source."
+    routing_cases: [gi_liver, kidney_stones, respiratory_copd, imaging_heavy]
+
+  - id: interventional_radiology
+    name: "Interventional Radiology"
+    kind: subspecialty
+    parent: radiology
+    group: imaging
+    description: "An image-guided procedure perspective on documented proposals such as embolisation, ablation or biopsy and the information they need."
+    focus: "Looks at documented image-guided procedures and the findings and information such a proposal rests on."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference]
+    evidence_scopes: [interventional_radiology_reference, radiology_reference]
+    context_requirements: [imaging, diagnoses, proposed, procedures, labs, medications]
+    triggers:
+      - {signal: interventional_radiology_proposed, priority: optional, reason: "An image-guided procedure is documented as proposed."}
+    safety_rules:
+      - "Do not recommend for or against a procedure; describe the documented findings and the preparation information still missing."
+    routing_cases: [interventional_radiology]
+
+  - id: pathology
+    name: "Pathology"
+    kind: specialty
+    group: lab_tissue
+    description: "A tissue and laboratory-report perspective on biopsy, cytology and surgical specimen reports and their stated limits."
+    focus: "Looks at pathology reports as written: specimens, findings, grading, margins and the limits stated in each report."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference]
+    evidence_scopes: [pathology_reference, lab_reference_ranges]
+    context_requirements: [pathology, labs, diagnoses, procedures, history]
+    triggers:
+      - {signal: pathology_present, priority: optional, reason: "A pathology result is documented."}
+      - {signal: pathology_terms, priority: optional, reason: "A biopsy or tissue report is documented."}
+    safety_rules:
+      - "Do not reinterpret slides or stage a disease; work only from the written reports and say what each report states and does not state."
+    routing_cases: [oncology_breast, hematology_anemia, skin_lesion]
+
+  - id: hematopathology
+    name: "Hematopathology"
+    kind: subspecialty
+    parent: pathology
+    group: lab_tissue
+    description: "A blood and marrow tissue-report perspective: bone marrow, blood film, flow cytometry and genetic reports as written."
+    focus: "Looks at documented blood and bone marrow laboratory reports: film, marrow, flow cytometry and genetic results."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference]
+    evidence_scopes: [hematopathology_reference, lab_reference_ranges]
+    context_requirements: [pathology, labs, diagnoses, history]
+    triggers:
+      - {signal: hematopathology_terms, priority: optional, reason: "A blood or bone marrow laboratory report is documented."}
+    safety_rules:
+      - "Do not reinterpret slides or name a blood cancer subtype; work only from the written reports."
+    routing_cases: [hematology_anemia]
+
+  - id: ent
+    name: "ENT"
+    kind: specialty
+    group: ent_eye
+    description: "An ear, nose and throat perspective on documented hearing, balance, sinus, throat and voice findings, tests and procedures."
+    focus: "Looks at documented ear, nose and throat findings: hearing and balance tests, sinus and throat findings, and procedures."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info]
+    evidence_scopes: [ent_guidelines]
+    context_requirements: [symptoms, diagnoses, imaging, proposed, procedures, medications, history]
+    triggers:
+      - {signal: ent, priority: mandatory, reason: "An ear, nose or throat finding is documented."}
+    safety_rules:
+      - "Do not recommend for or against an operation; describe the documented findings, tests and treatments tried."
+    routing_cases: [ent_eye]
+
+  - id: ophthalmology
+    name: "Ophthalmology"
+    kind: specialty
+    group: ent_eye
+    description: "An eye perspective on documented vision, eye pressure, retina and optic nerve findings, tests and treatments."
+    focus: "Looks at documented eye findings: vision tests, eye pressure, retina and optic nerve examinations and treatments."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info]
+    evidence_scopes: [ophthalmology_guidelines]
+    context_requirements: [symptoms, diagnoses, imaging, medications, history, proposed]
+    triggers:
+      - {signal: ophthalmic, priority: mandatory, reason: "An eye or vision finding is documented."}
+    safety_rules:
+      - "Do not state that a vision change is or is not urgent; if the record describes sudden vision loss or eye pain, point to the urgent-care guidance."
+    routing_cases: [ent_eye]
+
+  - id: dermatology
+    name: "Dermatology"
+    kind: specialty
+    group: skin
+    description: "A skin perspective on documented rashes, lesions, biopsy reports and skin treatments."
+    focus: "Looks at documented skin findings: rashes, lesions, biopsy reports and skin treatments."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info]
+    evidence_scopes: [dermatology_guidelines]
+    context_requirements: [symptoms, diagnoses, pathology, medications, history, treatment_history]
+    triggers:
+      - {signal: dermatological, priority: mandatory, reason: "A skin finding is documented."}
+    safety_rules:
+      - "Do not judge a skin lesion from a description as harmless or serious; quote the documented findings and ask the treating dermatologist."
+    routing_cases: [skin_lesion]
+
+  - id: psychiatry
+    name: "Psychiatry"
+    kind: specialty
+    group: mental_health
+    description: "A mental-health perspective on documented mood, anxiety, sleep and thinking symptoms, medicines and risk statements."
+    focus: "Looks at documented mental-health findings: mood, anxiety, sleep and thinking symptoms, medicines and follow-up."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info]
+    evidence_scopes: [psychiatry_guidelines]
+    context_requirements: [symptoms, diagnoses, medications, history, treatment_history]
+    triggers:
+      - {signal: psychiatric, priority: mandatory, reason: "A mental-health finding is documented."}
+    safety_rules:
+      - "Never assess or comment on the person's risk of harm; if the record mentions thoughts of self-harm, say that urgent-care guidance applies and stop. Do not tell the person to change a mental-health medicine."
+    routing_cases: [mental_health]
+
+  - id: clinical_psychology
+    name: "Clinical Psychology"
+    kind: specialty
+    group: mental_health
+    description: "A psychological-therapy perspective on documented coping, stress, trauma-related and behavioural findings and therapy history."
+    focus: "Looks at documented psychological findings: stress, coping, behaviour and therapy history."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [psychology_guidelines]
+    context_requirements: [symptoms, history, treatment_history, diagnoses]
+    triggers:
+      - {signal: psychological_support, priority: optional, reason: "A therapy, stress or coping finding is documented."}
+    safety_rules:
+      - "Do not assess risk or diagnose; if the record mentions thoughts of self-harm, say that urgent-care guidance applies and stop."
+    routing_cases: [mental_health]
+
+  - id: infectious_disease
+    name: "Infectious Disease"
+    kind: specialty
+    group: infectious_immune
+    description: "An infection perspective on documented fever and infection findings, cultures, antibiotics and exposure history."
+    focus: "Looks at documented infection findings: symptoms, cultures, antimicrobial treatment and exposure history."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [infectious_disease_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, labs, medications, history, diagnoses, imaging]
+    triggers:
+      - {signal: infectious, priority: mandatory, reason: "An infection-related finding is documented."}
+    safety_rules:
+      - "Do not tell the person to start, stop or change an antibiotic or antiviral; describe the documented cultures and treatments and questions for the treating team."
+    routing_cases: [infection_immune_allergy]
+
+  - id: immunology
+    name: "Immunology"
+    kind: specialty
+    group: infectious_immune
+    description: "An immune-system perspective on documented immune tests, recurrent infections, autoimmunity and immune-modifying medicines."
+    focus: "Looks at documented immune findings: antibody and immunoglobulin tests, recurrent infections and immune-modifying medicines."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [immunology_guidelines, lab_reference_ranges]
+    context_requirements: [labs, symptoms, history, medications, diagnoses]
+    triggers:
+      - {signal: immune, priority: optional, reason: "An immune-system finding is documented."}
+    safety_rules:
+      - "Do not name an immune disorder as the diagnosis; do not comment on stopping an immune-modifying medicine."
+    routing_cases: [infection_immune_allergy]
+
+  - id: allergy
+    name: "Allergy"
+    kind: subspecialty
+    parent: immunology
+    group: infectious_immune
+    description: "An allergy perspective on documented reactions, allergy tests and allergy-related medicines."
+    focus: "Looks at documented allergic reactions, allergy tests and related medicines."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info]
+    evidence_scopes: [allergy_guidelines]
+    context_requirements: [allergies, symptoms, history, medications, labs]
+    triggers:
+      - {signal: allergic, priority: optional, reason: "An allergy-related finding is documented."}
+    safety_rules:
+      - "Do not tell the person that an allergy is or is not real or that a food or medicine is safe; quote the documented reactions and tests."
+    routing_cases: [infection_immune_allergy]
+
+  - id: geriatrics
+    name: "Geriatrics"
+    kind: specialty
+    group: older_adults
+    description: "An older-adult perspective on documented frailty, falls, memory, many-medicine use and function."
+    focus: "Looks at documented findings in older adults: frailty, falls, memory, function and the combined effect of many medicines."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference, medication_info, calculator]
+    evidence_scopes: [geriatric_guidelines, lab_reference_ranges]
+    context_requirements: [demographics, symptoms, medications, history, diagnoses, labs]
+    triggers:
+      - {signal: geriatric_terms, priority: optional, reason: "A frailty, falls, memory or function finding is documented.", all_of: [older_adult]}
+      - {signal: polypharmacy, priority: optional, reason: "Many medicines are documented in an older adult.", all_of: [older_adult]}
+      - {signal: older_adult, priority: optional, reason: "The person is an older adult."}
+    safety_rules:
+      - "Do not recommend reducing or stopping any medicine; phrase every point as a question for the person's doctor or pharmacist."
+    routing_cases: [older_polypharmacy]
+
+  - id: pain_medicine
+    name: "Pain Medicine"
+    kind: specialty
+    group: pain_procedural
+    description: "A pain perspective on documented pain patterns, treatments and procedures, and function."
+    focus: "Looks at documented pain findings: patterns, treatments tried, procedures and function."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info]
+    evidence_scopes: [pain_guidelines]
+    context_requirements: [symptoms, medications, treatment_history, imaging, history, procedures]
+    triggers:
+      - {signal: pain_terms, priority: optional, reason: "A pain-treatment finding is documented."}
+    safety_rules:
+      - "Do not tell the person to increase, reduce or stop a pain medicine; describe the documented medicines and procedures and ask the pain team."
+    routing_cases: [pain_anesthesia]
+
+  - id: anesthesiology
+    name: "Anesthesiology"
+    kind: specialty
+    group: pain_procedural
+    description: "An anaesthesia perspective on documented operations and procedures, fitness-related findings and anaesthesia history."
+    focus: "Looks at documented operations and fitness-related findings that matter for anaesthesia, and previous anaesthesia history."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, lab_reference, medication_info, calculator]
+    evidence_scopes: [anesthesia_guidelines, lab_reference_ranges]
+    context_requirements: [proposed, diagnoses, medications, allergies, labs, ecg, history, surgeries]
+    triggers:
+      - {signal: anesthesia_terms, priority: optional, reason: "Anaesthesia or an anaesthesia assessment is documented."}
+      - {signal: surgery_proposed, priority: optional, reason: "An operation is documented as proposed."}
+    safety_rules:
+      - "Do not state whether the person is fit for anaesthesia or an operation; list documented factors an anaesthetist would ask about and the missing information."
+    routing_cases: [spine_sciatica, pain_anesthesia]
+
+  - id: rehabilitation
+    name: "Rehabilitation"
+    kind: specialty
+    group: rehabilitation_supportive
+    description: "A recovery and function perspective on documented rehabilitation needs, therapy history and functional goals."
+    focus: "Looks at documented recovery needs: function, therapy history and goals."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver]
+    evidence_scopes: [rehabilitation_guidelines]
+    context_requirements: [symptoms, treatment_history, history, diagnoses, recommendations]
+    triggers:
+      - {signal: rehabilitation_terms, priority: optional, reason: "A rehabilitation or recovery need is documented."}
+    safety_rules:
+      - "Do not give an exercise programme or recovery timeline; describe what the record documents about therapy and goals and ask the treating team."
+    routing_cases: [sports_acl, rehab_palliative]
+
+  - id: palliative_care
+    name: "Palliative Care"
+    kind: specialty
+    group: rehabilitation_supportive
+    description: "A symptom-relief and supportive-care perspective on documented serious illness, symptom control, goals of care and support."
+    focus: "Looks at documented serious illness and supportive care: symptom control, goals of care and supports."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info]
+    evidence_scopes: [palliative_guidelines]
+    context_requirements: [symptoms, diagnoses, medications, history, treatment_history, recommendations]
+    triggers:
+      - {signal: palliative_terms, priority: optional, reason: "Palliative or supportive care is documented."}
+    safety_rules:
+      - "Do not state or estimate prognosis; never suggest limits on treatment; quote documented goals of care as written and phrase everything else as questions for the care team."
+    routing_cases: [rehab_palliative]
+
+  - id: dentistry_oral_medicine
+    name: "Dentistry / Oral Medicine"
+    kind: specialty
+    group: dental_oral
+    description: "A teeth, gum and mouth perspective on documented dental findings, oral lesions, procedures and related medicines."
+    focus: "Looks at documented teeth, gum and mouth findings: dental problems, oral lesions, procedures and related medicines."
+    prompt_mode: file
+    version: "0.2.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, medication_info]
+    evidence_scopes: [dental_guidelines]
+    context_requirements: [symptoms, imaging, diagnoses, medications, history, proposed]
+    triggers:
+      - {signal: dental, priority: mandatory, reason: "A dental or mouth finding is documented."}
+    safety_rules:
+      - "Do not advise stopping a medicine before a dental procedure; list the documented medicines and conditions and ask the dentist and prescriber."
+    routing_cases: [dental]

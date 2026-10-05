@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.agents.contracts import REQUIRED_SPECIALTIES, AgentSpec, SpecialtyInput
+from app.agents.contracts import AgentSpec, SpecialtyInput
 from app.agents.prompts import PromptNotWrittenError, PromptStore
 from app.agents.registry import RegistryError, SpecialtyRegistry
 from app.agents.validate import errors, validate_specialist_report
@@ -57,34 +57,33 @@ def payload_for(report: SpecialistReport, scenario: str) -> tuple[SpecialtyInput
 
 
 # ── registry ───────────────────────────────────────────────────────────────────────────────────────
-def test_the_shipped_registry_holds_the_mvp_set_and_more_all_disabled() -> None:
+def test_the_shipped_registry_holds_the_full_specialist_library_enabled_for_the_offline_prototype() -> None:
     registry = SpecialtyRegistry.from_file()
     ids = [s.id for s in registry.specs()]
-    assert set(REQUIRED_SPECIALTIES) <= set(ids) and len(ids) > len(
-        REQUIRED_SPECIALTIES
-    )  # a floor, not a ceiling
+    assert len(ids) == 51 and len(set(ids)) == 51
     assert registry.spec("interventional_cardiology").parent == "cardiology"
-    assert registry.enabled_ids() == []
+    assert set(registry.enabled_ids()) == set(ids)
     assert all(
         s.input_schema == "specialty_input.v1" and s.output_schema == "specialist_report.v1"
         for s in registry.specs()
     )
 
 
-def test_readiness_lists_exactly_what_still_blocks_each_specialty() -> None:
-    readiness = SpecialtyRegistry.from_file().readiness(PromptStore())
-    assert set(readiness) == set(REQUIRED_SPECIALTIES)
-    for blockers in readiness.values():
-        # Prompts are the shared base prompt + each agent's `focus`, so only enabling and an implementation remain.
-        assert blockers == ["disabled", "no_implementation"]
+def test_readiness_reports_every_registered_specialty_and_what_still_blocks_it() -> None:
+    registry = SpecialtyRegistry.from_file()
+    readiness = registry.readiness(PromptStore())
+    assert set(readiness) == {s.id for s in registry.specs()}
+    assert all(blockers == [] for blockers in readiness.values())  # enabled, with a written prompt each
+    off = registry.with_enabled(set()).readiness(PromptStore(), ["cardiology", "no_such_agent"])
+    assert off == {"cardiology": ["disabled"], "no_such_agent": ["not_registered"]}
 
 
 def test_a_disabled_or_unknown_agent_cannot_be_fetched() -> None:
-    registry = SpecialtyRegistry.from_file()
+    registry = SpecialtyRegistry.from_file().with_enabled(set())
     with pytest.raises(RegistryError, match="agent_disabled"):
         registry.agent("cardiology")
     with pytest.raises(RegistryError, match="agent_unknown"):
-        registry.spec("dermatology")
+        registry.spec("no_such_specialty")
 
 
 def test_duplicates_and_bad_files_are_rejected(tmp_path: Path) -> None:

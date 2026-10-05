@@ -1,0 +1,314 @@
+# Synthetic routing benchmark: invented cases (no real patient data) and the perspectives the starter signal
+# lexicons are EXPECTED to select. They test registry-driven routing, not medical correctness: every wording is made up
+# to exercise a signal. `expect_selected` must all be selected; `expect_absent` must not be.
+#
+# Compact format; tests/specialist_support.py expands each entry into a full case.v1. Lists of strings become
+# one record item each. `meds` are "name | dose | frequency". `imaging`, `labs`, `ecg`, `pathology` are item names.
+version: 1
+cases:
+  - id: cardiac_pci
+    description: "Chest pain, raised troponin, a narrowed artery and a proposed stent."
+    age: 58
+    sex: M
+    chief: "Is the proposed procedure for my chest pain needed?"
+    symptoms: ["Chest pain on walking"]
+    diagnoses: ["Coronary artery narrowing"]
+    meds: ["Aspirin | 75 mg | once daily", "Atorvastatin | 40 mg | once daily"]
+    labs: ["Troponin raised"]
+    ecg: ["ECG with ST-segment changes"]
+    proposed_procedure: ["Angioplasty with stent"]
+    expect_selected: [general_medicine, cardiology, interventional_cardiology, medication_safety]
+    expect_absent: [neurology, orthopedics, pediatrics]
+
+  - id: arrhythmia_syncope
+    description: "Atrial fibrillation with fainting and a proposed ablation."
+    age: 67
+    sex: F
+    chief: "Should I have an ablation for my irregular heartbeat?"
+    symptoms: ["Palpitations", "Fainting episode"]
+    diagnoses: ["Atrial fibrillation"]
+    meds: ["Apixaban | 5 mg | twice daily"]
+    ecg: ["Holter monitor report"]
+    recommendations: ["Cardiologist suggested ablation"]
+    expect_selected: [cardiology, electrophysiology, medication_safety]
+    expect_absent: [dermatology, dentistry_oral_medicine]
+
+  - id: cardiac_surgery_valve
+    description: "A heart valve problem with surgery proposed."
+    age: 71
+    sex: M
+    chief: "I was told I need valve replacement surgery."
+    symptoms: ["Breathlessness on stairs"]
+    diagnoses: ["Aortic stenosis"]
+    imaging: ["Echocardiogram report"]
+    proposed_procedure: ["Aortic valve replacement"]
+    expect_selected: [cardiology, cardiothoracic_surgery]
+
+  - id: neuro_headache_mri
+    description: "Migraine with aura and an MRI of the brain."
+    age: 34
+    sex: F
+    chief: "Why do I have recurrent headaches with visual aura?"
+    symptoms: ["Recurrent headaches", "Visual aura"]
+    imaging: ["MRI brain report"]
+    expect_selected: [general_medicine, neurology, neuro_radiology]
+    expect_absent: [neurosurgery, cardiology]
+
+  - id: neurosurgery_tumour
+    description: "A brain tumour with surgery proposed."
+    age: 49
+    sex: M
+    chief: "Is brain surgery the only option for my tumour?"
+    symptoms: ["Seizure", "Headaches"]
+    diagnoses: ["Meningioma"]
+    imaging: ["MRI brain report"]
+    proposed_procedure: ["Craniotomy"]
+    expect_selected: [neurology, neurosurgery, neuro_radiology]
+
+  - id: spine_sciatica
+    description: "Low back pain with sciatica and a proposed spinal fusion."
+    age: 52
+    sex: M
+    chief: "Do I need spinal fusion for my sciatica?"
+    symptoms: ["Low back pain", "Sciatica down the left leg"]
+    imaging: ["MRI spine report"]
+    proposed_procedure: ["Spinal fusion"]
+    expect_selected: [orthopedics, spine_surgery, anesthesiology]
+    expect_absent: [cardiology, psychiatry]
+
+  - id: sports_acl
+    description: "A sports knee injury."
+    age: 24
+    sex: M
+    chief: "When can I return to sport after my knee injury?"
+    symptoms: ["Knee instability after a football injury"]
+    diagnoses: ["Anterior cruciate ligament tear"]
+    imaging: ["MRI knee report"]
+    recommendations: ["Physiotherapy and rehabilitation after the injury"]
+    expect_selected: [orthopedics, sports_medicine, rehabilitation]
+
+  - id: rheumatology_arthritis
+    description: "Inflammatory joint swelling with positive markers."
+    age: 44
+    sex: F
+    chief: "Why are my joints swollen with morning stiffness?"
+    symptoms: ["Joint swelling in the hands", "Morning stiffness"]
+    labs: ["Rheumatoid factor positive", "Anti-CCP positive"]
+    meds: ["Methotrexate | 15 mg | weekly"]
+    expect_selected: [rheumatology, medication_safety]
+
+  - id: oncology_breast
+    description: "Breast cancer with surgery and radiotherapy under discussion."
+    age: 56
+    sex: F
+    chief: "What are my options after my cancer biopsy?"
+    diagnoses: ["Breast carcinoma"]
+    pathology: ["Biopsy histology report"]
+    proposed_treatment: ["Chemotherapy", "Radiotherapy"]
+    proposed_procedure: ["Lumpectomy"]
+    expect_selected: [medical_oncology, surgical_oncology, radiation_oncology, pathology]
+    expect_absent: [pediatrics, dentistry_oral_medicine]
+
+  - id: hematology_anemia
+    description: "Persistent low haemoglobin and a bone marrow test."
+    age: 62
+    sex: M
+    chief: "Why is my haemoglobin low?"
+    diagnoses: ["Anaemia"]
+    labs: ["Low haemoglobin", "Ferritin low"]
+    pathology: ["Bone marrow biopsy flow cytometry"]
+    expect_selected: [hematology, hematopathology, pathology]
+
+  - id: gi_liver
+    description: "Abdominal pain, abnormal liver tests and a gallbladder operation."
+    age: 45
+    sex: F
+    chief: "Do I need my gallbladder removed?"
+    symptoms: ["Abdominal pain after meals", "Jaundice"]
+    labs: ["Bilirubin raised"]
+    imaging: ["Ultrasound abdomen report"]
+    proposed_procedure: ["Cholecystectomy"]
+    expect_selected: [gastroenterology, hepatology, gi_surgery, radiology]
+
+  - id: endocrine_thyroid_diabetes
+    description: "Thyroid disease and type 2 diabetes."
+    age: 50
+    sex: F
+    chief: "My sugar and thyroid numbers are both off."
+    diagnoses: ["Hypothyroidism", "Type 2 diabetes"]
+    meds: ["Levothyroxine | 50 mcg | once daily", "Metformin | 500 mg | twice daily"]
+    labs: ["HbA1c 8.2 %", "TSH raised"]
+    expect_selected: [endocrinology, diabetology, medication_safety]
+
+  - id: kidney_stones
+    description: "Chronic kidney disease with a kidney stone."
+    age: 60
+    sex: M
+    chief: "My creatinine is rising and I have a kidney stone."
+    diagnoses: ["Chronic kidney disease", "Kidney stone"]
+    labs: ["Creatinine raised", "eGFR reduced"]
+    imaging: ["Ultrasound kidneys report"]
+    expect_selected: [nephrology, urology, radiology]
+
+  - id: respiratory_copd
+    description: "Breathlessness with COPD."
+    age: 64
+    sex: M
+    chief: "Why am I so breathless?"
+    symptoms: ["Breathlessness", "Chronic cough"]
+    diagnoses: ["COPD"]
+    imaging: ["Chest x-ray report"]
+    meds: ["Tiotropium inhaler | 18 mcg | once daily"]
+    expect_selected: [pulmonology, radiology]
+
+  - id: pregnancy_antenatal
+    description: "A pregnancy with raised blood pressure and a diabetes screen."
+    age: 31
+    sex: F
+    chief: "Is my antenatal care on track?"
+    symptoms: ["Raised blood pressure at antenatal visit"]
+    diagnoses: ["Gestational diabetes"]
+    history: ["Second trimester of pregnancy"]
+    expect_selected: [obstetrics]
+    expect_absent: [urology, dentistry_oral_medicine]
+
+  - id: gyn_fertility
+    description: "Fibroids, heavy periods and difficulty conceiving."
+    age: 35
+    sex: F
+    chief: "We have been trying to conceive and I have fibroids."
+    symptoms: ["Heavy periods", "Pelvic pain"]
+    diagnoses: ["Uterine fibroid"]
+    history: ["Trying to conceive for two years"]
+    expect_selected: [gynecology, reproductive_medicine]
+
+  - id: child_murmur
+    description: "A child with a heart murmur."
+    age: 6
+    sex: M
+    chief: "My son's doctor heard a murmur."
+    symptoms: ["Heart murmur found at a check-up"]
+    imaging: ["Echocardiogram report"]
+    expect_selected: [pediatrics, pediatric_cardiology]
+    expect_absent: [geriatrics, obstetrics]
+
+  - id: child_surgical
+    description: "A child with a hernia and an operation planned."
+    age: 4
+    sex: M
+    chief: "My child needs a hernia operation."
+    diagnoses: ["Inguinal hernia"]
+    proposed_procedure: ["Hernia repair operation"]
+    expect_selected: [pediatrics, pediatric_surgery]
+    expect_absent: [pediatric_cardiology]
+
+  - id: imaging_heavy
+    description: "Several imaging reports for one complaint."
+    age: 55
+    sex: F
+    chief: "I have had many scans and want them explained."
+    symptoms: ["Shoulder pain"]
+    imaging: ["X-ray shoulder report", "MRI shoulder report", "Ultrasound shoulder report", "CT scan report"]
+    expect_selected: [radiology, orthopedics]
+
+  - id: interventional_radiology
+    description: "A liver tumour with an image-guided procedure proposed."
+    age: 66
+    sex: M
+    chief: "Can my liver tumour be treated without open surgery?"
+    diagnoses: ["Hepatocellular carcinoma"]
+    imaging: ["CT scan liver report"]
+    proposed_procedure: ["Radiofrequency ablation, image-guided"]
+    expect_selected: [interventional_radiology, medical_oncology, hepatology]
+
+  - id: ent_eye
+    description: "Hearing loss and blurred vision in one person."
+    age: 48
+    sex: M
+    chief: "I have hearing loss and blurred vision."
+    symptoms: ["Hearing loss in the left ear", "Blurred vision"]
+    expect_selected: [ent, ophthalmology]
+
+  - id: skin_lesion
+    description: "A changing mole."
+    age: 41
+    sex: F
+    chief: "A mole on my back has changed."
+    symptoms: ["Changing mole with itching"]
+    pathology: ["Skin biopsy report"]
+    expect_selected: [dermatology, pathology]
+
+  - id: mental_health
+    description: "Low mood, anxiety and poor sleep."
+    age: 29
+    sex: F
+    chief: "I feel low and anxious and cannot sleep."
+    symptoms: ["Low mood", "Anxiety", "Insomnia"]
+    meds: ["Sertraline | 50 mg | once daily"]
+    history: ["Counselling and cognitive behavioural therapy last year"]
+    expect_selected: [psychiatry, clinical_psychology, medication_safety]
+
+  - id: infection_immune_allergy
+    description: "Recurrent infections, a low immunoglobulin result and a drug allergy."
+    age: 38
+    sex: M
+    chief: "I keep getting infections and I am allergic to penicillin."
+    symptoms: ["Recurrent infections", "Fever"]
+    labs: ["Low immunoglobulins"]
+    history: ["Penicillin allergy with a rash"]
+    expect_selected: [infectious_disease, immunology, allergy]
+
+  - id: older_polypharmacy
+    description: "An older adult on many medicines with falls and memory loss."
+    age: 82
+    sex: F
+    chief: "I fall often and I take many tablets."
+    symptoms: ["Falls", "Memory loss"]
+    meds: ["Amlodipine | 5 mg | once daily", "Metformin | 500 mg | twice daily", "Atorvastatin | 20 mg | once daily", "Omeprazole | 20 mg | once daily", "Tramadol | 50 mg | as needed", "Zolpidem | 5 mg | at night"]
+    expect_selected: [geriatrics, medication_safety]
+    expect_absent: [pediatrics, obstetrics]
+
+  - id: pain_anesthesia
+    description: "Chronic pain and an operation needing anaesthesia."
+    age: 57
+    sex: M
+    chief: "I have had chronic pain for years and need an operation."
+    symptoms: ["Chronic pain in the lower back"]
+    meds: ["Gabapentin | 300 mg | three times daily"]
+    proposed_procedure: ["Surgery planned with general anaesthesia"]
+    expect_selected: [pain_medicine, anesthesiology]
+
+  - id: rehab_palliative
+    description: "Advanced cancer with symptom control and rehabilitation needs."
+    age: 69
+    sex: F
+    chief: "I want help with symptoms and strength."
+    diagnoses: ["Metastatic cancer"]
+    history: ["Palliative care review", "Physiotherapy for muscle weakness"]
+    expect_selected: [palliative_care, rehabilitation, medical_oncology]
+
+  - id: dental
+    description: "Tooth and gum problems."
+    age: 36
+    sex: M
+    chief: "I have jaw pain and bleeding gums."
+    symptoms: ["Jaw pain", "Bleeding gums", "Wisdom tooth pain"]
+    expect_selected: [dentistry_oral_medicine]
+    expect_absent: [cardiology]
+
+  - id: acute_emergency
+    description: "A collapse with a sudden onset."
+    age: 60
+    sex: M
+    chief: "He collapsed suddenly and went to the emergency department."
+    symptoms: ["Collapse", "Sudden onset weakness"]
+    expect_selected: [emergency_medicine, general_medicine]
+
+  - id: primary_care_review
+    description: "A routine check-up with lifestyle questions."
+    age: 45
+    sex: F
+    chief: "I want a routine check-up and advice on smoking and weight management."
+    symptoms: ["No new complaints"]
+    expect_selected: [family_medicine, general_medicine]
+    expect_absent: [cardiology, medical_oncology]

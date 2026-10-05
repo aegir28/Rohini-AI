@@ -4,9 +4,14 @@ Configuration, not code. Everything that shapes the analysis pipeline lives here
 
 - `models.yaml`: model tiers per provider, enablement, prices, per-provider privacy state and per-task fallback
   chains. Loaded by `backend/app/ai/registry.py`.
-- `agents.yaml` (v2): the specialist registry. A specialty, sub-specialty or capability is an entry (focus,
-  parent, triggers, tier, timeout). Adding one needs no code and no workflow change. Everything ships disabled.
-- `signals.yaml`: deterministic case signals that agent triggers match against.
+- `agents.yaml` (v2): the specialist registry, 51 perspectives in 22 groups (ADR 0013). A specialty, sub-specialty or
+  capability is an entry (group, focus, triggers, tier, timeout, tools, evidence scopes, context requirements, safety
+  rules, capability status, routing cases) plus a prompt file in `backend/app/agents/prompts/<id>/v1.md`. Adding
+  one needs no workflow, router or engine change. All entries are `structural` (see ADR 0013) and enabled for the
+  offline prototype only.
+- `signals.yaml`: deterministic case signals that agent triggers match against (starter vocabulary, not clinician-reviewed).
+- `tools.yaml`: the tool PERMISSION names a specialist may list (none is implemented yet).
+- `evidence_scopes.yaml`: the evidence-scope names a specialist may list (no corpus is connected to any of them).
 - `workflows.yaml`: **the stage graph.** One definition per workflow (`case_analysis`, `second_opinion`). A stage
   has an id, `kind` (single | fanout), `handler`, `critical`, optional `when` flag, declared `flags`,
   `depends_on`, optional `retries` / `backoff_seconds` / `timeout_seconds`, and `params`. The order of the list
@@ -17,7 +22,7 @@ Configuration, not code. Everything that shapes the analysis pipeline lives here
   once it exists it can be used by any workflow. Start a run of a workflow with `workflow` = its id.
 - `orchestration.yaml`: policy defaults (limits, escalation thresholds, retry, timeouts) the stage graph inherits.
 
-Prompts live in `backend/app/orchestration/prompts/` (shared) and `backend/app/agents/prompts/`.
+Prompts live in `backend/app/orchestration/prompts/` (shared safety rules) and `backend/app/agents/prompts/` (one file per specialist, added to the shared rules, never replacing them). Synthetic routing cases: `evals/specialist_routing/cases.yaml`.
 
 
 ## Provider verification and model pricing records

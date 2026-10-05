@@ -25,6 +25,9 @@ class Candidate:
     priority: Priority
     reason: str
     proposed_by: str  # the strategy's name
+    # How strongly the case's signals support this candidate (a count of matching mentions). It only ORDERS
+    # candidates of the same priority when the active-agent cap must drop some; it never selects anything.
+    score: int = 0
 
 
 @dataclass(frozen=True, slots=True)

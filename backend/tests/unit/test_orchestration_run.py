@@ -216,8 +216,8 @@ async def test_a_new_specialist_is_a_registry_entry_not_a_code_change() -> None:
     rig = await make_rig()
     base = rig.service._reg.specs()
     new = AgentSpec(
-        id="endocrinology",
-        name="Endocrinology",
+        id="test_sleep_medicine",
+        name="Sleep Medicine",
         version="0.1.0",
         tier=2,
         prompt_version=1,
@@ -239,7 +239,7 @@ async def test_a_new_specialist_is_a_registry_entry_not_a_code_change() -> None:
     )
     rig2 = Rig(svc, rig.store, rig.provider, rig.run_id, rig.usage)
     await drive(rig2)
-    art = await rig.store.get_artifact(rig.run_id, "specialist", "endocrinology")
+    art = await rig.store.get_artifact(rig.run_id, "specialist", "test_sleep_medicine")
     assert art is not None  # planned, run and stored through the same generic path
     assert isinstance(DOC, uuid.UUID)
 

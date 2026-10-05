@@ -42,8 +42,17 @@ def activation_checklist(settings: Settings) -> list[Check]:
             checks.append(Check("openai prices", not unpriced, detail))
     except AIConfigError as exc:
         checks.append(Check("model registry", False, exc.code))
-    for specialty, blockers in SpecialtyRegistry.from_file().readiness(PromptStore()).items():
-        checks.append(Check(f"agent {specialty}", not blockers, ", ".join(blockers) or "ready"))
+    readiness = SpecialtyRegistry.from_file().readiness(PromptStore())
+    ready_count = sum(not blockers for blockers in readiness.values())
+    unwritten = sum("prompt_not_written" in blockers for blockers in readiness.values())
+    checks.append(
+        Check(
+            "specialists ready",
+            ready_count > 0,
+            f"{ready_count} of {len(readiness)} registered are enabled with a written prompt; "
+            f"{unwritten} lack a prompt",
+        )
+    )
     checks.append(Check("worker", settings.worker_enabled, f"worker_enabled={settings.worker_enabled}"))
     return checks
 

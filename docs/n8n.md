@@ -73,7 +73,7 @@ backend capability API, the AI Gateway with its ledger and budget guard, Postgre
 `app_system` roles and RLS. Only three things are doubles: the model provider (the offline `FakeProvider`: no
 network, no key, no cost), and Supabase's JWKS and Storage endpoints (tiny HTTP stubs; the JWT check and the
 storage client are the production code). Two test-only additions in the launcher: two agents are enabled in this
-process (all ship disabled) and an ASGI wrapper that injects faults (503, delays, corrupted replies) and logs every
+process (the registry enables all 51; the launcher narrows it to two by default, `SMOKE_ENABLED_AGENTS`) and an ASGI wrapper that injects faults (503, delays, corrupted replies) and logs every
 request. It starts nothing in production and is skipped unless you provide an n8n binary.
 
     supabase/native/run.sh up                       # local Postgres, prints the admin URL

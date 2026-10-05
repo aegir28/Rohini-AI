@@ -228,16 +228,22 @@ async def make_rig(
     workflow: str = "case_analysis",
     concern: str = "I want a second opinion on my diabetes treatment.",
     policy: OrchestrationPolicy | None = None,
+    registry: SpecialtyRegistry | None = None,
+    extractor: SignalExtractor | None = None,
+    age_years: int = 52,
+    sex: str = "F",
+    proposed_treatment: str | None = None,
+    prompts: Any = None,
 ) -> Rig:
     store = InMemoryOrchestrationStore()
     store.inputs[CASE] = CaseInputs(
         CASE,
         OWNER,
         concern,
-        None,
+        proposed_treatment,
         "second_opinion",
-        52,
-        "F",
+        age_years,
+        sex,
         [DocInfo(str(DOC), "lab", "ready", f"{OWNER}/{CASE}/{DOC}", "application/pdf", 1000, 1)],
     )
     workflows = workflows or WorkflowRegistry.from_file()
@@ -247,18 +253,16 @@ async def make_rig(
     )
     provider = FakeProvider(responder=default_responder(responders))
     gateway, provider, sink, _ = make_gateway(provider, config=config)
-    registry = SpecialtyRegistry.from_file()
-    registry = SpecialtyRegistry(
-        [s.model_copy(update={"enabled": s.id in enabled}) for s in registry.specs()]
-    )
+    registry = (registry or SpecialtyRegistry.from_file()).with_enabled(set(enabled))
     service = OrchestrationService(
         store,
         gateway,
         registry,
         policy or OrchestrationPolicy.from_file(),
-        SignalExtractor.from_file(),
+        extractor or SignalExtractor.from_file(),
         workflows,
         storage=FakeStorage({DOC: pdf if pdf is not None else make_pdf([PAGE])}),
+        prompts=prompts,
     )
     return Rig(service, store, provider, run_id, sink)
 

@@ -5,6 +5,7 @@ prompt version, so any answer can be tied to the exact text that produced it. Pl
 """
 
 import hashlib
+from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -39,10 +40,25 @@ def load(name: str, version: int = 1) -> OrchPrompt:
     return OrchPrompt(name, version, text.strip(), hashlib.sha256(text.encode()).hexdigest())
 
 
-def specialist_prompt(focus: str, *, medication: bool) -> OrchPrompt:
-    """The shared specialist base with the registry's one-sentence focus filled in (+ the medicine addendum)."""
+def specialist_prompt(
+    focus: str,
+    *,
+    medication: bool,
+    specialty_text: str = "",
+    context: Sequence[str] = (),
+    safety_rules: Sequence[str] = (),
+) -> OrchPrompt:
+    """The shared specialist base with the registry's focus filled in (+ the medicine addendum), then the
+    specialty's own guidance, the case sections it most needs and its specialty-specific limits. Everything after
+    the base only ADDS: the shared rules above are never replaced."""
     base = load("specialist_base")
     text = base.text.replace("{{focus}}", focus.strip())
     if medication:
         text = f"{text}\n\n{load('medication_addendum').text}"
+    if specialty_text.strip():
+        text = f"{text}\n\nYour specialty guidance (it adds to the rules above and never replaces them):\n\n{specialty_text.strip()}"
+    if context:
+        text = f"{text}\n\nParts of the case you most need: {', '.join(context)}. If one is missing, say so as missing information."
+    if safety_rules:
+        text = f"{text}\n\nLimits specific to your perspective:\n" + "\n".join(f"- {r}" for r in safety_rules)
     return OrchPrompt("specialist", base.version, text, hashlib.sha256(text.encode()).hexdigest())
