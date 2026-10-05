@@ -116,3 +116,11 @@ repository registry for that process only; the repository's registry verifies no
 
 What it does NOT prove: any real provider call (none has ever been made), zero retention of any provider, behaviour
 on other n8n versions or under load, or that the stubs match Supabase byte for byte.
+
+## Stages added after the workflows were written
+
+The five workflows are generic: they read the stage list from the backend (`begin`) and call each stage by id, so the
+evidence-retrieval stage, the OCR fallback and the new read paths needed **no workflow change**. With
+`ADVISORAI_EVIDENCE_RETRIEVAL=off` the `evidence_retrieval` stage returns `skipped` (and says why); with `pgvector` it
+stores the retrieved reference passages for the run. n8n never sees document text, never holds a provider key and
+never calls a provider.
