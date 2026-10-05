@@ -74,6 +74,11 @@ def _note(text: str) -> ReportItem:
     return make(ReportItem, text=text, kind="template", evidence_ids=[])
 
 
+# Public names for the gate in trace.py (a section it empties gets the same honest note as one built empty).
+def empty_note(number: int) -> ReportItem:
+    return _note(_EMPTY[number])
+
+
 def _section_for(group: str, hint: int | None) -> int:
     allowed = SECTIONS_FOR_GROUP.get(group, (17,))
     return hint if hint in allowed and hint is not None else allowed[0]
@@ -276,3 +281,6 @@ def mark_review_status(report: PatientReport, reasons: list[str]) -> PatientRepo
 
 def report_grade(report: PatientReport) -> float:
     return grade_level(_prose(i for s in report.sections if s.number != 19 for i in s.items))
+
+
+EMPTY_NOTES = _EMPTY

@@ -60,6 +60,8 @@ from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.promptstore import PromptError, load, specialist_prompt
 from app.orchestration.specialist_context import build_specialist_context, render_segments
 from app.orchestration.store import CaseInputs, OrchestrationStore, RunRecord
+from app.orchestration.trace import Tracer, TraceSources
+from app.orchestration.trace import enforce as enforce_traceability
 from app.orchestration.verification import negates, unsupported_numbers
 from app.orchestration.wire import make
 from app.orchestration.workflows import (
@@ -1080,6 +1082,19 @@ class OrchestrationService:
             source_titles={},
             removed_claim_ids={c.id for c in ver.claims if c.removed},
         )
+        # Nothing reaches the person that cannot be traced to a verified fact on a page (ADR 0015).
+        cross_art = await self._store.get_artifact(run.id, "cross_review")
+        tracer = Tracer(
+            TraceSources(
+                contexts=[ctx],
+                reports=reports,
+                claims=ver.claims,
+                cross=CrossReviewData.model_validate(cross_art.payload) if cross_art else None,
+                synthesis=syn.synthesis,
+                questions=qs,
+            )
+        )
+        built, untraceable = enforce_traceability(built, tracer)
         built, simplified = await self._simplify_if_hard(run, built)
         violations = report.report_safety(built)
         if violations:
@@ -1093,6 +1108,7 @@ class OrchestrationService:
         counts = {
             "grade_x10": int(grade * 10),
             "removed_unsafe_items": len(violations),
+            "removed_untraceable_items": sum(untraceable.values()),
             "simplified": int(simplified),
             "reading_findings": len(findings),
         }
