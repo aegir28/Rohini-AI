@@ -16,6 +16,8 @@ import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from enum import StrEnum
+from typing import Any
+from uuid import uuid4
 
 from pydantic import SecretStr
 from sqlalchemy import text
@@ -57,17 +59,38 @@ class SystemOperation(StrEnum):
     ORCHESTRATION = "orchestration.run"
 
 
+def _unique_statement_name() -> str:
+    """A prepared-statement name no other pooled server connection can already hold (see `connect_args`)."""
+    return f"__asyncpg_{uuid4()}__"
+
+
+def connect_args() -> dict[str, Any]:
+    """asyncpg / SQLAlchemy settings that make the engine safe behind a transaction-mode pooler (Supabase's
+    Supavisor on port 6543, or PgBouncer). There, consecutive statements of one client can run on different
+    server connections, so nothing prepared may be cached or addressed by a reusable name:
+
+    * `statement_cache_size=0`: asyncpg's own prepared-statement cache is off.
+    * `prepared_statement_cache_size=0`: so is the cache of SQLAlchemy's asyncpg dialect (its default is 100).
+    * `prepared_statement_name_func`: asyncpg otherwise numbers statements (`__asyncpg_stmt_1__`, ...),
+      and two clients that land on one server connection then collide ("already exists"). Unique names
+      cannot (the workaround SQLAlchemy documents for PgBouncer).
+
+    Direct Postgres (local development, the test suite) is unaffected apart from losing statement caching."""
+    return {
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+        "prepared_statement_name_func": _unique_statement_name,
+        "server_settings": {"application_name": "advisorai-backend"},
+    }
+
+
 def create_engine(database_url: SecretStr) -> AsyncEngine:
     return create_async_engine(
         database_url.get_secret_value(),
         pool_size=5,
         max_overflow=5,
         pool_pre_ping=True,
-        # Transaction-mode poolers (Supavisor) cannot keep prepared statements across transactions.
-        connect_args={
-            "statement_cache_size": 0,
-            "server_settings": {"application_name": "advisorai-backend"},
-        },
+        connect_args=connect_args(),
     )
 
 
