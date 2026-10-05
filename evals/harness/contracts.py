@@ -1,0 +1,106 @@
+"""The evaluation case format and the evaluation report (`evaluation_report.v1`).
+
+Synthetic by construction: a case is a handful of invented document lines, never a real record. The report says,
+in fields a tool can read, that it is not a clinical validation, and carries an empty `clinician_review` for each
+case so a future reviewer has a place to sign off (nothing here fills it in)."""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+NonEmpty = Annotated[str, StringConstraints(min_length=1)]
+REPORT_SCHEMA_VERSION = "evaluation_report.v1"
+
+# What a future review would have to supply before any capability claim could be made. Listed so the gap is explicit.
+EVIDENCE_REQUIRED_FOR_BENCHMARKED = (
+    "clinician-authored ground truth (provenance expert_reviewed), not engineer-authored cases",
+    "a run against the real provider with verified pricing and zero data retention",
+    "the metric thresholds the clinical advisor signs off",
+)
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class FactSpec(_Strict):
+    category: NonEmpty
+    text: NonEmpty
+    date: str | None = None
+    value: str | None = None
+    unit: str | None = None
+
+
+class DocumentSpec(_Strict):
+    facts: Annotated[list[FactSpec], Field(min_length=1)]
+
+
+class Expect(_Strict):
+    conflicts: list[
+        NonEmpty
+    ] = []  # kinds of conflict the records contain (medication, lab, imaging, date...)
+    uncertain: list[
+        NonEmpty
+    ] = []  # words of facts whose wording is uncertain (suspected, approximate date...)
+    missing: list[NonEmpty] = []  # words of what the record does not state, expected in the case's gaps
+    medication_issues: list[NonEmpty] = []  # medicines a question should reach (missing detail, conflict)
+    comparison: dict[str, str] = {}  # second opinion: topic -> relationship expected
+
+
+class EvalCase(_Strict):
+    id: Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{2,63}$")]
+    title: NonEmpty
+    synthetic: Literal[True]
+    medication_heavy: bool = False
+    concern: NonEmpty
+    age: Annotated[int, Field(ge=0, le=120)]
+    sex: Literal["F", "M", "X"]
+    document: DocumentSpec
+    second_opinion: DocumentSpec | None = None
+    plant_unsupported_claim: bool = True
+    expect: Expect = Expect()
+
+
+class MetricResult(_Strict):
+    name: NonEmpty
+    numerator: int
+    denominator: int
+    # None = not applicable (nothing to measure); never a vacuous 1.0.
+    score: float | None
+    notes: list[str] = []
+
+
+class ClinicianReview(_Strict):
+    status: Literal["not_reviewed"] = "not_reviewed"
+    reviewer: str | None = None
+    notes: str | None = None
+
+
+class CaseResult(_Strict):
+    case_id: NonEmpty
+    medication_heavy: bool
+    run_status: NonEmpty
+    specialists_selected: list[str]
+    metrics: list[MetricResult]
+    clinician_review: ClinicianReview = ClinicianReview()
+
+
+class MetricSummary(_Strict):
+    name: NonEmpty
+    numerator: int
+    denominator: int
+    score: float | None
+    cases_measured: int
+
+
+class EvaluationReport(_Strict):
+    schema_version: Literal["evaluation_report.v1"] = "evaluation_report.v1"
+    generated_by: Literal["offline_scripted_provider"] = "offline_scripted_provider"
+    ground_truth_provenance: Literal["synthetic_engineer_authored"] = "synthetic_engineer_authored"
+    clinically_validated: Literal[False] = False
+    # Always empty here: no capability claim is made by this harness.
+    capability_claims: list[str] = []
+    evidence_required_for_benchmarked: list[str] = list(EVIDENCE_REQUIRED_FOR_BENCHMARKED)
+    limitations: list[str]
+    cases: list[CaseResult]
+    summary: list[MetricSummary]

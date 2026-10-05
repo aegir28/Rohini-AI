@@ -1,6 +1,6 @@
 # evals
 
-Benchmark infrastructure for the later AI phase (blueprint p. 47-48). **No scoring and no model calls yet.**
+Benchmark infrastructure (blueprint p. 47-48) and, since Phase 5, a deterministic **evaluation harness**. **No model calls.**
 
 ```
 evals/
@@ -10,6 +10,9 @@ evals/
   export_ground_truth.py     bootstraps ground_truth/ from the prototype's synthetic fixtures (mechanical)
   validate.py                validates every file: contract, synthetic-only, no identity keys
   reports/                   score history (written by the AI phase; empty now)
+  harness/                   deterministic metrics over the offline pipeline (Phase 5)
+  cases/*.yaml               six synthetic harness cases (cardiac, polypharmacy/CKD, diabetes, knee, conflicting, uncertain)
+  run_eval.py                CLI: runs every case, prints and optionally writes an evaluation report
 ```
 
 ```bash
@@ -38,3 +41,27 @@ read from (`evals/cases/`), and writing the scorer are AI-phase work.
 - A change to a prompt, schema, model or agent must be scored on this set before it ships (blueprint p. 47).
 
 `specialist_routing/cases.yaml`: invented routing cases and the perspectives the starter signals are expected to select (used by `backend/tests/unit/test_specialist_routing.py` and linked from `routing_cases` in `registry/agents.yaml`). They test registry-driven routing, not medical correctness: `routing_cases` proves routing coverage only and must not be read as clinical benchmarking or validation.
+
+## Evaluation harness (Phase 5)
+
+```bash
+cd backend
+.venv/bin/python ../evals/run_eval.py            # human-readable table
+.venv/bin/python ../evals/run_eval.py --json     # the evaluation report as JSON
+```
+
+It runs each synthetic case through the real offline pipeline (fake provider, scripted specialists; no network)
+and scores the stored artifacts: provenance/traceability rate, unsupported-claim removal (a claim is planted and
+must not reach the report), uncertainty preservation, contradiction preservation, safety-lint pass rate,
+reading-level compliance, question coverage (uncertainties, missing information, disagreements, evidence gaps,
+medication issues) and, for a second opinion, expected relationships, no verdict words and evidence on both sides.
+A metric with nothing to measure is `n/a`, never a vacuous 1.0.
+
+**What it does not claim.** The report carries `clinically_validated: false`, no capability claims and
+"not reviewed" clinician status. The scripted specialists make the score a check of the pipeline's plumbing, not
+of any medical reasoning. Nothing here is benchmarked or clinically reviewed.
+
+**Measured gaps (documented, not hidden).** Last run: provenance, fact provenance, safety lint, unsupported-claim
+removal, uncertainty and comparison metrics 1.00; contradiction preservation 0.94 (a date-conflict flag may not
+reach the report); reading-level compliance 0.50; medication-issue question coverage 0.50 (a medication concern
+that is not a conflict does not yet become a question); evidence-gap coverage 0 of 1.

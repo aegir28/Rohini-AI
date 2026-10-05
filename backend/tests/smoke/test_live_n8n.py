@@ -19,6 +19,8 @@ from typing import Any
 import httpx
 import pytest
 
+from tests.docs_support import make_pdf
+from tests.orch_support import PAGE
 from tests.smoke.conftest import SMOKE_PROVIDER, Case, Stack, run_sql
 from tests.smoke.stack import (
     CANARY_PROVIDER_KEY,
@@ -439,7 +441,20 @@ def test_a_larger_registry_selects_more_specialists_and_the_unchanged_n8n_workfl
 
 # ── 6. another workflow definition through the same, unchanged master ───────────────────────────────
 def test_second_opinion_definition_runs_through_the_same_n8n_master(stack: Stack) -> None:
+    """The second-opinion graph is configuration only: the same, unchanged master and fan-out run it. It needs a
+    finished baseline analysis and a ready second-opinion document."""
     case = stack.new_case()
+    baseline = started_run_id(stack.start_analysis(case))
+    assert stack.wait_for_end(baseline)["status"] in ("complete", "partial")
+    doc_id = uuid.uuid4()
+    path = f"{case.user_id}/{case.case_id}/{doc_id}"
+    run_sql(
+        "insert into public.documents (id, owner_user_id, case_id, type, title, status, storage_path,"
+        " mime_type, size_bytes, pages, role) values (:d, :o, :c, 'lab', 'second.pdf', 'ready', :path,"
+        " 'application/pdf', 1000, 1, 'second_opinion')",
+        {"d": doc_id, "o": case.user_id, "c": case.case_id, "path": path},
+    )
+    stack.objects[path] = make_pdf([PAGE])
     response = httpx.post(
         f"{stack.base}/__smoke__/start",
         params={
@@ -447,12 +462,13 @@ def test_second_opinion_definition_runs_through_the_same_n8n_master(stack: Stack
             "case": str(case.case_id),
             "key": "smoke-second-0001",
             "workflow": "second_opinion",
+            "baseline": baseline,
         },
         timeout=30,
     )
     run_id = response.json()["run_id"]
     run = stack.wait_for_end(run_id)
-    assert run["definition"] == "second_opinion" and run["status"] == "partial", run
+    assert run["definition"] == "second_opinion" and run["status"] in ("complete", "partial"), run
     steps = stack.steps(run_id)
     assert list(steps) == [
         "intake_safety",
@@ -460,12 +476,13 @@ def test_second_opinion_definition_runs_through_the_same_n8n_master(stack: Stack
         "vision_ocr",
         "fact_extraction",
         "case_structuring",
+        "routing",
+        "specialist_fanout",
+        "specialist_collect",
         "comparison",
     ]
-    assert (
-        steps["comparison"]["status"] == "warning"
-        or steps["comparison"]["note"] == "comparison_not_implemented"
-    )
+    assert steps["comparison"]["status"] in ("done", "warning"), steps["comparison"]
+    assert "comparison:-" in stack.artifacts(run_id)
 
 
 # ── 7. errors are recoverable ───────────────────────────────────────────────────────────────────────

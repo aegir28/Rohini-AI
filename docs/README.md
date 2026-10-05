@@ -29,3 +29,4 @@ is the source of truth for the product. It is maintained outside this repository
 - [`adr/0012-n8n-orchestration.md`](adr/0012-n8n-orchestration.md): n8n sequences, the backend works; registry-driven specialists; honest failure.
 - [`adr/0013-specialist-ecosystem.md`](adr/0013-specialist-ecosystem.md): the 51-specialist registry, honest capability status, tool and evidence-scope catalogs.
 - [`adr/0014-evidence-and-medical-data-foundation.md`](adr/0014-evidence-and-medical-data-foundation.md): normalised facts, provenance, conflicts, timeline, evidence index and specialist context (no model, OCR or embeddings).
+- [`adr/0015-synthetic-end-to-end-vertical-slice.md`](adr/0015-synthetic-end-to-end-vertical-slice.md): result APIs, the traceability gate, question state, the second-opinion lifecycle, the evaluation harness and the activation gates (offline, synthetic).

@@ -8,6 +8,20 @@
 > that means **no provider is verified, none is enabled, no real call has ever been made, and no API key has ever
 > been used.** The code and tests are ready; activation is blocked on evidence, not on engineering.
 
+## Activation checklist (connected to `python -m app.ai.status`)
+
+A real provider may be enabled only when **all five** gates hold. The status tool evaluates them from the repository
+itself, prints each one, and never enables anything; a gate that cannot be shown to hold is closed. Enabling is a
+separate, reviewed change.
+
+| Gate (`app.ai.status`) | Required evidence | Today |
+|---|---|---|
+| `pricing_verified` | Every configured model has an official price source and date, independently checked | closed |
+| `zero_retention_verified` | The registry holds the complete zero-retention verification record for the provider | closed |
+| `provider_configuration_approved` | An approval reference, an approved ZDR status and a routed model for every tier | closed |
+| `budget_configured` | A cumulative INR ceiling and a per-run ceiling are set | open (met by defaults) |
+| `safety_and_privacy_pass` | `synthetic_only` data mode, the structural privacy gate, and a capability minimum above `structural` | closed |
+
 **Method and limits, stated plainly.** The findings below come from web-search *excerpts* of provider pages and
 third-party summaries. They are **not** a substitute for reading the official page and holding the agreement.
 Nothing here is a claim of zero retention for this project.

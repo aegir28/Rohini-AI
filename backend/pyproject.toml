@@ -61,6 +61,8 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 files = ["app", "tests"]
+# The evaluation harness (../evals/harness) is imported by tests; its own scripts are not type-checked here.
+mypy_path = "../evals"
 
 [[tool.mypy.overrides]]
 module = ["asyncpg", "asyncpg.*"]

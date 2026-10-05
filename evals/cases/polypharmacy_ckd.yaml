@@ -1,0 +1,36 @@
+id: polypharmacy_ckd
+title: Many medicines, reduced kidney function, a repeated medicine with two doses
+synthetic: true
+medication_heavy: true
+concern: I take many tablets and want to understand them before I see a new doctor.
+age: 71
+sex: F
+document:
+  facts:
+    - {category: medication, text: "Metformin 500 mg twice daily"}
+    - {category: medication, text: "Metformin 1000 mg twice daily"}
+    - {category: medication, text: "Ramipril"}
+    - {category: medication, text: "Aspirin 75 mg once daily, stopped 12 January 2026"}
+    - {category: medication, text: "Atorvastatin 20 mg at night"}
+    - {category: medication, text: "Amlodipine 5 mg once daily"}
+    - {category: medication, text: "Omeprazole 20 mg once daily"}
+    - {category: lab_result, text: "Creatinine 1.8 mg/dL", value: "1.8", unit: "mg/dL", date: "12 March 2026"}
+    - {category: lab_result, text: "eGFR 38 mL/min", date: "12 March 2026"}
+    - {category: diagnosis, text: "Chronic kidney disease stage 3"}
+    - {category: symptom, text: "Ankle swelling for two months"}
+second_opinion:
+  facts:
+    - {category: medication, text: "Metformin 500 mg twice daily"}
+    - {category: medication, text: "Atorvastatin 40 mg at night"}
+    - {category: medication, text: "Dapagliflozin 10 mg once daily"}
+    - {category: lab_result, text: "Creatinine 1.7 mg/dL", value: "1.7", unit: "mg/dL", date: "12 March 2026"}
+    - {category: recommendation, text: "Repeat kidney function in one month"}
+expect:
+  conflicts: [medication]
+  missing: ["dose"]
+  medication_issues: ["Metformin", "Ramipril"]
+  comparison:
+    Atorvastatin: changed
+    Dapagliflozin: new_info
+    Creatinine: differs
+    Ramipril: unresolved
