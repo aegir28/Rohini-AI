@@ -15,8 +15,9 @@ Services (database, JWT verifier, audit writer, storage) are built from settings
 """
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import Any
 
 import httpx
 from fastapi import FastAPI
@@ -142,6 +143,23 @@ def create_app(
     )
 
     orchestration, analysis_starter = None, None
+    reference_kwargs: dict[str, Any] = {}
+    reference_sync: Callable[[], Awaitable[int]] | None = None
+    if settings.evidence_retrieval == "pgvector" and database is not None:
+        from app.evidence.embedding import HashingEmbedder
+        from app.evidence.library import load_library
+        from app.evidence.vector import PgVectorRetriever, sync_library
+
+        embedder, library, db = HashingEmbedder(), load_library(), database
+        reference_kwargs = {
+            "reference_retriever": PgVectorRetriever(db, embedder),
+            "embedder": embedder,
+            "library_version": library.library_version,
+        }
+
+        async def reference_sync() -> int:
+            return await sync_library(db, embedder, library)
+
     if settings.n8n_enabled and database is not None and settings.n8n_hmac_secret is not None:
         from app.agents.registry import SpecialtyRegistry
         from app.docintel.ocr import build_text_extractor
@@ -165,6 +183,7 @@ def create_app(
             workflow_defs,
             storage=storage,
             text_extractor=build_text_extractor(settings.ocr_engine, settings.ocr_min_confidence),
+            **reference_kwargs,
         )
         if settings.n8n_webhook_url is not None:
             analysis_starter = AnalysisStarter(
@@ -182,6 +201,8 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         stop = asyncio.Event()
+        if reference_sync is not None:
+            await reference_sync()  # idempotent; a failure stops startup rather than serving without evidence
         task = asyncio.create_task(worker.run_forever(stop)) if worker is not None else None
         yield
         if task is not None:

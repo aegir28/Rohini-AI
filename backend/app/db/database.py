@@ -60,6 +60,9 @@ class SystemOperation(StrEnum):
     # Aggregate metrics and the daily spend (migration 20261012000001): EXECUTE on two SECURITY DEFINER
     # functions that return counters only, no table privilege.
     ADMIN_METRICS = "admin.metrics"
+    # Curated reference evidence (migration 20261013000001): two SECURITY DEFINER functions, no table
+    # privilege.
+    EVIDENCE_REFERENCE = "evidence.reference"
 
 
 def _unique_statement_name() -> str:

@@ -94,6 +94,12 @@ def test_ai_boundary_is_enforced(path: str, text: str) -> None:
     assert "ai-boundary" in rules({path: text}), (path, text)
 
 
+def test_only_the_reviewed_reference_migration_may_use_a_vector_column() -> None:
+    sql = "create extension if not exists vector with schema extensions;\nembedding extensions.vector(256)"
+    assert rules({"supabase/migrations/20261013000001_reference_chunks.sql": sql}) == set()
+    assert "ai-boundary" in rules({"supabase/migrations/20261014000001_other.sql": sql})
+
+
 def test_docs_may_describe_the_future_ai_phase_and_the_supabase_cli_default_is_allowed() -> None:
     assert (
         rules({"docs/handoff-ai-phase.md": "The gateway will read OPENAI_API_KEY and use pgvector."}) == set()
