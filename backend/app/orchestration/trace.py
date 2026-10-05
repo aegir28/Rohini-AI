@@ -374,6 +374,22 @@ class Tracer:
         return None
 
 
+def fact_ids(trace: Trace | None) -> set[str]:
+    """The fact ids a trace ends in (any alias prefix removed)."""
+    if trace is None:
+        return set()
+    out: set[str] = set()
+
+    def walk(node: TraceNode) -> None:
+        if node.level == "fact":
+            out.add(_bare(node.id.removeprefix("med_")))
+        for child in node.children:
+            walk(child)
+
+    walk(trace.root)
+    return out
+
+
 def enforce(report: PatientReport, tracer: Tracer) -> tuple[PatientReport, dict[str, int]]:
     """The report without any non-template statement that cannot be traced, and how many were removed per reason.
     A section left empty gets its fixed honest note, never a hole."""

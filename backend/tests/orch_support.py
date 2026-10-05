@@ -297,3 +297,62 @@ async def drive(rig: Rig) -> dict[str, str]:
             break
     out["finish"] = (await svc.finish(run_id)).status
     return out
+
+
+# ── a second-opinion run beside a finished first analysis ───────────────────────────────────────────
+DOC_B = uuid.UUID("55555555-5555-4555-8555-555555555555")
+DOC_B8 = str(DOC_B)[:8]
+PAGE_B = (
+    "Metformin 1000 mg twice daily for type 2 diabetes.\n"
+    "HbA1c was 7.1 % on 12 March 2026.\n"
+    "Recommendation: review kidney function."
+)
+
+
+async def second_opinion_rig(
+    first: Rig,
+    *,
+    pdf: bytes | None = None,
+    responders: dict[str, Responder] | None = None,
+    registry: SpecialtyRegistry | None = None,
+    enabled: tuple[str, ...] = ("general_medicine", "medication_safety"),
+    policy: OrchestrationPolicy | None = None,
+    baseline: bool = True,
+) -> Rig:
+    """A `second_opinion` run on the SAME store as a finished first analysis (its baseline), reading the second
+    doctor's document only. Its own provider, so what the second run asks a model is observable separately."""
+    store = first.store
+    first_inputs = store.inputs[CASE]
+    store.second_opinion_inputs[CASE] = CaseInputs(
+        CASE,
+        OWNER,
+        first_inputs.concern,
+        first_inputs.proposed_treatment,
+        first_inputs.intent,
+        first_inputs.age_years,
+        first_inputs.sex,
+        [DocInfo(str(DOC_B), "consult", "ready", f"{OWNER}/{CASE}/{DOC_B}", "application/pdf", 1000, 1)],
+    )
+    workflows = WorkflowRegistry.from_file()
+    definition = workflows.get("second_opinion")
+    run_id, _ = await store.create_run(
+        OWNER,
+        CASE,
+        "test-key-0002",
+        definition.id,
+        definition.stage_ids,
+        definition.version,
+        first.run_id if baseline else None,
+    )
+    provider = FakeProvider(responder=default_responder(responders))
+    gateway, provider, sink, _ = make_gateway(provider)
+    service = OrchestrationService(
+        store,
+        gateway,
+        (registry or SpecialtyRegistry.from_file()).with_enabled(set(enabled)),
+        policy or OrchestrationPolicy.from_file(),
+        SignalExtractor.from_file(),
+        workflows,
+        storage=FakeStorage({DOC_B: pdf if pdf is not None else make_pdf([PAGE_B])}),
+    )
+    return Rig(service, store, provider, run_id, sink)

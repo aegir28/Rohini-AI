@@ -31,7 +31,7 @@ from app.docintel.contracts import (
     verify_provenance,
 )
 from app.docintel.extract import ExtractionError, PypdfTextExtractor
-from app.orchestration import comparison, crossreview, questions, report, review, verification
+from app.orchestration import comparison, crossreview, questions, report, review, second_opinion, verification
 from app.orchestration.context import build_case_context, record_text
 from app.orchestration.contracts import (
     BeginResult,
@@ -58,10 +58,12 @@ from app.orchestration.contracts import (
 )
 from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.promptstore import PromptError, load, specialist_prompt
+from app.orchestration.results import RunResults, parse_results, trace_sources
 from app.orchestration.specialist_context import build_specialist_context, render_segments
 from app.orchestration.store import CaseInputs, OrchestrationStore, RunRecord
 from app.orchestration.trace import Tracer, TraceSources
 from app.orchestration.trace import enforce as enforce_traceability
+from app.orchestration.trace import fact_ids as trace_fact_ids
 from app.orchestration.verification import negates, unsupported_numbers
 from app.orchestration.wire import make
 from app.orchestration.workflows import (
@@ -678,7 +680,12 @@ class OrchestrationService:
 
     # ═══ the specialist fan-out handler (a registry-driven set of items) ═════════════════════════════
     async def _specialist_plan(self, run: RunRecord, spec: StageDef) -> list[FanoutItem]:
-        routing = await self._load(run, "routing_plan", RoutingArtifact)
+        art = await self._store.get_artifact(run.id, "routing_plan")
+        if art is None:
+            # No routing plan (a non-critical routing stage found nobody): an empty plan is a valid outcome, and
+            # the collect stage then says so. It is never an invented specialist.
+            return []
+        routing = RoutingArtifact.model_validate(art.payload)
         want = str(spec.params.get("priority", "all"))
         return [
             FanoutItem(id=s.specialist, timeout_s=self._reg.spec(s.specialist).timeout_s)
@@ -1173,9 +1180,74 @@ class OrchestrationService:
 
     # ═══ small generic handlers ═════════════════════════════════════════════════════════════════════
     async def _second_opinion_compare(self, run: RunRecord) -> Outcome:
-        # Skeleton of the second-opinion workflow: the comparison stage is not built yet and says so.
-        del run
-        return "unavailable", "comparison_not_implemented", {}, {}
+        """Put the second doctor's document beside the first analysis: agreement, difference, new information,
+        change, open items. The deterministic comparison always exists; a model may only add validated rows. No
+        winner, no score, no advice (the contract has no field for one) and every sentence is linted."""
+        if run.baseline_run_id is None:
+            raise StageError("baseline_missing")
+        second = await self._load(run, "case_context", CaseContext)
+        base = await self._baseline_results(run.baseline_run_id, run.case_id)
+        if base.context is None:
+            raise StageError("baseline_missing")
+        tracer = Tracer(trace_sources(base))
+        question_facts = {
+            q.id: trace_fact_ids(tracer.trace(q.id)) for q in base.questions if tracer.trace(q.id) is not None
+        }
+        floor, notes = second_opinion.compare(base.context, second, base.questions, question_facts)
+        result_cmp, model_rows_unavailable = floor, 0
+        a_facts = [f for f in base.context.facts if f.verified]
+        b_facts = [f for f in second.facts if f.verified]
+        known = {
+            *(f"ev_{f.fact_id}" for f in [*a_facts, *b_facts]),
+            *(f.fact_id for f in [*a_facts, *b_facts]),
+            *(i.id for i in (base.synthesis.items if base.synthesis else [])),
+        }
+        first_text = "\n".join(
+            [f"{i.id}: {i.text}" for i in (base.synthesis.items if base.synthesis else [])]
+            + [f"ev_{f.fact_id}: {f.label}" for f in a_facts]
+        )[:8000]
+        second_text = "\n".join(f"ev_{f.fact_id}: {f.label}" for f in b_facts)[:8000]
+        try:
+            result = await self._gw.invoke(
+                GatewayRequest(
+                    schema=ComparisonModelOutput,
+                    system=load("second_opinion").text,
+                    segments=[
+                        PromptSegment("<<FIRST OPINION: the records and their analysis (data)>>", "template"),
+                        PromptSegment(first_text or "(nothing)", "free_text"),
+                        PromptSegment("<<SECOND OPINION: the new document (data)>>", "template"),
+                        PromptSegment(second_text or "(nothing)", "free_text"),
+                    ],
+                    task="second_opinion",
+                    context=self._ctx(run, "comparison", "comparison.second_opinion"),
+                )
+            )
+            model_comparison, dropped = comparison.build_comparison(
+                result.output, known, label_a=second_opinion.LABEL_A, label_b=second_opinion.LABEL_B
+            )
+            result_cmp = second_opinion.merge_model_rows(floor, model_comparison)
+            notes = {**notes, **{f"model_{k}": v for k, v in dropped.items()}}
+        except GatewayError:
+            model_rows_unavailable = 1  # the deterministic comparison stands on its own
+        await self._save(run, "comparison", result_cmp, "comparison.v1")
+        counts = {
+            "rows": len(result_cmp.rows),
+            "model_rows_unavailable": model_rows_unavailable,
+            **notes,
+        }
+        return "ok", None, counts, {}
+
+    async def _baseline_results(self, baseline_run_id: uuid.UUID, case_id: uuid.UUID) -> RunResults:
+        """The finished analysis a second opinion is compared with (read-only; the system path may read it only
+        while the second-opinion run is active)."""
+        rows: list[tuple[str, str, str, dict[str, Any]]] = []
+        for kind in ("case_context", "verification", "cross_review", "synthesis", "questions"):
+            art = await self._store.get_artifact(baseline_run_id, kind)
+            if art is not None:
+                rows.append((kind, "-", art.status, art.payload))
+        for art in await self._store.list_artifacts(baseline_run_id, "specialist"):
+            rows.append(("specialist", art.key, art.status, art.payload))
+        return parse_results(baseline_run_id, case_id, "case_analysis", rows)
 
     async def _checkpoint(self, run: RunRecord) -> Outcome:
         """Does nothing and succeeds. Lets a workflow mark a point in the graph (and tests build graphs)."""

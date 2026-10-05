@@ -81,7 +81,7 @@ class DocumentService:
             return [to_item(r) for r in await repo.list_documents(connection, user.user_id, case_id)]
 
     async def create_upload(
-        self, user: CurrentUser, case_id: uuid.UUID, data: UploadUrlRequest
+        self, user: CurrentUser, case_id: uuid.UUID, data: UploadUrlRequest, role: str = "record"
     ) -> UploadUrlResponse:
         document_id = uuid.uuid4()
         path = StoragePath(user.user_id, case_id, document_id)
@@ -104,6 +104,7 @@ class DocumentService:
                 mime_type=data.mime_type,
                 size_bytes=data.size_bytes,
                 storage_path=str(path),
+                role=role,
             )
         try:
             url = await self._storage.create_upload_url(path)

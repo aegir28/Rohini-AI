@@ -8,7 +8,7 @@ validated against the contract the frontend decodes. Nothing here runs a model o
 
 import re
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Path, Request
 from sqlalchemy import text
@@ -98,9 +98,14 @@ async def get_timeline(
     responses=_RESPONSES,
 )
 async def get_perspectives(
-    case_id: uuid.UUID, user: CurrentUserDep, database: DatabaseDep, request: Request
+    case_id: uuid.UUID,
+    user: CurrentUserDep,
+    database: DatabaseDep,
+    request: Request,
+    run: Literal["analysis", "second_opinion"] = "analysis",
 ) -> PerspectivesData:
-    data = perspectives_data(await _results(request, user, database, case_id, "perspectives"))
+    definition = "second_opinion" if run == "second_opinion" else "case_analysis"
+    data = perspectives_data(await _results(request, user, database, case_id, "perspectives", definition))
     if data is None:
         raise _no_results()
     return data

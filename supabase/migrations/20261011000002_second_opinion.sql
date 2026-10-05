@@ -10,6 +10,12 @@
 alter table public.documents
   add column role text not null default 'record' check (role in ('record', 'second_opinion'));
 create index documents_case_role_idx on public.documents (case_id, role);
+-- "One ready document per content hash per case" now holds per role: the same file may be a record and the second
+-- doctor's document (the person gave both doctors the same report) without one being called a duplicate.
+drop index public.documents_one_ready_per_hash;
+create unique index documents_one_ready_per_hash
+  on public.documents (case_id, role, sha256)
+  where status = 'ready' and sha256 is not null;
 create trigger documents_role_immutable before update on public.documents
   for each row execute function app_private.enforce_immutable_column('role');
 grant select (role) on public.documents to app_system;

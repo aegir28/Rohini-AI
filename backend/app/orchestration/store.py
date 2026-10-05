@@ -39,6 +39,8 @@ class RunRecord:
     orchestrator: str
     definition: str
     cancel_requested: bool
+    # A second-opinion run's baseline: the finished analysis it is compared with (None for any other run).
+    baseline_run_id: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +85,7 @@ class OrchestrationStore(Protocol):
         workflow: str,
         stage_ids: Sequence[str],
         version: int = 1,
+        baseline_run_id: uuid.UUID | None = None,
     ) -> tuple[uuid.UUID, bool]:
         """(run id, created). One step row per stage id, in order (`n` = position). The same (case, key)
         returns the existing run with created=False."""
@@ -141,6 +144,8 @@ class InMemoryOrchestrationStore:
         self.runs: dict[uuid.UUID, _MemRun] = {}
         self.artifacts: dict[tuple[uuid.UUID, str, str], Artifact] = {}
         self.inputs: dict[uuid.UUID, CaseInputs] = {}  # case id -> inputs (seeded by tests)
+        # case id -> the second doctor's document inputs, read by `second_opinion` runs only (mirrors documents.role).
+        self.second_opinion_inputs: dict[uuid.UUID, CaseInputs] = {}
 
     async def create_run(
         self,
@@ -150,12 +155,13 @@ class InMemoryOrchestrationStore:
         workflow: str,
         stage_ids: Sequence[str],
         version: int = 1,
+        baseline_run_id: uuid.UUID | None = None,
     ) -> tuple[uuid.UUID, bool]:
         for run_id, run in self.runs.items():
             if run.record.case_id == case_id and run.key == idempotency_key:
                 return run_id, False
         run_id = uuid.uuid4()
-        record = RunRecord(run_id, case_id, owner, "queued", "n8n", workflow, False)
+        record = RunRecord(run_id, case_id, owner, "queued", "n8n", workflow, False, baseline_run_id)
         self.runs[run_id] = _MemRun(record, idempotency_key, {s: ("pending", None, None) for s in stage_ids})
         return run_id, True
 
@@ -174,6 +180,7 @@ class InMemoryOrchestrationStore:
             r.orchestrator,
             r.definition,
             changes.get("cancel_requested", r.cancel_requested),
+            r.baseline_run_id,
         )
 
     async def mark_running(self, run_id: uuid.UUID, execution_id: str | None) -> None:
@@ -229,6 +236,8 @@ class InMemoryOrchestrationStore:
         run = self.runs.get(run_id)
         if run is None or run.record.status not in ("queued", "running"):
             return None  # mirrors the RLS policies: no read once the run is not active
+        if run.record.definition == "second_opinion":
+            return self.second_opinion_inputs.get(run.record.case_id)
         return self.inputs.get(run.record.case_id)
 
     async def finish_run(
@@ -265,13 +274,14 @@ class PostgresOrchestrationStore:
         workflow: str,
         stage_ids: Sequence[str],
         version: int = 1,
+        baseline_run_id: uuid.UUID | None = None,
     ) -> tuple[uuid.UUID, bool]:
         async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
             run_id = (
                 await conn.execute(
                     text(
                         "insert into public.workflow_runs (owner_user_id, case_id, definition, definition_version,"
-                        " orchestrator, idempotency_key) values (:o, :c, :d, :v, 'n8n', :k)"
+                        " orchestrator, idempotency_key, baseline_run_id) values (:o, :c, :d, :v, 'n8n', :k, :b)"
                         " on conflict (case_id, idempotency_key) where idempotency_key is not null do nothing"
                         " returning id"
                     ),
@@ -281,6 +291,7 @@ class PostgresOrchestrationStore:
                         "d": workflow,
                         "v": str(version),
                         "k": idempotency_key,
+                        "b": baseline_run_id,
                     },
                 )
             ).scalar()
@@ -319,7 +330,8 @@ class PostgresOrchestrationStore:
                     await conn.execute(
                         text(
                             "select id, case_id, owner_user_id, status, orchestrator, definition,"
-                            " cancel_requested_at is not null as cancel from public.workflow_runs"
+                            " cancel_requested_at is not null as cancel, baseline_run_id"
+                            " from public.workflow_runs"
                             f" where {where} limit 1"
                         ),
                         params,
@@ -338,6 +350,7 @@ class PostgresOrchestrationStore:
             row["orchestrator"],
             row["definition"],
             row["cancel"],
+            row["baseline_run_id"],
         )
 
     async def mark_running(self, run_id: uuid.UUID, execution_id: str | None) -> None:
@@ -496,9 +509,13 @@ class PostgresOrchestrationStore:
                 await conn.execute(
                     text(
                         "select id, type, status, storage_path, mime_type, size_bytes, pages"
-                        " from public.documents where case_id = :c and status = 'ready' order by id"
+                        " from public.documents where case_id = :c and status = 'ready'"
+                        # The first analysis reads the person's own records; a second-opinion run reads only the
+                        # second doctor's document.
+                        " and role = case when (select definition from public.workflow_runs where id = :r)"
+                        " = 'second_opinion' then 'second_opinion' else 'record' end order by id"
                     ),
-                    {"c": row["case_id"]},
+                    {"c": row["case_id"], "r": run_id},
                 )
             ).all()
         return CaseInputs(

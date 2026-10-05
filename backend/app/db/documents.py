@@ -87,12 +87,13 @@ async def insert_pending(
     mime_type: str,
     size_bytes: int,
     storage_path: str,
+    role: str = "record",
 ) -> None:
     await connection.execute(
         text(
             "insert into public.documents (id, owner_user_id, case_id, type, title, status, mime_type,"
-            " size_bytes, storage_path)"
-            " values (:id, :owner, :case, :type, :title, 'pending_upload', :mime, :size, :path)"
+            " size_bytes, storage_path, role)"
+            " values (:id, :owner, :case, :type, :title, 'pending_upload', :mime, :size, :path, :role)"
         ),
         {
             "id": document_id,
@@ -103,6 +104,7 @@ async def insert_pending(
             "mime": mime_type,
             "size": size_bytes,
             "path": storage_path,
+            "role": role,
         },
     )
 
@@ -128,7 +130,7 @@ async def list_documents(
         text(
             f"select {_COLUMNS} from public.documents"
             " where case_id = :case and owner_user_id = :owner and status <> 'pending_upload'"
-            " order by coalesce(uploaded_at, created_at), id"
+            " and role = 'record' order by coalesce(uploaded_at, created_at), id"
         ),
         {"case": case_id, "owner": owner},
     )
@@ -153,6 +155,7 @@ async def has_ready_duplicate(
         text(
             "select 1 from public.documents where case_id = :case and owner_user_id = :owner"
             " and sha256 = :sha and status = 'ready' and id <> :id"
+            " and role = (select role from public.documents where id = :id)"
         ),
         {"case": case_id, "owner": owner, "sha": sha256, "id": document_id},
     )
