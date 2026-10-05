@@ -18,6 +18,7 @@ services:
       - {key: ADVISORAI_WORKER_ENABLED, value: "false"}   # no node types exist before the AI phase
       - {key: ADVISORAI_STORAGE_BUCKET, value: case-documents}
       - {key: FORWARDED_ALLOW_IPS, value: "10.0.0.0/8"}   # Render's internal proxy range; confirm for your region
+      - {key: ADVISORAI_ADMIN_USER_IDS, sync: false}            # optional: admin user ids for GET /api/v1/admin/metrics
       - {key: ADVISORAI_CORS_ORIGINS, sync: false}              # the Netlify site, e.g. https://advisorai-demo.netlify.app
       - {key: ADVISORAI_DATABASE_URL, sync: false}               # postgresql+asyncpg://app_backend:...@<pooler>/postgres
       - {key: ADVISORAI_SYSTEM_DATABASE_URL, sync: false}        # a DIFFERENT login: app_system

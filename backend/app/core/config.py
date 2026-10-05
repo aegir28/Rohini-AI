@@ -5,6 +5,7 @@ never appear in `repr()`, logs or error messages. They are read from the BACKEND
 never reach the frontend or any `NEXT_PUBLIC_*` variable.
 """
 
+import uuid
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -39,6 +40,9 @@ class Settings(BaseSettings):
     docs_enabled: bool = True
     # Comma-separated in the environment (ADVISORAI_CORS_ORIGINS=a,b), a list here.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    # Supabase user ids (comma-separated) who may read GET /admin/metrics. Empty: nobody can. Ids are not
+    # secrets.
+    admin_user_ids: Annotated[list[uuid.UUID], NoDecode] = []
 
     # Prototype guard (ADR 0004). `synthetic_only` is the only mode it runs. `real_data` exists as a
     # value only so that it can be REFUSED structurally: it is accepted solely when the privacy gate
@@ -91,6 +95,9 @@ class Settings(BaseSettings):
     # current: the default is a planning assumption above the last rate checked (docs/provider-research.md),
     # not a quote. 0 disables the cumulative guard (only allowed with the fake provider).
     ai_total_budget_inr: Decimal = Field(default=Decimal("5000"), ge=0, le=Decimal("10000000"))
+    # A daily cap on top of the cumulative one (INR, UTC day). 0 turns it off. A day's spend is read from
+    # the ledger.
+    ai_daily_budget_inr: Decimal = Field(default=Decimal("0"), ge=0, le=Decimal("10000000"))
     ai_inr_per_usd: Decimal = Field(default=Decimal("95"), gt=0, le=Decimal("1000"))
     # Share of the budget kept unspent so a fix or a re-run is always affordable.
     ai_budget_reserve_fraction: float = Field(default=0.10, ge=0, lt=1)
@@ -113,6 +120,13 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("admin_user_ids", mode="before")
+    @classmethod
+    def _split_admin_ids(cls, value: object) -> object:
         if isinstance(value, str):
             return [item.strip() for item in value.split(",") if item.strip()]
         return value
