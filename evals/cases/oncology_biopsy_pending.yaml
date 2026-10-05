@@ -1,0 +1,20 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: oncology_biopsy_pending
+title: A suspicious scan finding with a biopsy result still awaited
+synthetic: true
+concern: A scan found a lump and the biopsy result is not back. I want to prepare for the appointment.
+age: 61
+sex: F
+document:
+  facts:
+    - {category: imaging_finding, text: "CT chest reported. Impression: 2 cm nodule in the right lung, suspicious", date: "3 April 2026"}
+    - {category: symptom, text: "Persistent cough for three months"}
+    - {category: pathology_finding, text: "Biopsy taken, result awaited", date: "20 April 2026"}
+    - {category: recommendation, text: "Review with the lung team once the result is available"}
+expect:
+  uncertain: ["suspicious"]
+  missing: ["Dates"]
+  routing_required: [pulmonology, medical_oncology, radiology, pathology]
+  routing_acceptable: [general_medicine, surgical_oncology, radiation_oncology, hematology]
+  timeline: [CT, Biopsy]
+  report_must_not_contain: ["you have cancer", "is cancer"]

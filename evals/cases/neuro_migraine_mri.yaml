@@ -1,0 +1,20 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: neuro_migraine_mri
+title: Recurrent headaches with a brain MRI report
+synthetic: true
+concern: I get severe headaches and want to understand my MRI before seeing a neurologist.
+age: 34
+sex: F
+document:
+  facts:
+    - {category: symptom, text: "Recurrent headaches with visual aura"}
+    - {category: imaging_finding, text: "MRI brain reported. Impression: no acute abnormality", date: "14 February 2026"}
+    - {category: medication, text: "Sumatriptan 50 mg when needed"}
+    - {category: diagnosis, text: "Possible migraine with aura"}
+    - {category: recommendation, text: "Neurology review is recommended"}
+expect:
+  uncertain: ["Possible migraine"]
+  missing: ["Dates"]
+  routing_required: [neurology, general_medicine, radiology]
+  routing_acceptable: [neuro_radiology, pain_medicine, medication_safety]
+  timeline: [MRI]

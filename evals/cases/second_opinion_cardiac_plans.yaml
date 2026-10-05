@@ -1,0 +1,26 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: second_opinion_cardiac_plans
+title: Two doctors describe different plans for the same heart finding
+synthetic: true
+concern: One doctor suggested a stent and another may suggest something else. I want to compare without choosing.
+age: 63
+sex: M
+document:
+  facts:
+    - {category: imaging_finding, text: "Angiogram reported. Impression: 70 percent narrowing of the LAD artery", date: "15 April 2026"}
+    - {category: symptom, text: "Chest tightness on exertion"}
+    - {category: recommendation, text: "Stent placement is recommended"}
+    - {category: medication, text: "Aspirin 75 mg once daily"}
+second_opinion:
+  facts:
+    - {category: imaging_finding, text: "Angiogram reported. Impression: 50 percent narrowing of the LAD artery", date: "15 April 2026"}
+    - {category: recommendation, text: "Medical therapy and a stress test are recommended"}
+    - {category: medication, text: "Aspirin 75 mg once daily"}
+expect:
+  medication_issues: ["Aspirin"]
+  routing_required: [cardiology, general_medicine]
+  routing_acceptable: [interventional_cardiology, cardiothoracic_surgery, medication_safety, radiology]
+  timeline: [Angiogram]
+  comparison:
+    Angiogram: differs
+    Aspirin: agreement

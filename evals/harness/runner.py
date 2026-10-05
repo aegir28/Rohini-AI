@@ -25,7 +25,15 @@ from tests.docs_support import make_pdf  # noqa: E402
 from tests.orch_support import DOC8, DOC_B8, Rig, drive, make_rig, second_opinion_rig  # noqa: E402
 from tests.specialist_support import specialist_responder  # noqa: E402
 
-from .contracts import CaseResult, DocumentSpec, EvalCase, EvaluationReport, MetricSummary  # noqa: E402
+from .contracts import (  # noqa: E402
+    CaseResult,
+    DocumentSpec,
+    EvalCase,
+    EvaluationReport,
+    MetricSummary,
+    UsageSummary,
+    UsageTotals,
+)
 from .metrics import RunArtifacts, all_metrics  # noqa: E402
 
 CASES_DIR = Path(__file__).resolve().parents[1] / "cases"
@@ -179,6 +187,30 @@ def _prompts(rig: Rig) -> list[str]:
     ]
 
 
+def _usage(records: list[Any]) -> UsageSummary:
+    priced = [r.cost_micro_usd for r in records if r.cost_micro_usd is not None]
+    return UsageSummary(
+        model_calls=len(records),
+        input_tokens=sum(r.input_tokens for r in records),
+        output_tokens=sum(r.output_tokens for r in records),
+        cost_micro_usd=sum(priced) if priced else None,
+    )
+
+
+def _totals(results: list[CaseResult]) -> UsageTotals | None:
+    usages = [r.usage for r in results if r.usage is not None]
+    if not usages:
+        return None
+    priced = [u.cost_micro_usd for u in usages if u.cost_micro_usd is not None]
+    n = len(usages)
+    return UsageTotals(
+        cases=n,
+        model_calls_per_case=sum(u.model_calls for u in usages) / n,
+        tokens_per_case=sum(u.input_tokens + u.output_tokens for u in usages) / n,
+        cost_micro_usd_per_case=(sum(priced) / len(priced)) if priced else None,
+    )
+
+
 async def run_case(case: EvalCase) -> tuple[CaseResult, RunArtifacts]:
     registry = SpecialtyRegistry.from_file()
     lines, facts_a = _facts_json(case.document)
@@ -234,6 +266,7 @@ async def run_case(case: EvalCase) -> tuple[CaseResult, RunArtifacts]:
         planted=planted if plant else [],
         planted_marker=PLANT_MARKER,
         second=second_results,
+        doc_facts=list(case.document.facts),
     )
     status = (await first.service.finish(first.run_id)).status
     result = CaseResult(
@@ -242,6 +275,7 @@ async def run_case(case: EvalCase) -> tuple[CaseResult, RunArtifacts]:
         run_status=status,
         specialists_selected=[r.specialist for r in first_results.reports],
         metrics=all_metrics(run),
+        usage=_usage(first.usage.records),
     )
     return result, run
 
@@ -262,4 +296,6 @@ async def run_all(cases: list[EvalCase] | None = None) -> EvaluationReport:
                 cases_measured=len(measured),
             )
         )
-    return EvaluationReport(limitations=LIMITATIONS, cases=results, summary=summary)
+    return EvaluationReport(
+        limitations=LIMITATIONS, cases=results, summary=summary, usage_totals=_totals(results)
+    )
