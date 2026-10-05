@@ -28,6 +28,14 @@ FactCategory = Literal[
     "history",
     "allergy",
     "recommendation",
+    "condition",
+    "surgery",
+    "vital_sign",
+    "measurement",
+    "hospitalization",
+    "encounter",
+    "treatment_history",
+    "pathology_finding",
 ]
 EntityType = Literal["condition", "medication", "lab_test", "procedure", "anatomy", "measurement"]
 TextLayer = Literal["full", "partial", "none"]
@@ -120,7 +128,21 @@ class FactExtractor(Protocol):
 
 
 # ── provenance: a deterministic check, not a model ─────────────────────────────────────────────────
-Provenance = Literal["verified", "wrong_document", "page_missing", "snippet_not_found"]
+Provenance = Literal[
+    "verified",
+    "wrong_document",
+    "page_missing",
+    "snippet_too_long",
+    "snippet_not_found",
+    "value_not_in_source",
+]
+# A quote, not a page. Longer snippets are rejected (never truncated: cutting a quote can change its meaning).
+MAX_SNIPPET_CHARS = 300
+_WORDS = re.compile(r"[a-z0-9]+(?:\.[0-9]+)?")
+# Connectors a label may add around the quoted words without claiming anything new.
+_CONNECTORS = frozenset(
+    {"a", "an", "the", "of", "and", "or", "to", "in", "on", "at", "by", "is", "was", "were", "with", "for"}
+)
 _SPACE = re.compile(r"\s+")
 
 
@@ -140,9 +162,24 @@ class ProvenanceReport(WireModel):
         return not self.unverified_ids
 
 
+def _source_supports(fact: ExtractedFact) -> bool:
+    """The fact's own claims (value, unit, date, and every word of its text) are inside the quote it cites,
+    so nothing typed from the fact can go beyond what the source says."""
+    quote = _norm(fact.source.snippet)
+
+    def inside(field: str) -> bool:  # as a whole token: "g" is not inside "mg", "8.2" is not inside "18.25"
+        return re.search(rf"(?<![a-z0-9]){re.escape(_norm(field))}(?![a-z0-9])", quote) is not None
+
+    if any(field and not inside(field) for field in (fact.value, fact.unit, fact.date)):
+        return False
+    claimed = set(_WORDS.findall(_norm(fact.text))) - _CONNECTORS
+    return claimed <= set(_WORDS.findall(quote))
+
+
 def verify_provenance(batch: ExtractionBatch, document: DocumentText) -> ProvenanceReport:
-    """Every fact must cite a page of THIS document and a snippet that really appears on that page
-    (whitespace- and case-insensitive). A fact that fails is not trustworthy and must not reach the case."""
+    """Every fact must cite a page of THIS document, a short snippet that really appears on that page
+    (whitespace- and case-insensitive), and its value, unit, date and text must be supported by that snippet.
+    A fact that fails is not trustworthy and must not reach the case."""
     verdicts: dict[str, Provenance] = {}
     for fact in batch.facts:
         if fact.doc_id != document.doc_id or fact.source.doc_id != document.doc_id:
@@ -151,8 +188,12 @@ def verify_provenance(batch: ExtractionBatch, document: DocumentText) -> Provena
         page = document.page_text(fact.source.page)
         if page is None:
             verdicts[fact.id] = "page_missing"
+        elif len(fact.source.snippet) > MAX_SNIPPET_CHARS:
+            verdicts[fact.id] = "snippet_too_long"
         elif _norm(fact.source.snippet) not in _norm(page):
             verdicts[fact.id] = "snippet_not_found"
+        elif not _source_supports(fact):
+            verdicts[fact.id] = "value_not_in_source"
         else:
             verdicts[fact.id] = "verified"
     return ProvenanceReport(verdicts=verdicts)

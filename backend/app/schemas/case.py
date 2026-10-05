@@ -24,6 +24,14 @@ class InvestigationItem(WireModel):
     flag: str | None = None
     date: IsoDate
     fact_ref: Id
+    # Only what the document states; an unstated field is left out, never inferred.
+    unit: str | None = None
+    reference_range: str | None = None
+    modality: str | None = None
+    body_region: str | None = None
+    impression: str | None = None
+    specimen: str | None = None
+    diagnosis: str | None = None
 
 
 class Demographics(WireModel):
@@ -49,6 +57,12 @@ class Medication(WireModel):
     freq: str | None = None
     start: str | None = None
     fact_ref: Id
+    # Only what the document states. `indication` is the documented purpose, never an inferred one.
+    route: str | None = None
+    duration: str | None = None
+    stop: str | None = None
+    indication: str | None = None
+    status: Literal["active", "stopped", "held", "not_documented"] | None = None
 
 
 class Investigations(WireModel):

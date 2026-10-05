@@ -28,3 +28,4 @@ is the source of truth for the product. It is maintained outside this repository
 - [`adr/0011-ai-gateway-and-pii-boundary.md`](adr/0011-ai-gateway-and-pii-boundary.md): the AI gateway, de-identification boundary, usage ledger and the workflow/agent/router/evidence seams (no clinical decisions).
 - [`adr/0012-n8n-orchestration.md`](adr/0012-n8n-orchestration.md): n8n sequences, the backend works; registry-driven specialists; honest failure.
 - [`adr/0013-specialist-ecosystem.md`](adr/0013-specialist-ecosystem.md): the 51-specialist registry, honest capability status, tool and evidence-scope catalogs.
+- [`adr/0014-evidence-and-medical-data-foundation.md`](adr/0014-evidence-and-medical-data-foundation.md): normalised facts, provenance, conflicts, timeline, evidence index and specialist context (no model, OCR or embeddings).

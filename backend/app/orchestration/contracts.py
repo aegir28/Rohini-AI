@@ -16,6 +16,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.docintel.normalize import FactConflict, NormalizedFact
+from app.docintel.timeline import Timeline
 from app.evidence.contracts import EvidenceItem
 from app.schemas.case import CaseV1
 from app.schemas.common import (
@@ -162,6 +164,13 @@ class TimelineEntry(WireModel):
     fact_id: Id
 
 
+class FactNote(WireModel):
+    """Something uncertain about one fact (an approximate date, a suspected wording, low extraction confidence)."""
+
+    fact_id: Id
+    text: NonEmpty
+
+
 class CaseContext(WireModel):
     """The structured, de-identified case every relevant specialist receives, with its evidence index."""
 
@@ -172,6 +181,12 @@ class CaseContext(WireModel):
     timeline: list[TimelineEntry]
     # Counts of documents that could not be read (no text layer, not OCR'd): said out loud, never hidden.
     unreadable_documents: Annotated[int, Field(ge=0)]
+    # The evidence layer. All optional so older stored contexts still load.
+    facts: list[NormalizedFact] = Field(default_factory=list)  # every fact with its trail to a page
+    timeline_detail: Timeline = Field(default_factory=lambda: Timeline(events=[], undated=[]))
+    conflicts: list[FactConflict] = Field(default_factory=list)  # kept as found, never resolved
+    uncertainties: list[FactNote] = Field(default_factory=list)
+    unverified_facts_dropped: Annotated[int, Field(ge=0)] = 0
 
 
 class RoutingArtifact(WireModel):
@@ -245,6 +260,14 @@ class ModelFact(WireModel):
         "history",
         "allergy",
         "recommendation",
+        "condition",
+        "surgery",
+        "vital_sign",
+        "measurement",
+        "hospitalization",
+        "encounter",
+        "treatment_history",
+        "pathology_finding",
     ]
     text: NonEmpty
     value: str | None = None
