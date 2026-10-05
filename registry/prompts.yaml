@@ -1,0 +1,161 @@
+# Prompt and rule registry: every versioned prompt (and the deterministic rule sets that stand in for one) the pipeline
+# uses, with its purpose, input and output contracts and the safety requirements it must keep.
+#
+# A prompt FILE is pinned by sha256: editing its text without updating this registry (and bumping the version) fails
+# the test, so any answer can be tied to the exact text that produced it. `kind: deterministic` entries have no model
+# prompt; their rules are code and configuration, listed so the whole pipeline is inventoried in one place.
+# Regenerate hashes with: cd backend && .venv/bin/python -m app.orchestration.prompt_registry --hashes
+version: 1
+entries:
+  - id: router
+    version: 1
+    kind: deterministic
+    purpose: Choose which specialist perspectives look at a case, from named signals and registry triggers, with a reason for every choice and every exclusion.
+    files: [registry/signals.yaml, registry/agents.yaml]
+    input_schema: CaseV1 (the structured, de-identified case)
+    output_schema: RoutingPlan
+    safety_requirements:
+      - Selection is explainable and deterministic; no model decides who looks at a case.
+      - A wrong match only changes which perspectives are asked; it never produces a finding.
+
+  - id: general_medicine
+    version: 1
+    kind: model_prompt
+    purpose: The generalist perspective on a case, for second-opinion preparation.
+    files: [backend/app/orchestration/prompts/specialist_base_v1.md, backend/app/agents/prompts/general_medicine/v1.md]
+    input_schema: CaseContext (case.v1) plus the evidence index
+    output_schema: SpecialistModelOutput
+    sha256: 9415544057a92bf9be19e87a650932a57efc87a00dafc9a87bf4ae181e068834
+    safety_requirements: &specialist_safety
+      - Not a doctor; no diagnosis, prescription or instruction.
+      - Every finding cites record ids from the evidence index; uncited statements are removed by verification.
+      - Missing information is stated as missing, never invented; uncertainty is kept.
+
+  - id: cardiology
+    version: 1
+    kind: model_prompt
+    purpose: The cardiology perspective on a case.
+    files: [backend/app/orchestration/prompts/specialist_base_v1.md, backend/app/agents/prompts/cardiology/v1.md]
+    input_schema: CaseContext (case.v1) plus the evidence index
+    output_schema: SpecialistModelOutput
+    sha256: 0ffbea08558274df5130b8dd8bd6a997220475d132003090b0ef3323a89b8b2b
+    safety_requirements: *specialist_safety
+
+  - id: neurology
+    version: 1
+    kind: model_prompt
+    purpose: The neurology perspective on a case.
+    files: [backend/app/orchestration/prompts/specialist_base_v1.md, backend/app/agents/prompts/neurology/v1.md]
+    input_schema: CaseContext (case.v1) plus the evidence index
+    output_schema: SpecialistModelOutput
+    sha256: a699f11402ad468c67d3f87b3f7911dee3f0a736f70e8ab22cdd75a42c0aecf0
+    safety_requirements: *specialist_safety
+
+  - id: orthopedics
+    version: 1
+    kind: model_prompt
+    purpose: The orthopaedic perspective on a case.
+    files: [backend/app/orchestration/prompts/specialist_base_v1.md, backend/app/agents/prompts/orthopedics/v1.md]
+    input_schema: CaseContext (case.v1) plus the evidence index
+    output_schema: SpecialistModelOutput
+    sha256: 2b6556e2c794d0a13f7738eec361f5091ec70732f20be978ffeb4212140c5de4
+    safety_requirements: *specialist_safety
+
+  - id: medication_safety
+    version: 1
+    kind: model_prompt
+    purpose: Review the documented medicines for missing detail, duplicates and possible interactions, as points to discuss with the prescriber.
+    files:
+      - backend/app/orchestration/prompts/specialist_base_v1.md
+      - backend/app/orchestration/prompts/medication_addendum_v1.md
+      - backend/app/agents/prompts/medication_safety/v1.md
+    input_schema: CaseContext (case.v1) plus the evidence index
+    output_schema: SpecialistModelOutput
+    sha256: c2b62a2f8e2730fb04e3039053e867822ffb1946f0b4c9f3c1f7d74e64cc8bdd
+    safety_requirements:
+      - Never say stop, start, change, increase, decrease, skip or replace a medicine or dose.
+      - Never say a prescriber is wrong; every concern is phrased for discussion.
+      - Doses and names appear only as written in the record.
+
+  - id: fact_extraction
+    version: 2
+    kind: model_prompt
+    purpose: Extract facts from one page of a document, each with an exact quote.
+    files: [backend/app/orchestration/prompts/fact_extraction_v2.md]
+    input_schema: One page of document text (treated as data, never as instructions)
+    output_schema: FactsModelOutput
+    sha256: 61cec37694da4fbdaa2a4bc32e54a3101d705c8aaf4d1076394717cdd119f550
+    safety_requirements:
+      - Only what is written on the page; a fact without an exact quote is dropped.
+      - Never infer or add what is not written.
+
+  - id: cross_review
+    version: 1
+    kind: deterministic
+    purpose: Compare what the perspectives found on the same evidence and record agreement, disagreement and gaps.
+    files: [backend/app/orchestration/review.py]
+    input_schema: Verified specialist reports
+    output_schema: CrossReviewData
+    safety_requirements:
+      - No majority voting and no winner; disagreement is preserved and shown.
+      - Reads only verified claims.
+
+  - id: evidence_verifier
+    version: 1
+    kind: model_prompt
+    purpose: Check claims against the record text; a deterministic judge runs first and the model only refines unclear or partial claims.
+    files: [backend/app/orchestration/prompts/claim_verification_v1.md]
+    input_schema: Claims plus the record text they cite
+    output_schema: VerificationModelOutput
+    sha256: 1436b15ca2d527197e168197b5854aaf45b6e3fbaf59bec5ace6a00490dcb0bd
+    safety_requirements:
+      - Uses only the record text provided; when it does not clearly say it, the answer is unclear.
+      - Never invents support; a removed claim can never be revived by the model.
+
+  - id: clinical_reviewer
+    version: 1
+    kind: model_prompt
+    purpose: Combine verified findings and cross-review rows into synthesis items that keep uncertainty and disagreement.
+    files: [backend/app/orchestration/prompts/interim_review_v1.md]
+    input_schema: Verified claims plus cross-review rows
+    output_schema: ReviewModelOutput
+    sha256: c3a49891979d34c4618f2249c91e8a2c9ec5c4b93843e3e6477717cc4c0b75db
+    safety_requirements:
+      - Not a doctor; no diagnosis or instruction; no voting.
+      - Every item lists the ids it rests on; removed claims are never used.
+
+  - id: report_generator
+    version: 1
+    kind: model_prompt
+    purpose: Rewrite each report item in plain words at about a 6th-class reading level.
+    files: [backend/app/orchestration/prompts/report_simplify_v1.md]
+    input_schema: Report items with ids
+    output_schema: SimplifiedModelOutput
+    sha256: 007837ed22943af348a6a05799377d1f7b7fc48c8189e81b043b6d3a98dbbed2
+    safety_requirements:
+      - Keep every fact, number, date and uncertainty; add nothing; remove no caution.
+      - Never turn a point for discussion into an instruction.
+
+  - id: question_generator
+    version: 1
+    kind: model_prompt
+    purpose: Write questions the person can ask at a visit, linked to the items that caused them.
+    files: [backend/app/orchestration/prompts/questions_v1.md]
+    input_schema: Synthesis items and the person's own concern
+    output_schema: QuestionsModelOutput
+    sha256: 756d2b46a6170935aea2e3561016c6e10ce9a4acfe923a7d018b355b22430ee1
+    safety_requirements:
+      - Every question ends with a question mark and is linked to its source items.
+      - Never phrase a question as an instruction to start, stop or change a medicine; never say a doctor is wrong.
+
+  - id: second_opinion_comparator
+    version: 1
+    kind: model_prompt
+    purpose: Compare the first opinion and the second opinion side by side, topic by topic.
+    files: [backend/app/orchestration/prompts/second_opinion_v1.md]
+    input_schema: Two sets of views with their evidence ids
+    output_schema: ComparisonModelOutput
+    sha256: 66fa18ffc957b9556a32b8723f11ccc0648c5896b8f30b99c3220c39bd3adddd
+    safety_requirements:
+      - Never pick a winner, rank, score or advise switching doctors.
+      - A side with no evidence behind it is marked unresolved.
