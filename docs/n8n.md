@@ -45,7 +45,7 @@ Internal (signed, hidden from OpenAPI): `/internal/orchestrator/v1/runs/{id}/beg
 `/executions/{execution}/fail`.
 
 ## n8n Cloud
-Cloud blocks `$env` and reassigns workflow ids on import, so these files cannot be imported there unchanged. See [`n8n-cloud.md`](n8n-cloud.md) and `n8n/tools/cloud_build.py` (canvas inspection only; the committed files stay as they are).
+The Code nodes read their values through `cfg('NAME')` (`$vars` first, `$env` fallback), so the files work on Cloud as committed. Cloud reassigns workflow ids on import, so the references must be rewritten. See [`n8n-cloud.md`](n8n-cloud.md) and `n8n/tools/cloud_build.py` (canvas inspection only; the committed files stay as they are).
 
 ## Local development
 1. Backend: `cd backend && uv run uvicorn app.main:app`, with the n8n variables above and `AI_PROVIDER=fake`.

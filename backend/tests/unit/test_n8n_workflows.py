@@ -99,12 +99,43 @@ def test_secrets_come_only_from_the_environment_and_urls_only_from_the_backend_b
                 node["parameters"]["url"] == "={{ $json.url }}"
             )  # built from ADVISORAI_API_BASE_URL in a Code node
     assert not re.search(r"https?://", RAW[name])
-    for var in re.findall(r"\$env\.([A-Z0-9_]+)", RAW[name]):
+    # No direct `$env.NAME` access (blocked on n8n Cloud): values are read through the cfg() accessor.
+    assert not re.search(r"\$env\.", RAW[name])
+    for var in re.findall(r"cfg\('([A-Z0-9_]+)'\)", RAW[name]):
         assert var in {
             "ADVISORAI_N8N_HMAC_SECRET",
             "ADVISORAI_API_BASE_URL",
             "ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS",
         }
+
+
+CFG_ACCESSOR = re.compile(r"const cfg = \(k\) => \{.*?\};\\n", re.S)
+
+
+def test_every_code_node_that_reads_a_deployment_value_defines_the_same_accessor() -> None:
+    """Cloud variables (`$vars`) win, `$env` is the self-hosted fallback, and a blocked or missing source never
+    throws. The accessor text is identical everywhere so the behaviour is too."""
+    accessors = set()
+    users = 0
+    for name, flow in FLOWS.items():
+        for node in flow["nodes"]:
+            code = node["parameters"].get("jsCode", "")
+            if "cfg('" not in code:
+                continue
+            users += 1
+            found = CFG_ACCESSOR.findall(code.replace("\n", "\\n"))
+            assert len(found) == 1, (name, node["name"])
+            accessors.add(found[0])
+            assert code.count("const cfg =") == 1
+            assert "$vars[k]" in code and "$env[k]" in code
+    assert users == 3  # master (verify), signed call, fan-out item builder
+    assert len(accessors) == 1
+
+
+def test_the_secret_is_still_never_written_into_any_workflow() -> None:
+    for name, text in RAW.items():
+        assert "ADVISORAI_N8N_HMAC_SECRET" in text or name.split("-")[1] in {"10", "90"}
+        assert not re.search(r"sk-[A-Za-z0-9_-]{20,}|[0-9a-f]{40,}", text), name
 
 
 def test_no_workflow_names_a_specialty_a_stage_or_a_clinical_branch() -> None:

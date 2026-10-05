@@ -31,6 +31,17 @@ IDS = {
 }
 
 
+# Where a Code node reads its deployment values (secret, backend origin, clock skew). n8n Cloud blocks `$env` in
+# Code nodes and offers custom variables (`$vars`) instead; self-hosted n8n has `$env`. One accessor serves both:
+# a non-empty `$vars` value wins, otherwise `$env`; a blocked or missing source yields undefined, never a throw.
+# No value is ever written to a file.
+CFG = (
+    "const cfg = (k) => { "
+    "try { const v = $vars[k]; if (v !== undefined && v !== null && String(v) !== '') return String(v); } catch (e) {} "
+    "try { return $env[k]; } catch (e) { return undefined; } };\n"
+)
+
+
 class Flow:
     def __init__(self, key: str, name: str, description: str) -> None:
         self.key, self.name, self.description = key, name, description
@@ -84,8 +95,9 @@ def signed_call() -> Flow:
     t = sub_trigger(f)
     call = f.add("Sign and call", "n8n-nodes-base.code", {"jsCode": (
         "const crypto = require('crypto');\n"
-        "const secret = $env.ADVISORAI_N8N_HMAC_SECRET;\n"
-        "const base = String($env.ADVISORAI_API_BASE_URL || '').replace(/\\/$/, '');\n"
+        + CFG +
+        "const secret = cfg('ADVISORAI_N8N_HMAC_SECRET');\n"
+        "const base = String(cfg('ADVISORAI_API_BASE_URL') || '').replace(/\\/$/, '');\n"
         "if (!secret || !base) throw new Error('advisorai_env_missing');\n"
         "const { path } = $json; const body = $json.body || '';\n"
         "if (!String(path).startsWith('" + API + "/')) throw new Error('path_not_allowed');\n"
@@ -173,8 +185,9 @@ def fanout() -> Flow:
         "const plan = r.result;\n"
         "if (!plan.items.length) return [{ json: { empty: true } }];\n"
         "const crypto = require('crypto');\n"
-        "const secret = $env.ADVISORAI_N8N_HMAC_SECRET;\n"
-        "const base = String($env.ADVISORAI_API_BASE_URL || '').replace(/\\/$/, '');\n"
+        + CFG +
+        "const secret = cfg('ADVISORAI_N8N_HMAC_SECRET');\n"
+        "const base = String(cfg('ADVISORAI_API_BASE_URL') || '').replace(/\\/$/, '');\n"
         "return plan.items.map((it) => {\n"
         f"  const path = `{API}/runs/${{input.run_id}}/stages/${{input.stage_id}}/items/${{it.id}}`;\n"
         "  const ts = String(Math.floor(Date.now() / 1000));\n"
@@ -253,8 +266,9 @@ def master() -> Flow:
         (0, 0), 2, webhookId=str(uuid.uuid5(NS, "master/webhook")))
     verify = f.add("Verify signature", "n8n-nodes-base.code", {"jsCode": (
         "const crypto = require('crypto');\n"
-        "const secret = $env.ADVISORAI_N8N_HMAC_SECRET;\n"
-        "const skew = Number($env.ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS || 300);\n"
+        + CFG +
+        "const secret = cfg('ADVISORAI_N8N_HMAC_SECRET');\n"
+        "const skew = Number(cfg('ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS') || 300);\n"
         "const h = $json.headers || {};\n"
         "const body = JSON.stringify($json.body || {});\n"
         "const ts = String(h['x-advisorai-timestamp'] || '');\n"
