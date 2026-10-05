@@ -133,6 +133,7 @@ def create_app(
     orchestration, analysis_starter = None, None
     if settings.n8n_enabled and database is not None and settings.n8n_hmac_secret is not None:
         from app.agents.registry import SpecialtyRegistry
+        from app.docintel.ocr import build_text_extractor
         from app.orchestration.n8n_client import HttpN8nClient
         from app.orchestration.policy import OrchestrationPolicy
         from app.orchestration.service import OrchestrationService
@@ -152,6 +153,7 @@ def create_app(
             SignalExtractor.from_file(),
             workflow_defs,
             storage=storage,
+            text_extractor=build_text_extractor(settings.ocr_engine, settings.ocr_min_confidence),
         )
         if settings.n8n_webhook_url is not None:
             analysis_starter = AnalysisStarter(

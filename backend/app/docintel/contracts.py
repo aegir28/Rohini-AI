@@ -44,8 +44,11 @@ TextLayer = Literal["full", "partial", "none"]
 class PageText(WireModel):
     page: PageNumber
     text: str
-    # False for an image-only page: there is nothing to read without OCR (not implemented).
+    # True when the page's text is usable: a PDF text layer, or OCR text that cleared the confidence floor.
+    # False for an image-only page nobody could read (no OCR engine, or the engine was not confident).
     has_text_layer: bool
+    # Set only for text that came from OCR, never for a text layer. 0..1, as reported by the engine.
+    ocr_confidence: Annotated[float, Field(ge=0, le=1)] | None = None
 
 
 class DocumentText(WireModel):

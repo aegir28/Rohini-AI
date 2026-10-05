@@ -150,3 +150,12 @@ users, which is why the data is synthetic.
 No production deployment, custom domain, backups, error tracker or uptime monitor. The blueprint's error tracker
 ("free-tier tool configured to scrub request bodies") is deferred: when added it must scrub request bodies, because
 request bodies here can hold personal health information typed by a person.
+
+## OCR
+
+Text extraction reads PDF text layers. Pages without one (scans, photos) go to an `OcrEngine` behind
+`app/docintel/ocr.py`. `ADVISORAI_OCR_ENGINE=none` (default) reads nothing and the page is reported as missing
+information; `tesseract` uses the local binary (images only, no network, no AI provider) and fails at startup if it
+is not installed. OCR text is kept only when its confidence is at least `ADVISORAI_OCR_MIN_CONFIDENCE`; otherwise
+the page stays unreadable instead of feeding a guess into the case. The Render image does not ship tesseract, so
+the default there stays `none` until it is added. A better engine is a new class implementing `OcrEngine`.
