@@ -6,11 +6,20 @@ becomes an evidence item, so any later statement can be traced to a page.
 """
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
-from app.docintel.contracts import ExtractedFact
+from app.docintel.contracts import DocumentText, ExtractedFact
+from app.docintel.normalize import (
+    ImagingDetail,
+    LabDetail,
+    MedicationDetail,
+    NormalizedFact,
+    PathologyDetail,
+    normalize_facts,
+)
+from app.docintel.timeline import build_timeline
 from app.evidence.contracts import EvidenceItem
-from app.orchestration.contracts import CaseContext, DocumentBrief, TimelineEntry
+from app.orchestration.contracts import CaseContext, DocumentBrief, FactNote, TimelineEntry
 from app.orchestration.store import CaseInputs
 from app.orchestration.wire import make
 from app.safety.deidentify import deidentify
@@ -22,11 +31,27 @@ from app.schemas.case import (
     InvestigationItem,
     Investigations,
     Medication,
+    MissingInformation,
     Proposed,
     Recommendation,
     Symptom,
 )
 
+_DATED_CATEGORIES = frozenset(
+    {
+        "lab_result",
+        "imaging_finding",
+        "pathology_finding",
+        "procedure",
+        "surgery",
+        "diagnosis",
+        "hospitalization",
+        "encounter",
+        "vital_sign",
+        "measurement",
+    }
+)
+_SHOWN_NAMES = 4  # medicine names listed on one missing-information line
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}")
 _DMY = re.compile(r"\b(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})\b")
 _MY = re.compile(r"\b([A-Za-z]{3,9})\.?,?\s+(\d{4})\b")
@@ -66,26 +91,124 @@ def _value(fact: ExtractedFact) -> str | None:
     return clean(" ".join(parts)) if parts else None
 
 
+# Fields of a normalised fact that carry the document's own words (de-identified); everything else is structure.
+_TEXT_KEYS = frozenset(
+    {
+        "label",
+        "snippet",
+        "value",
+        "unit",
+        "text",
+        "name",
+        "dose",
+        "route",
+        "frequency",
+        "duration",
+        "indication",
+        "test",
+        "reference_range",
+        "modality",
+        "body_region",
+        "impression",
+        "finding",
+        "specimen",
+        "diagnosis",
+        "uncertainty",
+        "missing",
+        "section",
+        "description",
+        "subject",
+    }
+)
+
+
+def _clean_tree(node: object, key: str | None = None) -> object:
+    if isinstance(node, dict):
+        return {k: _clean_tree(v, k) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_clean_tree(v, key) for v in node]
+    if isinstance(node, str) and key in _TEXT_KEYS:
+        return clean(node)
+    return node
+
+
+def _clean_fact(fact: NormalizedFact) -> NormalizedFact:
+    """The same fact with the document's wording de-identified. Ids, dates, categories and the provenance
+    verdict are untouched, so the trail still resolves."""
+    return NormalizedFact.model_validate(_clean_tree(fact.model_dump(mode="json", exclude_none=True)))
+
+
+def _gaps(facts: Sequence[NormalizedFact], unreadable: int) -> list[MissingInformation]:
+    """What the documents do not say that this kind of record normally would (one line per kind, not per fact)."""
+    out: list[MissingInformation] = []
+    if unreadable:
+        out.append(
+            MissingInformation(
+                item=f"{unreadable} document(s) could not be read",
+                why_matters="They have no text layer and OCR is not available, so their content is not in the record.",
+            )
+        )
+    undated = [f for f in facts if not f.date.known and f.category in _DATED_CATEGORIES]
+    if undated:
+        out.append(
+            MissingInformation(
+                item=f"Dates for {len(undated)} documented finding(s)",
+                why_matters="Without a readable date a finding cannot be placed on the timeline.",
+            )
+        )
+    for field in ("dose", "frequency", "documented purpose"):
+        names = sorted(
+            {
+                f.detail.name if isinstance(f.detail, MedicationDetail) else f.label
+                for f in facts
+                if f.category == "medication" and field in f.missing
+            }
+        )
+        if names:
+            shown = ", ".join(names[:_SHOWN_NAMES]) + (
+                f" and {len(names) - _SHOWN_NAMES} more" if len(names) > 5 else ""
+            )
+            out.append(
+                MissingInformation(
+                    item=f"The {field} of: {shown}",
+                    why_matters="The record does not state it, and it is not assumed.",
+                )
+            )
+    return out
+
+
 def build_case_context(
     inputs: CaseInputs,
     facts: Sequence[ExtractedFact],
     documents: Sequence[DocumentBrief],
     unreadable_documents: int,
+    texts: Mapping[str, DocumentText] | None = None,
 ) -> CaseContext:
+    """With `texts`, every fact is re-checked against the page it cites and a fact that fails is left out
+    (counted in `unverified_facts_dropped`); without them the facts are used as given and marked `unchecked`."""
+    normalised = normalize_facts(facts, texts)
+    kept_ids = {f.fact_id for f in normalised.facts}
+    kept = [f for f in facts if f.id in kept_ids]
+    detail = {f.fact_id: _clean_fact(f) for f in normalised.facts}
+
     symptoms: list[Symptom] = []
     diagnoses: list[Diagnosis] = []
     history: list[FactItem] = []
     allergies: list[FactItem] = []
     meds: list[Medication] = []
     procedures: list[FactItem] = []
+    surgeries: list[FactItem] = []
+    treatment_history: list[FactItem] = []
     recs: list[Recommendation] = []
     labs: list[InvestigationItem] = []
     imaging: list[InvestigationItem] = []
     ecg: list[InvestigationItem] = []
+    pathology: list[InvestigationItem] = []
     timeline: list[TimelineEntry] = []
 
-    for fact in facts:
+    for fact in kept:
         text, iso = clean(fact.text), to_iso_date(fact.date)
+        d = detail[fact.id].detail
         match fact.category:
             case "symptom":
                 symptoms.append(
@@ -101,22 +224,55 @@ def build_case_context(
                     )
                 )
             case "medication":
-                meds.append(make(Medication, name=text, dose=_value(fact), fact_ref=fact.id))
+                m = d if isinstance(d, MedicationDetail) else None
+                dose = _value(fact) or (f"{m.dose} {m.unit or ''}".strip() if m and m.dose else None)
+                meds.append(
+                    make(
+                        Medication,
+                        name=text,
+                        dose=dose,
+                        freq=m.frequency if m else None,
+                        start=m.start.text if m and m.start else None,
+                        route=m.route if m else None,
+                        duration=m.duration if m else None,
+                        stop=m.stop.text if m and m.stop else None,
+                        indication=m.indication if m else None,
+                        status=m.status if m and m.status != "not_documented" else None,  # unstated: left out
+                        fact_ref=fact.id,
+                    )
+                )
             case "allergy":
                 allergies.append(make(FactItem, text=text, fact_ref=fact.id))
             case "procedure":
                 procedures.append(make(FactItem, text=text, fact_ref=fact.id))
+            case "surgery":
+                surgeries.append(make(FactItem, text=text, fact_ref=fact.id))
+            case "treatment_history":
+                treatment_history.append(make(FactItem, text=text, fact_ref=fact.id))
             case "recommendation":
                 recs.append(make(Recommendation, by="document", text=text, fact_ref=fact.id))
-            case "lab_result" | "imaging_finding":
+            case "lab_result" | "imaging_finding" | "pathology_finding":
                 if iso is None:
-                    history.append(
-                        make(FactItem, text=text, fact_ref=fact.id)
-                    )  # undated: kept as plain history
+                    history.append(make(FactItem, text=text, fact_ref=fact.id))  # undated: plain history
                 else:
-                    item = make(InvestigationItem, name=text, value=_value(fact), date=iso, fact_ref=fact.id)
+                    extra: dict[str, str | None] = {}
+                    if isinstance(d, LabDetail):
+                        extra = {"unit": d.unit, "reference_range": d.reference_range, "flag": d.flag}
+                    elif isinstance(d, ImagingDetail):
+                        extra = {
+                            "modality": d.modality,
+                            "body_region": d.body_region,
+                            "impression": d.impression,
+                        }
+                    elif isinstance(d, PathologyDetail):
+                        extra = {"specimen": d.specimen, "diagnosis": d.diagnosis}
+                    item = make(
+                        InvestigationItem, name=text, value=_value(fact), date=iso, fact_ref=fact.id, **extra
+                    )
                     if fact.category == "lab_result":
                         labs.append(item)
+                    elif fact.category == "pathology_finding":
+                        pathology.append(item)
                     elif _ECG.search(fact.text):
                         ecg.append(item)
                     else:
@@ -128,9 +284,10 @@ def build_case_context(
     timeline.sort(key=lambda e: (e.date, e.id))
 
     evidence = [
-        EvidenceItem(id=f"ev_{f.id}", origin="patient_document", patient_source=f.source) for f in facts
+        EvidenceItem(id=f"ev_{f.id}", origin="patient_document", patient_source=f.source) for f in kept
     ]
     proposed = [clean(inputs.proposed_treatment)] if inputs.proposed_treatment else []
+    cleaned = list(detail.values())
     case = CaseV1(
         schema_version="case.v1",
         case_id=str(inputs.case_id),
@@ -141,18 +298,22 @@ def build_case_context(
         history=history,
         allergies=allergies,
         medications=meds,
-        investigations=Investigations(labs=labs, imaging=imaging, ecg=ecg, pathology=[]),
+        investigations=Investigations(labs=labs, imaging=imaging, ecg=ecg, pathology=pathology),
         procedures=procedures,
-        surgeries=[],
-        treatment_history=[],
+        surgeries=surgeries,
+        treatment_history=treatment_history,
         recommendations=recs,
         proposed=Proposed(treatment=proposed, procedure=[]),
         timeline_ref=f"timeline_{inputs.case_id}",
         unresolved_questions=[],
-        missing_information=[],
+        missing_information=_gaps(cleaned, unreadable_documents),
         evidence_refs=[e.id for e in evidence],
         extensions={},
     )
+    conflicts = [
+        c.model_copy(update={"subject": clean(c.subject), "description": clean(c.description)})
+        for c in normalised.conflicts
+    ]
     return CaseContext(
         schema_version="case_context.v1",
         case=case,
@@ -160,6 +321,11 @@ def build_case_context(
         documents=list(documents),
         timeline=timeline,
         unreadable_documents=unreadable_documents,
+        facts=cleaned,
+        timeline_detail=build_timeline(cleaned, conflicts),
+        conflicts=conflicts,
+        uncertainties=[FactNote(fact_id=f.fact_id, text=n) for f in cleaned for n in f.uncertainty],
+        unverified_facts_dropped=len(normalised.rejected),
     )
 
 

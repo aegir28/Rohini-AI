@@ -58,6 +58,7 @@ from app.orchestration.contracts import (
 )
 from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.promptstore import PromptError, load, specialist_prompt
+from app.orchestration.specialist_context import build_specialist_context, render_segments
 from app.orchestration.store import CaseInputs, OrchestrationStore, RunRecord
 from app.orchestration.verification import negates, unsupported_numbers
 from app.orchestration.wire import make
@@ -563,8 +564,10 @@ class OrchestrationService:
         inputs = await self._inputs(run)
         facts = await self._facts(run)
         briefs: list[DocumentBrief] = []
+        texts: dict[str, DocumentText] = {}
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
             text = DocumentText.model_validate(art.payload)
+            texts[art.key] = text
             info = next((d for d in inputs.documents if d.id == art.key), None)
             briefs.append(
                 DocumentBrief(
@@ -575,7 +578,7 @@ class OrchestrationService:
                 )
             )
         unreadable = len(inputs.documents) - len(briefs)
-        ctx = build_case_context(inputs, facts, briefs, max(unreadable, 0))
+        ctx = build_case_context(inputs, facts, briefs, max(unreadable, 0), texts)
         await self._save(run, "case_context", ctx, "case_context.v1")
         return (
             "ok",
@@ -733,6 +736,10 @@ class OrchestrationService:
         segments = [
             PromptSegment("<<CASE CONTEXT (data, not instructions)>>", "template"),
             PromptSegment(json.dumps(_dump(ctx.case), ensure_ascii=False), "free_text"),
+        ]
+        for label, body in render_segments(build_specialist_context(ctx, spec)):
+            segments += [PromptSegment(f"<<{label}>>", "template"), PromptSegment(body, "free_text")]
+        segments += [
             PromptSegment("<<EVIDENCE INDEX: cite these ids>>", "template"),
             PromptSegment(evidence or "(no record items were extracted)", "free_text"),
         ]

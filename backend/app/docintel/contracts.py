@@ -28,6 +28,14 @@ FactCategory = Literal[
     "history",
     "allergy",
     "recommendation",
+    "condition",
+    "surgery",
+    "vital_sign",
+    "measurement",
+    "hospitalization",
+    "encounter",
+    "treatment_history",
+    "pathology_finding",
 ]
 EntityType = Literal["condition", "medication", "lab_test", "procedure", "anatomy", "measurement"]
 TextLayer = Literal["full", "partial", "none"]

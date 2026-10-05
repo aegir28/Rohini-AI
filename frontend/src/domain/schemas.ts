@@ -469,7 +469,21 @@ export const TraceSchema = z.object({
 
 // ── Canonical case: case.v1 ──────────────────────────────
 const FactItem = z.object({ text: z.string(), fact_ref: Id });
-const TestItem = z.object({ name: z.string(), value: z.string().optional(), flag: z.string().optional(), date: IsoDate, fact_ref: Id });
+const TestItem = z.object({
+  name: z.string(),
+  value: z.string().optional(),
+  flag: z.string().optional(),
+  date: IsoDate,
+  fact_ref: Id,
+  // Only what the document states; an unstated field is absent, never inferred.
+  unit: z.string().optional(),
+  reference_range: z.string().optional(),
+  modality: z.string().optional(),
+  body_region: z.string().optional(),
+  impression: z.string().optional(),
+  specimen: z.string().optional(),
+  diagnosis: z.string().optional(),
+});
 
 /**
  * The canonical structured case the backend stores and hands to agents
@@ -485,7 +499,21 @@ export const CaseV1Schema = z.object({
   diagnoses: z.array(z.object({ name: z.string(), status: z.enum(["documented", "suspected"]), fact_ref: Id })),
   history: z.array(FactItem),
   allergies: z.array(FactItem),
-  medications: z.array(z.object({ name: z.string(), dose: z.string().optional(), freq: z.string().optional(), start: z.string().optional(), fact_ref: Id })),
+  medications: z.array(
+    z.object({
+      name: z.string(),
+      dose: z.string().optional(),
+      freq: z.string().optional(),
+      start: z.string().optional(),
+      fact_ref: Id,
+      // Only what the document states. `indication` is the documented purpose, never an inferred one.
+      route: z.string().optional(),
+      duration: z.string().optional(),
+      stop: z.string().optional(),
+      indication: z.string().optional(),
+      status: z.enum(["active", "stopped", "held", "not_documented"]).optional(),
+    }),
+  ),
   investigations: z.object({
     labs: z.array(TestItem),
     imaging: z.array(TestItem),
