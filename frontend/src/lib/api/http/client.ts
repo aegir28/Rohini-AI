@@ -50,6 +50,8 @@ export interface RequestOptions {
 export interface HttpClient {
   /** Returns the parsed JSON body (`undefined` for 204). Never validates the shape: callers decode. */
   request(method: string, path: string, options?: RequestOptions): Promise<unknown>;
+  /** Like `request`, for a file response (the report PDF). Errors are the same `ApiError`s. */
+  requestBlob(method: string, path: string, options?: RequestOptions): Promise<Blob>;
 }
 
 export function defaultRequestId(): string {
@@ -59,53 +61,69 @@ export function defaultRequestId(): string {
 export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultRequestId, getAccessToken }: HttpClientOptions): HttpClient {
   const root = baseUrl.replace(/\/+$/, "");
 
+  async function send(
+    method: string,
+    path: string,
+    accept: string,
+    { body, signal, headers: extra }: RequestOptions,
+  ): Promise<{ response: Response; requestId: string }> {
+    const sentRequestId = newRequestId();
+    const doFetch = fetchImpl ?? fetch;
+
+    const token = getAccessToken ? await getAccessToken().catch(() => null) : null;
+
+    let response: Response;
+    try {
+      response = await doFetch(`${root}${API_PREFIX}${path}`, {
+        method,
+        signal,
+        headers: {
+          Accept: accept,
+          [REQUEST_ID_HEADER]: sentRequestId,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...extra,
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new ApiError(0, "NETWORK_ERROR", "The service could not be reached.", sentRequestId);
+    }
+
+    // Prefer the ID the server used; fall back to the one we sent.
+    return { response, requestId: response.headers.get(REQUEST_ID_HEADER) ?? sentRequestId };
+  }
+
+  async function failure(response: Response, requestId: string): Promise<never> {
+    let payload: unknown;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new ApiError(response.status, "UNEXPECTED_RESPONSE", "The service sent an unreadable response.", requestId);
+    }
+    const envelope = ErrorEnvelopeSchema.safeParse(payload);
+    if (envelope.success) {
+      const { code, message, request_id, details } = envelope.data.error;
+      throw new ApiError(response.status, code, message, request_id, details);
+    }
+    throw new ApiError(response.status, "UNEXPECTED_RESPONSE", "The service sent an unexpected error.", requestId);
+  }
+
   return {
-    async request(method, path, { body, signal, headers: extra } = {}) {
-      const sentRequestId = newRequestId();
-      const doFetch = fetchImpl ?? fetch;
-
-      const token = getAccessToken ? await getAccessToken().catch(() => null) : null;
-
-      let response: Response;
-      try {
-        response = await doFetch(`${root}${API_PREFIX}${path}`, {
-          method,
-          signal,
-          headers: {
-            Accept: "application/json",
-            [REQUEST_ID_HEADER]: sentRequestId,
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-            ...extra,
-          },
-          body: body !== undefined ? JSON.stringify(body) : undefined,
-        });
-      } catch {
-        throw new ApiError(0, "NETWORK_ERROR", "The service could not be reached.", sentRequestId);
-      }
-
-      // Prefer the ID the server used; fall back to the one we sent.
-      const requestId = response.headers.get(REQUEST_ID_HEADER) ?? sentRequestId;
-
+    async request(method, path, options = {}) {
+      const { response, requestId } = await send(method, path, "application/json", options);
       if (response.status === 204) return undefined;
-
-      let payload: unknown;
+      if (!response.ok) return failure(response, requestId);
       try {
-        payload = await response.json();
+        return await response.json();
       } catch {
         throw new ApiError(response.status, "UNEXPECTED_RESPONSE", "The service sent an unreadable response.", requestId);
       }
-
-      if (!response.ok) {
-        const envelope = ErrorEnvelopeSchema.safeParse(payload);
-        if (envelope.success) {
-          const { code, message, request_id, details } = envelope.data.error;
-          throw new ApiError(response.status, code, message, request_id, details);
-        }
-        throw new ApiError(response.status, "UNEXPECTED_RESPONSE", "The service sent an unexpected error.", requestId);
-      }
-
-      return payload;
+    },
+    async requestBlob(method, path, options = {}) {
+      const { response, requestId } = await send(method, path, "application/pdf", options);
+      if (!response.ok) return failure(response, requestId);
+      return response.blob();
     },
   };
 }

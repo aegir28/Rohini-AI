@@ -237,3 +237,35 @@ describe("case overview", () => {
     expect(calls.some((c) => c.path.includes("/results/"))).toBe(false);
   });
 });
+
+describe("report PDF", () => {
+  const RUN = "9d1c2e57-0b1a-4b6e-8f3a-2f6a7a3b5c11";
+  const pdf = () => new Response(new Blob(["%PDF-1.4 fake"], { type: "application/pdf" }), { status: 200, headers: { "Content-Type": "application/pdf" } });
+
+  it("POSTs to the run's pdf endpoint, asks for a PDF, and returns the file", async () => {
+    const { raw, calls } = setup(() => pdf());
+    const blob = await raw.downloadReportPdf(RUN);
+    expect(blob).toBeInstanceOf(Blob);
+    expect(await blob!.text()).toContain("%PDF");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: "POST", path: `/runs/${RUN}/pdf` });
+    expect(calls[0].headers.Accept).toBe("application/pdf");
+  });
+
+  it("answers null when the backend says there is no finished report (the empty state)", async () => {
+    const { raw } = setup(() => envelope("RUN_NOT_FOUND"));
+    expect(await raw.downloadReportPdf(RUN)).toBeNull();
+  });
+
+  it("keeps every other failure an error with the request id", async () => {
+    const { raw } = setup(() => envelope("INTERNAL_ERROR", 500));
+    await expect(raw.downloadReportPdf(RUN)).rejects.toBeInstanceOf(ApiError);
+    const unauth = setup(() => envelope("UNAUTHENTICATED", 401));
+    await expect(unauth.raw.downloadReportPdf(RUN)).rejects.toMatchObject({ status: 401, code: "UNAUTHENTICATED" });
+  });
+
+  it("is a network error when the service cannot be reached", async () => {
+    const client = createHttpClient({ baseUrl: "http://api.test", fetchImpl: (async () => { throw new TypeError("offline"); }) as typeof fetch });
+    await expect(createHttpApi(client).downloadReportPdf(RUN)).rejects.toMatchObject({ status: 0, code: "NETWORK_ERROR" });
+  });
+});
