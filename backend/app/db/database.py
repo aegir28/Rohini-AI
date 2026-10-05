@@ -57,6 +57,9 @@ class SystemOperation(StrEnum):
     AI_BUDGET_RESERVE = "ai.budget_reserve"
     # n8n orchestration (migration 20261007000002): active-run case reads, artifact append, run extras.
     ORCHESTRATION = "orchestration.run"
+    # Curated reference evidence (migration 20261013000001): two SECURITY DEFINER functions, no table
+    # privilege.
+    EVIDENCE_REFERENCE = "evidence.reference"
 
 
 def _unique_statement_name() -> str:

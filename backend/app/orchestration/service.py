@@ -31,6 +31,8 @@ from app.docintel.contracts import (
     verify_provenance,
 )
 from app.docintel.extract import ExtractionError, PypdfTextExtractor
+from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
+from app.evidence.embedding import Embedder
 from app.orchestration import comparison, crossreview, questions, report, review, second_opinion, verification
 from app.orchestration.context import build_case_context, record_text
 from app.orchestration.contracts import (
@@ -44,6 +46,7 @@ from app.orchestration.contracts import (
     FinishResult,
     ItemResult,
     QuestionsModelOutput,
+    ReferenceEvidenceArtifact,
     ReviewModelOutput,
     RoutingArtifact,
     RunSummary,
@@ -160,6 +163,9 @@ class OrchestrationService:
         storage: StorageGateway | None = None,
         prompts: PromptStore | None = None,
         text_extractor: TextExtractor | None = None,
+        reference_retriever: EvidenceRetriever | None = None,
+        embedder: Embedder | None = None,
+        library_version: str = "",
     ) -> None:
         self._store, self._gw, self._reg, self._policy = store, gateway, registry, policy
         self._extractor, self._storage, self._prompts = extractor, storage, prompts or PromptStore()
@@ -167,6 +173,7 @@ class OrchestrationService:
             # A trigger on a signal nobody produces would silently never select its specialist.
             raise ValueError(f"agent_signal_unknown: {', '.join(unknown)}")
         self._text = text_extractor or PypdfTextExtractor()
+        self._refs, self._embedder, self._library_version = reference_retriever, embedder, library_version
         self._wf = workflows
         self._handlers: dict[str, Handler] = {
             "intake_safety": Handler(single=_plain(self._intake)),
@@ -886,8 +893,29 @@ class OrchestrationService:
     async def _evidence_retrieval(
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        # No external evidence corpus or retriever is configured yet: say so rather than pretend.
-        return "skipped", "no_external_corpus", {"external_sources": 0}, {}
+        if self._refs is None:
+            return "skipped", "no_external_corpus", {"external_sources": 0}, {}
+        ctx = await self._load(run, "case_context", CaseContext)
+        query = " ".join(e.snippet for e in ctx.evidence_index)[:4000].strip()
+        found = (
+            []
+            if not query
+            else await self._refs.retrieve(RetrievalQuery(text=query, k=6, origin="external_reference"))
+        )
+        art = ReferenceEvidenceArtifact(
+            schema_version="reference_evidence.v1",
+            library_version=self._library_version,
+            embedding_model=self._embedder.name if self._embedder else "unknown",
+            sources=[r.item.external_source for r in found if r.item.external_source is not None],
+        )
+        await self._save(run, "reference_evidence", art, "reference_evidence.v1")
+        return "ok", None, {"external_sources": len(art.sources)}, {}
+
+    async def _reference_source_ids(self, run: RunRecord) -> set[str]:
+        stored = await self._store.get_artifact(run.id, "reference_evidence", "-")
+        if stored is None:
+            return set()
+        return {s.id for s in ReferenceEvidenceArtifact.model_validate(stored.payload).sources}
 
     async def _verification(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         ctx = await self._load(run, "case_context", CaseContext)
@@ -900,7 +928,7 @@ class OrchestrationService:
         claims = verification.claims_from_reports(
             reports,
             ctx.evidence_index,
-            (),
+            await self._reference_source_ids(run),
             medication_concerns=concerns,
             record_text=record_text(ctx.case),
         )

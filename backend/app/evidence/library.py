@@ -1,0 +1,74 @@
+"""The curated synthetic reference library (`registry/evidence_library.yaml`) as citable passages."""
+
+from pathlib import Path
+from typing import Annotated
+
+import yaml
+from pydantic import Field, StringConstraints
+
+from app.schemas.common import ExternalSource, WireModel
+
+LIBRARY_PATH = Path(__file__).resolve().parents[3] / "registry" / "evidence_library.yaml"
+Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9_.-]{0,95}$")]
+Scope = Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{1,64}$")]
+
+
+class LibrarySource(WireModel):
+    id: Slug
+    scope: Scope
+    title: Annotated[str, StringConstraints(min_length=1, max_length=300)]
+    section: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    passages: Annotated[
+        list[Annotated[str, StringConstraints(min_length=1, max_length=4000)]], Field(min_length=1)
+    ]
+
+
+class Library(WireModel):
+    version: int
+    library_version: Annotated[str, StringConstraints(min_length=1, max_length=64)]
+    publisher: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    licence: str
+    year: Annotated[int, Field(ge=1900, le=2100)]
+    sources: Annotated[list[LibrarySource], Field(min_length=1)]
+
+
+class Passage(WireModel):
+    """One retrievable chunk: the citable source it becomes plus where it came from."""
+
+    source_id: str
+    chunk_index: Annotated[int, Field(ge=0)]
+    scope: str
+    external: ExternalSource
+
+
+def chunk_id(source_id: str, chunk_index: int) -> str:
+    return f"{source_id}#{chunk_index}"
+
+
+def load_library(path: Path = LIBRARY_PATH) -> Library:
+    lib = Library.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    ids = [s.id for s in lib.sources]
+    if len(set(ids)) != len(ids):
+        raise ValueError("evidence_library: duplicate source id")
+    return lib
+
+
+def passages(lib: Library) -> list[Passage]:
+    return [
+        Passage(
+            source_id=s.id,
+            chunk_index=i,
+            scope=s.scope,
+            external=ExternalSource(
+                id=chunk_id(s.id, i),
+                title=s.title,
+                publisher=lib.publisher,
+                year=lib.year,
+                licence=lib.licence,
+                section=s.section,
+                snippet=text,
+            ),
+        )
+        for s in lib.sources
+        for i, text in enumerate(s.passages)
+    ]

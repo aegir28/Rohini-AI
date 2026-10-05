@@ -238,6 +238,7 @@ async def make_rig(
     sex: str = "F",
     proposed_treatment: str | None = None,
     prompts: Any = None,
+    reference: dict[str, Any] | None = None,
 ) -> Rig:
     store = InMemoryOrchestrationStore()
     store.inputs[CASE] = CaseInputs(
@@ -267,6 +268,7 @@ async def make_rig(
         workflows,
         storage=FakeStorage({DOC: pdf if pdf is not None else make_pdf([PAGE])}),
         prompts=prompts,
+        **(reference or {}),
     )
     return Rig(service, store, provider, run_id, sink)
 

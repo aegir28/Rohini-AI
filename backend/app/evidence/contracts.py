@@ -41,6 +41,8 @@ class RetrievalQuery(WireModel):
     text: NonEmpty
     k: Annotated[int, Field(ge=1, le=50)] = 5
     origin: EvidenceOrigin | None = None
+    # Restrict external passages to these library scopes (None: all). Ignored for patient documents.
+    scopes: list[str] | None = None
 
 
 class RetrievedEvidence(WireModel):

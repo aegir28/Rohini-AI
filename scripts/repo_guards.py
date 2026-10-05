@@ -9,7 +9,8 @@ Standard library only. Exit code 1 and a list of findings when a rule is broken.
   ai-boundary  The AI gateway (backend/app/ai) is the only door to a model provider, and it speaks plain
              HTTP. So: no provider SDK dependency or import anywhere, no bare provider key names (the key is
              ADVISORAI_OPENAI_API_KEY, read in settings only), no provider endpoint outside the adapter,
-             config and tests, and no pgvector/vector column (embeddings are not chosen yet). This replaced
+             config and tests, and no pgvector/vector column outside the one reviewed reference-evidence migration
+             (a local deterministic embedder; no provider embeddings). This replaced
              the Phase 2 rule that forbade any AI code; the boundary is now "AI only through the gateway".
   cloud-deploy  The manual Supabase Cloud deployment workflow stays manual-only, forward-only, pinned to the
              AdvisorAI project, serialized, and reads its credentials only from GitHub secrets.
@@ -87,6 +88,9 @@ _ENDPOINT_ALLOWLIST = {
     "backend/tests/unit/test_ai_config.py",
 }
 _AI_SQL = re.compile(r"(?i)\bcreate\s+extension\b[^;]*\bvector\b|\bvector\s*\(\s*\d+\s*\)")
+# The single migration allowed to use pgvector: curated synthetic reference chunks (never patient data), embedded by
+# the local deterministic embedder. Any other vector column is a new decision and a new entry here.
+_VECTOR_SQL_ALLOWLIST = {"supabase/migrations/20261013000001_reference_chunks.sql"}
 _DEPENDENCY_FILES = {"pyproject.toml", "package.json", "requirements.txt", "requirements-dev.txt"}
 # Files that may name provider env vars: the Supabase CLI's own Studio setting, and the guard + its tests.
 _AI_ALLOWLIST = {
@@ -219,13 +223,13 @@ def scan(files: dict[str, str]) -> list[Finding]:
                 findings.append(
                     Finding("ai-boundary", path, number, "bare AI provider key name (use the ADVISORAI_ one)")
                 )
-            if suffix == ".sql" and _AI_SQL.search(line):
+            if suffix == ".sql" and path not in _VECTOR_SQL_ALLOWLIST and _AI_SQL.search(line):
                 findings.append(
                     Finding(
                         "ai-boundary",
                         path,
                         number,
-                        "pgvector / vector column (embeddings are not chosen yet)",
+                        "pgvector / vector column outside the reviewed reference-evidence migration",
                     )
                 )
     cloud = files.get(CLOUD_DEPLOY_WORKFLOW)

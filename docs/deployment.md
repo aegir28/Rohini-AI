@@ -150,3 +150,19 @@ users, which is why the data is synthetic.
 No production deployment, custom domain, backups, error tracker or uptime monitor. The blueprint's error tracker
 ("free-tier tool configured to scrub request bodies") is deferred: when added it must scrub request bodies, because
 request bodies here can hold personal health information typed by a person.
+
+## Reference evidence (pgvector)
+
+Migration `20261013000001_reference_chunks.sql` enables the `vector` extension (Supabase: `create extension vector`
+is already allowed) and creates `reference_chunks`, a table nobody can read directly (RLS forced, no grants): the
+backend's system path searches it through the SECURITY DEFINER `search_reference_chunks` and loads it through
+`upsert_reference_chunk`. It holds only the curated **synthetic** library in `registry/evidence_library.yaml`
+(`synthetic` is a database check constraint) embedded by the local deterministic `HashingEmbedder` (256 dimensions,
+lexical, no model, no provider). No patient text or id is ever stored there; a search sends only a query vector.
+
+`ADVISORAI_EVIDENCE_RETRIEVAL=pgvector` loads the library at startup (idempotent) and turns the
+`evidence_retrieval` stage on: the retrieved passages are stored as the run's `reference_evidence` artifact and the
+verifier accepts only those source ids as external citations. The default `off` skips the stage and says so. This
+library is background text for questions, not guidelines; nothing may call it "guidelines consulted". A real corpus
+replaces the YAML (same shape) after its licence and provenance are verified, and a provider embedder is a new
+`Embedder` behind the AI Gateway plus a migration for its dimension.
