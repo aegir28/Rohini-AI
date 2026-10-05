@@ -29,7 +29,11 @@ PAGE = (
     "HbA1c was 8.2 % on 12 March 2026.\n"
     "Increased thirst for three months."
 )
-SNIPPETS = ["Metformin 500 mg twice daily", "HbA1c was 8.2 %", "Increased thirst for three months"]
+SNIPPETS = [
+    "Metformin 500 mg twice daily",
+    "HbA1c was 8.2 % on 12 March 2026",  # a fact's date must be inside its quote
+    "Increased thirst for three months",
+]
 F_MED, F_LAB, F_SYM = (f"f_{DOC8}_{n}" for n in (1, 2, 3))
 
 

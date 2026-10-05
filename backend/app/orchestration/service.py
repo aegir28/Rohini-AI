@@ -508,7 +508,7 @@ class OrchestrationService:
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         total, dropped = 0, 0
-        prompt = load("fact_extraction")
+        prompt = load("fact_extraction", 2)
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
             if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is not None:
                 continue

@@ -103,9 +103,12 @@ def document_for(spec: dict[str, Any]) -> tuple[list[str], str]:
     facts: list[dict[str, Any]] = []
 
     def add(category: str, text: str, **extra: Any) -> None:
-        lines.append(text)
+        quote = (
+            f"{text} on {extra['date']}" if extra.get("date") else text
+        )  # the date must be inside the quote
+        lines.append(quote)
         facts.append(
-            {"category": category, "text": text, "confidence": "high", "page": 1, "snippet": text, **extra}
+            {"category": category, "text": text, "confidence": "high", "page": 1, "snippet": quote, **extra}
         )
 
     for t in spec.get("symptoms", []):

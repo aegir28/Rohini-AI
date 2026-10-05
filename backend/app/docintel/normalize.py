@@ -27,7 +27,15 @@ from app.docintel.contracts import (
 from app.docintel.dates import DocDate, parse_date
 from app.schemas.common import Confidence, Id, NonEmpty, PageNumber, WireModel
 
-ProvenanceStatus = Literal["verified", "wrong_document", "page_missing", "snippet_not_found", "unchecked"]
+ProvenanceStatus = Literal[
+    "verified",
+    "wrong_document",
+    "page_missing",
+    "snippet_too_long",
+    "snippet_not_found",
+    "value_not_in_source",
+    "unchecked",
+]
 MedicationStatus = Literal["active", "stopped", "held", "not_documented"]
 ConflictKind = Literal["medication", "lab", "imaging", "pathology", "date"]
 
@@ -132,8 +140,11 @@ class NormalizationResult(WireModel):
 
 
 # ── deterministic field readers (each returns None when the wording does not say) ─────────────────
-_UNIT = r"(?:mg|mcg|µg|ug|g|kg|ml|l|iu|units?|u|%|meq|mmol|mmhg)"
-_DOSE = re.compile(rf"(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?)\s*({_UNIT})(?![a-z])", re.I)
+_UNIT_BASE = r"(?:mcg|miu|uiu|µiu|µg|ug|mg|kg|ng|pg|g|ml|dl|l|iu|units?|u|meq|mmol|mmhg)"
+# A unit is recognised whole or not at all: mg/dL, mmol/L, g/dL, ng/L, mg/5 mL. "mg/kg/day" is not recognised,
+# so no unit is recorded for it (never a truncated one).
+_UNIT = rf"(?:{_UNIT_BASE}(?:\s*/\s*(?:\d+(?:\.\d+)?\s*)?{_UNIT_BASE})?|%)"
+_DOSE = re.compile(rf"(\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?)\s*({_UNIT})(?![A-Za-z/%])", re.I)
 _ROUTES = {
     "oral": "oral",
     "orally": "oral",
@@ -151,11 +162,27 @@ _ROUTES = {
     "rectal": "rectal",
     "ophthalmic": "ophthalmic",
 }
-_ROUTE = re.compile(r"\b(" + "|".join(_ROUTES) + r")\b", re.I)
-_FREQ = re.compile(
-    r"\b(once daily|twice daily|thrice daily|three times (?:a|per) day|two times (?:a|per) day|"
+_ROUTE_WORDS = "|".join(_ROUTES)
+_ROUTE = re.compile(rf"\b({_ROUTE_WORDS})\b", re.I)
+_FREQ_SRC = (
+    r"(?:once daily|twice daily|thrice daily|three times (?:a|per) day|two times (?:a|per) day|"
     r"\d+ times (?:a|per) day|once a day|twice a day|every \d+ hours?|every (?:other )?day|weekly|"
-    r"once weekly|at night|at bedtime|as needed|prn|od|bd|bid|tid|tds|qid|qd|hs|\d-\d-\d)\b",
+    r"once weekly|at night|at bedtime|as needed|prn|od|bd|bid|tid|tds|qid|qd|hs|\d-\d-\d)"
+)
+_FREQ = re.compile(rf"\b({_FREQ_SRC})\b", re.I)
+_FORM = (
+    r"(?:tablets?|tabs?|capsules?|caps?|solution|suspension|syrup|drops?|cream|ointment|gel|spray|inhaler|"
+    r"injection|infusion|patch|dose|formulation)"
+)
+# A route counts only in an administration context: after a dose or frequency, before a dosage form,
+# or labelled.
+# "Oral hypoglycemic agent" is a drug class, not a route.
+_ROUTE_CONTEXT = re.compile(
+    rf"(?:(?<![A-Za-z])(?:{_UNIT})\s*,?\s*(?:via\s+|by\s+)?(?P<a>{_ROUTE_WORDS})\b)"
+    rf"|(?:\b{_FREQ_SRC}\s*,?\s*(?:via\s+|by\s+)?(?P<b>{_ROUTE_WORDS})\b)"
+    rf"|(?:\b(?P<c>{_ROUTE_WORDS})\s+{_FORM}\b)"
+    rf"|(?:\broute\s*[:=-]\s*(?P<d>{_ROUTE_WORDS})\b)"
+    rf"|(?:\bvia\s+(?:the\s+)?(?P<e>{_ROUTE_WORDS})\s+route\b)",
     re.I,
 )
 _DURATION = re.compile(r"\bfor\s+(\d+\s*(?:day|week|month|year)s?)\b", re.I)
@@ -164,6 +191,13 @@ _INDICATION = re.compile(
     r"(?=\s*(?:[,.;()]|since|from|started|stopped|every|daily|twice|once|orally|$))",
     re.I,
 )
+# Words that make a "for X" phrase a meal, a time, a trip or a duration, not a documented medical purpose.
+_NOT_A_PURPOSE = re.compile(
+    r"\b(?:breakfast|lunch|dinner|meals?|food|travel|holiday|morning|evening|night|weekend|convenience|comfort|"
+    r"days?|weeks?|months?|years?|use|use only)\b",
+    re.I,
+)
+_NEGATOR = re.compile(r"\b(?:not|no|never|without|cannot|unable|non)\b|n't\b", re.I)
 _DATE_TOKEN = (
     r"(\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s+\d{4}|[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}|"
     r"[A-Za-z]{3,9}\.?,?\s+\d{4}|\d{4})"
@@ -171,8 +205,13 @@ _DATE_TOKEN = (
 _START = re.compile(rf"\b(?:started|started on|commenced|initiated|since)\s+{_DATE_TOKEN}", re.I)
 _STOP = re.compile(rf"\b(?:stopped|stopped on|discontinued|ceased|withdrawn)\s+(?:on\s+)?{_DATE_TOKEN}", re.I)
 _STOPPED = re.compile(r"\b(?:stopped|discontinued|ceased|withdrawn)\b", re.I)
+_NO_LONGER = re.compile(r"\bno longer (?:taking|taken|using|on|takes?)\b", re.I)
+_NOT_TAKING = re.compile(r"\b(?:not|never)\s+(?:currently\s+)?(?:taking|taken|using|on)\b", re.I)
 _HELD = re.compile(r"\b(?:on hold|withheld|held)\b", re.I)
-_ACTIVE = re.compile(r"\b(?:currently taking|current|ongoing|continues|continuing|taking)\b", re.I)
+# Only wording that clearly states present use. A bare "current" or "taking" is not enough.
+_ACTIVE = re.compile(
+    r"\b(?:currently (?:taking|on|using)|ongoing|is (?:taking|using)|has been (?:taking|using))\b", re.I
+)
 _FORM_WORDS = re.compile(r"^(?:tab(?:let)?s?|cap(?:sule)?s?|inj(?:ection)?|syrup|syp)\.?\s+", re.I)
 _NAME_END = re.compile(
     rf"\s+(?:\d|{_FREQ.pattern}|{_ROUTE.pattern}|started|since|stopped|discontinued|for\b|current|currently)",
@@ -184,13 +223,20 @@ _FLAGS = {
     "elevated": "high",
     "raised": "high",
     "increased": "high",
+    "h": "high",
     "low": "low",
     "decreased": "low",
     "reduced": "low",
+    "l": "low",
     "abnormal": "abnormal",
     "critical": "critical",
 }
-_FLAG = re.compile(r"\b(" + "|".join(_FLAGS) + r")\b", re.I)
+# A flag is an explicit result marker: right after the value and unit, or at the very end ("... 8.2 % high",
+# "... 190 mg/dL H"). Words inside the test name ("High sensitivity troponin", "low density lipoprotein")
+# never count.
+_FLAG_WORD = r"(?:(?i:high|low|abnormal|critical|elevated|raised|increased|decreased|reduced)|(?-i:H|L))"
+_FLAG_AFTER_VALUE = re.compile(rf"\d\s*(?:(?i:{_UNIT}))?\s*[,;(]?\s*({_FLAG_WORD})\)?(?=\s*(?:[,.;()]|$))")
+_FLAG_TRAILING = re.compile(rf"\s({_FLAG_WORD})\)?\s*[.;]?\s*$")
 _REF = re.compile(
     r"(?:ref(?:erence)?(?:\s+range)?|normal(?:\s+range)?)\s*[:=]?\s*"
     r"((?:[<>]=?\s*)?\d+(?:\.\d+)?(?:\s*(?:-|\u2013|to)\s*\d+(?:\.\d+)?)?\s*[A-Za-z%/µ]*)",
@@ -198,14 +244,24 @@ _REF = re.compile(
 )
 _COLLECTED = re.compile(rf"\bcollected\s+(?:on\s+)?{_DATE_TOKEN}", re.I)
 
-_MODALITY = re.compile(
-    r"\b(x-?ray|radiograph|ct(?:\s+scan)?|mri|ultrasound|usg|sonography|echocardiogram|echo|pet(?:-ct)?|"
-    r"mammogra\w+|dexa|angiogra\w+|doppler)\b",
+_MODALITY_SRC = (
+    r"(?:x-?ray|radiograph|ct(?:\s+scan)?|mri|ultrasound|usg|sonography|echocardiogram|echo|pet(?:-ct)?|"
+    r"mammogra\w+|dexa|angiogra\w+|doppler)"
+)
+_MODALITY = re.compile(rf"\b({_MODALITY_SRC})\b", re.I)
+# A body region is read only from study wording like "MRI of the lumbar spine". "CT scan for chest pain"
+# gives the
+# reason for the study, not a region, so "for" is never accepted.
+_REGION = re.compile(
+    rf"\b{_MODALITY_SRC}\s+of\s+(?:the\s+)?([A-Za-z][A-Za-z \-]{{2,40}}?)"
+    r"(?=\s+(?:shows?|showed|reveals?|revealed|demonstrates?|reported|noted|seen|is|was|are|were|performed|done|"
+    r"with|on|dated|:|-|,|\.|\()|\s*[:,.(]|$)",
     re.I,
 )
-_REGION = re.compile(
-    r"\b(?:of|for)\s+(?:the\s+)?([A-Za-z][A-Za-z \-]{2,40}?)"
-    r"(?=\s+(?:shows?|showed|reveals?|revealed|demonstrates?|reported|noted|seen|is|was|are|were|performed|done|with|on|dated|:|-|,|\.|\()|\s*[:,.(]|$)",
+# A specimen is a short noun phrase. Anything with a verb in it ("patient was sent") is not one.
+_NOT_A_SPECIMEN = re.compile(
+    r"\b(?:was|were|is|are|sent|taken|performed|showed|shows|revealed|reveals|done|received|submitted|"
+    r"obtained|reported|patient)\b",
     re.I,
 )
 _IMPRESSION = re.compile(r"\b(?:impression|conclusion|opinion)\s*[:\-]\s*(.+)$", re.I)
@@ -229,24 +285,61 @@ def _tidy(value: str | None) -> str | None:
     return out or None
 
 
+def _negated_before(text: str, pos: int, words: int = 4) -> bool:
+    """A negator within the last few words of the same clause before `pos` ("not for pregnancy")."""
+    head = re.split(r"[,;.]", text[:pos])[-1].split()[-words:]
+    return bool(_NEGATOR.search(" ".join(head)))
+
+
+def _medication_status(whole: str) -> tuple[MedicationStatus, bool]:
+    """(status, negated). A negated statement is never turned into a positive one: "not taking" and "was not
+    discontinued" leave the status undocumented and are flagged; "no longer taking" is a stop."""
+    if _NO_LONGER.search(whole):
+        return "stopped", False
+    negated = bool(_NOT_TAKING.search(whole))
+    for pattern, status in ((_STOPPED, "stopped"), (_HELD, "held"), (_ACTIVE, "active")):
+        for m in pattern.finditer(whole):
+            if _negated_before(whole, m.start()):
+                negated = True
+            elif not negated:
+                return status, False  # type: ignore[return-value]
+    return "not_documented", negated
+
+
+def _purpose(text: str) -> str | None:
+    for m in _INDICATION.finditer(text):
+        phrase = _tidy(m[1])
+        if not phrase:
+            continue
+        plausible = len(phrase.split()) <= 8 and not _NOT_A_PURPOSE.search(phrase)
+        if plausible and not _negated_before(text, m.start()):
+            return phrase
+    return None
+
+
+def _route(whole: str) -> str | None:
+    for m in _ROUTE_CONTEXT.finditer(whole):
+        word = next(g for g in m.groups() if g)
+        if not _negated_before(whole, m.start(next(i for i, g in enumerate(m.groups(), 1) if g)), 2):
+            return _ROUTES[word.lower()]
+    return None
+
+
+def _unit(raw: str | None) -> str | None:
+    return re.sub(r"\s*/\s*", "/", _tidy(raw) or "") or None
+
+
 def _medication(fact: ExtractedFact) -> MedicationDetail:
     whole = _SPACE.sub(" ", " ".join(p for p in (fact.text, fact.value, fact.unit) if p))
     dose_match = _DOSE.search(whole)
-    dose, unit = (dose_match[1].replace(" ", ""), dose_match[2]) if dose_match else (None, None)
+    dose, unit = (dose_match[1].replace(" ", ""), _unit(dose_match[2])) if dose_match else (None, None)
     if dose is None and fact.value:
-        dose, unit = fact.value.strip(), (fact.unit or None)
-    route = _ROUTE.search(whole)
+        dose, unit = fact.value.strip(), _unit(fact.unit)
     freq = _FREQ.search(whole)
     duration = _DURATION.search(whole)
-    purpose = _INDICATION.search(fact.text)
     start, stop = _START.search(whole), _STOP.search(whole)
-    status: MedicationStatus = "not_documented"
-    if _STOPPED.search(whole):
-        status = "stopped"
-    elif _HELD.search(whole):
-        status = "held"
-    elif _ACTIVE.search(whole):
-        status = "active"
+    started = parse_date(start[1]) if start else None
+    stopped = parse_date(stop[1]) if stop else None
     name = _FORM_WORDS.sub("", fact.text.strip())
     if cut := _NAME_END.search(name):
         name = name[: cut.start()]
@@ -255,13 +348,13 @@ def _medication(fact: ExtractedFact) -> MedicationDetail:
         name=_tidy(name) or fact.text.strip(),
         dose=dose,
         unit=unit,
-        route=_ROUTES[route[1].lower()] if route else None,
+        route=_route(whole),
         frequency=_tidy(freq[1]) if freq else None,
         duration=_tidy(duration[1]) if duration else None,
-        start=parse_date(start[1]) if start else None,
-        stop=parse_date(stop[1]) if stop else None,
-        indication=_tidy(purpose[1]) if purpose else None,
-        status=status,
+        start=started if started and started.known else None,  # an unreadable "date" is not recorded
+        stop=stopped if stopped and stopped.known else None,
+        indication=_purpose(fact.text),
+        status=_medication_status(whole)[0],
     )
 
 
@@ -272,14 +365,18 @@ def _lab(fact: ExtractedFact) -> LabDetail:
         found = _DOSE.search(fact.text)
         if found:
             value, unit = found[1], found[2]
-    flag = _FLAG.search(whole)
+    flag = (
+        _FLAG_AFTER_VALUE.search(fact.text) or _FLAG_TRAILING.search(fact.text)
+        if re.search(r"\d", fact.text)
+        else None
+    )
     ref = _REF.search(whole)
     collected = _COLLECTED.search(whole)
     return _build(
         LabDetail,
         test=_tidy(re.split(r"[:=]|\s\d", fact.text, maxsplit=1)[0]) or fact.text.strip(),
         value=_tidy(value),
-        unit=_tidy(unit),
+        unit=_unit(unit),
         reference_range=_tidy(ref[1]) if ref else None,
         flag=_FLAGS[flag[1].lower()] if flag else None,
         collected=parse_date(collected[1]) if collected else parse_date(fact.date),
@@ -301,11 +398,14 @@ def _imaging(fact: ExtractedFact) -> ImagingDetail:
 
 
 def _pathology(fact: ExtractedFact) -> PathologyDetail:
-    specimen = _SPECIMEN.search(fact.text)
+    found = _SPECIMEN.search(fact.text)
+    specimen = _tidy(found[1]) if found else None
+    if specimen and (_NOT_A_SPECIMEN.search(specimen) or len(specimen.split()) > 6):
+        specimen = None
     diagnosis = _PATH_DIAG.search(fact.text)
     return _build(
         PathologyDetail,
-        specimen=_tidy(specimen[1]) if specimen else None,
+        specimen=specimen,
         finding=fact.text.strip(),
         diagnosis=_tidy(diagnosis[1]) if diagnosis else None,
         date=parse_date(fact.date),
@@ -339,6 +439,11 @@ def _notes(fact: ExtractedFact, date: DocDate, detail: object) -> tuple[list[str
     if fact.confidence == "low":
         uncertainty.append("low extraction confidence")
     if isinstance(detail, MedicationDetail):
+        whole = _SPACE.sub(" ", " ".join(p for p in (fact.text, fact.value, fact.unit) if p))
+        if _medication_status(whole)[1]:
+            uncertainty.append(
+                "worded as not taken or not stopped: the status is not recorded as active or stopped"
+            )
         missing += [
             name
             for name, present in (

@@ -37,7 +37,12 @@ def fx(
         "date": date,
         "entities": [],
         "confidence": confidence,
-        "source": {"doc_id": doc, "page": page, "snippet": snippet or text},
+        # A fact's date must be inside the quote it cites, so a dated fact quotes its date.
+        "source": {
+            "doc_id": doc,
+            "page": page,
+            "snippet": snippet or (f"{text} on {date}" if date else text),
+        },
     }
     return ExtractedFact.model_validate({k: v for k, v in raw.items() if v is not None})
 

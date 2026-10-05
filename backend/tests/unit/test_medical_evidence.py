@@ -368,7 +368,7 @@ async def test_the_index_satisfies_the_async_interface_a_semantic_index_will_als
 
 def test_the_index_traces_a_fact_to_document_page_and_quote_and_scopes_timeline_and_conflicts() -> None:
     ix = index()
-    assert ix.trace("l1") == ("doc_a", 1, "HbA1c 8.2 % (ref 4.0-5.6 %) high")
+    assert ix.trace("l1") == ("doc_a", 1, "HbA1c 8.2 % (ref 4.0-5.6 %) high on 12 April 2026")
     assert ix.trace("nope") is None
     assert {e.fact_ids[0] for e in ix.timeline_events(["l1", "d5"])} == {"l1", "d5"}
     assert {c.kind for c in ix.conflicts_for(["l1"])} == {"lab"}
@@ -558,9 +558,13 @@ async def test_the_whole_pipeline_builds_the_evidence_layer_and_gives_specialist
     ]
     cats = ["medication", "medication", "lab_result", "surgery", "symptom"]
     dates = [None, None, "12 April 2026", "2019", None]
+    quotes = [
+        f"{t} on {d}" if d else t for t, d in zip(lines, dates, strict=True)
+    ]  # a date is inside its quote
+    lines = quotes
     facts = [
-        {"category": c, "text": t, "confidence": "high", "page": 1, "snippet": t} | ({"date": d} if d else {})
-        for c, t, d in zip(cats, lines, dates, strict=True)
+        {"category": c, "text": t, "confidence": "high", "page": 1, "snippet": q} | ({"date": d} if d else {})
+        for c, t, q, d in zip(cats, [x.split(" on ")[0] for x in quotes], quotes, dates, strict=True)
     ]
     facts.append(  # not on the page: must be dropped, never reach a specialist
         {
