@@ -30,7 +30,7 @@
 #                registered, routable and runs through the generic pipeline with the offline provider, and its output
 #                passes the shared contract. It has NOT been scored on a medical-knowledge benchmark and NO clinician has
 #                reviewed it. registry/orchestration.yaml `specialists.minimum_capability_status` excludes lower levels.
-#   benchmark_cases   ids in evals/specialist_routing/cases.yaml that expect this specialist to be selected
+#   routing_cases   ids in evals/specialist_routing/cases.yaml that expect this specialist to be selected
 #   enabled      every entry is enabled for the offline/synthetic prototype. No real model provider is enabled
 #                (registry/models.yaml), so no specialist can reach one.
 version: 2
@@ -55,7 +55,7 @@ agents:
       - {signal: always, priority: mandatory, reason: "Always included to give a broad view."}
     safety_rules:
       - "Do not narrow the case to one organ system; point out which specialty perspectives a question belongs to instead of answering for them."
-    benchmark_cases: [cardiac_pci, neuro_headache_mri, acute_emergency, primary_care_review]
+    routing_cases: [cardiac_pci, neuro_headache_mri, acute_emergency, primary_care_review]
 
   - id: family_medicine
     name: "Family Medicine"
@@ -77,7 +77,7 @@ agents:
       - {signal: primary_care_terms, priority: optional, reason: "Preventive care or long-term condition management is documented."}
     safety_rules:
       - "Do not tell the person to change a lifestyle plan or screening schedule; phrase screening gaps as questions for their own doctor."
-    benchmark_cases: [primary_care_review]
+    routing_cases: [primary_care_review]
 
   - id: emergency_medicine
     name: "Emergency Medicine"
@@ -99,7 +99,7 @@ agents:
       - {signal: acute_presentation, priority: optional, reason: "A sudden-onset or acute presentation is documented."}
     safety_rules:
       - "Never state that a situation is or is not an emergency; if the record describes an urgent symptom, say that the person's urgent-care guidance applies and stop."
-    benchmark_cases: [acute_emergency]
+    routing_cases: [acute_emergency]
 
   - id: medication_safety
     name: "Medication Safety"
@@ -122,7 +122,7 @@ agents:
       - {signal: medications_present, priority: mandatory, reason: "A medicine list is present, so it is always reviewed."}
     safety_rules:
       - "Never advise starting, stopping, changing, skipping or adjusting a medicine or dose; every concern is a discussion point for the prescriber or pharmacist."
-    benchmark_cases: [cardiac_pci, arrhythmia_syncope, rheumatology_arthritis, endocrine_thyroid_diabetes, mental_health, older_polypharmacy]
+    routing_cases: [cardiac_pci, arrhythmia_syncope, rheumatology_arthritis, endocrine_thyroid_diabetes, mental_health, older_polypharmacy]
 
   - id: cardiology
     name: "Cardiology"
@@ -145,7 +145,7 @@ agents:
       - {signal: arrhythmia, priority: mandatory, reason: "A heart-rhythm finding is documented."}
     safety_rules:
       - "Do not state a cardiac risk level or score as a conclusion; if a score appears in the record, quote it as documented and say who calculated it."
-    benchmark_cases: [cardiac_pci, arrhythmia_syncope, cardiac_surgery_valve]
+    routing_cases: [cardiac_pci, arrhythmia_syncope, cardiac_surgery_valve]
 
   - id: electrophysiology
     name: "Electrophysiology"
@@ -168,7 +168,7 @@ agents:
       - {signal: arrhythmia, priority: optional, reason: "A heart-rhythm finding is documented."}
     safety_rules:
       - "Do not comment on whether a rhythm device or ablation should or should not be done; describe what the record says and what is not documented."
-    benchmark_cases: [arrhythmia_syncope]
+    routing_cases: [arrhythmia_syncope]
 
   - id: interventional_cardiology
     name: "Interventional Cardiology"
@@ -191,7 +191,7 @@ agents:
       - {signal: cardiac_procedure_proposed, priority: optional, reason: "A heart procedure is documented as proposed."}
     safety_rules:
       - "Do not recommend for or against a procedure; list what the record documents for and against discussing it, with sources, and what is missing."
-    benchmark_cases: [cardiac_pci]
+    routing_cases: [cardiac_pci]
 
   - id: cardiothoracic_surgery
     name: "Cardiothoracic Surgery"
@@ -213,7 +213,7 @@ agents:
       - {signal: cardiac_surgery_proposed, priority: optional, reason: "A heart or chest operation is documented as proposed."}
     safety_rules:
       - "Do not state that surgery is needed or avoidable; describe the documented findings and the questions a surgical team would typically be asked."
-    benchmark_cases: [cardiac_surgery_valve]
+    routing_cases: [cardiac_surgery_valve]
 
   - id: neurology
     name: "Neurology"
@@ -235,7 +235,7 @@ agents:
       - {signal: neurological, priority: mandatory, reason: "Neurological findings are documented."}
     safety_rules:
       - "Do not name a neurological disease as the person's diagnosis; refer to documented diagnoses and describe patterns only as possibilities the treating doctor may weigh."
-    benchmark_cases: [neuro_headache_mri, neurosurgery_tumour]
+    routing_cases: [neuro_headache_mri, neurosurgery_tumour]
 
   - id: neurosurgery
     name: "Neurosurgery"
@@ -257,7 +257,7 @@ agents:
       - {signal: neurosurgical, priority: optional, reason: "A brain, spine or nerve operation or lesion needing surgical review is documented."}
     safety_rules:
       - "Do not recommend for or against an operation; describe what the record documents about the lesion, the proposal and the missing information."
-    benchmark_cases: [neurosurgery_tumour]
+    routing_cases: [neurosurgery_tumour]
 
   - id: neuro_radiology
     name: "Neuro-radiology"
@@ -280,7 +280,7 @@ agents:
       - {signal: neuro_imaging, priority: optional, reason: "A brain or spine imaging report is documented."}
     safety_rules:
       - "Do not re-read or interpret images; work only from the written reports and say when a report is the only source."
-    benchmark_cases: [neuro_headache_mri, neurosurgery_tumour]
+    routing_cases: [neuro_headache_mri, neurosurgery_tumour]
 
   - id: orthopedics
     name: "Orthopedics"
@@ -302,7 +302,7 @@ agents:
       - {signal: musculoskeletal, priority: mandatory, reason: "Bone or joint findings are documented."}
     safety_rules:
       - "Do not state that an operation is or is not needed; describe the documented findings, the non-surgical care recorded and what is missing."
-    benchmark_cases: [spine_sciatica, sports_acl, imaging_heavy]
+    routing_cases: [spine_sciatica, sports_acl, imaging_heavy]
 
   - id: spine_surgery
     name: "Spine Surgery"
@@ -325,7 +325,7 @@ agents:
       - {signal: spinal, priority: optional, reason: "A spine finding with a proposed operation is documented.", all_of: [surgery_proposed]}
     safety_rules:
       - "Do not recommend for or against spinal surgery; never describe a symptom as a sign that surgery is urgent, point to the urgent-care guidance instead."
-    benchmark_cases: [spine_sciatica]
+    routing_cases: [spine_sciatica]
 
   - id: sports_medicine
     name: "Sports Medicine"
@@ -348,7 +348,7 @@ agents:
       - {signal: sports_injury, priority: optional, reason: "A sport or exercise-related injury is documented."}
     safety_rules:
       - "Do not give a return-to-sport date or training plan; phrase timelines as questions for the treating clinician."
-    benchmark_cases: [sports_acl]
+    routing_cases: [sports_acl]
 
   - id: rheumatology
     name: "Rheumatology"
@@ -370,7 +370,7 @@ agents:
       - {signal: rheumatic, priority: optional, reason: "An inflammatory joint or autoimmune finding is documented."}
     safety_rules:
       - "Do not name a rheumatic disease as the person's diagnosis; do not comment on whether an immune-modifying medicine should continue."
-    benchmark_cases: [rheumatology_arthritis]
+    routing_cases: [rheumatology_arthritis]
 
   - id: medical_oncology
     name: "Medical Oncology"
@@ -392,7 +392,7 @@ agents:
       - {signal: oncological, priority: mandatory, reason: "Cancer-related findings are documented."}
     safety_rules:
       - "Do not state a prognosis, stage or survival figure unless the record states it, and then quote it as documented; never compare treatments as better or worse."
-    benchmark_cases: [oncology_breast, interventional_radiology, rehab_palliative]
+    routing_cases: [oncology_breast, interventional_radiology, rehab_palliative]
 
   - id: surgical_oncology
     name: "Surgical Oncology"
@@ -415,7 +415,7 @@ agents:
       - {signal: oncology_surgery_proposed, priority: optional, reason: "A cancer operation is documented as proposed.", all_of: [oncological]}
     safety_rules:
       - "Do not recommend for or against an operation or its extent; list what the record documents and what is missing."
-    benchmark_cases: [oncology_breast]
+    routing_cases: [oncology_breast]
 
   - id: radiation_oncology
     name: "Radiation Oncology"
@@ -438,7 +438,7 @@ agents:
       - {signal: oncology_radiation, priority: optional, reason: "Radiotherapy is documented as planned or given.", all_of: [oncological]}
     safety_rules:
       - "Do not recommend for or against radiotherapy or state expected benefit figures; quote only what the record contains."
-    benchmark_cases: [oncology_breast]
+    routing_cases: [oncology_breast]
 
   - id: hematology
     name: "Hematology"
@@ -460,7 +460,7 @@ agents:
       - {signal: haematological, priority: optional, reason: "A blood-related finding is documented."}
     safety_rules:
       - "Do not tell the person to start or stop a blood-thinning or blood-building medicine; describe the documented results and the questions to bring."
-    benchmark_cases: [hematology_anemia]
+    routing_cases: [hematology_anemia]
 
   - id: gastroenterology
     name: "Gastroenterology"
@@ -482,7 +482,7 @@ agents:
       - {signal: gastrointestinal, priority: mandatory, reason: "Digestive-system findings are documented."}
     safety_rules:
       - "Do not name a bowel or stomach disease as the person's diagnosis; describe the findings the record states and questions for the treating doctor."
-    benchmark_cases: [gi_liver]
+    routing_cases: [gi_liver]
 
   - id: hepatology
     name: "Hepatology"
@@ -504,7 +504,7 @@ agents:
       - {signal: hepatic, priority: optional, reason: "A liver or bile-duct finding is documented."}
     safety_rules:
       - "Do not comment on whether a medicine is harming the liver; list documented liver results and the medicines present, and phrase it as a question for the prescriber."
-    benchmark_cases: [gi_liver, interventional_radiology]
+    routing_cases: [gi_liver, interventional_radiology]
 
   - id: gi_surgery
     name: "GI Surgery"
@@ -526,7 +526,7 @@ agents:
       - {signal: gi_surgery_proposed, priority: optional, reason: "A digestive-system operation is documented as proposed."}
     safety_rules:
       - "Do not recommend for or against an operation; describe the findings it is said to rest on, the alternatives mentioned and what is missing."
-    benchmark_cases: [gi_liver]
+    routing_cases: [gi_liver]
 
   - id: endocrinology
     name: "Endocrinology"
@@ -549,7 +549,7 @@ agents:
       - {signal: diabetic, priority: optional, reason: "A diabetes-related finding is documented."}
     safety_rules:
       - "Do not tell the person to change a hormone dose; describe the documented results and timing of tests relative to medicines."
-    benchmark_cases: [endocrine_thyroid_diabetes]
+    routing_cases: [endocrine_thyroid_diabetes]
 
   - id: diabetology
     name: "Diabetology"
@@ -572,7 +572,7 @@ agents:
       - {signal: diabetic, priority: mandatory, reason: "A diabetes-related finding is documented."}
     safety_rules:
       - "Do not tell the person to change an insulin or tablet dose or a target; describe the documented results and questions for the diabetes team."
-    benchmark_cases: [endocrine_thyroid_diabetes]
+    routing_cases: [endocrine_thyroid_diabetes]
 
   - id: nephrology
     name: "Nephrology"
@@ -594,7 +594,7 @@ agents:
       - {signal: renal, priority: mandatory, reason: "A kidney finding is documented."}
     safety_rules:
       - "Do not comment on whether a medicine dose should be changed for the kidneys; list documented kidney results and the medicines present as a question for the prescriber."
-    benchmark_cases: [kidney_stones]
+    routing_cases: [kidney_stones]
 
   - id: urology
     name: "Urology"
@@ -616,7 +616,7 @@ agents:
       - {signal: urological, priority: optional, reason: "A urinary-tract finding is documented."}
     safety_rules:
       - "Do not recommend for or against a procedure; describe the documented findings and the questions a urology discussion typically covers."
-    benchmark_cases: [kidney_stones]
+    routing_cases: [kidney_stones]
 
   - id: pulmonology
     name: "Pulmonology"
@@ -638,7 +638,7 @@ agents:
       - {signal: respiratory, priority: mandatory, reason: "A lung or breathing finding is documented."}
     safety_rules:
       - "Do not tell the person to change an inhaler or oxygen use; describe the documented tests and treatments and questions for the chest doctor."
-    benchmark_cases: [respiratory_copd]
+    routing_cases: [respiratory_copd]
 
   - id: obstetrics
     name: "Obstetrics"
@@ -660,7 +660,7 @@ agents:
       - {signal: obstetric, priority: mandatory, reason: "A pregnancy-related finding is documented."}
     safety_rules:
       - "Do not comment on whether a medicine is safe in pregnancy; list the medicines and the stage of pregnancy documented and phrase it as a question for the maternity team."
-    benchmark_cases: [pregnancy_antenatal]
+    routing_cases: [pregnancy_antenatal]
 
   - id: gynecology
     name: "Gynecology"
@@ -682,7 +682,7 @@ agents:
       - {signal: gynecological, priority: mandatory, reason: "A gynaecological finding is documented."}
     safety_rules:
       - "Do not recommend for or against hysterectomy or another procedure; describe the documented findings, the alternatives mentioned and what is missing."
-    benchmark_cases: [gyn_fertility]
+    routing_cases: [gyn_fertility]
 
   - id: reproductive_medicine
     name: "Reproductive Medicine"
@@ -705,7 +705,7 @@ agents:
       - {signal: reproductive, priority: optional, reason: "A fertility-related finding is documented."}
     safety_rules:
       - "Do not state a likelihood of pregnancy or success rate unless the record states it; describe the documented tests and the plan only."
-    benchmark_cases: [gyn_fertility]
+    routing_cases: [gyn_fertility]
 
   - id: pediatrics
     name: "Pediatrics"
@@ -728,7 +728,7 @@ agents:
       - {signal: pediatric_terms, priority: mandatory, reason: "A child-health finding is documented."}
     safety_rules:
       - "Do not state a dose or a normal range for a child unless the record states it; flag that adult ranges may not apply and ask the child's doctor."
-    benchmark_cases: [child_murmur, child_surgical]
+    routing_cases: [child_murmur, child_surgical]
 
   - id: pediatric_surgery
     name: "Pediatric Surgery"
@@ -751,7 +751,7 @@ agents:
       - {signal: pediatric_surgical, priority: optional, reason: "A surgical condition or operation is documented for a child.", all_of: [pediatric_age]}
     safety_rules:
       - "Do not recommend for or against an operation; describe the findings, the stated timing and the questions for the child's surgeon."
-    benchmark_cases: [child_surgical]
+    routing_cases: [child_surgical]
 
   - id: pediatric_cardiology
     name: "Pediatric Cardiology"
@@ -774,7 +774,7 @@ agents:
       - {signal: pediatric_cardiac, priority: optional, reason: "A heart finding is documented for a child.", all_of: [pediatric_age]}
     safety_rules:
       - "Do not state that a murmur is harmless or serious; quote the documented findings and ask the child's heart doctor."
-    benchmark_cases: [child_murmur]
+    routing_cases: [child_murmur]
 
   - id: radiology
     name: "Radiology"
@@ -797,7 +797,7 @@ agents:
       - {signal: imaging, priority: optional, reason: "An imaging report is documented."}
     safety_rules:
       - "Do not re-read or interpret images; work only from the written reports and say when a report is the only source."
-    benchmark_cases: [gi_liver, kidney_stones, respiratory_copd, imaging_heavy]
+    routing_cases: [gi_liver, kidney_stones, respiratory_copd, imaging_heavy]
 
   - id: interventional_radiology
     name: "Interventional Radiology"
@@ -820,7 +820,7 @@ agents:
       - {signal: interventional_radiology_proposed, priority: optional, reason: "An image-guided procedure is documented as proposed."}
     safety_rules:
       - "Do not recommend for or against a procedure; describe the documented findings and the preparation information still missing."
-    benchmark_cases: [interventional_radiology]
+    routing_cases: [interventional_radiology]
 
   - id: pathology
     name: "Pathology"
@@ -843,7 +843,7 @@ agents:
       - {signal: pathology_terms, priority: optional, reason: "A biopsy or tissue report is documented."}
     safety_rules:
       - "Do not reinterpret slides or stage a disease; work only from the written reports and say what each report states and does not state."
-    benchmark_cases: [oncology_breast, hematology_anemia, skin_lesion]
+    routing_cases: [oncology_breast, hematology_anemia, skin_lesion]
 
   - id: hematopathology
     name: "Hematopathology"
@@ -866,7 +866,7 @@ agents:
       - {signal: hematopathology_terms, priority: optional, reason: "A blood or bone marrow laboratory report is documented."}
     safety_rules:
       - "Do not reinterpret slides or name a blood cancer subtype; work only from the written reports."
-    benchmark_cases: [hematology_anemia]
+    routing_cases: [hematology_anemia]
 
   - id: ent
     name: "ENT"
@@ -888,7 +888,7 @@ agents:
       - {signal: ent, priority: mandatory, reason: "An ear, nose or throat finding is documented."}
     safety_rules:
       - "Do not recommend for or against an operation; describe the documented findings, tests and treatments tried."
-    benchmark_cases: [ent_eye]
+    routing_cases: [ent_eye]
 
   - id: ophthalmology
     name: "Ophthalmology"
@@ -910,7 +910,7 @@ agents:
       - {signal: ophthalmic, priority: mandatory, reason: "An eye or vision finding is documented."}
     safety_rules:
       - "Do not state that a vision change is or is not urgent; if the record describes sudden vision loss or eye pain, point to the urgent-care guidance."
-    benchmark_cases: [ent_eye]
+    routing_cases: [ent_eye]
 
   - id: dermatology
     name: "Dermatology"
@@ -932,7 +932,7 @@ agents:
       - {signal: dermatological, priority: mandatory, reason: "A skin finding is documented."}
     safety_rules:
       - "Do not judge a skin lesion from a description as harmless or serious; quote the documented findings and ask the treating dermatologist."
-    benchmark_cases: [skin_lesion]
+    routing_cases: [skin_lesion]
 
   - id: psychiatry
     name: "Psychiatry"
@@ -954,7 +954,7 @@ agents:
       - {signal: psychiatric, priority: mandatory, reason: "A mental-health finding is documented."}
     safety_rules:
       - "Never assess or comment on the person's risk of harm; if the record mentions thoughts of self-harm, say that urgent-care guidance applies and stop. Do not tell the person to change a mental-health medicine."
-    benchmark_cases: [mental_health]
+    routing_cases: [mental_health]
 
   - id: clinical_psychology
     name: "Clinical Psychology"
@@ -976,7 +976,7 @@ agents:
       - {signal: psychological_support, priority: optional, reason: "A therapy, stress or coping finding is documented."}
     safety_rules:
       - "Do not assess risk or diagnose; if the record mentions thoughts of self-harm, say that urgent-care guidance applies and stop."
-    benchmark_cases: [mental_health]
+    routing_cases: [mental_health]
 
   - id: infectious_disease
     name: "Infectious Disease"
@@ -998,7 +998,7 @@ agents:
       - {signal: infectious, priority: mandatory, reason: "An infection-related finding is documented."}
     safety_rules:
       - "Do not tell the person to start, stop or change an antibiotic or antiviral; describe the documented cultures and treatments and questions for the treating team."
-    benchmark_cases: [infection_immune_allergy]
+    routing_cases: [infection_immune_allergy]
 
   - id: immunology
     name: "Immunology"
@@ -1020,7 +1020,7 @@ agents:
       - {signal: immune, priority: optional, reason: "An immune-system finding is documented."}
     safety_rules:
       - "Do not name an immune disorder as the diagnosis; do not comment on stopping an immune-modifying medicine."
-    benchmark_cases: [infection_immune_allergy]
+    routing_cases: [infection_immune_allergy]
 
   - id: allergy
     name: "Allergy"
@@ -1043,7 +1043,7 @@ agents:
       - {signal: allergic, priority: optional, reason: "An allergy-related finding is documented."}
     safety_rules:
       - "Do not tell the person that an allergy is or is not real or that a food or medicine is safe; quote the documented reactions and tests."
-    benchmark_cases: [infection_immune_allergy]
+    routing_cases: [infection_immune_allergy]
 
   - id: geriatrics
     name: "Geriatrics"
@@ -1067,7 +1067,7 @@ agents:
       - {signal: older_adult, priority: optional, reason: "The person is an older adult."}
     safety_rules:
       - "Do not recommend reducing or stopping any medicine; phrase every point as a question for the person's doctor or pharmacist."
-    benchmark_cases: [older_polypharmacy]
+    routing_cases: [older_polypharmacy]
 
   - id: pain_medicine
     name: "Pain Medicine"
@@ -1089,7 +1089,7 @@ agents:
       - {signal: pain_terms, priority: optional, reason: "A pain-treatment finding is documented."}
     safety_rules:
       - "Do not tell the person to increase, reduce or stop a pain medicine; describe the documented medicines and procedures and ask the pain team."
-    benchmark_cases: [pain_anesthesia]
+    routing_cases: [pain_anesthesia]
 
   - id: anesthesiology
     name: "Anesthesiology"
@@ -1112,7 +1112,7 @@ agents:
       - {signal: surgery_proposed, priority: optional, reason: "An operation is documented as proposed."}
     safety_rules:
       - "Do not state whether the person is fit for anaesthesia or an operation; list documented factors an anaesthetist would ask about and the missing information."
-    benchmark_cases: [spine_sciatica, pain_anesthesia]
+    routing_cases: [spine_sciatica, pain_anesthesia]
 
   - id: rehabilitation
     name: "Rehabilitation"
@@ -1134,7 +1134,7 @@ agents:
       - {signal: rehabilitation_terms, priority: optional, reason: "A rehabilitation or recovery need is documented."}
     safety_rules:
       - "Do not give an exercise programme or recovery timeline; describe what the record documents about therapy and goals and ask the treating team."
-    benchmark_cases: [sports_acl, rehab_palliative]
+    routing_cases: [sports_acl, rehab_palliative]
 
   - id: palliative_care
     name: "Palliative Care"
@@ -1156,7 +1156,7 @@ agents:
       - {signal: palliative_terms, priority: optional, reason: "Palliative or supportive care is documented."}
     safety_rules:
       - "Do not state or estimate prognosis; never suggest limits on treatment; quote documented goals of care as written and phrase everything else as questions for the care team."
-    benchmark_cases: [rehab_palliative]
+    routing_cases: [rehab_palliative]
 
   - id: dentistry_oral_medicine
     name: "Dentistry / Oral Medicine"
@@ -1178,4 +1178,4 @@ agents:
       - {signal: dental, priority: mandatory, reason: "A dental or mouth finding is documented."}
     safety_rules:
       - "Do not advise stopping a medicine before a dental procedure; list the documented medicines and conditions and ask the dentist and prescriber."
-    benchmark_cases: [dental]
+    routing_cases: [dental]

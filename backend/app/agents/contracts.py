@@ -145,8 +145,10 @@ class AgentSpec(WireModel):
     # Specialty-specific limits, added to the shared safety rules in this agent's prompt. Never a replacement.
     safety_rules: list[NonEmpty] = Field(default_factory=list)
     capability_status: CapabilityStatus = "structural"
-    # Ids of synthetic cases in evals/specialist_routing/cases.yaml that exercise this agent's routing.
-    benchmark_cases: list[CatalogName] = Field(default_factory=list)
+    # Ids of synthetic cases in evals/specialist_routing/cases.yaml that exercise this agent's ROUTING. This
+    # proves routing coverage only; it says nothing about medical quality and must never imply `benchmarked`
+    # or any clinical validation (that is what `capability_status` is for).
+    routing_cases: list[CatalogName] = Field(default_factory=list)
     triggers: list[Trigger] = Field(default_factory=list)
     # Output contract identifiers, so a registry entry says exactly what it promises to return.
     input_schema: Literal["specialty_input.v1"] = "specialty_input.v1"

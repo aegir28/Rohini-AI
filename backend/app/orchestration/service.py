@@ -70,7 +70,11 @@ from app.orchestration.workflows import (
     resolved,
 )
 from app.router.contracts import RouterInput
-from app.router.guardrails import MinimumCapabilityGuardrail, RequireReasonGuardrail
+from app.router.guardrails import (
+    MinimumCapabilityGuardrail,
+    RequireReasonGuardrail,
+    meets_minimum_capability,
+)
 from app.router.router import Router
 from app.router.signals import SignalExtractor
 from app.router.strategies import RegistryRuleStrategy
@@ -714,6 +718,12 @@ class OrchestrationService:
         spec = self._reg.spec(agent_id)
         if not spec.enabled:
             return self._unavailable(agent_id, "agent_disabled")
+        # Defense in depth: the plan may have been made under an earlier policy, so the current minimum is
+        # re-checked here, before any prompt is built or the gateway is called.
+        if not meets_minimum_capability(
+            spec.capability_status, self._policy.specialists.minimum_capability_status
+        ):
+            return self._unavailable(agent_id, "capability_below_minimum")
         try:
             system = self._agent_prompt(spec)
         except (PromptNotWrittenError, PromptError):

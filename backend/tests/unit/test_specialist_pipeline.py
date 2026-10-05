@@ -438,3 +438,31 @@ async def test_second_opinion_comparison_does_not_assume_both_runs_used_the_same
     assert dropped.get("unsafe_text") == 1  # a verdict ("Doctor A is right", "switch treatment") is dropped
     text = " ".join(f"{r.opinion_a} {r.opinion_b}" for r in comparison.rows).lower()
     assert "is right" not in text and "is wrong" not in text and "switch" not in text
+
+
+# ── execution-time capability enforcement (defense in depth behind the routing guardrail) ───────────
+async def test_execution_refuses_a_planned_specialist_below_the_current_minimum_capability() -> None:
+    from app.orchestration.policy import Specialists
+
+    rig = await make_rig(policy=relaxed_reading_policy())
+    await drive(rig)
+    assert "general_medicine" in await selected_ids(rig)  # it is in the stored routing plan
+    run = await rig.store.get_run(rig.run_id)
+    assert run is not None
+    service = rig.service
+
+    # Sufficient capability (shipped minimum is `structural`): execution continues unchanged and calls the gateway.
+    calls = len(rig.provider.requests)
+    ok = await service._execute_agent(run, "general_medicine", "mandatory", "Selected for this test.")
+    assert ok.status == "ok" and ok.report is not None
+    assert len(rig.provider.requests) > calls
+
+    # The policy is raised after the plan was made: the specialist is `structural`, now below the minimum.
+    service._policy = service._policy.model_copy(
+        update={"specialists": Specialists(minimum_capability_status="benchmarked")}
+    )
+    calls, billed = len(rig.provider.requests), len(rig.usage.records)
+    refused = await service._execute_agent(run, "general_medicine", "mandatory", "Selected for this test.")
+    assert refused.status == "unavailable" and refused.reason_code == "capability_below_minimum"
+    assert refused.report is None
+    assert len(rig.provider.requests) == calls and len(rig.usage.records) == billed  # gateway never called

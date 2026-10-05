@@ -10,6 +10,11 @@ from app.router.contracts import Candidate, GuardrailOutcome, RouterInput
 CAPABILITY_ORDER = {"structural": 0, "benchmarked": 1, "clinically_reviewed": 2}
 
 
+def meets_minimum_capability(status: str, minimum: str) -> bool:
+    """The one place capability statuses are compared (routing guardrail and execution-time check)."""
+    return CAPABILITY_ORDER[status] >= CAPABILITY_ORDER[minimum]
+
+
 class RequireReasonGuardrail:
     """Drops any candidate that does not say why it was chosen: an unexplained selection is not auditable."""
 
@@ -53,14 +58,15 @@ class MinimumCapabilityGuardrail:
         if minimum not in CAPABILITY_ORDER:
             raise ValueError("unknown capability status")
         self._registry = registry
-        self._minimum = CAPABILITY_ORDER[minimum]
         self._minimum_name = minimum
 
     def apply(self, candidates: Sequence[Candidate], routing_input: RouterInput) -> GuardrailOutcome:
         del routing_input
         kept, notes = [], []
         for c in candidates:
-            if CAPABILITY_ORDER[self._registry.spec(c.specialty).capability_status] >= self._minimum:
+            if meets_minimum_capability(
+                self._registry.spec(c.specialty).capability_status, self._minimum_name
+            ):
                 kept.append(c)
             else:
                 notes.append(f"dropped {c.specialty}: capability status below {self._minimum_name}")

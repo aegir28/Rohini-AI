@@ -6,7 +6,7 @@ Configuration, not code. Everything that shapes the analysis pipeline lives here
   chains. Loaded by `backend/app/ai/registry.py`.
 - `agents.yaml` (v2): the specialist registry, 51 perspectives in 22 groups (ADR 0013). A specialty, sub-specialty or
   capability is an entry (group, focus, triggers, tier, timeout, tools, evidence scopes, context requirements, safety
-  rules, capability status, benchmark cases) plus a prompt file in `backend/app/agents/prompts/<id>/v1.md`. Adding
+  rules, capability status, routing cases) plus a prompt file in `backend/app/agents/prompts/<id>/v1.md`. Adding
   one needs no workflow, router or engine change. All entries are `structural` (see ADR 0013) and enabled for the
   offline prototype only.
 - `signals.yaml`: deterministic case signals that agent triggers match against (starter vocabulary, not clinician-reviewed).

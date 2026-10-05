@@ -256,8 +256,8 @@ def test_entry_has_evidence_scopes_tools_and_context_requirements(spec: AgentSpe
 
 def test_entry_is_covered_by_a_synthetic_benchmark_case(spec: AgentSpec) -> None:
     cases = {c["id"]: c for c in load_cases()}
-    assert spec.benchmark_cases, "every specialist appears in at least one golden routing case"
-    for case_id in spec.benchmark_cases:
+    assert spec.routing_cases, "every specialist appears in at least one golden routing case"
+    for case_id in spec.routing_cases:
         assert spec.id in cases[case_id]["expect_selected"]
 
 
