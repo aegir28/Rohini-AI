@@ -6,12 +6,14 @@ from .comparison import Comparison, ComparisonRow, SecondOpinionState
 from .cross_review import CrossReviewData
 from .errors import ErrorBody, ErrorCode, ErrorEnvelope
 from .evidence import Claim, EvidenceData
+from .perspectives import PerspectivesData
 from .questions import Question
 from .report import REPORT_SCHEMA_VERSION, PatientReport
 from .routing import RoutingPlan
 from .run import RUN_SCHEMA_VERSION, AnalysisRun
 from .specialist_report import SPECIALIST_REPORT_SCHEMA_VERSION, SpecialistReport
 from .synthesis import Synthesis
+from .timeline import TimelineData
 from .trace import TRACE_SCHEMA_VERSION, Trace
 
 # The five versioned contracts, keyed by their `schema_version` value. Mirrors SCHEMA_VERSIONS in
@@ -34,6 +36,9 @@ WIRE_SHAPES: dict[str, type[WireModel]] = {
     "synthesis": Synthesis,
     "question": Question,
     "comparison": Comparison,
+    "timeline": TimelineData,
+    "perspectives": PerspectivesData,
+    "second_opinion": SecondOpinionState,
 }
 
 __all__ = [
@@ -50,10 +55,12 @@ __all__ = [
     "ErrorEnvelope",
     "EvidenceData",
     "PatientReport",
+    "PerspectivesData",
     "Question",
     "RoutingPlan",
     "SecondOpinionState",
     "SpecialistReport",
     "Synthesis",
+    "TimelineData",
     "Trace",
 ]

@@ -23,3 +23,10 @@ class Question(WireModel):
     linked_item_ids: Annotated[list[Id], Field(min_length=1)]
     status: QuestionStatus
     note: str | None = None
+
+
+class QuestionPatch(WireModel):
+    """What a person may change on a question: whether they asked it and their own note. Nothing else."""
+
+    status: QuestionStatus | None = None
+    note: Annotated[str, Field(max_length=2000)] | None = None

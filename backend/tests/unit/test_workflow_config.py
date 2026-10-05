@@ -19,7 +19,7 @@ from app.orchestration.workflows import (
     WorkflowRegistry,
 )
 from tests.docs_support import make_pdf
-from tests.orch_support import CASE, DOC, PAGE, drive, make_rig
+from tests.orch_support import CASE, DOC, PAGE, drive, make_rig, second_opinion_rig
 
 pytestmark = pytest.mark.anyio
 
@@ -286,19 +286,18 @@ async def test_a_resumed_run_starts_with_the_flags_and_finished_stages_it_alread
 
 # ── a second workflow on the same machinery ──────────────────────────────────────────────────────
 async def test_second_opinion_is_a_different_graph_on_the_same_engine_and_orchestrator() -> None:
-    rig = await make_rig(workflow="second_opinion")
+    first = await make_rig()
+    await drive(first)
+    rig = await second_opinion_rig(first)
     begin = await rig.service.begin(rig.run_id)
     assert begin.workflow == "second_opinion" and [s.id for s in begin.stages][-1] == "comparison"
-    assert len(begin.stages) == 6 and "specialist_fanout" not in {s.id for s in begin.stages}
+    assert len(begin.stages) == 9 and "final_report" not in {s.id for s in begin.stages}
+    assert "specialist_fanout" in {s.id for s in begin.stages}  # the same dynamic fan-out, in configuration
     result = await drive(rig)  # the very same reference orchestrator as case_analysis
-    assert result["case_structuring"] == "ok" and result["comparison"] == "unavailable"
-    assert result["finish"] == "partial"  # honest: the comparison is not built
+    assert result["case_structuring"] == "ok" and result["comparison"] == "ok"
     steps = await rig.store.step_statuses(rig.run_id)
-    assert len(steps) == 6
-    assert {r.schema_name for r in rig.provider.requests} == {
-        "FactsModelOutput"
-    }  # no specialists, no reviewer
-    assert await rig.service.final_report(rig.run_id) is None
+    assert len(steps) == 9
+    assert await rig.service.final_report(rig.run_id) is None  # a comparison is not a patient report
 
 
 async def test_a_run_of_one_workflow_cannot_run_another_workflows_stage() -> None:

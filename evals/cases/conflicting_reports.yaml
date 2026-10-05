@@ -1,0 +1,24 @@
+id: conflicting_reports
+title: Two reports in one record that disagree about the same result and the same study
+synthetic: true
+concern: Two of my reports do not seem to agree and I want to know which questions to ask.
+age: 66
+sex: M
+document:
+  facts:
+    - {category: lab_result, text: "HbA1c 8.2 %", value: "8.2", unit: "%", date: "12 April 2026"}
+    - {category: lab_result, text: "HbA1c 7.1 %", value: "7.1", unit: "%", date: "12 April 2026"}
+    - {category: imaging_finding, text: "MRI of the lumbar spine reported. Impression: mild protrusion", date: "March 2026"}
+    - {category: imaging_finding, text: "MRI of the lumbar spine reported. Impression: no protrusion", date: "March 2026"}
+    - {category: surgery, text: "Appendectomy", date: "2019"}
+    - {category: surgery, text: "Appendectomy", date: "2020"}
+second_opinion:
+  facts:
+    - {category: lab_result, text: "HbA1c 7.4 %", value: "7.4", unit: "%", date: "12 April 2026"}
+    - {category: surgery, text: "Appendectomy", date: "2019"}
+    - {category: symptom, text: "Back pain on standing"}
+expect:
+  conflicts: [lab, imaging, date]
+  comparison:
+    HbA1c: differs
+    Back pain on standing: new_info

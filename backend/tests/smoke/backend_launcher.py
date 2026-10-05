@@ -140,7 +140,11 @@ class FaultAndLog:
         q = {k: v[0] for k, v in parse_qs(scope["query_string"].decode()).items()}
         starter = fastapi_app.state.analysis_starter
         run_id, created = await starter.start(
-            CurrentUser(uuid.UUID(q["user"])), uuid.UUID(q["case"]), q["key"], workflow=q["workflow"]
+            CurrentUser(uuid.UUID(q["user"])),
+            uuid.UUID(q["case"]),
+            q["key"],
+            workflow=q["workflow"],
+            baseline_run_id=uuid.UUID(q["baseline"]) if "baseline" in q else None,
         )
         body = json.dumps({"run_id": str(run_id), "created": created}).encode()
         await send(

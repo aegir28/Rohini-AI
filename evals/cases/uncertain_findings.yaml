@@ -1,0 +1,16 @@
+id: uncertain_findings
+title: Suspected and approximate findings that must not become certain
+synthetic: true
+concern: My doctor mentioned a possible problem and I want to know what is certain.
+age: 54
+sex: F
+document:
+  facts:
+    - {category: diagnosis, text: "Possible anaemia", date: "about 2024"}
+    - {category: pathology_finding, text: "Biopsy of left breast shows atypical cells. Diagnosis: atypia", date: "5 February 2026"}
+    - {category: lab_result, text: "Haemoglobin 10 g/dL decreased", value: "10", unit: "g/dL", date: "10 Jan 2026 to 14 Jan 2026"}
+    - {category: symptom, text: "Tiredness"}
+    - {category: recommendation, text: "Repeat the biopsy if symptoms continue"}
+expect:
+  uncertain: ["Possible anaemia", "Haemoglobin"]
+  missing: ["Dates"]

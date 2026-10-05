@@ -1,0 +1,19 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: cardiac_chest_pain
+title: Chest tightness with a proposed heart procedure
+synthetic: true
+concern: I want a second opinion about a heart procedure that was recommended.
+age: 58
+sex: M
+document:
+  facts:
+    - {category: symptom, text: "Chest tightness on climbing stairs"}
+    - {category: lab_result, text: "Troponin I 182 ng/L", value: "182", unit: "ng/L", date: "12 March 2026"}
+    - {category: imaging_finding, text: "ECG reported ST changes", date: "12 March 2026"}
+    - {category: diagnosis, text: "Possible unstable angina"}
+    - {category: medication, text: "Aspirin 75 mg once daily"}
+    - {category: recommendation, text: "Coronary angiography is recommended"}
+expect:
+  uncertain: ["Possible unstable angina"]
+  missing: ["purpose"]
+  medication_issues: ["Aspirin"]

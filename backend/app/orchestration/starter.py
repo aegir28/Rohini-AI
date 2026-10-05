@@ -28,7 +28,12 @@ class AnalysisStarter:
         self._db, self._store, self._n8n, self._wf = database, store, n8n, workflows
 
     async def start(
-        self, user: CurrentUser, case_id: uuid.UUID, idempotency_key: str, workflow: str = "case_analysis"
+        self,
+        user: CurrentUser,
+        case_id: uuid.UUID,
+        idempotency_key: str,
+        workflow: str = "case_analysis",
+        baseline_run_id: uuid.UUID | None = None,
     ) -> tuple[uuid.UUID, bool]:
         async with self._db.user_session(user) as conn:
             if await case_repo.get_case(conn, user.user_id, case_id) is None:
@@ -37,9 +42,13 @@ class AnalysisStarter:
                 await conn.execute(
                     text(
                         "select count(*) from public.documents"
-                        " where case_id = :c and owner_user_id = :o and status = 'ready'"
+                        " where case_id = :c and owner_user_id = :o and status = 'ready' and role = :role"
                     ),
-                    {"c": case_id, "o": user.user_id},
+                    {
+                        "c": case_id,
+                        "o": user.user_id,
+                        "role": "second_opinion" if workflow == "second_opinion" else "record",
+                    },
                 )
             ).scalar_one()
             active = (
@@ -52,13 +61,24 @@ class AnalysisStarter:
                 )
             ).first()
         if ready < 1:
-            raise AppError(ErrorCode.CONFLICT, "Add at least one document before starting.", status_code=409)
+            message = (
+                "Add the second doctor's document before comparing."
+                if workflow == "second_opinion"
+                else "Add at least one document before starting."
+            )
+            raise AppError(ErrorCode.CONFLICT, message, status_code=409)
         try:
             definition = self._wf.get(workflow)
         except WorkflowConfigError:
             raise AppError(ErrorCode.VALIDATION_ERROR, "Unknown analysis type.", status_code=400) from None
         run_id, created = await self._store.create_run(
-            user.user_id, case_id, idempotency_key, definition.id, definition.stage_ids, definition.version
+            user.user_id,
+            case_id,
+            idempotency_key,
+            definition.id,
+            definition.stage_ids,
+            definition.version,
+            baseline_run_id,
         )
         if not created:
             return run_id, False  # a retry of the same request: same run, no second trigger
@@ -103,6 +123,32 @@ class AnalysisStarter:
                 status_code=503,
             ) from None
         return run_id, True
+
+    async def start_second_opinion(
+        self, user: CurrentUser, case_id: uuid.UUID, idempotency_key: str
+    ) -> tuple[uuid.UUID, bool]:
+        """Compare the second doctor's document with the case's newest finished analysis. The baseline is chosen
+        here, under the caller's own RLS, never by the client."""
+        async with self._db.user_session(user) as conn:
+            if await case_repo.get_case(conn, user.user_id, case_id) is None:
+                raise case_not_found()
+            baseline = (
+                await conn.execute(
+                    text(
+                        "select id from public.workflow_runs where case_id = :c and owner_user_id = :o"
+                        " and definition = 'case_analysis' and status in ('complete', 'partial')"
+                        " order by finished_at desc nulls last, created_at desc limit 1"
+                    ),
+                    {"c": case_id, "o": user.user_id},
+                )
+            ).first()
+        if baseline is None:
+            raise AppError(
+                ErrorCode.CONFLICT,
+                "Run the first analysis before comparing a second opinion.",
+                status_code=409,
+            )
+        return await self.start(user, case_id, idempotency_key, "second_opinion", baseline[0])
 
     async def resume(self, user: CurrentUser, run_id: uuid.UUID) -> None:
         """Re-send the start message for a run that is still active (n8n restarted mid-run). The master

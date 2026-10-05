@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, ApiNotAvailableError, createHttpApi, createHttpClient } from "@/lib/api/http";
+import { ApiError, createHttpApi, createHttpClient } from "@/lib/api/http";
 import { ZodError } from "zod";
 import { withValidation } from "@/lib/api/validate";
 import { encodeNewCase, guessDocumentType } from "@/lib/api/http/resources";
@@ -175,7 +175,7 @@ describe("documents", () => {
   });
 });
 
-describe("runs and AI-dependent reads", () => {
+describe("runs", () => {
   it("decodes run.v1 from the backend's own fixture", async () => {
     const wire = JSON.parse(readFileSync(fileURLToPath(new URL("../../../../backend/tests/fixtures/contracts/cardiology/run.v1.json", import.meta.url)), "utf8"));
     const run = await setup(() => json(200, wire)).api.getRun(wire.id);
@@ -185,17 +185,5 @@ describe("runs and AI-dependent reads", () => {
 
   it("answers null for a run that is not there", async () => {
     expect(await setup(() => envelope("RUN_NOT_FOUND")).api.getRun("r")).toBeNull();
-  });
-
-  it("answers 'no results' (not an error, not fake data) until the AI phase exists", async () => {
-    const { api, calls } = setup(() => json(500, {}));
-    expect(await api.getReport("c")).toBeNull();
-    expect(await api.getTimeline("c")).toBeNull();
-    expect(await api.getPerspectives("c")).toBeNull();
-    expect(await api.getQuestions("c")).toBeNull();
-    expect(await api.getComparison("c")).toBeNull();
-    expect(await api.getSecondOpinion("c")).toEqual({ status: "none" });
-    expect(calls).toEqual([]); // nothing was asked of the backend
-    await expect(api.startAnalysis("c")).rejects.toBeInstanceOf(ApiNotAvailableError);
   });
 });

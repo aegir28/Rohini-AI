@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AdvisorApi } from "../types";
-import { ApiError, ApiNotAvailableError, createHttpClient, type HttpClient } from "./client";
+import { ApiError, createHttpClient, type HttpClient } from "./client";
 import {
   ALLOWED_UPLOAD_TYPES,
   MAX_UPLOAD_BYTES,
@@ -11,7 +11,22 @@ import {
   encodeNewCase,
   guessDocumentType,
 } from "./resources";
-import { type Health, HealthSchema, decodeRun } from "./wire";
+import {
+  type Health,
+  HealthSchema,
+  decodeComparison,
+  decodeCrossReview,
+  decodeEvidence,
+  decodePerspectives,
+  decodeQuestion,
+  decodeQuestions,
+  decodeReport,
+  decodeRun,
+  decodeSecondOpinion,
+  decodeSynthesis,
+  decodeTimeline,
+  decodeTrace,
+} from "./wire";
 import type { DocumentItem } from "@/domain/types";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -47,19 +62,21 @@ export const ADVISOR_API_METHODS = [
 ] as const satisfies readonly (keyof AdvisorApi)[];
 
 /**
- * The HTTP implementation of `AdvisorApi` (Phase 2E).
+ * The HTTP implementation of `AdvisorApi`.
  *
- * Served by the backend today: cases (list/get/create/delete), the safety check, documents (library, secure
- * upload, remove) and run status. Everything that needs the AI pipeline is NOT faked:
- *
- *  - result reads (timeline, perspectives, evidence, cross-review, synthesis, report, questions, trace,
- *    comparison) answer `null`: "no results exist for this case", which is true until the AI phase;
- *  - `getSecondOpinion` answers `{ status: "none" }`;
- *  - `startAnalysis`, `updateQuestion` and `submitSecondOpinion` report `ApiNotAvailableError`.
+ * Everything the backend serves is wired: cases, the safety check, documents (library, secure upload, remove), run
+ * start and status, and the finished analysis (timeline, perspectives, evidence, cross-review, synthesis, report,
+ * questions with the person's own status and notes, trace, second opinion and comparison). Each result read
+ * answers `null` while the backend says there is nothing yet ("no analysis finished for this case"): the screens'
+ * empty state, never a made-up result. The mock implementation is untouched and stays the default.
  */
 export function createHttpApi(client: HttpClient = defaultHttpClient()): AdvisorApi {
-  const notAvailable = (name: string) => () => Promise.reject(new ApiNotAvailableError(name));
-  const noResults = () => Promise.resolve(null);
+  /** A finished-analysis read. 404 means "nothing there yet" (the empty state), anything else is a real error. */
+  const readResult = async <T>(path: string, decode: (wire: unknown) => T): Promise<T | null> => {
+    const wire = await orNull(client.request("GET", path), RESULT_NOT_THERE);
+    return wire === null ? null : decode(wire);
+  };
+  const results = (caseId: string, what: string) => `/cases/${enc(caseId)}/results/${what}`;
 
   /** A 404 from a "get one" call is "there is none", not an error the screen must show. */
   const orNull = async <T>(call: Promise<T>, codes: string[]): Promise<T | null> => {
@@ -84,8 +101,16 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
       const summary = await api.getCase(caseId);
       if (!summary) return null;
       const documents = await api.getDocuments(caseId);
-      // Highlights come from analysis results, which do not exist yet.
-      return { summary, documents, highlights: [], analysisAvailable: false };
+      const analysisAvailable = summary.status === "complete" || summary.status === "partial";
+      // The first two sections of the report are the plain-language summary; each statement links to its trace.
+      const report = analysisAvailable ? await api.getReport(caseId) : null;
+      const highlights = (report?.sections ?? [])
+        .filter((s) => s.number <= 2)
+        .flatMap((s) => s.items)
+        .filter((i) => i.kind !== "template" && !!i.id)
+        .slice(0, 4)
+        .map((i) => ({ id: i.id as string, text: i.text, ...(i.flag ? { flag: i.flag } : {}) }));
+      return { summary, documents, highlights, analysisAvailable };
     },
     async createCase(input) {
       return decodeCaseSummary(await client.request("POST", "/cases", { body: encodeNewCase(input) }));
@@ -110,37 +135,72 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
       await client.request("DELETE", `/cases/${enc(caseId)}/documents/${enc(docId)}`);
     },
 
-    startAnalysis: notAvailable("startAnalysis"),
+    async startAnalysis(caseId) {
+      // One fresh key per click: a retried request of the SAME click is the same run, never a second one.
+      const wire = await client.request("POST", `/cases/${enc(caseId)}/analysis`, {
+        headers: { "Idempotency-Key": newIdempotencyKey("analysis") },
+      });
+      return { runId: z.object({ run_id: z.string().min(1) }).parse(wire).run_id };
+    },
     async getRun(runId) {
       const wire = await orNull(client.request("GET", `/analysis/${enc(runId)}`), ["RUN_NOT_FOUND"]);
       return wire === null ? null : decodeRun(wire);
     },
 
-    getTimeline: noResults,
-    getPerspectives: noResults,
-    getEvidence: noResults,
-    getCrossReview: noResults,
-    getSynthesis: noResults,
-    getReport: noResults,
-    getQuestions: noResults,
-    updateQuestion: notAvailable("updateQuestion"),
-    getTrace: noResults,
+    getTimeline: (caseId) => readResult(results(caseId, "timeline"), decodeTimeline),
+    getPerspectives: (caseId) => readResult(results(caseId, "perspectives"), decodePerspectives),
+    getEvidence: (caseId) => readResult(results(caseId, "evidence"), decodeEvidence),
+    getCrossReview: (caseId) => readResult(results(caseId, "cross-review"), decodeCrossReview),
+    getSynthesis: (caseId) => readResult(results(caseId, "synthesis"), decodeSynthesis),
+    getReport: (caseId) => readResult(results(caseId, "report"), decodeReport),
+    getQuestions: (caseId) => readResult(results(caseId, "questions"), decodeQuestions),
+    async updateQuestion(caseId, questionId, patch) {
+      // Only the person's own status and note; the AI's question is never changed.
+      return decodeQuestion(
+        await client.request("PATCH", `${results(caseId, "questions")}/${enc(questionId)}`, { body: patch }),
+      );
+    },
+    getTrace: (caseId, itemId) => readResult(`${results(caseId, "trace")}/${enc(itemId)}`, decodeTrace),
 
-    getSecondOpinion: () => Promise.resolve({ status: "none" as const }),
-    submitSecondOpinion: notAvailable("submitSecondOpinion"),
-    getComparison: noResults,
+    async getSecondOpinion(caseId) {
+      const wire = await orNull(client.request("GET", `/cases/${enc(caseId)}/second-opinion`), ["CASE_NOT_FOUND"]);
+      return wire === null ? { status: "none" as const } : decodeSecondOpinion(wire);
+    },
+    async submitSecondOpinion(caseId, file) {
+      if (!file.blob) throw new Error("submitSecondOpinion needs the file itself when talking to the backend.");
+      await uploadDocument(client, caseId, file.name, file.blob, "second-opinion");
+      await client.request("POST", `/cases/${enc(caseId)}/second-opinion/analysis`, {
+        headers: { "Idempotency-Key": newIdempotencyKey("second-opinion") },
+      });
+      return api.getSecondOpinion(caseId);
+    },
+    getComparison: (caseId) => readResult(results(caseId, "comparison"), decodeComparison),
   };
   return api;
 }
 
 const enc = encodeURIComponent;
 
+/** 404 codes that mean "there is no finished analysis (or no such item) yet", not a failure. */
+const RESULT_NOT_THERE = ["CASE_NOT_FOUND", "RUN_NOT_FOUND", "TRACE_ITEM_NOT_FOUND", "NOT_FOUND"];
+
+/** An idempotency key: unique per user action, in the form the backend accepts (8-128 safe characters). */
+function newIdempotencyKey(action: string): string {
+  return `${action}-${crypto.randomUUID()}`;
+}
+
 /**
  * Secure upload, in three steps (backend ADR 0007): ask for a short-lived signed URL, send the file straight to
  * private storage (it never passes through the API), then ask the backend to validate it. The backend checks the
  * real file type, size and content hash; the browser-declared type is only a request.
  */
-async function uploadDocument(client: HttpClient, caseId: string, name: string, blob: Blob): Promise<DocumentItem> {
+async function uploadDocument(
+  client: HttpClient,
+  caseId: string,
+  name: string,
+  blob: Blob,
+  kind: "record" | "second-opinion" = "record",
+): Promise<DocumentItem> {
   if (!(ALLOWED_UPLOAD_TYPES as readonly string[]).includes(blob.type)) {
     throw new ApiError(0, "UNSUPPORTED_FILE_TYPE", "Only PDF, JPG and PNG files can be added.", "req_local");
   }
@@ -148,9 +208,11 @@ async function uploadDocument(client: HttpClient, caseId: string, name: string, 
     throw new ApiError(0, "FILE_SIZE_NOT_ALLOWED", "Files must be between 1 byte and 20 MB.", "req_local");
   }
   const slot = UploadUrlWireSchema.parse(
-    await client.request("POST", `/cases/${enc(caseId)}/documents/upload-url`, {
-      body: { name, type: guessDocumentType(name), mime_type: blob.type, size_bytes: blob.size },
-    }),
+    await client.request(
+      "POST",
+      kind === "record" ? `/cases/${enc(caseId)}/documents/upload-url` : `/cases/${enc(caseId)}/second-opinion/upload-url`,
+      { body: { name, type: kind === "record" ? guessDocumentType(name) : "consult", mime_type: blob.type, size_bytes: blob.size } },
+    ),
   );
 
   // Same request shape the Supabase Storage client uses for a signed upload (multipart, file under the empty key).

@@ -1,0 +1,20 @@
+id: diabetes_missing_dates
+title: Medicines without doses and findings without readable dates
+synthetic: true
+medication_heavy: true
+concern: My sugar levels are not controlled and I am not sure what I am taking.
+age: 49
+sex: F
+document:
+  facts:
+    - {category: medication, text: "Metformin"}
+    - {category: medication, text: "Glimepiride 2 mg once daily"}
+    - {category: medication, text: "Insulin glargine 10 units at night"}
+    - {category: lab_result, text: "HbA1c 8.2 % high", value: "8.2", unit: "%"}
+    - {category: lab_result, text: "Fasting glucose 9.4 mmol/L", value: "9.4", unit: "mmol/L", date: "05/04/2026"}
+    - {category: diagnosis, text: "Type 2 diabetes", date: "about 2018"}
+    - {category: symptom, text: "Increased thirst"}
+expect:
+  uncertain: ["Type 2 diabetes"]
+  missing: ["dose", "Dates"]
+  medication_issues: ["Metformin"]

@@ -21,7 +21,7 @@ _SELECT = """
 select c.id, c.code, c.title, c.concern, c.proposed_treatment, c.status, c.updated_at,
        p.age_years, p.sex,
        (select count(*) from public.documents d
-         where d.case_id = c.id and d.status <> 'pending_upload') as document_count,
+         where d.case_id = c.id and d.status <> 'pending_upload' and d.role = 'record') as document_count,
        (select r.id from public.workflow_runs r where r.case_id = c.id
          order by r.created_at desc limit 1) as run_id
   from public.cases c join public.patients p on p.id = c.patient_id and p.owner_user_id = c.owner_user_id

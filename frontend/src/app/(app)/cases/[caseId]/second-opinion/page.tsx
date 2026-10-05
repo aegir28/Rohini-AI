@@ -9,7 +9,8 @@ import { ComparisonView } from "@/components/medical/comparison-view";
 import { ErrorState, LoadingState } from "@/components/medical/states";
 import { Button } from "@/components/ui/button";
 import { useCase, useComparison, useQuestions, useSecondOpinion } from "@/features/case/hooks";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { prototype } from "@/lib/prototype";
 
 const SAMPLE_NAME = "Second-opinion consultation note (synthetic).pdf";
 
@@ -29,14 +30,18 @@ export default function SecondOpinionPage() {
     if (soStatus === "ready") reloadComparison();
   }, [soStatus, reloadComparison]);
 
-  const submit = async (name: string) => {
+  const submit = async (name: string, blob?: Blob) => {
     setBusy(true);
-    await api.submitSecondOpinion(caseId, { name });
+    try {
+      await api.submitSecondOpinion(caseId, { name, blob });
+    } catch (e) {
+      setErrors([e instanceof ApiError ? e.message : "We couldn’t add that document. Please try again."]);
+    }
     setBusy(false);
   };
   const onFiles = ({ valid, errors: errs }: FileCheck) => {
     setErrors(errs);
-    if (valid[0]) void submit(valid[0].name);
+    if (valid[0]) void submit(valid[0].name, valid[0]);
   };
 
   if (so.status === "loading" || c.status === "loading") return <LoadingState rows={2} />;
@@ -85,10 +90,12 @@ export default function SecondOpinionPage() {
           {errors.length > 0 && (
             <ul role="alert" className="space-y-1 rounded-2xl bg-uncertain-soft/70 p-4 text-sm">{errors.map((e) => <li key={e}>{e}</li>)}</ul>
           )}
-          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-            <span>Prototype: files aren’t read.</span>
-            <Button variant="outline" disabled={busy} onClick={() => submit(SAMPLE_NAME)}>Use a sample doctor’s opinion</Button>
-          </div>
+          {prototype && (
+            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+              <span>Prototype: files aren’t read.</span>
+              <Button variant="outline" disabled={busy} onClick={() => submit(SAMPLE_NAME)}>Use a sample doctor’s opinion</Button>
+            </div>
+          )}
         </div>
       )}
     </>

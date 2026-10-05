@@ -65,8 +65,14 @@ export default function UploadPage() {
     try {
       await api.startAnalysis(caseId);
     } catch (e) {
-      // The real backend cannot review a case until the AI phase exists: say so instead of failing silently.
-      setErrors([e instanceof ApiNotAvailableError ? "Reviewing your case isn't available in this version yet. Your reports are saved." : "We couldn't start the review. Please try again."]);
+      // Say what went wrong in the backend's own person-safe words (for example "Add at least one document").
+      setErrors([
+        e instanceof ApiNotAvailableError
+          ? "Reviewing your case isn't available in this version yet. Your reports are saved."
+          : e instanceof ApiError
+            ? e.message
+            : "We couldn't start the review. Please try again.",
+      ]);
       setBusy(false);
       return;
     }

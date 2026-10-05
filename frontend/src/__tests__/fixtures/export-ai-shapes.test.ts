@@ -38,6 +38,12 @@ describe.each(scenarioList.map((sc) => [sc.id, sc] as const))("AI output shapes:
   it("questions", async () => {
     await expect(json(sc.questions)).toMatchFileSnapshot(`${dir}questions.json`);
   });
+  it("timeline", async () => {
+    await expect(json(sc.timeline)).toMatchFileSnapshot(`${dir}timeline.json`);
+  });
+  it("perspectives", async () => {
+    await expect(json(buildPerspectives(sc, caseId, runId))).toMatchFileSnapshot(`${dir}perspectives.json`);
+  });
   it("comparison", async () => {
     await expect(json(sc.comparison)).toMatchFileSnapshot(`${dir}comparison.json`);
   });

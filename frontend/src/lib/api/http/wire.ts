@@ -2,11 +2,33 @@ import { z } from "zod";
 import {
   AnalysisRunSchema,
   CaseV1Schema,
+  ComparisonSchema,
+  CrossReviewDataSchema,
+  EvidenceDataSchema,
   PatientReportSchema,
+  PerspectivesDataSchema,
+  QuestionSchema,
+  SecondOpinionStateSchema,
   SpecialistReportSchema,
+  SynthesisSchema,
+  TimelineDataSchema,
   TraceSchema,
 } from "@/domain/schemas";
-import type { AnalysisRun, CaseV1, PatientReport, SpecialistReport, Trace } from "@/domain/types";
+import type {
+  AnalysisRun,
+  CaseV1,
+  Comparison,
+  CrossReviewData,
+  EvidenceData,
+  PatientReport,
+  PerspectivesData,
+  Question,
+  SecondOpinionState,
+  SpecialistReport,
+  Synthesis,
+  TimelineData,
+  Trace,
+} from "@/domain/types";
 import { fromWire } from "./casing";
 
 /**
@@ -25,6 +47,17 @@ export const decodeSpecialistReport = (wire: unknown): SpecialistReport => Speci
 export const decodeReport = (wire: unknown): PatientReport => PatientReportSchema.parse(fromWire(wire, "report.v1"));
 export const decodeTrace = (wire: unknown): Trace => TraceSchema.parse(fromWire(wire, "trace.v1"));
 export const decodeRun = (wire: unknown): AnalysisRun => AnalysisRunSchema.parse(fromWire(wire, "run.v1"));
+
+// The result reads (Phase 5): the same path, one decoder per aggregate.
+export const decodeTimeline = (wire: unknown): TimelineData => TimelineDataSchema.parse(fromWire(wire, "timeline"));
+export const decodePerspectives = (wire: unknown): PerspectivesData => PerspectivesDataSchema.parse(fromWire(wire, "perspectives"));
+export const decodeEvidence = (wire: unknown): EvidenceData => EvidenceDataSchema.parse(fromWire(wire, "evidence"));
+export const decodeCrossReview = (wire: unknown): CrossReviewData => CrossReviewDataSchema.parse(fromWire(wire, "cross_review"));
+export const decodeSynthesis = (wire: unknown): Synthesis => SynthesisSchema.parse(fromWire(wire, "synthesis"));
+export const decodeQuestion = (wire: unknown): Question => QuestionSchema.parse(fromWire(wire, "question"));
+export const decodeQuestions = (wire: unknown): Question[] => z.array(z.unknown()).parse(wire).map(decodeQuestion);
+export const decodeComparison = (wire: unknown): Comparison => ComparisonSchema.parse(fromWire(wire, "comparison"));
+export const decodeSecondOpinion = (wire: unknown): SecondOpinionState => SecondOpinionStateSchema.parse(fromWire(wire, "second_opinion"));
 
 /** GET /api/v1/health */
 export const HealthSchema = z.object({
