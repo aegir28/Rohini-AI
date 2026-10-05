@@ -1,6 +1,14 @@
 """Build the gateway from settings: where a provider is chosen and where the key is read."""
 
-from app.ai.budget import BudgetGuard, LedgerBudgetGuard, ReservationStore, SpendReader, inr_to_micro_usd
+from app.ai.budget import (
+    BudgetGuard,
+    DailyCappedGuard,
+    DailySpendReader,
+    LedgerBudgetGuard,
+    ReservationStore,
+    SpendReader,
+    inr_to_micro_usd,
+)
 from app.ai.gateway import AIGateway, GatewayConfig
 from app.ai.privacy_gate import GateInputs, require_open, require_permitted_provider
 from app.ai.provider import Provider
@@ -32,6 +40,7 @@ def build_gateway(
     audit: AuditRecorder | None = None,
     spend_reader: SpendReader | None = None,
     reservation_store: ReservationStore | None = None,
+    daily_reader: DailySpendReader | None = None,
 ) -> AIGateway:
     registry = ModelRegistry.from_file(settings.ai_models_file)
     # Belt to Settings' braces: a gateway for real data is never built unless the privacy gate is open.
@@ -58,6 +67,10 @@ def build_gateway(
             reserve_fraction=settings.ai_budget_reserve_fraction,
             reservation_ttl_seconds=settings.ai_budget_reservation_ttl_seconds,
         )
+        if settings.ai_daily_budget_inr > 0 and daily_reader is not None:
+            guard = DailyCappedGuard(
+                guard, daily_reader, inr_to_micro_usd(settings.ai_daily_budget_inr, settings.ai_inr_per_usd)
+            )
     elif settings.ai_provider != "fake":
         # Settings already demands the ledger for a live provider; this is the belt to that braces.
         raise AIConfigError("budget_guard_unavailable")
