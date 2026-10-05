@@ -163,3 +163,11 @@ Cost controls, all enforced in the AI Gateway before a provider call: a per-run 
 the cumulative hard stop with atomic reservations (`ADVISORAI_AI_TOTAL_BUDGET_INR`), and an optional UTC-day cap
 (`ADVISORAI_AI_DAILY_BUDGET_INR`, 0 = off). The daily check reads the ledger and is not atomic across processes;
 the cumulative cap is. Retries are bounded by the gateway configuration, never unbounded.
+## OCR
+
+Text extraction reads PDF text layers. Pages without one (scans, photos) go to an `OcrEngine` behind
+`app/docintel/ocr.py`. `ADVISORAI_OCR_ENGINE=none` (default) reads nothing and the page is reported as missing
+information; `tesseract` uses the local binary (images only, no network, no AI provider) and fails at startup if it
+is not installed. OCR text is kept only when its confidence is at least `ADVISORAI_OCR_MIN_CONFIDENCE`; otherwise
+the page stays unreadable instead of feeding a guess into the case. The Render image does not ship tesseract, so
+the default there stays `none` until it is added. A better engine is a new class implementing `OcrEngine`.
