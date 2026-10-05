@@ -37,10 +37,10 @@ def only(
     category: str, text: str, **kw: str
 ) -> LabDetail | MedicationDetail | ImagingDetail | PathologyDetail:
     """The typed detail of one fact whose quote is exactly its text (so it passes provenance)."""
-    fact = fx("t1", "doc_a", category, text, **kw)
+    fact = fx("t1", "doc_a", category, text)
     (done,) = normalize_facts([fact], texts_for([fact])).facts
     assert done.detail is not None
-    return done.detail  # type: ignore[return-value]
+    return done.detail
 
 
 def med(text: str) -> MedicationDetail:

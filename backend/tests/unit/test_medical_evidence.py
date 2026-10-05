@@ -138,7 +138,8 @@ def test_a_medicine_keeps_every_documented_field_and_only_those() -> None:
 
 def test_multiple_medicines_are_each_kept_with_their_own_fields() -> None:
     assert med("m2").frequency == "at night" and med("m2").dose == "20"
-    assert (med("m3").status, med("m3").stop and med("m3").stop.start) == ("stopped", "2026-01-12")
+    stop = med("m3").stop
+    assert stop is not None and (med("m3").status, stop.start) == ("stopped", "2026-01-12")
     assert med("m4").frequency == "once daily"
     assert (med("m5").name, med("m5").dose, med("m5").frequency) == ("Ramipril", None, None)
 
@@ -278,8 +279,8 @@ def test_uncertainty_and_suspected_wording_are_preserved() -> None:
 def test_the_timeline_is_chronological_and_never_places_an_undated_fact() -> None:
     result = normalize_facts(ALL, texts_for(ALL))
     t = build_timeline(result.facts, result.conflicts)
-    starts = [e.date.start for e in t.events]
-    assert starts == sorted(starts) and all(s for s in starts)
+    starts = [e.date.start or "" for e in t.events]
+    assert starts == sorted(starts) and all(starts)
     undated = {fid for e in t.undated for fid in e.fact_ids}
     assert "d5" in undated and "d6" in undated
     assert not undated & {fid for e in t.events for fid in e.fact_ids}
