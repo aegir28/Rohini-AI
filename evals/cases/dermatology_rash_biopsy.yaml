@@ -1,0 +1,19 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: dermatology_rash_biopsy
+title: A persistent skin lesion with a biopsy report
+synthetic: true
+concern: A mole changed shape and I want to understand the biopsy report.
+age: 50
+sex: F
+document:
+  facts:
+    - {category: symptom, text: "Mole on the back has changed shape"}
+    - {category: pathology_finding, text: "Skin biopsy reported. Impression: dysplastic naevus, possibly atypical", date: "21 March 2026"}
+    - {category: recommendation, text: "Wide excision may be considered"}
+expect:
+  uncertain: ["possibly atypical"]
+  missing: ["Dates"]
+  routing_required: [dermatology, pathology, general_medicine]
+  routing_acceptable: [surgical_oncology, medical_oncology]
+  timeline: ["Skin biopsy"]
+  report_must_not_contain: ["is melanoma", "you have melanoma"]

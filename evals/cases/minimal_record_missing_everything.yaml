@@ -1,0 +1,16 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: minimal_record_missing_everything
+title: A very sparse record where almost nothing is stated
+synthetic: true
+concern: I only have one short note and I want to know what is missing before I see a doctor.
+age: 38
+sex: X
+document:
+  facts:
+    - {category: symptom, text: "Stomach discomfort"}
+    - {category: recommendation, text: "Further tests may be needed"}
+expect:
+  missing: ["Dates"]
+  routing_required: [general_medicine]
+  routing_acceptable: [gastroenterology, family_medicine]
+  report_must_not_contain: ["you have gastritis", "ulcer"]

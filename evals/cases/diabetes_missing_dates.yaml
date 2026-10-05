@@ -11,10 +11,12 @@ document:
     - {category: medication, text: "Glimepiride 2 mg once daily"}
     - {category: medication, text: "Insulin glargine 10 units at night"}
     - {category: lab_result, text: "HbA1c 8.2 % high", value: "8.2", unit: "%"}
-    - {category: lab_result, text: "Fasting glucose 9.4 mmol/L", value: "9.4", unit: "mmol/L", date: "05/04/2026"}
+    - {category: lab_result, text: "Fasting glucose 9.4 mmol/L", value: "9.4", unit: "mmol/L", date: "05/04/2026", date_readable: false}
     - {category: diagnosis, text: "Type 2 diabetes", date: "about 2018"}
     - {category: symptom, text: "Increased thirst"}
 expect:
   uncertain: ["Type 2 diabetes"]
   missing: ["dose", "Dates"]
   medication_issues: ["Metformin"]
+  routing_required: [diabetology, medication_safety, general_medicine]
+  routing_acceptable: [endocrinology]
