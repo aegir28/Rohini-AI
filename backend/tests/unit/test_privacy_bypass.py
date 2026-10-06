@@ -193,6 +193,12 @@ def test_the_shipped_registry_verifies_no_provider_and_enables_no_real_model() -
     for mid, model in raw["models"].items():
         if model["provider"] == "fake":
             continue
+        if raw["providers"][model["provider"]]["data_handling"]["zero_retention"] == "synthetic_test_only":
+            # The one narrow, recorded exception (Gemini): enabled and priced for SYNTHETIC testing only, with an
+            # official price source. The provider is still never verified (asserted above).
+            assert model["pricing"]["pricing_source"].startswith("https://"), mid
+            assert model["provider"] == "gemini" and mid == "gemini-3.8-flash", mid
+            continue
         assert model["enabled"] is False and model["priced"] is False, mid
         assert model["input_per_mtok_usd"] == 0 and model["output_per_mtok_usd"] == 0, mid
         assert not (model.get("pricing") or {}).get("pricing_source"), mid

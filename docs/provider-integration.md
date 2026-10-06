@@ -45,9 +45,11 @@ repository, and nothing here may be enabled until every gate in section 5 holds.
   safety stop and a truncated answer as refusals that are never returned as output. The same eight task routes
   (extraction, routing, specialists, verification, review, report, questions, second opinion) resolve to it.
 * **Configuration (backend environment only).** `GEMINI_API_KEY` and `GEMINI_MODEL` (plus `ADVISORAI_AI_PROVIDER=gemini`).
-  No key is in the repository, the frontend, n8n or any test. The model is **not guessed**: the registry routes it
-  (`registry/models.yaml`, `routes.gemini`, today a `REPLACE_ME_GEMINI_MODEL_ID` placeholder, disabled and unpriced) and
-  `GEMINI_MODEL` must equal that registry model or the adapter sends nothing (`provider_model_mismatch`).
+  No key is in the repository, the frontend, n8n or any test. The model is **not chosen in
+  the environment**: the registry routes it (`registry/models.yaml`, `routes.gemini`, every tier to **`gemini-3.8-flash`**)
+  and `GEMINI_MODEL` must equal that id **exactly**. A different value fails at startup ("GEMINI_MODEL must equal the model
+  registry/models.yaml routes for gemini"), and the adapter independently sends nothing on a mismatch
+  (`provider_model_mismatch`). So set `GEMINI_MODEL=gemini-3.8-flash`.
 * **Fake provider stays the default; the Luna adapter is untouched.** `ADVISORAI_AI_PROVIDER` defaults to `fake`.
 * **Gemini is for synthetic testing ONLY, and it is blocked unless you opt in.** Gemini is not zero retention (its
   unpaid quota may be used by Google to improve its products, and its paid quota is logged for a limited time), so it
@@ -61,17 +63,25 @@ repository, and nothing here may be enabled until every gate in section 5 holds.
   (`privacy_policy_blocked`) before anything is sent. In real-data mode Gemini counts as unverified and is a blocker in
   the privacy gate, with or without the flag. Every other unverified provider (including GPT-6 Luna) is still refused in
   every data mode: only this one registry state has the exception, and the privacy gate itself is unchanged.
-* **Still needed before a live synthetic call:** the real Gemini model id and its official price in
-  `registry/models.yaml` (the model is a disabled placeholder), `GEMINI_MODEL` equal to it, and the key in the backend
-  environment only. Never real data: use synthetic cases only, and the demo says so.
+* **Model and price.** `gemini-3.8-flash`, enabled **only** because the Gemini provider is recorded
+  `synthetic_test_only` (flip that state and the registry refuses to load). Sources, read by the owner on 2026-10-06:
+  models <https://ai.google.dev/gemini-api/docs/models> and <https://ai.google.dev/gemini-api/docs/latest-model>; pricing
+  <https://ai.google.dev/gemini-api/docs/pricing>. Standard pricing per 1M tokens: free tier $0 in / $0 out; paid through
+  2026-12-31 $0.75 in / $3.75 out; from 2027-01-01 $1.50 in / $7.50 out. The registry records the **paid** price for cost
+  accounting. The prototype test uses the **free tier**, so real spend is $0, but the free tier is a testing allowance and
+  not a production price, so the ledger and budget guard never assume free usage. The registry cannot hold a price
+  schedule: a test fails from 2027-01-01 until the two numbers are updated.
+* **Still needed before the first live synthetic call:** `GEMINI_API_KEY` in the backend environment (done on Render by
+  the owner), `GEMINI_MODEL=gemini-3.8-flash`, `ADVISORAI_AI_PROVIDER=gemini`, `ADVISORAI_DATA_MODE=synthetic_only` and
+  `ADVISORAI_GEMINI_SYNTHETIC_ONLY=true`, then `uv run python -m app.ai.status` and one smoke call on synthetic text.
+  Never real data. Check the free-tier daily request limit on the pricing page before a benchmark run.
 * **Status.** `uv run python -m app.ai.status` shows the line `Gemini: Synthetic testing only` with whether it is
   blocked or allowed in this configuration, the Gemini key and model, and the routed model; it prints no key.
 * **Tests** (`backend/tests/unit/test_gemini_provider.py`, `backend/tests/gemini_support.py`) run the real adapter and
   gateway against a mock transport: request shape, structured output for every task, timeout, retries, malformed
   responses, error normalisation, model-id checks, missing key, token and cost accounting, secret redaction, and that
-  the shipped registry keeps Gemini refused. No Gemini call is made in any test.
-* **Status.** `uv run python -m app.ai.status` lists the Gemini key, model, routed model and the privacy-gate decision as
-  open items; it prints no key.
+  the shipped registry never verifies Gemini. `test_gemini_registry.py` pins the exact model id, the official sources and
+  date, the paid price, the exact `GEMINI_MODEL` match and the blocked real-data mode. No Gemini call is made in any test.
 
 ## 1. Environment variables
 

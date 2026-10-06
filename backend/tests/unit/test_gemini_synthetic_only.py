@@ -41,7 +41,7 @@ def gemini_settings(**kw: object) -> Settings:
     base: dict[str, object] = {
         "ai_provider": "gemini",
         "gemini_api_key": GEMINI_KEY,
-        "gemini_model": GEMINI_MODEL,
+        "gemini_model": "gemini-3.8-flash",  # must equal the shipped registry's model
         "system_database_url": SYSTEM_URL,
     }
     return settings(**{**base, **kw})
@@ -128,7 +128,9 @@ def test_the_shipped_registry_records_gemini_as_synthetic_test_only_never_verifi
     policy = registry.provider_policy("gemini")
     assert policy.synthetic_test_only and not policy.strictly_verified and not policy.permitted
     assert policy.privacy_status == "unverified" and policy.zdr_status != "approved"
-    assert registry.configured("gemini") == [], "its model is still a disabled, unpriced placeholder"
+    assert {m.id for m in registry.configured("gemini")} == {"gemini-3.8-flash"}, (
+        "enabled only under that policy"
+    )
     # In the real-data check it counts as unverified: the exception never reaches real data.
     found = blockers(
         GateInputs("real_data", "gemini", total_budget_inr_positive=True, system_database_configured=True),
