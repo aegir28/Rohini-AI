@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     # Supabase user ids (comma-separated) who may read GET /admin/metrics. Empty: nobody can. Ids are not
     # secrets.
     admin_user_ids: Annotated[list[uuid.UUID], NoDecode] = []
+    # OCR for pages with no text layer: "none" reads nothing (the page is reported as unreadable);
+    # "tesseract" uses the local binary when installed. Below the confidence floor a page stays unreadable.
+    ocr_engine: Literal["none", "tesseract"] = "none"
+    ocr_min_confidence: float = Field(default=0.6, ge=0, le=1)
 
     # Prototype guard (ADR 0004). `synthetic_only` is the only mode it runs. `real_data` exists as a
     # value only so that it can be REFUSED structurally: it is accepted solely when the privacy gate
