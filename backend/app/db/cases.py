@@ -17,14 +17,26 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 _CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _CODE_ATTEMPTS = 8
 
+# The exposed `status` comes from the latest `case_analysis` run, because the orchestration path (app_system)
+# is deliberately not allowed to update public.cases: queued/running -> processing, complete/partial/failed
+# as they are, and no such run -> the stored case status. A second_opinion run never changes it. `run_id`
+# stays the latest run of any kind. Runs are read on the same user-scoped connection, so RLS still applies.
 _SELECT = """
-select c.id, c.code, c.title, c.concern, c.proposed_treatment, c.status, c.updated_at,
+select c.id, c.code, c.title, c.concern, c.proposed_treatment,
+       coalesce(
+         case a.status when 'queued' then 'processing' when 'running' then 'processing' else a.status end,
+         c.status) as status,
+       c.updated_at,
        p.age_years, p.sex,
        (select count(*) from public.documents d
          where d.case_id = c.id and d.status <> 'pending_upload' and d.role = 'record') as document_count,
        (select r.id from public.workflow_runs r where r.case_id = c.id
          order by r.created_at desc limit 1) as run_id
   from public.cases c join public.patients p on p.id = c.patient_id and p.owner_user_id = c.owner_user_id
+  left join lateral (select r.status from public.workflow_runs r
+                      where r.case_id = c.id and r.owner_user_id = c.owner_user_id
+                        and r.definition = 'case_analysis'
+                      order by r.created_at desc limit 1) a on true
  where c.owner_user_id = :owner and c.deletion_requested_at is null
 """
 
