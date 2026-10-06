@@ -38,7 +38,7 @@ def verified_openai(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_openai_requires_a_key_and_the_key_is_never_shown(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with pytest.raises(ValidationError, match="ADVISORAI_OPENAI_API_KEY"):
+    with pytest.raises(ValidationError, match="OPENAI_API_KEY"):
         settings(ai_provider="openai")
     registry = verified_openai(tmp_path, monkeypatch)
     s = settings(
@@ -67,7 +67,7 @@ def test_the_key_is_read_from_the_backend_environment(
 ) -> None:
     monkeypatch.setenv("ADVISORAI_AI_MODELS_FILE", str(verified_openai(tmp_path, monkeypatch)))
     monkeypatch.setenv("ADVISORAI_AI_PROVIDER", "openai")
-    monkeypatch.setenv("ADVISORAI_OPENAI_API_KEY", KEY)
+    monkeypatch.setenv("OPENAI_API_KEY", KEY)
     monkeypatch.setenv("ADVISORAI_SYSTEM_DATABASE_URL", SYSTEM_URL)
     s = Settings(environment="test", _env_file=None)
     assert s.openai_api_key is not None and s.openai_api_key.get_secret_value() == KEY
@@ -106,6 +106,6 @@ def test_provider_keys_are_redacted_from_log_lines() -> None:
 
 def test_the_example_env_documents_the_variables_with_the_key_left_empty() -> None:
     text = (Path(__file__).resolve().parents[2] / ".env.example").read_text(encoding="utf-8")
-    assert "ADVISORAI_OPENAI_API_KEY=" in text and "ADVISORAI_AI_PROVIDER=fake" in text
-    line = next(row for row in text.splitlines() if row.startswith("ADVISORAI_OPENAI_API_KEY="))
-    assert line.strip() == "ADVISORAI_OPENAI_API_KEY="
+    assert "OPENAI_API_KEY=" in text and "ADVISORAI_AI_PROVIDER=fake" in text
+    line = next(row for row in text.splitlines() if row.startswith("OPENAI_API_KEY="))
+    assert line.strip() == "OPENAI_API_KEY="

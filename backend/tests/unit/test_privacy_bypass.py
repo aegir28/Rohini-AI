@@ -33,7 +33,7 @@ REPO = Path(__file__).resolve().parents[3]
 def real_provider_env(monkeypatch: pytest.MonkeyPatch, **extra: str) -> None:
     for name, value in {
         "ADVISORAI_AI_PROVIDER": "openai",
-        "ADVISORAI_OPENAI_API_KEY": KEY,
+        "OPENAI_API_KEY": KEY,
         "ADVISORAI_SYSTEM_DATABASE_URL": SYSTEM_DB,
         **extra,
     }.items():

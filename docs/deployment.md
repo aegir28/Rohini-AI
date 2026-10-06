@@ -49,7 +49,7 @@ backups, agreements and a security review, and a migration + ADR that lifts the 
    also **refuses to start** until `ADVISORAI_N8N_WEBHOOK_URL` (the production URL from step 4, `https`) and
    `ADVISORAI_N8N_HMAC_SECRET` (the same value as in n8n, at least 32 characters) are set. The clock skew (300 s) and
    request timeout (10 s) keep their defaults from `app/core/config.py`. Keep `ADVISORAI_AI_PROVIDER=fake`,
-   `ADVISORAI_DATA_MODE=synthetic_only` and leave `ADVISORAI_OPENAI_API_KEY` unset.
+   `ADVISORAI_DATA_MODE=synthetic_only` and leave `OPENAI_API_KEY` unset.
 6. **Backend public HTTPS URL.** Render shows it after the service is created (`https://<name>.onrender.com`). It is the
    value n8n needs as `ADVISORAI_API_BASE_URL` (origin only, no path).
 7. **n8n Cloud, part 2.** Create the n8n variable `ADVISORAI_API_BASE_URL` with that origin. The webhook path is part of
@@ -61,7 +61,7 @@ backups, agreements and a security review, and a migration + ADR that lifts the 
       internal API is up and refuses unsigned calls.
    3. Sign in with Google, create a case with a **fictional** document, and start an analysis. Confirm in n8n's
       executions that the master ran the stage workflows, and in the database that `model_usage` rows say provider
-      `fake`. No `ADVISORAI_OPENAI_API_KEY` exists anywhere.
+      `fake`. No `OPENAI_API_KEY` exists anywhere.
 
 > **Render free-tier cold start.** A free service sleeps when idle, and waking it can take about a minute. n8n's first
 > signed call after a sleep can wait that long or time out, and a stage retries only as many times as its descriptor
@@ -132,7 +132,7 @@ manual-only, gains one of those commands, points at another project, or reads a 
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | GitHub Actions secrets (cloud deployment workflow only) | repository files, logs |
 | `ADVISORAI_N8N_HMAC_SECRET` | Render env **and** n8n Cloud variable (same value; see the open decision in `docs/n8n-cloud.md`) | the repository, the frontend, the database, logs |
 | `ADVISORAI_N8N_WEBHOOK_URL` | Render env | the frontend |
-| `ADVISORAI_OPENAI_API_KEY` | Render env (backend only; unset while `ADVISORAI_AI_PROVIDER=fake`) | nowhere: never logged, stored or sent to the frontend |
+| `OPENAI_API_KEY` | Render env (backend only; unset while `ADVISORAI_AI_PROVIDER=fake`) | nowhere: never logged, stored or sent to the frontend |
 | Google OAuth client secret | Supabase Auth settings | backend, frontend, repository |
 | Supabase anon key, project URL | Netlify env (public by design) | n/a: it grants nothing alone |
 

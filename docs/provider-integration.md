@@ -6,6 +6,35 @@ the n8n wiring, the reports, the evaluation harness and the cost controls all ru
 configuration plus verification, not new code. This page is the checklist. **No real provider is enabled in this
 repository, and nothing here may be enabled until every gate in section 5 holds.**
 
+## GPT-6 Luna: the intended primary model (preparation only)
+
+* **Intended primary provider/model:** OpenAI **GPT-6 Luna**, model id `gpt-6-luna`, over the **Responses API**
+  (`POST /responses`, JSON-Schema structured output, `store: false`). It is routed for all three tiers in
+  `registry/models.yaml`, so one model serves every task until a real benchmark says otherwise.
+* **Status: DISABLED, ZDR approval PENDING.** The registry keeps `gpt-6-luna` at `enabled: false`, `priced: false`
+  and the provider at `requestable` (not `verified`). The gateway refuses a provider that is not verified, so **real
+  API calls are intentionally disabled until approval**. No key exists anywhere in this repository. The Luna price
+  has not been read from an official page and is deliberately not entered.
+* **Adapter:** `backend/app/ai/providers/openai.py` (`OpenAIProvider`) is the Luna adapter; it was extended, not
+  duplicated. The `Provider` protocol stays generic, so another provider can still be plugged in. It supports
+  structured output, the configured reasoning effort (`reasoning: {effort}`), per-call timeout, bounded retries
+  (only for failures that certainly were not processed), usage taken from the provider's own `usage`, latency and
+  cost recorded by the gateway, and error normalisation to fixed codes (`provider_auth_failed`, `provider_timeout`,
+  `provider_rate_limited`, ...). A response body or exception text never leaves the adapter.
+* **API key:** read **only** from the backend environment variable `OPENAI_API_KEY` (a Render backend variable,
+  `sync: false`). It is a `SecretStr`: never in the frontend, n8n, the database, logs, GitHub or an error response.
+  The old `ADVISORAI_OPENAI_API_KEY` name is no longer read.
+* **Privacy path is unchanged:** local Tesseract OCR -> structured, de-identified case context -> evidence retrieval
+  -> AI Gateway. Raw uploaded PDFs and images are never sent to OpenAI; only the gateway's de-identified text segments
+  are.
+* **Tests:** `backend/tests/unit/test_luna_provider.py` runs the real adapter and gateway against a fake Luna
+  (`backend/tests/luna_support.py`, an `httpx.MockTransport` that answers in Responses API format). They prove the
+  adapter is ready; they do not prove the live API accepts the request, which is the smoke test below.
+* **Enabling later (not now):** (1) ZDR approved and the written evidence held, then fill every field of the
+  `openai` verification record in `registry/models.yaml`; (2) enter the official Luna prices with their source and
+  date and set `priced: true`, `enabled: true`; (3) set `OPENAI_API_KEY` in Render only; (4) run
+  `uv run python -m app.ai.status`, then the synthetic smoke test; (5) only then set `ADVISORAI_AI_PROVIDER=openai`.
+
 ## 1. Environment variables
 
 Backend (Render). Names only; never commit values.
@@ -13,7 +42,8 @@ Backend (Render). Names only; never commit values.
 | Variable | Purpose | Today |
 | --- | --- | --- |
 | `ADVISORAI_AI_PROVIDER` | `fake` or `openai` | `fake` |
-| `ADVISORAI_OPENAI_API_KEY` | the provider key (read in settings only, `SecretStr`, never logged) | unset |
+| `OPENAI_API_KEY` | the provider key: the unprefixed name, backend/Render environment only (read in settings only, `SecretStr`, never logged) | unset |
+| `ADVISORAI_AI_REASONING_EFFORT` | reasoning effort sent on every call: `none`, `minimal`, `low`, `medium`, `high` (one setting; reasoning tokens bill as output) | `low` |
 | `ADVISORAI_OPENAI_BASE_URL` | provider endpoint (override only for a verified regional/ZDR endpoint) | default |
 | `ADVISORAI_AI_MODELS_FILE` | must stay the repository `registry/models.yaml` for a real provider | default |
 | `ADVISORAI_AI_TOTAL_BUDGET_INR` | cumulative hard stop, atomic reservations in Postgres (planning figure: 5000) | 5000 |
@@ -34,8 +64,8 @@ endpoints. Its variables are in `docs/n8n.md` / `docs/n8n-cloud.md`.
 `registry/models.yaml` (configuration-driven routing; the gateway never guesses a model and never falls back to
 another provider silently):
 
-1. Replace `REPLACE_ME_TIER1_MODEL_ID`, `..._TIER2_...`, `..._TIER3_...` (route keys **and** model entries) with real
-   model ids; set `enabled: true`.
+1. The `openai` routes already point at `gpt-6-luna` (see "GPT-6 Luna" below); set `enabled: true` on that model
+   only after the provider is verified.
 2. For each, `priced: true`, `input_per_mtok_usd` / `output_per_mtok_usd` > 0, and
    `pricing: {currency: USD, pricing_source: <official https url>, verified_at: <date>}`. An unpriced model is
    refused by the budget guard (unknown cost is never treated as free).

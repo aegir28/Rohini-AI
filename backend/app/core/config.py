@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Annotated, Literal, Self
 
 from fastapi import Request
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from app import __version__
@@ -87,11 +87,17 @@ class Settings(BaseSettings):
 
     # ── AI gateway (ADR 0011) ──────────────────────────────────────────────────────────────────────
     # "fake" is the deterministic offline provider (the default: no key, no network, no cost). "openai" makes
-    # real calls and REQUIRES ADVISORAI_OPENAI_API_KEY. There is no silent fallback between the two.
+    # real calls and REQUIRES OPENAI_API_KEY. There is no silent fallback between the two.
     ai_provider: Literal["fake", "openai"] = "fake"
-    # Backend environment only. SecretStr: never in repr(), logs, errors, the frontend or NEXT_PUBLIC_*.
-    openai_api_key: SecretStr | None = None
+    # Backend environment only, read from the unprefixed OPENAI_API_KEY (Render: backend service variable).
+    # SecretStr: never in repr(), logs, errors, the frontend, n8n, the database or NEXT_PUBLIC_*.
+    openai_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("OPENAI_API_KEY", "openai_api_key")
+    )
     openai_base_url: str = "https://api.openai.com/v1"
+    # Reasoning effort sent on every provider call (one setting). Reasoning tokens bill as output tokens,
+    # so "low" keeps cost down; "none" sends no reasoning parameter.
+    ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "low"
     # Tier -> model map and prices. Default: the repository's registry/models.yaml.
     ai_models_file: Path = REPOSITORY_REGISTRY
     ai_request_timeout_seconds: float = Field(default=60.0, ge=1, le=300)
@@ -172,7 +178,7 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _openai_provider_needs_a_key(self) -> Self:
         if self.ai_provider == "openai" and self.openai_api_key is None:
-            raise ValueError("ai_provider=openai requires ADVISORAI_OPENAI_API_KEY")
+            raise ValueError("ai_provider=openai requires OPENAI_API_KEY")
         return self
 
     @field_validator("n8n_hmac_secret")
