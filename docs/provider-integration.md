@@ -35,15 +35,48 @@ repository, and nothing here may be enabled until every gate in section 5 holds.
   date and set `priced: true`, `enabled: true`; (3) set `OPENAI_API_KEY` in Render only; (4) run
   `uv run python -m app.ai.status`, then the synthetic smoke test; (5) only then set `ADVISORAI_AI_PROVIDER=openai`.
 
+## Gemini: a temporary candidate for synthetic-data testing (adapter built, REFUSED by the privacy gate)
+
+* **What exists.** `backend/app/ai/providers/gemini.py` (`GeminiProvider`) is a second provider behind the same
+  `Provider` protocol and the same gateway: retries and timeouts, schema validation with bounded re-asks, usage and
+  cost recording, the budget guard and the fixed error codes are all the gateway's, unchanged. It speaks the Gemini API
+  `generateContent` format over HTTPS with `httpx` (no SDK), asks for JSON through `responseJsonSchema`, keeps the key
+  in the `x-goog-api-key` header only (never the URL), counts thinking tokens as output, and treats a filtered prompt, a
+  safety stop and a truncated answer as refusals that are never returned as output. The same eight task routes
+  (extraction, routing, specialists, verification, review, report, questions, second opinion) resolve to it.
+* **Configuration (backend environment only).** `GEMINI_API_KEY` and `GEMINI_MODEL` (plus `ADVISORAI_AI_PROVIDER=gemini`).
+  No key is in the repository, the frontend, n8n or any test. The model is **not guessed**: the registry routes it
+  (`registry/models.yaml`, `routes.gemini`, today a `REPLACE_ME_GEMINI_MODEL_ID` placeholder, disabled and unpriced) and
+  `GEMINI_MODEL` must equal that registry model or the adapter sends nothing (`provider_model_mismatch`).
+* **Fake provider stays the default; the Luna adapter is untouched.** `ADVISORAI_AI_PROVIDER` defaults to `fake`.
+* **The privacy gate is unchanged, so Gemini cannot run today.** The registry holds Gemini as `unverified`, and the gate
+  refuses an unverified provider in every data mode, with no synthetic-data exception: startup and the factory both
+  refuse `ai_provider=gemini` ("provider not verified"). That is deliberate and was not weakened. Gemini is not a zero
+  retention provider: its **unpaid** quota may be used by Google to improve its products (humans may review), and its
+  **paid** quota is logged for a limited time for abuse monitoring unless Google approves otherwise for the project. So a
+  verification record cannot honestly be filled in.
+* **What a live synthetic test therefore needs, as an owner decision and a separate change** (not made here): either
+  (a) Google's written zero-data-retention approval for the project (then the verification record, the official
+  prices and `GEMINI_MODEL` are filled in as for any provider), or (b) an explicit, narrowly scoped "synthetic test
+  only" registry state that works only with `data_mode=synthetic_only`, is refused otherwise and is listed as a blocker
+  in `app.ai.status`. (b) weakens a hard control, so it needs its own decision and its own tests.
+* **Tests** (`backend/tests/unit/test_gemini_provider.py`, `backend/tests/gemini_support.py`) run the real adapter and
+  gateway against a mock transport: request shape, structured output for every task, timeout, retries, malformed
+  responses, error normalisation, model-id checks, missing key, token and cost accounting, secret redaction, and that
+  the shipped registry keeps Gemini refused. No Gemini call is made in any test.
+* **Status.** `uv run python -m app.ai.status` lists the Gemini key, model, routed model and the privacy-gate decision as
+  open items; it prints no key.
+
 ## 1. Environment variables
 
 Backend (Render). Names only; never commit values.
 
 | Variable | Purpose | Today |
 | --- | --- | --- |
-| `ADVISORAI_AI_PROVIDER` | `fake` or `openai` | `fake` |
+| `ADVISORAI_AI_PROVIDER` | `fake`, `openai` or `gemini` | `fake` |
 | `OPENAI_API_KEY` | the provider key: the unprefixed name, backend/Render environment only (read in settings only, `SecretStr`, never logged) | unset |
 | `ADVISORAI_AI_REASONING_EFFORT` | reasoning effort sent on every call: `none`, `minimal`, `low`, `medium`, `high` (one setting; reasoning tokens bill as output) | `low` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Gemini key and model id (backend only; see the Gemini section; refused until verified) | unset |
 | `ADVISORAI_OPENAI_BASE_URL` | provider endpoint (override only for a verified regional/ZDR endpoint) | default |
 | `ADVISORAI_AI_MODELS_FILE` | must stay the repository `registry/models.yaml` for a real provider | default |
 | `ADVISORAI_AI_TOTAL_BUDGET_INR` | cumulative hard stop, atomic reservations in Postgres (planning figure: 5000) | 5000 |

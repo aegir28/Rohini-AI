@@ -13,6 +13,7 @@ from app.ai.gateway import AIGateway, GatewayConfig
 from app.ai.privacy_gate import GateInputs, require_open, require_permitted_provider
 from app.ai.provider import Provider
 from app.ai.providers.fake import FakeProvider
+from app.ai.providers.gemini import GeminiProvider
 from app.ai.providers.openai import OpenAIProvider
 from app.ai.registry import ModelRegistry
 from app.ai.types import AIConfigError
@@ -26,6 +27,15 @@ _MICROS = 1_000_000
 def build_provider(settings: Settings) -> Provider:
     if settings.ai_provider == "fake":
         return FakeProvider()
+    if settings.ai_provider == "gemini":
+        if settings.gemini_api_key is None or settings.gemini_model is None:
+            # Reached only if validation was bypassed; Settings refuses this combination.
+            raise AIConfigError("gemini_key_or_model_missing")
+        return GeminiProvider(
+            settings.gemini_api_key,
+            base_url=settings.gemini_base_url,
+            expected_model=settings.gemini_model,
+        )
     if settings.openai_api_key is None:
         # Reached only if validation was bypassed; Settings refuses this combination.
         raise AIConfigError("openai_api_key_missing")

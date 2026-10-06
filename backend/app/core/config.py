@@ -5,6 +5,7 @@ never appear in `repr()`, logs or error messages. They are read from the BACKEND
 never reach the frontend or any `NEXT_PUBLIC_*` variable.
 """
 
+import re
 import uuid
 from decimal import Decimal
 from functools import lru_cache
@@ -88,7 +89,7 @@ class Settings(BaseSettings):
     # ── AI gateway (ADR 0011) ──────────────────────────────────────────────────────────────────────
     # "fake" is the deterministic offline provider (the default: no key, no network, no cost). "openai" makes
     # real calls and REQUIRES OPENAI_API_KEY. There is no silent fallback between the two.
-    ai_provider: Literal["fake", "openai"] = "fake"
+    ai_provider: Literal["fake", "openai", "gemini"] = "fake"
     # Backend environment only, read from the unprefixed OPENAI_API_KEY (Render: backend service variable).
     # SecretStr: never in repr(), logs, errors, the frontend, n8n, the database or NEXT_PUBLIC_*.
     openai_api_key: SecretStr | None = Field(
@@ -98,6 +99,16 @@ class Settings(BaseSettings):
     # Reasoning effort sent on every provider call (one setting). Reasoning tokens bill as output tokens,
     # so "low" keeps cost down; "none" sends no reasoning parameter.
     ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "low"
+    # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend
+    # environment only, read from the unprefixed GEMINI_API_KEY / GEMINI_MODEL. The model is NOT chosen here:
+    # the registry routes it and prices it; GEMINI_MODEL must equal that registry model or no call is sent.
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("GEMINI_API_KEY", "gemini_api_key")
+    )
+    gemini_model: str | None = Field(
+        default=None, validation_alias=AliasChoices("GEMINI_MODEL", "gemini_model")
+    )
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     # Tier -> model map and prices. Default: the repository's registry/models.yaml.
     ai_models_file: Path = REPOSITORY_REGISTRY
     ai_request_timeout_seconds: float = Field(default=60.0, ge=1, le=300)
@@ -174,6 +185,32 @@ class Settings(BaseSettings):
                 "openai_api_key looks wrong (too short); leave it unset until you have a real key"
             )
         return value
+
+    @field_validator("gemini_api_key")
+    @classmethod
+    def _plausible_gemini_key(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and len(value.get_secret_value().strip()) < 20:
+            raise ValueError(
+                "gemini_api_key looks wrong (too short); leave it unset until you have a real key"
+            )
+        return value
+
+    @field_validator("gemini_model")
+    @classmethod
+    def _plain_gemini_model(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return None
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", value):
+            raise ValueError(
+                "gemini_model must be a plain model id (letters, digits, dots, dashes, underscores)"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def _gemini_provider_needs_a_key_and_model(self) -> Self:
+        if self.ai_provider == "gemini" and (self.gemini_api_key is None or self.gemini_model is None):
+            raise ValueError("ai_provider=gemini requires GEMINI_API_KEY and GEMINI_MODEL")
+        return self
 
     @model_validator(mode="after")
     def _openai_provider_needs_a_key(self) -> Self:

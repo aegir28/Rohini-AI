@@ -83,9 +83,11 @@ _AI_ENDPOINTS = re.compile(
 # The only files that may name a provider endpoint: the adapter, the settings default, the tests of both.
 _ENDPOINT_ALLOWLIST = {
     "backend/app/ai/providers/openai.py",
+    "backend/app/ai/providers/gemini.py",
     "backend/app/core/config.py",
     "backend/tests/unit/test_ai_openai_adapter.py",
     "backend/tests/unit/test_luna_provider.py",
+    "backend/tests/unit/test_gemini_provider.py",
     "backend/tests/unit/test_ai_config.py",
 }
 _AI_SQL = re.compile(r"(?i)\bcreate\s+extension\b[^;]*\bvector\b|\bvector\s*\(\s*\d+\s*\)")
@@ -102,7 +104,7 @@ _AI_ALLOWLIST = {
     "scripts/repo_guards.py",
     "backend/tests/unit/test_repo_guards.py",
 }
-# The single variable the OpenAI key is read from (backend OPENAI_API_KEY). It may be NAMED only where the key is
+# The variables the provider keys are read from (backend OPENAI_API_KEY and GEMINI_API_KEY). It may be NAMED only where the key is
 # declared and documented: the settings that read it, the operator status text, the example env file, the Render blueprint and the tests
 # that set it. Anywhere else
 # (code reading os.environ, the frontend, n8n, other config) the bare name is still refused.
@@ -116,6 +118,7 @@ _KEY_NAME_ALLOWLIST = {
     "backend/tests/unit/test_privacy_bypass.py",
     "backend/tests/unit/test_secret_leaks.py",
     "backend/tests/unit/test_luna_provider.py",
+    "backend/tests/unit/test_gemini_provider.py",
 }
 # Docs may describe the future AI phase.
 _DOC_SUFFIXES = {".md"}
@@ -132,9 +135,13 @@ _CLOUD_FORBIDDEN = re.compile(
 _CLOUD_SECRET_NAMES = ("SUPABASE_ACCESS_TOKEN", "SUPABASE_DB_PASSWORD")
 
 
+_ALLOWED_KEY_NAMES = {"OPENAI_API_KEY", "GEMINI_API_KEY"}
+
+
 def _only_openai_key_name(line: str) -> bool:
-    """True if the only provider key name on the line is OPENAI_API_KEY."""
-    return {m.group(0) for m in _AI_ENV_NAMES.finditer(line)} <= {"OPENAI_API_KEY"}
+    """True if every provider key name on the line is one the backend settings may read (OPENAI_API_KEY for the
+    OpenAI adapter, GEMINI_API_KEY for the Gemini adapter)."""
+    return {m.group(0) for m in _AI_ENV_NAMES.finditer(line)} <= _ALLOWED_KEY_NAMES
 
 
 def check_cloud_deploy(text: str) -> list[str]:
@@ -256,7 +263,7 @@ def scan(files: dict[str, str]) -> list[Finding]:
                         "ai-boundary",
                         path,
                         number,
-                        "AI provider key name outside the settings (only OPENAI_API_KEY, in the settings)",
+                        "AI provider key name outside the settings (only OPENAI_API_KEY or GEMINI_API_KEY, in the settings)",
                     )
                 )
             if suffix == ".sql" and path not in _VECTOR_SQL_ALLOWLIST and _AI_SQL.search(line):
