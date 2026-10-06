@@ -24,7 +24,7 @@ Backend (Render). Names only; never commit values.
 | `ADVISORAI_AI_REQUEST_TIMEOUT_SECONDS`, `ADVISORAI_AI_MAX_ATTEMPTS`, `ADVISORAI_AI_SCHEMA_RETRIES` | bounded retries (never infinite) | 60 / 3 / 1 |
 | `ADVISORAI_ADMIN_USER_IDS` | Supabase user ids allowed to read `GET /api/v1/admin/metrics` | empty |
 | `ADVISORAI_EVIDENCE_RETRIEVAL` | `off` or `pgvector` (synthetic reference library, local embedder) | `off` |
-| `ADVISORAI_OCR_ENGINE` | `none` or `tesseract` (local binary, not installed on Render) | `none` |
+| `ADVISORAI_OCR_ENGINE` | `tesseract` (Render: installed by the Dockerfile, startup fails if missing), `auto`, `none` | `tesseract` on Render |
 
 n8n holds **no provider key and never calls a provider**: it only calls this backend through the signed (HMAC)
 endpoints. Its variables are in `docs/n8n.md` / `docs/n8n-cloud.md`.
