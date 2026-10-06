@@ -53,6 +53,20 @@ providers:
       checked_on: "2026-10-03"
       notes: "Search excerpt only (official domain blocked). Abuse-monitoring logs up to 30 days by default; Zero Data Retention / Modified Abuse Monitoring need OpenAI approval. Not held by this project. UNVERIFIED, DISABLED."
 
+  gemini:
+    data_handling:
+      zero_retention: unverified           # NOT zero retention, and not verified by this project
+      privacy_status: unverified
+      retention_status: unverified         # (documented: paid quota is logged for a limited time for abuse monitoring)
+      training_status: unverified          # (documented: unpaid quota content may be used to improve Google products)
+      zdr_status: requestable              # paid quota: no product training, but prompts are logged for a limited time; ZDR needs Google's approval
+      verification_source: null
+      verified_at: null
+      approval_reference: null
+      source: https://ai.google.dev/terms   # where the finding came from (a search summary; the page was not opened)
+      checked_on: "2026-10-06"
+      notes: "TEMPORARY candidate for synthetic-data testing only. Unpaid quota: Google may use submitted content to improve its products and humans may review it. Paid quota: not used to improve products; logged for a limited time for abuse monitoring. Zero retention would need Google's approval for the project, which this project does not hold. The privacy gate refuses an unverified provider in every data mode, so this provider cannot run until the owner records a verification or makes an explicit, separate decision about a synthetic-test-only state. UNVERIFIED, DISABLED."
+
 # Task classes -> ordered candidates (fallback). {tier: N} means "tier N of the ACTIVE provider"; add
 # {provider: X, tier: N} or {model: id} entries for a second provider or model. A candidate that is disabled,
 # unpriced-and-budgeted, or not configured is skipped, never guessed. The first success wins; a candidate that
@@ -77,6 +91,11 @@ routes:
     1: gpt-6-luna
     2: gpt-6-luna
     3: gpt-6-luna
+  gemini:
+    # The model id is set when the owner picks it (and GEMINI_MODEL must equal it). Never guessed here.
+    1: REPLACE_ME_GEMINI_MODEL_ID
+    2: REPLACE_ME_GEMINI_MODEL_ID
+    3: REPLACE_ME_GEMINI_MODEL_ID
 
 models:
   fake-small:
@@ -104,6 +123,14 @@ models:
     provider: openai
     enabled: false                         # stays false until ZDR is approved and the provider is `verified`
     priced: false                          # no price from an official page yet: cost is unknown, the budget guard refuses it
+    input_per_mtok_usd: 0
+    output_per_mtok_usd: 0
+    max_output_tokens: 4096
+    pricing: {currency: null, pricing_source: null, verified_at: null}   # unverified: no price, no source
+  REPLACE_ME_GEMINI_MODEL_ID:
+    provider: gemini
+    enabled: false
+    priced: false
     input_per_mtok_usd: 0
     output_per_mtok_usd: 0
     max_output_tokens: 4096

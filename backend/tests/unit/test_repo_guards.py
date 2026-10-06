@@ -87,7 +87,7 @@ def test_environment_files_cannot_be_committed_but_the_example_can() -> None:
         ("backend/.env.example", "ANTHROPIC_API_KEY="),
         ("backend/app/ai/factory.py", "key = OPENAI_API_KEY"),
         ("n8n/flow.yaml", "OPENAI_API_KEY"),
-        ("backend/app/core/config.py", "gemini_key = os.environ['GEMINI_API_KEY']"),
+        ("backend/app/services/x.py", "gemini_key = os.environ['GEMINI_API_KEY']"),
         ("supabase/migrations/9.sql", "create extension if not exists vector with schema extensions;"),
         ("supabase/migrations/9.sql", "embedding vector(1536)"),
     ],
@@ -124,6 +124,20 @@ def test_the_gateway_may_exist_but_a_provider_endpoint_outside_the_adapter_may_n
     assert rules({"backend/.env.example": "OPENAI_API_KEY="}) == set()
     assert rules({"render.yaml": "- {key: OPENAI_API_KEY, sync: false}"}) == set()
     assert "ai-boundary" in rules({"backend/app/core/config.py": "ANTHROPIC_API_KEY"})
+    # The Gemini key is read in the settings only, like the OpenAI one; a provider endpoint stays in its adapter.
+    assert rules({"backend/app/core/config.py": 'AliasChoices("GEMINI_API_KEY")'}) == set()
+    assert rules({"backend/.env.example": "GEMINI_API_KEY="}) == set()
+    assert "ai-boundary" in rules({"backend/app/ai/gateway.py": "GEMINI_API_KEY"})
+    assert "ai-boundary" in rules({"frontend/src/x.ts": "process.env.GEMINI_API_KEY"})
+    assert (
+        rules(
+            {"backend/app/ai/providers/gemini.py": 'URL = "https://generativelanguage.googleapis.com/v1beta"'}
+        )
+        == set()
+    )
+    assert "ai-boundary" in rules(
+        {"backend/app/services/x.py": 'URL = "https://generativelanguage.googleapis.com/v1beta"'}
+    )
     assert "ai-boundary" in rules({"backend/app/x.py": 'os.environ["OPENAI_API_KEY"]'})
 
 

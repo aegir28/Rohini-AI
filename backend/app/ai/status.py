@@ -64,6 +64,43 @@ def activation_checklist(settings: Settings) -> list[Check]:
         else:
             detail = "entered" if not unpriced else "not entered for " + ", ".join(unpriced)
             checks.append(Check("openai prices", not unpriced, detail, PROVIDER))
+        # Gemini: a temporary candidate for synthetic-data testing. Read-only facts; nothing here enables it.
+        gemini = registry.provider_policy("gemini")
+        gemini_models = registry.configured("gemini")
+        checks.append(
+            Check(
+                "gemini key and model",
+                settings.gemini_api_key is not None and settings.gemini_model is not None,
+                "GEMINI_API_KEY and GEMINI_MODEL are "
+                + (
+                    "set"
+                    if settings.gemini_api_key is not None and settings.gemini_model is not None
+                    else "not both set"
+                ),
+                PROVIDER,
+            )
+        )
+        checks.append(
+            Check(
+                "gemini routed model",
+                bool(gemini_models),
+                "configured"
+                if gemini_models
+                else "model disabled or placeholder (set the real id and official price)",
+                PROVIDER,
+            )
+        )
+        checks.append(
+            Check(
+                "gemini privacy gate",
+                gemini.permitted,
+                "verified in the registry"
+                if gemini.permitted
+                else "refused: the registry does not hold a verification and the gate has no synthetic-data "
+                "exception. Using Gemini for synthetic tests needs an explicit owner decision, not a setting",
+                POLICY,
+            )
+        )
     except AIConfigError as exc:
         checks.append(Check("model registry", False, exc.code, PROVIDER))
     readiness = SpecialtyRegistry.from_file().readiness(PromptStore())
