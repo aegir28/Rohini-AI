@@ -23,7 +23,8 @@ backups, agreements and a security review, and a migration + ADR that lifts the 
 
 1. **Supabase project** (free). Region of your choice for the synthetic demo. In *Authentication → Providers*: enable
    Google with your own OAuth client; disable email sign-ups and anonymous sign-ins. Add the Netlify URL to the
-   redirect allow-list.
+   redirect allow-list. A reviewer's demo account uses the Email provider: see `docs/demo-account.md` for the
+   exact settings and how to create and delete that user (no service-role key is needed).
 2. **Migrations:** run the manual **Supabase Cloud deployment** workflow (next section), or by hand `supabase link --project-ref <ref>` then `supabase db push`. The last migration of each phase
    *fails the push* if RLS, grants or roles are not as designed.
 3. **Database logins.** The migrations create `app_backend` and `app_system` **without passwords**. Set two

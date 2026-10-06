@@ -30,7 +30,7 @@ export const en = {
   "nav.safety": "Safety",
 
   // ── Case tabs ──────────────────────────────────────
-  "tab.overview": "Overview",
+  "tab.overview": "Conversation",
   "tab.analysis": "Analysis",
   "tab.report": "Report",
   "tab.questions": "Questions",

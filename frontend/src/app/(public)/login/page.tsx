@@ -7,10 +7,11 @@ import { LogoMark } from "@/components/layout/logo";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
+import { PasswordSignInForm } from "@/features/auth/password-sign-in";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { status } = useAuth();
+  const { status, mode } = useAuth();
   useEffect(() => {
     if (status === "authed") router.replace("/home");
   }, [status, router]);
@@ -25,6 +26,16 @@ export default function LoginPage() {
       </div>
       <div className="w-full space-y-4">
         <GoogleSignInButton />
+        {mode === "supabase" && (
+          <>
+            <div role="separator" className="flex items-center gap-3 text-sm text-muted-foreground">
+              <span aria-hidden className="h-px flex-1 bg-border" />
+              or sign in with email
+              <span aria-hidden className="h-px flex-1 bg-border" />
+            </div>
+            <PasswordSignInForm />
+          </>
+        )}
         <p className="text-sm text-muted-foreground">
           New here?{" "}
           <Link href="/signup" className="font-medium text-primary underline underline-offset-4">Create your space</Link>

@@ -10,7 +10,11 @@ import { useQuery } from "@/lib/use-query";
 
 export const useCases = () => useQuery("cases", () => api.listCases());
 export const useCase = (id: string) => useQuery(`case:${id}`, () => api.getCase(id));
-export const useCaseOverview = (id: string) => useQuery(`overview:${id}`, () => api.getCaseOverview(id));
+/** A case that is being reviewed is re-read until it finishes, so its conversation turns into results by itself. */
+export const useCaseOverview = (id: string) =>
+  useQuery(`overview:${id}`, () => api.getCaseOverview(id), {
+    refetchInterval: (o) => (o && o.summary.status === "processing" ? 1500 : false),
+  });
 export const useDocuments = (id: string) => useQuery(`docs:${id}`, () => api.getDocuments(id));
 export const useTimeline = (id: string) => useQuery(`timeline:${id}`, () => api.getTimeline(id));
 export const usePerspectives = (id: string) => useQuery(`persp:${id}`, () => api.getPerspectives(id));

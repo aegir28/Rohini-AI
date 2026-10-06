@@ -1,0 +1,106 @@
+"use client";
+
+import { useId, useState } from "react";
+import { MailCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { MIN_NEW_PASSWORD_CHARS, validateSignUp, type SignUpErrors } from "@/lib/auth/credentials";
+import { useAuth } from "./auth-context";
+
+/**
+ * Create an account with email and password. Needs the consent box to be ticked on the page first (the same notice
+ * as for Google). Shown only with the real sign-in service. Like sign-in, the password stays in this component's
+ * state until the form is sent and is cleared after a failure.
+ */
+export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) {
+  const { mode, signUpWithPassword } = useAuth();
+  const ids = { email: useId(), password: useId(), hint: useId(), emailErr: useId(), passwordErr: useId() };
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fields, setFields] = useState<SignUpErrors>({});
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  if (mode !== "supabase") return null;
+
+  if (sentTo) {
+    return (
+      <div role="status" className="space-y-2 rounded-2xl bg-secondary/60 p-5 text-left">
+        <p className="flex items-center gap-2 font-heading text-xl">
+          <MailCheck aria-hidden className="size-5 text-primary" /> Check your email
+        </p>
+        <p className="text-muted-foreground">
+          We sent a link to <span className="font-medium text-foreground">{sentTo}</span>. Open it to finish creating your
+          space, then sign in.
+        </p>
+      </div>
+    );
+  }
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    const invalid = validateSignUp(email, password, consentGiven);
+    setFields(invalid);
+    setMessage(null);
+    if (invalid.email || invalid.password || invalid.consent) return;
+    setBusy(true);
+    const result = await signUpWithPassword(email, password, consentGiven);
+    setBusy(false);
+    if (result.ok) {
+      setPassword("");
+      // With confirmation switched off the session already exists and the page leaves for /home by itself.
+      if (result.needsConfirmation) setSentTo(email.trim());
+      return;
+    }
+    setFields(result.fields ?? {});
+    setMessage(result.message);
+    setPassword("");
+  };
+
+  return (
+    <form onSubmit={submit} noValidate aria-label="Create an account with email" className="space-y-4 text-left">
+      <div className="space-y-2">
+        <Label htmlFor={ids.email}>Email</Label>
+        <Input
+          id={ids.email}
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          aria-invalid={fields.email ? true : undefined}
+          aria-describedby={fields.email ? ids.emailErr : undefined}
+          className="h-12 rounded-xl bg-card px-4 text-base"
+        />
+        {fields.email && <p id={ids.emailErr} className="text-sm font-medium text-destructive">{fields.email}</p>}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={ids.password}>Choose a password</Label>
+        <Input
+          id={ids.password}
+          type="password"
+          name="new-password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          aria-invalid={fields.password ? true : undefined}
+          aria-describedby={`${ids.hint}${fields.password ? ` ${ids.passwordErr}` : ""}`}
+          className="h-12 rounded-xl bg-card px-4 text-base"
+        />
+        <p id={ids.hint} className="text-sm text-muted-foreground">At least {MIN_NEW_PASSWORD_CHARS} characters. A passphrase works well.</p>
+        {fields.password && <p id={ids.passwordErr} className="text-sm font-medium text-destructive">{fields.password}</p>}
+      </div>
+      {fields.consent && <p role="alert" className="text-sm font-medium text-destructive">Tick the box above first. {fields.consent}</p>}
+      {message && <p role="alert" className="rounded-xl bg-urgent-soft px-4 py-3 text-sm font-medium">{message}</p>}
+      <Button type="submit" size="lg" className="h-14 w-full rounded-2xl text-base" disabled={busy || !consentGiven}>
+        {busy ? "Creating…" : "Create my space"}
+      </Button>
+    </form>
+  );
+}
