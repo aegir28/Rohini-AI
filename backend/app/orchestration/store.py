@@ -119,6 +119,12 @@ class OrchestrationStore(Protocol):
     async def get_artifact(self, run_id: uuid.UUID, kind: str, key: str = "-") -> Artifact | None: ...
     async def list_artifacts(self, run_id: uuid.UUID, kind: str) -> list[Artifact]: ...
     async def load_case_inputs(self, run_id: uuid.UUID) -> CaseInputs | None: ...
+    async def mark_document_unreadable(
+        self, run_id: uuid.UUID, document_id: uuid.UUID, reason: str, ocr_confidence: float | None
+    ) -> bool:
+        """Flag a document of the run's case as needing attention (fixed reason code, no text). True if changed."""
+        ...
+
     async def finish_run(
         self, run_id: uuid.UUID, status: str, failure: dict[str, str] | None, warnings: list[str]
     ) -> None: ...
@@ -144,6 +150,8 @@ class InMemoryOrchestrationStore:
         self.runs: dict[uuid.UUID, _MemRun] = {}
         self.artifacts: dict[tuple[uuid.UUID, str, str], Artifact] = {}
         self.inputs: dict[uuid.UUID, CaseInputs] = {}  # case id -> inputs (seeded by tests)
+        # document id -> (reason, ocr confidence): what the run reported as unreadable
+        self.document_marks: dict[str, tuple[str, float | None]] = {}
         # case id -> the second doctor's document inputs, read by `second_opinion` runs only (mirrors documents.role).
         self.second_opinion_inputs: dict[uuid.UUID, CaseInputs] = {}
 
@@ -231,6 +239,14 @@ class InMemoryOrchestrationStore:
             for (r, k, _), a in sorted(self.artifacts.items(), key=lambda i: i[0][2])
             if r == run_id and k == kind
         ]
+
+    async def mark_document_unreadable(
+        self, run_id: uuid.UUID, document_id: uuid.UUID, reason: str, ocr_confidence: float | None
+    ) -> bool:
+        if run_id not in self.runs or self.runs[run_id].record.status not in ("queued", "running"):
+            return False
+        self.document_marks[str(document_id)] = (reason, ocr_confidence)
+        return True
 
     async def load_case_inputs(self, run_id: uuid.UUID) -> CaseInputs | None:
         run = self.runs.get(run_id)
@@ -484,6 +500,18 @@ class PostgresOrchestrationStore:
                 .all()
             )
         return [_artifact(r) for r in rows]
+
+    async def mark_document_unreadable(
+        self, run_id: uuid.UUID, document_id: uuid.UUID, reason: str, ocr_confidence: float | None
+    ) -> bool:
+        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+            changed = (
+                await conn.execute(
+                    text("select public.mark_document_unreadable(:r, :d, :why, cast(:c as numeric))"),
+                    {"r": run_id, "d": document_id, "why": reason, "c": ocr_confidence},
+                )
+            ).scalar_one()
+        return bool(changed)
 
     async def load_case_inputs(self, run_id: uuid.UUID) -> CaseInputs | None:
         async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:

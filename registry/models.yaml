@@ -1,10 +1,11 @@
 # Model registry: which concrete model serves which tier, per provider, and what it costs.
 # Read by backend/app/ai/registry.py. Provider is chosen by ADVISORAI_AI_PROVIDER ("fake" by default).
 #
-# TOMORROW: set the `model` of each openai route and the prices of each openai model (see
-# docs/handoff-ai-phase.md, "Enabling real calls"). An openai route whose model is still the REPLACE_ME
-# placeholder, or whose model is not `enabled`, is refused with `model_not_configured`: the gateway never
-# guesses a model name and never silently falls back to another provider.
+# The intended primary model is GPT-6 Luna (`gpt-6-luna`, OpenAI Responses API). It is DISABLED and UNPRICED here:
+# Zero Data Retention approval is pending and no price has been verified from an official page. An openai route
+# whose model is a REPLACE_ME placeholder, or whose model is not `enabled`, is refused with `model_not_configured`:
+# the gateway never guesses a model name and never silently falls back to another provider. To go live later:
+# docs/provider-integration.md ("Enabling GPT-6 Luna").
 #
 # Prices are USD per 1,000,000 tokens. `priced: false` means "price not entered yet": usage is still counted,
 # the cost is recorded as unknown (NULL) instead of an invented number.
@@ -23,6 +24,8 @@ tiers:
 #   requestable    the provider's official documentation says it is available on approval; we do NOT hold it
 #   unverified     nothing is known
 #   unsuitable     cannot meet the privacy requirement: never used
+#   synthetic_test_only  NOT zero-retention and never verified: callable for SYNTHETIC data only (data_mode=synthetic_only) AND
+#                  only when the deployment explicitly opts in (Gemini: ADVISORAI_GEMINI_SYNTHETIC_ONLY=true). Never for real data.
 #   not_applicable no data leaves the process (the offline fake provider)
 # There is NO setting that lets an unverified provider run: not for synthetic data, not by environment variable,
 # not by pointing the backend at another registry file. A provider is usable only if it is `not_applicable` (the
@@ -52,6 +55,20 @@ providers:
       checked_on: "2026-10-03"
       notes: "Search excerpt only (official domain blocked). Abuse-monitoring logs up to 30 days by default; Zero Data Retention / Modified Abuse Monitoring need OpenAI approval. Not held by this project. UNVERIFIED, DISABLED."
 
+  gemini:
+    data_handling:
+      zero_retention: synthetic_test_only  # NOT zero retention and NEVER verified: usable for SYNTHETIC data only, and only with the deployment's opt-in
+      privacy_status: unverified
+      retention_status: unverified         # (documented: paid quota is logged for a limited time for abuse monitoring)
+      training_status: unverified          # (documented: unpaid quota content may be used to improve Google products)
+      zdr_status: requestable              # paid quota: no product training, but prompts are logged for a limited time; ZDR needs Google's approval
+      verification_source: null
+      verified_at: null
+      approval_reference: null
+      source: https://ai.google.dev/terms   # where the finding came from (a search summary; the page was not opened)
+      checked_on: "2026-10-06"
+      notes: "TEMPORARY candidate for synthetic-data testing ONLY. Unpaid quota: Google may use submitted content to improve its products and humans may review it. Paid quota: not used to improve products; logged for a limited time for abuse monitoring. Zero retention would need Google's approval, which this project does not hold, so Gemini is never verified and never for real or patient data. It may be called only when ALL hold: ai_provider=gemini, data_mode=synthetic_only and ADVISORAI_GEMINI_SYNTHETIC_ONLY=true (off by default). Any other configuration is refused."
+
 # Task classes -> ordered candidates (fallback). {tier: N} means "tier N of the ACTIVE provider"; add
 # {provider: X, tier: N} or {model: id} entries for a second provider or model. A candidate that is disabled,
 # unpriced-and-budgeted, or not configured is skipped, never guessed. The first success wins; a candidate that
@@ -73,9 +90,15 @@ routes:
     2: fake-medium
     3: fake-large
   openai:
-    1: REPLACE_ME_TIER1_MODEL_ID
-    2: REPLACE_ME_TIER2_MODEL_ID
-    3: REPLACE_ME_TIER3_MODEL_ID
+    1: gpt-6-luna
+    2: gpt-6-luna
+    3: gpt-6-luna
+  gemini:
+    # One model for every tier. GEMINI_MODEL must equal this id EXACTLY (checked at startup and again by the adapter
+    # before anything is sent). Synthetic data only: see the `gemini` provider record above.
+    1: gemini-3.6-flash
+    2: gemini-3.6-flash
+    3: gemini-3.6-flash
 
 models:
   fake-small:
@@ -99,27 +122,32 @@ models:
     input_per_mtok_usd: 5.00
     output_per_mtok_usd: 20.00
     max_output_tokens: 4096
-  REPLACE_ME_TIER1_MODEL_ID:
+  gpt-6-luna:
     provider: openai
-    enabled: false
-    priced: false
+    enabled: false                         # stays false until ZDR is approved and the provider is `verified`
+    priced: false                          # no price from an official page yet: cost is unknown, the budget guard refuses it
     input_per_mtok_usd: 0
     output_per_mtok_usd: 0
     max_output_tokens: 4096
     pricing: {currency: null, pricing_source: null, verified_at: null}   # unverified: no price, no source
-  REPLACE_ME_TIER2_MODEL_ID:
-    provider: openai
-    enabled: false
-    priced: false
-    input_per_mtok_usd: 0
-    output_per_mtok_usd: 0
+  # Gemini 3.6 Flash. Sources, read by the owner on 2026-10-06:
+  #   models:  https://ai.google.dev/gemini-api/docs/models
+  #   pricing: https://ai.google.dev/gemini-api/docs/pricing
+  # Standard pricing at that date, per 1M tokens:
+  #   Free tier ................ $0 input / $0 output
+  #   Paid, through 2026-12-31 .. $0.75 input / $3.75 output   <- recorded below
+  #   Paid, from 2027-01-01 ..... $1.50 input / $7.50 output   <- UPDATE THESE TWO NUMBERS on that date
+  # The prototype test runs on the FREE tier, so real spend is $0. The free tier is NOT a production price:
+  # the ledger and the budget guard deliberately count the PAID price, so cost accounting never assumes free
+  # usage. Free-tier content may be used by Google to improve its products, so SYNTHETIC DATA ONLY is mandatory.
+  # A test fails from 2027-01-01 until the numbers below are updated.
+  # Enabled only because the provider is recorded `synthetic_test_only`: it is usable for synthetic data only, with
+  # the deployment's explicit opt-in, and never for real or patient data.
+  gemini-3.6-flash:
+    provider: gemini
+    enabled: true
+    priced: true
+    input_per_mtok_usd: 0.75
+    output_per_mtok_usd: 3.75
     max_output_tokens: 4096
-    pricing: {currency: null, pricing_source: null, verified_at: null}
-  REPLACE_ME_TIER3_MODEL_ID:
-    provider: openai
-    enabled: false
-    priced: false
-    input_per_mtok_usd: 0
-    output_per_mtok_usd: 0
-    max_output_tokens: 4096
-    pricing: {currency: null, pricing_source: null, verified_at: null}
+    pricing: {currency: USD, pricing_source: "https://ai.google.dev/gemini-api/docs/pricing", verified_at: "2026-10-06"}

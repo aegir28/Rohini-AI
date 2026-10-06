@@ -15,8 +15,9 @@ Services (database, JWT verifier, audit writer, storage) are built from settings
 """
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import Any
 
 import httpx
 from fastapi import FastAPI
@@ -24,7 +25,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.ai.factory import build_gateway
-from app.ai.usage import PostgresReservationStore, PostgresSpendReader, PostgresUsageSink
+from app.ai.usage import (
+    PostgresDailySpendReader,
+    PostgresReservationStore,
+    PostgresSpendReader,
+    PostgresUsageSink,
+)
 from app.api.internal_orchestrator import router as internal_orchestrator
 from app.api.router import api_v1
 from app.audit.writer import AuditWriter
@@ -36,6 +42,7 @@ from app.core.logging import configure_logging
 from app.core.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
 from app.core.security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from app.db.database import Database, create_engine
+from app.metrics.admin import PostgresMetricsReader
 from app.openapi import DESCRIPTION, install_openapi
 from app.schemas import ErrorEnvelope
 from app.services.cases import CaseService
@@ -104,6 +111,11 @@ def create_app(
         sink=PostgresUsageSink(database) if database is not None else None,
         audit=audit,
         spend_reader=PostgresSpendReader(database) if database is not None else None,
+        daily_reader=(
+            PostgresDailySpendReader(database)
+            if database is not None and settings.system_database_url is not None
+            else None
+        ),
         # With the system database configured the reservation is atomic across every backend process.
         reservation_store=(
             PostgresReservationStore(database)
@@ -131,8 +143,26 @@ def create_app(
     )
 
     orchestration, analysis_starter = None, None
+    reference_kwargs: dict[str, Any] = {}
+    reference_sync: Callable[[], Awaitable[int]] | None = None
+    if settings.evidence_retrieval == "pgvector" and database is not None:
+        from app.evidence.embedding import HashingEmbedder
+        from app.evidence.library import load_library
+        from app.evidence.vector import PgVectorRetriever, sync_library
+
+        embedder, library, db = HashingEmbedder(), load_library(), database
+        reference_kwargs = {
+            "reference_retriever": PgVectorRetriever(db, embedder),
+            "embedder": embedder,
+            "library_version": library.library_version,
+        }
+
+        async def reference_sync() -> int:
+            return await sync_library(db, embedder, library)
+
     if settings.n8n_enabled and database is not None and settings.n8n_hmac_secret is not None:
         from app.agents.registry import SpecialtyRegistry
+        from app.docintel.ocr import build_text_extractor
         from app.orchestration.n8n_client import HttpN8nClient
         from app.orchestration.policy import OrchestrationPolicy
         from app.orchestration.service import OrchestrationService
@@ -152,6 +182,8 @@ def create_app(
             SignalExtractor.from_file(),
             workflow_defs,
             storage=storage,
+            text_extractor=build_text_extractor(settings.ocr_engine, settings.ocr_min_confidence),
+            **reference_kwargs,
         )
         if settings.n8n_webhook_url is not None:
             analysis_starter = AnalysisStarter(
@@ -169,6 +201,8 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         stop = asyncio.Event()
+        if reference_sync is not None:
+            await reference_sync()  # idempotent; a failure stops startup rather than serving without evidence
         task = asyncio.create_task(worker.run_forever(stop)) if worker is not None else None
         yield
         if task is not None:
@@ -221,6 +255,11 @@ def create_app(
     app.state.definitions = definitions
     app.state.orchestration = orchestration
     app.state.analysis_starter = analysis_starter
+    app.state.metrics_reader = (
+        PostgresMetricsReader(database)
+        if database is not None and settings.system_database_url is not None
+        else None
+    )
     register_exception_handlers(app)
     app.include_router(api_v1)
     app.include_router(internal_orchestrator)

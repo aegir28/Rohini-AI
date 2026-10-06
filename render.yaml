@@ -18,6 +18,7 @@ services:
       - {key: ADVISORAI_WORKER_ENABLED, value: "false"}   # no node types exist before the AI phase
       - {key: ADVISORAI_STORAGE_BUCKET, value: case-documents}
       - {key: FORWARDED_ALLOW_IPS, value: "10.0.0.0/8"}   # Render's internal proxy range; confirm for your region
+      - {key: ADVISORAI_ADMIN_USER_IDS, sync: false}            # optional: admin user ids for GET /api/v1/admin/metrics
       - {key: ADVISORAI_CORS_ORIGINS, sync: false}              # comma-separated explicit origins, no trailing slash, no *; REPLACES the localhost default, so list every origin
       - {key: ADVISORAI_DATABASE_URL, sync: false}               # postgresql+asyncpg://app_backend:...@<pooler>/postgres
       - {key: ADVISORAI_SYSTEM_DATABASE_URL, sync: false}        # a DIFFERENT login: app_system
@@ -26,8 +27,11 @@ services:
       - {key: ADVISORAI_SUPABASE_JWT_ISSUER, sync: false}        # https://<project>.supabase.co/auth/v1
       - {key: ADVISORAI_SUPABASE_SERVICE_ROLE_KEY, sync: false}  # backend only; Storage API; never the frontend
       - {key: ADVISORAI_AUDIT_IP_HMAC_SECRET, sync: false}       # >= 32 random characters
+      - {key: ADVISORAI_OCR_ENGINE, value: tesseract}            # installed by backend/Dockerfile; startup fails if missing
+      - {key: ADVISORAI_EVIDENCE_RETRIEVAL, value: "off"}          # set to `pgvector` AFTER migration 20261013000001 is applied to Supabase (startup loads the synthetic library)
       - {key: ADVISORAI_AI_PROVIDER, value: fake}                # switch to `openai` only with a key and real model ids
-      - {key: ADVISORAI_OPENAI_API_KEY, sync: false}             # backend only; leave unset until real calls are enabled
+      - {key: GEMINI_API_KEY, sync: false}             # backend only; leave unset (Gemini needs ADVISORAI_GEMINI_SYNTHETIC_ONLY=true and synthetic data mode; off by default)
+      - {key: OPENAI_API_KEY, sync: false}             # backend only; leave unset until real calls are enabled
       # n8n orchestration (docs/n8n.md, docs/deployment.md). With n8n enabled the app REFUSES TO START until both
       # values below are set (config.py validates them; the webhook must be https in production). The skew (300 s)
       # and request timeout (10 s) keep their defaults from config.py and are deliberately not repeated here.

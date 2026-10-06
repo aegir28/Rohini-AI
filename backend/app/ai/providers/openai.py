@@ -70,6 +70,7 @@ class OpenAIProvider:
         base_url: str = DEFAULT_BASE_URL,
         client: httpx.AsyncClient | None = None,
         strict_schema: bool = False,
+        reasoning_effort: str | None = None,
     ) -> None:
         if not api_key.get_secret_value():
             raise ValueError("an API key is required to build the OpenAI adapter")
@@ -81,6 +82,7 @@ class OpenAIProvider:
         self._base_url = base_url.rstrip("/")
         self._client = client or httpx.AsyncClient(follow_redirects=False)
         self._strict = strict_schema
+        self._effort = None if reasoning_effort in (None, "none") else reasoning_effort
 
     def __repr__(self) -> str:  # never show the key, even by accident
         return f"OpenAIProvider(base_url={self._base_url!r}, key=[redacted])"
@@ -92,6 +94,9 @@ class OpenAIProvider:
             "max_output_tokens": request.max_output_tokens,
             "store": False,
         }
+        effort = request.reasoning_effort or self._effort
+        if effort and effort != "none":
+            payload["reasoning"] = {"effort": effort}
         if request.response_schema is not None:
             payload["text"] = {
                 "format": {

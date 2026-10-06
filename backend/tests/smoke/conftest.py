@@ -284,7 +284,7 @@ def stack(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Stack]:
             else {}
         ),
         # A provider key that exists ONLY here. The fake provider never reads it; the test proves n8n never sees it.
-        "ADVISORAI_OPENAI_API_KEY": CANARY_PROVIDER_KEY,
+        "OPENAI_API_KEY": CANARY_PROVIDER_KEY,
         "ADVISORAI_CORS_ORIGINS": "http://localhost:3000",
     }
     n8n = N8n(Path(os.environ[ENV_N8N]), workdir / "n8n", PORT_N8N, base)

@@ -1,0 +1,18 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: pediatric_fever_rash
+title: A young child with a fever and a rash
+synthetic: true
+concern: My child had a fever and a rash and I want to know what to ask the paediatrician.
+age: 5
+sex: F
+document:
+  facts:
+    - {category: symptom, text: "Fever for three days"}
+    - {category: symptom, text: "Red rash on the trunk"}
+    - {category: lab_result, text: "White cell count 14 x10^9/L", value: "14", unit: "x10^9/L", date: "9 June 2026"}
+    - {category: medication, text: "Paracetamol syrup when needed"}
+expect:
+  missing: ["dose"]
+  routing_required: [pediatrics, general_medicine]
+  routing_acceptable: [infectious_disease, dermatology, family_medicine, medication_safety, emergency_medicine]
+  timeline: ["White cell"]

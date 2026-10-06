@@ -54,13 +54,13 @@ unverified live.
 ```bash
 # backend/.env  (git-ignored; copy from backend/.env.example)
 ADVISORAI_AI_PROVIDER=openai
-ADVISORAI_OPENAI_API_KEY=sk-...        # your key
+OPENAI_API_KEY=sk-...        # your key
 ```
 
 - Read once, in `Settings` (`app/core/config.py`) as a `SecretStr`; it never appears in `repr`, logs, errors or
   the frontend. `ADVISORAI_AI_PROVIDER=openai` **without** a key refuses to start. A key shorter than 20
   characters is rejected as obviously wrong.
-- On Render: add `ADVISORAI_OPENAI_API_KEY` as an environment secret (see `docs/deployment.md`). The repo guard
+- On Render: add `OPENAI_API_KEY` as an environment secret (see `docs/deployment.md`). The repo guard
   fails CI if a key-shaped string is committed.
 
 ## 3. Where provider / model configuration lives
@@ -74,8 +74,8 @@ ADVISORAI_OPENAI_API_KEY=sk-...        # your key
 | Per-agent tier and timeout | `registry/agents.yaml` |
 
 Tiers: 1 cheap/fast, 2 reasoning workhorse, 3 highest quality (escalation). In `registry/models.yaml` the three
-`openai` routes point at `REPLACE_ME_TIERn_MODEL_ID` placeholders on purpose: replace the **route** *and* the
-matching **model entry** (same id), set `enabled: true`, enter the two per-million-token prices and `priced: true`,
+`openai` routes point at the intended primary model `gpt-6-luna` (disabled and unpriced on purpose; ZDR approval is
+pending): once approved set `enabled: true` on that **model entry**, enter the two per-million-token prices and `priced: true`,
 **with their official source and date** (`pricing:` block), **and only after the provider itself is VERIFIED in the
 registry with complete evidence** (docs/provider-research.md lists it). The registry refuses to load an enabled model of
 an unverified provider, a priced model without its source/date, a zero price, or a non-USD price; the backend refuses

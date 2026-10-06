@@ -8,8 +8,9 @@ Standard library only. Exit code 1 and a list of findings when a rule is broken.
   secrets    No private keys, service-role/secret keys, provider API keys or committed .env files.
   ai-boundary  The AI gateway (backend/app/ai) is the only door to a model provider, and it speaks plain
              HTTP. So: no provider SDK dependency or import anywhere, no bare provider key names (the key is
-             ADVISORAI_OPENAI_API_KEY, read in settings only), no provider endpoint outside the adapter,
-             config and tests, and no pgvector/vector column (embeddings are not chosen yet). This replaced
+             OPENAI_API_KEY, read in settings only), no provider endpoint outside the adapter,
+             config and tests, and no pgvector/vector column outside the one reviewed reference-evidence migration
+             (a local deterministic embedder; no provider embeddings). This replaced
              the Phase 2 rule that forbade any AI code; the boundary is now "AI only through the gateway".
   cloud-deploy  The manual Supabase Cloud deployment workflow stays manual-only, forward-only, pinned to the
              AdvisorAI project, serialized, and reads its credentials only from GitHub secrets.
@@ -82,17 +83,42 @@ _AI_ENDPOINTS = re.compile(
 # The only files that may name a provider endpoint: the adapter, the settings default, the tests of both.
 _ENDPOINT_ALLOWLIST = {
     "backend/app/ai/providers/openai.py",
+    "backend/app/ai/providers/gemini.py",
     "backend/app/core/config.py",
     "backend/tests/unit/test_ai_openai_adapter.py",
+    "backend/tests/unit/test_luna_provider.py",
+    "backend/tests/unit/test_gemini_provider.py",
     "backend/tests/unit/test_ai_config.py",
 }
 _AI_SQL = re.compile(r"(?i)\bcreate\s+extension\b[^;]*\bvector\b|\bvector\s*\(\s*\d+\s*\)")
+# The single migration allowed to use pgvector: curated synthetic reference chunks (never patient data), embedded by
+# the local deterministic embedder. Any other vector column is a new decision and a new entry here.
+_VECTOR_SQL_ALLOWLIST = {
+    "supabase/migrations/20261013000001_reference_chunks.sql",
+    "supabase/tests/database/10_reference_chunks.test.sql",
+}
 _DEPENDENCY_FILES = {"pyproject.toml", "package.json", "requirements.txt", "requirements-dev.txt"}
 # Files that may name provider env vars: the Supabase CLI's own Studio setting, and the guard + its tests.
 _AI_ALLOWLIST = {
     "supabase/config.toml",
     "scripts/repo_guards.py",
     "backend/tests/unit/test_repo_guards.py",
+}
+# The variables the provider keys are read from (backend OPENAI_API_KEY and GEMINI_API_KEY). It may be NAMED only where the key is
+# declared and documented: the settings that read it, the operator status text, the example env file, the Render blueprint and the tests
+# that set it. Anywhere else
+# (code reading os.environ, the frontend, n8n, other config) the bare name is still refused.
+_KEY_NAME_ALLOWLIST = {
+    "backend/app/core/config.py",
+    "backend/app/ai/status.py",  # tells the operator which variable to set
+    "backend/.env.example",
+    "render.yaml",
+    "backend/tests/smoke/conftest.py",
+    "backend/tests/unit/test_ai_config.py",
+    "backend/tests/unit/test_privacy_bypass.py",
+    "backend/tests/unit/test_secret_leaks.py",
+    "backend/tests/unit/test_luna_provider.py",
+    "backend/tests/unit/test_gemini_provider.py",
 }
 # Docs may describe the future AI phase.
 _DOC_SUFFIXES = {".md"}
@@ -107,6 +133,15 @@ _CLOUD_FORBIDDEN = re.compile(
     r"|\btruncate\b|\bsupabase\s+(?:projects\s+delete|branches\s+delete)\b"
 )
 _CLOUD_SECRET_NAMES = ("SUPABASE_ACCESS_TOKEN", "SUPABASE_DB_PASSWORD")
+
+
+_ALLOWED_KEY_NAMES = {"OPENAI_API_KEY", "GEMINI_API_KEY"}
+
+
+def _only_openai_key_name(line: str) -> bool:
+    """True if every provider key name on the line is one the backend settings may read (OPENAI_API_KEY for the
+    OpenAI adapter, GEMINI_API_KEY for the Gemini adapter)."""
+    return {m.group(0) for m in _AI_ENV_NAMES.finditer(line)} <= _ALLOWED_KEY_NAMES
 
 
 def check_cloud_deploy(text: str) -> list[str]:
@@ -150,7 +185,11 @@ class Finding:
 
 
 N8N_WORKFLOW_DIR = "n8n/workflows/"
-_N8N_ENV_ALLOWED = {"ADVISORAI_N8N_HMAC_SECRET", "ADVISORAI_API_BASE_URL", "ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS"}
+_N8N_ENV_ALLOWED = {
+    "ADVISORAI_N8N_HMAC_SECRET",
+    "ADVISORAI_API_BASE_URL",
+    "ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS",
+}
 _N8N_FORBIDDEN_NODE = re.compile(r"(?i)langchain|openai|anthropic|\.postgres|\.supabase|mongodb|mysql|redis")
 
 
@@ -163,11 +202,12 @@ def check_n8n(text: str) -> list[str]:
         problems.append("an n8n workflow must not hard-code a URL (use ADVISORAI_API_BASE_URL)")
     for node_type in re.findall(r'"type":\s*"([^"]+)"', text):
         if _N8N_FORBIDDEN_NODE.search(node_type):
-            problems.append(f"n8n node type {node_type!r} is a provider or database node (use the backend API)")
+            problems.append(
+                f"n8n node type {node_type!r} is a provider or database node (use the backend API)"
+            )
     for var in sorted(set(re.findall(r"\$env\.([A-Za-z0-9_]+)", text)) - _N8N_ENV_ALLOWED):
         problems.append(f"n8n workflow reads an environment variable that is not on the allow-list: {var}")
     return problems
-
 
 
 def _jwt_role(payload_b64: str) -> str | None:
@@ -215,17 +255,24 @@ def scan(files: dict[str, str]) -> list[Finding]:
                 findings.append(
                     Finding("ai-boundary", path, number, "AI provider SDK import (use the gateway)")
                 )
-            if _AI_ENV_NAMES.search(line):
-                findings.append(
-                    Finding("ai-boundary", path, number, "bare AI provider key name (use the ADVISORAI_ one)")
-                )
-            if suffix == ".sql" and _AI_SQL.search(line):
+            if _AI_ENV_NAMES.search(line) and not (
+                path in _KEY_NAME_ALLOWLIST and _only_openai_key_name(line)
+            ):
                 findings.append(
                     Finding(
                         "ai-boundary",
                         path,
                         number,
-                        "pgvector / vector column (embeddings are not chosen yet)",
+                        "AI provider key name outside the settings (only OPENAI_API_KEY or GEMINI_API_KEY, in the settings)",
+                    )
+                )
+            if suffix == ".sql" and path not in _VECTOR_SQL_ALLOWLIST and _AI_SQL.search(line):
+                findings.append(
+                    Finding(
+                        "ai-boundary",
+                        path,
+                        number,
+                        "pgvector / vector column outside the reviewed reference-evidence migration",
                     )
                 )
     cloud = files.get(CLOUD_DEPLOY_WORKFLOW)

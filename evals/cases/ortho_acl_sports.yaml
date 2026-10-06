@@ -1,0 +1,18 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: ortho_acl_sports
+title: Sports knee injury with a proposed ligament operation
+synthetic: true
+concern: I tore something playing football and surgery was suggested. I want to know my options.
+age: 24
+sex: M
+document:
+  facts:
+    - {category: symptom, text: "Left knee gives way when turning"}
+    - {category: imaging_finding, text: "MRI of the left knee reported. Impression: anterior cruciate ligament tear", date: "2 March 2026"}
+    - {category: recommendation, text: "ACL reconstruction is recommended"}
+    - {category: history, text: "Football injury", date: "January 2026"}
+expect:
+  missing: ["purpose"]
+  routing_required: [orthopedics, radiology]
+  routing_acceptable: [sports_medicine, anesthesiology, rehabilitation, general_medicine]
+  timeline: ["Football injury", MRI]

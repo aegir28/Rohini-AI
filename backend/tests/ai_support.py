@@ -132,6 +132,7 @@ def verified_registry_raw() -> dict[str, Any]:
     raw["providers"]["openai"] = {"data_handling": dict(VERIFIED_FIXTURE)}
     for placeholder in [m for m in raw["models"] if m.startswith("REPLACE_ME")]:
         del raw["models"][placeholder]
+    raw["routes"].pop("gemini", None)  # its routes name a placeholder model that was just removed
     for tier in (1, 2, 3):
         raw["routes"]["openai"][tier] = f"test-fixture-model-{tier}"
         raw["models"][f"test-fixture-model-{tier}"] = fixture_model(

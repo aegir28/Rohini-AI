@@ -1,0 +1,23 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: cardiac_afib_anticoagulant
+title: Irregular heartbeat with a blood thinner and several other medicines
+synthetic: true
+medication_heavy: true
+concern: I was told I have an irregular heartbeat and I am on several tablets. I want to understand them.
+age: 69
+sex: M
+document:
+  facts:
+    - {category: diagnosis, text: "Atrial fibrillation", date: "November 2025"}
+    - {category: medication, text: "Apixaban 5 mg twice daily"}
+    - {category: medication, text: "Bisoprolol 2.5 mg once daily"}
+    - {category: medication, text: "Aspirin 75 mg once daily"}
+    - {category: medication, text: "Ibuprofen"}
+    - {category: imaging_finding, text: "Echocardiogram reported. Impression: mildly reduced ejection fraction", date: "12 December 2025"}
+    - {category: symptom, text: "Palpitations in the evening"}
+expect:
+  missing: ["dose"]
+  medication_issues: ["Ibuprofen", "Aspirin"]
+  routing_required: [cardiology, medication_safety, electrophysiology, general_medicine]
+  routing_acceptable: [radiology, geriatrics, hematology, interventional_cardiology, nephrology]
+  timeline: ["Atrial fibrillation", Echocardiogram]

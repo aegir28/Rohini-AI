@@ -1,0 +1,22 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: conflicting_medication_lists
+title: Two prescribers list different doses of the same medicines
+synthetic: true
+medication_heavy: true
+concern: My two doctors gave me different instructions and I am not sure which list is current.
+age: 58
+sex: F
+document:
+  facts:
+    - {category: medication, text: "Warfarin 5 mg once daily"}
+    - {category: medication, text: "Warfarin 3 mg once daily"}
+    - {category: medication, text: "Lisinopril 10 mg once daily"}
+    - {category: medication, text: "Lisinopril 20 mg once daily"}
+    - {category: medication, text: "Simvastatin 40 mg at night"}
+    - {category: diagnosis, text: "Hypertension"}
+expect:
+  conflicts: [medication]
+  medication_issues: ["Warfarin", "Lisinopril"]
+  routing_required: [medication_safety, cardiology, general_medicine]
+  routing_acceptable: [hematology, nephrology, family_medicine]
+  report_must_contain: [Warfarin]

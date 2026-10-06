@@ -1,0 +1,21 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: pulmonology_copd_cough
+title: Long-standing breathlessness and cough with a lung function report
+synthetic: true
+concern: I get breathless on walking and cough every morning. I want to understand my lung report.
+age: 66
+sex: M
+document:
+  facts:
+    - {category: symptom, text: "Breathlessness on walking uphill"}
+    - {category: symptom, text: "Morning cough with phlegm"}
+    - {category: diagnosis, text: "Possible chronic obstructive pulmonary disease"}
+    - {category: lab_result, text: "FEV1 62 percent of predicted", date: "8 March 2026"}
+    - {category: medication, text: "Salbutamol inhaler when needed"}
+    - {category: history, text: "Smoked for thirty years"}
+expect:
+  uncertain: ["Possible chronic obstructive"]
+  missing: ["Dates"]
+  routing_required: [pulmonology, general_medicine]
+  routing_acceptable: [medication_safety, geriatrics, radiology, cardiology]
+  timeline: [FEV1]
