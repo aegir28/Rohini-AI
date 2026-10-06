@@ -8,6 +8,7 @@ import logging
 import uuid
 from collections import Counter
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Protocol
 
 from sqlalchemy import text
@@ -177,6 +178,23 @@ class PostgresSpendReader:
             total = (
                 await connection.execute(
                     text("select coalesce(sum(cost_micro_usd), 0)::bigint from public.model_usage")
+                )
+            ).scalar_one()
+        return int(total)
+
+
+class PostgresDailySpendReader:
+    """Today's recorded spend (UTC day) through one SECURITY DEFINER function that returns a single number."""
+
+    def __init__(self, database: Database) -> None:
+        self._database = database
+
+    async def spent_today_micro_usd(self) -> int:
+        start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+        async with self._database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+            total = (
+                await connection.execute(
+                    text("select public.ai_spend_since(cast(:since as timestamptz))"), {"since": start}
                 )
             ).scalar_one()
         return int(total)

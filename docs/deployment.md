@@ -150,3 +150,16 @@ users, which is why the data is synthetic.
 No production deployment, custom domain, backups, error tracker or uptime monitor. The blueprint's error tracker
 ("free-tier tool configured to scrub request bodies") is deferred: when added it must scrub request bodies, because
 request bodies here can hold personal health information typed by a person.
+
+## Operational metrics and the daily cap
+
+`GET /api/v1/admin/metrics?days=30` returns aggregate counters only (runs by outcome, model calls, tokens, cost,
+cost per case, latency average/p50/p95, retries, provider errors, verification claim counts and rates). It never
+carries an id or any medical text. It is readable only by the Supabase user ids listed in
+`ADVISORAI_ADMIN_USER_IDS` (comma-separated); everyone else gets the 404 of a missing route, and with the variable
+unset nobody can read it. A rate with nothing to divide by is omitted, not reported as zero.
+
+Cost controls, all enforced in the AI Gateway before a provider call: a per-run cap (`ADVISORAI_AI_RUN_BUDGET_USD`),
+the cumulative hard stop with atomic reservations (`ADVISORAI_AI_TOTAL_BUDGET_INR`), and an optional UTC-day cap
+(`ADVISORAI_AI_DAILY_BUDGET_INR`, 0 = off). The daily check reads the ledger and is not atomic across processes;
+the cumulative cap is. Retries are bounded by the gateway configuration, never unbounded.
