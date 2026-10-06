@@ -1,0 +1,351 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, FlaskConical, LoaderCircle } from "lucide-react";
+import { caseStatusLine, caseTitle } from "@/components/case/case-row";
+import { DocumentList, type FileCheck } from "@/components/case/documents";
+import { ErrorState, LoadingState, PartialNotice } from "@/components/medical/states";
+import { RunProgress } from "@/components/medical/run-progress";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { RunOutcome, ScenarioId } from "@/domain/types";
+import { useCaseOverview, useRun } from "@/features/case/hooks";
+import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
+import { routeIntent, SECTION_CHIPS, type CaseSection } from "@/lib/chat/intent";
+import { conversationStage } from "@/lib/chat/stages";
+import { prototype } from "@/lib/prototype";
+import { cn } from "@/lib/utils";
+import { EvidenceCard, QuestionsCard, ReportCard, SecondOpinionCard, SummaryCard } from "./cards";
+import { Composer } from "./composer";
+import { AssistantMessage, Thread, UserMessage } from "./messages";
+
+interface Exchange {
+  id: number;
+  text: string;
+  section: CaseSection | null;
+}
+
+const SEX_LABEL = { F: "Female", M: "Male", X: "Other" } as const;
+
+function SectionCard({ section, caseId }: { section: Exclude<CaseSection, "documents">; caseId: string }) {
+  switch (section) {
+    case "summary": return <SummaryCard caseId={caseId} />;
+    case "evidence": return <EvidenceCard caseId={caseId} />;
+    case "report": return <ReportCard caseId={caseId} />;
+    case "questions": return <QuestionsCard caseId={caseId} />;
+    case "secondOpinion": return <SecondOpinionCard caseId={caseId} />;
+  }
+}
+
+/**
+ * One case as a conversation. The case's own state decides what the thread shows (reports, ready to review,
+ * reviewing, results), and every result is a card with a way into its full page. The message box cannot talk to a
+ * model (there is no such endpoint): a typed message is matched to the part of the case it asks about.
+ */
+export function CaseConversation({ caseId }: { caseId: string }) {
+  const router = useRouter();
+  const overview = useCaseOverview(caseId);
+  const run = useRun(overview.data?.summary.runId);
+  const [draft, setDraft] = useState("");
+  const [staged, setStaged] = useState<File[]>([]);
+  const [fileErrors, setFileErrors] = useState<string[]>([]);
+  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [notes, setNotes] = useState<string[]>([]);
+  const [scenario, setScenario] = useState<ScenarioId | null>(null);
+  const [simulate, setSimulate] = useState<RunOutcome | "auto">("auto");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const nextId = useRef(1);
+  const tail = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (exchanges.length) tail.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [exchanges.length]);
+
+  if (overview.status === "loading") return <LoadingState rows={3} />;
+  if (overview.status === "error") return <ErrorState onRetry={overview.reload} />;
+  const o = overview.data;
+  if (!o) return null;
+  const { summary: c, documents } = o;
+  const stage = conversationStage(c.status, documents.length, o.analysisAvailable);
+  const samples = prototype?.listSampleCases() ?? [];
+  const selected = scenario ?? c.scenario ?? samples[0]?.id;
+
+  const addFiles = ({ valid, errors }: FileCheck) => {
+    setFileErrors(errors);
+    if (valid.length) setStaged((prev) => [...prev, ...valid]);
+  };
+
+  const ask = (text: string) => {
+    setExchanges((prev) => [...prev, { id: nextId.current++, text, section: routeIntent(text) }]);
+  };
+
+  const send = async () => {
+    const text = draft.trim();
+    setBusy(true);
+    setNotes([]);
+    try {
+      if (staged.length && stage.canAddReports) {
+        const problems: string[] = [];
+        for (const f of staged) {
+          try {
+            await api.uploadDocument(caseId, { name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), blob: f });
+          } catch (e) {
+            problems.push(e instanceof ApiError ? e.message : `“${f.name}” could not be added. Please try again.`);
+          }
+        }
+        setNotes(problems);
+        setStaged([]);
+      }
+      if (text) ask(text);
+      setDraft("");
+      setFileErrors([]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const review = async () => {
+    setBusy(true);
+    setNotes([]);
+    // Prototype only: use the chosen sample case's synthetic documents, and decide how the demo run ends.
+    if (prototype && selected && documents.length === 0) await prototype.attachSampleRecords(caseId, selected).catch(() => undefined);
+    prototype?.setNextRunOutcome(caseId, simulate === "auto" ? undefined : simulate);
+    try {
+      await api.startAnalysis(caseId);
+    } catch (e) {
+      // The backend's own person-safe words (for example "Add at least one document").
+      setNotes([
+        e instanceof ApiNotAvailableError
+          ? "Reviewing your case isn't available in this version yet. Your reports are saved."
+          : e instanceof ApiError
+            ? e.message
+            : "I couldn't start the review. Please try again.",
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reply = (ex: Exchange) => {
+    if (ex.section === "documents") {
+      return (
+        <>
+          <p>Here are the reports this case is based on.</p>
+          <DocumentList documents={documents} />
+        </>
+      );
+    }
+    if (!ex.section) {
+      const chips = stage.hasResults ? SECTION_CHIPS : [];
+      return (
+        <>
+          <p>
+            I can’t hold a free-form conversation yet, but I can show you any part of your case
+            {stage.hasResults ? ":" : ". Once your review is finished you can ask for your findings, the evidence, your report or your questions."}
+          </p>
+          {chips.length > 0 && (
+            <ul aria-label="Suggestions" className="flex flex-wrap gap-2">
+              {chips.map((chip) => (
+                <li key={chip.section}>
+                  <button
+                    type="button"
+                    onClick={() => ask(chip.label)}
+                    className="rounded-full border bg-card px-4 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {chip.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      );
+    }
+    if (!stage.hasResults) return <p>That will be ready once the review of your case is finished.</p>;
+    return (
+      <>
+        <p>Here you go.</p>
+        <SectionCard section={ex.section} caseId={caseId} />
+      </>
+    );
+  };
+
+  return (
+    <div className="flex min-h-[calc(100dvh-9.5rem)] flex-col">
+      <title>{`${caseTitle(c)} · AdvisorAI`}</title>
+      <div className="flex-1 space-y-8 py-4">
+        <header className="space-y-0.5">
+          <h1 className="truncate font-heading text-2xl text-ink sm:text-3xl">{caseTitle(c)}</h1>
+          <p className="text-sm text-muted-foreground">Case {c.code} · {caseStatusLine[c.status]}</p>
+        </header>
+
+        <Thread>
+          <UserMessage>
+            <p className="whitespace-pre-wrap">{c.concern}</p>
+            <p className="text-sm text-muted-foreground">Age {c.ageYears} · {SEX_LABEL[c.sex]}</p>
+          </UserMessage>
+
+          <AssistantMessage>
+            {documents.length > 0 ? (
+              <>
+                <p>Here {documents.length === 1 ? "is the report" : "are the reports"} I have.</p>
+                <DocumentList
+                  documents={documents}
+                  onRemove={stage.canAddReports ? async (id) => { await api.removeDocument(caseId, id); } : undefined}
+                />
+              </>
+            ) : (
+              <p>Add your reports with the paperclip below. Reports, scans, prescriptions or discharge notes: whatever you have.</p>
+            )}
+            {stage.canAddReports && prototype && (
+              <details className="no-print rounded-2xl border border-dashed p-4 text-sm" open={documents.length === 0}>
+                <summary className="flex cursor-pointer items-center gap-2 font-medium">
+                  <FlaskConical aria-hidden className="size-4" /> No reports handy? Try a sample case (prototype)
+                </summary>
+                <div className="mt-4 space-y-4">
+                  <p className="text-muted-foreground">
+                    This prototype can’t read real files, and should never receive real medical information. Pick a fictional sample.
+                  </p>
+                  <RadioGroup value={selected} onValueChange={(v) => setScenario(v as ScenarioId)} className="grid gap-2" aria-label="Sample case">
+                    {samples.map((s) => (
+                      <label key={s.id} className="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3.5 has-data-checked:border-primary has-data-checked:bg-accent/40">
+                        <RadioGroupItem value={s.id} className="mt-1" />
+                        <span>
+                          <span className="block font-medium">{s.title}</span>
+                          <span className="block text-muted-foreground">{s.blurb}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </RadioGroup>
+                  <Button
+                    variant="outline"
+                    disabled={busy || !selected}
+                    onClick={async () => { if (!selected) return; setBusy(true); await prototype?.attachSampleRecords(caseId, selected); setBusy(false); }}
+                  >
+                    Add these sample reports
+                  </Button>
+                  <div className="space-y-2 border-t pt-4">
+                    <p className="font-medium">How should the simulated review end?</p>
+                    <RadioGroup value={simulate} onValueChange={(v) => setSimulate(v as RunOutcome | "auto")} className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Simulated outcome">
+                      {([["auto", "As the sample would"], ["complete", "All goes well"], ["partial", "Finishes with gaps"], ["failed", "Something fails"]] as const).map(([v, l]) => (
+                        <label key={v} className="flex cursor-pointer items-center gap-2"><RadioGroupItem value={v} /> {l}</label>
+                      ))}
+                    </RadioGroup>
+                  </div>
+                </div>
+              </details>
+            )}
+          </AssistantMessage>
+
+          {notes.length > 0 && (
+            <AssistantMessage>
+              <ul role="alert" className="space-y-1 rounded-2xl bg-uncertain-soft/70 p-4 text-sm">
+                {notes.map((n) => <li key={n}>{n}</li>)}
+              </ul>
+            </AssistantMessage>
+          )}
+
+          {stage.canReview && (
+            <AssistantMessage>
+              <p>I’m ready when you are. I’ll read your reports and prepare a clear summary. It usually takes a few minutes.</p>
+              <Button size="lg" className="h-12 rounded-2xl px-6" onClick={review} disabled={busy}>
+                Review my case <ArrowRight aria-hidden data-icon="inline-end" />
+              </Button>
+            </AssistantMessage>
+          )}
+
+          {stage.reviewing && (
+            <AssistantMessage>
+              <p role="status" className="flex items-center gap-2">
+                <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
+                I’m reviewing your case. You can leave this page; I’ll keep going.
+              </p>
+              {run.data && <div className="rounded-2xl border bg-card p-4 sm:p-5"><RunProgress run={run.data} /></div>}
+            </AssistantMessage>
+          )}
+
+          {stage.failed && (
+            <AssistantMessage>
+              <div role="alert" className="space-y-3 rounded-2xl bg-urgent-soft p-5">
+                <h2 className="font-heading text-xl">I couldn’t finish your review</h2>
+                <p>One of your reports was too hard to read safely. Nothing was lost. A clearer copy would help.</p>
+                <Link href={`/cases/${caseId}/analysis`} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>See what happened</Link>
+              </div>
+            </AssistantMessage>
+          )}
+
+          {stage.hasResults && (
+            <AssistantMessage>
+              <p>Your review is ready. Here is what I found.</p>
+              {c.status === "partial" && (
+                <PartialNotice title="Some information was missing, so parts of this summary are less complete.">
+                  {run.data?.warnings.length ? (
+                    <ul className="mt-1 list-disc space-y-1 pl-4">{run.data.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+                  ) : null}
+                </PartialNotice>
+              )}
+              <SummaryCard caseId={caseId} />
+              <EvidenceCard caseId={caseId} />
+              <QuestionsCard caseId={caseId} />
+              <ReportCard caseId={caseId} />
+              <SecondOpinionCard caseId={caseId} />
+            </AssistantMessage>
+          )}
+
+          {exchanges.map((ex) => (
+            <li key={ex.id} className="space-y-8">
+              <ol className="space-y-8">
+                <UserMessage><p>{ex.text}</p></UserMessage>
+                <AssistantMessage>{reply(ex)}</AssistantMessage>
+              </ol>
+            </li>
+          ))}
+        </Thread>
+
+        <details className="no-print text-sm">
+          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">More about this case</summary>
+          <div className="mt-4 space-y-3">
+            <p>
+              <Link href={`/cases/${caseId}/documents`} className="text-primary underline underline-offset-4">Your reports ({documents.length})</Link>
+            </p>
+            <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>Delete this case</Button>
+          </div>
+        </details>
+        <div ref={tail} className="scroll-mb-44" />
+      </div>
+
+      <div className="sticky bottom-0 z-20 -mx-5 bg-gradient-to-t from-background via-background to-transparent px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 sm:bottom-10 sm:pb-3">
+        <Composer
+          value={draft}
+          onChange={setDraft}
+          onSend={send}
+          busy={busy}
+          canSendEmpty
+          label="Message"
+          placeholder={stage.canAddReports ? "Attach your reports, or ask about your case…" : "Ask for your findings, evidence, report or questions…"}
+          onFiles={stage.canAddReports ? addFiles : undefined}
+          files={staged}
+          onRemoveFile={(i) => setStaged((prev) => prev.filter((_, j) => j !== i))}
+          errors={fileErrors}
+        />
+      </div>
+
+      <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-heading text-xl">Delete this case?</DialogTitle>
+            <DialogDescription>This removes the case, its reports and everything we prepared from this prototype. It can’t be undone.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDelete(false)}>Keep it</Button>
+            <Button variant="destructive" onClick={async () => { await api.deleteCase(caseId); router.push("/home"); }}>Delete everything</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

@@ -14,23 +14,8 @@ import type { SafetyCheckResult, Sex } from "@/domain/types";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
+import { INTENTS, RED_FLAGS } from "@/lib/chat/intake";
 import { readWizardStep, withWizardStep } from "@/lib/wizard-history";
-
-const INTENTS = [
-  "Understanding my diagnosis",
-  "Understanding my treatment",
-  "Preparing for a second opinion",
-  "Understanding my reports",
-  "Something else",
-];
-
-const RED_FLAGS = [
-  { id: "chest_pain_now", label: "Chest pain happening right now" },
-  { id: "stroke_signs", label: "Signs of a stroke: face drooping, slurred speech, sudden weakness" },
-  { id: "breathless_rest", label: "Struggling to breathe, even at rest" },
-  { id: "heavy_bleeding", label: "Heavy bleeding that won’t stop" },
-  { id: "self_harm", label: "Thoughts of harming myself" },
-];
 
 /** Three short questions, one at a time. Never a form. */
 export default function NewCasePage() {

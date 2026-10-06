@@ -39,11 +39,15 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
   const started = c.status !== "draft" && c.status !== "awaiting_upload";
   const href = (path: string) => `/cases/${caseId}${path}`;
 
+  // The case's own conversation is the home of the case: it draws its own title, and every other screen of the
+  // case (analysis, report, questions, second opinion) is reached from its cards.
+  if (pathname === href("") || pathname === href("/")) return <>{children}</>;
+
   return (
     <div>
       <div data-no-print className="no-print mb-6 space-y-2">
-        <Link href="/cases" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeft aria-hidden className="size-4" /> Cases
+        <Link href={href("")} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ChevronLeft aria-hidden className="size-4" /> Back to the conversation
         </Link>
         <h1 className="text-3xl sm:text-4xl">{caseTitle(c)}</h1>
         <p className="text-sm text-muted-foreground">
