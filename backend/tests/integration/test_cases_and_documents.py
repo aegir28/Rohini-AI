@@ -9,6 +9,7 @@ import io
 import logging
 import uuid
 from collections.abc import AsyncIterator, Callable, Coroutine
+from datetime import datetime
 from typing import Any
 
 import httpx
@@ -447,3 +448,94 @@ async def test_signed_urls_and_file_content_never_reach_logs_or_audit(
         {"u": user.user_id},
     )
     assert audit and all("SECRET" not in str(r) and "private-name" not in str(r) for r in audit)
+
+
+# ── The exposed case status follows the analysis run ──────────────────────────────────────────────
+async def _add_run(
+    admin: Admin, user: CurrentUser, case_id: str, definition: str, status: str, created: str
+) -> str:
+    """A run written as the database owner, standing in for the orchestration path (app_system cannot update cases)."""
+    failure = '{"code": "synthetic"}' if status == "failed" else None
+    rows = await admin(
+        "insert into public.workflow_runs (owner_user_id, case_id, definition, definition_version, status, failure,"
+        " created_at) values (:u, :c, :d, '1', :s, cast(:f as jsonb), cast(:t as timestamptz)) returning id",
+        {
+            "u": user.user_id,
+            "c": case_id,
+            "d": definition,
+            "s": status,
+            "f": failure,
+            "t": datetime.fromisoformat(created),
+        },
+    )
+    return str(rows[0]["id"])
+
+
+async def _status_and_run(api: Api, user: CurrentUser, case_id: str) -> tuple[str, str | None]:
+    got = await api.client.get(f"/api/v1/cases/{case_id}", headers=api.h(user))
+    assert got.status_code == 200, got.text
+    listed = await api.client.get("/api/v1/cases", headers=api.h(user))
+    row = next(c for c in listed.json() if c["id"] == case_id)
+    assert (row["status"], row.get("run_id")) == (
+        got.json()["status"],
+        got.json().get("run_id"),
+    )  # list and get agree
+    return got.json()["status"], got.json().get("run_id")
+
+
+async def test_a_case_without_a_run_keeps_its_stored_status(api: Api, make_user: MakeUser) -> None:
+    user = await make_user()
+    case = await api.create_case(user)
+    assert await _status_and_run(api, user, case["id"]) == ("awaiting_upload", None)
+
+
+@pytest.mark.parametrize(
+    ("run_status", "exposed"),
+    [
+        ("queued", "processing"),
+        ("running", "processing"),
+        ("complete", "complete"),
+        ("partial", "partial"),
+        ("failed", "failed"),
+    ],
+)
+async def test_the_case_status_follows_the_case_analysis_run(
+    api: Api, make_user: MakeUser, admin: Admin, run_status: str, exposed: str
+) -> None:
+    user = await make_user()
+    case = await api.create_case(user)
+    run_id = await _add_run(admin, user, case["id"], "case_analysis", run_status, "2026-10-06T10:00:00+00:00")
+    assert await _status_and_run(api, user, case["id"]) == (exposed, run_id)
+    stored = await admin("select status from public.cases where id = :c", {"c": case["id"]})
+    assert stored[0]["status"] == "awaiting_upload"  # the table is untouched; the status is derived
+
+
+async def test_the_latest_case_analysis_run_wins(api: Api, make_user: MakeUser, admin: Admin) -> None:
+    user = await make_user()
+    case = await api.create_case(user)
+    await _add_run(admin, user, case["id"], "case_analysis", "failed", "2026-10-06T10:00:00+00:00")
+    newer = await _add_run(admin, user, case["id"], "case_analysis", "running", "2026-10-06T11:00:00+00:00")
+    assert await _status_and_run(api, user, case["id"]) == ("processing", newer)
+
+
+@pytest.mark.parametrize("second", ["queued", "running", "complete", "partial", "failed"])
+async def test_a_second_opinion_run_does_not_change_the_primary_case_status(
+    api: Api, make_user: MakeUser, admin: Admin, second: str
+) -> None:
+    user = await make_user()
+    case = await api.create_case(user)
+    # No analysis run: a second-opinion run alone leaves the stored status.
+    only = await _add_run(admin, user, case["id"], "second_opinion", second, "2026-10-06T10:00:00+00:00")
+    assert await _status_and_run(api, user, case["id"]) == ("awaiting_upload", only)
+    # With a finished analysis, a later second-opinion run does not overwrite it; run_id is still the latest run.
+    await _add_run(admin, user, case["id"], "case_analysis", "complete", "2026-10-06T11:00:00+00:00")
+    latest = await _add_run(admin, user, case["id"], "second_opinion", second, "2026-10-06T12:00:00+00:00")
+    assert await _status_and_run(api, user, case["id"]) == ("complete", latest)
+
+
+async def test_another_users_run_never_shows_in_my_case(api: Api, make_user: MakeUser, admin: Admin) -> None:
+    owner, other = await make_user(), await make_user()
+    mine, theirs = await api.create_case(owner), await api.create_case(other)
+    await _add_run(admin, other, theirs["id"], "case_analysis", "running", "2026-10-06T10:00:00+00:00")
+    assert (await _status_and_run(api, owner, mine["id"]))[0] == "awaiting_upload"
+    assert (await _status_and_run(api, other, theirs["id"]))[0] == "processing"
