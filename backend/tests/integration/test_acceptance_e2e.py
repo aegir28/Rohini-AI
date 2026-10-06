@@ -127,7 +127,12 @@ def unsafe_and_unsupported(base: Any, doc8: str, *, unsafe: bool) -> Any:
 
 
 async def build_rig(
-    s: dict[str, Any], run_id: uuid.UUID, responders: dict[str, Any], enabled: tuple[str, ...]
+    s: dict[str, Any],
+    run_id: uuid.UUID,
+    responders: dict[str, Any],
+    enabled: tuple[str, ...],
+    text_extractor: Any = None,
+    reference: dict[str, Any] | None = None,
 ) -> Rig:
     store = PostgresOrchestrationStore(s["db"])
     provider = FakeProvider(responder=default_responder(responders))
@@ -141,6 +146,8 @@ async def build_rig(
         SignalExtractor.from_file(),
         WorkflowRegistry.from_file(),
         storage=s["api"].storage,
+        text_extractor=text_extractor,
+        **(reference or {}),
     )
     return Rig(service, store, provider, run_id, sink)  # type: ignore[arg-type]
 

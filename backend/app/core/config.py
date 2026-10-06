@@ -43,9 +43,10 @@ class Settings(BaseSettings):
     # Supabase user ids (comma-separated) who may read GET /admin/metrics. Empty: nobody can. Ids are not
     # secrets.
     admin_user_ids: Annotated[list[uuid.UUID], NoDecode] = []
-    # OCR for pages with no text layer: "none" reads nothing (the page is reported as unreadable);
-    # "tesseract" uses the local binary when installed. Below the confidence floor a page stays unreadable.
-    ocr_engine: Literal["none", "tesseract"] = "none"
+    # OCR for pages with no text layer. "tesseract": the local binary is required (the deployed setting; the
+    # Docker image installs it). "auto": tesseract if present, otherwise images are reported unreadable
+    # (`ocr_unavailable`). "none": never read images. Below the confidence floor a page stays unreadable.
+    ocr_engine: Literal["none", "auto", "tesseract"] = "auto"
     ocr_min_confidence: float = Field(default=0.6, ge=0, le=1)
     # Reference evidence retrieval: "off" retrieves nothing (the stage is skipped and says so); "pgvector"
     # loads the curated synthetic library into Postgres at startup and retrieves from it. No provider.

@@ -1,6 +1,7 @@
 """OCR behind the replaceable interface: fallback, confidence floor, and the honest default (offline)."""
 
 import hashlib
+from typing import Any
 
 import pytest
 
@@ -119,11 +120,40 @@ def test_empty_tesseract_output_is_no_text_and_zero_confidence() -> None:
 
 async def test_tesseract_does_not_pretend_to_read_a_pdf() -> None:
     result = await TesseractOcrEngine().recognize(b"%PDF", "application/pdf", 1)
-    assert result == OcrResult("", 0.0)
+    assert result == OcrResult("", 0.0, available=False)
 
 
-def test_the_default_extractor_is_the_plain_one() -> None:
-    assert isinstance(build_text_extractor("none"), PypdfTextExtractor)
+async def test_the_none_setting_still_has_an_ocr_path_that_reports_unavailable() -> None:
+    extractor = build_text_extractor("none")
+    assert isinstance(extractor, OcrTextExtractor)
+    text = await extractor.extract(IMAGE, "image/png", "d1")
+    assert text.text_layer == "none" and text.pages[0].ocr_status == "unavailable"
+    assert text.unreadable_reason == "ocr_unavailable"
+
+
+def test_auto_uses_tesseract_when_installed_and_the_unavailable_engine_otherwise(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(TesseractOcrEngine, "available", lambda self: True)
+    assert build_text_extractor("auto")._engine.name == "tesseract"  # type: ignore[attr-defined]
+    monkeypatch.setattr(TesseractOcrEngine, "available", lambda self: False)
+    assert build_text_extractor("auto")._engine.name == "ocr-unavailable"  # type: ignore[attr-defined]
+
+
+async def test_every_unreadable_outcome_has_a_fixed_reason() -> None:
+    cases: dict[str, Any] = {
+        "ocr_unavailable": UnavailableOcrEngine(),
+        "ocr_empty": FixtureOcrEngine({SHA: OcrResult("", 0.0)}),
+        "ocr_low_confidence": FixtureOcrEngine({SHA: OcrResult("blurry", 0.2)}),
+    }
+    for reason, engine in cases.items():
+        text = await OcrTextExtractor(PypdfTextExtractor(), engine).extract(IMAGE, "image/png", "d1")
+        assert text.unreadable_reason == reason, reason
+
+
+async def test_a_pdf_without_a_text_layer_is_not_read_by_the_image_engine() -> None:
+    result = await TesseractOcrEngine().recognize(b"%PDF-1.4", "application/pdf", 1)
+    assert result.available is False
 
 
 def test_a_selected_engine_that_is_not_installed_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:

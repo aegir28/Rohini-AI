@@ -490,10 +490,12 @@ class OrchestrationService:
         if self._storage is None:
             raise StageError("storage_unavailable", retryable=True)
         extractor, readable, unreadable = self._text, 0, 0
+        reasons: dict[str, str] = {}
         for doc in inputs.documents:
             if await self._store.get_artifact(run.id, TEXT_ARTIFACT, doc.id) is not None:
                 readable += 1  # idempotent retry
                 continue
+            confidence: float | None = None
             try:
                 data = await self._storage.read_object(
                     StoragePath(inputs.owner_user_id, inputs.case_id, uuid.UUID(doc.id)),
@@ -502,15 +504,27 @@ class OrchestrationService:
                 text = await extractor.extract(data, doc.mime_type or "application/pdf", doc.id)
             except (ObjectNotFoundError, ExtractionError):
                 unreadable += 1
+                reasons[doc.id] = "unreadable"
+                await self._flag_unreadable(run, doc.id, "unreadable", None)
                 continue
             except StorageError:
                 raise StageError("storage_unavailable", retryable=True) from None
             if text.text_layer == "none":
+                # Never an empty success: an unreadable document is counted, reasoned and shown on the document.
                 unreadable += 1
+                reason = text.unreadable_reason or "unreadable"
+                reasons[doc.id] = reason
+                confidences = [p.ocr_confidence for p in text.pages if p.ocr_confidence is not None]
+                confidence = max(confidences) if confidences else None
+                await self._flag_unreadable(run, doc.id, reason, confidence)
                 continue
             readable += 1
             await self._store.put_artifact(
                 run.id, TEXT_ARTIFACT, doc.id, "document_text.v1", "ok", _dump(text)
+            )
+        if reasons:
+            await self._store.put_artifact(
+                run.id, "document_issues", "-", "document_issues.v1", "ok", {"reasons": reasons}
             )
         if readable == 0:
             raise StageError("no_readable_documents")
@@ -521,12 +535,23 @@ class OrchestrationService:
             {"needs_ocr": unreadable > 0},
         )
 
+    async def _flag_unreadable(
+        self, run: RunRecord, doc_id: str, reason: str, confidence: float | None
+    ) -> None:
+        """Show the person which document could not be read (status `needs_attention`, fixed note)."""
+        await self._store.mark_document_unreadable(run.id, uuid.UUID(doc_id), reason, confidence)
+
     async def _vision_ocr(self, run: RunRecord) -> Outcome:
-        # Runs only when the workflow's `when: needs_ocr` is true. OCR / vision extraction is not implemented:
-        # the stage says so instead of pretending.
-        stage = await self._store.get_artifact(run.id, "stage", "document_text")
-        n = stage.payload.get("counts", {}).get("unreadable", 0) if stage else 0
-        return "unavailable", "ocr_not_available", {"unreadable": n}, {}
+        # Runs only when the workflow's `when: needs_ocr` is true, i.e. some document could not be read. OCR itself
+        # ran inside document_text (the extractor tries the engine for every page without a text layer); this stage
+        # reports what happened, by fixed reason code, and never pretends an unreadable document was read.
+        issues = await self._store.get_artifact(run.id, "document_issues", "-")
+        reasons: dict[str, str] = dict(issues.payload.get("reasons", {})) if issues else {}
+        counts: dict[str, int] = {}
+        for code in reasons.values():
+            counts[code] = counts.get(code, 0) + 1
+        top = max(counts, key=lambda c: counts[c]) if counts else "unreadable"
+        return "unavailable", top, {"unreadable": len(reasons), **counts}, {}
 
     async def _fact_extraction(
         self, run: RunRecord

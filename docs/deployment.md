@@ -165,12 +165,26 @@ the cumulative hard stop with atomic reservations (`ADVISORAI_AI_TOTAL_BUDGET_IN
 the cumulative cap is. Retries are bounded by the gateway configuration, never unbounded.
 ## OCR
 
-Text extraction reads PDF text layers. Pages without one (scans, photos) go to an `OcrEngine` behind
-`app/docintel/ocr.py`. `ADVISORAI_OCR_ENGINE=none` (default) reads nothing and the page is reported as missing
-information; `tesseract` uses the local binary (images only, no network, no AI provider) and fails at startup if it
-is not installed. OCR text is kept only when its confidence is at least `ADVISORAI_OCR_MIN_CONFIDENCE`; otherwise
-the page stays unreadable instead of feeding a guess into the case. The Render image does not ship tesseract, so
-the default there stays `none` until it is added. A better engine is a new class implementing `OcrEngine`.
+Text extraction reads PDF text layers. Every page without one (a scan, a photo, an image upload) goes to an `OcrEngine`
+(`app/docintel/ocr.py`); the OCR path is always present, so **an image is never read as an empty success**:
+
+- `ADVISORAI_OCR_ENGINE=tesseract` (the Render setting): the local `tesseract` binary is required. `backend/Dockerfile`
+  installs `tesseract-ocr` and `tesseract-ocr-eng`, and the app **refuses to start** if the binary is ever missing.
+- `auto` (the default for local development): tesseract if it is installed, otherwise images are reported as unreadable.
+- `none`: images are never read; they are reported as unreadable.
+
+OCR text is used only when its confidence is at least `ADVISORAI_OCR_MIN_CONFIDENCE` (0.6); lower-confidence text is
+discarded. A document that could not be read is shown on the document itself: its status becomes `needs_attention`
+with a fixed note (`ocr_unavailable`, `ocr_low_confidence`, `ocr_empty`, `ocr_failed` or `unreadable`) and the measured
+confidence, through `mark_document_unreadable` (migration `20261014000001`, active run and own case only). If no document
+of a run can be read the run fails with `no_readable_documents`; if some can, the rest continue and the unreadable ones
+stay visible as missing information. A page keeps its provenance: `ocr_status`, `ocr_confidence` and the extractor name
+(`...+tesseract`) are stored with the text, and extracted facts are still verified against that page text.
+
+The image build could not be exercised in the development sandbox (Docker base images were unreachable); the same
+`tesseract` 5.3 package was installed and run natively, and the OCR tests read a synthetic PNG with it. Confirm the first
+Render build prints the `tesseract --version` line.
+
 ## Reference evidence (pgvector)
 
 Migration `20261013000001_reference_chunks.sql` enables the `vector` extension (Supabase: `create extension vector`

@@ -30,6 +30,9 @@ DEFAULT_MIN_CONFIDENCE = 0.6
 class OcrResult:
     text: str
     confidence: float  # 0..1; 0 when nothing was read
+    # False: this engine cannot read this input at all here (not installed, wrong file type). Different from
+    # `text == ""` with available=True, which means it looked and found nothing.
+    available: bool = True
 
 
 class OcrEngine(Protocol):
@@ -43,7 +46,7 @@ class UnavailableOcrEngine:
 
     async def recognize(self, data: bytes, mime_type: str, page: int) -> OcrResult:
         del data, mime_type, page
-        return OcrResult(text="", confidence=0.0)
+        return OcrResult(text="", confidence=0.0, available=False)
 
 
 class FixtureOcrEngine:
@@ -88,7 +91,7 @@ class TesseractOcrEngine:
     async def recognize(self, data: bytes, mime_type: str, page: int) -> OcrResult:
         del page
         if mime_type not in ("image/png", "image/jpeg") or not self.available():
-            return OcrResult(text="", confidence=0.0)
+            return OcrResult(text="", confidence=0.0, available=False)  # never a silent "nothing found"
         try:
             return await asyncio.to_thread(self._run, data)
         except subprocess.TimeoutExpired as exc:
@@ -141,33 +144,59 @@ class OcrTextExtractor:
             try:
                 result = await self._engine.recognize(data, mime_type, p.page)
             except ExtractionError:
-                pages.append(p)
+                pages.append(p.model_copy(update={"ocr_status": "failed"}))
                 continue
             used = True
             text = result.text.strip()
-            if text and result.confidence >= self._min:
+            if not result.available:
+                pages.append(p.model_copy(update={"ocr_status": "unavailable"}))
+            elif not text:
+                pages.append(PageText(page=p.page, text="", has_text_layer=False, ocr_status="empty"))
+            elif result.confidence >= self._min:
                 pages.append(
-                    PageText(page=p.page, text=text, has_text_layer=True, ocr_confidence=result.confidence)
+                    PageText(
+                        page=p.page,
+                        text=text,
+                        has_text_layer=True,
+                        ocr_confidence=result.confidence,
+                        ocr_status="read",
+                    )
                 )
             else:
-                # Not confident enough to rely on: the page stays unreadable (reported as missing).
+                # Not confident enough to rely on: the page stays unreadable (reported, never guessed).
                 pages.append(
-                    PageText(page=p.page, text="", has_text_layer=False, ocr_confidence=result.confidence)
+                    PageText(
+                        page=p.page,
+                        text="",
+                        has_text_layer=False,
+                        ocr_confidence=result.confidence,
+                        ocr_status="low_confidence",
+                    )
                 )
         extractor = f"{base.extractor}+{self._engine.name}" if used else base.extractor
         return DocumentText(doc_id=base.doc_id, pages=pages, extractor=extractor)
 
 
 def build_text_extractor(engine: str, min_confidence: float = DEFAULT_MIN_CONFIDENCE) -> TextExtractor:
-    """The configured extractor. A selected engine that cannot run (binary missing) fails at startup."""
+    """The configured extractor. The OCR path is ALWAYS present, so an image is never an empty success:
+
+    * `tesseract`  the local binary is required (startup fails if it is missing: the deployed setting);
+    * `auto`       tesseract when it is installed, otherwise the explicit "unavailable" engine;
+    * `none`       the explicit "unavailable" engine: images are reported unreadable (`ocr_unavailable`).
+    """
     from app.docintel.extract import PypdfTextExtractor
 
     base = PypdfTextExtractor()
-    if engine == "none":
-        return base
+    tesseract = TesseractOcrEngine()
+    chosen: OcrEngine
     if engine == "tesseract":
-        tesseract = TesseractOcrEngine()
         if not tesseract.available():
             raise RuntimeError("ocr_engine_unavailable: the tesseract binary is not on the PATH")
-        return OcrTextExtractor(base, tesseract, min_confidence)
-    raise ValueError(f"unknown ocr engine {engine!r}")
+        chosen = tesseract
+    elif engine == "auto":
+        chosen = tesseract if tesseract.available() else UnavailableOcrEngine()
+    elif engine == "none":
+        chosen = UnavailableOcrEngine()
+    else:
+        raise ValueError(f"unknown ocr engine {engine!r}")
+    return OcrTextExtractor(base, chosen, min_confidence)
