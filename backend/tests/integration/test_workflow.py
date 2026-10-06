@@ -557,7 +557,9 @@ async def test_the_internal_orchestrator_api_is_never_in_the_public_openapi(api:
     client, _, _ = api
     spec = (await client.get("/api/v1/openapi.json")).json()
     assert "/api/v1/cases/{case_id}/analysis" in spec["paths"]
-    assert not [p for p in spec["paths"] if "/internal/" in p or "/runs/" in p]
+    # The only public /runs/ route is the owner-scoped report PDF; every internal orchestrator path stays hidden.
+    public_runs = {"/api/v1/runs/{run_id}/pdf"}
+    assert not [p for p in spec["paths"] if "/internal/" in p or ("/runs/" in p and p not in public_runs)]
 
 
 async def test_enqueue_analysis_checks_ownership_documents_and_concurrency(

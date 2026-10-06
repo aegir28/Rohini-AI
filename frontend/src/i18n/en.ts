@@ -138,6 +138,8 @@ export const en = {
   "report.s17": "Worth clarifying before deciding",
   "report.s18": "Evidence and references",
   "report.s19": "Medical safety notice",
+  "report.downloadPdf": "Download PDF",
+  "report.pdfUnavailable": "The PDF is not ready yet. Please try again in a moment.",
   "reportGroup.1": "Your case, simplified",
   "reportGroup.2": "What your reports show",
   "reportGroup.3": "What your doctors have documented",

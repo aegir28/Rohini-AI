@@ -53,6 +53,7 @@ export const ADVISOR_API_METHODS = [
   "getCrossReview",
   "getSynthesis",
   "getReport",
+  "downloadReportPdf",
   "getQuestions",
   "updateQuestion",
   "getTrace",
@@ -153,6 +154,7 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     getCrossReview: (caseId) => readResult(results(caseId, "cross-review"), decodeCrossReview),
     getSynthesis: (caseId) => readResult(results(caseId, "synthesis"), decodeSynthesis),
     getReport: (caseId) => readResult(results(caseId, "report"), decodeReport),
+    downloadReportPdf: (runId) => orNull(client.requestBlob("POST", `/runs/${enc(runId)}/pdf`), RESULT_NOT_THERE),
     getQuestions: (caseId) => readResult(results(caseId, "questions"), decodeQuestions),
     async updateQuestion(caseId, questionId, patch) {
       // Only the person's own status and note; the AI's question is never changed.

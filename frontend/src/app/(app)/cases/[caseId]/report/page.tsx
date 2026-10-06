@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowRight, Printer } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, FileDown, Printer } from "lucide-react";
 import { ResultsGate } from "@/components/case/results-gate";
 import { PageIntro } from "@/components/layout/page-intro";
 import { Legend } from "@/components/medical/legend";
@@ -12,11 +13,39 @@ import { BRAND } from "@/config/brand";
 import { useReport } from "@/features/case/hooks";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
 import { t } from "@/i18n";
+
+/** The PDF is built by the backend, so the button exists only when the app talks to it (never in the in-browser mock). */
+const PDF_AVAILABLE = process.env.NEXT_PUBLIC_API_MODE === "http";
 
 export default function ReportPage() {
   const { caseId } = useParams<{ caseId: string }>();
   const report = useReport(caseId);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfNote, setPdfNote] = useState<string | null>(null);
+
+  const downloadPdf = async (runId: string) => {
+    setPdfBusy(true);
+    setPdfNote(null);
+    try {
+      const blob = await api.downloadReportPdf(runId);
+      if (!blob) {
+        setPdfNote(t("report.pdfUnavailable"));
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "advisorai-report.pdf";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setPdfNote(t("report.pdfUnavailable"));
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   return (
     <>
@@ -30,14 +59,27 @@ export default function ReportPage() {
         title={t("report.title")}
         action={
           report.data ? (
-            <Button variant="outline" onClick={() => window.print()}>
-              <Printer aria-hidden data-icon="inline-start" /> {t("common.print")}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {PDF_AVAILABLE && (
+                <Button variant="outline" disabled={pdfBusy} onClick={() => void downloadPdf(report.data!.runId)}>
+                  <FileDown aria-hidden data-icon="inline-start" /> {t("report.downloadPdf")}
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => window.print()}>
+                <Printer aria-hidden data-icon="inline-start" /> {t("common.print")}
+              </Button>
+            </div>
           ) : undefined
         }
       >
         {report.data ? t("report.generated", { date: formatDate(report.data.generatedAt), run: report.data.runId }) : "A plain-language summary of your case."}
       </PageIntro>
+
+      {pdfNote && (
+        <p role="status" className="no-print mb-4 text-sm text-muted-foreground">
+          {pdfNote}
+        </p>
+      )}
 
       <ResultsGate query={report} caseId={caseId}>
         {(r) => (
