@@ -147,7 +147,7 @@ async def run_perspectives(
     "/report",
     response_model=PatientReport,
     response_model_exclude_none=True,
-    operation_id="getRunReport",
+    operation_id="getRunReportById",
     summary="The patient report of one run",
     responses=_RUN_404,
 )

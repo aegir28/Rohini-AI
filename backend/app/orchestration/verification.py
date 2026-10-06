@@ -174,13 +174,38 @@ def judge(
     evidence_by_fact: Mapping[str, EvidenceItem],
     known_sources: Collection[str],
     record_text: Mapping[str, str] | None = None,
+    source_text: Mapping[str, str] | None = None,
 ) -> tuple[Verdict, list[str], list[str]]:
-    """(verdict, valid fact ids, valid source ids)."""
+    """(verdict, valid fact ids, valid source ids). `source_text` is the retrieved passage behind each known source
+    id: when it is given, an external citation is checked against that passage (never above `partially_supported`:
+    a background reference does not establish a fact about this person)."""
     facts = [f for f in dict.fromkeys(fact_refs) if f in evidence_by_fact]
     sources = [s for s in dict.fromkeys(source_ids) if s in known_sources]
     if kind == "external_evidence":
         if not sources:
             return Verdict("insufficient_evidence", "No registered external source is cited."), facts, sources
+        passage = " ".join((source_text or {}).get(s, "") for s in sources)
+        if passage.strip():
+            overlap = overlap_ratio(text, passage)
+            if unsupported_numbers(text, passage):
+                return (
+                    Verdict("unclear", "The cited reference passage does not contain the stated numbers."),
+                    facts,
+                    sources,
+                )
+            if overlap >= PARTIAL:
+                return (
+                    Verdict(
+                        "partially_supported", "The cited reference passage overlaps with the statement."
+                    ),
+                    facts,
+                    sources,
+                )
+            return (
+                Verdict("unclear", "The cited reference passage shares little with the statement."),
+                facts,
+                sources,
+            )
         return (
             Verdict("unclear", "A registered source is cited; its content is not checked automatically."),
             facts,
@@ -221,6 +246,7 @@ def claims_from_reports(
     *,
     medication_concerns: Mapping[SpecialistId, list[tuple[str, str, list[str], list[str]]]] | None = None,
     record_text: Mapping[str, str] | None = None,
+    source_text: Mapping[str, str] | None = None,
 ) -> list[Claim]:
     """One `Claim` per finding/consideration of every usable report (and per medication concern)."""
     by_fact = {e.id.removeprefix("ev_"): e for e in evidence}
@@ -238,6 +264,7 @@ def claims_from_reports(
                     by_fact,
                     known_sources,
                     record_text,
+                    source_text,
                 )
             )
     for agent, concerns in (medication_concerns or {}).items():
@@ -254,6 +281,7 @@ def claims_from_reports(
                     by_fact,
                     known_sources,
                     record_text,
+                    source_text,
                 )
             )
     return claims
@@ -269,8 +297,11 @@ def _claim(
     by_fact: Mapping[str, EvidenceItem],
     known_sources: Collection[str],
     record_text: Mapping[str, str] | None = None,
+    source_text: Mapping[str, str] | None = None,
 ) -> Claim:
-    verdict, facts, sources = judge(text, kind, fact_refs, source_ids, by_fact, known_sources, record_text)
+    verdict, facts, sources = judge(
+        text, kind, fact_refs, source_ids, by_fact, known_sources, record_text, source_text
+    )
     removed = verdict.status in SUPPORT_REMOVED
     return make(
         Claim,

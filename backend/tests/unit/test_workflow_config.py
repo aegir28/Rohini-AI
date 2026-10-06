@@ -158,13 +158,14 @@ async def test_an_item_outside_a_fanout_stages_plan_is_refused() -> None:
 async def test_changing_the_order_of_independent_stages_is_config_only() -> None:
     wfs = raw()
     stages = wfs["case_analysis"]["stages"]
-    moved = stages.pop(index(stages, "evidence_retrieval"))
-    stages.insert(0, moved)
+    # routing and evidence retrieval are independent siblings (both follow case_structuring): swapping them is config only
+    moved = stages.pop(index(stages, "routing"))
+    stages.insert(index(stages, "evidence_retrieval") + 1, moved)
     rig = await make_rig(workflows=registry(wfs))
     result = await drive(rig)
-    assert next(iter(result)) == "evidence_retrieval" and result["finish"] in {"complete", "partial"}
-    steps = await rig.store.step_statuses(rig.run_id)
-    assert next(iter(steps)) == "evidence_retrieval"
+    order = list(result)
+    assert order.index("evidence_retrieval") < order.index("routing")
+    assert result["finish"] in {"complete", "partial"}
 
 
 async def test_an_order_that_breaks_a_dependency_is_not_loadable() -> None:
@@ -291,12 +292,12 @@ async def test_second_opinion_is_a_different_graph_on_the_same_engine_and_orches
     rig = await second_opinion_rig(first)
     begin = await rig.service.begin(rig.run_id)
     assert begin.workflow == "second_opinion" and [s.id for s in begin.stages][-1] == "comparison"
-    assert len(begin.stages) == 9 and "final_report" not in {s.id for s in begin.stages}
+    assert len(begin.stages) == 10 and "final_report" not in {s.id for s in begin.stages}
     assert "specialist_fanout" in {s.id for s in begin.stages}  # the same dynamic fan-out, in configuration
     result = await drive(rig)  # the very same reference orchestrator as case_analysis
     assert result["case_structuring"] == "ok" and result["comparison"] == "ok"
     steps = await rig.store.step_statuses(rig.run_id)
-    assert len(steps) == 9
+    assert len(steps) == 10
     assert await rig.service.final_report(rig.run_id) is None  # a comparison is not a patient report
 
 
