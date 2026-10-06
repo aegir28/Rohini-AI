@@ -21,8 +21,8 @@ from tests.gemini_support import FakeGeminiTransport, gemini_gateway
 pytestmark = pytest.mark.anyio
 
 # Text a provider might put in an error body: none of it may reach an error message or a log line.
-LEAK = "SECRET-BODY-TEXT https://generativelanguage.googleapis.com/v1beta/models/x?key=AIzaFAKEKEY quota for project 12345"
-LEAKS = ("SECRET-BODY-TEXT", "googleapis", "AIzaFAKEKEY", "12345", "quota")
+LEAK = "SECRET-BODY-TEXT https://example.invalid/test?key=FAKEKEY quota for project 12345"
+LEAKS = ("SECRET-BODY-TEXT", "example.invalid", "FAKEKEY", "12345", "quota")
 
 
 def _no_leak(text: str) -> None:
