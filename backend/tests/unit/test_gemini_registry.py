@@ -1,4 +1,4 @@
-"""The shipped registry's Gemini 3.8 Flash entry: exact id, official sources, paid prices for cost accounting, enabled
+"""The shipped registry's Gemini 3.6 Flash entry: exact id, official sources, paid prices for cost accounting, enabled
 only under the synthetic-test-only policy, and a configured GEMINI_MODEL that must equal it exactly.
 
 No test here calls Gemini: a mock transport answers, and no key is real."""
@@ -24,7 +24,7 @@ from tests.ai_support import REGISTRY_FILE, request
 from tests.gemini_support import GEMINI_KEY, FakeGeminiTransport, gemini_body
 
 pytestmark = pytest.mark.anyio
-MODEL = "gemini-3.8-flash"
+MODEL = "gemini-3.6-flash"
 SYSTEM_URL = "postgresql+asyncpg://app_system@localhost/advisorai"
 OFFICIAL_PRICING = "https://ai.google.dev/gemini-api/docs/pricing"
 
@@ -49,13 +49,15 @@ def shipped() -> dict:  # type: ignore[type-arg]
 
 
 # ── what the registry records ────────────────────────────────────────────────────────────────────────────────
-def test_every_gemini_tier_routes_to_exactly_gemini_3_8_flash() -> None:
+def test_every_gemini_tier_routes_to_exactly_gemini_3_6_flash() -> None:
     raw = shipped()
     assert raw["routes"]["gemini"] == {1: MODEL, 2: MODEL, 3: MODEL}
     registry = ModelRegistry.from_file(REGISTRY_FILE)
     for tier in (1, 2, 3):
         assert registry.resolve("gemini", tier).id == MODEL
-    assert "gemini-3.5-flash-lite" not in raw["models"], "the lighter model was deliberately not chosen"
+    assert [m for m, spec in raw["models"].items() if spec["provider"] == "gemini"] == [MODEL], (
+        "one Gemini model"
+    )
     assert not any(m.startswith("REPLACE_ME_GEMINI") for m in raw["models"])
 
 
@@ -115,11 +117,11 @@ def test_the_exact_model_id_is_accepted_at_startup() -> None:
 @pytest.mark.parametrize(
     "wrong",
     [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash-preview",
-        "Gemini-3.8-Flash",
-        "gemini-3.8",
-        "gemini-3.8-flash.1",
+        "gemini-other-model",
+        "gemini-3.6-flash-preview",
+        "Gemini-3.6-Flash",
+        "gemini-3.6",
+        "gemini-3.6-flash.1",
     ],
 )
 def test_any_other_model_id_is_refused_at_startup_with_the_registry_model_named(wrong: str) -> None:
@@ -131,7 +133,7 @@ def test_any_other_model_id_is_refused_at_startup_with_the_registry_model_named(
 
 
 def test_a_model_id_with_whitespace_or_url_syntax_is_refused_before_the_registry_is_even_asked() -> None:
-    for bad in ("gemini-3.8-flash ", " gemini-3.8-flash", "gemini-3.8-flash/../x", "gemini-3.8-flash?x=1"):
+    for bad in ("gemini-3.6-flash ", " gemini-3.6-flash", "gemini-3.6-flash/../x", "gemini-3.6-flash?x=1"):
         with pytest.raises(ValidationError):
             synthetic(gemini_model=bad)
 
@@ -141,7 +143,7 @@ async def test_the_adapter_sends_nothing_when_its_model_is_not_the_registry_mode
     provider = GeminiProvider(
         SecretStr(GEMINI_KEY),
         client=httpx.AsyncClient(transport=transport),
-        expected_model="gemini-3.5-flash-lite",
+        expected_model="gemini-other-model",
     )
     req = ModelRequest(model=MODEL, messages=(ChatMessage("user", "synthetic"),), schema_name="x")
     with pytest.raises(ProviderRejectedError) as caught:

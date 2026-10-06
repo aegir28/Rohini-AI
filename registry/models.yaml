@@ -96,9 +96,9 @@ routes:
   gemini:
     # One model for every tier. GEMINI_MODEL must equal this id EXACTLY (checked at startup and again by the adapter
     # before anything is sent). Synthetic data only: see the `gemini` provider record above.
-    1: gemini-3.8-flash
-    2: gemini-3.8-flash
-    3: gemini-3.8-flash
+    1: gemini-3.6-flash
+    2: gemini-3.6-flash
+    3: gemini-3.6-flash
 
 models:
   fake-small:
@@ -130,8 +130,8 @@ models:
     output_per_mtok_usd: 0
     max_output_tokens: 4096
     pricing: {currency: null, pricing_source: null, verified_at: null}   # unverified: no price, no source
-  # Gemini 3.8 Flash (generally available). Sources, read by the owner on 2026-10-06:
-  #   models:  https://ai.google.dev/gemini-api/docs/models  and  https://ai.google.dev/gemini-api/docs/latest-model
+  # Gemini 3.6 Flash. Sources, read by the owner on 2026-10-06:
+  #   models:  https://ai.google.dev/gemini-api/docs/models
   #   pricing: https://ai.google.dev/gemini-api/docs/pricing
   # Standard pricing at that date, per 1M tokens:
   #   Free tier ................ $0 input / $0 output
@@ -139,10 +139,11 @@ models:
   #   Paid, from 2027-01-01 ..... $1.50 input / $7.50 output   <- UPDATE THESE TWO NUMBERS on that date
   # The prototype test runs on the FREE tier, so real spend is $0. The free tier is NOT a production price:
   # the ledger and the budget guard deliberately count the PAID price, so cost accounting never assumes free
-  # usage. A test fails from 2027-01-01 until the numbers below are updated.
+  # usage. Free-tier content may be used by Google to improve its products, so SYNTHETIC DATA ONLY is mandatory.
+  # A test fails from 2027-01-01 until the numbers below are updated.
   # Enabled only because the provider is recorded `synthetic_test_only`: it is usable for synthetic data only, with
   # the deployment's explicit opt-in, and never for real or patient data.
-  gemini-3.8-flash:
+  gemini-3.6-flash:
     provider: gemini
     enabled: true
     priced: true
