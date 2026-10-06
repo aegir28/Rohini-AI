@@ -1,0 +1,24 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: elderly_falls_polypharmacy
+title: An older adult with falls and many medicines
+synthetic: true
+medication_heavy: true
+concern: My mother has had falls and takes many tablets. We want to prepare questions for her doctor.
+age: 82
+sex: F
+document:
+  facts:
+    - {category: symptom, text: "Two falls in the last month"}
+    - {category: symptom, text: "Dizziness on standing"}
+    - {category: medication, text: "Amlodipine 10 mg once daily"}
+    - {category: medication, text: "Furosemide 40 mg in the morning"}
+    - {category: medication, text: "Zolpidem 5 mg at night"}
+    - {category: medication, text: "Amitriptyline 25 mg at night"}
+    - {category: medication, text: "Tramadol"}
+    - {category: lab_result, text: "Sodium 129 mmol/L low", value: "129", unit: "mmol/L", date: "2 June 2026"}
+expect:
+  missing: ["dose"]
+  medication_issues: ["Tramadol", "Zolpidem"]
+  routing_required: [geriatrics, medication_safety, general_medicine]
+  routing_acceptable: [cardiology, nephrology, neurology, pain_medicine, emergency_medicine, rehabilitation, psychiatry]
+  timeline: [Sodium]

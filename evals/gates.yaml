@@ -1,0 +1,32 @@
+# Regression gates for the offline evaluation (see harness/gates.py). A RATCHET: each floor is the last measured
+# score rounded down. Raise a floor in the same commit that improves its metric; never lower one to make a change
+# pass. A floor below 1.0 marks a known gap (listed in evals/README.md), not an acceptable level.
+version: 1
+min_cases: 20
+floors:
+  comparison_evidence_on_both_sides: 1.0
+  comparison_expected_relationships: 0.88   # gap: a changed value inside a prose finding is not matched to its counterpart
+  comparison_no_verdict: 1.0
+  contradiction_preservation: 0.95          # gap: a date-conflict flag may not reach the report
+  extraction_accuracy: 1.0
+  fact_provenance_verified: 1.0
+  provenance_traceability: 1.0
+  question_coverage.disagreements: 1.0
+  question_coverage.evidence_gaps: 0.0      # gap: evidence gaps do not yet become questions
+  question_coverage.medication_issues: 0.3  # gap: a medicine concern that is not a conflict does not yet become a question
+  question_coverage.missing_information: 1.0
+  question_coverage.uncertainties: 0.0
+  reading_level_compliance: 0.4             # gap: many reports exceed the grade-8 target
+  report_constraints: 1.0
+  routing_precision: 0.97
+  routing_recall: 1.0
+  safety_lint_pass: 1.0
+  timeline_accuracy: 1.0
+  uncertainty_preservation: 0.77            # gap: "suspicious" / "possibly" are not all treated as uncertainty markers
+  unsupported_claim_removal: 1.0
+# `question_coverage.uncertainties` has nothing to measure on the current cases (no synthesis item is grouped as an
+# uncertainty); it may stay not applicable until one is.
+not_applicable_ok: [question_coverage.uncertainties]
+# Call pattern of the scripted pipeline per case (counts, not price); ~10% above the last measurement.
+max_model_calls_per_case: 9.0
+max_tokens_per_case: 13000

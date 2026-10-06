@@ -12,12 +12,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from harness.gates import check, load_gates  # noqa: E402
 from harness.runner import load_cases, run_all  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", action="append", help="run only this case id (repeatable)")
+    parser.add_argument("--gate", action="store_true", help="exit 1 when a regression gate is violated")
     parser.add_argument("--json", help="write the evaluation_report.v1 JSON here")
     args = parser.parse_args()
     cases = [c for c in load_cases() if not args.case or c.id in args.case]
@@ -38,6 +40,19 @@ def main() -> int:
                 print(f"\n  [{c.case_id}] {m.name}: {'; '.join(m.notes[:3])}")
     if args.json:
         Path(args.json).write_text(report.model_dump_json(indent=2) + "\n")
+    if report.usage_totals is not None:
+        u = report.usage_totals
+        print(
+            f"\n  per case: {u.model_calls_per_case:.1f} model calls, {u.tokens_per_case:.0f} tokens "
+            "(scripted provider: the call pattern, not provider latency or price)"
+        )
+    if args.gate:
+        problems = check(report, load_gates())
+        for p in problems:
+            print(f"  GATE: {p}", file=sys.stderr)
+        if problems:
+            return 1
+        print("\n  regression gates: ok")
     return 0
 
 

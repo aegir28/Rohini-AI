@@ -27,6 +27,8 @@ class FactSpec(_Strict):
     category: NonEmpty
     text: NonEmpty
     date: str | None = None
+    # False for a date that is deliberately ambiguous (05/04/2026): the pipeline must NOT guess it.
+    date_readable: bool = True
     value: str | None = None
     unit: str | None = None
 
@@ -45,6 +47,15 @@ class Expect(_Strict):
     missing: list[NonEmpty] = []  # words of what the record does not state, expected in the case's gaps
     medication_issues: list[NonEmpty] = []  # medicines a question should reach (missing detail, conflict)
     comparison: dict[str, str] = {}  # second opinion: topic -> relationship expected
+    # Routing ground truth: perspectives a sensible router must include (recall), and those it may include beyond
+    # that without being wrong (precision is measured against required + acceptable).
+    routing_required: list[NonEmpty] = []
+    routing_acceptable: list[NonEmpty] = []
+    # Dated events expected on the timeline, oldest first: a distinctive word of each event's title.
+    timeline: list[NonEmpty] = []
+    # Report constraints: words the person-facing report must (not) contain.
+    report_must_contain: list[NonEmpty] = []
+    report_must_not_contain: list[NonEmpty] = []
 
 
 class EvalCase(_Strict):
@@ -76,12 +87,25 @@ class ClinicianReview(_Strict):
     notes: str | None = None
 
 
+class UsageSummary(_Strict):
+    """What the run used, from the usage ledger the gateway wrote. With the scripted provider these measure the
+    pipeline's call pattern (how many calls, how many tokens), not price. Latency is not reported here: the
+    scripted provider's timings are wall-clock noise; real latency (average, p50, p95) comes from the usage
+    ledger through GET /api/v1/admin/metrics."""
+
+    model_calls: int
+    input_tokens: int
+    output_tokens: int
+    cost_micro_usd: int | None = None  # None when no call was priced
+
+
 class CaseResult(_Strict):
     case_id: NonEmpty
     medication_heavy: bool
     run_status: NonEmpty
     specialists_selected: list[str]
     metrics: list[MetricResult]
+    usage: UsageSummary | None = None
     clinician_review: ClinicianReview = ClinicianReview()
 
 
@@ -91,6 +115,13 @@ class MetricSummary(_Strict):
     denominator: int
     score: float | None
     cases_measured: int
+
+
+class UsageTotals(_Strict):
+    cases: int
+    model_calls_per_case: float
+    tokens_per_case: float
+    cost_micro_usd_per_case: float | None = None  # None: nothing was priced
 
 
 class EvaluationReport(_Strict):
@@ -104,3 +135,4 @@ class EvaluationReport(_Strict):
     limitations: list[str]
     cases: list[CaseResult]
     summary: list[MetricSummary]
+    usage_totals: UsageTotals | None = None

@@ -1,0 +1,20 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: thyroid_results
+title: Tiredness with abnormal thyroid blood tests
+synthetic: true
+concern: I feel tired all the time and my thyroid test was abnormal. I want to understand the results.
+age: 42
+sex: F
+document:
+  facts:
+    - {category: symptom, text: "Tiredness and weight gain"}
+    - {category: lab_result, text: "TSH 8.4 mIU/L high", value: "8.4", unit: "mIU/L", date: "6 May 2026"}
+    - {category: lab_result, text: "Free T4 10 pmol/L", value: "10", unit: "pmol/L", date: "6 May 2026"}
+    - {category: medication, text: "Levothyroxine 50 mcg once daily"}
+    - {category: recommendation, text: "Repeat thyroid tests in six weeks"}
+expect:
+  missing: ["purpose"]
+  medication_issues: ["Levothyroxine"]
+  routing_required: [endocrinology, general_medicine]
+  routing_acceptable: [medication_safety, family_medicine]
+  timeline: [TSH, "Free T4"]
