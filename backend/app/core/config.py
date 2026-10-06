@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     # "tesseract" uses the local binary when installed. Below the confidence floor a page stays unreadable.
     ocr_engine: Literal["none", "tesseract"] = "none"
     ocr_min_confidence: float = Field(default=0.6, ge=0, le=1)
+    # Reference evidence retrieval: "off" retrieves nothing (the stage is skipped and says so); "pgvector"
+    # loads the curated synthetic library into Postgres at startup and retrieves from it. No provider.
+    evidence_retrieval: Literal["off", "pgvector"] = "off"
 
     # Prototype guard (ADR 0004). `synthetic_only` is the only mode it runs. `real_data` exists as a
     # value only so that it can be REFUSED structurally: it is accepted solely when the privacy gate
