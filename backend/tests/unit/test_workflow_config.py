@@ -215,7 +215,7 @@ async def test_the_condition_is_met_when_the_flag_is_true_and_the_stage_then_run
     result = await drive(rig)
     assert result["document_text"] == "unavailable" and result["vision_ocr"] == "unavailable"
     steps = await rig.store.step_statuses(rig.run_id)
-    assert steps["vision_ocr"][1] == "ocr_not_available"  # honest: OCR does not exist yet
+    assert steps["vision_ocr"][1] == "unreadable"  # a fixed reason code, never a silent success
     assert result["finish"] == "partial"
 
 
