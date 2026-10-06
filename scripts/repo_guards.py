@@ -85,6 +85,7 @@ _ENDPOINT_ALLOWLIST = {
     "backend/app/ai/providers/openai.py",
     "backend/app/core/config.py",
     "backend/tests/unit/test_ai_openai_adapter.py",
+    "backend/tests/unit/test_luna_provider.py",
     "backend/tests/unit/test_ai_config.py",
 }
 _AI_SQL = re.compile(r"(?i)\bcreate\s+extension\b[^;]*\bvector\b|\bvector\s*\(\s*\d+\s*\)")
@@ -114,6 +115,7 @@ _KEY_NAME_ALLOWLIST = {
     "backend/tests/unit/test_ai_config.py",
     "backend/tests/unit/test_privacy_bypass.py",
     "backend/tests/unit/test_secret_leaks.py",
+    "backend/tests/unit/test_luna_provider.py",
 }
 # Docs may describe the future AI phase.
 _DOC_SUFFIXES = {".md"}
