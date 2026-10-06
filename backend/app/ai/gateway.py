@@ -223,6 +223,7 @@ class AIGateway:
                         failed.error.code,
                         entry_key,
                         failed.unbilled_estimate,
+                        failed.error.cause,
                     )
                     last_error = failed.error
                     if failed.error.code in FALLBACK_CODES and index < len(chain) - 1:
@@ -376,7 +377,7 @@ class AIGateway:
             if attempt < self._config.max_attempts:
                 self.metrics.incr("retries")
                 await self._sleep(self._delay(attempt, last))
-        raise GatewayError("retries_exhausted", retryable=True)
+        raise GatewayError("retries_exhausted", retryable=True, cause=last.code if last else None)
 
     def _delay(self, attempt: int, error: ProviderError) -> float:
         if isinstance(error, ProviderRateLimitedError) and error.retry_after_s is not None:
@@ -403,6 +404,7 @@ class AIGateway:
         outcome: str,
         entry_key: str | None = None,
         unbilled_estimate: int | None = None,
+        cause: str | None = None,
     ) -> int:
         latency_ms = int((time.monotonic() - started) * 1000)
         ctx = request.context
@@ -420,7 +422,7 @@ class AIGateway:
             self.metrics.incr("cost_micro_usd", cost)
         logger.info(
             "ai call %s model=%s tier=%d attempts=%d in=%d out=%d ms=%d request=%s run=%s node=%s",
-            outcome,
+            f"{outcome}:{cause}" if cause else outcome,  # the ledger row keeps the bare outcome
             model,
             request.tier,
             attempts,

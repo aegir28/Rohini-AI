@@ -1,5 +1,6 @@
 """Provider-neutral request/response types and the error taxonomy of the AI gateway."""
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -46,6 +47,9 @@ class ModelResponse:
 
 
 # ── errors ─────────────────────────────────────────────────────────────────────────────────────────
+_SAFE_CODE = re.compile(r"[a-z][a-z0-9_]{0,63}")
+
+
 class AIError(Exception):
     """Base. `code` is a short machine code; the message never contains prompt or document content."""
 
@@ -111,10 +115,21 @@ class GatewayError(AIError):
     """The gateway refused or could not complete a call. Codes: pii_blocked, budget_exceeded,
     model_not_configured, provider_failed, schema_validation_failed, retries_exhausted."""
 
-    def __init__(self, code: str, *, retryable: bool = False, ambiguous: bool = False):
+    def __init__(
+        self, code: str, *, retryable: bool = False, ambiguous: bool = False, cause: str | None = None
+    ):
         super().__init__(code)
         self.retryable = retryable
         self.ambiguous = ambiguous
+        # The fixed provider error code that ended a retry loop (e.g. provider_rate_limited). Only a code from
+        # the provider taxonomy, never a response body, URL, key, prompt or document text.
+        self.cause = cause if cause is not None and _SAFE_CODE.fullmatch(cause) else None
+
+    @property
+    def detail(self) -> str:
+        """`code`, or `code:cause` when the final provider error is known. For logs only: the ledger outcome
+        and every equality check on `code` stay as they are (the ledger column only allows [a-z0-9_])."""
+        return f"{self.code}:{self.cause}" if self.cause else self.code
 
 
 @dataclass(slots=True)
