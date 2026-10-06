@@ -46,15 +46,17 @@ def activation_checklist(settings: Settings) -> list[Check]:
     hint = "" if real else " (set openai for real calls)"
     checks.append(Check("provider", real, f"ai_provider={settings.ai_provider}{hint}", PROVIDER))
     has_key = settings.openai_api_key is not None
-    checks.append(
-        Check("api key", has_key, "ADVISORAI_OPENAI_API_KEY is " + ("set" if has_key else "empty"), PROVIDER)
-    )
+    checks.append(Check("api key", has_key, "OPENAI_API_KEY is " + ("set" if has_key else "empty"), PROVIDER))
     try:
         registry = ModelRegistry.from_file(settings.ai_models_file)
         configured = registry.configured("openai")
         for tier in (1, 2, 3):
             ready = any(m.tier == tier for m in configured)
-            detail = "configured" if ready else "placeholder: set a real model id"
+            detail = (
+                "configured"
+                if ready
+                else "model disabled or placeholder (gpt-6-luna stays off until ZDR approval)"
+            )
             checks.append(Check(f"openai tier {tier} model", ready, detail, PROVIDER))
         unpriced = [m.id for m in configured if not m.priced]
         if not configured:

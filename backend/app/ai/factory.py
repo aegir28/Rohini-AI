@@ -29,7 +29,11 @@ def build_provider(settings: Settings) -> Provider:
     if settings.openai_api_key is None:
         # Reached only if validation was bypassed; Settings refuses this combination.
         raise AIConfigError("openai_api_key_missing")
-    return OpenAIProvider(settings.openai_api_key, base_url=settings.openai_base_url)
+    return OpenAIProvider(
+        settings.openai_api_key,
+        base_url=settings.openai_base_url,
+        reasoning_effort=settings.ai_reasoning_effort,
+    )
 
 
 def build_gateway(

@@ -1,10 +1,11 @@
 # Model registry: which concrete model serves which tier, per provider, and what it costs.
 # Read by backend/app/ai/registry.py. Provider is chosen by ADVISORAI_AI_PROVIDER ("fake" by default).
 #
-# TOMORROW: set the `model` of each openai route and the prices of each openai model (see
-# docs/handoff-ai-phase.md, "Enabling real calls"). An openai route whose model is still the REPLACE_ME
-# placeholder, or whose model is not `enabled`, is refused with `model_not_configured`: the gateway never
-# guesses a model name and never silently falls back to another provider.
+# The intended primary model is GPT-6 Luna (`gpt-6-luna`, OpenAI Responses API). It is DISABLED and UNPRICED here:
+# Zero Data Retention approval is pending and no price has been verified from an official page. An openai route
+# whose model is a REPLACE_ME placeholder, or whose model is not `enabled`, is refused with `model_not_configured`:
+# the gateway never guesses a model name and never silently falls back to another provider. To go live later:
+# docs/provider-integration.md ("Enabling GPT-6 Luna").
 #
 # Prices are USD per 1,000,000 tokens. `priced: false` means "price not entered yet": usage is still counted,
 # the cost is recorded as unknown (NULL) instead of an invented number.
@@ -73,9 +74,9 @@ routes:
     2: fake-medium
     3: fake-large
   openai:
-    1: REPLACE_ME_TIER1_MODEL_ID
-    2: REPLACE_ME_TIER2_MODEL_ID
-    3: REPLACE_ME_TIER3_MODEL_ID
+    1: gpt-6-luna
+    2: gpt-6-luna
+    3: gpt-6-luna
 
 models:
   fake-small:
@@ -99,27 +100,11 @@ models:
     input_per_mtok_usd: 5.00
     output_per_mtok_usd: 20.00
     max_output_tokens: 4096
-  REPLACE_ME_TIER1_MODEL_ID:
+  gpt-6-luna:
     provider: openai
-    enabled: false
-    priced: false
+    enabled: false                         # stays false until ZDR is approved and the provider is `verified`
+    priced: false                          # no price from an official page yet: cost is unknown, the budget guard refuses it
     input_per_mtok_usd: 0
     output_per_mtok_usd: 0
     max_output_tokens: 4096
     pricing: {currency: null, pricing_source: null, verified_at: null}   # unverified: no price, no source
-  REPLACE_ME_TIER2_MODEL_ID:
-    provider: openai
-    enabled: false
-    priced: false
-    input_per_mtok_usd: 0
-    output_per_mtok_usd: 0
-    max_output_tokens: 4096
-    pricing: {currency: null, pricing_source: null, verified_at: null}
-  REPLACE_ME_TIER3_MODEL_ID:
-    provider: openai
-    enabled: false
-    priced: false
-    input_per_mtok_usd: 0
-    output_per_mtok_usd: 0
-    max_output_tokens: 4096
-    pricing: {currency: null, pricing_source: null, verified_at: null}

@@ -22,6 +22,8 @@ class ModelRequest:
     schema_name: str = "output"
     max_output_tokens: int = 1024
     timeout_s: float = 60.0
+    # Provider-neutral hint ("minimal" / "low" / "medium" / "high"); None keeps the adapter default.
+    reasoning_effort: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
