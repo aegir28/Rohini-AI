@@ -126,7 +126,7 @@ def test_the_environment_example_holds_placeholders_only() -> None:
     lines = (REPO / "backend" / ".env.example").read_text().splitlines()
     for line in lines:
         if line.startswith(
-            ("ADVISORAI_OPENAI_API_KEY", "ADVISORAI_N8N_HMAC_SECRET", "ADVISORAI_SUPABASE_SERVICE_ROLE_KEY")
+            ("OPENAI_API_KEY", "ADVISORAI_N8N_HMAC_SECRET", "ADVISORAI_SUPABASE_SERVICE_ROLE_KEY")
         ):
             assert line.split("=", 1)[1].strip() == "", line
     assert not KEY_SHAPES.search("\n".join(lines))

@@ -41,7 +41,7 @@ alternative registry file can change that (`backend/tests/unit/test_privacy_bypa
 
 | Candidate | What the excerpt says | Privacy / ZDR | Pricing | Registry state |
 |---|---|---|---|---|
-| OpenAI API (Responses API) | Abuse-monitoring logs kept up to 30 days by default. Zero Data Retention and Modified Abuse Monitoring need prior OpenAI approval and extra requirements, requested through sales. Under ZDR, `store` is always treated as false. | UNVERIFIED (not held) | UNVERIFIED | `requestable`, disabled, models `REPLACE_ME_*`, unpriced |
+| OpenAI API (Responses API) | Abuse-monitoring logs kept up to 30 days by default. Zero Data Retention and Modified Abuse Monitoring need prior OpenAI approval and extra requirements, requested through sales. Under ZDR, `store` is always treated as false. | UNVERIFIED (not held) | UNVERIFIED | `requestable`, disabled, model `gpt-6-luna` (intended primary), disabled, unpriced |
 | Anthropic API | ZDR available under agreement for eligible customers, subject to approval; caveats in the earlier excerpt. | UNVERIFIED (no agreement) | UNVERIFIED | not in the registry |
 | Google Gemini API | Paid tier not used for training; abuse logging length not stated; ZDR on request. | UNVERIFIED | UNVERIFIED | not in the registry |
 
@@ -78,7 +78,7 @@ differently, change the adapter and its tests, not the accounting invariant.
 
 ## Not verified (do before real use)
 - Per-provider current price tables, structured-output support and context limits: **not re-verified today**.
-  `registry/models.yaml` keeps model rows `enabled: false`, `priced: false` with `REPLACE_ME_*` ids on purpose; the
+  `registry/models.yaml` keeps model rows `enabled: false`, `priced: false` (the openai row is the intended `gpt-6-luna`) on purpose; the
   gateway refuses an unpriced model under the budget guard. Fill ids/prices from the official pricing page when a
   model is chosen.
 - India usability (data residency, billing in INR, account availability): not verified.

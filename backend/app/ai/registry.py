@@ -49,7 +49,17 @@ class ModelSpec:
 # What we KNOW about a provider data handling. Never "verified" on a document say-so: `verified` means the
 # project holds a confirmation (an approved zero-retention agreement, or equivalent). `requestable` means the
 # provider's official documentation says it is available on approval and we do not hold it yet.
-RETENTION_STATES = ("verified", "requestable", "unverified", "unsuitable", "not_applicable")
+# `synthetic_test_only` is a narrow, explicit exception recorded in this file by a person: the provider is NOT
+# zero-retention and is NEVER verified (it can never carry real data), but it may be called for SYNTHETIC data
+# when the deployment also opts in. See `ProviderPolicy.permitted_in`.
+RETENTION_STATES = (
+    "verified",
+    "requestable",
+    "unverified",
+    "unsuitable",
+    "not_applicable",
+    "synthetic_test_only",
+)
 # The explicit verification record. EVERY value is "unverified" (or absent) until a person has the evidence;
 # the registry refuses to load a provider marked `verified` unless all of these are at their verified value.
 PRIVACY_STATUSES = ("unverified", "verified")
@@ -82,10 +92,27 @@ class ProviderPolicy:
         return self.zero_retention == "verified"
 
     @property
+    def synthetic_test_only(self) -> bool:
+        """Recorded as usable for synthetic-data testing only. This is NOT verification and never
+        qualifies for
+        real data: `strictly_verified` stays False."""
+        return self.zero_retention == "synthetic_test_only"
+
+    def permitted_in(self, data_mode: str | None, synthetic_opt_in: bool) -> bool:
+        """May a call be sent to this provider in this configuration? A verified provider or the offline fake:
+        yes. A `synthetic_test_only` provider: only in `synthetic_only` data mode AND with the
+        deployment's explicit
+        opt-in. Anything else (an unknown data mode, no opt-in, an unverified provider): no."""
+        if self.permitted:
+            return True
+        return self.synthetic_test_only and data_mode == "synthetic_only" and synthetic_opt_in
+
+    @property
     def permitted(self) -> bool:
         """May a call be sent to this provider at all? Only the offline fake (`not_applicable`: nothing leaves
         the process) or a provider whose retention status the project HOLDS as verified. There is no
-        "synthetic data, so unverified is fine" mode: that shortcut was removed."""
+        "synthetic data, so unverified is fine" mode: that shortcut was removed. The one narrow exception is a
+        `synthetic_test_only` provider, which is NOT permitted here: see `permitted_in`."""
         return self.zero_retention in ("verified", "not_applicable")
 
 
@@ -323,5 +350,5 @@ def _check_models_against_providers(
             raise AIConfigError("model_registry_invalid")  # a real provider's price needs source + date
         if not spec.priced and (spec.input_per_mtok_usd != 0 or spec.output_per_mtok_usd != 0):
             raise AIConfigError("model_registry_invalid")  # an unpriced model carries no guessed number
-        if spec.enabled and not provider.strictly_verified:
+        if spec.enabled and not (provider.strictly_verified or provider.synthetic_test_only):
             raise AIConfigError("model_registry_invalid")  # no enabled model for an unverified provider

@@ -1,0 +1,27 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: spine_sciatica_surgery
+title: Back and leg pain with a disc finding and a proposed spinal operation
+synthetic: true
+concern: I have leg pain and was told I need spine surgery. I want a second opinion.
+age: 47
+sex: M
+document:
+  facts:
+    - {category: symptom, text: "Lower back pain radiating to the right leg"}
+    - {category: imaging_finding, text: "MRI of the lumbar spine reported. Impression: disc herniation at L4-L5", date: "10 January 2026"}
+    - {category: medication, text: "Naproxen 500 mg twice daily"}
+    - {category: recommendation, text: "Lumbar discectomy is recommended"}
+    - {category: treatment_history, text: "Physiotherapy for six weeks"}
+expect:
+  missing: ["Dates"]
+  medication_issues: ["Naproxen"]
+  routing_required: [spine_surgery, orthopedics, radiology]
+  routing_acceptable: [neurosurgery, pain_medicine, rehabilitation, general_medicine, anesthesiology, medication_safety]
+  timeline: [MRI]
+  comparison:
+    Numbness in the right foot: new_info
+second_opinion:
+  facts:
+    - {category: imaging_finding, text: "MRI of the lumbar spine reported. Impression: disc herniation at L4-L5", date: "10 January 2026"}
+    - {category: recommendation, text: "Continue physiotherapy for three more months"}
+    - {category: symptom, text: "Numbness in the right foot"}

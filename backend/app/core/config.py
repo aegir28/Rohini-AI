@@ -5,13 +5,15 @@ never appear in `repr()`, logs or error messages. They are read from the BACKEND
 never reach the frontend or any `NEXT_PUBLIC_*` variable.
 """
 
+import re
+import uuid
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
 from fastapi import Request
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from app import __version__
@@ -39,6 +41,17 @@ class Settings(BaseSettings):
     docs_enabled: bool = True
     # Comma-separated in the environment (ADVISORAI_CORS_ORIGINS=a,b), a list here.
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    # Supabase user ids (comma-separated) who may read GET /admin/metrics. Empty: nobody can. Ids are not
+    # secrets.
+    admin_user_ids: Annotated[list[uuid.UUID], NoDecode] = []
+    # OCR for pages with no text layer. "tesseract": the local binary is required (the deployed setting; the
+    # Docker image installs it). "auto": tesseract if present, otherwise images are reported unreadable
+    # (`ocr_unavailable`). "none": never read images. Below the confidence floor a page stays unreadable.
+    ocr_engine: Literal["none", "auto", "tesseract"] = "auto"
+    ocr_min_confidence: float = Field(default=0.6, ge=0, le=1)
+    # Reference evidence retrieval: "off" retrieves nothing (the stage is skipped and says so); "pgvector"
+    # loads the curated synthetic library into Postgres at startup and retrieves from it. No provider.
+    evidence_retrieval: Literal["off", "pgvector"] = "off"
 
     # Prototype guard (ADR 0004). `synthetic_only` is the only mode it runs. `real_data` exists as a
     # value only so that it can be REFUSED structurally: it is accepted solely when the privacy gate
@@ -75,11 +88,31 @@ class Settings(BaseSettings):
 
     # ── AI gateway (ADR 0011) ──────────────────────────────────────────────────────────────────────
     # "fake" is the deterministic offline provider (the default: no key, no network, no cost). "openai" makes
-    # real calls and REQUIRES ADVISORAI_OPENAI_API_KEY. There is no silent fallback between the two.
-    ai_provider: Literal["fake", "openai"] = "fake"
-    # Backend environment only. SecretStr: never in repr(), logs, errors, the frontend or NEXT_PUBLIC_*.
-    openai_api_key: SecretStr | None = None
+    # real calls and REQUIRES OPENAI_API_KEY. There is no silent fallback between the two.
+    ai_provider: Literal["fake", "openai", "gemini"] = "fake"
+    # Backend environment only, read from the unprefixed OPENAI_API_KEY (Render: backend service variable).
+    # SecretStr: never in repr(), logs, errors, the frontend, n8n, the database or NEXT_PUBLIC_*.
+    openai_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("OPENAI_API_KEY", "openai_api_key")
+    )
     openai_base_url: str = "https://api.openai.com/v1"
+    # Reasoning effort sent on every provider call (one setting). Reasoning tokens bill as output tokens,
+    # so "low" keeps cost down; "none" sends no reasoning parameter.
+    ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "low"
+    # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend
+    # environment only, read from the unprefixed GEMINI_API_KEY / GEMINI_MODEL. The model is NOT chosen here:
+    # the registry routes it and prices it; GEMINI_MODEL must equal that registry model or no call is sent.
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("GEMINI_API_KEY", "gemini_api_key")
+    )
+    gemini_model: str | None = Field(
+        default=None, validation_alias=AliasChoices("GEMINI_MODEL", "gemini_model")
+    )
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    # Explicit opt-in (ADVISORAI_GEMINI_SYNTHETIC_ONLY=true). Gemini is not zero-retention, so it may run
+    # ONLY for synthetic data: this flag, ADVISORAI_DATA_MODE=synthetic_only and the registry's
+    # `synthetic_test_only` record must ALL hold. Off by default: the default configuration refuses Gemini.
+    gemini_synthetic_only: bool = False
     # Tier -> model map and prices. Default: the repository's registry/models.yaml.
     ai_models_file: Path = REPOSITORY_REGISTRY
     ai_request_timeout_seconds: float = Field(default=60.0, ge=1, le=300)
@@ -91,6 +124,9 @@ class Settings(BaseSettings):
     # current: the default is a planning assumption above the last rate checked (docs/provider-research.md),
     # not a quote. 0 disables the cumulative guard (only allowed with the fake provider).
     ai_total_budget_inr: Decimal = Field(default=Decimal("5000"), ge=0, le=Decimal("10000000"))
+    # A daily cap on top of the cumulative one (INR, UTC day). 0 turns it off. A day's spend is read from
+    # the ledger.
+    ai_daily_budget_inr: Decimal = Field(default=Decimal("0"), ge=0, le=Decimal("10000000"))
     ai_inr_per_usd: Decimal = Field(default=Decimal("95"), gt=0, le=Decimal("1000"))
     # Share of the budget kept unspent so a fix or a re-run is always affordable.
     ai_budget_reserve_fraction: float = Field(default=0.10, ge=0, lt=1)
@@ -113,6 +149,13 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("admin_user_ids", mode="before")
+    @classmethod
+    def _split_admin_ids(cls, value: object) -> object:
         if isinstance(value, str):
             return [item.strip() for item in value.split(",") if item.strip()]
         return value
@@ -147,10 +190,36 @@ class Settings(BaseSettings):
             )
         return value
 
+    @field_validator("gemini_api_key")
+    @classmethod
+    def _plausible_gemini_key(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and len(value.get_secret_value().strip()) < 20:
+            raise ValueError(
+                "gemini_api_key looks wrong (too short); leave it unset until you have a real key"
+            )
+        return value
+
+    @field_validator("gemini_model")
+    @classmethod
+    def _plain_gemini_model(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return None
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", value):
+            raise ValueError(
+                "gemini_model must be a plain model id (letters, digits, dots, dashes, underscores)"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def _gemini_provider_needs_a_key_and_model(self) -> Self:
+        if self.ai_provider == "gemini" and (self.gemini_api_key is None or self.gemini_model is None):
+            raise ValueError("ai_provider=gemini requires GEMINI_API_KEY and GEMINI_MODEL")
+        return self
+
     @model_validator(mode="after")
     def _openai_provider_needs_a_key(self) -> Self:
         if self.ai_provider == "openai" and self.openai_api_key is None:
-            raise ValueError("ai_provider=openai requires ADVISORAI_OPENAI_API_KEY")
+            raise ValueError("ai_provider=openai requires OPENAI_API_KEY")
         return self
 
     @field_validator("n8n_hmac_secret")
@@ -209,9 +278,25 @@ class Settings(BaseSettings):
             registry = ModelRegistry.from_file(self.ai_models_file)
         except AIConfigError as exc:
             raise ValueError("a real provider is refused: the model registry is not valid") from exc
-        if not registry.provider_policy(self.ai_provider).strictly_verified:
-            raise ValueError(f"provider {self.ai_provider!r} is not verified in registry/models.yaml")
-        return self
+        policy = registry.provider_policy(self.ai_provider)
+        if policy.strictly_verified:
+            return self
+        if policy.synthetic_test_only:
+            opted_in = self.ai_provider == "gemini" and self.gemini_synthetic_only
+            if self.data_mode == "synthetic_only" and opted_in:
+                routed = {m.id for m in registry.configured(self.ai_provider)}
+                if self.gemini_model not in routed:
+                    raise ValueError(
+                        "GEMINI_MODEL must equal the model registry/models.yaml routes for gemini "
+                        f"({', '.join(sorted(routed)) or 'none is enabled'})"
+                    )
+                return self
+            raise ValueError(
+                f"{self.ai_provider} is available only for synthetic testing: it needs "
+                "ADVISORAI_DATA_MODE=synthetic_only and ADVISORAI_GEMINI_SYNTHETIC_ONLY=true, and it is "
+                "never allowed for real or patient data"
+            )
+        raise ValueError(f"provider {self.ai_provider!r} is not verified in registry/models.yaml")
 
     @model_validator(mode="after")
     def _real_data_needs_the_privacy_gate(self) -> Self:

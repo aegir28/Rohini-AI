@@ -7,6 +7,11 @@
 - [`handoff-ai-phase.md`](handoff-ai-phase.md): **start here.** What is built, where the key / model config / workflow / prompts go, and how to turn real calls on.
 - [`n8n.md`](n8n.md): n8n workflows, env vars, local/prod, activation.
 - [`n8n-cloud.md`](n8n-cloud.md): importing the workflows into n8n Cloud for canvas inspection (Cloud ids, custom variables).
+- [`provider-integration.md`](provider-integration.md): **tomorrow's checklist**: env vars, model ids, embedding model, live-provider switch, cost limits, zero-retention requirements, validation, smoke test.
+- [`ai-architecture.md`](ai-architecture.md): the pipeline stage by stage, what uses a model and what does not.
+- [`security.md`](security.md): isolation, secrets, logging, output safety.
+- [`local-development.md`](local-development.md): running every check locally.
+- [`evaluation.md`](evaluation.md): the synthetic benchmark, metrics and regression gates.
 - [`provider-research.md`](provider-research.md): provider retention/cost research (dated, with limits).
 - [`specialist-ecosystem-inventory.md`](specialist-ecosystem-inventory.md): the state of the specialist registry before Phase 3C.
 - [`architecture-audit.md`](architecture-audit.md): the Stage-1 audit and decisions.

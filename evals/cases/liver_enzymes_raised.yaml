@@ -1,0 +1,19 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: liver_enzymes_raised
+title: Raised liver blood tests with an ultrasound finding
+synthetic: true
+concern: My liver tests came back high and I do not know what it means.
+age: 45
+sex: M
+document:
+  facts:
+    - {category: lab_result, text: "ALT 96 U/L high", value: "96", unit: "U/L", date: "11 May 2026"}
+    - {category: lab_result, text: "AST 70 U/L high", value: "70", unit: "U/L", date: "11 May 2026"}
+    - {category: imaging_finding, text: "Ultrasound of the abdomen reported. Impression: fatty liver", date: "25 May 2026"}
+    - {category: history, text: "Drinks alcohol at weekends"}
+    - {category: medication, text: "Atorvastatin 20 mg at night"}
+expect:
+  missing: ["purpose"]
+  routing_required: [hepatology, general_medicine]
+  routing_acceptable: [gastroenterology, radiology, medication_safety, endocrinology, family_medicine]
+  timeline: [ALT, AST, Ultrasound]

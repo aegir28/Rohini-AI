@@ -22,6 +22,7 @@ from app.evidence.contracts import EvidenceItem
 from app.schemas.case import CaseV1
 from app.schemas.common import (
     Confidence,
+    ExternalSource,
     FactKind,
     Flag,
     Id,
@@ -205,6 +206,15 @@ class SpecialistArtifact(WireModel):
     status: Literal["ok", "unavailable", "failed"]
     reason_code: str | None = None
     report: SpecialistReport | None = None
+
+
+class ReferenceEvidenceArtifact(WireModel):
+    """Curated reference passages retrieved for this case. Never patient content; labelled with its origin."""
+
+    schema_version: Literal["reference_evidence.v1"]
+    library_version: str
+    embedding_model: str
+    sources: list[ExternalSource]
 
 
 class VerificationArtifact(WireModel):

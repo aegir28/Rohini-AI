@@ -57,6 +57,12 @@ class SystemOperation(StrEnum):
     AI_BUDGET_RESERVE = "ai.budget_reserve"
     # n8n orchestration (migration 20261007000002): active-run case reads, artifact append, run extras.
     ORCHESTRATION = "orchestration.run"
+    # Aggregate metrics and the daily spend (migration 20261012000001): EXECUTE on two SECURITY DEFINER
+    # functions that return counters only, no table privilege.
+    ADMIN_METRICS = "admin.metrics"
+    # Curated reference evidence (migration 20261013000001): two SECURITY DEFINER functions, no table
+    # privilege.
+    EVIDENCE_REFERENCE = "evidence.reference"
 
 
 def _unique_statement_name() -> str:

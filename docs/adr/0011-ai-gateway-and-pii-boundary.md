@@ -21,7 +21,7 @@ into. It deliberately designs **no** clinical workflow, routing rule, prompt or 
    the Responses API over plain `httpx` with `store: false` and JSON-Schema output. **No vendor SDK**, so there is
    no new dependency. The adapter is tested only against a mocked transport; the first live call is the smoke
    test in the handoff document. There is no silent fallback between providers.
-3. **Configuration.** Provider and key come from `Settings` (`ADVISORAI_AI_PROVIDER`, `ADVISORAI_OPENAI_API_KEY`
+3. **Configuration.** Provider and key come from `Settings` (`ADVISORAI_AI_PROVIDER`, `OPENAI_API_KEY`
    as `SecretStr`, backend environment only). The tier -> model map and prices live in `registry/models.yaml`.
    A route whose model is still a `REPLACE_ME` placeholder, or not `enabled`, is refused (`model_not_configured`):
    the gateway never guesses a model name. An unpriced model records its cost as unknown (NULL), never invented.

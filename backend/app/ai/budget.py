@@ -221,3 +221,47 @@ class LedgerBudgetGuard:
                 self._alerted.add(fraction)
                 self._metrics.incr(f"budget_alert_{int(fraction * 100)}")
                 logger.warning("model budget alert: %d%% of the usable budget is spent", int(fraction * 100))
+
+
+class DailySpendReader(Protocol):
+    async def spent_today_micro_usd(self) -> int:
+        """Recorded priced spend since 00:00 UTC today."""
+        ...
+
+
+class DailyCappedGuard:
+    """A daily cap on top of any budget guard (the cumulative cap and its atomic reservations stay in force).
+
+    A reservation that would take today's recorded spend past the daily cap is refused
+    (`daily_budget_exceeded`) before the inner guard is asked. Today's spend is read from the ledger; unlike
+    the cumulative cap this check is not atomic across backend processes, so concurrent calls can overshoot
+    a day by at most what is in flight, while the cumulative cap (the hard stop) is never exceeded."""
+
+    def __init__(
+        self,
+        inner: BudgetGuard,
+        reader: DailySpendReader,
+        daily_cap_micro_usd: int,
+        metrics: AIMetrics | None = None,
+    ) -> None:
+        if daily_cap_micro_usd <= 0:
+            raise ValueError("a positive daily cap is required")
+        self._inner = inner
+        self._reader = reader
+        self._cap = daily_cap_micro_usd
+        self._metrics = metrics or AIMetrics()
+
+    async def reserve(self, estimated_micro_usd: int | None) -> str:
+        if estimated_micro_usd is not None:
+            spent = await self._reader.spent_today_micro_usd()
+            if spent + max(estimated_micro_usd, 1) > self._cap:
+                self._metrics.incr("budget_daily_refused")
+                logger.warning("model budget stop: the next call would pass today's cap")
+                raise GatewayError("daily_budget_exceeded")
+        return await self._inner.reserve(estimated_micro_usd)
+
+    async def release(self, reservation: str) -> None:
+        await self._inner.release(reservation)
+
+    async def hold(self, reservation: str) -> None:
+        await self._inner.hold(reservation)

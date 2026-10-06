@@ -7,7 +7,10 @@ checks that the project HOLDS a verification record for the provider (`zero_rete
 source, a check date and an approval reference, see registry/models.yaml) and that the whole configuration
 around it is safe.
 
-  1. (there is no policy switch: an unverified provider is refused in EVERY data mode);
+  1. (there is no policy switch: an unverified provider is refused in EVERY data mode. The one narrow
+     exception is a
+     provider the registry records as `synthetic_test_only`: it may run for SYNTHETIC data only, with the
+     deployment's explicit opt-in, and never in this real-data check, where it counts as unverified);
   2. the active provider is a real provider whose retention status is strictly `verified` (the offline fake is
      `not_applicable` and never qualifies: it is not a real-data provider);
   3. every task has at least one candidate model, each candidate is verified, enabled and priced (a price is
@@ -70,8 +73,25 @@ def require_open(inputs: GateInputs, registry: ModelRegistry) -> None:
         raise AIConfigError("real_data_gate_closed")
 
 
-def require_permitted_provider(provider: str, registry: ModelRegistry) -> None:
-    """Raise `AIConfigError("provider_not_verified")` unless `provider` is the offline fake or verified in
-    the registry. Applies in EVERY data mode: no synthetic-data exception, no setting that relaxes it."""
-    if not registry.provider_policy(provider).permitted:
-        raise AIConfigError("provider_not_verified")
+def require_permitted_provider(
+    provider: str,
+    registry: ModelRegistry,
+    *,
+    data_mode: str | None = None,
+    synthetic_opt_in: bool = False,
+) -> None:
+    """Raise unless `provider` is the offline fake or verified in the registry. Applies in EVERY data mode.
+
+    The one exception is a provider the registry records as `synthetic_test_only` (Gemini): it passes only in
+    `synthetic_only` data mode AND with the deployment's explicit opt-in. Called without those two
+    arguments it can
+    never pass, so every caller that does not know about the exception keeps today's behaviour. A
+    synthetic-test-only provider that does not pass raises `provider_synthetic_testing_only`, which says
+    exactly
+    that; any other unverified provider raises `provider_not_verified`."""
+    policy = registry.provider_policy(provider)
+    if policy.permitted_in(data_mode, synthetic_opt_in):
+        return
+    raise AIConfigError(
+        "provider_synthetic_testing_only" if policy.synthetic_test_only else "provider_not_verified"
+    )

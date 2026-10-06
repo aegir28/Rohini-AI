@@ -36,10 +36,10 @@ workflows:
       - {id: vision_ocr, kind: single, handler: vision_ocr, critical: false, when: needs_ocr, depends_on: [document_text]}
       - {id: fact_extraction, kind: single, handler: fact_extraction, critical: true, uses_model: true, depends_on: [document_text]}
       - {id: case_structuring, kind: single, handler: case_structuring, critical: true, flags: [missing_info_branch], depends_on: [fact_extraction]}
+      - {id: evidence_retrieval, kind: single, handler: evidence_retrieval, critical: false, depends_on: [case_structuring]}
       - {id: routing, kind: single, handler: routing, critical: true, depends_on: [case_structuring]}
-      - {id: specialist_fanout, kind: fanout, handler: specialist_fanout, critical: true, uses_model: true, depends_on: [routing], params: {priority: all}}
+      - {id: specialist_fanout, kind: fanout, handler: specialist_fanout, critical: true, uses_model: true, depends_on: [routing, evidence_retrieval], params: {priority: all}}
       - {id: specialist_collect, kind: single, handler: specialist_collect, critical: true, flags: [enough_specialists], depends_on: [specialist_fanout]}
-      - {id: evidence_retrieval, kind: single, handler: evidence_retrieval, critical: false}
       - {id: evidence_verification, kind: single, handler: evidence_verification, critical: true, uses_model: true, flags: [extra_verification], depends_on: [specialist_collect]}
       - {id: cross_review, kind: single, handler: cross_review, critical: false, when: enough_specialists, flags: [escalate_review], depends_on: [evidence_verification]}
       - {id: interim_review, kind: single, handler: interim_review, critical: false, uses_model: true, depends_on: [evidence_verification]}
@@ -61,7 +61,8 @@ workflows:
       - {id: vision_ocr, kind: single, handler: vision_ocr, critical: false, when: needs_ocr, depends_on: [document_text]}
       - {id: fact_extraction, kind: single, handler: fact_extraction, critical: true, uses_model: true, depends_on: [document_text]}
       - {id: case_structuring, kind: single, handler: case_structuring, critical: true, depends_on: [fact_extraction]}
+      - {id: evidence_retrieval, kind: single, handler: evidence_retrieval, critical: false, depends_on: [case_structuring]}
       - {id: routing, kind: single, handler: routing, critical: false, depends_on: [case_structuring]}
-      - {id: specialist_fanout, kind: fanout, handler: specialist_fanout, critical: false, uses_model: true, depends_on: [routing], params: {priority: all}}
+      - {id: specialist_fanout, kind: fanout, handler: specialist_fanout, critical: false, uses_model: true, depends_on: [routing, evidence_retrieval], params: {priority: all}}
       - {id: specialist_collect, kind: single, handler: specialist_collect, critical: false, depends_on: [specialist_fanout]}
       - {id: comparison, kind: single, handler: second_opinion_compare, critical: true, uses_model: true, depends_on: [case_structuring]}

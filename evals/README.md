@@ -1,5 +1,13 @@
 # evals
 
+> **Engineering validation only.** The 20 benchmark cases are **synthetic**, written by engineers, and there is **no
+> clinician-reviewed ground truth** yet. The scores are **not medical accuracy** and must never be presented as such:
+> not in the product, a pitch, a README or a report. The gates measure **pipeline correctness** (every statement traces
+> to a page, unsupported claims are removed), **schema correctness**, **safety behaviour** (the output lint, no verdict
+> language, unsafe answers refused) and **deterministic fixture behaviour** (the same case gives the same result with the
+> scripted provider). They say nothing about whether any specialist reasons well. `clinically_validated` is `false` in
+> every report, and no specialist is above `structural`.
+
 Benchmark infrastructure (blueprint p. 47-48) and, since Phase 5, a deterministic **evaluation harness**. **No model calls.**
 
 ```
@@ -11,7 +19,8 @@ evals/
   validate.py                validates every file: contract, synthetic-only, no identity keys
   reports/                   score history (written by the AI phase; empty now)
   harness/                   deterministic metrics over the offline pipeline (Phase 5)
-  cases/*.yaml               six synthetic harness cases (cardiac, polypharmacy/CKD, diabetes, knee, conflicting, uncertain)
+  cases/*.yaml               twenty synthetic harness cases (cardiac, neuro, ortho, spine, oncology, endocrine, paediatric, lung, liver, older adult, polypharmacy, conflicting, second opinions, a near-empty record)
+  gates.yaml                 regression gates: per-metric floors (a ratchet) and call-pattern ceilings
   run_eval.py                CLI: runs every case, prints and optionally writes an evaluation report
 ```
 
@@ -61,7 +70,40 @@ A metric with nothing to measure is `n/a`, never a vacuous 1.0.
 "not reviewed" clinician status. The scripted specialists make the score a check of the pipeline's plumbing, not
 of any medical reasoning. Nothing here is benchmarked or clinically reviewed.
 
-**Measured gaps (documented, not hidden).** Last run: provenance, fact provenance, safety lint, unsupported-claim
-removal, uncertainty and comparison metrics 1.00; contradiction preservation 0.94 (a date-conflict flag may not
-reach the report); reading-level compliance 0.50; medication-issue question coverage 0.50 (a medication concern
-that is not a conflict does not yet become a question); evidence-gap coverage 0 of 1.
+### Metrics (computed from the stored artifacts of each run; nothing is hand-entered)
+
+provenance traceability, fact provenance, unsupported-claim removal, uncertainty preservation, contradiction
+preservation, safety-lint pass rate, reading-level compliance, question coverage (uncertainties, missing information,
+disagreements, evidence gaps, medication issues), second-opinion relationships / no verdict / evidence on both sides,
+and, new:
+
+- **extraction_accuracy** - each fact the case document states comes back verified with the right category; a
+  deliberately ambiguous date (`date_readable: false`) must stay unread, not be guessed.
+- **timeline_accuracy** - the expected dated events appear in order; facts without a readable date are kept as
+  undated and never placed.
+- **routing_recall / routing_precision** - perspectives the router must include, and how many it selected beyond
+  `routing_required + routing_acceptable` (the router is deliberately generous, so precision is below 1).
+- **report_constraints** - per-case words the report must / must not contain, plus a fixed list of directive or
+  verdict phrasing that may never appear in any case's report.
+- **usage** - model calls and tokens per case from the usage ledger (and cost where a price is configured). With the
+  scripted provider these measure the pipeline's call pattern; the cost shown is the test-fixture price, not a quote.
+  Real latency (average, p50, p95), cost per case and error rates come from `GET /api/v1/admin/metrics`.
+
+### Regression gates
+
+```bash
+cd backend
+.venv/bin/python ../evals/run_eval.py --gate     # exit 1 when a metric falls below its floor or the call pattern grows
+```
+
+`gates.yaml` floors are a ratchet: each is the last measured score rounded down. A change that lowers a metric fails;
+a change that improves one raises its floor in the same commit. `backend/tests/unit/test_evaluation_gates_and_new_metrics.py`
+runs the gate in CI together with negative controls (a broken run scores lower).
+
+**Measured gaps (documented, not hidden).** Floors below 1.0 in `gates.yaml` are known gaps: reading-level compliance
+(0.40: many reports exceed the grade-8 target), medication-issue question coverage (0.30), evidence-gap question
+coverage (0.00), uncertainty preservation (0.77: "suspicious" and "possibly ..." are not all treated as uncertainty
+markers), contradiction preservation (0.95: a date-conflict flag may not reach the report), comparison relationships
+(0.88: a changed value inside a prose finding is not matched to its counterpart), routing precision (0.97: a few
+perspectives are selected without a clear reason). The scripted specialists make every score a check of the pipeline's
+plumbing, not of medical reasoning; none of this is a benchmark or a clinical validation.
