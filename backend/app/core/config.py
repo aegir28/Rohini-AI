@@ -284,6 +284,12 @@ class Settings(BaseSettings):
         if policy.synthetic_test_only:
             opted_in = self.ai_provider == "gemini" and self.gemini_synthetic_only
             if self.data_mode == "synthetic_only" and opted_in:
+                routed = {m.id for m in registry.configured(self.ai_provider)}
+                if self.gemini_model not in routed:
+                    raise ValueError(
+                        "GEMINI_MODEL must equal the model registry/models.yaml routes for gemini "
+                        f"({', '.join(sorted(routed)) or 'none is enabled'})"
+                    )
                 return self
             raise ValueError(
                 f"{self.ai_provider} is available only for synthetic testing: it needs "
