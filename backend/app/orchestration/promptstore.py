@@ -51,7 +51,7 @@ def specialist_prompt(
     """The shared specialist base with the registry's focus filled in (+ the medicine addendum), then the
     specialty's own guidance, the case sections it most needs and its specialty-specific limits. Everything after
     the base only ADDS: the shared rules above are never replaced."""
-    base = load("specialist_base")
+    base = load("specialist_base", 2)
     text = base.text.replace("{{focus}}", focus.strip())
     if medication:
         text = f"{text}\n\n{load('medication_addendum').text}"

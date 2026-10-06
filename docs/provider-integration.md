@@ -24,7 +24,7 @@ Backend (Render). Names only; never commit values.
 | `ADVISORAI_AI_REQUEST_TIMEOUT_SECONDS`, `ADVISORAI_AI_MAX_ATTEMPTS`, `ADVISORAI_AI_SCHEMA_RETRIES` | bounded retries (never infinite) | 60 / 3 / 1 |
 | `ADVISORAI_ADMIN_USER_IDS` | Supabase user ids allowed to read `GET /api/v1/admin/metrics` | empty |
 | `ADVISORAI_EVIDENCE_RETRIEVAL` | `off` or `pgvector` (synthetic reference library, local embedder) | `off` |
-| `ADVISORAI_OCR_ENGINE` | `none` or `tesseract` (local binary, not installed on Render) | `none` |
+| `ADVISORAI_OCR_ENGINE` | `tesseract` (Render: installed by the Dockerfile, startup fails if missing), `auto`, `none` | `tesseract` on Render |
 
 n8n holds **no provider key and never calls a provider**: it only calls this backend through the signed (HMAC)
 endpoints. Its variables are in `docs/n8n.md` / `docs/n8n-cloud.md`.
@@ -90,7 +90,8 @@ Then run **one synthetic case** end to end, and check:
   verification failure and unsupported-claim rates);
 - `model_usage` and the audit log (queries in `docs/observability.md`);
 - `cd backend && .venv/bin/python ../evals/run_eval.py --gate` still passes, then re-score on the benchmark before any
-  prompt, schema, model or agent change ships.
+  prompt, schema, model or agent change ships. (Engineering validation only: synthetic cases, no clinician-reviewed ground
+  truth, not medical accuracy; see `docs/evaluation.md`.)
 
 ## 7. What stays off, and why
 

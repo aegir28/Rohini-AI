@@ -49,6 +49,13 @@ class PageText(WireModel):
     has_text_layer: bool
     # Set only for text that came from OCR, never for a text layer. 0..1, as reported by the engine.
     ocr_confidence: Annotated[float, Field(ge=0, le=1)] | None = None
+    # How OCR went for this page; absent when the page had a text layer and OCR was never needed.
+    #   read            the engine read text and was confident enough to use it
+    #   low_confidence  the engine read something but not confidently: the text is discarded
+    #   empty           the engine ran and found no text
+    #   unavailable     no engine can read this kind of page in this deployment (never a silent empty result)
+    #   failed          the engine raised an error
+    ocr_status: Literal["read", "low_confidence", "empty", "unavailable", "failed"] | None = None
 
 
 class DocumentText(WireModel):
@@ -58,6 +65,22 @@ class DocumentText(WireModel):
 
     def page_text(self, page: int) -> str | None:
         return next((p.text for p in self.pages if p.page == page), None)
+
+    @property
+    def unreadable_reason(self) -> str | None:
+        """Why no page of this document could be read, as a fixed code (None when something was read)."""
+        if self.text_layer != "none":
+            return None
+        statuses = {p.ocr_status for p in self.pages}
+        for status, code in (
+            ("unavailable", "ocr_unavailable"),
+            ("failed", "ocr_failed"),
+            ("low_confidence", "ocr_low_confidence"),
+            ("empty", "ocr_empty"),
+        ):
+            if status in statuses:
+                return code
+        return "unreadable"
 
     @property
     def text_layer(self) -> TextLayer:

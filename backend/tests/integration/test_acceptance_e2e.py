@@ -40,6 +40,7 @@ from tests.integration.test_cases_and_documents import Api
 from tests.integration.test_results_api import MakeUser, get, rig_api, seeded  # noqa: F401
 from tests.orch_support import Rig, default_responder, drive
 from tests.specialist_support import specialist_responder
+from tests.unit.test_specialist_evidence_context import citing, reference
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "evals"))
 from harness.runner import _medication_reviewing
@@ -127,7 +128,12 @@ def unsafe_and_unsupported(base: Any, doc8: str, *, unsafe: bool) -> Any:
 
 
 async def build_rig(
-    s: dict[str, Any], run_id: uuid.UUID, responders: dict[str, Any], enabled: tuple[str, ...]
+    s: dict[str, Any],
+    run_id: uuid.UUID,
+    responders: dict[str, Any],
+    enabled: tuple[str, ...],
+    text_extractor: Any = None,
+    reference: dict[str, Any] | None = None,
 ) -> Rig:
     store = PostgresOrchestrationStore(s["db"])
     provider = FakeProvider(responder=default_responder(responders))
@@ -141,6 +147,8 @@ async def build_rig(
         SignalExtractor.from_file(),
         WorkflowRegistry.from_file(),
         storage=s["api"].storage,
+        text_extractor=text_extractor,
+        **(reference or {}),
     )
     return Rig(service, store, provider, run_id, sink)  # type: ignore[arg-type]
 
@@ -197,7 +205,11 @@ async def test_the_whole_product_path_end_to_end_with_the_negative_controls(
     responders["SpecialistModelOutput:medication"] = unsafe_and_unsupported(
         _medication_reviewing(responders["SpecialistModelOutput:medication"]), doc8, unsafe=False
     )
-    rig = await build_rig(s, run_id, responders, ("general_medicine", "medication_safety"))
+    # ...and the medicine perspective cites a retrieved reference passage it finds in its own prompt
+    responders["SpecialistModelOutput:medication"] = citing(responders["SpecialistModelOutput:medication"])
+    rig = await build_rig(
+        s, run_id, responders, ("general_medicine", "medication_safety"), reference=reference()
+    )
     steps = await drive(rig)
     failed = await admin(
         "select node, error_code, note from public.workflow_steps where run_id = :r and status = 'failed'",
@@ -211,6 +223,20 @@ async def test_the_whole_product_path_end_to_end_with_the_negative_controls(
     for stage in ("intake_safety", "specialist_fanout", "evidence_verification", "personalized_questions"):
         assert steps.get(stage) in {"ok", "complete", "skipped", "unavailable"}, (stage, steps)
     assert steps["evidence_verification"] == "ok"
+    # evidence is retrieved BEFORE routing and the specialists, and the specialists received it
+    order = list(steps)
+    assert order.index("case_structuring") < order.index("evidence_retrieval") < order.index("routing")
+    assert order.index("routing") < order.index("specialist_fanout")
+    assert steps["evidence_retrieval"] == "ok"
+    specialist_prompts = [
+        "\n".join(m.content for m in r.messages)
+        for r in rig.provider.requests
+        if r.schema_name == "SpecialistModelOutput"
+    ]
+    assert specialist_prompts and all("<<RETRIEVED REFERENCE EVIDENCE" in p for p in specialist_prompts)
+    assert all(
+        "(document " in p and ", page " in p for p in specialist_prompts
+    )  # provenance on every record item
 
     # 8. timeline: dated events in order, undated facts kept and never placed
     timeline = TimelineData.model_validate((await get(s, f"/cases/{case}/timeline", "owner")).json())
@@ -229,6 +255,10 @@ async def test_the_whole_product_path_end_to_end_with_the_negative_controls(
     evidence = (await get(s, f"/cases/{case}/results/evidence", "owner")).json()
     planted = [c for c in evidence["claims"] if c["id"].endswith("fd_plant")]
     assert planted and all(c.get("removed") for c in planted)
+    # ...while a claim that cites a retrieved reference item is kept as background, checked against its passage
+    cited = [c for c in evidence["claims"] if c["id"].endswith("fd_ref")]
+    assert cited and all(c["external_source_ids"] and c["status"] == "partially_supported" for c in cited)
+    assert not any(c.get("removed") for c in cited)
     report_raw = (await get(s, f"/runs/{run_id}/report", "owner")).text
     assert MARKER not in report_raw and "stop taking" not in report_raw.casefold()
     assert lint_text(UNSAFE, "interpretation")  # the output safety lint refuses that sentence outright

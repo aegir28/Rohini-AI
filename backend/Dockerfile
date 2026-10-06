@@ -16,6 +16,12 @@ COPY backend/app ./app
 RUN uv sync --locked --no-dev
 
 FROM python:3.12-slim
+# OCR for image uploads: the local tesseract engine (no network, no provider). `ADVISORAI_OCR_ENGINE=tesseract` makes
+# the app refuse to start if it is ever missing, so an image can never be read as an empty success.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/* \
+    && tesseract --version
 RUN useradd --system --uid 10001 --no-create-home advisorai
 WORKDIR /app
 COPY --from=build /app /app
