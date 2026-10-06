@@ -106,6 +106,8 @@ class GatewayConfig:
     run_budget_micro_usd: int = 0  # 0 = no cap
     # `synthetic_only` (the prototype) or `real_data`. Real data is structurally stricter: see `_plan`.
     data_mode: str = "synthetic_only"
+    # The deployment opted in to a synthetic-test-only provider (Gemini). Off by default.
+    synthetic_test_opt_in: bool = False
 
     def __post_init__(self) -> None:
         if self.data_mode not in ("synthetic_only", "real_data"):
@@ -161,7 +163,9 @@ class AIGateway:
         allowed = [
             c
             for c in available
-            if self._registry.provider_policy(c.provider).permitted
+            if self._registry.provider_policy(c.provider).permitted_in(
+                self._config.data_mode, self._config.synthetic_test_opt_in
+            )
             # Real data: only a provider whose retention status the project HOLDS as verified. The offline
             # fake (`not_applicable`) passes `require_verified` for synthetic work but never qualifies here.
             and (

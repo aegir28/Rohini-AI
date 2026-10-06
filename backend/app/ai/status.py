@@ -90,15 +90,31 @@ def activation_checklist(settings: Settings) -> list[Check]:
                 PROVIDER,
             )
         )
+        opted_in = settings.gemini_synthetic_only
+        synthetic = settings.data_mode == "synthetic_only"
+        if not gemini.synthetic_test_only:
+            gemini_detail = "Gemini: refused (the registry does not record it as synthetic-test-only)"
+        elif synthetic and opted_in:
+            gemini_detail = (
+                "Gemini: Synthetic testing only. Allowed here: synthetic data mode and "
+                "ADVISORAI_GEMINI_SYNTHETIC_ONLY=true. Never for real or patient data"
+            )
+        else:
+            gemini_detail = (
+                "Gemini: Synthetic testing only. Blocked here: "
+                + (
+                    "set ADVISORAI_GEMINI_SYNTHETIC_ONLY=true to opt in"
+                    if synthetic
+                    else "data mode is not synthetic_only"
+                )
+                + ". Never for real or patient data"
+            )
         checks.append(
             Check(
-                "gemini privacy gate",
-                gemini.permitted,
-                "verified in the registry"
-                if gemini.permitted
-                else "refused: the registry does not hold a verification and the gate has no synthetic-data "
-                "exception. Using Gemini for synthetic tests needs an explicit owner decision, not a setting",
-                POLICY,
+                "gemini synthetic testing",
+                gemini.synthetic_test_only and synthetic and opted_in,
+                gemini_detail,
+                DEPLOYMENT,
             )
         )
     except AIConfigError as exc:

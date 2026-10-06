@@ -89,6 +89,15 @@ def gemini_registry_raw() -> dict[str, Any]:
     return raw
 
 
+def gemini_synthetic_registry_raw() -> dict[str, Any]:
+    """Gemini recorded as `synthetic_test_only` (never verified) with a priced, enabled fixture model: how the
+    shipped registry records it, plus a model. For testing the synthetic-only opt-in; no verification evidence
+    exists or is needed for this state."""
+    raw = gemini_registry_raw()
+    raw["providers"]["gemini"] = {"data_handling": {"zero_retention": "synthetic_test_only"}}
+    return raw
+
+
 def gemini_provider(transport: FakeGeminiTransport, **kwargs: Any) -> GeminiProvider:
     return GeminiProvider(SecretStr(GEMINI_KEY), client=httpx.AsyncClient(transport=transport), **kwargs)
 
@@ -97,13 +106,14 @@ def gemini_gateway(
     transport: FakeGeminiTransport,
     *,
     config: GatewayConfig | None = None,
+    registry_raw: dict[str, Any] | None = None,
     **provider_kwargs: Any,
 ) -> tuple[AIGateway, InMemoryUsageSink, Sleeper]:
     sink = InMemoryUsageSink()
     sleeper = Sleeper()
     gateway = AIGateway(
         gemini_provider(transport, **provider_kwargs),
-        ModelRegistry.from_dict(gemini_registry_raw()),
+        ModelRegistry.from_dict(registry_raw or gemini_registry_raw()),
         default_provider="gemini",
         config=config or GatewayConfig(backoff_base_s=0.0, request_timeout_s=2.0),
         sink=sink,

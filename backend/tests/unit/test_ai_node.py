@@ -163,7 +163,7 @@ def test_every_open_status_item_is_classified_and_none_is_application_code() -> 
         # Gemini, a temporary synthetic-test candidate: its key, its routed model and the owner's privacy decision.
         "gemini key and model",
         "gemini routed model",
-        "gemini privacy gate",
+        "gemini synthetic testing",
     }
     names = {i.name for i in open_items if isinstance(i, status.Check)}
     assert names <= provider_only | {"orchestration"}
