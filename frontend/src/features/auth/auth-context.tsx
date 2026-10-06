@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { defaultHttpClient, setAccessTokenGetter } from "@/lib/api/http";
 import { fetchMe, postConsent } from "@/lib/api/http/me";
 import { CONSENT_VERSION, PENDING_CONSENT_KEY } from "./consent";
+import { signInWithEmailPassword, startGoogleSignIn, type PasswordSignInResult } from "./password-auth";
 import { AUTH_MODE, supabase, type AuthMode } from "./supabase";
 
 /**
@@ -29,6 +30,11 @@ interface AuthContextValue {
   signIn: (account: { email: string; displayName: string }, consent?: boolean) => void;
   /** Real Google sign-in (supabase mode): redirects to Google. `consent` = ticked before leaving. */
   signInWithGoogle: (options?: { consent?: boolean }) => Promise<void>;
+  /**
+   * Email and password (supabase mode only). Resolves with a fixed, safe message on failure; it never throws and
+   * never returns the password or the provider's own error text.
+   */
+  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>;
   acceptConsent: () => void;
   signOut: () => void;
   mode: AuthMode;
@@ -105,8 +111,13 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback<AuthContextValue["signInWithGoogle"]>(async (options) => {
     if (options?.consent) window.sessionStorage.setItem(PENDING_CONSENT_KEY, "1");
-    await supabase().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/home` } });
+    await startGoogleSignIn(supabase(), window.location.origin);
   }, []);
+
+  const signInWithPassword = useCallback<AuthContextValue["signInWithPassword"]>(
+    (email, password) => signInWithEmailPassword(supabase(), email, password),
+    [],
+  );
 
   const acceptConsent = useCallback(() => {
     void postConsent(defaultHttpClient(), CONSENT_VERSION).then((me) => {
@@ -125,8 +136,8 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, signIn, signInWithGoogle, acceptConsent, signOut, mode: "supabase" as const }),
-    [status, user, signIn, signInWithGoogle, acceptConsent, signOut],
+    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, acceptConsent, signOut, mode: "supabase" as const }),
+    [status, user, signIn, signInWithGoogle, signInWithPassword, acceptConsent, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -171,9 +182,15 @@ function MockAuthProvider({ children }: { children: React.ReactNode }) {
     throw new Error("Real Google sign-in needs NEXT_PUBLIC_AUTH_MODE=supabase.");
   }, []);
 
+  // The mock has no credential store, so it can never accept a password.
+  const signInWithPassword = useCallback<AuthContextValue["signInWithPassword"]>(
+    async () => ({ ok: false, message: "Email sign-in needs the real sign-in service. Use Continue with Google." }),
+    [],
+  );
+
   const value = useMemo(
-    () => ({ status, user, signIn, signInWithGoogle, acceptConsent, signOut, mode: "mock" as const }),
-    [status, user, signIn, signInWithGoogle, acceptConsent, signOut],
+    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, acceptConsent, signOut, mode: "mock" as const }),
+    [status, user, signIn, signInWithGoogle, signInWithPassword, acceptConsent, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

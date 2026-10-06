@@ -7,6 +7,7 @@ import { MessageSquarePlus, UserRound } from "lucide-react";
 import { LoadingState } from "@/components/medical/states";
 import { useAuth } from "@/features/auth/auth-context";
 import { applyTextSize, readTextSize } from "@/features/settings/preferences";
+import { guardRedirect } from "@/lib/auth/redirect";
 import { t } from "@/i18n";
 import { HistorySheet } from "./history-sheet";
 import { Logo } from "./logo";
@@ -21,8 +22,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (status === "anon") router.replace("/login");
-    else if (status === "authed" && user && !user.consentedAt) router.replace("/welcome");
+    const to = guardRedirect(status, user);
+    if (to) router.replace(to);
   }, [status, user, router]);
 
   useEffect(() => {
