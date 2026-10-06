@@ -1,4 +1,13 @@
-import { friendlyAuthError, GENERIC_SIGN_IN_ERROR, validateCredentials, type AuthFailure, type CredentialErrors } from "@/lib/auth/credentials";
+import {
+  friendlyAuthError,
+  friendlySignUpError,
+  GENERIC_SIGN_IN_ERROR,
+  validateCredentials,
+  validateSignUp,
+  type AuthFailure,
+  type CredentialErrors,
+  type SignUpErrors,
+} from "@/lib/auth/credentials";
 
 /**
  * The two ways in, written against the smallest part of the Supabase client they use. The real client from
@@ -8,6 +17,11 @@ export interface PasswordAuthClient {
   auth: {
     signInWithPassword(credentials: { email: string; password: string }): Promise<{ error: AuthFailure | null }>;
     signInWithOAuth(options: { provider: "google"; options: { redirectTo: string } }): Promise<unknown>;
+    signUp(credentials: {
+      email: string;
+      password: string;
+      options: { emailRedirectTo: string };
+    }): Promise<{ data: { session: unknown | null }; error: AuthFailure | null }>;
   };
 }
 
@@ -38,4 +52,36 @@ export async function signInWithEmailPassword(
 /** Google, exactly as before: the provider's own consent screen, then back to /home. */
 export async function startGoogleSignIn(client: PasswordAuthClient, origin: string): Promise<void> {
   await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${origin}/home` } });
+}
+
+export type SignUpResult =
+  | { ok: true; needsConfirmation: boolean }
+  | { ok: false; message: string; fields?: SignUpErrors };
+
+/**
+ * Create an account with email and password. The same rules as sign-in apply to the password's handling. Whether an
+ * email must be confirmed first is decided by the project's settings: no session comes back until it is.
+ */
+export async function signUpWithEmailPassword(
+  client: PasswordAuthClient,
+  rawEmail: string,
+  rawPassword: string,
+  consented: boolean,
+  origin: string,
+): Promise<SignUpResult> {
+  const fields = validateSignUp(rawEmail, rawPassword, consented);
+  if (fields.email || fields.password || fields.consent) {
+    return { ok: false, message: "Please check the highlighted fields.", fields };
+  }
+  try {
+    const { data, error } = await client.auth.signUp({
+      email: rawEmail.trim(),
+      password: rawPassword,
+      options: { emailRedirectTo: `${origin}/home` },
+    });
+    if (error) return { ok: false, message: friendlySignUpError(error) };
+    return { ok: true, needsConfirmation: !data.session };
+  } catch {
+    return { ok: false, message: friendlySignUpError(null) };
+  }
 }

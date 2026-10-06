@@ -24,10 +24,15 @@ Dashboard versions):
    sign-in is unchanged.
 2. **Confirm email: on.**
 3. **Minimum password length: 12 or more** (Authentication → Policies / password settings).
-4. The app has no sign-up form for email accounts, but Supabase's public sign-up endpoint is open while **Allow new
-   users to sign up** is on. After the demo user (and your own Google account) exist, consider turning that setting
-   **off** so nobody can register by calling the API directly. Existing users, Google or email, keep working. Turn it back
-   on only when a new Google user must be added. This is the owner's decision; nothing in the code depends on it.
+4. **Who may create an account.** The sign-up page now offers "Create my space" with an email and password (behind the
+   consent box), next to Google. It works only while **Allow new users to sign up** is on. For a private demo, create the
+   demo user (section 2) and your own Google account first, then turn that setting **off**: the sign-up form then says
+   new accounts can't be created, nobody can register through the API either, and every existing user, Google or email,
+   keeps working. Leave it on only if you want strangers to be able to register. This is the owner's decision; nothing
+   in the code depends on it.
+5. **Confirmation emails.** With **Confirm email** on, self-registered people get a link by email. Supabase's built-in
+   email service is heavily rate-limited, so for more than a handful of sign-ups configure your own SMTP. The demo user
+   created in the Dashboard with **Auto Confirm User** needs no email.
 
 ## 2. Create the demo user (owner)
 
@@ -56,7 +61,7 @@ Nothing else. Creating the Auth user fires the database trigger `on_auth_user_cr
    still works for everyone else.
 3. Tick the consent box on the welcome screen, then you are in the chat home.
 
-Wrong credentials, an unconfirmed account and too many attempts each show a short plain message. The page never says
+Wrong credentials, an unconfirmed account, a too-short password and too many attempts each show a short plain message. The page never says
 which of the two fields was wrong. The password is never stored by the app, logged or put in a URL.
 
 ## 4. Synthetic data
@@ -77,6 +82,43 @@ which of the two fields was wrong. The password is never stored by the app, logg
   first line say `DEMO / SYNTHETIC / NOT REAL MEDICAL DATA` (for example `DEMO-SYNTHETIC-NOT-REAL-report.pdf`).
 * **What the reviewer sees.** While the AI provider is off (`ADVISORAI_AI_PROVIDER=fake`), reviews return scripted
   placeholder results, not real model output. Say so to the reviewer.
+
+## 4b. The demo flow
+
+Sign in → chat home → write what the (made-up) doctor said, optionally attach a synthetic file → age and sex → safety check
+→ the case opens as a conversation → **Review my case** → progress while it runs → result cards in the conversation:
+
+| In the conversation | What it is |
+| --- | --- |
+| What I found | the plain-language summary, each sentence with a **Source** chip |
+| Specialist viewpoints | which specialists looked at the case, and what each found |
+| The evidence behind this | how many statements are backed by the records and references |
+| Putting it together | the AI reviewer's overall read: where viewpoints agree and differ |
+| Questions worth asking | personalised questions for the real doctor |
+| Your report | the full written report |
+| Second opinion | add another doctor's note and compare the two |
+
+Each card links to its full page. If a report cannot be read, the conversation says which one and what would help. If a
+part cannot load, only that card shows a retry; the rest stays. If the review finishes with gaps, a note says so. Typing
+"questions", "evidence", "report", "specialists" or "second opinion" brings the matching card back.
+
+## 4c. Running the demo without any paid AI service
+
+No model provider is called anywhere in the demo, and **no provider key exists**. Real AI is switched off; the repository's
+fake provider is the default (`ADVISORAI_AI_PROVIDER=fake`). The text sent to a model is only ever de-identified synthetic
+text, and the privacy gate refuses a real provider that is not verified.
+
+* **Quickest, no backend at all (offline prototype).** `cd frontend && npm install && npm run dev`, open
+  <http://localhost:3000>, choose "Continue with Google" (a simulated chooser, no Google account is used). In a case with no
+  reports, open **No reports handy? Try a sample case** and pick one of the three fictional samples; one is built to show an
+  unreadable report and a review with gaps. The sample controls also let you choose how the review ends (all well, with
+  gaps, or failed). This mode has no email and password sign-in, because it has no accounts.
+* **Full stack.** Start the backend, database and sign-in as in `frontend/README.md` and `backend/README.md`
+  (`NEXT_PUBLIC_API_MODE=http`, `NEXT_PUBLIC_AUTH_MODE=supabase`), with the backend on its default fake provider. Reviews
+  then run through the real pipeline with scripted answers: the structure, evidence handling, safety checks and results are
+  real, the clinical content is placeholder. The orchestration service is set up as in `docs/n8n.md`.
+
+**Real patient data must never be used, in any mode.** Not in the chat, not in an attached file, not in a name.
 
 ## 5. Reset the password
 

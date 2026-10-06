@@ -5,12 +5,44 @@ import { ArrowRight, BookOpenCheck, FileText, Files, Scale } from "lucide-react"
 import { EvidenceChip } from "@/components/medical/evidence-chip";
 import { FlagMarker } from "@/components/medical/markers";
 import { LoadingState } from "@/components/medical/states";
+import type { QueryResult } from "@/lib/use-query";
 import { buttonVariants } from "@/components/ui/button";
 import type { ReportItem } from "@/domain/types";
-import { useComparison, useEvidence, useQuestions, useReport, useSecondOpinion } from "@/features/case/hooks";
+import {
+  useComparison,
+  useCrossReview,
+  useEvidence,
+  usePerspectives,
+  useQuestions,
+  useReport,
+  useSecondOpinion,
+  useSynthesis,
+} from "@/features/case/hooks";
 import { cn } from "@/lib/utils";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * Loading and failure of one card, in the conversation's own voice. A card that cannot load says so and offers a retry;
+ * it never takes the rest of the conversation down with it.
+ */
+function CardState({ query, title, rows = 1 }: { query: QueryResult<unknown>; title: string; rows?: number }) {
+  if (query.status === "loading") return <LoadingState rows={rows} />;
+  if (query.status !== "error") return null;
+  return (
+    <section aria-label={title} role="alert" className="space-y-3 rounded-2xl border border-uncertain/40 bg-uncertain-soft/60 p-4 sm:p-5">
+      <h2 className="font-heading text-xl text-ink">{title}</h2>
+      <p>I couldn’t load this part just now. Your case is safe.</p>
+      <button
+        type="button"
+        onClick={query.reload}
+        className="inline-flex items-center gap-1 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        Try again
+      </button>
+    </section>
+  );
+}
 
 /** One result inside the conversation: a heading, a few lines, one way to open the full view. */
 export function Card({
@@ -61,7 +93,7 @@ function Sentence({ item }: { item: ReportItem }) {
 /** What was found, and what is still unclear. */
 export function SummaryCard({ caseId }: { caseId: string }) {
   const report = useReport(caseId);
-  if (report.status === "loading") return <LoadingState rows={2} />;
+  if (report.status !== "success") return <CardState query={report} title="What I found" rows={2} />;
   const section = (n: number) => report.data?.sections.find((s) => s.number === n)?.items.filter((i) => i.kind !== "template") ?? [];
   const yourCase = section(1);
   const found = section(2);
@@ -99,7 +131,7 @@ export function SummaryCard({ caseId }: { caseId: string }) {
 /** How much of what was said is backed by the records and by references. */
 export function EvidenceCard({ caseId }: { caseId: string }) {
   const evidence = useEvidence(caseId);
-  if (evidence.status === "loading") return <LoadingState rows={1} />;
+  if (evidence.status !== "success") return <CardState query={evidence} title="The evidence behind this" />;
   const claims = (evidence.data?.claims ?? []).filter((c) => !c.removed);
   const supported = claims.filter((c) => c.status === "supported" || c.status === "partially_supported");
   const removed = (evidence.data?.claims ?? []).filter((c) => c.removed).length;
@@ -136,7 +168,7 @@ export function ReportCard({ caseId }: { caseId: string }) {
 /** The personalised questions to ask the doctor. */
 export function QuestionsCard({ caseId }: { caseId: string }) {
   const questions = useQuestions(caseId);
-  if (questions.status === "loading") return <LoadingState rows={1} />;
+  if (questions.status !== "success") return <CardState query={questions} title="Questions worth asking" />;
   const all = questions.data ?? [];
   const first = all.filter((q) => q.priority === 1);
   const shown = (first.length ? first : all).slice(0, 3);
@@ -161,7 +193,7 @@ export function QuestionsCard({ caseId }: { caseId: string }) {
 export function SecondOpinionCard({ caseId }: { caseId: string }) {
   const so = useSecondOpinion(caseId);
   const comparison = useComparison(caseId);
-  if (so.status === "loading") return <LoadingState rows={1} />;
+  if (so.status !== "success") return <CardState query={so} title="Second opinion" />;
   const state = so.data?.status ?? "none";
   const rows = comparison.data?.rows ?? [];
   const differs = rows.filter((r) => r.relationship === "differs" || r.relationship === "changed" || r.relationship === "unresolved").length;
@@ -175,6 +207,66 @@ export function SecondOpinionCard({ caseId }: { caseId: string }) {
           {rows.length ? `${plural(rows.length, "topic", "topics")}, ${differs} where they differ or are unresolved.` : "no topics to compare."}
         </p>
       )}
+    </Card>
+  );
+}
+
+/** The specialist viewpoints that were consulted, and how many findings each raised. */
+export function SpecialistsCard({ caseId }: { caseId: string }) {
+  const perspectives = usePerspectives(caseId);
+  if (perspectives.status !== "success") return <CardState query={perspectives} title="Specialist viewpoints" />;
+  const reports = perspectives.data?.reports ?? [];
+  const incomplete = reports.filter((r) => r.status !== "complete").length;
+  return (
+    <Card title="Specialist viewpoints" icon={Files} href={`/cases/${caseId}/analysis/perspectives`} hrefLabel="Read each viewpoint">
+      {reports.length ? (
+        <>
+          <p>
+            {plural(reports.length, "specialist looked", "specialists looked")} at your case from their own angle:
+          </p>
+          <ul className="space-y-1">
+            {reports.slice(0, 5).map((r) => (
+              <li key={r.id} className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-medium">{r.name}</span>
+                <span className="text-sm text-muted-foreground">{plural(r.findings.length, "finding", "findings")}</span>
+              </li>
+            ))}
+          </ul>
+          {incomplete > 0 && (
+            <p className="text-sm text-muted-foreground">
+              {plural(incomplete, "viewpoint is", "viewpoints are")} incomplete because some information was missing.
+            </p>
+          )}
+        </>
+      ) : <p className="text-muted-foreground">No specialist viewpoints were needed for this case.</p>}
+    </Card>
+  );
+}
+
+/** The reviewer's overall read: where the viewpoints agree, differ or leave something open. */
+export function ReviewerCard({ caseId }: { caseId: string }) {
+  const synthesis = useSynthesis(caseId);
+  const cross = useCrossReview(caseId);
+  if (synthesis.status !== "success") return <CardState query={synthesis} title="Putting it together" />;
+  const items = synthesis.data?.items ?? [];
+  const rows = cross.data?.rows ?? [];
+  const open = rows.filter((r) => r.relationship !== "agreement").length;
+  const grouped = (g: string) => items.filter((i) => i.group === g).length;
+  return (
+    <Card title="Putting it together" icon={Scale} href={`/cases/${caseId}/analysis/summary`} hrefLabel="See the full summary">
+      {items.length ? (
+        <>
+          <p>
+            An AI reviewer read all the viewpoints and the evidence together. It is not a doctor, and it does not diagnose or
+            advise treatment.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {plural(grouped("agreement"), "point", "points")} where the viewpoints agree,{" "}
+            {plural(grouped("disagreement"), "where they differ", "where they differ")}
+            {open ? `, and ${plural(open, "topic", "topics")} to look at more closely` : ""}.
+          </p>
+        </>
+      ) : <p className="text-muted-foreground">Nothing was left to put together for this case.</p>}
     </Card>
   );
 }

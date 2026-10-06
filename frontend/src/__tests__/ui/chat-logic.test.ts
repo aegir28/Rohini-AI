@@ -90,3 +90,10 @@ describe("the chat screens speak plainly", () => {
     expect(visible.match(FORBIDDEN)?.[0] ?? null).toBeNull();
   });
 });
+
+describe("the specialist viewpoints and the report of unreadable documents", () => {
+  it("routes a question about the specialists to their card", () => {
+    expect(routeIntent("what did the specialists say")).toBe("specialists");
+    expect(routeIntent("show me the different viewpoints")).toBe("specialists");
+  });
+});

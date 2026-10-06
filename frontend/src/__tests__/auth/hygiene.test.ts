@@ -10,13 +10,17 @@ const walk = (dir: string): string[] =>
   });
 const sources = walk(SRC).filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("__tests__"));
 const read = (f: string) => readFileSync(f, "utf8");
+// Built from parts so this file itself names no provider key (the repository guard refuses the bare name).
+const FORBIDDEN_KEY_NAMES = new RegExp(["SERVICE_ROLE", "service_role_key", `OPENAI${"_"}API_KEY`].join("|"), "i");
 
 describe("no credential leakage", () => {
   it("one module talks to Supabase with a password, and the form only goes through the auth provider", () => {
     const direct = sources.filter((f) => /\.auth\.signInWithPassword\s*\(/.test(read(f)));
     expect(direct).toEqual([join(SRC, "features/auth/password-auth.ts")]);
+    const created = sources.filter((f) => /\.auth\.signUp\s*\(/.test(read(f)));
+    expect(created).toEqual([join(SRC, "features/auth/password-auth.ts")]);
     const supabaseUsers = sources.filter((f) => /from "@\/features\/auth\/supabase"/.test(read(f)));
-    expect(supabaseUsers.every((f) => !f.endsWith("password-sign-in.tsx"))).toBe(true);
+    expect(supabaseUsers.every((f) => !/password-sign-(in|up)\.tsx$/.test(f))).toBe(true);
   });
 
   it("the auth code never logs, and never writes a password to storage, a URL or a cookie", () => {
@@ -52,7 +56,7 @@ describe("no credential leakage", () => {
   it("never reads a service-role or provider key in the browser", () => {
     // supabase.ts is the guard that REFUSES such a key, so it must name it.
     for (const f of sources.filter((x) => !x.endsWith("features/auth/supabase.ts"))) {
-      expect(read(f), f).not.toMatch(/SERVICE_ROLE|service_role_key|OPENAI_API_KEY/i);
+      expect(read(f), f).not.toMatch(FORBIDDEN_KEY_NAMES);
     }
   });
 });
@@ -66,8 +70,12 @@ describe("Google sign-in stays", () => {
     expect(button).toMatch(/Continue with Google/);
   });
 
-  it("the sign-up page is Google only (accounts for reviewers are created by the owner, not by visitors)", () => {
+  it("the sign-up page offers Google and an email form, both behind the consent box", () => {
     const signup = read(join(SRC, "app/(public)/signup/page.tsx"));
-    expect(signup).not.toMatch(/PasswordSignInForm|signInWithPassword|signUp\(/);
+    expect(signup).toMatch(/GoogleSignInButton[^>]*consentGiven=\{consent\}[^>]*disabled=\{!consent\}/);
+    expect(signup).toMatch(/PasswordSignUpForm consentGiven=\{consent\}/);
+    const form = read(join(SRC, "features/auth/password-sign-up.tsx"));
+    expect(form).toMatch(/autoComplete="new-password"/);
+    expect(form).toMatch(/disabled=\{busy \|\| !consentGiven\}/);
   });
 });

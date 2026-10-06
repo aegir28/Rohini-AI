@@ -1,4 +1,4 @@
-import type { CaseStatus } from "@/domain/types";
+import type { CaseStatus, DocumentItem } from "@/domain/types";
 
 /**
  * Which part of a case conversation is showing. Derived from the case status and the document count only, so the
@@ -25,5 +25,23 @@ export function conversationStage(status: CaseStatus, documentCount: number, ana
     reviewing: status === "processing",
     failed: status === "failed",
     hasResults: analysisAvailable && (status === "complete" || status === "partial"),
+  };
+}
+
+export interface DocumentIssues {
+  /** Reports that could not be read well enough to use. */
+  unreadable: DocumentItem[];
+  /** Reports that were already added. */
+  duplicates: DocumentItem[];
+  /** Reports still being read. */
+  processing: DocumentItem[];
+}
+
+/** What the conversation should say about the state of the reports, from their status alone. */
+export function documentIssues(documents: readonly DocumentItem[]): DocumentIssues {
+  return {
+    unreadable: documents.filter((d) => d.status === "needs_attention"),
+    duplicates: documents.filter((d) => d.status === "duplicate"),
+    processing: documents.filter((d) => d.status === "processing"),
   };
 }

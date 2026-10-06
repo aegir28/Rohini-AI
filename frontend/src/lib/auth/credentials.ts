@@ -56,3 +56,40 @@ export function friendlyAuthError(failure: AuthFailure | null | undefined): stri
   }
   return GENERIC_SIGN_IN_ERROR;
 }
+
+export const MIN_NEW_PASSWORD_CHARS = 12;
+
+export interface SignUpErrors extends CredentialErrors {
+  consent?: string;
+}
+
+/** Field errors for creating an account: the sign-in rules, a longer password, and the consent box. */
+export function validateSignUp(rawEmail: string, rawPassword: string, consented: boolean): SignUpErrors {
+  const errors: SignUpErrors = validateCredentials(rawEmail, rawPassword);
+  if (!errors.password && rawPassword.length < MIN_NEW_PASSWORD_CHARS) {
+    errors.password = `Choose a password of at least ${MIN_NEW_PASSWORD_CHARS} characters.`;
+  }
+  if (!consented) errors.consent = "Please tick the box to continue.";
+  return errors;
+}
+
+/**
+ * Sentences for a failed sign-up. They never say whether an address already has an account, and never repeat the
+ * provider's text.
+ */
+export function friendlySignUpError(failure: AuthFailure | null | undefined): string {
+  const code = failure?.code;
+  const status = failure?.status;
+  if (code === "weak_password") return `Choose a stronger password of at least ${MIN_NEW_PASSWORD_CHARS} characters.`;
+  if (code === "signup_disabled") return "New accounts can’t be created on this site right now.";
+  if (code === "email_provider_disabled" || code === "provider_disabled") {
+    return "Email sign-up isn’t turned on for this site. Use Continue with Google instead.";
+  }
+  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || status === 429) {
+    return "Too many attempts. Please wait a minute and try again.";
+  }
+  if (failure?.name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
+    return "We couldn’t reach the sign-in service. Please try again.";
+  }
+  return "We couldn’t create that account. If you already have one, sign in instead.";
+}

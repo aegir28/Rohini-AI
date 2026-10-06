@@ -9,10 +9,11 @@ import { Label } from "@/components/ui/label";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
+import { PasswordSignUpForm } from "@/features/auth/password-sign-up";
 
 export default function SignupPage() {
   const router = useRouter();
-  const { status } = useAuth();
+  const { status, mode } = useAuth();
   const consentId = useId();
   const [consent, setConsent] = useState(false);
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function SignupPage() {
       <LogoMark className="size-14" />
       <div className="space-y-3">
         <h1 className="text-4xl">Create your space</h1>
-        <p className="text-lg text-muted-foreground">One tap to start. No new password to remember.</p>
+        <p className="text-lg text-muted-foreground">One tap with Google{mode === "supabase" ? ", or an email and password" : ""}.</p>
       </div>
 
       <div className="w-full space-y-5 text-left">
@@ -38,6 +39,16 @@ export default function SignupPage() {
         </div>
         <GoogleSignInButton consentGiven={consent} disabled={!consent} />
         {!consent && <p className="text-center text-sm text-muted-foreground">Tick the box above to continue.</p>}
+        {mode === "supabase" && (
+          <>
+            <div role="separator" className="flex items-center gap-3 text-sm text-muted-foreground">
+              <span aria-hidden className="h-px flex-1 bg-border" />
+              or use an email
+              <span aria-hidden className="h-px flex-1 bg-border" />
+            </div>
+            <PasswordSignUpForm consentGiven={consent} />
+          </>
+        )}
       </div>
 
       <p className="text-sm text-muted-foreground">

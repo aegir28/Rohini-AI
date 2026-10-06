@@ -15,10 +15,10 @@ import type { RunOutcome, ScenarioId } from "@/domain/types";
 import { useCaseOverview, useRun } from "@/features/case/hooks";
 import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
 import { routeIntent, SECTION_CHIPS, type CaseSection } from "@/lib/chat/intent";
-import { conversationStage } from "@/lib/chat/stages";
+import { conversationStage, documentIssues } from "@/lib/chat/stages";
 import { prototype } from "@/lib/prototype";
 import { cn } from "@/lib/utils";
-import { EvidenceCard, QuestionsCard, ReportCard, SecondOpinionCard, SummaryCard } from "./cards";
+import { EvidenceCard, QuestionsCard, ReportCard, ReviewerCard, SecondOpinionCard, SpecialistsCard, SummaryCard } from "./cards";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 
@@ -33,6 +33,7 @@ const SEX_LABEL = { F: "Female", M: "Male", X: "Other" } as const;
 function SectionCard({ section, caseId }: { section: Exclude<CaseSection, "documents">; caseId: string }) {
   switch (section) {
     case "summary": return <SummaryCard caseId={caseId} />;
+    case "specialists": return <><SpecialistsCard caseId={caseId} /><ReviewerCard caseId={caseId} /></>;
     case "evidence": return <EvidenceCard caseId={caseId} />;
     case "report": return <ReportCard caseId={caseId} />;
     case "questions": return <QuestionsCard caseId={caseId} />;
@@ -71,6 +72,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
   if (!o) return null;
   const { summary: c, documents } = o;
   const stage = conversationStage(c.status, documents.length, o.analysisAvailable);
+  const issues = documentIssues(documents);
   const samples = prototype?.listSampleCases() ?? [];
   const selected = scenario ?? c.scenario ?? samples[0]?.id;
 
@@ -241,6 +243,28 @@ export function CaseConversation({ caseId }: { caseId: string }) {
             )}
           </AssistantMessage>
 
+          {(issues.unreadable.length > 0 || issues.duplicates.length > 0 || issues.processing.length > 0) && (
+            <AssistantMessage>
+              <div role="status" className="space-y-2 rounded-2xl bg-uncertain-soft/70 p-4 text-base">
+                {issues.processing.length > 0 && (
+                  <p>I’m still reading {issues.processing.length === 1 ? "one report" : `${issues.processing.length} reports`}.</p>
+                )}
+                {issues.unreadable.map((d) => (
+                  <p key={d.id}>
+                    I couldn’t read “{d.name}” well enough to use it safely.{" "}
+                    {d.note ?? "A clearer copy, or the written report instead of a photo, would help."}
+                  </p>
+                ))}
+                {issues.duplicates.length > 0 && (
+                  <p>{issues.duplicates.length === 1 ? "One report was" : `${issues.duplicates.length} reports were`} already added, so I kept just one copy.</p>
+                )}
+                {issues.unreadable.length > 0 && stage.canAddReports && (
+                  <p className="text-sm text-muted-foreground">You can attach another copy below, or remove this one and carry on.</p>
+                )}
+              </div>
+            </AssistantMessage>
+          )}
+
           {notes.length > 0 && (
             <AssistantMessage>
               <ul role="alert" className="space-y-1 rounded-2xl bg-uncertain-soft/70 p-4 text-sm">
@@ -289,7 +313,9 @@ export function CaseConversation({ caseId }: { caseId: string }) {
                 </PartialNotice>
               )}
               <SummaryCard caseId={caseId} />
+              <SpecialistsCard caseId={caseId} />
               <EvidenceCard caseId={caseId} />
+              <ReviewerCard caseId={caseId} />
               <QuestionsCard caseId={caseId} />
               <ReportCard caseId={caseId} />
               <SecondOpinionCard caseId={caseId} />
