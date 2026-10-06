@@ -45,7 +45,11 @@ backups, agreements and a security review, and a migration + ADR that lifts the 
      webhook URL (`https://<tenant>.app.n8n.cloud/webhook/advisorai-case-analysis`). A test URL does not work here.
 5. **Render:** create the service from `render.yaml`; fill every `sync: false` value (see `backend/.env.example`).
    `ADVISORAI_ENVIRONMENT=production` makes the app refuse to start unless every security setting is present and the
-   Supabase URLs are `https`. Docs are off in production. `render.yaml` sets `ADVISORAI_N8N_ENABLED=true`, so the app
+   Supabase URLs are `https`. Docs are off in production.
+   Set `ADVISORAI_CORS_ORIGINS` to the exact origin(s) the browser sends, comma-separated, with no trailing slash or
+   path (for example the Netlify site, plus `http://localhost:3000` if you also develop locally). A set value
+   **replaces** the default, and a wildcard is refused. Without it the browser blocks every API call (a CORS error on
+   `/api/v1/me`). Redeploy the service after changing it. `render.yaml` sets `ADVISORAI_N8N_ENABLED=true`, so the app
    also **refuses to start** until `ADVISORAI_N8N_WEBHOOK_URL` (the production URL from step 4, `https`) and
    `ADVISORAI_N8N_HMAC_SECRET` (the same value as in n8n, at least 32 characters) are set. The clock skew (300 s) and
    request timeout (10 s) keep their defaults from `app/core/config.py`. Keep `ADVISORAI_AI_PROVIDER=fake`,
