@@ -109,3 +109,36 @@ def test_origins_match_exactly_so_a_trailing_slash_entry_does_not_allow_the_site
     """List the origin without a trailing slash or path, exactly as the browser sends it."""
     with _client(f"{PRODUCTION}/,{LOCAL}", monkeypatch) as client:
         assert _preflight(client, PRODUCTION).status_code == 400
+
+
+ANALYSIS = "/api/v1/cases/00000000-0000-0000-0000-000000000001/analysis"
+
+
+def test_the_preflight_for_starting_an_analysis_allows_the_idempotency_key_header(prod: TestClient) -> None:
+    """The frontend sends `Idempotency-Key` on POST /cases/{id}/analysis; without it the preflight returned 400."""
+    response = prod.options(
+        ANALYSIS,
+        headers={
+            "Origin": PRODUCTION,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type,idempotency-key",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == PRODUCTION
+    allowed = {h.strip().lower() for h in response.headers["access-control-allow-headers"].split(",")}
+    assert {"authorization", "content-type", "idempotency-key"} <= allowed
+    assert "POST" in response.headers["access-control-allow-methods"]
+    assert "access-control-allow-credentials" not in response.headers
+
+
+def test_an_unlisted_custom_header_is_still_refused_by_the_preflight(prod: TestClient) -> None:
+    response = prod.options(
+        ANALYSIS,
+        headers={
+            "Origin": PRODUCTION,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,x-not-allowed",
+        },
+    )
+    assert response.status_code == 400
