@@ -122,7 +122,7 @@ async def test_status_lists_every_open_item_for_real_calls_and_never_prints_a_ke
 
     checks = {c.name: c for c in activation_checklist(Settings(environment="test", _env_file=None))}
     assert not checks["provider"].ok and not checks["api key"].ok and not checks["openai tier 1 model"].ok
-    assert checks["specialists ready"].ok and not checks["worker"].ok
+    assert checks["specialists ready"].ok and not checks["orchestration"].ok and checks["embeddings"].ok
     keyed = activation_checklist(
         Settings(
             environment="test",
@@ -142,3 +142,27 @@ async def test_the_smoke_check_runs_offline_with_the_fake_provider() -> None:
 
     lines = await smoke(Settings(environment="test", _env_file=None))
     assert lines[0].startswith("ok: provider=fake model=fake-small") and "cost=" in lines[1]
+
+
+def test_every_open_status_item_is_classified_and_none_is_application_code() -> None:
+    from app.ai import status
+
+    s = Settings(environment="test", _env_file=None)
+    open_items: list[status.Check | status.Gate] = [
+        *(c for c in status.activation_checklist(s) if not c.ok),
+        *(g for g in status.activation_gates(s) if not g.ok),
+    ]
+    assert open_items and {i.kind for i in open_items} <= {status.PROVIDER, status.DEPLOYMENT, status.POLICY}
+    provider_only = {
+        "provider",
+        "api key",
+        "openai tier 1 model",
+        "openai tier 2 model",
+        "openai tier 3 model",
+        "openai prices",
+    }
+    names = {i.name for i in open_items if isinstance(i, status.Check)}
+    assert names <= provider_only | {"orchestration"}
+    assert {i.code for i in open_items if isinstance(i, status.Gate) and i.kind == status.POLICY} == {
+        "safety_and_privacy_pass"
+    }

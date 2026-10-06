@@ -102,6 +102,7 @@ logger = logging.getLogger("advisorai.orchestration")
 MAX_DOC_BYTES = 15 * 1024 * 1024
 MAX_PAGE_CHARS = 6000
 MAX_DOC_CHARS = 24000
+MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
 TEXT_ARTIFACT, FACTS_ARTIFACT = "document_text", "facts"
 _FINISHED = frozenset({"done", "warning", "skipped"})
 
@@ -944,12 +945,20 @@ class OrchestrationService:
         if self._refs is None:
             return "skipped", "no_external_corpus", {"external_sources": 0}, {}
         ctx = await self._load(run, "case_context", CaseContext)
-        query = " ".join(e.snippet for e in ctx.evidence_index)[:4000].strip()
-        found = (
-            []
-            if not query
-            else await self._refs.retrieve(RetrievalQuery(text=query, k=6, origin="external_reference"))
-        )
+        # One query per record item (not one blended query: a long concatenation dilutes every match). Each item
+        # asks for its few best passages; the union is ranked by score and capped, so the specialists get the
+        # passages that matched something in THIS record, never a generic search result.
+        best: dict[str, Any] = {}
+        for item in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]:
+            query = item.snippet.strip()[:500]
+            if not query:
+                continue
+            for hit in await self._refs.retrieve(
+                RetrievalQuery(text=query, k=3, origin="external_reference")
+            ):
+                if hit.item.id not in best or hit.score > best[hit.item.id].score:
+                    best[hit.item.id] = hit
+        found = sorted(best.values(), key=lambda h: (-h.score, h.item.id))[:MAX_REFERENCE_PASSAGES]
         art = ReferenceEvidenceArtifact(
             schema_version="reference_evidence.v1",
             library_version=self._library_version,

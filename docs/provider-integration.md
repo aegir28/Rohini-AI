@@ -90,7 +90,8 @@ Then run **one synthetic case** end to end, and check:
   verification failure and unsupported-claim rates);
 - `model_usage` and the audit log (queries in `docs/observability.md`);
 - `cd backend && .venv/bin/python ../evals/run_eval.py --gate` still passes, then re-score on the benchmark before any
-  prompt, schema, model or agent change ships.
+  prompt, schema, model or agent change ships. (Engineering validation only: synthetic cases, no clinician-reviewed ground
+  truth, not medical accuracy; see `docs/evaluation.md`.)
 
 ## 7. What stays off, and why
 

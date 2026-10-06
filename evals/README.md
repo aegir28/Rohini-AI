@@ -1,5 +1,13 @@
 # evals
 
+> **Engineering validation only.** The 20 benchmark cases are **synthetic**, written by engineers, and there is **no
+> clinician-reviewed ground truth** yet. The scores are **not medical accuracy** and must never be presented as such:
+> not in the product, a pitch, a README or a report. The gates measure **pipeline correctness** (every statement traces
+> to a page, unsupported claims are removed), **schema correctness**, **safety behaviour** (the output lint, no verdict
+> language, unsafe answers refused) and **deterministic fixture behaviour** (the same case gives the same result with the
+> scripted provider). They say nothing about whether any specialist reasons well. `clinically_validated` is `false` in
+> every report, and no specialist is above `structural`.
+
 Benchmark infrastructure (blueprint p. 47-48) and, since Phase 5, a deterministic **evaluation harness**. **No model calls.**
 
 ```
