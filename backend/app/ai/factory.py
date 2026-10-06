@@ -68,7 +68,10 @@ def build_gateway(
         registry,
     )
     # No provider is ever built unless the project HOLDS its verification (the offline fake needs none).
-    require_permitted_provider(settings.ai_provider, registry)
+    synthetic_opt_in = settings.ai_provider == "gemini" and settings.gemini_synthetic_only
+    require_permitted_provider(
+        settings.ai_provider, registry, data_mode=settings.data_mode, synthetic_opt_in=synthetic_opt_in
+    )
     provider = provider or build_provider(settings)
     guard: BudgetGuard | None = None
     if settings.ai_total_budget_inr > 0 and (spend_reader is not None or reservation_store is not None):
@@ -98,6 +101,7 @@ def build_gateway(
             schema_retries=settings.ai_schema_retries,
             run_budget_micro_usd=int(settings.ai_run_budget_usd * _MICROS),
             data_mode=settings.data_mode,
+            synthetic_test_opt_in=synthetic_opt_in,
         ),
         sink=sink,
         audit=audit,

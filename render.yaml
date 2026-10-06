@@ -30,7 +30,7 @@ services:
       - {key: ADVISORAI_OCR_ENGINE, value: tesseract}            # installed by backend/Dockerfile; startup fails if missing
       - {key: ADVISORAI_EVIDENCE_RETRIEVAL, value: "off"}          # set to `pgvector` AFTER migration 20261013000001 is applied to Supabase (startup loads the synthetic library)
       - {key: ADVISORAI_AI_PROVIDER, value: fake}                # switch to `openai` only with a key and real model ids
-      - {key: GEMINI_API_KEY, sync: false}             # backend only; leave unset (Gemini is a synthetic-test candidate, refused until verified)
+      - {key: GEMINI_API_KEY, sync: false}             # backend only; leave unset (Gemini needs ADVISORAI_GEMINI_SYNTHETIC_ONLY=true and synthetic data mode; off by default)
       - {key: OPENAI_API_KEY, sync: false}             # backend only; leave unset until real calls are enabled
       # n8n orchestration (docs/n8n.md, docs/deployment.md). With n8n enabled the app REFUSES TO START until both
       # values below are set (config.py validates them; the webhook must be https in production). The skew (300 s)

@@ -109,6 +109,10 @@ class Settings(BaseSettings):
         default=None, validation_alias=AliasChoices("GEMINI_MODEL", "gemini_model")
     )
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    # Explicit opt-in (ADVISORAI_GEMINI_SYNTHETIC_ONLY=true). Gemini is not zero-retention, so it may run
+    # ONLY for synthetic data: this flag, ADVISORAI_DATA_MODE=synthetic_only and the registry's
+    # `synthetic_test_only` record must ALL hold. Off by default: the default configuration refuses Gemini.
+    gemini_synthetic_only: bool = False
     # Tier -> model map and prices. Default: the repository's registry/models.yaml.
     ai_models_file: Path = REPOSITORY_REGISTRY
     ai_request_timeout_seconds: float = Field(default=60.0, ge=1, le=300)
@@ -274,9 +278,19 @@ class Settings(BaseSettings):
             registry = ModelRegistry.from_file(self.ai_models_file)
         except AIConfigError as exc:
             raise ValueError("a real provider is refused: the model registry is not valid") from exc
-        if not registry.provider_policy(self.ai_provider).strictly_verified:
-            raise ValueError(f"provider {self.ai_provider!r} is not verified in registry/models.yaml")
-        return self
+        policy = registry.provider_policy(self.ai_provider)
+        if policy.strictly_verified:
+            return self
+        if policy.synthetic_test_only:
+            opted_in = self.ai_provider == "gemini" and self.gemini_synthetic_only
+            if self.data_mode == "synthetic_only" and opted_in:
+                return self
+            raise ValueError(
+                f"{self.ai_provider} is available only for synthetic testing: it needs "
+                "ADVISORAI_DATA_MODE=synthetic_only and ADVISORAI_GEMINI_SYNTHETIC_ONLY=true, and it is "
+                "never allowed for real or patient data"
+            )
+        raise ValueError(f"provider {self.ai_provider!r} is not verified in registry/models.yaml")
 
     @model_validator(mode="after")
     def _real_data_needs_the_privacy_gate(self) -> Self:

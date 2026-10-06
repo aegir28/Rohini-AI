@@ -1,46 +1,36 @@
 """Google Gemini adapter over plain HTTPS (httpx): no vendor SDK, so no new dependency. It speaks the
-Gemini API
-`generateContent` wire format (JSON-schema structured output through `responseJsonSchema`).
+Gemini API `generateContent` wire format (JSON-schema structured output through `responseJsonSchema`).
 
-STATUS: DISABLED / UNVERIFIED. Nothing in this repository enables this adapter: the registry marks the
-provider
-`unverified` and the gateway refuses a provider that is not verified (in every data mode). It has only
-ever been
-exercised against mocked responses, never against the live API. The request carries no `store` flag and
-nothing
-here is proof of zero retention: Gemini's unpaid quota may be used by Google to improve its products, and
-its paid
-quota keeps prompts for a limited time for abuse monitoring unless Google approves otherwise for the
-project.
+STATUS: BLOCKED BY DEFAULT, SYNTHETIC DATA ONLY. The registry records the provider as
+`synthetic_test_only` (never verified: it is not zero retention) and it runs only with
+`data_mode=synthetic_only` AND the explicit opt-in `ADVISORAI_GEMINI_SYNTHETIC_ONLY=true`; every other
+configuration is refused (see `privacy_gate`). It has only ever been exercised against mocked responses,
+never against the live API. The request carries no `store` flag and nothing here is proof of zero
+retention: Gemini's unpaid quota may be used by Google to improve its products, and its paid quota keeps
+prompts for a limited time for abuse monitoring.
 
-It follows the same contract as the OpenAI adapter, and guarantees, whatever the provider (or the
-network) does:
+It follows the same contract as the OpenAI adapter, and guarantees, whatever the provider (or the network)
+does:
 
 * The key is a SecretStr from the BACKEND environment, sent only in the `x-goog-api-key` header at call
-  time:
-  never in the URL (so never in an access log), never in a repr, an exception or an error code. Errors
-  are fixed
-  codes: no response body (it can echo the prompt) and no exception text (it can carry a URL) ever leaves
-  this module.
+  time: never in the URL (so never in an access log), never in a repr, an exception or an error code.
+  Errors are fixed codes: no response body (it can echo the prompt) and no exception text (it can carry a
+  URL) ever leaves this module.
 * The key is only ever sent over HTTPS (plain HTTP is accepted for a loopback host only: a local test
   server).
 * Every failure is classified, deterministically, into exactly one of:
     - RETRYABLE, certainly not processed: connect failure, 429, 503. A retry cannot be billed twice.
     - AMBIGUOUS, may have been processed and billed: read/write timeout, connection lost after sending,
-      408, any
-      other 5xx, an unexpected 2xx, a 2xx whose body cannot be parsed, an unusable finish reason, or a
-      2xx without
-      authoritative usage. NEVER retried; the gateway records its worst-case cost.
+      408, any other 5xx, an unexpected 2xx, a 2xx whose body cannot be parsed, an unusable finish reason,
+      or a 2xx without authoritative usage. NEVER retried; the gateway records its worst-case cost.
     - REJECTED, definitely not billed: 401/403, other 4xx, a redirect. Retrying cannot help.
   (The split of 5xx codes is an ASSUMPTION made conservatively, as for the other adapter.)
 * Usage is taken from the provider's own `usageMetadata`. Thinking tokens are billed as output, so they
-  are added
-  to the output count. If usage is absent or malformed the call is AMBIGUOUS (`provider_usage_missing`):
-  usage is
-  never fabricated.
+  are added to the output count. If usage is absent or malformed the call is AMBIGUOUS
+  (`provider_usage_missing`): usage is never fabricated.
 * The model id is checked before anything is sent (a safe identifier, and equal to `expected_model` when
-  one is
-  configured), so a mismatch between the registry and the configured model can never reach the network.
+  one is configured), so a mismatch between the registry and the configured model can never reach the
+  network.
 """
 
 import re

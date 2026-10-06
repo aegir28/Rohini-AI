@@ -385,13 +385,13 @@ def test_the_factory_builds_the_gemini_adapter_with_the_configured_model() -> No
     assert built._expected_model == GEMINI_MODEL
 
 
-def test_the_shipped_registry_keeps_gemini_unverified_so_the_gate_refuses_it() -> None:
+def test_the_shipped_registry_never_verifies_gemini_and_the_default_configuration_refuses_it() -> None:
     registry = ModelRegistry.from_file(REGISTRY_FILE)
     policy = registry.provider_policy("gemini")
-    assert policy.zero_retention == "unverified" and not policy.permitted and not policy.strictly_verified
+    assert policy.synthetic_test_only and not policy.permitted and not policy.strictly_verified
     assert registry.configured("gemini") == [], "no enabled, priced model: a placeholder id and no price"
-    # The gate has no synthetic-data exception: startup and the factory both refuse the provider.
-    with pytest.raises(ValidationError, match="not verified"):
+    # By default (synthetic data mode but no opt-in) startup and the factory both refuse the provider.
+    with pytest.raises(ValidationError, match="available only for synthetic testing"):
         settings(
             ai_provider="gemini", gemini_api_key=GEMINI_KEY, gemini_model="x", system_database_url=SYSTEM_URL
         )
@@ -403,11 +403,12 @@ def test_the_shipped_registry_keeps_gemini_unverified_so_the_gate_refuses_it() -
         )
 
 
-def test_the_status_report_lists_gemini_as_blocked_and_never_prints_a_key() -> None:
+def test_the_status_report_lists_gemini_as_synthetic_testing_only_and_never_prints_a_key() -> None:
     checks = {c.name: c for c in activation_checklist(settings(gemini_api_key=GEMINI_KEY))}
     assert checks["gemini key and model"].ok is False  # the key is set but the model is not
     assert checks["gemini routed model"].ok is False
-    assert checks["gemini privacy gate"].ok is False and checks["gemini privacy gate"].kind == "policy"
+    gate = checks["gemini synthetic testing"]
+    assert gate.ok is False and "Gemini: Synthetic testing only" in gate.detail
     assert GEMINI_KEY not in " ".join(f"{c.name} {c.detail}" for c in checks.values())
 
 

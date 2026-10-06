@@ -24,6 +24,8 @@ tiers:
 #   requestable    the provider's official documentation says it is available on approval; we do NOT hold it
 #   unverified     nothing is known
 #   unsuitable     cannot meet the privacy requirement: never used
+#   synthetic_test_only  NOT zero-retention and never verified: callable for SYNTHETIC data only (data_mode=synthetic_only) AND
+#                  only when the deployment explicitly opts in (Gemini: ADVISORAI_GEMINI_SYNTHETIC_ONLY=true). Never for real data.
 #   not_applicable no data leaves the process (the offline fake provider)
 # There is NO setting that lets an unverified provider run: not for synthetic data, not by environment variable,
 # not by pointing the backend at another registry file. A provider is usable only if it is `not_applicable` (the
@@ -55,7 +57,7 @@ providers:
 
   gemini:
     data_handling:
-      zero_retention: unverified           # NOT zero retention, and not verified by this project
+      zero_retention: synthetic_test_only  # NOT zero retention and NEVER verified: usable for SYNTHETIC data only, and only with the deployment's opt-in
       privacy_status: unverified
       retention_status: unverified         # (documented: paid quota is logged for a limited time for abuse monitoring)
       training_status: unverified          # (documented: unpaid quota content may be used to improve Google products)
@@ -65,7 +67,7 @@ providers:
       approval_reference: null
       source: https://ai.google.dev/terms   # where the finding came from (a search summary; the page was not opened)
       checked_on: "2026-10-06"
-      notes: "TEMPORARY candidate for synthetic-data testing only. Unpaid quota: Google may use submitted content to improve its products and humans may review it. Paid quota: not used to improve products; logged for a limited time for abuse monitoring. Zero retention would need Google's approval for the project, which this project does not hold. The privacy gate refuses an unverified provider in every data mode, so this provider cannot run until the owner records a verification or makes an explicit, separate decision about a synthetic-test-only state. UNVERIFIED, DISABLED."
+      notes: "TEMPORARY candidate for synthetic-data testing ONLY. Unpaid quota: Google may use submitted content to improve its products and humans may review it. Paid quota: not used to improve products; logged for a limited time for abuse monitoring. Zero retention would need Google's approval, which this project does not hold, so Gemini is never verified and never for real or patient data. It may be called only when ALL hold: ai_provider=gemini, data_mode=synthetic_only and ADVISORAI_GEMINI_SYNTHETIC_ONLY=true (off by default). Any other configuration is refused."
 
 # Task classes -> ordered candidates (fallback). {tier: N} means "tier N of the ACTIVE provider"; add
 # {provider: X, tier: N} or {model: id} entries for a second provider or model. A candidate that is disabled,
