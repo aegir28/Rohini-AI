@@ -263,3 +263,92 @@ def test_the_item_window_is_configurable_and_never_shorter_than_the_default() ->
     with pytest.raises(ValidationError):
         settings(n8n_item_max_clock_skew_seconds=10_000)
     assert Settings(_env_file=None).n8n_max_clock_skew_seconds == 300, "the ordinary window is unchanged"
+
+
+# ── does n8n's JSON body mode change the bytes after signing? ───────────────────────────────────────────
+def json_mode_bytes(tmp_path: Path, signed_body: str) -> str | None:
+    """What n8n's HTTP Request node sends for Send Body -> JSON -> Using JSON with `{{ $json.request_body }}`:
+    it parses the string as JSON and the request library serialises the parsed value again. None = it cannot parse it."""
+    script = tmp_path / "roundtrip.js"
+    script.write_text(
+        "let out = null;\n"
+        "try { out = JSON.stringify(JSON.parse(process.env.BODY)); } catch (e) { out = null; }\n"
+        "console.log(JSON.stringify({ out }));\n",
+        encoding="utf-8",
+    )
+    done = subprocess.run(
+        ["node", str(script)],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={"BODY": signed_body, "PATH": "/usr/bin:/opt/node22/bin"},
+    )
+    result: str | None = json.loads(done.stdout)["out"]
+    return result
+
+
+# The bodies the repository's own workflows build with JSON.stringify (compact, key order kept) survive a parse and
+# re-serialise unchanged; anything else that is still valid JSON does not.
+CANONICAL = [
+    '{"schema_version":"begin_request.v1","execution_id":"1234"}',
+    '{"schema_version":"skip_request.v1","reason":"condition_not_met"}',
+]
+NOT_CANONICAL = {
+    "pretty printed": '{\n  "schema_version": "begin_request.v1",\n  "execution_id": "1234"\n}',
+    "spaces after colons": '{"schema_version": "begin_request.v1", "execution_id": "1234"}',
+    "trailing newline": '{"schema_version":"begin_request.v1","execution_id":"1234"}\n',
+    "unicode escape": '{"note":"caf\\u00e9"}',
+    "number written 1.0": '{"n":1.0}',
+}
+
+
+@pytest.mark.parametrize("body", CANONICAL)
+def test_compact_json_stringify_output_survives_n8n_json_mode_unchanged(tmp_path: Path, body: str) -> None:
+    assert json_mode_bytes(tmp_path, body) == body
+
+
+@pytest.mark.parametrize("label", sorted(NOT_CANONICAL))
+def test_any_other_json_text_is_changed_by_n8n_json_mode(tmp_path: Path, label: str) -> None:
+    body = NOT_CANONICAL[label]
+    assert json_mode_bytes(tmp_path, body) != body, label
+
+
+def test_an_empty_body_cannot_be_sent_through_n8n_json_mode(tmp_path: Path) -> None:
+    """The stage, plan, item and finish calls have NO body: the signature covers sha256(""). JSON mode cannot send
+    that: an empty string is not JSON, so the node either fails or substitutes something (`{}`, `""`)."""
+    assert json_mode_bytes(tmp_path, "") is None
+
+
+async def test_a_body_that_n8n_rewrote_after_signing_is_refused_and_the_log_shows_the_two_hashes(
+    tmp_path: Path,
+) -> None:
+    client, run_id = await client_and_run()
+    begin = f"{PREFIX}/runs/{run_id}/begin"
+    signed_body = NOT_CANONICAL["spaces after colons"].replace(
+        '"1234"', '"exec-1"'
+    )  # valid JSON the begin route accepts
+    signed = n8n_signs(tmp_path, begin, signed_body)
+    sent = json_mode_bytes(tmp_path, signed_body)
+    assert sent is not None and sent != signed_body
+    import hashlib
+
+    with auth_log() as log:
+        refused = client.post(begin, content=sent.encode(), headers=headers_of(signed))
+        exact = client.post(begin, content=signed_body.encode(), headers=headers_of(signed))
+    assert refused.status_code == 401 and exact.status_code == 200, "the exact string is accepted"
+    line = next(m for m in log.messages if "reason=signature_mismatch" in m)
+    assert f"body_bytes={len(sent.encode())}" in line
+    assert f"body_sha256={hashlib.sha256(sent.encode()).hexdigest()[:12]}" in line
+    assert hashlib.sha256(signed_body.encode()).hexdigest()[:12] not in line, "it logs what it RECEIVED"
+    assert "content_type=application/json" in line
+
+
+async def test_an_empty_body_sent_as_braces_or_quotes_is_refused(tmp_path: Path) -> None:
+    client, run_id = await client_and_run()
+    stage = f"{PREFIX}/runs/{run_id}/stages/intake_safety"
+    signed = n8n_signs(tmp_path, stage, "")
+    for substituted in (b"{}", b'""', b"null"):
+        assert client.post(stage, content=substituted, headers=headers_of(signed)).status_code == 401
+    assert client.post(stage, headers=headers_of(signed)).status_code == 200, (
+        "no body at all matches sha256('')"
+    )

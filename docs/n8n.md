@@ -143,3 +143,23 @@ arrives, and sent later in batches, so they get `ADVISORAI_N8N_ITEM_MAX_CLOCK_SK
 The response is always `401 Invalid signature.`; the backend log says why (`n8n request rejected reason=...`, with the
 method, path, body length and clock skew, never the secret or signature): `timestamp_outside_window` (stale; `skew_s`),
 `signature_mismatch` (path, body or secret differ), `missing_signature`, `missing_timestamp`, `timestamp_not_seconds`.
+
+### Sending the signed body from an HTTP Request node
+
+The committed `advisorai-05-signed-call` workflow signs and sends in ONE Code node (`this.helpers.httpRequest`, the body
+passed as a string), so the bytes hashed are the bytes sent. If you build the call from a Code node plus an HTTP Request
+node instead, the node must send the signed string untouched:
+
+* **Calls without a body** (stage, plan, item, finish, skip is the exception): Send Body **OFF**. The signature is over
+  `sha256("")`; n8n's JSON mode cannot send an empty body (an empty string is not JSON) and may send `{}` or `""` instead,
+  which the backend refuses.
+* **Calls with a body** (begin, skip): Send Body ON, Body Content Type **Raw**, Content Type `application/json`, Body
+  `{{ $json.request_body }}`. **Not** "JSON / Using JSON": that mode parses the string and serialises the parsed value
+  again, which is byte-identical only for compact `JSON.stringify` output (no spaces, no newline, no `\uXXXX` escapes, no
+  `1.0`). Pretty-printed or hand-written JSON is changed after it was signed (`tests/unit/test_n8n_signature_contract.py`).
+* Build `request_body` once with `JSON.stringify(obj)` in the Code node, hash that exact string, and send that exact string.
+
+To compare what was signed with what arrived, have the Code node output `hash.slice(0, 12)` and look at the backend log
+line `n8n request rejected reason=signature_mismatch ... body_bytes=N body_sha256=<12 hex> content_type=...`: if
+`body_sha256` differs from the node's `hash.slice(0, 12)`, n8n changed the body after signing; if it is the same, look at
+the path (`path=`) and the secret instead.

@@ -5,6 +5,7 @@ run, and only for a run id it was handed. Responses carry ids, statuses and coun
 It is excluded from the OpenAPI document and absent entirely unless `n8n_enabled`.
 """
 
+import hashlib
 import logging
 import re
 import uuid
@@ -60,14 +61,18 @@ async def require_signature(request: Request) -> None:
     if reason is not None:
         # The caller only ever learns "Invalid signature". The server log says which rule failed: a
         # stale timestamp (the skew in seconds), a signature that does not match what the backend
-        # computed for this method, path and body (the path and body length are what it signed over), or
-        # a malformed header. No secret, no signature.
+        # computed for this method, path and body, or a malformed header. For a mismatch it logs what
+        # the backend actually received: the path, the body length and the first 12 hex characters of
+        # the body's SHA-256, to be compared with the body n8n hashed. No secret, no signature.
         logger.warning(
-            "n8n request rejected reason=%s method=%s path=%s body_bytes=%d skew_s=%s",
+            "n8n request rejected reason=%s method=%s path=%s body_bytes=%d body_sha256=%s "
+            "content_type=%s skew_s=%s",
             reason,
             request.method,
             path,
             len(body),
+            hashlib.sha256(body).hexdigest()[:12],
+            request.headers.get("content-type", "-"),
             skew,
         )
         raise AppError(ErrorCode.UNAUTHENTICATED, "Invalid signature.", status_code=401)
