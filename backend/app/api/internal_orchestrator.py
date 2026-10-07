@@ -5,6 +5,8 @@ run, and only for a run id it was handed. Responses carry ids, statuses and coun
 It is excluded from the OpenAPI document and absent entirely unless `n8n_enabled`.
 """
 
+import logging
+import re
 import uuid
 from typing import Annotated, cast
 
@@ -22,10 +24,21 @@ from app.orchestration.contracts import (
     StageResult,
 )
 from app.orchestration.service import OrchestrationService, StageError
-from app.orchestration.signing import SIGNATURE_HEADER, TIMESTAMP_HEADER, verify
+from app.orchestration.signing import SIGNATURE_HEADER, TIMESTAMP_HEADER, check
 from app.schemas.errors import ErrorCode
 
 PREFIX = "/internal/orchestrator/v1"
+logger = logging.getLogger("advisorai.orchestrator.auth")
+# The one kind of call n8n signs ahead of time and sends later: a fan-out work item (see Settings).
+_ITEM_PATH = re.compile(rf"^{re.escape(PREFIX)}/runs/[^/]+/stages/[^/]+/items/[^/]+$")
+
+
+def max_skew_for(path: str, settings: Settings) -> int:
+    return (
+        settings.n8n_item_max_clock_skew_seconds
+        if _ITEM_PATH.match(path)
+        else settings.n8n_max_clock_skew_seconds
+    )
 
 
 async def require_signature(request: Request) -> None:
@@ -34,16 +47,29 @@ async def require_signature(request: Request) -> None:
     if not settings.n8n_enabled or secret is None:
         raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
     body = await request.body()
-    ok = verify(
+    path = request.url.path
+    reason, skew = check(
         secret.get_secret_value().encode(),
         request.method,
-        request.url.path,
+        path,
         body,
         request.headers.get(TIMESTAMP_HEADER),
         request.headers.get(SIGNATURE_HEADER),
-        max_skew_seconds=settings.n8n_max_clock_skew_seconds,
+        max_skew_seconds=max_skew_for(path, settings),
     )
-    if not ok:
+    if reason is not None:
+        # The caller only ever learns "Invalid signature". The server log says which rule failed: a
+        # stale timestamp (the skew in seconds), a signature that does not match what the backend
+        # computed for this method, path and body (the path and body length are what it signed over), or
+        # a malformed header. No secret, no signature.
+        logger.warning(
+            "n8n request rejected reason=%s method=%s path=%s body_bytes=%d skew_s=%s",
+            reason,
+            request.method,
+            path,
+            len(body),
+            skew,
+        )
         raise AppError(ErrorCode.UNAUTHENTICATED, "Invalid signature.", status_code=401)
 
 

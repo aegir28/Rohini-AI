@@ -24,6 +24,36 @@ def _mac(secret: bytes, ts: str, method: str, path: str, body: bytes) -> str:
     return hmac.new(secret, material, hashlib.sha256).hexdigest()
 
 
+def check(
+    secret: bytes,
+    method: str,
+    path: str,
+    body: bytes,
+    timestamp: str | None,
+    signature: str | None,
+    *,
+    max_skew_seconds: int,
+    now: float | None = None,
+) -> tuple[str | None, int | None]:
+    """(failure reason, clock skew in seconds) or (None, skew) when the request is authentic.
+
+    The reasons are fixed codes for the server log (never returned to the caller, who only ever sees "Invalid
+    signature"): `missing_timestamp`, `missing_signature`, `timestamp_not_seconds`, `timestamp_outside_window`,
+    `signature_mismatch`. The skew is `now - timestamp`, so a stale pre-signed request is told apart from a wrong one."""
+    if not timestamp:
+        return "missing_timestamp", None
+    if not signature:
+        return "missing_signature", None
+    if not timestamp.isdigit():
+        return "timestamp_not_seconds", None
+    skew = int((time.time() if now is None else now) - int(timestamp))
+    if abs(skew) > max_skew_seconds:
+        return "timestamp_outside_window", skew
+    if not hmac.compare_digest(_mac(secret, timestamp, method, path, body), signature):
+        return "signature_mismatch", skew
+    return None, skew
+
+
 def verify(
     secret: bytes,
     method: str,
@@ -35,8 +65,7 @@ def verify(
     max_skew_seconds: int,
     now: float | None = None,
 ) -> bool:
-    if not timestamp or not signature or not timestamp.isdigit():
-        return False
-    if abs((time.time() if now is None else now) - int(timestamp)) > max_skew_seconds:
-        return False
-    return hmac.compare_digest(_mac(secret, timestamp, method, path, body), signature)
+    reason, _ = check(
+        secret, method, path, body, timestamp, signature, max_skew_seconds=max_skew_seconds, now=now
+    )
+    return reason is None

@@ -124,3 +124,22 @@ evidence-retrieval stage, the OCR fallback and the new read paths needed **no wo
 `ADVISORAI_EVIDENCE_RETRIEVAL=off` the `evidence_retrieval` stage returns `skipped` (and says why); with `pgvector` it
 stores the retrieved reference passages for the run. n8n never sees document text, never holds a provider key and
 never calls a provider.
+
+## The signature contract (what the backend verifies)
+
+Every n8n call to `/internal/orchestrator/v1/...` carries two headers and is checked by `backend/app/orchestration/signing.py`:
+
+* `X-Advisorai-Timestamp`: whole **seconds** since the epoch (digits only; milliseconds are far outside the window).
+* `X-Advisorai-Signature`: hex `HMAC-SHA256(secret, "<timestamp>.POST.<path>.<sha256hex(body)>")`.
+* `path` is the full request path the backend sees, starting at `/internal/orchestrator/v1/` (no host, no query). If the
+  base URL (`ADVISORAI_API_BASE_URL`) carries a path prefix, the signed path and the received path differ and every
+  call is refused.
+* `body` is the raw bytes sent, byte for byte (an empty string when no body is sent). A re-serialised JSON body (one
+  extra space) is a different body.
+* `secret` is `ADVISORAI_N8N_HMAC_SECRET`, the same variable on both sides (n8n reads `$vars` first, then `$env`).
+
+The window is `ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS` (300 s). Fan-out work-item calls are signed once, when the plan
+arrives, and sent later in batches, so they get `ADVISORAI_N8N_ITEM_MAX_CLOCK_SKEW_SECONDS` (3600 s, n8n's execution limit).
+The response is always `401 Invalid signature.`; the backend log says why (`n8n request rejected reason=...`, with the
+method, path, body length and clock skew, never the secret or signature): `timestamp_outside_window` (stale; `skew_s`),
+`signature_mismatch` (path, body or secret differ), `missing_signature`, `missing_timestamp`, `timestamp_not_seconds`.

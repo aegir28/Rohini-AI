@@ -151,6 +151,15 @@ class Settings(BaseSettings):
     n8n_hmac_secret: SecretStr | None = None
     n8n_request_timeout_seconds: float = Field(default=10.0, ge=1, le=60)
     n8n_max_clock_skew_seconds: int = Field(default=300, ge=30, le=900)
+    # The specialist fan-out signs ALL its item calls once, when the plan arrives (the n8n fan-out
+    # workflow builds them in one Code node), and then sends them in batches of `max_parallel_agents`. A
+    # late batch of a 51-item fan-out is sent minutes after it was signed, so its timestamp is older
+    # than the 300 s window and it was refused as "Invalid signature". Item calls get this longer
+    # window: n8n's own execution limit (3600 s), since nothing can be sent after the execution ended.
+    # Every other call keeps the short window. An item call is bound by its signature to one run and one
+    # item and is idempotent (a repeat returns the stored result), so the wider window only lets a
+    # captured call be repeated, within one hour, to the same no-op.
+    n8n_item_max_clock_skew_seconds: int = Field(default=3600, ge=30, le=7200)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -226,6 +235,12 @@ class Settings(BaseSettings):
     def _openai_provider_needs_a_key(self) -> Self:
         if self.ai_provider == "openai" and self.openai_api_key is None:
             raise ValueError("ai_provider=openai requires OPENAI_API_KEY")
+        return self
+
+    @model_validator(mode="after")
+    def _the_item_window_is_not_shorter_than_the_default(self) -> Self:
+        if self.n8n_item_max_clock_skew_seconds < self.n8n_max_clock_skew_seconds:
+            raise ValueError("n8n_item_max_clock_skew_seconds must be at least n8n_max_clock_skew_seconds")
         return self
 
     @field_validator("n8n_hmac_secret")
