@@ -5,6 +5,9 @@ run, and only for a run id it was handed. Responses carry ids, statuses and coun
 It is excluded from the OpenAPI document and absent entirely unless `n8n_enabled`.
 """
 
+import hashlib
+import logging
+import re
 import uuid
 from typing import Annotated, cast
 
@@ -22,10 +25,38 @@ from app.orchestration.contracts import (
     StageResult,
 )
 from app.orchestration.service import OrchestrationService, StageError
-from app.orchestration.signing import SIGNATURE_HEADER, TIMESTAMP_HEADER, verify
+from app.orchestration.signing import (
+    KEY_ID_HEADER,
+    SIGNATURE_HEADER,
+    SIGNED_BODY_HEADER,
+    SIGNED_PATH_HEADER,
+    SIGNER_HEADER,
+    TIMESTAMP_HEADER,
+    check,
+    explain_mismatch,
+    key_id,
+)
 from app.schemas.errors import ErrorCode
 
 PREFIX = "/internal/orchestrator/v1"
+logger = logging.getLogger("advisorai.orchestrator.auth")
+# The one kind of call n8n signs ahead of time and sends later: a fan-out work item (see Settings).
+_ITEM_PATH = re.compile(rf"^{re.escape(PREFIX)}/runs/[^/]+/stages/[^/]+/items/[^/]+$")
+
+
+def max_skew_for(path: str, settings: Settings) -> int:
+    return (
+        settings.n8n_item_max_clock_skew_seconds
+        if _ITEM_PATH.match(path)
+        else settings.n8n_max_clock_skew_seconds
+    )
+
+
+def _clip(value: str | None) -> str:
+    """A header value safe to log: printable, short, `-` when absent."""
+    if not value:
+        return "-"
+    return "".join(c for c in value[:64] if c.isprintable() and not c.isspace()) or "-"
 
 
 async def require_signature(request: Request) -> None:
@@ -34,16 +65,47 @@ async def require_signature(request: Request) -> None:
     if not settings.n8n_enabled or secret is None:
         raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
     body = await request.body()
-    ok = verify(
+    path = request.url.path
+    reason, skew = check(
         secret.get_secret_value().encode(),
         request.method,
-        request.url.path,
+        path,
         body,
         request.headers.get(TIMESTAMP_HEADER),
         request.headers.get(SIGNATURE_HEADER),
-        max_skew_seconds=settings.n8n_max_clock_skew_seconds,
+        max_skew_seconds=max_skew_for(path, settings),
     )
-    if not ok:
+    if reason is not None:
+        # The caller only ever learns "Invalid signature". The server log says which rule failed: a
+        # stale timestamp (the skew in seconds), a signature that does not match what the backend
+        # computed for this method, path and body, or a malformed header. For a mismatch it logs what
+        # the backend actually received: the path, the body length and the first 12 hex characters of
+        # the body's SHA-256, to be compared with the body n8n hashed. No secret, no signature.
+        cause = "-"
+        if reason == "signature_mismatch":
+            cause = explain_mismatch(
+                secret.get_secret_value().encode(),
+                path,
+                body,
+                request.headers.get(SIGNED_PATH_HEADER),
+                request.headers.get(SIGNED_BODY_HEADER),
+                request.headers.get(KEY_ID_HEADER),
+            )
+        logger.warning(
+            "n8n request rejected reason=%s cause=%s signer=%s key_id=%s expected_key_id=%s method=%s "
+            "path=%s body_bytes=%d body_sha256=%s content_type=%s skew_s=%s",
+            reason,
+            cause,
+            _clip(request.headers.get(SIGNER_HEADER)),
+            _clip(request.headers.get(KEY_ID_HEADER)),
+            key_id(secret.get_secret_value().encode()),
+            request.method,
+            path,
+            len(body),
+            hashlib.sha256(body).hexdigest()[:12],
+            request.headers.get("content-type", "-"),
+            skew,
+        )
         raise AppError(ErrorCode.UNAUTHENTICATED, "Invalid signature.", status_code=401)
 
 

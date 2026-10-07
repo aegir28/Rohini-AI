@@ -124,3 +124,77 @@ evidence-retrieval stage, the OCR fallback and the new read paths needed **no wo
 `ADVISORAI_EVIDENCE_RETRIEVAL=off` the `evidence_retrieval` stage returns `skipped` (and says why); with `pgvector` it
 stores the retrieved reference passages for the run. n8n never sees document text, never holds a provider key and
 never calls a provider.
+
+## The signature contract (what the backend verifies)
+
+Every n8n call to `/internal/orchestrator/v1/...` carries two headers and is checked by `backend/app/orchestration/signing.py`:
+
+* `X-Advisorai-Timestamp`: whole **seconds** since the epoch (digits only; milliseconds are far outside the window).
+* `X-Advisorai-Signature`: hex `HMAC-SHA256(secret, "<timestamp>.POST.<path>.<sha256hex(body)>")`.
+* `path` is the full request path the backend sees, starting at `/internal/orchestrator/v1/` (no host, no query). If the
+  base URL (`ADVISORAI_API_BASE_URL`) carries a path prefix, the signed path and the received path differ and every
+  call is refused.
+* `body` is the raw bytes sent, byte for byte (an empty string when no body is sent). A re-serialised JSON body (one
+  extra space) is a different body.
+* `secret` is `ADVISORAI_N8N_HMAC_SECRET`, the same variable on both sides (n8n reads `$vars` first, then `$env`).
+
+The window is `ADVISORAI_N8N_MAX_CLOCK_SKEW_SECONDS` (300 s). Fan-out work-item calls are signed once, when the plan
+arrives, and sent later in batches, so they get `ADVISORAI_N8N_ITEM_MAX_CLOCK_SKEW_SECONDS` (3600 s, n8n's execution limit).
+The response is always `401 Invalid signature.`; the backend log says why (`n8n request rejected reason=...`, with the
+method, path, body length and clock skew, never the secret or signature): `timestamp_outside_window` (stale; `skew_s`),
+`signature_mismatch` (path, body or secret differ), `missing_signature`, `missing_timestamp`, `timestamp_not_seconds`.
+
+### Sending the signed body from an HTTP Request node
+
+The committed `advisorai-05-signed-call` workflow signs and sends in ONE Code node (`this.helpers.httpRequest`, the body
+passed as a string), so the bytes hashed are the bytes sent. If you build the call from a Code node plus an HTTP Request
+node instead, the node must send the signed string untouched:
+
+* **Calls without a body** (stage, plan, item, finish, skip is the exception): Send Body **OFF**. The signature is over
+  `sha256("")`; n8n's JSON mode cannot send an empty body (an empty string is not JSON) and may send `{}` or `""` instead,
+  which the backend refuses.
+* **Calls with a body** (begin, skip): Send Body ON, Body Content Type **Raw**, Content Type `application/json`, Body
+  `{{ $json.request_body }}`. **Not** "JSON / Using JSON": that mode parses the string and serialises the parsed value
+  again, which is byte-identical only for compact `JSON.stringify` output (no spaces, no newline, no `\uXXXX` escapes, no
+  `1.0`). Pretty-printed or hand-written JSON is changed after it was signed (`tests/unit/test_n8n_signature_contract.py`).
+* Build `request_body` once with `JSON.stringify(obj)` in the Code node, hash that exact string, and send that exact string.
+
+To compare what was signed with what arrived, have the Code node output `hash.slice(0, 12)` and look at the backend log
+line `n8n request rejected reason=signature_mismatch ... body_bytes=N body_sha256=<12 hex> content_type=...`: if
+`body_sha256` differs from the node's `hash.slice(0, 12)`, n8n changed the body after signing; if it is the same, look at
+the path (`path=`) and the secret instead.
+
+### Finding out why a signed call was refused
+
+The repository's `advisorai-05-signed-call` is the one source of truth for the signed call: **import it, publish it, and
+make sure `10 Run stage` calls that workflow id** (a hand-edited copy with a separate HTTP Request node drifts from the
+file and is the first thing to rule out). It also sends four *claims* that never take part in authentication:
+`X-Advisorai-Signer` (`signed-call/<n>`), `X-Advisorai-Signed-Path`, `X-Advisorai-Signed-Body-Sha256` and
+`X-Advisorai-Key-Id` (8 hex of `HMAC(secret, "advisorai-key-id")`: a fingerprint, not the secret).
+
+On a refusal the Render log line now reads
+`n8n request rejected reason=signature_mismatch cause=<cause> signer=<version> key_id=<n8n's> expected_key_id=<backend's> ...`:
+
+| `cause` | meaning | fix |
+| --- | --- | --- |
+| `body_changed` | the bytes received are not the bytes n8n hashed (an HTTP node re-serialised or replaced the body) | send the string untouched (Raw), or use the committed 05 |
+| `path_changed` | the URL path is not the signed path | the node builds the URL from something other than the signed `path` |
+| `secret_differs` | `key_id` differs from `expected_key_id` | the n8n variable `ADVISORAI_N8N_HMAC_SECRET` is not the Render value (whitespace, wrong variable) |
+| `signer_inputs_match` | path, body and secret agree, so the timestamp header or signing string differs | compare the signing string with the contract above |
+| `no_signer_claims` | the caller is not the committed 05 (`signer=-`) | publish the repository's 05 |
+
+`tests/unit/test_n8n_chain_replay.py` runs the committed 00 -> 10 -> 05 Code nodes in Node (`tests/n8n_harness/chain.js`)
+and replays every request against the backend check, for stage (empty body), begin, skip, finish, retry and a direct call.
+
+### Root cause of the production `401 Invalid signature` on empty-body stage calls
+
+Proven against the live instance (executions 235 and 237-240): begin (a JSON body) always passed the signature check, and
+every stage / plan / finish call (no body) failed. A Code node signed `sha256("")` correctly, but an **HTTP Request node
+set to Send Body ON / Raw with an empty string does not put an empty body on the wire** (it sends something else), so the
+body the backend hashed was never the body that was signed. The same signed request sent with Send Body OFF, or from a
+Code node through `this.helpers.httpRequest` with no `body` key, is accepted. A manual run of 05 only ever used the begin
+payload, which is why it "worked". The fix is the committed 05: **one Code node signs and sends the same variable**; there
+is no HTTP Request node in 05.
+
+Also: `this.helpers.httpRequest` rejects with an `AxiosError` whose status is `e.status`. 05 reads
+`e.status || e.statusCode || e.httpCode || e.response.status`, so a 4xx is final and a 5xx / network error is retried.
