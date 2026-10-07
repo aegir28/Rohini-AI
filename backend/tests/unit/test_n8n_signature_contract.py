@@ -12,6 +12,8 @@ The Code node below is copied from the n8n workflow as it was reported in produc
 
 import json
 import logging
+import os
+import shutil
 import subprocess
 import time
 from collections.abc import Iterator
@@ -30,6 +32,8 @@ from tests.orch_support import make_rig
 from tests.unit.test_orchestration_api import PREFIX, SECRET, settings
 
 pytestmark = pytest.mark.anyio
+
+NODE = shutil.which("node") or "node"  # the runner's node, wherever it is installed
 
 # The Code node of "AdvisorAI 05 Signed backend call", exactly as reported (n8n provides $vars and $json).
 N8N_CODE = """
@@ -61,11 +65,11 @@ def n8n_signs(tmp_path: Path, path: str, body: str, secret: str = SECRET) -> dic
         encoding="utf-8",
     )
     done = subprocess.run(
-        ["node", str(script)],
+        [NODE, str(script)],
         capture_output=True,
         text=True,
         check=True,
-        env={"SECRET": secret, "REQ_PATH": path, "REQ_BODY": body, "PATH": "/usr/bin:/opt/node22/bin"},
+        env={"SECRET": secret, "REQ_PATH": path, "REQ_BODY": body, "PATH": os.environ["PATH"]},
     )
     out: dict[str, str] = json.loads(done.stdout)
     assert out["url"] == "https://advisorai.onrender.com" + path, "the full path is appended to the base URL"
@@ -277,11 +281,11 @@ def json_mode_bytes(tmp_path: Path, signed_body: str) -> str | None:
         encoding="utf-8",
     )
     done = subprocess.run(
-        ["node", str(script)],
+        [NODE, str(script)],
         capture_output=True,
         text=True,
         check=True,
-        env={"BODY": signed_body, "PATH": "/usr/bin:/opt/node22/bin"},
+        env={"BODY": signed_body, "PATH": os.environ["PATH"]},
     )
     result: str | None = json.loads(done.stdout)["out"]
     return result

@@ -8,6 +8,8 @@ finish, a retry, a direct invocation of 05, and a body or path or secret that ch
 
 import json
 import logging
+import os
+import shutil
 import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -24,6 +26,7 @@ from tests.unit.test_orchestration_api import PREFIX, SECRET, settings
 
 pytestmark = pytest.mark.anyio
 
+NODE = shutil.which("node") or "node"
 HARNESS = Path(__file__).resolve().parents[1] / "n8n_harness" / "chain.js"
 WORKFLOWS = Path(__file__).resolve().parents[3] / "n8n" / "workflows"
 BASE = "https://advisorai.example.invalid"
@@ -41,11 +44,11 @@ def run_chain(start: str, run_id: str, **extra: Any) -> dict[str, Any]:
         **extra,
     }
     done = subprocess.run(
-        ["node", str(HARNESS), json.dumps(scenario)],
+        [NODE, str(HARNESS), json.dumps(scenario)],
         capture_output=True,
         text=True,
         check=True,
-        env={"PATH": "/usr/bin:/opt/node22/bin:/usr/local/bin"},
+        env={"PATH": os.environ["PATH"]},
     )
     out: dict[str, Any] = json.loads(done.stdout)
     assert "error" not in out, out.get("error")
