@@ -185,3 +185,16 @@ On a refusal the Render log line now reads
 
 `tests/unit/test_n8n_chain_replay.py` runs the committed 00 -> 10 -> 05 Code nodes in Node (`tests/n8n_harness/chain.js`)
 and replays every request against the backend check, for stage (empty body), begin, skip, finish, retry and a direct call.
+
+### Root cause of the production `401 Invalid signature` on empty-body stage calls
+
+Proven against the live instance (executions 235 and 237-240): begin (a JSON body) always passed the signature check, and
+every stage / plan / finish call (no body) failed. A Code node signed `sha256("")` correctly, but an **HTTP Request node
+set to Send Body ON / Raw with an empty string does not put an empty body on the wire** (it sends something else), so the
+body the backend hashed was never the body that was signed. The same signed request sent with Send Body OFF, or from a
+Code node through `this.helpers.httpRequest` with no `body` key, is accepted. A manual run of 05 only ever used the begin
+payload, which is why it "worked". The fix is the committed 05: **one Code node signs and sends the same variable**; there
+is no HTTP Request node in 05.
+
+Also: `this.helpers.httpRequest` rejects with an `AxiosError` whose status is `e.status`. 05 reads
+`e.status || e.statusCode || e.httpCode || e.response.status`, so a 4xx is final and a 5xx / network error is retried.

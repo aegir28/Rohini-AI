@@ -52,7 +52,11 @@ async function runCode(node, items, results, wfId) {
       const status = sc.http_status || 200;
       if (status >= 400) {
         const e = new Error('Request failed');
-        e.httpCode = String(status);
+        // n8n's helpers.httpRequest rejects with an AxiosError (`status`, no httpCode); other shapes for older builds
+        const shape = sc.err_shape || 'axios';
+        if (shape === 'axios') { e.name = 'AxiosError'; e.status = status; }
+        else if (shape === 'httpCode') e.httpCode = String(status);
+        else if (shape === 'response') e.response = { status };
         throw e;
       }
       return { schema_version: 'stage_result.v1', run_id: sc.run_id, status: 'ok', counts: {}, flags: {} };

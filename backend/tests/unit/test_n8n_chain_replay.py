@@ -141,10 +141,25 @@ async def test_every_retry_attempt_is_a_fresh_valid_signature() -> None:
     assert all(replay(client, r).status_code == 200 for r in out["captured"])
 
 
-async def test_a_4xx_from_the_backend_is_not_retried() -> None:
+@pytest.mark.parametrize("shape", ["axios", "httpCode", "response"])
+async def test_a_4xx_from_the_backend_is_not_retried_whatever_shape_the_error_has(shape: str) -> None:
+    """n8n's `this.helpers.httpRequest` rejects with an AxiosError whose status is `e.status`; reading only
+    `httpCode`/`response.status` made every 4xx look like a status-0 failure that was retried."""
     _, run_id = await client_and_run()
-    out = run_chain("stage", run_id, http_status=401, descriptor={"retries": 2, "backoff_seconds": 0})
+    out = run_chain(
+        "stage", run_id, http_status=401, err_shape=shape, descriptor={"retries": 2, "backoff_seconds": 0}
+    )
     assert len(out["captured"]) == 1
+    assert out["output"][0]["json"]["code"] == "orchestrator_http_401"
+
+
+@pytest.mark.parametrize("shape", ["axios", "httpCode", "response"])
+async def test_a_5xx_is_retried_up_to_max_tries(shape: str) -> None:
+    _, run_id = await client_and_run()
+    out = run_chain(
+        "stage", run_id, http_status=503, err_shape=shape, descriptor={"retries": 1, "backoff_seconds": 0}
+    )
+    assert len(out["captured"]) == 2
 
 
 # ── what breaks it, and what the server log then says ───────────────────────────────────────────────

@@ -86,7 +86,7 @@ def call_sub(f: Flow, name: str, flow_key: str, pos: tuple[int, int], mode: str 
     }, pos, 1.1)
 
 
-SIGNER = "signed-call/2"  # bump when the signing code in 05 changes; the backend logs it on a rejection
+SIGNER = "signed-call/3"  # bump when the signing code in 05 changes; the backend logs it on a rejection
 
 
 # ═══ 1. signed call: the only place a request to the backend is built, signed and retried ═══════
@@ -125,7 +125,8 @@ def signed_call() -> Flow:
         "    const parsed = typeof res === 'string' ? JSON.parse(res) : res;\n"
         "    return [{ json: { ok: true, result: parsed } }];\n"
         "  } catch (e) {\n"
-        "    const status = Number(e.httpCode || (e.response && e.response.status) || 0);\n"
+        "    // the n8n request helper throws an AxiosError: the status is `e.status` (older builds: httpCode / response)\n"
+        "    const status = Number(e.status || e.statusCode || e.httpCode || (e.response && e.response.status) || 0);\n"
         "    if (status >= 400 && status < 500) return [{ json: { ok: false, code: `orchestrator_http_${status}`, retryable: false } }];\n"
         "    if (attempt < tries && backoff) await new Promise((r) => setTimeout(r, backoff));\n"
         "  }\n"
