@@ -32,9 +32,10 @@ async def test_a_rejected_specialist_logs_the_violation_code_and_id_and_is_still
     art = await rig.store.get_artifact(rig.run_id, "specialist", "general_medicine")
     assert art is not None and art.payload["reason_code"] == "invalid_output"  # behaviour unchanged
     lines = messages(caplog, "specialist output rejected")
-    assert len(lines) == 1
+    assert len(lines) == 2  # the first answer, and the one bounded re-ask (it repeated the same bad id)
     assert "agent=general_medicine" in lines[0] and f"run={rig.run_id}" in lines[0]
-    assert "unknown_fact_ref:f_nonexistent_9" in lines[0]
+    assert "attempt=1" in lines[0] and "attempt=2" in lines[1]
+    assert all("unknown_fact_ref:f_nonexistent_9" in line for line in lines)
     assert bad["findings"][0]["statement"] not in "\n".join(r.getMessage() for r in caplog.records)
 
 

@@ -211,11 +211,12 @@ async def test_any_number_of_specialists_flows_through_cross_review_review_repor
     assert all("not a vote" in r.summary for r in cross.rows if r.id.startswith("mx_rec_"))
     assert all(len(r.perspectives) <= n for r in cross.rows)
 
-    # the reviewer was shown the claims of EVERY specialist (and the cross-review rows)
-    review_request = next(r for r in rig.provider.requests if r.schema_name == "ReviewModelOutput")
-    body = review_request.messages[-1].content
-    assert all(f"cl_spec_{i:03d}_fd1" in body for i in range(1, n + 1))
-    assert "mx_" in body
+    # the reviewer was shown the claims of EVERY specialist (and the cross-review rows), in bounded batches
+    bodies = [r.messages[-1].content for r in rig.provider.requests if r.schema_name == "ReviewModelOutput"]
+    assert bodies and all(len(json.loads(b)["claims"]) <= 30 for b in bodies)
+    everything = "\n".join(bodies)
+    assert all(f"cl_spec_{i:03d}_fd1" in everything for i in range(1, n + 1))
+    assert "mx_" in everything
 
     report = await rig.service.final_report(rig.run_id)
     assert report is not None and report.sections

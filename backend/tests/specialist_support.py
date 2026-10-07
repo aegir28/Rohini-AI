@@ -233,15 +233,18 @@ def specialist_responder(facts_json: str, doc8: str) -> Any:
     }
 
 
-def relaxed_reading_policy(**limits: int) -> Any:
+def relaxed_reading_policy(*, plan: str = "routed", **limits: int) -> Any:
     """The shipped policy with the reading-level ceiling raised (and optionally limits changed): golden cases use long
     medical words that a plain-language report would need a model to simplify, and the offline provider does not. The
-    reading-level enforcement itself is covered by its own tests; nothing in the shipped policy file is touched."""
-    from app.orchestration.policy import Limits, OrchestrationPolicy, Reading
+    reading-level enforcement itself is covered by its own tests; nothing in the shipped policy file is touched.
+    `plan` is `routed` here (the router's own selection, which the routing tests assert); the shipped policy plans
+    every enabled specialist (`all_enabled`), covered by test_all_specialists.py."""
+    from app.orchestration.policy import Limits, OrchestrationPolicy, Reading, Specialists
 
     policy = OrchestrationPolicy.from_file()
     update: dict[str, Any] = {
-        "reading": Reading(max_grade=12, max_section_grade=14, when_unmet="needs_review")
+        "reading": Reading(max_grade=12, max_section_grade=14, when_unmet="needs_review"),
+        "specialists": Specialists.model_validate(policy.specialists.model_dump() | {"plan": plan}),
     }
     if limits:
         update["limits"] = Limits.model_validate(policy.limits.model_dump() | limits)

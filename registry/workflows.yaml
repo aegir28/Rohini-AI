@@ -42,9 +42,9 @@ workflows:
       - {id: specialist_collect, kind: single, handler: specialist_collect, critical: true, flags: [enough_specialists], depends_on: [specialist_fanout]}
       - {id: evidence_verification, kind: single, handler: evidence_verification, critical: true, uses_model: true, flags: [extra_verification], depends_on: [specialist_collect]}
       - {id: cross_review, kind: single, handler: cross_review, critical: false, when: enough_specialists, flags: [escalate_review], depends_on: [evidence_verification]}
-      - {id: interim_review, kind: single, handler: interim_review, critical: false, uses_model: true, depends_on: [evidence_verification]}
+      - {id: interim_review, kind: single, handler: interim_review, critical: false, uses_model: true, timeout_seconds: 420, depends_on: [evidence_verification]}  # own bounded time: batched review inside timeouts.interim_review_seconds
       - {id: personalized_questions, kind: single, handler: personalized_questions, critical: false, uses_model: true, depends_on: [interim_review]}
-      - {id: final_report, kind: single, handler: final_report, critical: true, uses_model: true, depends_on: [personalized_questions]}
+      - {id: final_report, kind: single, handler: final_report, critical: true, uses_model: true, timeout_seconds: 420, depends_on: [personalized_questions]}  # own bounded time: section rewrites inside timeouts.report_simplify_seconds
 
   # The second-opinion run: the second doctor's document goes through the same intake, reading, fact and structuring
   # stages (it reads ONLY documents marked `second_opinion`), the same dynamic routing and specialist fan-out (its own

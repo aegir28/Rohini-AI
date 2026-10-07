@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 
 from app.orchestration import report as report_module
 from app.orchestration.results import RunResults, trace_sources
+from app.orchestration.service import REVIEW_ALL_REASON
 from app.orchestration.trace import Tracer, fact_ids
 from app.safety.output_lint import lint_text
 from app.schemas.report import PatientReport
@@ -300,9 +301,11 @@ def timeline_accuracy(run: RunArtifacts) -> MetricResult:
 
 # ── 11. routing: required perspectives included (recall); selected perspectives acceptable (precision) ──
 def _selected(run: RunArtifacts) -> set[str]:
-    """The perspectives the router chose (what it asked for, whether or not each later answered)."""
+    """The perspectives the router's signals chose (what it asked for, whether or not each later answered). When the
+    deployment plans every enabled specialist, the ones added only because every perspective reviews every case
+    carry a fixed reason and are not counted: routing quality is about the router's own choices."""
     plan = run.first.routing
-    return {s.specialist for s in plan.selected} if plan else set()
+    return {s.specialist for s in plan.selected if s.reason != REVIEW_ALL_REASON} if plan else set()
 
 
 def routing_recall(run: RunArtifacts) -> MetricResult:

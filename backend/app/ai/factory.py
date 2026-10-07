@@ -99,6 +99,8 @@ def build_gateway(
             request_timeout_s=settings.ai_request_timeout_seconds,
             max_attempts=settings.ai_max_attempts,
             schema_retries=settings.ai_schema_retries,
+            requests_per_minute=settings.ai_provider_requests_per_minute,
+            max_concurrent_requests=settings.ai_max_concurrent_requests,
             run_budget_micro_usd=int(settings.ai_run_budget_usd * _MICROS),
             data_mode=settings.data_mode,
             synthetic_test_opt_in=synthetic_opt_in,

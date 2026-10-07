@@ -1,10 +1,10 @@
 """Orchestration policy: from `registry/orchestration.yaml`, validated, and handed to n8n at run start."""
 
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 DEFAULT_FILE = Path(__file__).resolve().parents[3] / "registry" / "orchestration.yaml"
 
@@ -30,6 +30,38 @@ class Specialists(_Strict):
     # structural | benchmarked | clinically_reviewed (see AgentSpec.capability_status). Raise it to exclude
     # specialists that have not reached that level; nothing in code names a specialty.
     minimum_capability_status: Literal["structural", "benchmarked", "clinically_reviewed"] = "structural"
+    # `all_enabled`: every enabled specialist that meets the minimum capability is planned for every case (the router
+    # still explains which ones the case's signals point to, but it never removes one). `routed`: only the
+    # router's selection runs. Either way the work items run through the same bounded fan-out.
+    plan: Literal["routed", "all_enabled"] = "routed"
+    # How many times one specialist may be asked AGAIN when its answer fails validation (same specialist, same
+    # context, same allowed ids, plus a correction note). 0 disables it. The validator is never relaxed.
+    max_validation_retries: Annotated[int, Field(ge=0, le=2)] = 1
+    # --- one specialist work item: its time and its transient-failure retries ---------------------------------------
+    # The time n8n waits for ONE specialist item (its HTTP timeout). None = each agent's own `timeout_s`. The backend
+    # stops itself `item_deadline_margin_seconds` earlier, so it always answers before n8n gives up and a result
+    # can never arrive after the item was written off.
+    item_timeout_seconds: Annotated[int, Field(ge=30, le=900)] | None = None
+    item_deadline_margin_seconds: Annotated[int, Field(ge=5, le=120)] = 20
+    # A transient provider failure (rate limit, unavailable, timeout) is not a result: the same specialist is tried
+    # again, after a growing pause, up to this many more times and only while time is left for a whole attempt.
+    max_transient_retries: Annotated[int, Field(ge=0, le=3)] = 2
+    transient_backoff_seconds: Annotated[int, Field(ge=1, le=120)] = 15
+    min_attempt_window_seconds: Annotated[int, Field(ge=5, le=300)] = 45
+    # How long the collect stage waits for items still running in this process before it declares them not run.
+    collect_grace_seconds: Annotated[int, Field(ge=0, le=300)] = 60
+    # The whole specialist fan-out gets this long; items that start after it are recorded `unavailable`
+    # (stage_time_budget_exceeded) without a model call, so the run still ends inside n8n's execution limit.
+    # 0 = no budget.
+    stage_time_budget_seconds: Annotated[int, Field(ge=0, le=3300)] = 0
+
+    @model_validator(mode="after")
+    def _an_item_has_room_for_an_attempt(self) -> Self:
+        if self.item_timeout_seconds is not None and (
+            self.item_timeout_seconds - self.item_deadline_margin_seconds < self.min_attempt_window_seconds
+        ):
+            raise ValueError("item_timeout_seconds leaves no room for one attempt after the deadline margin")
+        return self
 
 
 class Escalation(_Strict):
@@ -52,6 +84,11 @@ class Retry(_Strict):
 class Timeouts(_Strict):
     stage_seconds: Annotated[int, Field(ge=10, le=900)]
     agent_seconds: Annotated[int, Field(ge=10, le=600)]
+    # Time budgets INSIDE a stage (0 = none). A stage that makes several model calls stops launching new ones when its
+    # budget is used up and finishes with what it has (the deterministic fallback), so it ends before its stage timeout:
+    # the stage's `timeout_seconds` in registry/workflows.yaml must be larger than the budget (checked by a test).
+    interim_review_seconds: Annotated[int, Field(ge=0, le=900)] = 0
+    report_simplify_seconds: Annotated[int, Field(ge=0, le=900)] = 0
 
 
 class Reading(_Strict):

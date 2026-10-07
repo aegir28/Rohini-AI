@@ -18,6 +18,7 @@ guarantees, whatever a reviewer model returns:
    themselves (`produced_by: "fallback"`): nothing is invented and the pipeline continues.
 """
 
+import json
 from collections.abc import Iterable, Mapping
 
 from app.evidence.contracts import EvidenceItem
@@ -25,7 +26,7 @@ from app.orchestration.contracts import ReviewItem, ReviewModelOutput, Synthesis
 from app.orchestration.verification import PARTIAL, negates, overlap_ratio, unsupported_numbers
 from app.orchestration.wire import make
 from app.safety.output_lint import TextKind, lint_text
-from app.schemas.cross_review import CrossReviewData
+from app.schemas.cross_review import CrossReviewData, MatrixRow
 from app.schemas.evidence import Claim
 from app.schemas.specialist_report import SpecialistReport
 from app.schemas.synthesis import RubricRow, Synthesis, SynthesisGroup, SynthesisItem, SynthesisReviewer
@@ -52,6 +53,68 @@ SECTIONS_FOR_GROUP: dict[str, tuple[int, ...]] = {
 # are a smaller share of the sentence than in a specialist's claim: 0.4 here, against 0.6 for a specialist claim.
 FACT_OVERLAP = 0.4
 _STATUS_CONFIDENCE = {"supported": "high", "partially_supported": "moderate", "unclear": "low"}
+
+
+# The reviewer is asked in bounded batches: one request never carries every perspective's claims. 30 claims is about
+# what one answer of `max_output_tokens=3000` can synthesise (an item is roughly 100-150 tokens), and 12 batches cover
+# 360 claims, far more than 51 perspectives produce; claims beyond that are not sent but are never dropped (see
+# `fallback_items`: the deterministic synthesis carries them).
+REVIEW_BATCH_CLAIMS = 30
+MAX_REVIEW_BATCHES = 12
+
+
+def partition_claims(claims: Iterable[Claim], agent_order: Iterable[str]) -> list[list[Claim]]:
+    """Batches of at most REVIEW_BATCH_CLAIMS usable claims. A perspective's claims stay together (a perspective
+    with more claims than one batch is split), and perspectives follow the registry's order, so related specialties
+    (a family's neighbours in the registry) share a batch. Every usable claim is in exactly one batch."""
+    by_agent: dict[str, list[Claim]] = {}
+    for c in usable(claims):
+        by_agent.setdefault(c.agent, []).append(c)
+    order = [a for a in agent_order if a in by_agent] + sorted(set(by_agent) - set(agent_order))
+    batches: list[list[Claim]] = []
+    current: list[Claim] = []
+    for agent in order:
+        group = by_agent[agent]
+        while len(group) > REVIEW_BATCH_CLAIMS:
+            if current:
+                batches.append(current)
+                current = []
+            batches.append(group[:REVIEW_BATCH_CLAIMS])
+            group = group[REVIEW_BATCH_CLAIMS:]
+        if len(current) + len(group) > REVIEW_BATCH_CLAIMS:
+            batches.append(current)
+            current = []
+        current.extend(group)
+    if current:
+        batches.append(current)
+    return batches
+
+
+def assign_rows(batches: list[list[Claim]], rows: Iterable[MatrixRow]) -> list[list[MatrixRow]]:
+    """Each cross-review row goes to every batch whose claims (or the record items they cite) it relates to; a row
+    that relates to none (a missing-information row, say) goes to the first batch. No row is left out."""
+    out: list[list[MatrixRow]] = [[] for _ in batches]
+    cited = [{c.id for c in b} | {f for c in b for f in c.patient_fact_ids} for b in batches]
+    for row in rows:
+        linked = {row.id, *row.item_ids}
+        hits = [i for i, ids in enumerate(cited) if linked & ids] or [0]
+        for i in hits:
+            out[i].append(row)
+    return out
+
+
+def batch_body(batch: list[Claim], rows: Iterable[MatrixRow]) -> str:
+    """The reviewer's input for one batch: its claims and the cross-review rows that relate to them."""
+    return json.dumps(
+        {
+            "claims": [{"id": c.id, "text": c.text, "kind": c.kind, "status": c.status} for c in batch],
+            "cross_review": [
+                {"id": r.id, "topic": r.topic, "relationship": r.relationship, "summary": r.summary}
+                for r in rows
+            ],
+        },
+        ensure_ascii=False,
+    )
 
 
 def usable(claims: Iterable[Claim]) -> list[Claim]:

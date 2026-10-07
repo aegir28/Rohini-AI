@@ -30,6 +30,14 @@ services:
       - {key: ADVISORAI_OCR_ENGINE, value: tesseract}            # installed by backend/Dockerfile; startup fails if missing
       - {key: ADVISORAI_EVIDENCE_RETRIEVAL, value: "off"}          # set to `pgvector` AFTER migration 20261013000001 is applied to Supabase (startup loads the synthetic library)
       - {key: ADVISORAI_AI_PROVIDER, value: fake}                # switch to `openai` only with a key and real model ids
+      # AI gateway limits for the 51-specialist canary (docs/canary-51-specialists.md). The provider's real limit is
+      # NOT verified from this repository: 12 requests/minute is a conservative share of the 15 RPM that AI Studio
+      # showed on 2026-10-07 for the current free-tier model. Set it to the provider's real limit (paid tier: higher).
+      - {key: ADVISORAI_AI_PROVIDER_REQUESTS_PER_MINUTE, value: "12"}
+      - {key: ADVISORAI_AI_MAX_CONCURRENT_REQUESTS, value: "2"}
+      - {key: ADVISORAI_AI_REQUEST_TIMEOUT_SECONDS, value: "45"}
+      - {key: ADVISORAI_AI_RUN_BUDGET_USD, value: "1.00"}       # per analysis run, paid-price accounting (see the doc)
+      - {key: ADVISORAI_AI_DAILY_BUDGET_INR, value: "500"}      # per UTC day, on top of the cumulative ADVISORAI_AI_TOTAL_BUDGET_INR
       - {key: GEMINI_API_KEY, sync: false}             # backend only; leave unset (Gemini needs ADVISORAI_GEMINI_SYNTHETIC_ONLY=true and synthetic data mode; off by default)
       - {key: OPENAI_API_KEY, sync: false}             # backend only; leave unset until real calls are enabled
       # n8n orchestration (docs/n8n.md, docs/deployment.md). With n8n enabled the app REFUSES TO START until both

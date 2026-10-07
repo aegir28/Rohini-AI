@@ -118,6 +118,12 @@ class Settings(BaseSettings):
     ai_request_timeout_seconds: float = Field(default=60.0, ge=1, le=300)
     ai_max_attempts: int = Field(default=3, ge=1, le=5)
     ai_schema_retries: int = Field(default=1, ge=0, le=3)
+    # Provider request limiter, per backend process. 0 = off. Set these to the provider's real limit (or
+    # a safe share of it): the application never assumes one. `..._REQUESTS_PER_MINUTE` counts every
+    # provider attempt, retries included; `..._MAX_CONCURRENT_REQUESTS` caps requests in flight.
+    # Specialists still all run; they simply take more waves.
+    ai_provider_requests_per_minute: int = Field(default=0, ge=0, le=100_000)
+    ai_max_concurrent_requests: int = Field(default=0, ge=0, le=1_000)
     # Spend cap per workflow run in USD. 0 disables the cap.
     ai_run_budget_usd: Decimal = Field(default=Decimal("0.50"), ge=0, le=Decimal("100"))
     # Prototype-wide model budget (ADR 0012). Rupees, converted at an EXPLICIT exchange rate that you keep

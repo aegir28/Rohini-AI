@@ -20,7 +20,10 @@ limits:
   # 50+ specialists and the router selects only the relevant ones; this cap, not a constant in code, bounds a run's
   # cost and size. Mandatory candidates are never dropped silently: more of them than the cap fails routing loudly.
   max_active_agents: 8
-  max_parallel_agents: 4
+  # n8n runs this many specialist items at once (all of them still run, in more waves). 2 is the canary value: with the
+  # provider limiter at 12 requests/minute (render.yaml) it keeps the free-tier model under its assumed 15 RPM. On a
+  # paid tier raise this together with ADVISORAI_AI_PROVIDER_REQUESTS_PER_MINUTE.
+  max_parallel_agents: 2
   # Cross-agent review needs at least this many usable specialist reports; fewer skips it with a note.
   min_specialists_for_cross_review: 2
   max_documents: 30
@@ -30,6 +33,23 @@ specialists:
   # are never consulted. `structural` is right for the offline, synthetic prototype. Raise it before any real
   # provider is used, so specialists nobody has benchmarked or clinically reviewed cannot run.
   minimum_capability_status: structural
+  # Every enabled specialist reviews every case (all 51 of registry/agents.yaml). The router still records which ones the
+  # case's signals point to; it never removes one. Work items run through the bounded fan-out (limits.max_parallel_agents).
+  plan: all_enabled
+  # One bounded re-ask of the same specialist when its answer fails validation (never a relaxed validator).
+  max_validation_retries: 1
+  # One specialist work item. n8n waits `item_timeout_seconds`; the backend stops itself 20 s earlier, so it always
+  # answers first. A transient provider failure (429, unavailable, timeout) is retried for the same specialist after
+  # 15 s, 30 s (at most 2 more rounds) and only while a whole 45 s attempt still fits; it is stored only when the
+  # retries are used up. The fan-out as a whole gets 20 minutes: items that would start later are recorded
+  # `stage_time_budget_exceeded` (no model call) so the run ends well inside n8n's 3600 s execution limit.
+  item_timeout_seconds: 300
+  item_deadline_margin_seconds: 20
+  max_transient_retries: 2
+  transient_backoff_seconds: 15
+  min_attempt_window_seconds: 45
+  collect_grace_seconds: 60
+  stage_time_budget_seconds: 1200
 
 conditions:
   # Run a second, deeper verification pass when verification found at least this many contradicted claims.
@@ -49,3 +69,9 @@ retry:
 timeouts:
   stage_seconds: 180
   agent_seconds: 120
+  # Time budgets inside the two stages that make several model calls (each stage's own timeout is set in
+  # registry/workflows.yaml and must be larger). When a budget is used up the stage stops launching model calls and
+  # finishes with what it has: the review carries unreviewed claims by its deterministic fallback; the report keeps
+  # its original wording for sections not yet rewritten.
+  interim_review_seconds: 360
+  report_simplify_seconds: 240
