@@ -9,6 +9,7 @@ invented result. Content never leaves this layer: n8n gets ids, statuses and cou
 
 import json
 import logging
+import re
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -19,7 +20,7 @@ from pydantic import BaseModel, ValidationError
 from app.agents.contracts import AgentSpec, SpecialtyInput
 from app.agents.prompts import PromptNotWrittenError, PromptStore
 from app.agents.registry import SpecialtyRegistry
-from app.agents.validate import errors, validate_medication_review, validate_specialist_report
+from app.agents.validate import Violation, errors, validate_medication_review, validate_specialist_report
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
 from app.docintel.contracts import (
@@ -98,6 +99,22 @@ from app.schemas.synthesis import SynthesisReviewer
 from app.storage.gateway import ObjectNotFoundError, StorageError, StorageGateway, StoragePath
 
 logger = logging.getLogger("advisorai.orchestration")
+
+_ID_SHAPE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
+_MAX_LOGGED_VIOLATIONS = 20
+
+
+def _violation_summary(violations: list[Violation]) -> str:
+    """`code:ref` pairs for a log line. A ref is an id the model chose, so it is logged only when it looks like an
+    id; anything else (it could be prose) is replaced, so no patient or medical content reaches a log."""
+    parts = [
+        f"{v.code}:{v.ref if _ID_SHAPE.fullmatch(v.ref) else '<redacted>'}" if v.ref else v.code
+        for v in violations[:_MAX_LOGGED_VIOLATIONS]
+    ]
+    if len(violations) > _MAX_LOGGED_VIOLATIONS:
+        parts.append(f"+{len(violations) - _MAX_LOGGED_VIOLATIONS}_more")
+    return ",".join(parts)
+
 
 MAX_DOC_BYTES = 15 * 1024 * 1024
 MAX_PAGE_CHARS = 6000
@@ -856,7 +873,16 @@ class OrchestrationService:
             routing=_selection(agent_id, priority, routing_reason),
             sources=references,
         )
-        if errors(validate_specialist_report(built, payload, spec)):
+        violations = errors(validate_specialist_report(built, payload, spec))
+        if violations:
+            # Which rule failed, and on which id. Codes and id-shaped refs only: never statements or other text.
+            logger.warning(
+                "specialist output rejected agent=%s run=%s count=%d violations=%s",
+                agent_id,
+                run.id,
+                len(violations),
+                _violation_summary(violations),
+            )
             return self._unavailable(agent_id, "invalid_output")
         if lint_document(_dump(built)):
             return self._unavailable(agent_id, "unsafe_output")
@@ -1202,6 +1228,20 @@ class OrchestrationService:
         grade = report.report_grade(built)
         reading = self._policy.reading
         findings = report.reading_findings(built, reading.max_grade, reading.max_section_grade)
+        if findings:
+            # Numbers and fixed codes only: which requirement tripped, by how much, in which section.
+            grades = report.reading_diagnostics(built)
+            logger.warning(
+                "reading level not met run=%s findings=%s max_grade=%.1f max_section_grade=%.1f "
+                "when_unmet=%s simplified=%s grades=%s",
+                run.id,
+                ",".join(findings),
+                reading.max_grade,
+                reading.max_section_grade,
+                reading.when_unmet,
+                simplified,
+                ",".join(f"{k}={v:.1f}" for k, v in grades.items()),
+            )
         counts = {
             "grade_x10": int(grade * 10),
             "removed_unsafe_items": len(violations),
@@ -1240,7 +1280,8 @@ class OrchestrationService:
                     context=self._ctx(run, "final_report", "report.simplify"),
                 )
             )
-        except GatewayError:
+        except GatewayError as exc:
+            logger.warning("report simplification unavailable run=%s code=%s", run.id, exc.detail)
             return built, False
         # A rewrite is kept per item and only if it stays faithful: no number the original did not have, no
         # negation the original did not have. Anything else keeps the original wording (reading level is never
@@ -1262,9 +1303,19 @@ class OrchestrationService:
         ]
         simplified = built.model_copy(update={"sections": sections})
         # Accept the rewrite only if it is easier AND still safe; otherwise keep the original.
-        if report.report_grade(simplified) < report.report_grade(built) and not report.report_safety(
-            simplified
-        ):
+        before, after = report.report_grade(built), report.report_grade(simplified)
+        safe = not report.report_safety(simplified)
+        logger.info(
+            "report simplification run=%s items=%d rewritten=%d faithful=%d grade_before=%.1f grade_after=%.1f safe=%s",
+            run.id,
+            len(items),
+            len(result.output.items),
+            len(new),
+            before,
+            after,
+            safe,
+        )
+        if after < before and safe:
             return simplified, True
         return built, False
 

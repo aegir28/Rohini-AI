@@ -259,6 +259,16 @@ def reading_findings(report: PatientReport, max_grade: float, max_section_grade:
     return out
 
 
+def reading_diagnostics(report: PatientReport) -> dict[str, float]:
+    """Numbers only, for logs: the whole report's grade and each section's (`s<N>`, 19 is the disclaimer and is not
+    graded). No text. Used to see WHICH requirement `reading_findings` tripped and by how much."""
+    out: dict[str, float] = {"overall": report_grade(report)}
+    for section in report.sections:
+        if section.number != 19:
+            out[f"s{section.number}"] = grade_level(_prose(section.items))
+    return out
+
+
 NEEDS_REVIEW_NOTE = (
     "This report has been marked for review: some of its wording is harder to read than we aim for. "
     "A person should check it with you before you rely on it."
