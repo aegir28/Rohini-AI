@@ -7,9 +7,11 @@ validated and linted before it is stored, and a failure becomes an honest `unava
 invented result. Content never leaves this layer: n8n gets ids, statuses and counts.
 """
 
+import asyncio
 import json
 import logging
 import re
+import time
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -56,6 +58,7 @@ from app.orchestration.contracts import (
     ItemResult,
     QuestionsModelOutput,
     ReferenceEvidenceArtifact,
+    ReviewItem,
     ReviewModelOutput,
     RoutingArtifact,
     RunSummary,
@@ -109,6 +112,8 @@ from app.storage.gateway import ObjectNotFoundError, StorageError, StorageGatewa
 
 logger = logging.getLogger("advisorai.orchestration")
 
+REVIEW_MAX_OUTPUT_TOKENS = 3000  # per batch of review.REVIEW_BATCH_CLAIMS claims (see review.py)
+COLLECT_POLL_SECONDS = 0.25  # how often an in-process wait looks again
 MAX_SIMPLIFY_SECTIONS = 6  # sections rewritten per report: bounds the extra model calls
 SIMPLIFY_BATCH_ITEMS = 25  # items per rewrite request, so one answer never exceeds the output limit
 REVIEW_ALL_REASON = "Every perspective reviews every case; no signal specific to this one was found."
@@ -210,8 +215,13 @@ class OrchestrationService:
         reference_retriever: EvidenceRetriever | None = None,
         embedder: Embedder | None = None,
         library_version: str = "",
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self._store, self._gw, self._reg, self._policy = store, gateway, registry, policy
+        self._sleep = sleep
+        # Specialist items running in THIS process, and when each run's fan-out started (see `_specialist_item`).
+        self._inflight: set[tuple[uuid.UUID, str]] = set()
+        self._fanout_started: dict[tuple[uuid.UUID, str], float] = {}
         self._extractor, self._storage, self._prompts = extractor, storage, prompts or PromptStore()
         if unknown := registry.unknown_signals(extractor.signal_names):
             # A trigger on a signal nobody produces would silently never select its specialist.
@@ -795,30 +805,91 @@ class OrchestrationService:
         routing = RoutingArtifact.model_validate(art.payload)
         want = str(spec.params.get("priority", "all"))
         return [
-            FanoutItem(id=s.specialist, timeout_s=self._reg.spec(s.specialist).timeout_s)
+            FanoutItem(id=s.specialist, timeout_s=self._item_timeout(s.specialist))
             for s in routing.plan.selected
             if want in {"all", s.priority}
         ]
 
+    def _item_timeout(self, agent_id: str) -> int:
+        """What n8n waits for one specialist item: the policy's value, or the agent's own `timeout_s`."""
+        return self._policy.specialists.item_timeout_seconds or self._reg.spec(agent_id).timeout_s
+
+    def _item_budget(self, agent_id: str) -> float:
+        """How long the backend itself works on one item: always shorter than what n8n waits, so the item answers
+        (with a result or an honest unavailable) before it can be written off."""
+        return float(self._item_timeout(agent_id) - self._policy.specialists.item_deadline_margin_seconds)
+
     async def _specialist_item(
         self, run: RunRecord, spec: StageDef, agent_id: str
     ) -> tuple[str, str | None, bool]:
-        del spec
         cached = await self._store.get_artifact(run.id, "specialist", agent_id)
         if cached is not None:
+            art = SpecialistArtifact.model_validate(cached.payload)
+            return art.status, art.reason_code, True
+        key = (run.id, agent_id)
+        if key in self._inflight:
+            # The same item asked for again (an n8n retry) while the first is still running: wait for it, never
+            # run a second, billed copy.
+            await self._wait_until(lambda: key not in self._inflight, self._item_budget(agent_id))
+            cached = await self._store.get_artifact(run.id, "specialist", agent_id)
+            if cached is None:
+                return "unavailable", "item_in_progress", False
             art = SpecialistArtifact.model_validate(cached.payload)
             return art.status, art.reason_code, True
         routing = await self._load(run, "routing_plan", RoutingArtifact)
         selected = next((s for s in routing.plan.selected if s.specialist == agent_id), None)
         if selected is None:
             raise StageError("item_not_planned")
-        outcome = await self._execute_agent(run, selected.specialist, selected.priority, selected.reason)
+        started = time.monotonic()
+        fanout_started = self._fanout_started.setdefault((run.id, spec.id), started)
+        budget = self._policy.specialists.stage_time_budget_seconds
+        self._inflight.add(key)
+        try:
+            if budget and started - fanout_started > budget:
+                # The fan-out has used its whole time budget: say so, honestly, without a model call.
+                outcome = self._unavailable(agent_id, "stage_time_budget_exceeded")
+            else:
+                outcome = await self._execute_agent(
+                    run,
+                    selected.specialist,
+                    selected.priority,
+                    selected.reason,
+                    deadline=started + self._item_budget(agent_id),
+                )
+        finally:
+            self._inflight.discard(key)
+        if await self._store.get_artifact(run.id, "specialist_roster", "-") is not None:
+            # The collect stage already closed the roster (this item outlived its time); the result is dropped
+            # explicitly and visibly, never silently.
+            logger.warning(
+                "late specialist result discarded agent=%s run=%s status=%s", agent_id, run.id, outcome.status
+            )
+            return outcome.status, outcome.reason_code, False
         await self._save(
             run, "specialist", outcome, "specialist_artifact.v1", key=agent_id, status=outcome.status
         )
         if outcome.status != "ok":
             logger.warning("specialist unavailable", extra={"agent": agent_id, "code": outcome.reason_code})
         return outcome.status, outcome.reason_code, False
+
+    async def _invoke_before(self, deadline: float | None, request: GatewayRequest[Any]) -> Any:
+        """A gateway call that may not run past `deadline` (a stage's own time budget; None = no budget)."""
+        if deadline is None:
+            return await self._gw.invoke(request)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise GatewayError("stage_deadline_exceeded")
+        try:
+            async with asyncio.timeout(remaining):
+                return await self._gw.invoke(request)
+        except TimeoutError:
+            raise GatewayError("stage_deadline_exceeded") from None
+
+    async def _wait_until(self, done: Callable[[], bool], seconds: float) -> None:
+        """Poll `done` until it is true or `seconds` have passed (bounded; used only for in-process hand-offs)."""
+        end = time.monotonic() + seconds
+        while not done() and time.monotonic() < end:
+            await asyncio.sleep(COLLECT_POLL_SECONDS)
 
     @staticmethod
     def _unavailable(agent_id: str, code: str, status: str = "unavailable") -> SpecialistArtifact:
@@ -832,9 +903,17 @@ class OrchestrationService:
         )
 
     async def _execute_agent(
-        self, run: RunRecord, agent_id: str, priority: str, routing_reason: str
+        self,
+        run: RunRecord,
+        agent_id: str,
+        priority: str,
+        routing_reason: str,
+        *,
+        deadline: float | None = None,
     ) -> SpecialistArtifact:
         spec = self._reg.spec(agent_id)
+        if deadline is None:
+            deadline = time.monotonic() + self._item_budget(agent_id)
         if not spec.enabled:
             return self._unavailable(agent_id, "agent_disabled")
         # Defense in depth: the plan may have been made under an earlier policy, so the current minimum is
@@ -889,7 +968,7 @@ class OrchestrationService:
         correction: list[PromptSegment] = []
         while True:
             try:
-                result = await self._gw.invoke(
+                result = await self._invoke_with_transient_retries(
                     GatewayRequest(
                         schema=SpecialistModelOutput,
                         system=system,
@@ -899,7 +978,9 @@ class OrchestrationService:
                         max_output_tokens=spec.max_output_tokens,
                         max_call_cost_micro_usd=spec.max_call_cost_micro_usd,
                         context=self._ctx(run, f"agent.{agent_id}"[:64], f"specialist.{agent_id}"[:64]),
-                    )
+                    ),
+                    deadline,
+                    agent_id,
                 )
             except GatewayError as exc:
                 return self._unavailable(agent_id, exc.args[0])
@@ -966,6 +1047,44 @@ class OrchestrationService:
             report=built,
         )
 
+    async def _invoke_with_transient_retries(
+        self, request: GatewayRequest[Any], deadline: float, agent_id: str
+    ) -> Any:
+        """One gateway call for a specialist, retried only for TRANSIENT failures and only inside the item's time.
+
+        Transient = the gateway marked it retryable (a rate limit or provider-unavailable that ran out of its own
+        attempts) or ambiguous (a timeout: the provider may or may not have answered). The retry is the SAME request
+        for the SAME specialist, after a growing pause, at most `max_transient_retries` more times, and only while
+        a whole attempt still fits before `deadline`. Anything else (a refusal, a privacy or budget stop, a schema
+        failure) is final at once. When the retries or the time run out, the last error is raised and becomes the
+        specialist's bounded `unavailable` result; nothing transient is stored before that."""
+        policy = self._policy.specialists
+        attempt = 0
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise GatewayError("item_deadline_exceeded")
+            try:
+                async with asyncio.timeout(remaining):
+                    return await self._gw.invoke(request)
+            except TimeoutError:
+                raise GatewayError("item_deadline_exceeded") from None
+            except GatewayError as exc:
+                if not (exc.retryable or exc.ambiguous) or attempt >= policy.max_transient_retries:
+                    raise
+                pause = min(policy.transient_backoff_seconds * 2**attempt, 120)
+                if deadline - time.monotonic() < pause + policy.min_attempt_window_seconds:
+                    raise
+                logger.warning(
+                    "specialist transient failure, trying again agent=%s attempt=%d code=%s pause_s=%d",
+                    agent_id,
+                    attempt + 1,
+                    exc.detail,
+                    pause,
+                )
+                attempt += 1
+                await self._sleep(pause)
+
     def _agent_prompt(self, spec: AgentSpec) -> str:
         """The shared safety rules, always, then the specialty's own guidance. A prompt file can add scope and
         detail but can never replace or drop the shared rules."""
@@ -982,6 +1101,12 @@ class OrchestrationService:
 
     async def _collect(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         routing = await self._load(run, "routing_plan", RoutingArtifact)
+        # Items still running in this process get their own bounded time to finish: an item that is slow but alive
+        # is never written off as "not run" while its answer is about to arrive.
+        await self._wait_until(
+            lambda: not any(r == run.id for r, _ in self._inflight),
+            float(self._policy.specialists.collect_grace_seconds),
+        )
         ok = unavailable = 0
         for sel in routing.plan.selected:
             art = await self._store.get_artifact(run.id, "specialist", sel.specialist)
@@ -999,6 +1124,16 @@ class OrchestrationService:
                 ok += 1
             else:
                 unavailable += 1
+        # Close the roster: from here on, a specialist result that shows up late is discarded visibly (see
+        # `_specialist_item`), so what the report uses and what is stored can never disagree.
+        await self._store.put_artifact(
+            run.id,
+            "specialist_roster",
+            "-",
+            "specialist_roster.v1",
+            "ok",
+            {"ok": ok, "unavailable": unavailable},
+        )
         if ok == 0:
             raise StageError("no_specialist_available")
         status = "ok" if unavailable == 0 else "unavailable"
@@ -1162,36 +1297,42 @@ class OrchestrationService:
             escalated=escalated,
             escalation_reason="Several perspectives disagree." if escalated else None,
         )
-        body = json.dumps(
-            {
-                "claims": [
-                    {"id": c.id, "text": c.text, "kind": c.kind, "status": c.status}
-                    for c in review.usable(ver.claims)
-                ],
-                "cross_review": [
-                    {"id": r.id, "topic": r.topic, "relationship": r.relationship, "summary": r.summary}
-                    for r in cross.rows
-                ],
-            },
-            ensure_ascii=False,
-        )
+        # The reviewer is asked in bounded batches of related perspectives (never one giant prompt), inside a time
+        # budget. A batch the reviewer cannot answer, and any claim beyond the batch cap, is carried by the
+        # deterministic fallback synthesis: no perspective is silently dropped.
+        batches = review.partition_claims(ver.claims, self._reg.enabled_ids())
+        rows_for = review.assign_rows(batches, cross.rows)
+        run_now = batches[: review.MAX_REVIEW_BATCHES]
+        budget = self._policy.timeouts.interim_review_seconds
+        deadline = time.monotonic() + budget if budget else None
         dropped: dict[str, int] = {}
-        produced, items = "fallback", review.fallback_items(ver.claims)
-        try:
-            result = await self._gw.invoke(
-                GatewayRequest(
-                    schema=ReviewModelOutput,
-                    system=load("interim_review").text,
-                    segments=[PromptSegment(body, "free_text")],
-                    tier=tier,
-                    task="review",
-                    max_output_tokens=3000,
-                    context=self._ctx(run, "interim_review", "review.interim"),
+        raw_items: list[ReviewItem] = []
+        carried: list[Claim] = [c for b in batches[review.MAX_REVIEW_BATCHES :] for c in b]
+        for batch, rows in zip(run_now, rows_for, strict=False):
+            try:
+                result = await self._invoke_before(
+                    deadline,
+                    GatewayRequest(
+                        schema=ReviewModelOutput,
+                        system=load("interim_review").text,
+                        segments=[PromptSegment(review.batch_body(batch, rows), "free_text")],
+                        tier=tier,
+                        task="review",
+                        max_output_tokens=REVIEW_MAX_OUTPUT_TOKENS,
+                        context=self._ctx(run, "interim_review", "review.interim"),
+                    ),
                 )
-            )
-            kept, dropped = review.validate_items(
-                review.model_output_items(result.output), ver.claims, ok_ids, removed
-            )
+            except GatewayError as exc:
+                key = f"reviewer_{exc.args[0]}"
+                dropped[key] = dropped.get(key, 0) + 1
+                carried.extend(batch)
+                continue
+            raw_items.extend(review.model_output_items(result.output))
+        produced, items = "fallback", review.fallback_items(ver.claims)
+        if raw_items:
+            kept, invalid = review.validate_items(raw_items, ver.claims, ok_ids, removed)
+            for code, n in invalid.items():
+                dropped[code] = dropped.get(code, 0) + n
             # A valid citation is not enough: re-verify what each item SAYS against what it cites.
             ctx = await self._load(run, "case_context", CaseContext)
             kept, unverified = review.verify_items(
@@ -1200,9 +1341,16 @@ class OrchestrationService:
             for code, n in unverified.items():
                 dropped[code] = dropped.get(code, 0) + n
             if kept:
-                produced, items = "model", kept
-        except GatewayError as exc:
-            dropped = {f"reviewer_{exc.args[0]}": 1}
+                produced, items = "model", [*kept, *review.fallback_items(carried)]
+        logger.info(
+            "interim review run=%s batches=%d asked=%d carried_claims=%d items=%d produced=%s",
+            run.id,
+            len(batches),
+            len(run_now),
+            len(carried),
+            len(items),
+            produced,
+        )
         art = review.assemble(
             str(run.id), items, cross, produced_by=produced, reviewer=reviewer, dropped=dropped
         )
@@ -1353,13 +1501,18 @@ class OrchestrationService:
             key=lambda n: -grades[f"s{n}"],
         )[:MAX_SIMPLIFY_SECTIONS]
         changed = False
+        budget = self._policy.timeouts.report_simplify_seconds
+        deadline = time.monotonic() + budget if budget else None
         for number in targets:
-            built, ok = await self._simplify_section(run, built, number)
+            if deadline is not None and time.monotonic() >= deadline:
+                logger.warning("report simplification stopped: its time budget is used up run=%s", run.id)
+                break
+            built, ok = await self._simplify_section(run, built, number, deadline)
             changed = changed or ok
         return built, changed
 
     async def _simplify_section(
-        self, run: RunRecord, built: PatientReport, number: int
+        self, run: RunRecord, built: PatientReport, number: int, deadline: float | None = None
     ) -> tuple[PatientReport, bool]:
         section = next(sec for sec in built.sections if sec.number == number)
         items = {i.id: i.text for i in section.items if i.id and i.kind != "template"}
@@ -1370,7 +1523,8 @@ class OrchestrationService:
         for start in range(0, len(ids), SIMPLIFY_BATCH_ITEMS):
             batch = {i: items[i] for i in ids[start : start + SIMPLIFY_BATCH_ITEMS]}
             try:
-                result = await self._gw.invoke(
+                result = await self._invoke_before(
+                    deadline,
                     GatewayRequest(
                         schema=SimplifiedModelOutput,
                         system=load("report_simplify").text,
@@ -1378,7 +1532,7 @@ class OrchestrationService:
                         task="report",
                         max_output_tokens=4000,
                         context=self._ctx(run, "final_report", "report.simplify"),
-                    )
+                    ),
                 )
             except GatewayError as exc:
                 logger.warning(

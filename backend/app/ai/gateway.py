@@ -28,6 +28,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.ai.budget import BudgetGuard, estimate_input_tokens
 from app.ai.provider import Provider
+from app.ai.ratelimit import RequestLimiter
 from app.ai.registry import Candidate, ModelRegistry, ModelSpec
 from app.ai.types import (
     AIConfigError,
@@ -108,6 +109,9 @@ class GatewayConfig:
     data_mode: str = "synthetic_only"
     # The deployment opted in to a synthetic-test-only provider (Gemini). Off by default.
     synthetic_test_opt_in: bool = False
+    # Provider request limiter (0 = off): requests per minute across this process, and requests in flight.
+    requests_per_minute: int = 0
+    max_concurrent_requests: int = 0
 
     def __post_init__(self) -> None:
         if self.data_mode not in ("synthetic_only", "real_data"):
@@ -132,6 +136,7 @@ class AIGateway:
         metrics: AIMetrics | None = None,
         guard: BudgetGuard | None = None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+        limiter: RequestLimiter | None = None,
     ) -> None:
         if isinstance(provider, Mapping):
             self._providers: dict[str, Provider] = dict(provider)
@@ -149,6 +154,9 @@ class AIGateway:
         self._budget = RunBudget(self._config.run_budget_micro_usd)
         self._guard = guard
         self._sleep = sleep
+        self._limiter = limiter or RequestLimiter(
+            self._config.requests_per_minute, self._config.max_concurrent_requests
+        )
 
     @property
     def provider_name(self) -> str:
@@ -359,7 +367,7 @@ class AIGateway:
         last: ProviderError | None = None
         for attempt in range(1, self._config.max_attempts + 1):
             try:
-                async with asyncio.timeout(model_request.timeout_s):
+                async with self._limiter.slot(), asyncio.timeout(model_request.timeout_s):
                     response = await provider.complete(model_request)
                 self.metrics.incr("provider_calls")
                 return response, attempt

@@ -48,3 +48,7 @@ perspective reviews every case". `plan: routed` keeps the old behaviour (only th
 * **Reading level.** A section over `max_section_grade` (usually the timeline, section 3) is rewritten on its own, in batches
   of 25 items, and kept only if every number and negation is preserved, none is added, it is not cut to a stub, the section
   got easier and the report is still safe. The thresholds are unchanged.
+
+See `docs/canary-51-specialists.md` for the production-safety settings of this architecture: the provider request
+limiter, per-item deadlines and transient-failure retries, the per-run budget, the batched interim review and the
+stage timeouts.
