@@ -1,13 +1,14 @@
 """The patient report as a PDF, built only from stored, verified, structured results.
 
-Nothing here reads a document or runs a model: it renders the report the person already sees (the 19
-sections in their eight calm groups), their questions with the status they set, the second-opinion
+Nothing here reads a document or runs a model: it renders the report the person already sees (the 12
+sections of the patient journey), their questions with the status they set, the second-opinion
 comparison when there is one, and for every statement the documents and pages it came from (resolved through
 the same trace the evidence drawer uses). The product statement, the prototype notice and the disclaimer are
 always included."""
 
 from collections.abc import Callable, Mapping
 
+from app.orchestration.own_description import OWN_DESCRIPTION_TITLE, is_own_description
 from app.orchestration.results import RunResults, trace_sources
 from app.orchestration.trace import Tracer
 from app.reports.pdf import PdfDocument
@@ -20,17 +21,22 @@ PRODUCT_STATEMENT = (
 )
 PROTOTYPE_NOTICE = "Demo / Prototype - do not upload real medical information. All data shown is fictional."
 
-# The same grouping the app shows (frontend REPORT_GROUPS), so the PDF reads like the screen.
-GROUPS: tuple[tuple[str, tuple[int, ...]], ...] = (
-    ("Your case, simplified", (1,)),
-    ("What your reports show", (2, 3)),
-    ("What your doctors have documented", (4, 5, 6, 7, 8)),
-    ("What is uncertain", (9, 10, 11, 17)),
-    ("Where information differs", (12, 13, 14)),
-    ("What to ask your doctors", (15, 16)),
-    ("Evidence and sources", (18,)),
-    ("Safety information", (19,)),
-)
+# The twelve sections of report.v2, with the headings the app shows.
+HEADINGS: dict[int, str] = {
+    1: "Your case summary",
+    2: "What your records actually show",
+    3: "Your medicines: what the records say",
+    4: "Tests already in your records",
+    5: "What is missing, and why it matters",
+    6: "Your symptoms and your current treatment",
+    7: "What the specialist reviews found",
+    8: "Important issues to talk about with a doctor",
+    9: "Questions for your current doctor",
+    10: "Questions for a second-opinion doctor",
+    11: "Where this report comes from",
+    12: "What cannot be determined, and safety",
+}
+_PRIORITY_LABEL = {"high": "HIGH", "medium": "MEDIUM", "low": "LOW"}
 _STATUS = {
     "unanswered": "not answered yet",
     "answered": "answered",
@@ -51,7 +57,8 @@ def _walk(node: TraceNode) -> list[TraceNode]:
 
 
 def _source_text(ref: SourceRef, titles: Mapping[str, str]) -> str:
-    return f"{titles.get(ref.doc_id, 'a document')}, page {ref.page}"
+    title = OWN_DESCRIPTION_TITLE if is_own_description(ref.doc_id) else titles.get(ref.doc_id, "a document")
+    return f"{title}, page {ref.page}"
 
 
 def build_patient_pdf(
@@ -97,35 +104,110 @@ def build_patient_pdf(
         )
 
     by_number = {s.number: s for s in report.sections}
-    for title, numbers in GROUPS:
-        sections = [by_number[n] for n in numbers if n in by_number and by_number[n].items]
-        if not sections:
+
+    def item_sources(item_id: str | None) -> None:
+        src = sources(item_id)
+        if src:
+            pdf.paragraph(src, size=8.5, indent=18.0)
+
+    def write_questions(audience: str) -> None:
+        """The questions, with the status and note the person set (their edits are kept apart)."""
+        asked = [q for q in results.questions if q.audience == audience]
+        if not asked:
+            pdf.paragraph("No questions were generated for this section.")
+        for q in sorted(asked, key=lambda x: x.priority):
+            status, note = results.states.get(q.id, (q.status, q.note))
+            pdf.bullet(q.text if status == "not_asked" else f"{q.text} ({_STATUS.get(status, status)})")
+            if note:
+                pdf.paragraph(f"Your note: {note}", size=8.5, indent=18.0)
+
+    def field_line(label: str, value: str | None) -> None:
+        if value:
+            pdf.paragraph(f"{label}: {value}", size=10, indent=18.0)
+
+    for number in range(1, 13):
+        section = by_number.get(number)
+        if section is None:
             continue
-        pdf.heading(title, 2)
-        for section in sections:
+        pdf.heading(HEADINGS[number], 2)
+        if number in (9, 10):
+            write_questions("current_doctor" if number == 9 else "second_opinion_doctor")
+        elif number == 3:
+            for item in section.items:
+                meta = item.meta or {}
+                if item.kind == "template":
+                    pdf.paragraph(item.text)
+                    continue
+                pdf.paragraph(item.text.rstrip("."), bold=True)
+                field_line("Dose", meta.get("dose"))
+                field_line("How often", meta.get("frequency"))
+                field_line("How long", meta.get("duration"))
+                field_line("Documented reason", meta.get("reason"))
+                field_line("Related results", meta.get("related_results"))
+                field_line("Missing", meta.get("missing"))
+                field_line("Points raised by the reviews", meta.get("points_raised"))
+                field_line("Note", meta.get("note"))
+                if meta.get("quote"):
+                    pdf.paragraph(f'Your record says: "{meta["quote"]}"', size=9, indent=18.0)
+                item_sources(item.id)
+        elif number == 4:
+            for item in section.items:
+                meta = item.meta or {}
+                if item.kind == "template":
+                    pdf.paragraph(item.text)
+                    continue
+                pdf.paragraph(item.text.rstrip("."), bold=True)
+                field_line("Why it is done", meta.get("why"))
+                field_line("How it relates to your treatment", meta.get("relation"))
+                field_line("Date", meta.get("date"))
+                field_line("Marked in the document", meta.get("marked"))
+                item_sources(item.id)
+        elif number == 5:
+            for item in section.items:
+                meta = item.meta or {}
+                if item.kind == "template":
+                    pdf.paragraph(item.text)
+                    continue
+                pdf.paragraph(item.text.rstrip("."), bold=True)
+                field_line("Why it matters", meta.get("why"))
+                field_line("What it could affect", meta.get("decision"))
+                field_line("Ask your doctor", meta.get("question"))
+                field_line("Raised by", meta.get("raised_by"))
+        elif number == 7:
+            for item in section.items:
+                meta = item.meta or {}
+                pdf.bullet(item.text)
+                if meta.get("by"):
+                    pdf.paragraph(f"Raised by: {meta['by']}", size=9, indent=18.0)
+                names = meta.get("names", "")
+                if names and names.count(",") < 8:  # a long roll-call of "no concern" adds nothing to read
+                    pdf.paragraph(f"These perspectives: {names}", size=9, indent=18.0)
+                item_sources(item.id)
+        elif number == 8:
+            for level in ("high", "medium", "low"):
+                chosen = [i for i in section.items if (i.meta or {}).get("priority") == level]
+                if not chosen:
+                    continue
+                pdf.paragraph(_PRIORITY_LABEL[level], bold=True)
+                for item in chosen:
+                    pdf.bullet(item.text)
+                    why = (item.meta or {}).get("why")
+                    if why:
+                        pdf.paragraph(why, size=9, indent=18.0)
+            for item in (i for i in section.items if not (i.meta or {}).get("priority")):
+                pdf.bullet(item.text)
+        elif number == 11:
+            for item in section.items:
+                text = item.text
+                meta = item.meta or {}
+                doc = meta.get("doc_id")
+                if doc and doc in titles:
+                    text = f"{titles[doc]} (pages {meta.get('pages', '')})."
+                pdf.bullet(text)
+        else:
             for item in section.items:
                 pdf.bullet(item.text)
-                src = sources(item.id)
-                if src:
-                    pdf.paragraph(src, size=8.5, indent=18.0)
-
-    questions = results.questions
-    if questions:
-        pdf.heading("Your questions", 2)
-        for audience, label in (
-            ("current_doctor", "For your current doctor"),
-            ("second_opinion_doctor", "For a second-opinion doctor"),
-        ):
-            chosen = [q for q in questions if q.audience == audience]
-            if not chosen:
-                continue
-            pdf.paragraph(label, bold=True)
-            for q in sorted(chosen, key=lambda x: x.priority):
-                status, note = results.states.get(q.id, (q.status, q.note))
-                line = f"{q.text} ({_STATUS.get(status, status)})"
-                pdf.bullet(line)
-                if note:
-                    pdf.paragraph(f"Your note: {note}", size=8.5, indent=18.0)
+                item_sources(item.id)
 
     comparison = None if comparison_results is None else comparison_results.comparison
     if comparison is not None and comparison.rows:

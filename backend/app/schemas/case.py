@@ -22,7 +22,8 @@ class InvestigationItem(WireModel):
     name: str
     value: str | None = None
     flag: str | None = None
-    date: IsoDate
+    # Only when the document states a readable date: an undated result is still a result.
+    date: IsoDate | None = None
     fact_ref: Id
     # Only what the document states; an unstated field is left out, never inferred.
     unit: str | None = None

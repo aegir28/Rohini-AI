@@ -1,11 +1,10 @@
 import type { FC } from "react";
 import Link from "next/link";
-import type { Confidence, ReportItem, ReportSection, ReportSectionType } from "@/domain/types";
-import { formatDate, formatMonth } from "@/lib/format";
+import type { ReportItem, ReportSection, ReportSectionType } from "@/domain/types";
 import { tk } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
-import { ConfidenceBadge, FlagMarker, KindTag, flagSurface } from "@/components/medical/markers";
+import { FlagMarker, KindTag, flagSurface } from "@/components/medical/markers";
 
 /**
  * Renders any report section from JSON. The report layout is data-driven:
@@ -41,68 +40,126 @@ const ListSection: FC<{ section: ReportSection }> = ({ section }) => (
   </ul>
 );
 
+/** One labelled line of a card. Nothing is shown for a field the report did not fill. */
+const Field: FC<{ label: string; value?: string; tone?: "muted" | "warn" }> = ({ label, value, tone }) =>
+  value ? (
+    <p className={cn("text-sm leading-relaxed", tone === "warn" && "text-amber-900")}>
+      <span className="font-medium">{label}: </span>
+      <span className={cn(tone !== "warn" && "text-muted-foreground")}>{value}</span>
+    </p>
+  ) : null;
+
+const Sources: FC<{ item: ReportItem }> = ({ item }) => (
+  <div className="flex flex-wrap items-center gap-2">
+    {item.flag && <FlagMarker flag={item.flag} />}
+    {item.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} describes={item.text} />)}
+  </div>
+);
+
 const MedicinesSection: FC<{ section: ReportSection }> = ({ section }) => (
-  <div className="space-y-3">
-    <ul className="divide-y border-y">
-      {section.items.map((m) => (
-        <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-          <div className="min-w-0">
-            <p className="font-medium">{m.text}</p>
-            <p className="text-sm text-muted-foreground">{m.meta?.dose}</p>
-          </div>
-          {m.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} describes={m.text} />)}
-        </li>
-      ))}
+  <div className="space-y-4">
+    <ul className="space-y-4">
+      {section.items.map((m, i) =>
+        m.kind === "template" ? (
+          <li key={i}><Sentence item={m} /></li>
+        ) : (
+          <li key={m.id} className="space-y-2 rounded-2xl border p-4" data-testid="medicine-card">
+            <p className="font-heading text-lg">{m.text.replace(/\.$/, "")}</p>
+            <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+              <Field label="Dose" value={m.meta?.dose} />
+              <Field label="How often" value={m.meta?.frequency} />
+              <Field label="How long" value={m.meta?.duration} />
+              <Field label="Documented reason" value={m.meta?.reason} tone={m.meta?.reason_documented === "no" ? "warn" : undefined} />
+            </div>
+            <Field label="Related results" value={m.meta?.related_results} />
+            <Field label="Missing" value={m.meta?.missing} tone="warn" />
+            <Field label="Points raised by the reviews" value={m.meta?.points_raised} />
+            <Field label="Note" value={m.meta?.note} />
+            {m.meta?.quote && <p className="text-xs italic text-muted-foreground">Your record says: “{m.meta.quote}”</p>}
+            <Sources item={m} />
+          </li>
+        ),
+      )}
     </ul>
     <p className="text-sm text-muted-foreground">This is only what your records list. Please don’t start, stop or change any medicine on your own. Your prescriber decides.</p>
   </div>
 );
 
-const TimelineSection: FC<{ section: ReportSection }> = ({ section }) => (
-  <ol className="space-y-5">
-    {section.items.map((e) => {
-      const isGap = e.meta?.gap === "true";
-      const when = isGap ? "Possible gap" : e.meta?.precision === "day" ? formatDate(e.meta.date) : e.meta?.date ? formatMonth(e.meta.date) : "";
-      return (
-        <li key={e.id} className={cn("space-y-1", e.flag && cn("rounded-2xl border p-4", flagSurface[e.flag]))}>
-          <p className="text-sm text-muted-foreground">{when}</p>
-          <p className="text-[1.05rem] leading-relaxed">{e.text}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {e.flag && <FlagMarker flag={e.flag} label={isGap ? undefined : "Two versions in your records"} />}
-            {e.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} describes={e.text} />)}
-          </div>
+const TestsSection: FC<{ section: ReportSection }> = ({ section }) => (
+  <ul className="space-y-4">
+    {section.items.map((t, i) =>
+      t.kind === "template" ? (
+        <li key={i}><Sentence item={t} /></li>
+      ) : (
+        <li key={t.id} className="space-y-1.5 rounded-2xl border p-4" data-testid="test-card">
+          <p className="font-heading text-lg">{t.text.replace(/\.$/, "")}</p>
+          <Field label="Why it is done" value={t.meta?.why} />
+          <Field label="How it relates to your treatment" value={t.meta?.relation} />
+          <Field label="Date" value={t.meta?.date} />
+          <Field label="Marked in the document" value={t.meta?.marked} tone="warn" />
+          <Sources item={t} />
         </li>
-      );
-    })}
-  </ol>
+      ),
+    )}
+  </ul>
 );
 
-const PerspectivesSection: FC<{ section: ReportSection }> = ({ section }) => {
-  const groups = new Map<string, ReportItem[]>();
-  for (const it of section.items) {
-    const key = it.meta?.specialist ?? "Perspective";
-    groups.set(key, [...(groups.get(key) ?? []), it]);
-  }
-  return (
-    <div className="space-y-7">
-      <p className="text-muted-foreground">We looked at your case from several medical perspectives. Each is a reasoned view to discuss, not a verdict.</p>
-      {[...groups.entries()].map(([name, items]) => (
-        <div key={name} className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h4 className="font-heading text-lg">{name}</h4>
-            {items[0]?.meta?.confidence && <ConfidenceBadge confidence={items[0].meta.confidence as Confidence} />}
-          </div>
-          <ul className="space-y-5">{items.map((it, i) => <li key={it.id ?? i}><Sentence item={it} /></li>)}</ul>
-        </div>
-      ))}
-    </div>
-  );
-};
+const MissingSection: FC<{ section: ReportSection }> = ({ section }) => (
+  <ul className="space-y-4">
+    {section.items.map((g, i) =>
+      g.kind === "template" ? (
+        <li key={i}><Sentence item={g} /></li>
+      ) : (
+        <li key={g.id} className={cn("space-y-1.5 rounded-2xl border p-4", flagSurface.missing)} data-testid="missing-card">
+          <p className="font-medium">{g.text}</p>
+          <Field label="Why it matters" value={g.meta?.why} />
+          <Field label="What it could affect" value={g.meta?.decision} />
+          <Field label="Ask your doctor" value={g.meta?.question} />
+          <Field label="Raised by" value={g.meta?.raised_by} />
+          <Sources item={g} />
+        </li>
+      ),
+    )}
+  </ul>
+);
 
-const DisagreementsSection: FC<{ section: ReportSection }> = ({ section }) => (
+const SpecialistsSection: FC<{ section: ReportSection }> = ({ section }) => (
   <div className="space-y-4">
-    <p className="text-muted-foreground">Where perspectives differ we show both. We don’t say which is right.</p>
-    <ul className="space-y-5">{section.items.map((it, i) => <li key={it.id ?? i}><Sentence item={it} /></li>)}</ul>
+    <p className="text-muted-foreground">Several medical perspectives looked at your case separately. We show what they found, not a paragraph for each one.</p>
+    <ul className="space-y-4">
+      {section.items.map((it, i) => (
+        <li key={it.id ?? i} className="space-y-1">
+          <Sentence item={it} />
+          <Field label="Raised by" value={it.meta?.by} />
+          <Field label="These perspectives" value={it.meta?.names} />
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const PRIORITY_LABEL: Record<string, string> = { high: "High", medium: "Medium", low: "Low" };
+
+const PrioritiesSection: FC<{ section: ReportSection }> = ({ section }) => (
+  <div className="space-y-6">
+    {(["high", "medium", "low"] as const).map((level) => {
+      const items = section.items.filter((i) => i.meta?.priority === level);
+      if (!items.length) return null;
+      return (
+        <div key={level} className="space-y-3">
+          <h4 className="font-heading text-lg">{PRIORITY_LABEL[level]} priority</h4>
+          <ul className="space-y-4">
+            {items.map((it) => (
+              <li key={it.id} className="space-y-1">
+                <Sentence item={it} />
+                <Field label="Why" value={it.meta?.why} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    })}
+    {section.items.filter((i) => !i.meta?.priority).map((it, i) => <Sentence key={it.id ?? i} item={it} />)}
   </div>
 );
 
@@ -143,13 +200,12 @@ const DisclaimerSection: FC<{ section: ReportSection }> = ({ section }) => (
 );
 
 const RENDERERS: Record<ReportSectionType, FC<{ section: ReportSection }>> = {
-  prose: ListSection,
   bullets: ListSection,
-  agreements: ListSection,
   medicines: MedicinesSection,
-  timeline: TimelineSection,
-  perspectives: PerspectivesSection,
-  disagreements: DisagreementsSection,
+  tests: TestsSection,
+  missing: MissingSection,
+  specialists: SpecialistsSection,
+  priorities: PrioritiesSection,
   questions: QuestionsSection,
   references: ReferencesSection,
   disclaimer: DisclaimerSection,

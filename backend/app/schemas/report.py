@@ -1,4 +1,6 @@
-"""report.v1: the patient-facing report. Exactly 19 sections; every claim is traceable."""
+"""report.v2: the patient-facing report, laid out as the patient's journey.
+
+Exactly 12 sections; every claim is traceable."""
 
 from typing import Annotated, Literal, Self
 
@@ -6,17 +8,16 @@ from pydantic import Field, model_validator
 
 from .common import ContentKind, Flag, Id, IsoDate, NonEmpty, WireModel
 
-REPORT_SCHEMA_VERSION = "report.v1"
-SECTION_COUNT = 19
+REPORT_SCHEMA_VERSION = "report.v2"
+SECTION_COUNT = 12
 
 ReportSectionType = Literal[
-    "prose",
     "bullets",
     "medicines",
-    "timeline",
-    "perspectives",
-    "agreements",
-    "disagreements",
+    "tests",
+    "missing",
+    "specialists",
+    "priorities",
     "questions",
     "references",
     "disclaimer",
@@ -48,7 +49,7 @@ class ReportSection(WireModel):
 
 
 class PatientReport(WireModel):
-    schema_version: Literal["report.v1"]
+    schema_version: Literal["report.v2"]
     id: Id
     case_id: Id
     run_id: Id
@@ -60,8 +61,8 @@ class PatientReport(WireModel):
     review_reasons: list[Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")]] | None = None
 
     @model_validator(mode="after")
-    def _exactly_the_nineteen_sections(self) -> Self:
+    def _exactly_the_twelve_sections(self) -> Self:
         numbers = [s.number for s in self.sections]
         if numbers != list(range(1, SECTION_COUNT + 1)):
-            raise ValueError("a report has exactly the 19 blueprint sections, numbered 1..19 in order")
+            raise ValueError("a report has exactly the 12 blueprint sections, numbered 1..12 in order")
         return self

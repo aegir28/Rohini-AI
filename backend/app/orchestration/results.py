@@ -21,6 +21,7 @@ from app.orchestration.contracts import (
     SynthesisArtifact,
     VerificationArtifact,
 )
+from app.orchestration.journey_models import JourneyAnalysis
 from app.orchestration.trace import TraceSources
 from app.orchestration.wire import make
 from app.schemas.comparison import Comparison
@@ -44,7 +45,7 @@ KINDS_FOR = {
     "cross-review": {"cross_review"},
     "synthesis": {"synthesis"},
     "questions": {"questions"},
-    "report": {"report"},
+    "report": {"report", "journey"},
     "comparison": {"comparison"},
     "trace": {
         "case_context",
@@ -54,6 +55,7 @@ KINDS_FOR = {
         "synthesis",
         "questions",
         "comparison",
+        "journey",
     },
 }
 
@@ -71,6 +73,7 @@ class RunResults:
     synthesis: Synthesis | None = None
     questions: list[Question] = field(default_factory=list)
     report: PatientReport | None = None
+    journey: JourneyAnalysis | None = None
     comparison: Comparison | None = None
     # question id -> (status, note): the person's own edits, kept apart from the AI artifacts.
     states: dict[str, tuple[str, str | None]] = field(default_factory=dict)
@@ -105,6 +108,8 @@ def parse_results(
                     out.questions = [Question.model_validate(q) for q in payload.get("questions", [])]  # type: ignore[attr-defined]
                 case "report":
                     out.report = PatientReport.model_validate(payload)
+                case "journey":
+                    out.journey = JourneyAnalysis.model_validate(payload)
                 case "comparison":
                     out.comparison = Comparison.model_validate(payload)
         except ValidationError:
@@ -223,6 +228,7 @@ def trace_sources(primary: RunResults, second: RunResults | None = None) -> Trac
             synthesis=primary.synthesis,
             questions=primary.questions,
             comparison=second.comparison,
+            journey=primary.journey,
         )
     return TraceSources(
         contexts=[primary.context] if primary.context else [],
@@ -231,4 +237,5 @@ def trace_sources(primary: RunResults, second: RunResults | None = None) -> Trac
         cross=primary.cross,
         synthesis=primary.synthesis,
         questions=primary.questions,
+        journey=primary.journey,
     )

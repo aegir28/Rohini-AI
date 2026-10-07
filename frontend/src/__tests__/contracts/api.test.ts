@@ -47,7 +47,7 @@ describe("validated api: every read method passes for every seeded case", () => 
       expect(await api.getEvidence(id)).not.toBeNull();
       expect(await api.getCrossReview(id)).not.toBeNull();
       expect(await api.getSynthesis(id)).not.toBeNull();
-      expect((await api.getReport(id))!.schema_version).toBe("report.v1");
+      expect((await api.getReport(id))!.schema_version).toBe("report.v2");
       expect((await api.getQuestions(id))!.length).toBe(sc.questions.length);
       expect((await api.getTrace(id, sc.reportPlan.s1[0]))!.schema_version).toBe("trace.v1");
       expect(await api.getTrace(id, "does_not_exist")).toBeNull();
@@ -127,6 +127,6 @@ describe("validation rejects malformed responses before they reach the UI", () =
 
   it("passes valid data through untouched", async () => {
     const ok = broken({});
-    expect((await ok.getReport("c_9f2"))!.sections).toHaveLength(19);
+    expect((await ok.getReport("c_9f2"))!.sections).toHaveLength(12);
   });
 });

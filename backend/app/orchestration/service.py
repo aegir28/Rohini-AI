@@ -44,7 +44,16 @@ from app.docintel.contracts import (
 from app.docintel.extract import ExtractionError, PypdfTextExtractor
 from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
 from app.evidence.embedding import Embedder
-from app.orchestration import comparison, crossreview, questions, report, review, second_opinion, verification
+from app.orchestration import (
+    comparison,
+    crossreview,
+    own_description,
+    questions,
+    report,
+    review,
+    second_opinion,
+    verification,
+)
 from app.orchestration.context import build_case_context, record_text
 from app.orchestration.contracts import (
     BeginResult,
@@ -71,6 +80,8 @@ from app.orchestration.contracts import (
     VerificationArtifact,
     VerificationModelOutput,
 )
+from app.orchestration.journey import JourneyInputs, build_journey
+from app.orchestration.journey_models import JourneyAnalysis
 from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.promptstore import PromptError, load, specialist_prompt
 from app.orchestration.results import RunResults, parse_results, trace_sources
@@ -526,7 +537,15 @@ class OrchestrationService:
 
     async def _document_text(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         inputs = await self._inputs(run)
+        own = own_description.build_text(inputs) if run.definition == "case_analysis" else None
+        if own is not None and await self._store.get_artifact(run.id, TEXT_ARTIFACT, own.doc_id) is None:
+            await self._store.put_artifact(
+                run.id, TEXT_ARTIFACT, own.doc_id, "document_text.v1", "ok", _dump(own)
+            )
         if not inputs.documents:
+            if own is not None:
+                # Only the person's own words: the run goes on, and the report says it rests on nothing else.
+                return "ok", None, {"documents": 0, "own_description": 1}, {"needs_ocr": False}
             return "skipped", "no_documents", {"documents": 0}, {"needs_ocr": False}
         if self._storage is None:
             raise StageError("storage_unavailable", retryable=True)
@@ -567,7 +586,7 @@ class OrchestrationService:
             await self._store.put_artifact(
                 run.id, "document_issues", "-", "document_issues.v1", "ok", {"reasons": reasons}
             )
-        if readable == 0:
+        if readable == 0 and own is None:
             raise StageError("no_readable_documents")
         return (
             ("ok" if unreadable == 0 else "unavailable"),
@@ -598,7 +617,7 @@ class OrchestrationService:
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         total, dropped = 0, 0
-        prompt = load("fact_extraction", 2)
+        prompt = load("fact_extraction", 3)
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
             if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is not None:
                 continue
@@ -658,6 +677,8 @@ class OrchestrationService:
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
             text = DocumentText.model_validate(art.payload)
             texts[art.key] = text
+            if own_description.is_own_description(art.key):
+                continue  # the person's own words are a source, not an uploaded document
             info = next((d for d in inputs.documents if d.id == art.key), None)
             briefs.append(
                 DocumentBrief(
@@ -1365,6 +1386,26 @@ class OrchestrationService:
             return "ok", None, counts, {"escalated": escalated}
         return "unavailable", "reviewer_fallback", counts, {"escalated": escalated}
 
+    async def _journey(self, run: RunRecord) -> JourneyAnalysis:
+        """The patient-journey analysis, rebuilt from the stored artifacts (deterministic, so the questions stage and
+        the report stage always agree)."""
+        ctx = await self._load(run, "case_context", CaseContext)
+        syn = await self._load(run, "synthesis", SynthesisArtifact)
+        ver = await self._load(run, "verification", VerificationArtifact)
+        reports, down = await self._reports(run)
+        cross_art = await self._store.get_artifact(run.id, "cross_review")
+        return build_journey(
+            JourneyInputs(
+                context=ctx,
+                reports=reports,
+                unavailable=down,
+                names={spec.id: spec.name for spec in self._reg.specs()},
+                cross=CrossReviewData.model_validate(cross_art.payload) if cross_art else None,
+                removed_claims={c.id for c in ver.claims if c.removed},
+                synthesis=syn.synthesis,
+            )
+        )
+
     # ═══ stage 13: questions ═════════════════════════════════════════════════════════════════════════
     async def _questions(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         syn = await self._load(run, "synthesis", SynthesisArtifact)
@@ -1387,11 +1428,12 @@ class OrchestrationService:
             kept, _ = questions.validate_questions(result.output, known)
         except GatewayError as exc:
             status, code = "unavailable", f"questions_{exc.args[0]}"
-        final = questions.to_questions(questions.with_floor(kept, syn.synthesis), str(run.id))
+        journey = await self._journey(run)
+        final = questions.combine(journey.questions, kept, syn.synthesis, str(run.id))
         await self._store.put_artifact(
             run.id, "questions", "-", "questions.v1", "ok", {"questions": [_dump(q) for q in final]}
         )
-        return status, code, {"questions": len(final)}, {}
+        return status, code, {"questions": len(final), "journey_questions": len(journey.questions)}, {}
 
     # ═══ stage 14: final report ══════════════════════════════════════════════════════════════════════
     async def _final_report(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
@@ -1411,17 +1453,15 @@ class OrchestrationService:
             removed_claims=sum(1 for c in ver.claims if c.removed),
         )
         await self._save(run, "run_summary", summary, "run_summary.v1")
+        journey = await self._journey(run)
+        await self._store.put_artifact(run.id, "journey", "-", "journey.v1", "ok", _dump(journey))
         built = report.assemble_report(
             report_id=f"rep_{run.id}",
             case_id=str(run.case_id),
             run_id=str(run.id),
-            context=ctx,
-            synthesis=syn,
-            reports=reports,
+            journey=journey,
             questions=qs,
             summary=summary,
-            source_titles={},
-            removed_claim_ids={c.id for c in ver.claims if c.removed},
         )
         # Nothing reaches the person that cannot be traced to a verified fact on a page (ADR 0015).
         cross_art = await self._store.get_artifact(run.id, "cross_review")
@@ -1433,6 +1473,7 @@ class OrchestrationService:
                 cross=CrossReviewData.model_validate(cross_art.payload) if cross_art else None,
                 synthesis=syn.synthesis,
                 questions=qs,
+                journey=journey,
             )
         )
         built, untraceable = enforce_traceability(built, tracer)
@@ -1469,12 +1510,12 @@ class OrchestrationService:
         }
         if findings and reading.when_unmet == "fail":
             # Fail safely: no report is served as final, but the faithful draft is kept for a person to review.
-            await self._store.put_artifact(run.id, "report_draft", "-", "report.v1", "ok", _dump(built))
+            await self._store.put_artifact(run.id, "report_draft", "-", "report.v2", "ok", _dump(built))
             raise StageError("reading_level_not_met")
         built = report.mark_review_status(built, findings)
         if report.report_safety(built):
             raise StageError("report_unsafe")
-        await self._store.put_artifact(run.id, "report", "-", "report.v1", "ok", _dump(built))
+        await self._store.put_artifact(run.id, "report", "-", "report.v2", "ok", _dump(built))
         flags = {"reading_level_ok": not findings}
         if findings:
             # Shipped but NOT as a normal final report: the stage is unavailable (so the run is `partial`)
@@ -1692,12 +1733,23 @@ def _faithful_rewrite(original: str, rewrite: str) -> bool:
 
 
 def _strip_unsafe(built: PatientReport) -> PatientReport:
+    """The report without any unsafe text: an item whose sentence is unsafe is removed, and an explanatory field of a
+    card that is unsafe is dropped (the card stays)."""
     from app.safety.output_lint import lint_text
 
-    sections = [
-        sec.model_copy(
-            update={"items": [i for i in sec.items if i.kind == "template" or not lint_text(i.text, i.kind)]}
-        )
-        for sec in built.sections
-    ]
+    sections = []
+    for sec in built.sections:
+        kept = []
+        for i in sec.items:
+            if i.kind != "template" and lint_text(i.text, i.kind):
+                continue
+            if i.meta:
+                clean = {k: v for k, v in i.meta.items() if k in _PLAIN_META or not lint_text(v, i.kind)}
+                i = i.model_copy(update={"meta": clean or None})
+            kept.append(i)
+        sections.append(sec.model_copy(update={"items": kept}))
     return built.model_copy(update={"sections": sections})
+
+
+# Meta fields that are not model-written prose (quotes of the person's own documents, identifiers, enums).
+_PLAIN_META = frozenset({"quote", "doc_id", "pages", "facts", "from", "names", "by", "priority", "category"})

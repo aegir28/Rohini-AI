@@ -36,8 +36,8 @@ describe.each(scenarioList.map((sc) => [sc.id, sc] as const))("wire fixtures: %s
     await expect(json(buildPerspectives(sc, caseId, runId).reports)).toMatchFileSnapshot(`${dir}specialist_reports.v1.json`);
   });
 
-  it("report.v1", async () => {
-    await expect(json(report)).toMatchFileSnapshot(`${dir}report.v1.json`);
+  it("report.v2", async () => {
+    await expect(json(report)).toMatchFileSnapshot(`${dir}report.v2.json`);
   });
 
   it("trace.v1 (every ID the report cites)", async () => {

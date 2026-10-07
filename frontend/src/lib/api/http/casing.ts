@@ -72,7 +72,7 @@ export const DOMAIN_TO_WIRE: Readonly<Record<string, string>> = {
 export type WireContract =
   | "case.v1"
   | "specialist_report.v1"
-  | "report.v1"
+  | "report.v2"
   | "trace.v1"
   | "run.v1"
   // The result reads: aggregates of the versioned contracts above (see `wire.ts`).
@@ -88,7 +88,7 @@ export type WireContract =
 const KEPT_AS_WIRE: Readonly<Record<WireContract, readonly string[]>> = {
   "case.v1": ["case_id"],
   "specialist_report.v1": ["case_id", "run_id"],
-  "report.v1": [],
+  "report.v2": [],
   "trace.v1": [],
   "run.v1": [],
   timeline: [],

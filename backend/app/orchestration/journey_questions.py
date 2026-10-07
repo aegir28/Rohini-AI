@@ -1,0 +1,344 @@
+"""Questions for the person's doctors, built from the journey nodes (deterministic, case-derived, never an instruction).
+
+Every question names something in THIS case: a medicine with its dose, a result, a gap, a symptom, a disagreement, a
+point a perspective raised. A question is linked to the node(s) that caused it, so it can be traced to a page. Wording
+is a question or "ask whether": it never tells the person to start, stop or change anything (checked by the output lint
+in tests and again when the report is assembled).
+"""
+
+import re
+from collections.abc import Sequence
+
+from app.orchestration import clinical_context as cc
+from app.orchestration.journey import MedCard
+from app.orchestration.journey_models import (
+    S_ISSUES,
+    S_MISSING,
+    S_RECORDS,
+    S_SPECIALISTS,
+    S_SYMPTOMS,
+    S_TESTS,
+    JourneyNode,
+    JourneyQuestion,
+)
+from app.schemas.common import Rank
+
+MAX_CURRENT = 12
+MAX_SECOND = 10
+
+
+def _join(items: Sequence[str]) -> str:
+    items = [i for i in items if i]
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _low(text: str) -> str:
+    first = text.split(" ", 1)[0]
+    return text if any(c.isupper() for c in first[1:]) else text[:1].lower() + text[1:]
+
+
+def _same(a: str, b: str) -> bool:
+    x, y = set(a.lower().split()), set(b.lower().split())
+    return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.8
+
+
+def _slug(text: str) -> str:
+    return "_".join(text.lower().replace("(", " ").replace(")", " ").replace(",", " ").split())
+
+
+def _rank(priority: str | None, default: int = 2) -> Rank:
+    return {"high": 1, "medium": 2, "low": 3}.get(priority or "", default)  # type: ignore[return-value]
+
+
+def build_questions(
+    nodes: Sequence[JourneyNode], cards: Sequence[MedCard], inp: object
+) -> list[JourneyQuestion]:
+    by_id = {n.id: n for n in nodes}
+    current: list[JourneyQuestion] = []
+    second: list[JourneyQuestion] = []
+
+    def add(bucket: list[JourneyQuestion], rank: int, category: str, text: str, links: Sequence[str]) -> None:
+        links = [x for x in dict.fromkeys(links) if x in by_id]
+        if not links or any(_same(text, q.text) for q in bucket):
+            return
+        bucket.append(
+            JourneyQuestion(
+                audience="current_doctor" if bucket is current else "second_opinion_doctor",
+                priority=rank,  # type: ignore[arg-type]
+                category=category,  # type: ignore[arg-type]
+                text=text,
+                linked_item_ids=links,
+            )
+        )
+
+    tests = {n.meta["test"]: n for n in nodes if n.section == S_TESTS and "test" in n.meta}
+    gaps = [n for n in nodes if n.section == S_MISSING]
+    covered_gap_tests: set[str] = set()
+
+    # ── medicines: the heart of the visit ──
+    for c in cards:
+        cid, name, phrase = c.id, c.name, c.phrase
+        absent = [cc.load().tests[t].short for t in c.absent_tests]
+        if not c.reason:
+            add(
+                current,
+                1,
+                "medicine",
+                f"What is the reason for {phrase}, and where is it written in my records?",
+                [cid],
+            )
+        if absent:
+            gap_links = [
+                g.id
+                for g in gaps
+                if any(
+                    g.id == f"gap_{_slug(a)}" or a.lower() in g.meta.get("item", "").lower() for a in absent
+                )
+            ]
+            covered_gap_tests.update(a.lower() for a in absent)
+            add(
+                current,
+                1,
+                "medicine",
+                f"Which recent results for {_join([_low(a) for a in absent])} support continuing {phrase}?",
+                [cid, *gap_links],
+            )
+        present = [
+            (n.meta["test"], n.meta["result"], n.id)
+            for n in tests.values()
+            if cc.match_test(n.meta["test"])
+            and set(cc.medicine_groups_of(name))
+            & set(cc.load().tests[cc.match_test(n.meta["test"]) or ""].reviewed_with)
+        ]
+        if present:
+            test, result, nid = present[0]
+            add(
+                current,
+                2,
+                "medicine",
+                f"Given my {test} of {result}, is {phrase} still appropriate for me? What evidence supports this dose?",
+                [cid, nid],
+            )
+        elif not absent:
+            add(
+                current,
+                2,
+                "medicine",
+                f"What evidence supports continuing {phrase}, and when will it be reviewed?",
+                [cid],
+            )
+        if c.source != "description":
+            add(
+                current,
+                3,
+                "medicine",
+                f"How long have I been taking {name}, and how long is it planned?",
+                [cid],
+            )
+
+    # ── results marked abnormal by the document ──
+    for n in nodes:
+        if n.section == S_TESTS and n.meta.get("marked"):
+            flag = n.meta["marked"].removeprefix("The document marks this result as ").rstrip(".")
+            add(
+                current,
+                1,
+                "test",
+                f"My {n.meta['test']} is marked {flag} ({n.meta['result']}). What does this mean for my treatment?",
+                [n.id],
+            )
+    # ── records that differ ──
+    disc = by_id.get("disc_medicines")
+    if disc is not None:
+        add(
+            current,
+            1,
+            "differing_records",
+            "My own list of medicines and my records do not match. Which medicines am I meant to be taking, "
+            "and what is each one for?",
+            ["disc_medicines"],
+        )
+    for n in nodes:
+        if n.section == S_RECORDS and n.id.startswith("conf_"):
+            add(
+                current,
+                1,
+                "differing_records",
+                f"My records give different details ({_low(n.text.rstrip('.'))}). Which one is correct?",
+                [n.id],
+            )
+    # ── gaps ──
+    for g in gaps:
+        item = g.meta.get("item", "").lower()
+        if any(a in item for a in covered_gap_tests) or item.startswith(
+            ("the documented purpose", "the frequency", "the dose")
+        ):
+            continue
+        add(current, _rank(g.priority, 3), "missing_information", g.meta["question"], [g.id])
+    # ── symptoms and treatment ──
+    sym = [n for n in nodes if n.section == S_SYMPTOMS and n.id == "rel_symptoms"]
+    cannot = by_id.get("rel_cannot")
+    sym_text = ""
+    if sym:
+        sym_text = "; ".join(_low(n.text.split(": ", 1)[1].rstrip(".")) for n in sym if ": " in n.text)
+    sym_names = [
+        _low(
+            re.sub(
+                r" \(.*\)$",
+                "",
+                n.text.removeprefix("You describe ").removeprefix("Your records mention ").rstrip("."),
+            )
+        )
+        for n in nodes
+        if n.meta.get("role") == "symptom"
+    ]
+    if cannot is not None and sym_names:
+        add(
+            current,
+            1,
+            "symptoms_and_treatment",
+            "Do my symptoms fit my current treatment, or should another explanation be considered? "
+            f"My symptoms are {_join(sym_names)}.",
+            [cannot.id, "rel_symptoms"],
+        )
+    # ── what perspectives raised ──
+    reports = getattr(inp, "reports", ())
+    removed = getattr(inp, "removed_claims", ())
+    n_spec = 0
+    for r in reports:
+        for q in sorted(r.questions, key=lambda x: x.priority):
+            target = next(
+                (
+                    gid
+                    for gid in (
+                        *(f"persp_{r.specialist}_{x}" for x in q.linked_to),
+                        *(f"miss_{r.specialist}_{x}" for x in q.linked_to),
+                        *(f"unc_{r.specialist}_{x}" for x in q.linked_to),
+                    )
+                    if gid in by_id
+                ),
+                None,
+            )
+            if target is None or q.priority > 2 or n_spec >= 6:
+                continue
+            before = len(current)
+            add(current, q.priority, "specialist", q.text, [target])
+            n_spec += len(current) - before
+    del removed
+
+    # ── second-opinion doctor: the questions that matter most ──
+    med_ids = [c.id for c in cards]
+    names = [c.name for c in cards]
+    conditions = [
+        _low(
+            n.text.removeprefix("You describe ")
+            .removeprefix("Your records document ")
+            .removeprefix("Your records mention ")
+            .rstrip(".")
+        )
+        for n in nodes
+        if n.meta.get("role") == "condition"
+    ]
+    described = any(n.meta.get("role") == "condition" and n.meta.get("from") == "description" for n in nodes)
+    if cards:
+        scope = (
+            f"I described {_join(conditions)}."
+            if described
+            else (
+                f"My records document {_join(conditions)}."
+                if conditions
+                else "Please consider my latest results."
+            )
+        )
+        add(
+            second,
+            1,
+            "medicine",
+            f"Is each of my medicines still appropriate for me? I take {_join(names)}. {scope}",
+            med_ids,
+        )
+        add(
+            second,
+            1,
+            "medicine",
+            "What evidence supports continuing each of my medicines at its current dose?",
+            med_ids,
+        )
+
+    def name_of(g: JourneyNode) -> str:
+        return g.meta.get("short") or g.meta["item"]
+
+    shown = [name_of(g) for g in gaps if g.priority in ("medium", "high")][:4] or [name_of(g) for g in gaps][
+        :4
+    ]
+    if gaps:
+        add(
+            second,
+            1,
+            "missing_information",
+            "Are any important results missing before my treatment is judged? "
+            f"I could not find {_join([_low(s) for s in shown])}.",
+            [g.id for g in gaps],
+        )
+    if cannot is not None and sym_names:
+        add(
+            second,
+            1,
+            "symptoms_and_treatment",
+            "Do my symptoms fit my current treatment, or should another explanation be considered? "
+            f"My symptoms are {_join(sym_names)}.",
+            [cannot.id, "rel_symptoms"],
+        )
+    for n in nodes:
+        if (
+            n.section == S_SPECIALISTS
+            and n.priority == "high"
+            and n.id != "spec_counts"
+            and not n.id.startswith("spec_")
+        ):
+            add(
+                second,
+                1,
+                "specialist",
+                f"One review of my records raised this: “{n.text.rstrip('.')}.” Does it matter in my case, and why?",
+                [n.id],
+            )
+    for n in nodes:
+        if n.section == S_SPECIALISTS and n.meta.get("outcome") == "disagreement":
+            add(
+                second,
+                2,
+                "specialist",
+                f"Different reviews of my records differ on {_low(n.text.split('differ on ', 1)[-1].split('. ')[0])}. How would you weigh this for me?",
+                [n.id],
+            )
+    if disc is not None:
+        add(
+            second,
+            1,
+            "differing_records",
+            "My records and my own list of medicines differ. Which medicines should be on my list, and why?",
+            ["disc_medicines"],
+        )
+    anchor = med_ids or [n.id for n in nodes if n.section == S_ISSUES][:1] or [nodes[0].id] if nodes else []
+    add(
+        second,
+        2,
+        "treatment",
+        "Are there any aspects of my current treatment that you would want to review or verify?",
+        anchor,
+    )
+    more = f" For example, {_join([_low(s) for s in shown])}." if shown else ""
+    add(
+        second,
+        2,
+        "records_needed",
+        f"What other records would you need to give me a second opinion?{more}",
+        [g.id for g in gaps] or anchor,
+    )
+    current.sort(key=lambda q: q.priority)
+    second.sort(key=lambda q: q.priority)
+    del sym_text
+    return current[:MAX_CURRENT] + second[:MAX_SECOND]

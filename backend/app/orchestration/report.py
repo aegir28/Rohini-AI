@@ -1,22 +1,27 @@
-"""The 19-section patient report, assembled deterministically from stage artifacts.
+"""The patient report (report.v2): twelve sections that follow the patient's journey, assembled deterministically.
 
-Nothing is invented here. Every non-template item is a synthesis item, a specialist finding, a question or a
-record item that already carries its evidence ids; section text for anything unavailable is a fixed honest
-note. Model-written text was linted when it entered the synthesis; the final report is linted again as a whole
-(`lint_document`), and its reading level is measured, so a unsafe or too-hard report is caught before anyone
-sees it.
+Nothing is invented here. Every non-template item is a journey node (which carries the ids it rests on) or a question
+that is linked to nodes; section text for anything unavailable is a fixed honest note. The journey was built from the
+verified case, the specialist artifacts and the synthesis (`journey.py`); model-written text was linted when it
+entered the synthesis, and the final report is linted again as a whole (`lint_document`) and its reading level is
+measured, so an unsafe or too-hard report is caught before anyone sees it.
+
+  1 Case summary                          7 Specialist review
+  2 What the records actually show        8 Important issues to discuss (high / medium / low)
+  3 Current medication review             9 Questions for your current doctor
+  4 Tests already performed              10 Questions for a second-opinion doctor
+  5 Missing information / tests          11 Evidence and sources
+  6 Symptoms and current treatment       12 Uncertainty and safety
 """
 
 from collections.abc import Iterable
 from datetime import UTC, datetime
 
-from app.agents.validate import is_no_material_concern
-from app.orchestration.contracts import CaseContext, RunSummary, SynthesisArtifact
-from app.orchestration.review import SECTIONS_FOR_GROUP
+from app.orchestration.contracts import RunSummary
+from app.orchestration.journey_models import JourneyAnalysis, JourneyNode
 from app.orchestration.wire import make
 from app.safety.output_lint import lint_document
 from app.safety.readability import grade_level
-from app.schemas.common import Confidence
 from app.schemas.questions import Question
 from app.schemas.report import (
     REPORT_SCHEMA_VERSION,
@@ -25,7 +30,6 @@ from app.schemas.report import (
     ReportSection,
     ReportSectionType,
 )
-from app.schemas.specialist_report import SpecialistReport
 
 DISCLAIMER = (
     "This report helps you prepare for a conversation with a doctor. It was made by AI from the documents you "
@@ -33,49 +37,47 @@ DISCLAIMER = (
     "stop or change any medicine because of this report. Talk to a doctor who knows you."
 )
 _EMPTY: dict[int, str] = {
-    1: "There was not enough in your records to write a summary.",
-    2: "No clear points from your documents were found.",
-    4: "Nothing further was found in your history.",
-    6: "No medicine points were found.",
-    7: "No treatment points were found.",
-    8: "No points to explain were found.",
-    9: "The analysis did not flag anything it was unsure about.",
-    10: "No missing items were identified.",
-    11: "No further points to clarify were found.",
-    13: "No clear areas of agreement were found.",
-    14: "No disagreements between the perspectives were found.",
-    15: "No questions for your current doctor were generated.",
-    16: "No questions for a second-opinion doctor were generated.",
-    17: "No further points were found.",
+    1: "There was not enough in your records or your description to write a summary.",
+    2: "No other findings were found in your uploaded records.",
+    3: "No medicines were found in your records or your description.",
+    4: "No test results were found in your records.",
+    5: "No missing information was identified.",
+    6: "Your records and your description do not mention symptoms or a treatment plan to compare.",
+    7: "No perspective completed, so there is nothing to show here.",
+    8: "No important issues to discuss were found from the information available.",
+    9: "No questions for your current doctor were generated.",
+    10: "No questions for a second-opinion doctor were generated.",
+    11: "No sources were available for this report.",
 }
 _TYPES: dict[int, ReportSectionType] = {
-    1: "prose",
+    1: "bullets",
     2: "bullets",
-    3: "timeline",
-    4: "bullets",
-    5: "medicines",
+    3: "medicines",
+    4: "tests",
+    5: "missing",
     6: "bullets",
-    7: "bullets",
-    8: "bullets",
-    9: "bullets",
-    10: "bullets",
-    11: "bullets",
-    12: "perspectives",
-    13: "agreements",
-    14: "disagreements",
-    15: "questions",
-    16: "questions",
-    17: "bullets",
-    18: "references",
-    19: "disclaimer",
+    7: "specialists",
+    8: "priorities",
+    9: "questions",
+    10: "questions",
+    11: "references",
+    12: "disclaimer",
 }
+CANNOT_DETERMINE = (
+    "AdvisorAI can only work from the records and the description you gave. Where they are silent, this report says "
+    "so and does not fill the gap. It cannot say whether a medicine or a dose is right for you."
+)
+BACKGROUND_NOTE = (
+    "The short explanations of what a test is for come from AdvisorAI's general background list. They are not "
+    "findings about you."
+)
+_PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}
+MAX_ISSUES_SHOWN = 14
 
 
-_NAMES_PER_NOTE = 8
-
-
-def _note(text: str) -> ReportItem:
-    return make(ReportItem, text=text, kind="template", evidence_ids=[])
+def _note(text: str, flag: str | None = None) -> ReportItem:
+    extra = {"flag": flag} if flag else {}
+    return make(ReportItem, text=text, kind="template", evidence_ids=[], **extra)
 
 
 # Public names for the gate in trace.py (a section it empties gets the same honest note as one built empty).
@@ -83,9 +85,22 @@ def empty_note(number: int) -> ReportItem:
     return _note(_EMPTY[number])
 
 
-def _section_for(group: str, hint: int | None) -> int:
-    allowed = SECTIONS_FOR_GROUP.get(group, (17,))
-    return hint if hint in allowed and hint is not None else allowed[0]
+def _item(node: JourneyNode) -> ReportItem:
+    meta = dict(node.meta)
+    if node.priority:
+        meta["priority"] = node.priority
+    extra: dict[str, object] = {}
+    if node.flag:
+        extra["flag"] = node.flag
+    return make(
+        ReportItem,
+        id=node.id,
+        text=node.text,
+        kind=node.kind,
+        evidence_ids=list(node.derived_from) or [node.id],
+        meta=meta or None,
+        **extra,
+    )
 
 
 def assemble_report(
@@ -93,100 +108,19 @@ def assemble_report(
     report_id: str,
     case_id: str,
     run_id: str,
-    context: CaseContext,
-    synthesis: SynthesisArtifact,
-    reports: list[SpecialistReport],
+    journey: JourneyAnalysis,
     questions: list[Question],
     summary: RunSummary,
-    source_titles: dict[str, str],
-    removed_claim_ids: set[str] | frozenset[str] = frozenset(),
     now: datetime | None = None,
 ) -> PatientReport:
-    buckets: dict[int, list[ReportItem]] = {n: [] for n in range(1, 20)}
-
-    for item in synthesis.synthesis.items:
-        n = _section_for(item.group, synthesis.section_hints.get(item.id))
-        buckets[n].append(
-            make(
-                ReportItem,
-                id=item.id,
-                text=item.text,
-                kind=item.kind,
-                flag=item.flag,
-                evidence_ids=list(item.derived_from),
-                meta={"confidence": item.confidence},
-            )
-        )
-    for entry in context.timeline:
-        buckets[3].append(
-            make(
-                ReportItem,
-                id=entry.id,
-                text=entry.title,
-                kind="patient_fact",
-                evidence_ids=[f"ev_{entry.fact_id}"],
-                meta={"date": entry.date},
-            )
-        )
-    for med in context.case.medications:
-        if med.fact_ref:
-            buckets[5].append(
-                make(
-                    ReportItem,
-                    id=f"med_{med.fact_ref}",
-                    text=med.name,
-                    kind="patient_fact",
-                    evidence_ids=[f"ev_{med.fact_ref}"],
-                    meta={"dose": med.dose or ""},
-                )
-            )
-    for r in reports:
-        conf: Confidence = r.confidence.overall
-        top = sorted(
-            (f for f in r.findings if f"cl_{r.specialist}_{f.id}" not in removed_claim_ids),
-            key=lambda f: {"high": 0, "medium": 1, "low": 2}[f.importance],
-        )[:2]
-        for f in top:
-            if f"cl_{r.specialist}_{f.id}" in removed_claim_ids:
-                continue  # an unsupported claim never reaches the report, whatever section it would be in
-            buckets[12].append(
-                make(
-                    ReportItem,
-                    id=f"persp_{r.specialist}_{f.id}",
-                    text=f.statement,
-                    kind=f.kind,
-                    evidence_ids=[f.id],
-                    meta={"specialist": r.name, "confidence": conf},
-                )
-            )
-    for agent in summary.agents_unavailable:
-        buckets[12].append(
-            make(
-                ReportItem,
-                text=f"The {agent.replace('_', ' ')} perspective could not be completed, so it is not included.",
-                kind="template",
-                flag="uncertain",
-                evidence_ids=[],
-            )
-        )
-    no_concern = [r.name for r in reports if is_no_material_concern(r)]
-    for start in range(0, len(no_concern), _NAMES_PER_NOTE):
-        names = ", ".join(no_concern[start : start + _NAMES_PER_NOTE])
-        buckets[12].append(
-            _note(f"These perspectives found no material concern from the information available: {names}.")
-        )
-    consulted = len(reports) + len(summary.agents_unavailable)
-    if consulted:
-        buckets[12].insert(
-            0,
-            _note(
-                f"{consulted} perspectives looked at your case: {len(reports) - len(no_concern)} with points to "
-                f"share, {len(no_concern)} with no material concern, and {len(summary.agents_unavailable)} that "
-                "could not be completed."
-            ),
-        )
+    buckets: dict[int, list[ReportItem]] = {n: [] for n in range(1, 13)}
+    for node in journey.nodes:
+        buckets[node.section].append(_item(node))
+    # Priorities read high -> low, and the list stays short enough to act on.
+    buckets[8].sort(key=lambda i: _PRIORITY_RANK.get((i.meta or {}).get("priority", "medium"), 1))
+    buckets[8] = buckets[8][:MAX_ISSUES_SHOWN]
     for q in questions:
-        n = 15 if q.audience == "current_doctor" else 16
+        n = 9 if q.audience == "current_doctor" else 10
         buckets[n].append(
             make(
                 ReportItem,
@@ -197,33 +131,32 @@ def assemble_report(
                 meta={"priority": str(q.priority), "category": q.category},
             )
         )
-    used = {e for item in synthesis.synthesis.items for e in item.derived_from}
-    for r in reports:
-        for ref in r.evidence_refs:
-            if ref.source_id in source_titles and ref.source_id not in {i.id for i in buckets[18]}:
-                buckets[18].append(
-                    make(
-                        ReportItem,
-                        id=ref.source_id,
-                        text=source_titles[ref.source_id],
-                        kind="external_evidence",
-                        evidence_ids=[ref.source_id],
-                    )
-                )
-    del used
+    # A perspective that could not be completed is never hidden.
+    unable = [o.name for o in journey.outcomes if o.outcome == "unable_to_complete"]
+    if unable:
+        buckets[7].append(
+            _note(
+                "These perspectives could not be completed and are not included: " + ", ".join(unable) + ".",
+                flag="uncertain",
+            )
+        )
+    buckets[11].append(_note(BACKGROUND_NOTE))
     if summary.unreadable_documents:
-        buckets[10].append(
+        buckets[12].append(
             _note(
                 f"{summary.unreadable_documents} of your documents could not be read (they are images "
-                "without readable text), so nothing from them is included."
+                "without readable text), so nothing from them is included.",
+                flag="missing",
             )
         )
     if summary.missing_info_branch:
-        buckets[10].append(_note("Few details could be read from your records, so this report is limited."))
-    buckets[19] = [_note(DISCLAIMER)]
+        buckets[12].append(
+            _note("Few details could be read from your records, so this report is limited.", "missing")
+        )
+    buckets[12] = [_note(CANNOT_DETERMINE), *buckets[12], _note(DISCLAIMER)]
 
     sections: list[ReportSection] = []
-    for n in range(1, 20):
+    for n in range(1, 13):
         items = buckets[n]
         if not items and n in _EMPTY:
             items = [_note(_EMPTY[n])]
@@ -234,9 +167,9 @@ def assemble_report(
                 type=_TYPES[n],
                 items=items,
                 question_audience="current_doctor"
-                if n == 15
+                if n == 9
                 else "second_opinion_doctor"
-                if n == 16
+                if n == 10
                 else None,
             )
         )
@@ -256,14 +189,39 @@ def report_safety(report: PatientReport) -> list[str]:
     return sorted({v.rule for _, v in lint_document(report.model_dump(mode="json"))})
 
 
+# What a card shows besides its main sentence: all of it is read by the person, so all of it is graded.
+_SHOWN_META = (
+    "reason",
+    "missing",
+    "related_results",
+    "points_raised",
+    "note",
+    "why",
+    "relation",
+    "decision",
+    "question",
+)
+
+
+def _sentence_of(text: str) -> str:
+    return text if text.rstrip().endswith((".", "!", "?")) else text + "."
+
+
 def _prose(items: Iterable[ReportItem]) -> str:
     """The sentences of a section. A bare term ("Metformin", "HbA1c") is a label in a list, not prose: with no
-    sentence end it would be scored as one endless sentence, so only items of at least five words count."""
-    return " ".join(
-        i.text if i.text.rstrip().endswith((".", "!", "?")) else i.text + "."
-        for i in items
-        if i.kind != "template" and len(i.text.split()) >= 5
-    )
+    sentence end it would be scored as one endless sentence, so only items of at least five words count. The
+    explanatory fields of a card (why it matters, what is missing) are prose too."""
+    parts: list[str] = []
+    for i in items:
+        if i.kind == "template":
+            continue
+        if len(i.text.split()) >= 5:
+            parts.append(_sentence_of(i.text))
+        for key in _SHOWN_META:
+            value = (i.meta or {}).get(key)
+            if value and len(value.split()) >= 5:
+                parts.append(_sentence_of(value))
+    return " ".join(parts)
 
 
 def reading_findings(report: PatientReport, max_grade: float, max_section_grade: float) -> list[str]:
@@ -272,7 +230,7 @@ def reading_findings(report: PatientReport, max_grade: float, max_section_grade:
     if report_grade(report) > max_grade:
         out.append("reading_level_above_target")
     for section in report.sections:
-        if section.number == 19:
+        if section.number == 12:
             continue
         if grade_level(_prose(section.items)) > max_section_grade:
             out.append(f"section_{section.number}_above_limit")
@@ -284,7 +242,7 @@ def reading_diagnostics(report: PatientReport) -> dict[str, float]:
     graded). No text. Used to see WHICH requirement `reading_findings` tripped and by how much."""
     out: dict[str, float] = {"overall": report_grade(report)}
     for section in report.sections:
-        if section.number != 19:
+        if section.number != 12:
             out[f"s{section.number}"] = grade_level(_prose(section.items))
     return out
 
@@ -301,7 +259,7 @@ def mark_review_status(report: PatientReport, reasons: list[str]) -> PatientRepo
     if not reasons:
         return report.model_copy(update={"review_status": "ready", "review_reasons": None})
     sections = [
-        s.model_copy(update={"items": [*s.items, _note(NEEDS_REVIEW_NOTE)]}) if s.number == 19 else s
+        s.model_copy(update={"items": [*s.items, _note(NEEDS_REVIEW_NOTE)]}) if s.number == 12 else s
         for s in report.sections
     ]
     return report.model_copy(
@@ -310,7 +268,7 @@ def mark_review_status(report: PatientReport, reasons: list[str]) -> PatientRepo
 
 
 def report_grade(report: PatientReport) -> float:
-    return grade_level(_prose(i for s in report.sections if s.number != 19 for i in s.items))
+    return grade_level(_prose(i for s in report.sections if s.number != 12 for i in s.items))
 
 
 EMPTY_NOTES = _EMPTY

@@ -329,8 +329,16 @@ def _unit(raw: str | None) -> str | None:
     return re.sub(r"\s*/\s*", "/", _tidy(raw) or "") or None
 
 
+def _whole(fact: ExtractedFact) -> str:
+    """The words a fact's details are read from: its text, value and unit, and the quote it was verified
+    against. The quote is the document's own wording ("Metformin 500 mg Twice daily"), so a frequency or
+    duration written there is the document's, not an inference."""
+    quote = fact.source.snippet if fact.source else ""
+    return _SPACE.sub(" ", " ".join(p for p in (fact.text, fact.value, fact.unit, quote) if p))
+
+
 def _medication(fact: ExtractedFact) -> MedicationDetail:
-    whole = _SPACE.sub(" ", " ".join(p for p in (fact.text, fact.value, fact.unit) if p))
+    whole = _whole(fact)
     dose_match = _DOSE.search(whole)
     dose, unit = (dose_match[1].replace(" ", ""), _unit(dose_match[2])) if dose_match else (None, None)
     if dose is None and fact.value:
@@ -439,7 +447,7 @@ def _notes(fact: ExtractedFact, date: DocDate, detail: object) -> tuple[list[str
     if fact.confidence == "low":
         uncertainty.append("low extraction confidence")
     if isinstance(detail, MedicationDetail):
-        whole = _SPACE.sub(" ", " ".join(p for p in (fact.text, fact.value, fact.unit) if p))
+        whole = _whole(fact)
         if _medication_status(whole)[1]:
             uncertainty.append(
                 "worded as not taken or not stopped: the status is not recorded as active or stopped"

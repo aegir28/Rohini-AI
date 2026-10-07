@@ -481,4 +481,6 @@ async def test_the_pipeline_uses_the_new_prompt_and_drops_overlong_and_unsupport
     request = next(r for r in rig.provider.requests if r.schema_name == "FactsModelOutput")
     assert "at most 300 characters" in request.messages[0].content
     stage = await rig.store.get_artifact(rig.run_id, "stage", "fact_extraction")
-    assert stage is not None and stage.payload["counts"] == {"facts": 2, "dropped_unverified": 2}
+    # 2 dropped from the document; the scripted model also answers for the person's own description (a second page
+    # to read) with the same four facts, and none of them can be quoted from it, so all four are dropped as well.
+    assert stage is not None and stage.payload["counts"] == {"facts": 2, "dropped_unverified": 6}

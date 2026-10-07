@@ -26,7 +26,7 @@ OPAQUE = {"extensions", "meta"}  # free-form content: its keys are data, not con
 FILES: dict[str, tuple[type[BaseModel], bool]] = {
     "case.v1.json": (CaseV1, False),
     "specialist_reports.v1.json": (SpecialistReport, True),
-    "report.v1.json": (PatientReport, False),
+    "report.v2.json": (PatientReport, False),
     "traces.v1.json": (Trace, True),
     "run.v1.json": (AnalysisRun, False),
 }
@@ -80,7 +80,7 @@ def test_wire_is_snake_case_throughout(scenario: str, filename: str) -> None:
 def test_cross_file_ids_line_up(scenario: str) -> None:
     case = CaseV1.model_validate(load_fixture(scenario, "case.v1.json"))
     run = AnalysisRun.model_validate(load_fixture(scenario, "run.v1.json"))
-    report = PatientReport.model_validate(load_fixture(scenario, "report.v1.json"))
+    report = PatientReport.model_validate(load_fixture(scenario, "report.v2.json"))
     reports = [
         SpecialistReport.model_validate(d) for d in load_fixture(scenario, "specialist_reports.v1.json")
     ]
@@ -97,7 +97,7 @@ def test_schema_versions_match_the_frontend_zod_contracts() -> None:
     assert block, "SCHEMA_VERSIONS not found in schemas.ts"
     frontend = set(re.findall(r'"([a-z_]+\.v\d+)"', block.group(1)))
     assert (
-        frontend == set(CONTRACTS) == {"case.v1", "specialist_report.v1", "report.v1", "trace.v1", "run.v1"}
+        frontend == set(CONTRACTS) == {"case.v1", "specialist_report.v1", "report.v2", "trace.v1", "run.v1"}
     )
 
 
@@ -121,7 +121,9 @@ def test_a_missing_or_wrong_schema_version_is_rejected(filename: str) -> None:
     del missing["schema_version"]
     reject(model, missing)
     wrong = doc(filename)
-    wrong["schema_version"] = wrong["schema_version"].replace(".v1", ".v2")
+    wrong["schema_version"] = (
+        wrong["schema_version"].rsplit(".v", 1)[0] + ".v9"
+    )  # a version that never existed
     reject(model, wrong)
 
 
@@ -136,7 +138,7 @@ def test_a_camel_case_key_in_place_of_its_snake_case_name_is_rejected() -> None:
     run = doc("run.v1.json")
     run["caseId"] = run.pop("case_id")
     reject(AnalysisRun, run)
-    report = doc("report.v1.json")
+    report = doc("report.v2.json")
     report["sections"][0]["items"][0]["evidenceIds"] = report["sections"][0]["items"][0].pop("evidence_ids")
     reject(PatientReport, report)
 
@@ -213,18 +215,18 @@ class TestSpecialistReport:
 
 class TestReport:
     def test_rejects_the_wrong_number_or_order_of_sections(self) -> None:
-        payload = doc("report.v1.json")
-        payload["sections"] = payload["sections"][:18]
+        payload = doc("report.v2.json")
+        payload["sections"] = payload["sections"][:11]
         reject(PatientReport, payload)
-        payload = doc("report.v1.json")
+        payload = doc("report.v2.json")
         payload["sections"][0], payload["sections"][1] = payload["sections"][1], payload["sections"][0]
         reject(PatientReport, payload)
-        payload = doc("report.v1.json")
+        payload = doc("report.v2.json")
         payload["sections"].append(copy.deepcopy(payload["sections"][-1]))
         reject(PatientReport, payload)
 
     def test_rejects_a_claim_without_an_id_or_without_evidence(self) -> None:
-        payload = doc("report.v1.json")
+        payload = doc("report.v2.json")
         item = next(i for s in payload["sections"] for i in s["items"] if i["kind"] != "template")
         without_id = copy.deepcopy(payload)
         next(i for s in without_id["sections"] for i in s["items"] if i["kind"] != "template").pop("id")
@@ -233,15 +235,15 @@ class TestReport:
         reject(PatientReport, payload)
 
     def test_allows_fixed_template_text_without_an_id(self) -> None:
-        payload = doc("report.v1.json")
-        payload["sections"][18]["items"] = [{"text": "Fixed notice", "kind": "template", "evidence_ids": []}]
+        payload = doc("report.v2.json")
+        payload["sections"][11]["items"] = [{"text": "Fixed notice", "kind": "template", "evidence_ids": []}]
         PatientReport.model_validate(payload)
 
     def test_rejects_a_bad_section_type_and_an_unparseable_date(self) -> None:
-        payload = doc("report.v1.json")
+        payload = doc("report.v2.json")
         payload["sections"][0]["type"] = "essay"
         reject(PatientReport, payload)
-        payload = doc("report.v1.json")
+        payload = doc("report.v2.json")
         payload["generated_at"] = "yesterday"
         reject(PatientReport, payload)
 

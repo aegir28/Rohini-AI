@@ -44,7 +44,7 @@ import { fromWire } from "./casing";
  */
 export const decodeCase = (wire: unknown): CaseV1 => CaseV1Schema.parse(fromWire(wire, "case.v1"));
 export const decodeSpecialistReport = (wire: unknown): SpecialistReport => SpecialistReportSchema.parse(fromWire(wire, "specialist_report.v1"));
-export const decodeReport = (wire: unknown): PatientReport => PatientReportSchema.parse(fromWire(wire, "report.v1"));
+export const decodeReport = (wire: unknown): PatientReport => PatientReportSchema.parse(fromWire(wire, "report.v2"));
 export const decodeTrace = (wire: unknown): Trace => TraceSchema.parse(fromWire(wire, "trace.v1"));
 export const decodeRun = (wire: unknown): AnalysisRun => AnalysisRunSchema.parse(fromWire(wire, "run.v1"));
 

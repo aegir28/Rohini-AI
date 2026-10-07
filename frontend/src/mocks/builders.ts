@@ -118,64 +118,117 @@ const toItem = (s: SynthesisItem): ReportItem => ({ id: s.id, text: s.text, kind
 export function buildReport(sc: ScenarioData, caseId: string, runId: string, generatedAt: string): PatientReport {
   const byId = (ids: string[]) => ids.map((i) => sc.synthesis.items.find((s) => s.id === i)).filter((s): s is SynthesisItem => !!s).map(toItem);
   const p = sc.reportPlan;
-  const pick = (g: SynthesisItem["group"]) => sc.synthesis.items.filter((s) => s.group === g).map(toItem);
+  const NOT_WRITTEN = "Not written in your records";
 
+  const note = (text: string, flag?: ReportItem["flag"]): ReportItem => ({ text, kind: "template", flag, evidenceIds: [] });
+  const template = (key: Parameters<typeof t>[0]): ReportItem => ({ text: t(key), kind: "template", evidenceIds: [] });
+
+  // 3. Medicines: one card per documented medicine; nothing is inferred about why it is taken.
   const meds = sc.facts.filter((f) => f.type === "medication");
-  const timeline: ReportItem[] = [
-    ...sc.timeline.events.map<ReportItem>((e) => ({
-      id: e.id, text: `${e.title}. ${e.detail}`, kind: "patient_fact", flag: e.conflict ? "disagreement" : undefined, evidenceIds: [e.id], meta: { date: e.date, precision: e.precision },
+  const medicines = meds.map<ReportItem>((m) => ({
+    id: m.id,
+    text: [m.label, m.value].filter(Boolean).join(" "),
+    kind: "patient_fact",
+    evidenceIds: [m.id],
+    meta: {
+      medicine: m.label,
+      dose: m.value ?? NOT_WRITTEN,
+      frequency: NOT_WRITTEN,
+      duration: NOT_WRITTEN,
+      reason: NOT_WRITTEN,
+      reason_documented: "no",
+      from: "records",
+      quote: m.source.snippet,
+      missing: "the reason it is used; how often it is taken; how long it has been taken",
+      related_results: "Not checked in this demo.",
+    },
+  }));
+
+  // 4. Tests that are already in the records.
+  const tests = sc.facts
+    .filter((f) => f.type === "lab_result" || f.type === "ecg" || f.type === "imaging" || f.type === "procedure_finding")
+    .map<ReportItem>((f) => ({
+      id: f.id,
+      text: `${f.label}${f.value ? `: ${f.value}` : ""}`,
+      kind: "patient_fact",
+      evidenceIds: [f.id],
+      meta: {
+        test: f.label,
+        result: f.value ?? "See the report",
+        date: f.date,
+        why: "The records do not say why this was done.",
+        relation: "The records do not show how this result relates to your treatment.",
+        quote: f.source.snippet,
+        ...(f.flag ? { marked: `The document marks this result as ${f.flag}.` } : {}),
+      },
+    }));
+
+  // 5. Missing information, each with why it matters and what to ask.
+  const missing = byId(p.s10).map<ReportItem>((it) => ({
+    ...it,
+    meta: {
+      item: it.text,
+      why: "It could change how your doctor reads your records.",
+      decision: "How completely your doctor can review your case.",
+      question: "Could this missing information be provided or checked?",
+      raised_by: "A review of your records",
+    },
+  }));
+
+  // 7. Specialist review: counts, then the findings worth reading (never one paragraph per specialist).
+  const finished = sc.specialists.filter((r) => r.status === "complete");
+  const quiet = finished.filter((r) => r.findings.length === 0 && r.considerations.length === 0 && r.questions.length === 0);
+  const unfinished = sc.specialists.filter((r) => r.status !== "complete");
+  const findings = finished
+    .flatMap((r) => r.findings.filter((f) => f.kind !== "patient_fact").map((f) => ({ r, f })))
+    .sort((a, b) => ({ high: 0, medium: 1, low: 2 })[a.f.importance] - ({ high: 0, medium: 1, low: 2 })[b.f.importance])
+    .slice(0, 6);
+  const specialists: ReportItem[] = [
+    {
+      id: runId ? `spec_counts_${sc.id}` : "spec_counts",
+      text: `${sc.specialists.length} perspectives were asked and ${finished.length} completed. ${findings.length} raised a point to discuss, ${quiet.length} found no material concern and ${unfinished.length} could not be completed.`,
+      kind: "interpretation",
+      evidenceIds: finished.slice(0, 5).map((r) => r.id).concat(finished.length ? [] : [`spec_counts_${sc.id}`]),
+      meta: { asked: String(sc.specialists.length), completed: String(finished.length) },
+    },
+    ...findings.map<ReportItem>(({ r, f }) => ({
+      id: f.id,
+      text: f.statement,
+      kind: f.kind,
+      evidenceIds: [f.id],
+      meta: { by: r.name, outcome: f.importance === "high" ? "material_concern" : "discussion_point" },
     })),
-    ...sc.timeline.gaps.map<ReportItem>((g) => ({ id: g.id, text: g.text, kind: "interpretation", flag: "missing", evidenceIds: [g.id], meta: { gap: "true" } })),
+    ...(unfinished.length ? [note(`These perspectives could not be completed and are not included: ${unfinished.map((r) => r.name).join(", ")}.`, "uncertain")] : []),
   ];
 
-  const perspectives: ReportItem[] = sc.specialists.flatMap<ReportItem>((r) => {
-    if (r.status !== "complete") {
-      return [{ id: r.id, text: r.statusNote ?? "This perspective did not finish.", kind: "interpretation", flag: "uncertain", evidenceIds: [r.id], meta: { specialist: r.name, confidence: r.confidence.overall } }];
-    }
-    return [...r.findings]
-      .sort((a, b) => ({ high: 0, medium: 1, low: 2 })[a.importance] - ({ high: 0, medium: 1, low: 2 })[b.importance])
-      .slice(0, 2)
-      .map<ReportItem>((f) => ({ id: f.id, text: f.statement, kind: f.kind, evidenceIds: [f.id], meta: { specialist: r.name, confidence: r.confidence.overall } }));
-  });
-
-  const disagreements = pick("disagreement");
-  const agreements = byId(p.s13);
-  const missing = byId(p.s10);
+  // 8. Issues, by priority.
+  const priorityOf = (id: string): string => {
+    const imp = sc.synthesis.items.find((s) => s.id === id)?.impact;
+    return imp === "high" || imp === "low" ? imp : "medium";
+  };
+  const issueIds = [...p.s8, ...p.s11, ...sc.synthesis.items.filter((s) => s.group === "disagreement").map((s) => s.id)].filter((id, i, a) => a.indexOf(id) === i);
+  const issues = byId(issueIds)
+    .map<ReportItem>((it) => ({ ...it, meta: { priority: priorityOf(it.id ?? ""), why: "Worth raising with a doctor." } }))
+    .sort((a, b) => ({ high: 0, medium: 1, low: 2 })[a.meta!.priority as "high"] - ({ high: 0, medium: 1, low: 2 })[b.meta!.priority as "high"]);
 
   const usedSourceIds = new Set(sc.claims.filter((c) => !c.removed).flatMap((c) => c.externalSourceIds));
   const references: ReportItem[] = sc.sources
     .filter((s) => usedSourceIds.has(s.id))
     .map((s) => ({ id: s.id, text: `${s.title}. ${s.publisher}, ${s.year}`, kind: "external_evidence", evidenceIds: [s.id] }));
 
-  const template = (key: Parameters<typeof t>[0]): ReportItem => ({ text: t(key), kind: "template", evidenceIds: [] });
-  const note = (text: string): ReportItem => ({ text, kind: "template", evidenceIds: [] });
-
   const sections: ReportSection[] = [
-    { number: 1, type: "prose", items: byId(p.s1) },
-    { number: 2, type: "bullets", items: byId(p.s2) },
-    { number: 3, type: "timeline", items: timeline },
-    { number: 4, type: "bullets", items: byId(p.s4) },
-    {
-      number: 5, type: "medicines",
-      items: meds.map<ReportItem>((m) => ({ id: m.id, text: m.label, kind: "patient_fact", evidenceIds: [m.id], meta: { dose: m.value ?? "" } })),
-    },
-    { number: 6, type: "bullets", items: byId(p.s6) },
-    { number: 7, type: "bullets", items: byId(p.s7) },
-    { number: 8, type: "bullets", items: byId(p.s8) },
-    { number: 9, type: "bullets", items: byId(p.s9) },
-    { number: 10, type: "bullets", items: missing.length ? missing : [note("No missing items were identified.")] },
-    { number: 11, type: "bullets", items: byId(p.s11.filter((i) => sc.synthesis.items.find((s) => s.id === i)?.group !== "disagreement")) },
-    { number: 12, type: "perspectives", items: perspectives },
-    { number: 13, type: "agreements", items: agreements.length ? agreements : [note("No clear areas of agreement were found.")] },
-    {
-      number: 14, type: "disagreements",
-      items: disagreements.length ? disagreements : [note("No disagreements between the perspectives were found. Perspectives that could not finish are listed in the section on specialist perspectives.")],
-    },
-    { number: 15, type: "questions", questionAudience: "current_doctor", items: sc.questions.filter((q) => q.audience === "current_doctor").map(qToItem) },
-    { number: 16, type: "questions", questionAudience: "second_opinion_doctor", items: sc.questions.filter((q) => q.audience === "second_opinion_doctor").map(qToItem) },
-    { number: 17, type: "bullets", items: byId(p.s17) },
-    { number: 18, type: "references", items: references },
-    { number: 19, type: "disclaimer", items: [template("disclaimer.long")] },
+    { number: 1, type: "bullets", items: byId(p.s1) },
+    { number: 2, type: "bullets", items: byId([...p.s2, ...p.s4]) },
+    { number: 3, type: "medicines", items: medicines },
+    { number: 4, type: "tests", items: tests },
+    { number: 5, type: "missing", items: missing },
+    { number: 6, type: "bullets", items: byId([...p.s6, ...p.s7, ...p.s9]) },
+    { number: 7, type: "specialists", items: specialists },
+    { number: 8, type: "priorities", items: issues },
+    { number: 9, type: "questions", questionAudience: "current_doctor", items: sc.questions.filter((q) => q.audience === "current_doctor").map(qToItem) },
+    { number: 10, type: "questions", questionAudience: "second_opinion_doctor", items: sc.questions.filter((q) => q.audience === "second_opinion_doctor").map(qToItem) },
+    { number: 11, type: "references", items: references },
+    { number: 12, type: "disclaimer", items: [...byId(p.s17), template("disclaimer.long")] },
   ];
 
   return { schema_version: SCHEMA_VERSIONS.report, id: `rep_${runId}`, caseId, runId, generatedAt, sections };

@@ -31,7 +31,7 @@ describe("wire casing adapter (ADR 0001)", () => {
   });
 
   it("maps case_id / run_id per contract: camelCase in report and run, unchanged in case and specialist report", () => {
-    expect(fromWire({ case_id: "c", run_id: "r" }, "report.v1")).toEqual({ caseId: "c", runId: "r" });
+    expect(fromWire({ case_id: "c", run_id: "r" }, "report.v2")).toEqual({ caseId: "c", runId: "r" });
     expect(fromWire({ case_id: "c" }, "run.v1")).toEqual({ caseId: "c" });
     expect(fromWire({ case_id: "c", run_id: "r" }, "specialist_report.v1")).toEqual({ case_id: "c", run_id: "r" });
     expect(fromWire({ case_id: "c" }, "case.v1")).toEqual({ case_id: "c" });
@@ -48,7 +48,7 @@ describe.each(scenarioList.map((sc) => [sc.id, sc] as const))("wire round trip: 
     const run = await mockApi.getRun(runId);
     const cases: [string, unknown, (w: unknown) => unknown][] = [
       ["case.v1", buildCaseV1(sc, caseId), decodeCase],
-      ["report.v1", report, decodeReport],
+      ["report.v2", report, decodeReport],
       ["run.v1", run, decodeRun],
       ["trace.v1", buildTrace(sc, sc.reportPlan.s2[0]), decodeTrace],
       ...buildPerspectives(sc, caseId, runId).reports.map((r): [string, unknown, (w: unknown) => unknown] => [`specialist_report.v1/${r.id}`, r, decodeSpecialistReport]),
@@ -62,7 +62,7 @@ describe.each(scenarioList.map((sc) => [sc.id, sc] as const))("wire round trip: 
 
   it("decodes the checked-in backend fixtures with the Zod schemas", () => {
     expect(decodeCase(fixture(sc.id, "case.v1.json")).case_id).toBe(caseId);
-    expect(decodeReport(fixture(sc.id, "report.v1.json")).sections).toHaveLength(19);
+    expect(decodeReport(fixture(sc.id, "report.v2.json")).sections).toHaveLength(12);
     expect(decodeRun(fixture(sc.id, "run.v1.json")).steps).toHaveLength(14);
     for (const r of fixture(sc.id, "specialist_reports.v1.json") as unknown[]) expect(decodeSpecialistReport(r).run_id).toBe(runId);
     for (const t of fixture(sc.id, "traces.v1.json") as unknown[]) expect(decodeTrace(t).schema_version).toBe("trace.v1");

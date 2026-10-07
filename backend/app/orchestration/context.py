@@ -20,6 +20,7 @@ from app.docintel.normalize import (
 from app.docintel.timeline import build_timeline
 from app.evidence.contracts import EvidenceItem
 from app.orchestration.contracts import CaseContext, DocumentBrief, FactNote, TimelineEntry
+from app.orchestration.own_description import is_own_description
 from app.orchestration.store import CaseInputs
 from app.orchestration.wire import make
 from app.safety.deidentify import deidentify
@@ -148,6 +149,8 @@ def _gaps(facts: Sequence[NormalizedFact], unreadable: int) -> list[MissingInfor
                 why_matters="They have no text layer and OCR is not available, so their content is not in the record.",
             )
         )
+    # The person's own description has no dates and no prescriptions to check: only documents are held to that.
+    facts = [f for f in facts if not is_own_description(f.doc_id)]
     undated = [f for f in facts if not f.date.known and f.category in _DATED_CATEGORIES]
     if undated:
         out.append(
@@ -252,31 +255,30 @@ def build_case_context(
             case "recommendation":
                 recs.append(make(Recommendation, by="document", text=text, fact_ref=fact.id))
             case "lab_result" | "imaging_finding" | "pathology_finding":
-                if iso is None:
-                    history.append(make(FactItem, text=text, fact_ref=fact.id))  # undated: plain history
+                # An undated result is still a result: it belongs with the investigations (its date is left out,
+                # never guessed) so tests are reviewed as tests, not buried in history.
+                extra: dict[str, str | None] = {}
+                if isinstance(d, LabDetail):
+                    extra = {"unit": d.unit, "reference_range": d.reference_range, "flag": d.flag}
+                elif isinstance(d, ImagingDetail):
+                    extra = {
+                        "modality": d.modality,
+                        "body_region": d.body_region,
+                        "impression": d.impression,
+                    }
+                elif isinstance(d, PathologyDetail):
+                    extra = {"specimen": d.specimen, "diagnosis": d.diagnosis}
+                item = make(
+                    InvestigationItem, name=text, value=_value(fact), date=iso, fact_ref=fact.id, **extra
+                )
+                if fact.category == "lab_result":
+                    labs.append(item)
+                elif fact.category == "pathology_finding":
+                    pathology.append(item)
+                elif _ECG.search(fact.text):
+                    ecg.append(item)
                 else:
-                    extra: dict[str, str | None] = {}
-                    if isinstance(d, LabDetail):
-                        extra = {"unit": d.unit, "reference_range": d.reference_range, "flag": d.flag}
-                    elif isinstance(d, ImagingDetail):
-                        extra = {
-                            "modality": d.modality,
-                            "body_region": d.body_region,
-                            "impression": d.impression,
-                        }
-                    elif isinstance(d, PathologyDetail):
-                        extra = {"specimen": d.specimen, "diagnosis": d.diagnosis}
-                    item = make(
-                        InvestigationItem, name=text, value=_value(fact), date=iso, fact_ref=fact.id, **extra
-                    )
-                    if fact.category == "lab_result":
-                        labs.append(item)
-                    elif fact.category == "pathology_finding":
-                        pathology.append(item)
-                    elif _ECG.search(fact.text):
-                        ecg.append(item)
-                    else:
-                        imaging.append(item)
+                    imaging.append(item)
             case _:
                 history.append(make(FactItem, text=text, fact_ref=fact.id))
         if iso is not None:

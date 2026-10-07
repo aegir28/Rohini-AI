@@ -9,6 +9,7 @@ covers, so what matters most always reaches the visit even if the question model
 from collections.abc import Collection
 
 from app.orchestration.contracts import ModelQuestion, QuestionsModelOutput
+from app.orchestration.journey_models import JourneyQuestion
 from app.orchestration.wire import make
 from app.safety.output_lint import lint_text
 from app.schemas.common import Rank
@@ -16,6 +17,18 @@ from app.schemas.questions import Question
 from app.schemas.synthesis import Synthesis, SynthesisItem
 
 MAX_QUESTIONS = 20
+MAX_PER_AUDIENCE = {"current_doctor": 14, "second_opinion_doctor": 12}
+_JOURNEY_TRIGGER = {
+    "medicine": "This involves one of your medicines",
+    "test": "A test result needs a doctor's view",
+    "treatment": "This is about your current treatment",
+    "missing_information": "Something is missing from your records",
+    "symptoms_and_treatment": "Your symptoms and your treatment",
+    "records_needed": "A doctor will need more records",
+    "specialist": "A review of your records raised this",
+    "differing_records": "Your records or lists differ",
+    "general": "A general point",
+}
 _TRIGGER_TEXT = {
     "patient_question": "You asked about this",
     "missing_information": "Something is missing from your records",
@@ -55,20 +68,12 @@ def validate_questions(
 
 
 def _floor_question(item: SynthesisItem) -> ModelQuestion | None:
+    """Only a disagreement needs a fixed floor question: the case's own missing items and medicines already get
+    specific questions from the journey, so a generic "anything about my medicines?" is never added."""
     if item.group == "disagreement":
         text, trigger = (
             "Could you explain why these views differ, and what would help settle it?",
             "disagreement",
-        )
-    elif item.group == "missing":
-        text, trigger = (
-            "Would this missing information change anything, and should it be checked?",
-            "missing_information",
-        )
-    elif item.group == "medication":
-        text, trigger = (
-            "Is there anything about my medicines that we should review together?",
-            "medication",
         )
     else:
         return None
@@ -110,6 +115,66 @@ def to_questions(items: list[ModelQuestion], run_id: str) -> list[Question]:
                 text=q.text,
                 trigger=_TRIGGER_TEXT[q.trigger_kind],
                 linked_item_ids=q.linked_item_ids,
+                status="not_asked",
+            )
+        )
+    return out
+
+
+def _similar(a: str, b: str) -> bool:
+    x, y = set(a.lower().split()), set(b.lower().split())
+    return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.8
+
+
+def combine(
+    journey: list[JourneyQuestion], model: list[ModelQuestion], synthesis: Synthesis, run_id: str
+) -> list[Question]:
+    """The final questions: the case-specific ones built from the journey first, then validated model questions that
+    say something new, then the disagreement floor. Ranked by priority, capped per audience, numbered from 1."""
+    rows: list[tuple[str, int, str, str, str, list[str]]] = [
+        (
+            q.audience,
+            q.priority,
+            q.category.replace("_", " "),
+            q.text,
+            _JOURNEY_TRIGGER[q.category],
+            list(q.linked_item_ids),
+        )
+        for q in journey
+    ]
+    for q in with_floor(model, synthesis):
+        if any(_similar(q.text, r[3]) for r in rows):
+            continue
+        rows.append(
+            (
+                q.audience,
+                q.priority,
+                q.category,
+                q.text,
+                _TRIGGER_TEXT[q.trigger_kind],
+                list(q.linked_item_ids),
+            )
+        )
+    out: list[Question] = []
+    taken = {"current_doctor": 0, "second_opinion_doctor": 0}
+    ordered = sorted(enumerate(rows), key=lambda p: (p[1][1], p[0]))
+    number = 0
+    for _, (audience, priority, category, text, trigger, links) in ordered:
+        if taken[audience] >= MAX_PER_AUDIENCE[audience]:
+            continue
+        taken[audience] += 1
+        number += 1
+        rank: Rank = priority  # type: ignore[assignment]
+        out.append(
+            make(
+                Question,
+                id=f"q_{run_id[:8]}_{number}",
+                audience=audience,
+                priority=rank,
+                category=category,
+                text=text,
+                trigger=trigger,
+                linked_item_ids=links,
                 status="not_asked",
             )
         )

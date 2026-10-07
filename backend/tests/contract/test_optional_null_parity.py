@@ -33,7 +33,7 @@ SHAPES: dict[str, dict[str, list[str]]] = json.loads(
 FIXTURE_FILE = {
     "case.v1": "case.v1.json",
     "specialist_report.v1": "specialist_reports.v1.json",
-    "report.v1": "report.v1.json",
+    "report.v2": "report.v2.json",
     "trace.v1": "traces.v1.json",
     "run.v1": "run.v1.json",
 }
@@ -144,7 +144,7 @@ def _documents(version: str) -> list[tuple[str, Any]]:
 
 # `id` is optional only for fixed template text: dropping it from a claim is (correctly) invalid, so
 # the "absent is accepted" half is covered by test_template_text_may_omit_its_id instead.
-CONDITIONALLY_REQUIRED = {("report.v1", "sections[].items[].id")}
+CONDITIONALLY_REQUIRED = {("report.v2", "sections[].items[].id")}
 
 CASES = [(version, path) for version in sorted(SHAPES) for path in SHAPES[version]["optional"]]
 
@@ -219,10 +219,10 @@ def test_the_json_schemas_never_advertise_null() -> None:
 
 
 def test_template_text_may_omit_its_id_but_never_send_it_as_null() -> None:
-    report = CONTRACTS["report.v1"]
-    doc = copy.deepcopy(_documents("report.v1")[0][1])
-    doc["sections"][18]["items"] = [{"text": "Fixed notice", "kind": "template", "evidence_ids": []}]
+    report = CONTRACTS["report.v2"]
+    doc = copy.deepcopy(_documents("report.v2")[0][1])
+    doc["sections"][11]["items"] = [{"text": "Fixed notice", "kind": "template", "evidence_ids": []}]
     report.model_validate(doc)  # id absent: accepted
-    doc["sections"][18]["items"][0]["id"] = None
+    doc["sections"][11]["items"][0]["id"] = None
     with pytest.raises(ValidationError, match="null is not allowed"):
         report.model_validate(doc)

@@ -1,6 +1,60 @@
 [
   {
     "schema_version": "trace.v1",
+    "item_id": "f_a2",
+    "root": {
+      "id": "f_a2",
+      "level": "fact",
+      "text": "MRI report impression: No intracranial abnormality",
+      "kind": "patient_fact",
+      "label": "Fact from your records",
+      "source": {
+        "doc_id": "d_mri",
+        "page": 2,
+        "section": "Impression",
+        "snippet": "No intracranial abnormality identified."
+      },
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "f_a3",
+    "root": {
+      "id": "f_a3",
+      "level": "fact",
+      "text": "Discharge summary description of the MRI: Small lesion, right frontal lobe",
+      "kind": "patient_fact",
+      "label": "Fact from your records",
+      "source": {
+        "doc_id": "d_dis",
+        "page": 1,
+        "section": "Investigations",
+        "snippet": "MRI brain (17-Jul): small lesion in the right frontal lobe, for follow-up."
+      },
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "f_a5",
+    "root": {
+      "id": "f_a5",
+      "level": "fact",
+      "text": "Routine blood tests: Within the reference ranges",
+      "kind": "patient_fact",
+      "label": "Fact from your records",
+      "source": {
+        "doc_id": "d_lab4",
+        "page": 1,
+        "section": "Summary",
+        "snippet": "All parameters within reference range."
+      },
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
     "item_id": "f_am1",
     "root": {
       "id": "f_am1",
@@ -33,33 +87,6 @@
         "snippet": "Tab. Ibuprofen 400 mg SOS, using ~15 days/month"
       },
       "children": []
-    }
-  },
-  {
-    "schema_version": "trace.v1",
-    "item_id": "ga1",
-    "root": {
-      "id": "ga1",
-      "level": "specialist",
-      "text": "Routine blood tests are within the reference ranges.",
-      "kind": "patient_fact",
-      "label": "General Medicine perspective",
-      "children": [
-        {
-          "id": "f_a5",
-          "level": "fact",
-          "text": "Routine blood tests: Within the reference ranges",
-          "kind": "patient_fact",
-          "label": "Fact from your records",
-          "source": {
-            "doc_id": "d_lab4",
-            "page": 1,
-            "section": "Summary",
-            "snippet": "All parameters within reference range."
-          },
-          "children": []
-        }
-      ]
     }
   },
   {
@@ -97,85 +124,6 @@
             "page": 1,
             "section": "Investigations",
             "snippet": "MRI brain (17-Jul): small lesion in the right frontal lobe, for follow-up."
-          },
-          "children": []
-        }
-      ]
-    }
-  },
-  {
-    "schema_version": "trace.v1",
-    "item_id": "gap1",
-    "root": {
-      "id": "gap1",
-      "level": "timeline",
-      "text": "No note from the reporting radiologist explaining the difference between the two documents.",
-      "kind": "interpretation",
-      "flag": "missing",
-      "label": "Timeline check",
-      "children": [
-        {
-          "id": "tl4",
-          "level": "timeline",
-          "text": "Discharge summary describes a small lesion. Follow-up MRI in 3 months advised.",
-          "kind": "patient_fact",
-          "flag": "disagreement",
-          "label": "Timeline event",
-          "children": [
-            {
-              "id": "f_a3",
-              "level": "fact",
-              "text": "Discharge summary description of the MRI: Small lesion, right frontal lobe",
-              "kind": "patient_fact",
-              "label": "Fact from your records",
-              "source": {
-                "doc_id": "d_dis",
-                "page": 1,
-                "section": "Investigations",
-                "snippet": "MRI brain (17-Jul): small lesion in the right frontal lobe, for follow-up."
-              },
-              "children": []
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "schema_version": "trace.v1",
-    "item_id": "ma1",
-    "root": {
-      "id": "ma1",
-      "level": "specialist",
-      "text": "Ibuprofen is used on about 15 days a month, alongside sumatriptan when needed.",
-      "kind": "patient_fact",
-      "label": "Medication Safety perspective",
-      "children": [
-        {
-          "id": "f_am1",
-          "level": "fact",
-          "text": "Sumatriptan: 50 mg, when needed",
-          "kind": "patient_fact",
-          "label": "Fact from your records",
-          "source": {
-            "doc_id": "d_rx3",
-            "page": 1,
-            "section": "Medicines",
-            "snippet": "Tab. Sumatriptan 50 mg SOS"
-          },
-          "children": []
-        },
-        {
-          "id": "f_am2",
-          "level": "fact",
-          "text": "Ibuprofen: 400 mg, when needed (about 15 days a month)",
-          "kind": "patient_fact",
-          "label": "Fact from your records",
-          "source": {
-            "doc_id": "d_rx3",
-            "page": 1,
-            "section": "Medicines",
-            "snippet": "Tab. Ibuprofen 400 mg SOS, using ~15 days/month"
           },
           "children": []
         }
@@ -228,25 +176,28 @@
   },
   {
     "schema_version": "trace.v1",
-    "item_id": "na1",
+    "item_id": "na3",
     "root": {
-      "id": "na1",
+      "id": "na3",
       "level": "specialist",
-      "text": "The MRI report impression states no intracranial abnormality.",
-      "kind": "patient_fact",
+      "text": "When two documents describe a scan differently, a formal re-read by the reporting radiologist is commonly requested before conclusions are drawn.",
+      "kind": "external_evidence",
       "label": "Neurology perspective",
       "children": [
         {
-          "id": "f_a2",
-          "level": "fact",
-          "text": "MRI report impression: No intracranial abnormality",
-          "kind": "patient_fact",
-          "label": "Fact from your records",
-          "source": {
-            "doc_id": "d_mri",
-            "page": 2,
-            "section": "Impression",
-            "snippet": "No intracranial abnormality identified."
+          "id": "src_neuro_7",
+          "level": "evidence_source",
+          "text": "Sample summary: when an imaging report and a clinical summary disagree",
+          "kind": "external_evidence",
+          "label": "Reference evidence",
+          "external_source": {
+            "id": "src_neuro_7",
+            "title": "Sample summary: when an imaging report and a clinical summary disagree",
+            "publisher": "AdvisorAI sample evidence library (synthetic placeholder)",
+            "year": 2024,
+            "licence": "Prototype placeholder, not a real guideline",
+            "section": "§5 Discrepant reports",
+            "snippet": "When two documents describe the same scan differently, a formal re-read or clarification from the reporting radiologist is commonly requested before conclusions are drawn."
           },
           "children": []
         }
@@ -255,25 +206,42 @@
   },
   {
     "schema_version": "trace.v1",
-    "item_id": "na2",
+    "item_id": "na4",
     "root": {
-      "id": "na2",
+      "id": "na4",
       "level": "specialist",
-      "text": "The discharge summary describes a small lesion in the right frontal lobe on the same scan.",
-      "kind": "patient_fact",
+      "text": "Headaches preceded by short-lasting visual symptoms are a pattern in which migraine with aura is commonly considered.",
+      "kind": "external_evidence",
       "label": "Neurology perspective",
       "children": [
         {
-          "id": "f_a3",
+          "id": "f_a1",
           "level": "fact",
-          "text": "Discharge summary description of the MRI: Small lesion, right frontal lobe",
+          "text": "Recurrent headaches with brief flashing lights: Since May",
           "kind": "patient_fact",
           "label": "Fact from your records",
           "source": {
-            "doc_id": "d_dis",
+            "doc_id": "d_neu",
             "page": 1,
-            "section": "Investigations",
-            "snippet": "MRI brain (17-Jul): small lesion in the right frontal lobe, for follow-up."
+            "section": "History",
+            "snippet": "Recurrent headaches since May, preceded by about 20 minutes of flashing lights."
+          },
+          "children": []
+        },
+        {
+          "id": "src_neuro_9",
+          "level": "evidence_source",
+          "text": "Sample summary: recurrent headaches with brief visual symptoms",
+          "kind": "external_evidence",
+          "label": "Reference evidence",
+          "external_source": {
+            "id": "src_neuro_9",
+            "title": "Sample summary: recurrent headaches with brief visual symptoms",
+            "publisher": "AdvisorAI sample evidence library (synthetic placeholder)",
+            "year": 2023,
+            "licence": "Prototype placeholder, not a real guideline",
+            "section": "§1 Patterns",
+            "snippet": "Recurrent headaches with short-lasting visual symptoms are a pattern in which migraine with aura is commonly considered. A clinician confirms the cause."
           },
           "children": []
         }
@@ -1581,6 +1549,42 @@
   },
   {
     "schema_version": "trace.v1",
+    "item_id": "sr_gm",
+    "root": {
+      "id": "sr_gm",
+      "level": "specialist",
+      "text": "General Medicine perspective (v1.0). The key investigation is described in two conflicting ways.",
+      "kind": "interpretation",
+      "label": "General Medicine",
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "sr_ms",
+    "root": {
+      "id": "sr_ms",
+      "level": "specialist",
+      "text": "Medication Safety perspective (v1.0). Use frequency is approximate.",
+      "kind": "interpretation",
+      "label": "Medication Safety",
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "sr_neuro",
+    "root": {
+      "id": "sr_neuro",
+      "level": "specialist",
+      "text": "Neurology perspective (v1.0). The imaging picture is unresolved.",
+      "kind": "interpretation",
+      "label": "Neurology",
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
     "item_id": "src_drug_8",
     "root": {
       "id": "src_drug_8",
@@ -1887,151 +1891,6 @@
           "flag": "missing",
           "label": "General Medicine perspective",
           "children": []
-        }
-      ]
-    }
-  },
-  {
-    "schema_version": "trace.v1",
-    "item_id": "syn_13",
-    "root": {
-      "id": "syn_13",
-      "level": "synthesis",
-      "text": "The perspectives agree that the two documents cannot both be accepted as written, and that clarifying them is the key step.",
-      "kind": "interpretation",
-      "label": "AI review summary item",
-      "children": [
-        {
-          "id": "mxa1",
-          "level": "matrix",
-          "text": "The MRI shows a lesion. The records themselves disagree. General Medicine leans toward a documentation difference; Neurology wants the radiologist to clarify. Neither view is treated as correct.",
-          "kind": "interpretation",
-          "flag": "disagreement",
-          "label": "Cross-review",
-          "children": [
-            {
-              "id": "gac1",
-              "level": "specialist",
-              "text": "The MRI report and the discharge summary describe the same scan differently.",
-              "kind": "interpretation",
-              "flag": "disagreement",
-              "label": "General Medicine perspective",
-              "children": [
-                {
-                  "id": "f_a2",
-                  "level": "fact",
-                  "text": "MRI report impression: No intracranial abnormality",
-                  "kind": "patient_fact",
-                  "label": "Fact from your records",
-                  "source": {
-                    "doc_id": "d_mri",
-                    "page": 2,
-                    "section": "Impression",
-                    "snippet": "No intracranial abnormality identified."
-                  },
-                  "children": []
-                },
-                {
-                  "id": "f_a3",
-                  "level": "fact",
-                  "text": "Discharge summary description of the MRI: Small lesion, right frontal lobe",
-                  "kind": "patient_fact",
-                  "label": "Fact from your records",
-                  "source": {
-                    "doc_id": "d_dis",
-                    "page": 1,
-                    "section": "Investigations",
-                    "snippet": "MRI brain (17-Jul): small lesion in the right frontal lobe, for follow-up."
-                  },
-                  "children": []
-                }
-              ]
-            },
-            {
-              "id": "na1",
-              "level": "specialist",
-              "text": "The MRI report impression states no intracranial abnormality.",
-              "kind": "patient_fact",
-              "label": "Neurology perspective",
-              "children": [
-                {
-                  "id": "f_a2",
-                  "level": "fact",
-                  "text": "MRI report impression: No intracranial abnormality",
-                  "kind": "patient_fact",
-                  "label": "Fact from your records",
-                  "source": {
-                    "doc_id": "d_mri",
-                    "page": 2,
-                    "section": "Impression",
-                    "snippet": "No intracranial abnormality identified."
-                  },
-                  "children": []
-                }
-              ]
-            },
-            {
-              "id": "na2",
-              "level": "specialist",
-              "text": "The discharge summary describes a small lesion in the right frontal lobe on the same scan.",
-              "kind": "patient_fact",
-              "label": "Neurology perspective",
-              "children": [
-                {
-                  "id": "f_a3",
-                  "level": "fact",
-                  "text": "Discharge summary description of the MRI: Small lesion, right frontal lobe",
-                  "kind": "patient_fact",
-                  "label": "Fact from your records",
-                  "source": {
-                    "doc_id": "d_dis",
-                    "page": 1,
-                    "section": "Investigations",
-                    "snippet": "MRI brain (17-Jul): small lesion in the right frontal lobe, for follow-up."
-                  },
-                  "children": []
-                }
-              ]
-            },
-            {
-              "id": "cl_a1",
-              "level": "verification",
-              "text": "The MRI shows a small lesion in the right frontal lobe.",
-              "kind": "patient_fact",
-              "status": "contradicted",
-              "label": "Claim check",
-              "children": [
-                {
-                  "id": "f_a2",
-                  "level": "fact",
-                  "text": "MRI report impression: No intracranial abnormality",
-                  "kind": "patient_fact",
-                  "label": "Fact from your records",
-                  "source": {
-                    "doc_id": "d_mri",
-                    "page": 2,
-                    "section": "Impression",
-                    "snippet": "No intracranial abnormality identified."
-                  },
-                  "children": []
-                },
-                {
-                  "id": "f_a3",
-                  "level": "fact",
-                  "text": "Discharge summary description of the MRI: Small lesion, right frontal lobe",
-                  "kind": "patient_fact",
-                  "label": "Fact from your records",
-                  "source": {
-                    "doc_id": "d_dis",
-                    "page": 1,
-                    "section": "Investigations",
-                    "snippet": "MRI brain (17-Jul): small lesion in the right frontal lobe, for follow-up."
-                  },
-                  "children": []
-                }
-              ]
-            }
-          ]
         }
       ]
     }
@@ -3255,116 +3114,6 @@
               "children": []
             }
           ]
-        }
-      ]
-    }
-  },
-  {
-    "schema_version": "trace.v1",
-    "item_id": "tl1",
-    "root": {
-      "id": "tl1",
-      "level": "timeline",
-      "text": "Headaches with flashing lights begin. Recurrent since May.",
-      "kind": "patient_fact",
-      "label": "Timeline event",
-      "children": [
-        {
-          "id": "f_a1",
-          "level": "fact",
-          "text": "Recurrent headaches with brief flashing lights: Since May",
-          "kind": "patient_fact",
-          "label": "Fact from your records",
-          "source": {
-            "doc_id": "d_neu",
-            "page": 1,
-            "section": "History",
-            "snippet": "Recurrent headaches since May, preceded by about 20 minutes of flashing lights."
-          },
-          "children": []
-        }
-      ]
-    }
-  },
-  {
-    "schema_version": "trace.v1",
-    "item_id": "tl2",
-    "root": {
-      "id": "tl2",
-      "level": "timeline",
-      "text": "Neurology consultation. Migraine with aura suspected; MRI requested.",
-      "kind": "patient_fact",
-      "label": "Timeline event",
-      "children": [
-        {
-          "id": "f_a6",
-          "level": "fact",
-          "text": "Migraine with aura (suspected): Suspected",
-          "kind": "patient_fact",
-          "label": "Fact from your records",
-          "source": {
-            "doc_id": "d_neu",
-            "page": 2,
-            "section": "Impression",
-            "snippet": "Features suggest migraine with aura. Imaging requested to exclude other causes."
-          },
-          "children": []
-        }
-      ]
-    }
-  },
-  {
-    "schema_version": "trace.v1",
-    "item_id": "tl3",
-    "root": {
-      "id": "tl3",
-      "level": "timeline",
-      "text": "MRI brain: report says no abnormality. Impression: no intracranial abnormality.",
-      "kind": "patient_fact",
-      "flag": "disagreement",
-      "label": "Timeline event",
-      "children": [
-        {
-          "id": "f_a2",
-          "level": "fact",
-          "text": "MRI report impression: No intracranial abnormality",
-          "kind": "patient_fact",
-          "label": "Fact from your records",
-          "source": {
-            "doc_id": "d_mri",
-            "page": 2,
-            "section": "Impression",
-            "snippet": "No intracranial abnormality identified."
-          },
-          "children": []
-        }
-      ]
-    }
-  },
-  {
-    "schema_version": "trace.v1",
-    "item_id": "tl4",
-    "root": {
-      "id": "tl4",
-      "level": "timeline",
-      "text": "Discharge summary describes a small lesion. Follow-up MRI in 3 months advised.",
-      "kind": "patient_fact",
-      "flag": "disagreement",
-      "label": "Timeline event",
-      "children": [
-        {
-          "id": "f_a3",
-          "level": "fact",
-          "text": "Discharge summary description of the MRI: Small lesion, right frontal lobe",
-          "kind": "patient_fact",
-          "label": "Fact from your records",
-          "source": {
-            "doc_id": "d_dis",
-            "page": 1,
-            "section": "Investigations",
-            "snippet": "MRI brain (17-Jul): small lesion in the right frontal lobe, for follow-up."
-          },
-          "children": []
         }
       ]
     }
