@@ -843,6 +843,8 @@ class OrchestrationService:
         started = time.monotonic()
         fanout_started = self._fanout_started.setdefault((run.id, spec.id), started)
         budget = self._policy.specialists.stage_time_budget_seconds
+        # The item stays "in flight" until its result is STORED (or deliberately discarded), not merely computed:
+        # the collect stage waits on this set, so it can never find the artifact missing while the save is pending.
         self._inflight.add(key)
         try:
             if budget and started - fanout_started > budget:
@@ -856,18 +858,21 @@ class OrchestrationService:
                     selected.reason,
                     deadline=started + self._item_budget(agent_id),
                 )
+            if await self._store.get_artifact(run.id, "specialist_roster", "-") is not None:
+                # The collect stage already closed the roster (this item outlived its time); the result is dropped
+                # explicitly and visibly, never silently.
+                logger.warning(
+                    "late specialist result discarded agent=%s run=%s status=%s",
+                    agent_id,
+                    run.id,
+                    outcome.status,
+                )
+                return outcome.status, outcome.reason_code, False
+            await self._save(
+                run, "specialist", outcome, "specialist_artifact.v1", key=agent_id, status=outcome.status
+            )
         finally:
             self._inflight.discard(key)
-        if await self._store.get_artifact(run.id, "specialist_roster", "-") is not None:
-            # The collect stage already closed the roster (this item outlived its time); the result is dropped
-            # explicitly and visibly, never silently.
-            logger.warning(
-                "late specialist result discarded agent=%s run=%s status=%s", agent_id, run.id, outcome.status
-            )
-            return outcome.status, outcome.reason_code, False
-        await self._save(
-            run, "specialist", outcome, "specialist_artifact.v1", key=agent_id, status=outcome.status
-        )
         if outcome.status != "ok":
             logger.warning("specialist unavailable", extra={"agent": agent_id, "code": outcome.reason_code})
         return outcome.status, outcome.reason_code, False
