@@ -50,7 +50,7 @@ async function runCode(node, items, results, wfId) {
         body_type: opts.body === undefined ? 'none' : typeof opts.body,
       });
       const status = sc.http_status || 200;
-      if (status >= 400) {
+      if (status >= 400) { // only reached by a Code node calling the helper directly
         const e = new Error('Request failed');
         // n8n's helpers.httpRequest rejects with an AxiosError (`status`, no httpCode); other shapes for older builds
         const shape = sc.err_shape || 'axios';
@@ -79,6 +79,41 @@ async function runCode(node, items, results, wfId) {
   return out;
 }
 
+// n8n expressions as the committed files use them: "={{ $json.x }}" (whole value) or text with {{ }} parts.
+function evaluate(value, json, results) {
+  if (typeof value !== 'string' || !value.startsWith('=')) return value;
+  const src = value.slice(1);
+  const run = (expr) => new Function('$json', '$', `return (${expr});`)(json, (n) => nodeProxy(results, n));
+  const whole = src.match(/^\s*\{\{([\s\S]*)\}\}\s*$/);
+  if (whole) return run(whole[1]);
+  return src.replace(/\{\{([\s\S]*?)\}\}/g, (_, e) => String(run(e)));
+}
+
+let httpCalls = 0;
+// A recording stand-in for the HTTP Request node. sc.http_status (or the sequence sc.http_status_seq) answers like the
+// backend would; sc.net_error answers like a connection that failed (the node's "continue" output: an item with `error`).
+function runHttp(node, items, results, wfId) {
+  const json = (items[0] || { json: {} }).json;
+  const p = node.parameters;
+  const headers = {};
+  for (const h of (p.headerParameters || {}).parameters || []) headers[h.name] = String(evaluate(h.value, json, results));
+  const sendBody = evaluate(p.sendBody, json, results) === true;
+  captured.push({
+    workflow: wfId, node: node.name, method: p.method, url: evaluate(p.url, json, results), headers,
+    body: sendBody ? String(evaluate(p.body, json, results)) : null,
+    body_type: sendBody ? 'string' : 'none',
+    send_body: sendBody, timeout: evaluate((p.options || {}).timeout, json, results),
+  });
+  const seq = sc.http_status_seq;
+  const status = seq ? seq[Math.min(httpCalls, seq.length - 1)] : (sc.http_status || 200);
+  httpCalls += 1;
+  if (sc.net_error || status === 0) return [{ json: { error: 'connect ECONNREFUSED' } }];
+  const body = status < 300
+    ? { schema_version: 'stage_result.v1', run_id: sc.run_id, status: 'ok', counts: {}, flags: {} }
+    : { error: { code: 'X', message: 'x' } };
+  return [{ json: { statusCode: status, statusMessage: 'x', headers: {}, body } }];
+}
+
 async function runWorkflow(wfId, items, entry) {
   const wf = flows[wfId];
   if (!wf) throw new Error('unknown workflow ' + wfId);
@@ -88,8 +123,11 @@ async function runWorkflow(wfId, items, entry) {
   const byName = Object.fromEntries(wf.nodes.map((n) => [n.name, n]));
   let name = (entry && entry.start) || wf.nodes.find((n) => n.type.endsWith('executeWorkflowTrigger')).name;
   let cur = items;
+  let steps = 0;
   while (name) {
+    if (++steps > 500) throw new Error('loop guard: ' + name);
     const node = byName[name];
+    let out = 0;
     if (node.type.endsWith('executeWorkflowTrigger')) {
       // inputSource "passthrough": the items arrive unchanged
     } else if (node.type.endsWith('.code')) {
@@ -97,12 +135,20 @@ async function runWorkflow(wfId, items, entry) {
     } else if (node.type.endsWith('.executeWorkflow')) {
       const target = node.parameters.workflowId.value;
       cur = await runWorkflow(target, cur);
+    } else if (node.type.endsWith('.if')) {
+      const c = node.parameters.conditions.conditions[0];
+      const left = evaluate(c.leftValue, cur[0].json, results);
+      out = (c.operator.operation === 'true' ? left === true : !!left) ? 0 : 1;
+    } else if (node.type.endsWith('.httpRequest')) {
+      cur = runHttp(node, cur, results, wfId);
+    } else if (node.type.endsWith('.wait')) {
+      // the delay itself is not emulated
     } else {
       throw new Error('node type not emulated: ' + node.type + ' (' + name + ')');
     }
     results[name] = cur;
     if (entry && entry.stop === name) return cur;
-    const next = ((wf.connections[name] || {}).main || [[]])[0];
+    const next = ((wf.connections[name] || {}).main || [])[out];
     name = next && next[0] ? next[0].node : null;
   }
   return cur;

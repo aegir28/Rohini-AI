@@ -95,8 +95,9 @@ def test_secrets_come_only_from_the_environment_and_urls_only_from_the_backend_b
     flow = FLOWS[name]
     for node in flow["nodes"]:
         if node["type"] == "n8n-nodes-base.httpRequest":
-            assert (
-                node["parameters"]["url"] == "={{ $json.url }}"
+            assert node["parameters"]["url"] in (
+                "={{ $json.url }}",
+                "={{ $json.request_url }}",
             )  # built from ADVISORAI_API_BASE_URL in a Code node
     assert not re.search(r"https?://", RAW[name])
     # No direct `$env.NAME` access (blocked on n8n Cloud): values are read through the cfg() accessor.
@@ -187,10 +188,10 @@ def test_stage_retry_and_timeout_come_from_the_descriptors_not_from_constants() 
     )["parameters"]["jsCode"]
     for field in ("timeout_seconds", "retries", "backoff_seconds"):
         assert f"s.{field}" in evaluate
-    signed = next(n for n in FLOWS["advisorai-05-signed-call.json"]["nodes"] if n["name"] == "Sign and call")[
-        "parameters"
-    ]["jsCode"]
+    nodes = {n["name"]: n for n in FLOWS["advisorai-05-signed-call.json"]["nodes"]}
+    signed = nodes["Sign"]["parameters"]["jsCode"] + nodes["Classify"]["parameters"]["jsCode"]
     assert "max_tries" in signed and "backoff_ms" in signed and "timeout_ms" in signed
+    assert nodes["Send with body"]["parameters"]["options"]["timeout"] == "={{ $json.timeout_ms }}"
 
 
 def test_every_backend_path_the_workflows_call_is_a_real_post_route() -> None:
@@ -220,12 +221,12 @@ def test_fanout_item_retries_match_the_policy_defaults() -> None:
 
 
 def test_the_requests_are_signed_the_way_the_backend_verifies_them() -> None:
-    code = next(n for n in FLOWS["advisorai-05-signed-call.json"]["nodes"] if n["name"] == "Sign and call")
-    js = code["parameters"]["jsCode"]
+    nodes = {n["name"]: n for n in FLOWS["advisorai-05-signed-call.json"]["nodes"]}
+    js = nodes["Sign"]["parameters"]["jsCode"]
     assert (
         "`${ts}.POST.${path}.${hash}`" in js and "createHmac('sha256'" in js and "sha256').update(body)" in js
     )
-    assert "status >= 400 && status < 500" in js  # a 4xx is a decision, never retried
+    assert "status >= 400 && status < 500" in nodes["Classify"]["parameters"]["jsCode"]  # a 4xx is final
     assert "X-Advisorai-Signature" in RAW["advisorai-05-signed-call.json"]
     master = RAW["advisorai-00-master.json"]
     assert "timingSafeEqual" in master and "orchestration_start.v1" in master  # inbound verification
