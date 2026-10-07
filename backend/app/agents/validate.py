@@ -240,9 +240,11 @@ def validate_medication_review(
         m.fact_ref: (_name_key(m.name), (m.dose or "").replace(" ", "").lower()) for m in case.medications
     }
     reviewed_keys = {by_ref[ref] for ref in reviewed if ref in by_ref}
+    reviewed_names = {name for name, _ in reviewed_keys}
     for ref in sorted(med_fact_refs - reviewed):
-        if by_ref.get(ref) in reviewed_keys:
-            continue
+        name, dose = by_ref.get(ref, ("", ""))
+        if (name, dose) in reviewed_keys or (not dose and name in reviewed_names):
+            continue  # a repeat of a reviewed medicine, or the same medicine named without a dose
         out.append(Violation("medication_not_reviewed", ref))
     for medicine in review.medicines:
         for ref in medicine.fact_refs:

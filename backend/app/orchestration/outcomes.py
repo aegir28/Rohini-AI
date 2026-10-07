@@ -78,9 +78,19 @@ def classify_all(
     unavailable: Iterable[str],
     names: dict[str, str],
     removed: Collection[str] = frozenset(),
+    *,
+    data_available: bool = True,
 ) -> list[SpecialistOutcome]:
-    """One outcome per perspective that was asked: those that returned, then those that could not be completed."""
+    """One outcome per perspective that was asked: those that returned, then those that could not be completed.
+
+    With no readable information about the case at all, "nothing to raise" would only mean "nothing to look at", so
+    those perspectives are counted as needing information instead (an absence of data is not an absence of concern)."""
     out = [classify(r, removed) for r in reports]
+    if not data_available:
+        out = [
+            o.model_copy(update={"outcome": "needs_information"}) if o.outcome == "no_material_concern" else o
+            for o in out
+        ]
     for agent in unavailable:
         out.append(
             SpecialistOutcome(

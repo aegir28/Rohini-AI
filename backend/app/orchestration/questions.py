@@ -71,8 +71,10 @@ def _floor_question(item: SynthesisItem) -> ModelQuestion | None:
     """Only a disagreement needs a fixed floor question: the case's own missing items and medicines already get
     specific questions from the journey, so a generic "anything about my medicines?" is never added."""
     if item.group == "disagreement":
+        topic = item.text.split(": ", 1)[-1].strip().rstrip(".")
         text, trigger = (
-            "Could you explain why these views differ, and what would help settle it?",
+            f"My records or the reviews of them differ: {topic[:1].lower() + topic[1:]}. "
+            "Could you explain why, and what would help settle it?",
             "disagreement",
         )
     else:

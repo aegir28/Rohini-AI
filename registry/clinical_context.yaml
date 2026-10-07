@@ -42,7 +42,7 @@ tests:
     aliases: [creatinine, egfr, "e-gfr", gfr, "serum creatinine", urea, bun, "blood urea", "kidney function", "renal function"]
     role: "It shows how well the kidneys clear waste from the blood."
     why_for_treatment: "Doctors look at it when they decide whether some medicines, including metformin, still suit a person."
-    reviewed_with: [diabetes, blood_pressure]
+    reviewed_with: [diabetes, kidney_reviewed]
     symptoms: [tiredness, swelling]
   liver_tests:
     name: Liver tests (ALT, AST)
@@ -82,9 +82,17 @@ tests:
     short: thyroid test
     aliases: [tsh, thyroid, "thyroid function", t3, t4, "free t4"]
     role: "It shows how well the thyroid gland is working."
-    why_for_treatment: "Doctors look at it when a person feels tired for a long time."
-    reviewed_with: []
+    why_for_treatment: "Doctors use it to see how well a thyroid treatment is working, and look at it when a person feels tired for a long time."
+    reviewed_with: [thyroid_medicine]
     symptoms: [tiredness]
+  inr:
+    name: Clotting test (INR)
+    short: clotting test (INR)
+    aliases: [inr, "international normalized ratio", "international normalised ratio", "prothrombin time", pt]
+    role: "It shows how long the blood takes to clot."
+    why_for_treatment: "Doctors use it to see how a warfarin-type treatment is working."
+    reviewed_with: [anticoagulant]
+    symptoms: []
   ecg:
     name: ECG (heart tracing)
     short: ECG
@@ -120,6 +128,15 @@ medicine_groups:
   blood_pressure:
     label: a blood-pressure medicine
     names: [amlodipine, nifedipine, felodipine, lisinopril, enalapril, ramipril, perindopril, losartan, valsartan, telmisartan, olmesartan, candesartan, metoprolol, atenolol, bisoprolol, carvedilol, nebivolol, hydrochlorothiazide, chlorthalidone, indapamide, diltiazem, verapamil]
+  thyroid_medicine:
+    label: a thyroid medicine
+    names: [levothyroxine, thyroxine, liothyronine, carbimazole, methimazole, propylthiouracil]
+  anticoagulant:
+    label: a blood-thinning medicine (warfarin type)
+    names: [warfarin, acenocoumarol, phenprocoumon]
+  kidney_reviewed:
+    label: a medicine that is reviewed against kidney function
+    names: [lisinopril, enalapril, ramipril, perindopril, losartan, valsartan, telmisartan, olmesartan, candesartan, hydrochlorothiazide, chlorthalidone, indapamide, furosemide, spironolactone]
 
 # What a doctor usually reviews alongside a medicine group (or one medicine). Only these are raised when absent.
 monitoring:
@@ -127,3 +144,6 @@ monitoring:
   metformin: [kidney_function]
   statin: [lipid_profile, liver_tests]
   blood_pressure: [blood_pressure]
+  kidney_reviewed: [kidney_function]
+  thyroid_medicine: [thyroid]
+  anticoagulant: [inr]

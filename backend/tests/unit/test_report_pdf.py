@@ -89,7 +89,10 @@ async def test_the_report_pdf_carries_the_product_statement_every_statement_and_
             if item.kind == "template":
                 continue
             printed += 1
-            assert " ".join(item.text.split())[:40] in flat, item.id
+            if section.number == 11:  # sources are printed under the document's own title
+                assert "lab-report.pdf" in flat
+                continue
+            assert " ".join(item.text.rstrip(".").split())[:40] in flat, item.id
             if item.id and has_source(item.id):
                 assert "lab-report.pdf, page" in flat
     assert printed > 0
@@ -113,7 +116,7 @@ async def test_the_pdf_lists_questions_with_the_status_the_person_set() -> None:
     results.states[first.id] = ("answered", "Asked on Monday")
     _reader, text = read(build_patient_pdf(results, {}))
     flat = " ".join(text.split())
-    assert "Your questions" in flat and "(answered)" in flat and "Asked on Monday" in flat
+    assert "Questions for your current doctor" in flat and "(answered)" in flat and "Asked on Monday" in flat
 
 
 async def test_without_a_report_there_is_nothing_to_print() -> None:

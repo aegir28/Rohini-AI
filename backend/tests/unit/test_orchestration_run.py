@@ -20,7 +20,7 @@ async def report_of(rig: Rig) -> PatientReport:
     return report
 
 
-async def test_a_full_run_completes_and_produces_a_nineteen_section_report() -> None:
+async def test_a_full_run_completes_and_produces_a_twelve_section_report() -> None:
     rig = await make_rig()
     result = await drive(rig)
     assert result["finish"] in {"complete", "partial"}
@@ -28,8 +28,8 @@ async def test_a_full_run_completes_and_produces_a_nineteen_section_report() -> 
         "ok"
     ] * 4
     report = await report_of(rig)
-    assert [s.number for s in report.sections] == list(range(1, 20))
-    assert "not a diagnosis" in report.sections[18].items[0].text
+    assert [s.number for s in report.sections] == list(range(1, 13))
+    assert "not a diagnosis" in " ".join(i.text for i in report.sections[11].items)
     run = await rig.store.get_run(rig.run_id)
     assert run is not None and run.status in {"complete", "partial"}
 

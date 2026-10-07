@@ -77,6 +77,37 @@ def _spec_of(request: ModelRequest, focuses: dict[str, str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def default_review(case: Case) -> dict[str, Any]:
+    """The Medication Safety answer when a case does not script one: every listed medicine reviewed, nothing claimed
+    that the record does not state (so each purpose, duration and so on stays "not documented")."""
+    entries = []
+    for ref, facts_ in ((case.doc_ref, case.doc_facts), (case.own_ref, case.own_facts)):
+        for n, f in enumerate(facts_, 1):
+            if f["category"] == "medication":
+                entries.append(
+                    {
+                        "id": f"med_{ref(n)}",
+                        "medication": f["text"].split(" ")[0],
+                        "fact_refs": [ref(n)],
+                        "purpose": {"status": "not_documented"},
+                        "dose": {"status": "not_documented"},
+                        "frequency": {"status": "not_documented"},
+                        "duration": {"status": "not_documented"},
+                    }
+                )
+    return {
+        **quiet(),
+        "medication_review": {
+            "schema_version": "medication_review.v1",
+            "medicines": entries,
+            "concerns": [],
+            "discussion_points": [],
+            "missing_information": [],
+            "limitations": ["Only documented medicines were reviewed."],
+        },
+    }
+
+
 async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> tuple[Rig, RunResults]:
     registry = SpecialtyRegistry.from_file()
     focuses = {s.id: s.focus for s in registry.specs()}
@@ -93,7 +124,9 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
         sid = _spec_of(request, focuses)
         if sid in case.failing:
             return "this is not json"
-        body = case.specialists.get(sid or "", quiet())
+        body = case.specialists.get(sid or "") or (
+            default_review(case) if sid == "medication_safety" else quiet()
+        )
         return json.dumps(body)
 
     def review(_: ModelRequest) -> str:

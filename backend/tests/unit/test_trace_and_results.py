@@ -132,6 +132,7 @@ async def test_a_statement_that_cites_a_missing_fact_is_dangling() -> None:
     assert results.synthesis is not None
     broken = results.synthesis.items[0].model_copy(update={"derived_from": ["f_not_a_real_fact"]})
     results.synthesis = results.synthesis.model_copy(update={"items": [broken, *results.synthesis.items[1:]]})
+    results.journey = None  # the journey's own nodes resolve first; this checks the synthesis path alone
     tracer = Tracer(trace_sources(results))
     assert tracer.problem(broken.id, "patient_fact") == "untraceable_dangling_reference"
 
@@ -204,18 +205,18 @@ async def test_the_gate_removes_untraceable_statements_and_keeps_fixed_notes() -
 async def test_an_emptied_section_gets_its_fixed_honest_note() -> None:
     results, report = await finished_run()
     lone = ReportItem(id="ghost_2", text="Only item.", kind="patient_fact", evidence_ids=["nope"])
-    target = next(s for s in report.sections if s.number == 13)  # agreements: has a fixed note when empty
-    sections = [s.model_copy(update={"items": [lone]}) if s.number == 13 else s for s in report.sections]
+    target = next(s for s in report.sections if s.number == 7)  # has a fixed note when empty
+    sections = [s.model_copy(update={"items": [lone]}) if s.number == 7 else s for s in report.sections]
     cleaned, _ = enforce(report.model_copy(update={"sections": sections}), Tracer(trace_sources(results)))
-    section = next(s for s in cleaned.sections if s.number == 13)
-    assert [i.kind for i in section.items] == ["template"] and target.number == 13
+    section = next(s for s in cleaned.sections if s.number == 7)
+    assert [i.kind for i in section.items] == ["template"] and target.number == 7
 
 
 async def test_the_pipeline_never_ships_a_statement_the_gate_refuses(monkeypatch: pytest.MonkeyPatch) -> None:
     real = Tracer.problem
 
     def refuse_perspectives(self: Tracer, item_id: str, kind: str) -> str | None:
-        return "untraceable_unknown_id" if item_id.startswith("persp_") else real(self, item_id, kind)
+        return "untraceable_unknown_id" if item_id.startswith("j_miss_") else real(self, item_id, kind)
 
     monkeypatch.setattr(Tracer, "problem", refuse_perspectives)
     rig = await make_rig()
@@ -224,7 +225,7 @@ async def test_the_pipeline_never_ships_a_statement_the_gate_refuses(monkeypatch
     stage = await rig.store.get_artifact(rig.run_id, "stage", "final_report")
     assert art is not None and stage is not None
     report = PatientReport.model_validate(art.payload)
-    assert not any(i.id and i.id.startswith("persp_") for s in report.sections for i in s.items)
+    assert not any(i.id and i.id.startswith("j_miss_") for s in report.sections for i in s.items)
     assert stage.payload["counts"]["removed_untraceable_items"] >= 1
 
 
@@ -306,7 +307,7 @@ async def test_the_persons_question_edits_are_laid_over_the_ai_questions_without
 
 def test_an_artifact_that_no_longer_validates_is_left_out_not_served_raw() -> None:
     rows: list[tuple[str, str, str, dict[str, object]]] = [
-        ("report", "-", "ok", {"schema_version": "report.v1", "oops": True}),
+        ("report", "-", "ok", {"schema_version": "report.v2", "oops": True}),
         ("questions", "-", "ok", {"questions": [{"id": "x"}]}),
     ]
     results = parse_results(uuid.uuid4(), uuid.uuid4(), "case_analysis", rows)

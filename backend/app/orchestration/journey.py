@@ -69,6 +69,26 @@ class JourneyInputs:
     )
 
 
+_FIRST_PERSON = (
+    (re.compile(r"\bI am\b"), "you are"),
+    (re.compile(r"\bI\b"), "you"),
+    (re.compile(r"\b[Mm]y\b"), "your"),
+    (re.compile(r"\b[Mm]e\b"), "you"),
+)
+
+
+def plain(label: str) -> str:
+    """A fact's wording turned from the person's own voice into ours ("when I stand up" -> "when you stand up")."""
+    for pattern, repl in _FIRST_PERSON:
+        label = pattern.sub(repl, label)
+    return lower_first(label)
+
+
+def _sym_label(group: str) -> str:
+    """A symptom group's key in plain words ("thirst_urination" -> "thirst and passing urine more often")."""
+    return {"thirst_urination": "thirst and passing urine more often"}.get(group, group.replace("_", " "))
+
+
 @dataclass
 class MedCard:
     id: str
@@ -229,25 +249,29 @@ class _Builder:
     def summary(self) -> None:
         for f in self.symptoms:
             own = is_own_description(f.doc_id)
-            who = "You describe" if own else "Your records mention"
+            who = "You describe:" if own else "Your records mention:"
             self.add(
                 _node(
                     f"fact_{f.fact_id}",
                     S_SUMMARY,
-                    _sentence(f"{who} {lower_first(f.label)}{_when(f)}"),
+                    _sentence(f"{who} {plain(f.label)}{_when(f)}"),
                     "patient_fact",
                     [ev(f.fact_id)],
-                    meta={"role": "symptom", "from": "description" if own else "records"},
+                    meta={
+                        "role": "symptom",
+                        "from": "description" if own else "records",
+                        "label": lower_first(f.label),
+                    },
                 )
             )
         for f in self.conditions:
             own = is_own_description(f.doc_id)
             if own:
-                text = f"You describe {lower_first(f.label)}"
+                text = f"You describe: {plain(f.label)}"
             elif f.certainty == "suspected":
-                text = f"Your records mention {lower_first(f.label)} as a possibility"
+                text = f"Your records mention {plain(f.label)} as a possibility"
             else:
-                text = f"Your records document {lower_first(f.label)}"
+                text = f"Your records document {plain(f.label)}"
             self.add(
                 _node(
                     f"fact_{f.fact_id}",
@@ -255,7 +279,11 @@ class _Builder:
                     _sentence(text),
                     "patient_fact",
                     [ev(f.fact_id)],
-                    meta={"role": "condition", "from": "description" if own else "records"},
+                    meta={
+                        "role": "condition",
+                        "from": "description" if own else "records",
+                        "label": lower_first(f.label),
+                    },
                 )
             )
         listed = [c for c in self.med_cards if c.source != "description"]
@@ -269,7 +297,8 @@ class _Builder:
                     _node(
                         node_id,
                         S_SUMMARY,
-                        _sentence(f"{lead} {join([c.phrase for c in group])}"),
+                        # A long list keeps to names (the doses are in the medicine section) so it stays easy to read.
+                        _sentence(f"{lead} {join([c.phrase if len(group) <= 3 else c.name for c in group])}"),
                         "patient_fact",
                         [x for c in group for x in c.evidence],
                         meta={"role": "treatment"},
@@ -307,7 +336,7 @@ class _Builder:
             )
         for c in self.ctx.conflicts:
             high = c.kind in ("medication", "lab")
-            text = _sentence(f"Two entries in your records differ: {c.description}")
+            text = _sentence(c.description)
             self.add(
                 _node(
                     f"conf_{c.id}",
@@ -405,7 +434,7 @@ class _Builder:
                 else "Nothing further is missing about this medicine.",
                 "related_results": "; ".join(related)
                 if related
-                else "No related test is on our background list.",
+                else "No usual follow-up test is on AdvisorAI's background list for this medicine.",
             }
             if concerns:
                 meta["points_raised"] = " ".join(concerns[:2])
@@ -490,9 +519,7 @@ class _Builder:
                 if linked and info:
                     relation = f"Doctors look at it when they review {join(linked)}. {info.why_for_treatment}"
                 elif sym and info:
-                    relation = (
-                        f"You describe {join([s.replace('_', ' ') for s in sym])}. {info.why_for_treatment}"
-                    )
+                    relation = f"You describe {join([_sym_label(s) for s in sym])}. {info.why_for_treatment}"
                 elif info:
                     relation = info.why_for_treatment
                 else:
@@ -603,7 +630,7 @@ class _Builder:
             if meds:
                 decision = f"Your doctor's review of {join(meds)}: whether it still suits you."
             elif sym:
-                decision = f"How your doctor understands {join([x.replace('_', ' ') for x in sym])}."
+                decision = f"How your doctor understands {join([_sym_label(x) for x in sym])}."
             else:
                 decision = "How completely your doctor can review your case."
             lead = f"{s.display}: not found in your records"
@@ -617,6 +644,7 @@ class _Builder:
             derived = [i for i in s.ids if not i.startswith("gapmon_")] + s.source
             priority: Priority = "medium" if (meds or len(raisers) >= 2) else "low"
             short = info.short if info else lower_first(s.display)
+            plural = info.plural if info else (short.endswith("s") and not short.endswith("ss"))
             self.add(
                 _node(
                     node_id,
@@ -632,14 +660,14 @@ class _Builder:
                         "why": why,
                         "decision": decision,
                         "question": (
-                            f"{'Have' if info and info.plural else 'Has'} my {short} been checked recently, "
+                            f"{'Have' if plural else 'Has'} my {short} been checked recently, "
                             "and what did it show?"
                         ),
                         "raised_by": join(raisers) if raisers else "A review of your medicines",
                     },
                 )
             )
-            are = "are" if (info and info.plural) else "is"
+            are = "are" if plural else "is"
             self.issue(priority, _sentence(f"Your {short} {are} not in your records"), why, [node_id])
         for i, g in enumerate(self.case.missing_information):
             low = g.item.lower()
@@ -688,6 +716,33 @@ class _Builder:
                 )
             )
 
+        if not self.facts:
+            self.add(
+                _node(
+                    "gap_records",
+                    S_MISSING,
+                    "No medical details could be read from your records or your description",
+                    "interpretation",
+                    [],
+                    flag="missing",
+                    priority="high",
+                    meta={
+                        "item": "Readable medical records",
+                        "short": "readable medical records",
+                        "why": "Without them, no one can check your medicines, tests or symptoms.",
+                        "decision": "Whether a useful review of your case is possible at all.",
+                        "question": "Which records do you need from me to review my case?",
+                        "raised_by": "A check of your records",
+                    },
+                )
+            )
+            self.issue(
+                "high",
+                "No medical details could be read from your records or your description.",
+                "Without them, no one can check your medicines, tests or symptoms.",
+                ["gap_records"],
+            )
+
     # ═══ 6. symptoms and treatment ═══
     def symptoms_and_treatment(self) -> None:
         sym_ids = [ev(f.fact_id) for f in self.symptoms]
@@ -697,8 +752,8 @@ class _Builder:
                     "rel_symptoms",
                     S_SYMPTOMS,
                     _sentence(
-                        "Your symptoms, in your records or your own description, are "
-                        + join([lower_first(f.label) for f in self.symptoms])
+                        "Your symptoms, in your records or your own description: "
+                        + join([plain(f.label) for f in self.symptoms])
                     ),
                     "patient_fact",
                     sym_ids,
@@ -719,7 +774,7 @@ class _Builder:
                 )
             )
         if listed and len(with_reason) < len(listed):
-            cond = [lower_first(f.label) for f in self.conditions]
+            cond = [plain(f.label) for f in self.conditions]
             lead = f"You describe {join(cond)}. " if cond else ""
             unexplained = [c for c in listed if not c.reason]
             what = "what each one is for" if len(unexplained) > 1 else "what it is for"
@@ -755,6 +810,19 @@ class _Builder:
                 "Only a doctor who examines you can judge this.",
                 ["rel_cannot"],
             )
+        if self.symptoms and not listed:
+            self.add(
+                _node(
+                    "rel_notreatment",
+                    S_SYMPTOMS,
+                    "No medicine is listed in your records, so there is no treatment here to compare your "
+                    "symptoms with. A doctor needs to look at what could explain them.",
+                    "interpretation",
+                    sym_ids,
+                    flag="uncertain",
+                    priority="medium",
+                )
+            )
         registry = cc.load()
         for row in self.test_rows:
             if not row.tid:
@@ -767,7 +835,7 @@ class _Builder:
                         S_SYMPTOMS,
                         _sentence(
                             f"{row.name} ({row.result}) is a result doctors look at when a person has "
-                            f"{join([s.replace('_', ' ') for s in sym])}. This is general background; "
+                            f"{join([_sym_label(s) for s in sym])}. This is general background; "
                             "the records do not say how it relates to your symptoms"
                         ),
                         "interpretation",
@@ -806,7 +874,13 @@ class _Builder:
 
     # ═══ 7. specialists ═══
     def specialists(self) -> list[SpecialistOutcome]:
-        outcomes = classify_all(self.reports, self.inp.unavailable, dict(self.inp.names), self.removed)
+        outcomes = classify_all(
+            self.reports,
+            self.inp.unavailable,
+            dict(self.inp.names),
+            self.removed,
+            data_available=bool(self.facts),
+        )
         by_outcome: dict[str, list[SpecialistOutcome]] = defaultdict(list)
         for o in outcomes:
             by_outcome[o.outcome].append(o)
@@ -887,26 +961,38 @@ class _Builder:
                 )
                 if high:
                     self.issue("high", _sentence(stmt), f"Raised by {r.name}.", [node_id])
-        # Disagreements between perspectives are kept, never settled.
+        # Disagreements between perspectives are kept, never settled. Two perspectives that report the same conflict
+        # make one entry.
         if self.inp.cross:
+            seen_topics: list[str] = []
             for row in self.inp.cross.rows:
-                if row.relationship in ("disagreement", "medication_conflict"):
-                    high = row.relationship == "medication_conflict"
-                    self.add(
-                        _node(
-                            f"j_{row.id}",
-                            S_SPECIALISTS,
-                            _sentence(f"The perspectives differ on {lower_first(row.topic)}. {row.summary}"),
-                            "interpretation",
-                            [row.id],
-                            flag="disagreement",
-                            priority="high" if high else "medium",
-                            meta={"outcome": "disagreement"},
-                        )
+                if row.relationship not in ("disagreement", "medication_conflict"):
+                    continue
+                if any(similar(row.topic, t) for t in seen_topics):
+                    continue
+                seen_topics.append(row.topic)
+                high = row.relationship == "medication_conflict"
+                topic = row.topic.strip().rstrip(".")
+                self.add(
+                    _node(
+                        f"j_{row.id}",
+                        S_SPECIALISTS,
+                        _sentence(f"The reviews differ: {lower_first(topic)}. Both views are kept"),
+                        "interpretation",
+                        [row.id],
+                        flag="disagreement",
+                        priority="high" if high else "medium",
+                        meta={"outcome": "disagreement", "topic": topic},
                     )
+                )
+                already = any(
+                    set(row.item_ids) & set(c.fact_ids) or similar(topic, c.description)
+                    for c in self.ctx.conflicts
+                )
+                if not already:  # a conflict in the records is already an issue of its own
                     self.issue(
                         "high" if high else "medium",
-                        _sentence(f"The perspectives differ on {lower_first(row.topic)}"),
+                        _sentence(f"The reviews differ: {lower_first(topic)}"),
                         "AdvisorAI does not choose between them; ask a doctor to explain.",
                         [f"j_{row.id}"],
                     )
@@ -956,8 +1042,22 @@ class _Builder:
             section = target.get(item.group)
             if section is None:
                 continue
-            if any(similar(item.text, n.text) for n in self.nodes):
-                continue  # already said, in the words of the record
+            twin = next((n for n in self.nodes if similar(item.text, n.text)), None)
+            if twin is not None:
+                # Already said, in the words of the record: the reviewer's item is kept as a source of that entry,
+                # so what it traces to (and the questions about it) stay reachable.
+                if (
+                    item.group in ("missing", "uncertainty", "disagreement")
+                    and item.id not in twin.derived_from
+                ):
+                    self.nodes[self.nodes.index(twin)] = twin.model_copy(
+                        update={"derived_from": [*twin.derived_from, item.id]}
+                    )
+                continue
+            if item.group == "disagreement" and any(
+                n.meta.get("outcome") == "disagreement" for n in self.nodes
+            ):
+                continue  # kept above, with both views
             if item.group == "fact" and len(item.text.split()) < 4:
                 continue
             self.add(
@@ -1024,8 +1124,8 @@ class _Builder:
                 _node(
                     "unc_missing",
                     S_SAFETY,
-                    f"{len(gaps)} items are missing from your records. They are listed in the section on missing "
-                    "information, with the question to ask for each.",
+                    f"{len(gaps)} {'item is' if len(gaps) == 1 else 'items are'} missing from your records. "
+                    "They are listed in the section on missing information, with the question to ask for each.",
                     "interpretation",
                     [g.id for g in gaps],
                     flag="missing",

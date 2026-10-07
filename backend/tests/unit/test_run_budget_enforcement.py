@@ -87,7 +87,7 @@ async def test_a_valid_partial_report_is_still_produced_from_the_finished_specia
     rig, result = ran.rig, ran.result
     assert result["specialist_collect"] == "unavailable" and result["finish"] == "partial"
     report = await rig.service.final_report(rig.run_id)
-    assert report is not None and [s.number for s in report.sections] == list(range(1, 20))
+    assert report is not None and [s.number for s in report.sections] == list(range(1, 13))
     text = " ".join(i.text for s in report.sections for i in s.items)
     assert "could not be completed" in text, "the report says which perspectives are missing"
     syn_art = await rig.store.get_artifact(rig.run_id, "synthesis")

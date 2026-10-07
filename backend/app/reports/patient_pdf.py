@@ -202,7 +202,8 @@ def build_patient_pdf(
                 meta = item.meta or {}
                 doc = meta.get("doc_id")
                 if doc and doc in titles:
-                    text = f"{titles[doc]} (pages {meta.get('pages', '')})."
+                    pages = str(meta.get("pages", ""))
+                    text = f"{titles[doc]} ({'pages' if ',' in pages else 'page'} {pages})."
                 pdf.bullet(text)
         else:
             for item in section.items:

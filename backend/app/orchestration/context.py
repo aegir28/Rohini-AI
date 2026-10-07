@@ -232,7 +232,7 @@ def build_case_context(
                 meds.append(
                     make(
                         Medication,
-                        name=text,
+                        name=clean(m.name) if m else text,
                         dose=dose,
                         freq=m.frequency if m else None,
                         start=m.start.text if m and m.start else None,
@@ -268,9 +268,12 @@ def build_case_context(
                     }
                 elif isinstance(d, PathologyDetail):
                     extra = {"specimen": d.specimen, "diagnosis": d.diagnosis}
-                item = make(
-                    InvestigationItem, name=text, value=_value(fact), date=iso, fact_ref=fact.id, **extra
-                )
+                name, value = text, _value(fact)
+                if isinstance(d, LabDetail):
+                    # "HbA1c 8.2 % high" is the test HbA1c with the result 8.2 %: the name and the result are kept apart.
+                    name = clean(d.test)
+                    value = value or (f"{d.value} {d.unit or ''}".strip() if d.value else None)
+                item = make(InvestigationItem, name=name, value=value, date=iso, fact_ref=fact.id, **extra)
                 if fact.category == "lab_result":
                     labs.append(item)
                 elif fact.category == "pathology_finding":

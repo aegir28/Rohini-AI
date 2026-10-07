@@ -94,6 +94,10 @@ def assign_rows(batches: list[list[Claim]], rows: Iterable[MatrixRow]) -> list[l
     """Each cross-review row goes to every batch whose claims (or the record items they cite) it relates to; a row
     that relates to none (a missing-information row, say) goes to the first batch. No row is left out."""
     out: list[list[MatrixRow]] = [[] for _ in batches]
+    if (
+        not batches
+    ):  # no usable claim at all: nothing to ask the reviewer, and the rows stay in the cross-review
+        return out
     cited = [{c.id for c in b} | {f for c in b for f in c.patient_fact_ids} for b in batches]
     for row in rows:
         linked = {row.id, *row.item_ids}

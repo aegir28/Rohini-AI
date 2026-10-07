@@ -215,7 +215,7 @@ def test_artifacts_and_the_final_report_are_persisted_and_served(stack: Stack, h
     )
     assert response.status_code == 200
     report = response.json()
-    assert [s["number"] for s in report["sections"]] == list(range(1, 20))
+    assert [s["number"] for s in report["sections"]] == list(range(1, 13))
     assert report["review_status"] == "ready"
 
 

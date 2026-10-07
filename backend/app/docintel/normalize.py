@@ -663,7 +663,7 @@ def find_conflicts(facts: Sequence[NormalizedFact]) -> list[FactConflict]:
             fact_ids=ids,
             fields=fields,
             description=(
-                f"The records give different {', '.join(fields)} for the same {names[kind]} ({subject}). "
+                f"The records disagree on the {' and '.join(fields)} of the same {names[kind]} ({subject}). "
                 "Both are kept; neither has been chosen."
             ),
         )

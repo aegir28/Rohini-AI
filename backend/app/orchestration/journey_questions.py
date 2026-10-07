@@ -6,7 +6,6 @@ is a question or "ask whether": it never tells the person to start, stop or chan
 in tests and again when the report is assembled).
 """
 
-import re
 from collections.abc import Sequence
 
 from app.orchestration import clinical_context as cc
@@ -146,7 +145,7 @@ def build_questions(
                 current,
                 1,
                 "test",
-                f"My {n.meta['test']} is marked {flag} ({n.meta['result']}). What does this mean for my treatment?",
+                f"My {_low(n.meta['test'])} is marked {flag} ({n.meta['result']}). What does this mean for my treatment?",
                 [n.id],
             )
     # ── records that differ ──
@@ -166,7 +165,7 @@ def build_questions(
                 current,
                 1,
                 "differing_records",
-                f"My records give different details ({_low(n.text.rstrip('.'))}). Which one is correct?",
+                f"{n.text.split('. ')[0].rstrip('.')}. Which one is correct for me?",
                 [n.id],
             )
     # ── gaps ──
@@ -183,25 +182,31 @@ def build_questions(
     sym_text = ""
     if sym:
         sym_text = "; ".join(_low(n.text.split(": ", 1)[1].rstrip(".")) for n in sym if ": " in n.text)
-    sym_names = [
-        _low(
-            re.sub(
-                r" \(.*\)$",
-                "",
-                n.text.removeprefix("You describe ").removeprefix("Your records mention ").rstrip("."),
-            )
-        )
-        for n in nodes
-        if n.meta.get("role") == "symptom"
-    ]
+    sym_names = [n.meta["label"] for n in nodes if n.meta.get("role") == "symptom" and n.meta.get("label")]
     if cannot is not None and sym_names:
         add(
             current,
             1,
             "symptoms_and_treatment",
-            "Do my symptoms fit my current treatment, or should another explanation be considered? "
-            f"My symptoms are {_join(sym_names)}.",
+            f"Symptoms I describe: {_join(sym_names)}. "
+            "Do my symptoms fit my current treatment, or should another explanation be considered?",
             [cannot.id, "rel_symptoms"],
+        )
+    untreated = by_id.get("rel_notreatment")
+    if untreated is not None and sym_names:
+        add(
+            current,
+            1,
+            "symptoms_and_treatment",
+            f"What could explain the symptoms I describe ({_join(sym_names)}), and what should be checked first?",
+            [untreated.id],
+        )
+        add(
+            second,
+            1,
+            "symptoms_and_treatment",
+            f"What could explain the symptoms I describe ({_join(sym_names)}), and which tests would you start with?",
+            [untreated.id],
         )
     # ── what perspectives raised ──
     reports = getattr(inp, "reports", ())
@@ -228,19 +233,22 @@ def build_questions(
             n_spec += len(current) - before
     del removed
 
+    # A missing item the reviewers kept that no question above reaches still gets its own question.
+    asked = {x for q in current for x in q.linked_item_ids}
+    for n in nodes:
+        if n.meta.get("from") == "review" and n.meta.get("group") == "missing" and n.id not in asked:
+            add(
+                current,
+                2,
+                "missing_information",
+                f"Is this available, and what does it show: {_low(n.text.rstrip('.'))}?",
+                [n.id],
+            )
+
     # ── second-opinion doctor: the questions that matter most ──
     med_ids = [c.id for c in cards]
     names = [c.name for c in cards]
-    conditions = [
-        _low(
-            n.text.removeprefix("You describe ")
-            .removeprefix("Your records document ")
-            .removeprefix("Your records mention ")
-            .rstrip(".")
-        )
-        for n in nodes
-        if n.meta.get("role") == "condition"
-    ]
+    conditions = [n.meta["label"] for n in nodes if n.meta.get("role") == "condition" and n.meta.get("label")]
     described = any(n.meta.get("role") == "condition" and n.meta.get("from") == "description" for n in nodes)
     if cards:
         scope = (
@@ -256,7 +264,7 @@ def build_questions(
             second,
             1,
             "medicine",
-            f"Is each of my medicines still appropriate for me? I take {_join(names)}. {scope}",
+            f"I take {_join(names)}. {scope} Is each of my medicines still appropriate for me?",
             med_ids,
         )
         add(
@@ -270,25 +278,27 @@ def build_questions(
     def name_of(g: JourneyNode) -> str:
         return g.meta.get("short") or g.meta["item"]
 
-    shown = [name_of(g) for g in gaps if g.priority in ("medium", "high")][:4] or [name_of(g) for g in gaps][
-        :4
-    ]
-    if gaps:
+    # Only results and tests are named here; a gap about wording or dates is not "something I could not find".
+    findable = [g for g in gaps if not g.id.startswith("cmiss_")]
+    shown = [name_of(g) for g in findable if g.priority in ("medium", "high")][:4] or [
+        name_of(g) for g in findable
+    ][:4]
+    if findable:
         add(
             second,
             1,
             "missing_information",
-            "Are any important results missing before my treatment is judged? "
-            f"I could not find {_join([_low(s) for s in shown])}.",
-            [g.id for g in gaps],
+            f"I could not find {_join([_low(s) for s in shown])} in my records. "
+            "Are any important results missing before my treatment is judged?",
+            [g.id for g in findable],
         )
     if cannot is not None and sym_names:
         add(
             second,
             1,
             "symptoms_and_treatment",
-            "Do my symptoms fit my current treatment, or should another explanation be considered? "
-            f"My symptoms are {_join(sym_names)}.",
+            f"Symptoms I describe: {_join(sym_names)}. "
+            "Do my symptoms fit my current treatment, or should another explanation be considered?",
             [cannot.id, "rel_symptoms"],
         )
     for n in nodes:
@@ -311,7 +321,7 @@ def build_questions(
                 second,
                 2,
                 "specialist",
-                f"Different reviews of my records differ on {_low(n.text.split('differ on ', 1)[-1].split('. ')[0])}. How would you weigh this for me?",
+                f"Different reviews of my records differ: {_low(n.meta.get('topic', n.text).rstrip('.'))}. How would you weigh this for me?",
                 [n.id],
             )
     if disc is not None:
@@ -330,12 +340,12 @@ def build_questions(
         "Are there any aspects of my current treatment that you would want to review or verify?",
         anchor,
     )
-    more = f" For example, {_join([_low(s) for s in shown])}." if shown else ""
+    more = f", for example {_join([_low(s) for s in shown])}" if shown else ""
     add(
         second,
         2,
         "records_needed",
-        f"What other records would you need to give me a second opinion?{more}",
+        f"What other records would you need to give me a second opinion{more}?",
         [g.id for g in gaps] or anchor,
     )
     current.sort(key=lambda q: q.priority)

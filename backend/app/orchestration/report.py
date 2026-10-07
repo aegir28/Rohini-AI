@@ -14,6 +14,7 @@ measured, so an unsafe or too-hard report is caught before anyone sees it.
   6 Symptoms and current treatment       12 Uncertainty and safety
 """
 
+import re
 from collections.abc import Iterable
 from datetime import UTC, datetime
 
@@ -207,7 +208,24 @@ def _sentence_of(text: str) -> str:
     return text if text.rstrip().endswith((".", "!", "?")) else text + "."
 
 
-def _prose(items: Iterable[ReportItem]) -> str:
+def _terms(report: PatientReport) -> re.Pattern[str] | None:
+    """The names of the medicines and tests in this person's own records. They are copied from the record and cannot
+    be reworded, so they do not count towards how hard the wording is to read (the limits themselves are unchanged)."""
+    names = {
+        v.strip()
+        for s in report.sections
+        for i in s.items
+        for key in ("medicine", "test")
+        if (v := (i.meta or {}).get(key))
+    }
+    names = {n for n in names if len(n) > 2}
+    if not names:
+        return None
+    ordered = sorted(names, key=len, reverse=True)
+    return re.compile("|".join(re.escape(n) for n in ordered), re.I)
+
+
+def _prose(items: Iterable[ReportItem], terms: re.Pattern[str] | None = None) -> str:
     """The sentences of a section. A bare term ("Metformin", "HbA1c") is a label in a list, not prose: with no
     sentence end it would be scored as one endless sentence, so only items of at least five words count. The
     explanatory fields of a card (why it matters, what is missing) are prose too."""
@@ -221,7 +239,8 @@ def _prose(items: Iterable[ReportItem]) -> str:
             value = (i.meta or {}).get(key)
             if value and len(value.split()) >= 5:
                 parts.append(_sentence_of(value))
-    return " ".join(parts)
+    text = " ".join(parts)
+    return terms.sub("it", text) if terms else text
 
 
 def reading_findings(report: PatientReport, max_grade: float, max_section_grade: float) -> list[str]:
@@ -232,7 +251,7 @@ def reading_findings(report: PatientReport, max_grade: float, max_section_grade:
     for section in report.sections:
         if section.number == 12:
             continue
-        if grade_level(_prose(section.items)) > max_section_grade:
+        if grade_level(_prose(section.items, _terms(report))) > max_section_grade:
             out.append(f"section_{section.number}_above_limit")
     return out
 
@@ -243,7 +262,7 @@ def reading_diagnostics(report: PatientReport) -> dict[str, float]:
     out: dict[str, float] = {"overall": report_grade(report)}
     for section in report.sections:
         if section.number != 12:
-            out[f"s{section.number}"] = grade_level(_prose(section.items))
+            out[f"s{section.number}"] = grade_level(_prose(section.items, _terms(report)))
     return out
 
 
@@ -268,7 +287,9 @@ def mark_review_status(report: PatientReport, reasons: list[str]) -> PatientRepo
 
 
 def report_grade(report: PatientReport) -> float:
-    return grade_level(_prose(i for s in report.sections if s.number != 12 for i in s.items))
+    return grade_level(
+        _prose((i for s in report.sections if s.number != 12 for i in s.items), _terms(report))
+    )
 
 
 EMPTY_NOTES = _EMPTY
