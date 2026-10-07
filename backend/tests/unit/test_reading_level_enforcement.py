@@ -98,7 +98,8 @@ async def test_a_faithful_simplification_is_accepted_and_a_changed_fact_is_not()
 
 def test_a_rewrite_may_not_add_a_number_or_a_negation() -> None:
     original = "Your HbA1c on 12 March 2026 was 8.2 %."
-    assert _faithful_rewrite(original, "Your HbA1c was 8.2 % in March 2026.")
+    assert _faithful_rewrite(original, "Your HbA1c was 8.2 % on 12 March 2026.")
+    assert not _faithful_rewrite(original, "Your HbA1c was 8.2 % in March 2026.")  # the day (12) was dropped
     assert not _faithful_rewrite(original, "Your HbA1c was 11.9 %.")
     assert not _faithful_rewrite(original, "Your HbA1c was not 8.2 %.")
     assert _faithful_rewrite("This does not show a clear cause.", "This does not point to one cause.")

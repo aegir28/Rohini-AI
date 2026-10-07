@@ -6,6 +6,8 @@ cannot, and does not try to, judge whether the content is clinically right.
 A report that fails is not shown; the caller turns it into an `incomplete`/`failed` outcome (never silent).
 """
 
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from app.agents.contracts import AgentSpec, SpecialtyInput
@@ -33,8 +35,40 @@ class Violation:
 
 def case_fact_refs(case: CaseV1) -> set[str]:
     """Every `fact_ref` the structured case carries: the only fact ids an agent may cite."""
-    refs: set[str] = set()
-    for group in (
+    return set(_ordered_fact_refs(case))
+
+
+def allowed_references_text(case: CaseV1, source_ids: Sequence[str]) -> str:
+    """The authoritative list of ids a specialist may reference, built from the SAME sets the validator checks
+    (`case_fact_refs` and the retrieved source ids), so what the prompt allows and what validation accepts
+    cannot drift apart. It also says what an id may be used for: a fact reference is not a question link."""
+    facts = list(dict.fromkeys(_ordered_fact_refs(case)))
+    sources = list(dict.fromkeys(source_ids))
+    return "\n".join(
+        [
+            "FACT REFERENCES you may put in a finding's `fact_refs`. Copy each exactly, as a complete id "
+            "with any prefix. A document id or a page number is NOT a fact reference:",
+            ", ".join(facts) or "(none: this case has no record items, so cite no fact)",
+            "",
+            "SOURCE IDS you may put in `source_ids` or `evidence_refs[].source_id`:",
+            ", ".join(sources) or "(none: no reference evidence was retrieved, so cite no source)",
+            "",
+            "QUESTION LINKS: `linked_to` of a question may hold ONLY ids YOU give to your own findings, "
+            "considerations, uncertainties, missing_info or contradictions in this same answer. A fact "
+            "reference is never a question link, and a question link is never a fact reference. `between` "
+            "of a contradiction may hold your own ids or fact references from the list above.",
+            "",
+            "Every id you create (findings, considerations, uncertainties, missing_info, contradictions, "
+            "questions) must be unique across the whole answer. A finding of kind patient_fact needs at "
+            "least one fact reference; if it has none, it is an interpretation. Never invent, guess or reuse "
+            "an id that is not listed here or created by you in this answer.",
+        ]
+    )
+
+
+def _ordered_fact_refs(case: CaseV1) -> list[str]:
+    inv = case.investigations
+    groups = (
         case.symptoms,
         case.diagnoses,
         case.history,
@@ -44,13 +78,59 @@ def case_fact_refs(case: CaseV1) -> set[str]:
         case.surgeries,
         case.treatment_history,
         case.recommendations,
-        case.investigations.labs,
-        case.investigations.imaging,
-        case.investigations.ecg,
-        case.investigations.pathology,
-    ):
-        refs.update(item.fact_ref for item in group)
-    return refs
+        inv.labs,
+        inv.imaging,
+        inv.ecg,
+        inv.pathology,
+    )
+    return [item.fact_ref for group in groups for item in group]
+
+
+_ID_SHAPE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
+
+_CORRECTIONS: dict[str, str] = {
+    "unknown_fact_ref": "a fact reference not in the allowed list; use only listed ones, exactly as written",
+    "patient_fact_untraced": "a patient_fact finding with no fact reference; add a listed one or make it an "
+    "interpretation",
+    "external_evidence_unsourced": "an external_evidence finding with no source id; add a listed source "
+    "id or change its kind",
+    "unknown_source": "a source id not in the allowed list; use only listed source ids",
+    "duplicate_id": "an id used more than once; make every id unique",
+    "contradiction_unknown_ref": "a contradiction `between` id that is neither yours nor a listed fact "
+    "reference",
+    "question_unlinked": "a question with an empty `linked_to`; link it to your own finding, uncertainty, "
+    "missing_info or contradiction id",
+    "question_unknown_ref": "a question link that is not the id of one of your own findings, considerations, "
+    "uncertainties, missing_info or contradictions (a fact reference is not a valid link)",
+    "confidence_unexplained": "an empty confidence reason; explain the confidence in a sentence",
+    "status_note_missing": "a status other than complete without a status_note; add a short note",
+}
+
+
+def correction_note(violations: Sequence[Violation]) -> str:
+    """The text of a bounded re-ask: which rules the previous answer broke, by fixed code and (id-shaped) ref
+    only, each with its fix. It carries no statements from the rejected answer."""
+    lines = []
+    for v in violations[:20]:
+        ref = f" ({v.ref})" if v.ref and _ID_SHAPE.fullmatch(v.ref) else ""
+        lines.append(f"- {v.code}{ref}: {_CORRECTIONS.get(v.code, 'fix this rule')}")
+    return (
+        "Your previous answer was rejected by an automatic check. Answer again, for the same perspective and "
+        "the same case, using ONLY the allowed ids above. Do not change your role. Problems found:\n"
+        + "\n".join(lines)
+    )
+
+
+def is_no_material_concern(report: SpecialistReport) -> bool:
+    """A completed report with nothing to say: no findings, considerations or questions. That is how a
+    perspective with no material, specialty-specific concern about a case answers (it still passes every
+    validation rule). An incomplete report is not this: the case lacked what the perspective needed."""
+    return (
+        report.status == "complete"
+        and not report.findings
+        and not report.considerations
+        and not report.questions
+    )
 
 
 def errors(violations: list[Violation]) -> list[Violation]:

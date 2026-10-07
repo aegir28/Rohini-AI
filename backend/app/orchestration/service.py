@@ -20,7 +20,15 @@ from pydantic import BaseModel, ValidationError
 from app.agents.contracts import AgentSpec, SpecialtyInput
 from app.agents.prompts import PromptNotWrittenError, PromptStore
 from app.agents.registry import SpecialtyRegistry
-from app.agents.validate import Violation, errors, validate_medication_review, validate_specialist_report
+from app.agents.validate import (
+    Violation,
+    allowed_references_text,
+    correction_note,
+    errors,
+    is_no_material_concern,
+    validate_medication_review,
+    validate_specialist_report,
+)
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
 from app.docintel.contracts import (
@@ -78,7 +86,7 @@ from app.orchestration.workflows import (
     WorkflowRegistry,
     resolved,
 )
-from app.router.contracts import RouterInput
+from app.router.contracts import RouterInput, RoutingDecision
 from app.router.guardrails import (
     MinimumCapabilityGuardrail,
     RequireReasonGuardrail,
@@ -94,11 +102,16 @@ from app.schemas.evidence import Claim
 from app.schemas.medication_review import MedicationReview
 from app.schemas.questions import Question
 from app.schemas.report import PatientReport
+from app.schemas.routing import RoutingSelection
 from app.schemas.specialist_report import SpecialistReport
 from app.schemas.synthesis import SynthesisReviewer
 from app.storage.gateway import ObjectNotFoundError, StorageError, StorageGateway, StoragePath
 
 logger = logging.getLogger("advisorai.orchestration")
+
+MAX_SIMPLIFY_SECTIONS = 6  # sections rewritten per report: bounds the extra model calls
+SIMPLIFY_BATCH_ITEMS = 25  # items per rewrite request, so one answer never exceeds the output limit
+REVIEW_ALL_REASON = "Every perspective reviews every case; no signal specific to this one was found."
 
 _ID_SHAPE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
 _MAX_LOGGED_VIOLATIONS = 20
@@ -667,6 +680,8 @@ class OrchestrationService:
             max_active_agents=self._policy.limits.max_active_agents,
         )
         decision = await router.route(RouterInput(case=ctx.case))
+        if self._policy.specialists.plan == "all_enabled":
+            decision = self._plan_all_enabled(decision)
         if not decision.plan.selected:
             raise StageError("no_specialist_selected")
         tiers = {s.specialist: self._reg.spec(s.specialist).tier for s in decision.plan.selected}
@@ -679,6 +694,35 @@ class OrchestrationService:
             "routing_plan.v1",
         )
         return "ok", None, {"selected": len(decision.plan.selected)}, {}
+
+    def _plan_all_enabled(self, decision: RoutingDecision) -> RoutingDecision:
+        """Every enabled specialist that meets the minimum capability gets its own work item, in registry order.
+        The router (capped as always at `limits.max_active_agents`) still says which ones the case's signals point
+        to, and its reasons are kept for those; the others are planned with a fixed
+        reason and no case content. Nothing is merged, substituted or dropped because another specialist is or is not
+        relevant."""
+        minimum = self._policy.specialists.minimum_capability_status
+        routed = {sel.specialist: sel for sel in decision.plan.selected}
+        selected: list[RoutingSelection] = []
+        for spec in self._reg.specs():
+            if not spec.enabled or not meets_minimum_capability(spec.capability_status, minimum):
+                continue
+            selected.append(
+                routed.get(spec.id)
+                or RoutingSelection(specialist=spec.id, priority="optional", reason=REVIEW_ALL_REASON)
+            )
+        planned = {sel.specialist for sel in selected}
+        plan = decision.plan.model_copy(
+            update={
+                "selected": selected,
+                "not_selected": [n for n in decision.plan.not_selected if n.name not in planned],
+            }
+        )
+        trace = [
+            *decision.trace,
+            f"plan all_enabled: {len(selected)} specialists, {len(routed)} pointed to by the case's signals",
+        ]
+        return RoutingDecision(plan=plan, trace=trace)
 
     def _missing_info(self, ctx: CaseContext) -> bool:
         floor = self._policy.conditions.missing_info_branch_if_evidence_items_below
@@ -824,48 +868,13 @@ class OrchestrationService:
                 "\n".join(_reference_line(r) for r in references) or "(no reference evidence was retrieved)",
                 "free_text",
             ),
+            # The authoritative list of ids, built from the sets the validator checks (agents/validate.py).
+            PromptSegment(
+                "<<ALLOWED REFERENCES: the ONLY ids you may use. Never invent, guess or reuse any other id>>",
+                "template",
+            ),
+            PromptSegment(allowed_references_text(ctx.case, [r.id for r in references]), "template"),
         ]
-        try:
-            result = await self._gw.invoke(
-                GatewayRequest(
-                    schema=SpecialistModelOutput,
-                    system=system,
-                    segments=segments,
-                    tier=spec.tier,
-                    task="specialist",
-                    max_output_tokens=spec.max_output_tokens,
-                    max_call_cost_micro_usd=spec.max_call_cost_micro_usd,
-                    context=self._ctx(run, f"agent.{agent_id}"[:64], f"specialist.{agent_id}"[:64]),
-                )
-            )
-        except GatewayError as exc:
-            return self._unavailable(agent_id, exc.args[0])
-        out = result.output
-        built = make(
-            SpecialistReport,
-            schema_version="specialist_report.v1",
-            id=f"sr_{agent_id}_{str(run.id)[:8]}",
-            run_id=str(run.id),
-            case_id=str(run.case_id),
-            specialist=agent_id,
-            name=spec.name,
-            version=spec.version,
-            tier=spec.tier,
-            priority=priority,
-            routing_reason=routing_reason,
-            status=out.status,
-            status_note=out.status_note,
-            confidence=out.confidence,
-            findings=out.findings,
-            uncertainties=out.uncertainties,
-            missing_info=out.missing_info,
-            contradictions=out.contradictions,
-            considerations=out.considerations,
-            questions=out.questions,
-            evidence_refs=out.evidence_refs,
-            limitations=out.limitations,
-            extensions=None,
-        )
         payload = SpecialtyInput(
             schema_version="specialty_input.v1",
             run_id=str(run.id),
@@ -873,17 +882,72 @@ class OrchestrationService:
             routing=_selection(agent_id, priority, routing_reason),
             sources=references,
         )
-        violations = errors(validate_specialist_report(built, payload, spec))
-        if violations:
+        # One bounded re-ask when the answer fails validation: the same specialist, case context and allowed ids,
+        # plus a note naming the broken rules. The validator is the same strict one on every attempt; an answer
+        # that still fails it is `invalid_output`, never repaired or accepted.
+        attempt = 0
+        correction: list[PromptSegment] = []
+        while True:
+            try:
+                result = await self._gw.invoke(
+                    GatewayRequest(
+                        schema=SpecialistModelOutput,
+                        system=system,
+                        segments=[*segments, *correction],
+                        tier=spec.tier,
+                        task="specialist",
+                        max_output_tokens=spec.max_output_tokens,
+                        max_call_cost_micro_usd=spec.max_call_cost_micro_usd,
+                        context=self._ctx(run, f"agent.{agent_id}"[:64], f"specialist.{agent_id}"[:64]),
+                    )
+                )
+            except GatewayError as exc:
+                return self._unavailable(agent_id, exc.args[0])
+            out = result.output
+            built = make(
+                SpecialistReport,
+                schema_version="specialist_report.v1",
+                id=f"sr_{agent_id}_{str(run.id)[:8]}",
+                run_id=str(run.id),
+                case_id=str(run.case_id),
+                specialist=agent_id,
+                name=spec.name,
+                version=spec.version,
+                tier=spec.tier,
+                priority=priority,
+                routing_reason=routing_reason,
+                status=out.status,
+                status_note=out.status_note,
+                confidence=out.confidence,
+                findings=out.findings,
+                uncertainties=out.uncertainties,
+                missing_info=out.missing_info,
+                contradictions=out.contradictions,
+                considerations=out.considerations,
+                questions=out.questions,
+                evidence_refs=out.evidence_refs,
+                limitations=out.limitations,
+                extensions=None,
+            )
+            violations = errors(validate_specialist_report(built, payload, spec))
+            if not violations:
+                break
             # Which rule failed, and on which id. Codes and id-shaped refs only: never statements or other text.
             logger.warning(
-                "specialist output rejected agent=%s run=%s count=%d violations=%s",
+                "specialist output rejected agent=%s run=%s attempt=%d count=%d violations=%s",
                 agent_id,
                 run.id,
+                attempt + 1,
                 len(violations),
                 _violation_summary(violations),
             )
-            return self._unavailable(agent_id, "invalid_output")
+            if attempt >= self._policy.specialists.max_validation_retries:
+                return self._unavailable(agent_id, "invalid_output")
+            attempt += 1
+            correction = [
+                PromptSegment("<<CORRECTION: your previous answer failed an automatic check>>", "template"),
+                PromptSegment(correction_note(violations), "template"),
+            ]
         if lint_document(_dump(built)):
             return self._unavailable(agent_id, "unsafe_output")
         if spec.extension == "medication_review":
@@ -1188,6 +1252,7 @@ class OrchestrationService:
             schema_version="run_summary.v1",
             agents_ok=[r.specialist for r in reports],
             agents_unavailable=down,
+            agents_no_concern=[r.specialist for r in reports if is_no_material_concern(r)],
             unreadable_documents=ctx.unreadable_documents,
             missing_info_branch=self._missing_info(ctx),
             removed_claims=sum(1 for c in ver.claims if c.removed),
@@ -1265,32 +1330,71 @@ class OrchestrationService:
         return "ok", None, counts, flags
 
     async def _simplify_if_hard(self, run: RunRecord, built: PatientReport) -> tuple[PatientReport, bool]:
+        """One rewrite pass over the sections that miss the reading level, one section at a time.
+
+        A section over `max_section_grade` is always a target (the timeline, section 3, is the usual one), and
+        when the whole report is over `max_grade` so is every section above that grade. One call per section
+        keeps each request and answer small (a whole-report rewrite can be cut off by the output limit, which
+        left the hard section untouched). A section's rewrite is kept only if each rewritten item is faithful
+        (see `_faithful_rewrite`), the section really got easier, and the result is still safe. Evidence ids,
+        kinds and order never change, only the wording of an item."""
         reading = self._policy.reading
         if not report.reading_findings(built, reading.max_grade, reading.max_section_grade):
             return built, False
-        items = {i.id: i.text for s in built.sections for i in s.items if i.id and i.kind != "template"}
-        try:
-            result = await self._gw.invoke(
-                GatewayRequest(
-                    schema=SimplifiedModelOutput,
-                    system=load("report_simplify").text,
-                    segments=[PromptSegment(json.dumps(items, ensure_ascii=False), "free_text")],
-                    task="report",
-                    max_output_tokens=4000,
-                    context=self._ctx(run, "final_report", "report.simplify"),
-                )
-            )
-        except GatewayError as exc:
-            logger.warning("report simplification unavailable run=%s code=%s", run.id, exc.detail)
+        grades = report.reading_diagnostics(built)
+        over_whole = grades["overall"] > reading.max_grade
+        targets = sorted(
+            (
+                int(key[1:])
+                for key, grade in grades.items()
+                if key != "overall"
+                and (grade > reading.max_section_grade or (over_whole and grade > reading.max_grade))
+            ),
+            key=lambda n: -grades[f"s{n}"],
+        )[:MAX_SIMPLIFY_SECTIONS]
+        changed = False
+        for number in targets:
+            built, ok = await self._simplify_section(run, built, number)
+            changed = changed or ok
+        return built, changed
+
+    async def _simplify_section(
+        self, run: RunRecord, built: PatientReport, number: int
+    ) -> tuple[PatientReport, bool]:
+        section = next(sec for sec in built.sections if sec.number == number)
+        items = {i.id: i.text for i in section.items if i.id and i.kind != "template"}
+        if not items:
             return built, False
-        # A rewrite is kept per item and only if it stays faithful: no number the original did not have, no
-        # negation the original did not have. Anything else keeps the original wording (reading level is never
-        # bought with a changed fact).
-        new = {
-            s.id: s.text
-            for s in result.output.items
-            if s.id in items and _faithful_rewrite(items[s.id], s.text)
-        }
+        new: dict[str, str] = {}
+        ids = list(items)
+        for start in range(0, len(ids), SIMPLIFY_BATCH_ITEMS):
+            batch = {i: items[i] for i in ids[start : start + SIMPLIFY_BATCH_ITEMS]}
+            try:
+                result = await self._gw.invoke(
+                    GatewayRequest(
+                        schema=SimplifiedModelOutput,
+                        system=load("report_simplify").text,
+                        segments=[PromptSegment(json.dumps(batch, ensure_ascii=False), "free_text")],
+                        task="report",
+                        max_output_tokens=4000,
+                        context=self._ctx(run, "final_report", "report.simplify"),
+                    )
+                )
+            except GatewayError as exc:
+                logger.warning(
+                    "report simplification unavailable run=%s section=%d code=%s", run.id, number, exc.detail
+                )
+                continue
+            # A rewrite is kept per item and only if it stays faithful: every number and negation of the original
+            # kept and none added, and not cut down to a stub. Anything else keeps the original wording (reading
+            # level is never bought with a changed fact).
+            new.update(
+                {
+                    s.id: s.text
+                    for s in result.output.items
+                    if s.id in batch and _faithful_rewrite(batch[s.id], s.text)
+                }
+            )
         sections = [
             sec.model_copy(
                 update={
@@ -1299,17 +1403,19 @@ class OrchestrationService:
                     ]
                 }
             )
+            if sec.number == number
+            else sec
             for sec in built.sections
         ]
         simplified = built.model_copy(update={"sections": sections})
-        # Accept the rewrite only if it is easier AND still safe; otherwise keep the original.
-        before, after = report.report_grade(built), report.report_grade(simplified)
+        before = report.reading_diagnostics(built)[f"s{number}"]
+        after = report.reading_diagnostics(simplified)[f"s{number}"]
         safe = not report.report_safety(simplified)
         logger.info(
-            "report simplification run=%s items=%d rewritten=%d faithful=%d grade_before=%.1f grade_after=%.1f safe=%s",
+            "report simplification run=%s section=%d items=%d faithful=%d grade_before=%.1f grade_after=%.1f safe=%s",
             run.id,
+            number,
             len(items),
-            len(result.output.items),
             len(new),
             before,
             after,
@@ -1415,8 +1521,15 @@ def _selection(agent_id: str, priority: str, reason: str) -> Any:
 
 
 def _faithful_rewrite(original: str, rewrite: str) -> bool:
-    """A simplified sentence may not add a number or a negation the original did not have."""
-    return not unsupported_numbers(rewrite, original) and not (negates(rewrite) and not negates(original))
+    """A simplified sentence keeps every number and any negation of the original, adds neither, and is not cut
+    down to a stub (a rewrite may be shorter, never a fragment)."""
+    if not rewrite.strip():
+        return False
+    if unsupported_numbers(rewrite, original) or unsupported_numbers(original, rewrite):
+        return False  # a number added, or one dropped
+    if negates(rewrite) != negates(original):
+        return False  # a negation added, or one dropped
+    return len(rewrite.split()) * 3 >= len(original.split())
 
 
 def _strip_unsafe(built: PatientReport) -> PatientReport:

@@ -10,6 +10,7 @@ sees it.
 from collections.abc import Iterable
 from datetime import UTC, datetime
 
+from app.agents.validate import is_no_material_concern
 from app.orchestration.contracts import CaseContext, RunSummary, SynthesisArtifact
 from app.orchestration.review import SECTIONS_FOR_GROUP
 from app.orchestration.wire import make
@@ -68,6 +69,9 @@ _TYPES: dict[int, ReportSectionType] = {
     18: "references",
     19: "disclaimer",
 }
+
+
+_NAMES_PER_NOTE = 8
 
 
 def _note(text: str) -> ReportItem:
@@ -164,6 +168,22 @@ def assemble_report(
                 flag="uncertain",
                 evidence_ids=[],
             )
+        )
+    no_concern = [r.name for r in reports if is_no_material_concern(r)]
+    for start in range(0, len(no_concern), _NAMES_PER_NOTE):
+        names = ", ".join(no_concern[start : start + _NAMES_PER_NOTE])
+        buckets[12].append(
+            _note(f"These perspectives found no material concern from the information available: {names}.")
+        )
+    consulted = len(reports) + len(summary.agents_unavailable)
+    if consulted:
+        buckets[12].insert(
+            0,
+            _note(
+                f"{consulted} perspectives looked at your case: {len(reports) - len(no_concern)} with points to "
+                f"share, {len(no_concern)} with no material concern, and {len(summary.agents_unavailable)} that "
+                "could not be completed."
+            ),
         )
     for q in questions:
         n = 15 if q.audience == "current_doctor" else 16

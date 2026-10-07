@@ -19,59 +19,59 @@ entries:
       - A wrong match only changes which perspectives are asked; it never produces a finding.
 
   - id: general_medicine
-    version: 2
+    version: 3
     kind: model_prompt
     purpose: The generalist perspective on a case, for second-opinion preparation.
-    files: [backend/app/orchestration/prompts/specialist_base_v2.md, backend/app/agents/prompts/general_medicine/v1.md]
+    files: [backend/app/orchestration/prompts/specialist_base_v3.md, backend/app/agents/prompts/general_medicine/v1.md]
     input_schema: CaseContext (case.v1) plus the evidence index
     output_schema: SpecialistModelOutput
-    sha256: a353efe2db148f22f4bceca907ebe31aa27547ca9d3c52a5d0d064a01df111c0
+    sha256: d0ddb29cde06953549fb60d1bbb02554af543cf8d8ce3e89b5a46efc2a7b22d5
     safety_requirements: &specialist_safety
       - Not a doctor; no diagnosis, prescription or instruction.
       - Every finding cites record ids from the evidence index; uncited statements are removed by verification.
       - Missing information is stated as missing, never invented; uncertainty is kept.
 
   - id: cardiology
-    version: 2
+    version: 3
     kind: model_prompt
     purpose: The cardiology perspective on a case.
-    files: [backend/app/orchestration/prompts/specialist_base_v2.md, backend/app/agents/prompts/cardiology/v1.md]
+    files: [backend/app/orchestration/prompts/specialist_base_v3.md, backend/app/agents/prompts/cardiology/v1.md]
     input_schema: CaseContext (case.v1) plus the evidence index
     output_schema: SpecialistModelOutput
-    sha256: 96dbd9462df94b97d7520f8e60268355d8966dcb5f466cd724de0c292f1449ee
+    sha256: eef7a79e6a84a3a407691c5780ecf55933653626e5df4bb834f88b0cb96ae902
     safety_requirements: *specialist_safety
 
   - id: neurology
-    version: 2
+    version: 3
     kind: model_prompt
     purpose: The neurology perspective on a case.
-    files: [backend/app/orchestration/prompts/specialist_base_v2.md, backend/app/agents/prompts/neurology/v1.md]
+    files: [backend/app/orchestration/prompts/specialist_base_v3.md, backend/app/agents/prompts/neurology/v1.md]
     input_schema: CaseContext (case.v1) plus the evidence index
     output_schema: SpecialistModelOutput
-    sha256: 7db6db8e0ee3d95385edd5a64f1f7751f4363313a967474e06e0662e03eb6b78
+    sha256: a1199b2a9ba11041b0a7599c8a95ee9eb50d3a66735093b80dc6e0c11f93d22c
     safety_requirements: *specialist_safety
 
   - id: orthopedics
-    version: 2
+    version: 3
     kind: model_prompt
     purpose: The orthopaedic perspective on a case.
-    files: [backend/app/orchestration/prompts/specialist_base_v2.md, backend/app/agents/prompts/orthopedics/v1.md]
+    files: [backend/app/orchestration/prompts/specialist_base_v3.md, backend/app/agents/prompts/orthopedics/v1.md]
     input_schema: CaseContext (case.v1) plus the evidence index
     output_schema: SpecialistModelOutput
-    sha256: 411decb2a10d4c518014f18326f98233e7ccb1c6065d0addece959b44f638fd9
+    sha256: 84124c0c5c1cc747880f4f374fe4c6a4da70fc6b11771e81a9915aeac328921e
     safety_requirements: *specialist_safety
 
   - id: medication_safety
-    version: 2
+    version: 3
     kind: model_prompt
     purpose: Review the documented medicines for missing detail, duplicates and possible interactions, as points to discuss with the prescriber.
     files:
-      - backend/app/orchestration/prompts/specialist_base_v2.md
+      - backend/app/orchestration/prompts/specialist_base_v3.md
       - backend/app/orchestration/prompts/medication_addendum_v1.md
       - backend/app/agents/prompts/medication_safety/v1.md
     input_schema: CaseContext (case.v1) plus the evidence index
     output_schema: SpecialistModelOutput
-    sha256: 35d21a1464d466d99d5cb74a92092b7404d803ec98605a3b2b9a47e6708065b2
+    sha256: e080d5f27163e55a5972440411afca28254bda3691211dee8d5abf6930a0fd1c
     safety_requirements:
       - Never say stop, start, change, increase, decrease, skip or replace a medicine or dose.
       - Never say a prescriber is wrong; every concern is phrased for discussion.

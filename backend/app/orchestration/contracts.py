@@ -231,6 +231,8 @@ class RunSummary(WireModel):
     schema_version: Literal["run_summary.v1"]
     agents_ok: list[SpecialistId]
     agents_unavailable: list[SpecialistId]
+    # Completed perspectives (also in `agents_ok`) that found no material concern: they ran and said so.
+    agents_no_concern: list[SpecialistId] = Field(default_factory=list)
     unreadable_documents: int
     missing_info_branch: bool
     removed_claims: int

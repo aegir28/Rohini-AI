@@ -30,6 +30,13 @@ class Specialists(_Strict):
     # structural | benchmarked | clinically_reviewed (see AgentSpec.capability_status). Raise it to exclude
     # specialists that have not reached that level; nothing in code names a specialty.
     minimum_capability_status: Literal["structural", "benchmarked", "clinically_reviewed"] = "structural"
+    # `all_enabled`: every enabled specialist that meets the minimum capability is planned for every case (the router
+    # still explains which ones the case's signals point to, but it never removes one). `routed`: only the
+    # router's selection runs. Either way the work items run through the same bounded fan-out.
+    plan: Literal["routed", "all_enabled"] = "routed"
+    # How many times one specialist may be asked AGAIN when its answer fails validation (same specialist, same
+    # context, same allowed ids, plus a correction note). 0 disables it. The validator is never relaxed.
+    max_validation_retries: Annotated[int, Field(ge=0, le=2)] = 1
 
 
 class Escalation(_Strict):
