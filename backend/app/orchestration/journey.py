@@ -84,6 +84,9 @@ def plain(label: str) -> str:
     return lower_first(label)
 
 
+_PLAN_PREFIX = re.compile(r"^(?:proposed treatment|treatment plan|plan)\s*:\s*", re.I)
+
+
 def _sym_label(group: str) -> str:
     """A symptom group's key in plain words ("thirst_urination" -> "thirst and passing urine more often")."""
     return {"thirst_urination": "thirst and passing urine more often"}.get(group, group.replace("_", " "))
@@ -849,7 +852,9 @@ class _Builder:
                     _node(
                         f"rel_plan_{f.fact_id}",
                         S_SYMPTOMS,
-                        _sentence(f"Treatment plan item: {f.label}{_when(f)}"),
+                        _sentence(
+                            f"The plan in your records is {lower_first(_PLAN_PREFIX.sub('', f.label))}{_when(f)}"
+                        ),
                         "patient_fact",
                         [ev(f.fact_id)],
                     )

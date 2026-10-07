@@ -180,7 +180,8 @@ async def test_a_reviewer_that_cites_a_removed_claim_is_dropped_and_the_fallback
 async def test_unreadable_documents_are_disclosed_and_do_not_invent_content() -> None:
     from tests.docs_support import make_pdf
 
-    rig = await make_rig(pdf=make_pdf([""]))  # a scan: no text layer, OCR is not available
+    # A scan (no text layer, OCR not available) and a description too short to read: nothing to work from.
+    rig = await make_rig(pdf=make_pdf([""]), concern="Help")
     result = await drive(rig)
     assert result["document_text"] == "failed" and result["finish"] == "failed"
     assert await rig.service.final_report(rig.run_id) is None
@@ -279,7 +280,8 @@ async def test_a_medication_review_is_stored_with_the_report_when_it_is_valid() 
 async def test_the_budget_guard_stops_calls_and_the_run_ends_honestly_instead_of_overspending() -> None:
     from app.ai.gateway import GatewayConfig
 
-    rig = await make_rig(config=GatewayConfig(run_budget_micro_usd=1))
+    # One source only (the description is too short to read), so the first model call is the extraction.
+    rig = await make_rig(config=GatewayConfig(run_budget_micro_usd=1), concern="Help")
     result = await drive(rig)
     # The first call is allowed (the cap is checked before a call, charged after); then nothing more is sent.
     assert result["fact_extraction"] == "ok" and result["specialist_collect"] == "failed"

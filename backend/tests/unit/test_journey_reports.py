@@ -311,3 +311,22 @@ def test_the_case_helpers_are_fictional_and_distinct() -> None:
     cases: list[Case] = [f() for f in CASES.values()]
     assert len({c.name for c in cases}) == len(cases) == 7
     assert all("@" not in c.own_text for c in cases)
+
+
+async def test_an_unreadable_scan_with_a_readable_description_gives_a_limited_honest_report() -> None:
+    from tests.journey_support import fact
+
+    case = Case(
+        name="scan_plus_description",
+        pages=[""],  # a scan: no text layer, OCR is not available
+        doc_facts=[],
+        own_text="For two weeks I have had a dry cough and I would like a second opinion on what to ask.",
+        own_facts=[fact("symptom", "dry cough", "I have had a dry cough")],
+    )
+    _, results = await run_case(case)
+    assert results.report is not None
+    text = " ".join(texts(results, 1) + texts(results, 12))
+    assert "dry cough" in text and "could not be read" in " ".join(
+        i.text for s in results.report.sections for i in s.items
+    )
+    assert medicines(results) == {}

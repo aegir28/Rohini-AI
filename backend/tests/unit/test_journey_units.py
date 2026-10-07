@@ -273,8 +273,8 @@ def test_a_medicine_named_without_a_dose_is_covered_by_the_same_medicine_reviewe
 
 
 def test_a_test_name_and_its_result_are_kept_apart_and_a_medicine_is_named_by_its_name() -> None:
-    from app.orchestration.contracts import DocumentBrief
     from app.orchestration.context import build_case_context
+    from app.orchestration.contracts import DocumentBrief
     from tests.unit.test_orchestration_modules import DOC, INPUTS, fact
 
     facts = [
