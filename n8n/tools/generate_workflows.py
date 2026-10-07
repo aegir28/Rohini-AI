@@ -86,6 +86,9 @@ def call_sub(f: Flow, name: str, flow_key: str, pos: tuple[int, int], mode: str 
     }, pos, 1.1)
 
 
+SIGNER = "signed-call/2"  # bump when the signing code in 05 changes; the backend logs it on a rejection
+
+
 # ═══ 1. signed call: the only place a request to the backend is built, signed and retried ═══════
 def signed_call() -> Flow:
     f = Flow("signed", "AdvisorAI · 05 Signed backend call",
@@ -108,10 +111,15 @@ def signed_call() -> Flow:
         "  const ts = String(Math.floor(Date.now() / 1000));\n"
         "  const hash = crypto.createHash('sha256').update(body).digest('hex');\n"
         "  const sig = crypto.createHmac('sha256', secret).update(`${ts}.POST.${path}.${hash}`).digest('hex');\n"
+        "  const keyId = crypto.createHmac('sha256', secret).update('advisorai-key-id').digest('hex').slice(0, 8);\n"
         "  try {\n"
         "    const res = await this.helpers.httpRequest({\n"
         "      method: 'POST', url: base + path, timeout,\n"
-        "      headers: { 'Content-Type': 'application/json', 'X-Advisorai-Timestamp': ts, 'X-Advisorai-Signature': sig },\n"
+        "      headers: {\n"
+        "        'Content-Type': 'application/json', 'X-Advisorai-Timestamp': ts, 'X-Advisorai-Signature': sig,\n"
+        "        'X-Advisorai-Signer': '" + SIGNER + "', 'X-Advisorai-Signed-Path': path,\n"
+        "        'X-Advisorai-Signed-Body-Sha256': hash, 'X-Advisorai-Key-Id': keyId,\n"
+        "      },\n"
         "      ...(body ? { body } : {}),\n"
         "    });\n"
         "    const parsed = typeof res === 'string' ? JSON.parse(res) : res;\n"

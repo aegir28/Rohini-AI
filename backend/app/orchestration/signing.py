@@ -11,6 +11,12 @@ import time
 
 TIMESTAMP_HEADER = "X-Advisorai-Timestamp"
 SIGNATURE_HEADER = "X-Advisorai-Signature"
+# Untrusted "what I signed" claims sent by the 05 workflow. They never take part in authentication; on a
+# mismatch they let the log say WHICH input differed (body, path, secret) instead of only "mismatch".
+SIGNER_HEADER = "X-Advisorai-Signer"
+SIGNED_PATH_HEADER = "X-Advisorai-Signed-Path"
+SIGNED_BODY_HEADER = "X-Advisorai-Signed-Body-Sha256"
+KEY_ID_HEADER = "X-Advisorai-Key-Id"
 
 
 def sign(secret: bytes, method: str, path: str, body: bytes, timestamp: int | None = None) -> tuple[str, str]:
@@ -22,6 +28,37 @@ def sign(secret: bytes, method: str, path: str, body: bytes, timestamp: int | No
 def _mac(secret: bytes, ts: str, method: str, path: str, body: bytes) -> str:
     material = f"{ts}.{method.upper()}.{path}.{hashlib.sha256(body).hexdigest()}".encode()
     return hmac.new(secret, material, hashlib.sha256).hexdigest()
+
+
+def key_id(secret: bytes) -> str:
+    """Public fingerprint of the secret (8 hex of HMAC(secret, label)); equal ids mean equal secrets and
+    reveal nothing usable. Both sides compute it, so a copy-paste difference shows up as differing ids."""
+    return hmac.new(secret, b"advisorai-key-id", hashlib.sha256).hexdigest()[:8]
+
+
+def explain_mismatch(
+    secret: bytes,
+    path: str,
+    body: bytes,
+    claimed_path: str | None,
+    claimed_body_sha256: str | None,
+    claimed_key_id: str | None,
+) -> str:
+    """Why a `signature_mismatch` happened, from the signer's own claims (diagnostic only).
+
+    `body_changed` the bytes received are not the bytes the signer hashed (an HTTP node re-serialised or
+    replaced the body); `path_changed` the URL path differs from the signed one; `secret_differs` the signer
+    holds another secret; `signer_inputs_match` path, body and secret agree, so the timestamp header or the
+    signing string itself differs; `no_signer_claims` an older workflow that sends no claims."""
+    if not (claimed_path or claimed_body_sha256 or claimed_key_id):
+        return "no_signer_claims"
+    if claimed_body_sha256 and claimed_body_sha256 != hashlib.sha256(body).hexdigest():
+        return "body_changed"
+    if claimed_path and claimed_path != path:
+        return "path_changed"
+    if claimed_key_id and claimed_key_id != key_id(secret):
+        return "secret_differs"
+    return "signer_inputs_match"
 
 
 def check(

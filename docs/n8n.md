@@ -163,3 +163,25 @@ To compare what was signed with what arrived, have the Code node output `hash.sl
 line `n8n request rejected reason=signature_mismatch ... body_bytes=N body_sha256=<12 hex> content_type=...`: if
 `body_sha256` differs from the node's `hash.slice(0, 12)`, n8n changed the body after signing; if it is the same, look at
 the path (`path=`) and the secret instead.
+
+### Finding out why a signed call was refused
+
+The repository's `advisorai-05-signed-call` is the one source of truth for the signed call: **import it, publish it, and
+make sure `10 Run stage` calls that workflow id** (a hand-edited copy with a separate HTTP Request node drifts from the
+file and is the first thing to rule out). It also sends four *claims* that never take part in authentication:
+`X-Advisorai-Signer` (`signed-call/<n>`), `X-Advisorai-Signed-Path`, `X-Advisorai-Signed-Body-Sha256` and
+`X-Advisorai-Key-Id` (8 hex of `HMAC(secret, "advisorai-key-id")`: a fingerprint, not the secret).
+
+On a refusal the Render log line now reads
+`n8n request rejected reason=signature_mismatch cause=<cause> signer=<version> key_id=<n8n's> expected_key_id=<backend's> ...`:
+
+| `cause` | meaning | fix |
+| --- | --- | --- |
+| `body_changed` | the bytes received are not the bytes n8n hashed (an HTTP node re-serialised or replaced the body) | send the string untouched (Raw), or use the committed 05 |
+| `path_changed` | the URL path is not the signed path | the node builds the URL from something other than the signed `path` |
+| `secret_differs` | `key_id` differs from `expected_key_id` | the n8n variable `ADVISORAI_N8N_HMAC_SECRET` is not the Render value (whitespace, wrong variable) |
+| `signer_inputs_match` | path, body and secret agree, so the timestamp header or signing string differs | compare the signing string with the contract above |
+| `no_signer_claims` | the caller is not the committed 05 (`signer=-`) | publish the repository's 05 |
+
+`tests/unit/test_n8n_chain_replay.py` runs the committed 00 -> 10 -> 05 Code nodes in Node (`tests/n8n_harness/chain.js`)
+and replays every request against the backend check, for stage (empty body), begin, skip, finish, retry and a direct call.
