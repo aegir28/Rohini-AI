@@ -41,7 +41,7 @@ def gemini_settings(**kw: object) -> Settings:
     base: dict[str, object] = {
         "ai_provider": "gemini",
         "gemini_api_key": GEMINI_KEY,
-        "gemini_model": "gemini-3.6-flash",  # must equal the shipped registry's model
+        "gemini_model": "gemini-3.1-flash-lite",  # must equal the shipped registry's model
         "system_database_url": SYSTEM_URL,
     }
     return settings(**{**base, **kw})
@@ -128,7 +128,7 @@ def test_the_shipped_registry_records_gemini_as_synthetic_test_only_never_verifi
     policy = registry.provider_policy("gemini")
     assert policy.synthetic_test_only and not policy.strictly_verified and not policy.permitted
     assert policy.privacy_status == "unverified" and policy.zdr_status != "approved"
-    assert {m.id for m in registry.configured("gemini")} == {"gemini-3.6-flash"}, (
+    assert {m.id for m in registry.configured("gemini")} == {"gemini-3.1-flash-lite"}, (
         "enabled only under that policy"
     )
     # In the real-data check it counts as unverified: the exception never reaches real data.

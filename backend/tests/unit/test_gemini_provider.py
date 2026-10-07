@@ -389,7 +389,7 @@ def test_the_shipped_registry_never_verifies_gemini_and_the_default_configuratio
     registry = ModelRegistry.from_file(REGISTRY_FILE)
     policy = registry.provider_policy("gemini")
     assert policy.synthetic_test_only and not policy.permitted and not policy.strictly_verified
-    assert {m.id for m in registry.configured("gemini")} == {"gemini-3.6-flash"}
+    assert {m.id for m in registry.configured("gemini")} == {"gemini-3.1-flash-lite"}
     # By default (synthetic data mode but no opt-in) startup and the factory both refuse the provider.
     with pytest.raises(ValidationError, match="available only for synthetic testing"):
         settings(
@@ -406,7 +406,7 @@ def test_the_shipped_registry_never_verifies_gemini_and_the_default_configuratio
 def test_the_status_report_lists_gemini_as_synthetic_testing_only_and_never_prints_a_key() -> None:
     checks = {c.name: c for c in activation_checklist(settings(gemini_api_key=GEMINI_KEY))}
     assert checks["gemini key and model"].ok is False  # the key is set but the model is not
-    assert checks["gemini routed model"].ok is True  # the registry routes gemini-3.6-flash
+    assert checks["gemini routed model"].ok is True  # the registry routes gemini-3.1-flash-lite
     gate = checks["gemini synthetic testing"]
     assert gate.ok is False and "Gemini: Synthetic testing only" in gate.detail
     assert GEMINI_KEY not in " ".join(f"{c.name} {c.detail}" for c in checks.values())

@@ -1,9 +1,8 @@
-"""The shipped registry's Gemini 3.6 Flash entry: exact id, official sources, paid prices for cost accounting, enabled
+"""The shipped registry's Gemini 3.1 Flash-Lite entry: exact id, official sources, paid prices for cost accounting, enabled
 only under the synthetic-test-only policy, and a configured GEMINI_MODEL that must equal it exactly.
 
 No test here calls Gemini: a mock transport answers, and no key is real."""
 
-from datetime import date
 from decimal import Decimal
 
 import httpx
@@ -24,7 +23,7 @@ from tests.ai_support import REGISTRY_FILE, request
 from tests.gemini_support import GEMINI_KEY, FakeGeminiTransport, gemini_body
 
 pytestmark = pytest.mark.anyio
-MODEL = "gemini-3.6-flash"
+MODEL = "gemini-3.1-flash-lite"
 SYSTEM_URL = "postgresql+asyncpg://app_system@localhost/advisorai"
 OFFICIAL_PRICING = "https://ai.google.dev/gemini-api/docs/pricing"
 
@@ -49,7 +48,7 @@ def shipped() -> dict:  # type: ignore[type-arg]
 
 
 # ── what the registry records ────────────────────────────────────────────────────────────────────────────────
-def test_every_gemini_tier_routes_to_exactly_gemini_3_6_flash() -> None:
+def test_every_gemini_tier_routes_to_exactly_gemini_3_1_flash_lite() -> None:
     raw = shipped()
     assert raw["routes"]["gemini"] == {1: MODEL, 2: MODEL, 3: MODEL}
     registry = ModelRegistry.from_file(REGISTRY_FILE)
@@ -64,29 +63,27 @@ def test_every_gemini_tier_routes_to_exactly_gemini_3_6_flash() -> None:
 def test_the_model_carries_the_official_paid_price_source_and_verification_date() -> None:
     spec = ModelRegistry.from_file(REGISTRY_FILE).resolve("gemini", 1)
     assert spec.enabled and spec.priced and spec.currency == "USD"
-    assert spec.input_per_mtok_usd == Decimal("0.75") and spec.output_per_mtok_usd == Decimal("3.75")
-    assert spec.pricing_source == OFFICIAL_PRICING and spec.pricing_verified_at == "2026-10-06"
+    assert spec.input_per_mtok_usd == Decimal("0.25") and spec.output_per_mtok_usd == Decimal("1.50")
+    assert spec.pricing_source == OFFICIAL_PRICING and spec.pricing_verified_at == "2026-10-07"
 
 
 def test_the_free_tier_is_not_recorded_as_the_price_and_cost_accounting_uses_the_paid_price() -> None:
     spec = ModelRegistry.from_file(REGISTRY_FILE).resolve("gemini", 1)
     assert spec.input_per_mtok_usd > 0 and spec.output_per_mtok_usd > 0, "a zero price is never recorded"
-    # 1M input + 1M output tokens at the paid price: 0.75 + 3.75 = $4.50 = 4,500,000 micro-USD.
-    assert spec.cost_micro_usd(Usage(1_000_000, 1_000_000)) == 4_500_000
+    # 1M input + 1M output tokens at the paid price: 0.25 + 1.50 = $1.75 = 1,750,000 micro-USD.
+    assert spec.cost_micro_usd(Usage(1_000_000, 1_000_000)) == 1_750_000
     text = REGISTRY_FILE.read_text(encoding="utf-8")
     assert "FREE tier" in text and "NOT a production price" in text, "the registry says so in plain words"
 
 
-def test_the_paid_price_changes_on_2027_01_01_and_this_test_forces_the_update() -> None:
-    """From 2027-01-01 the paid price is $1.50 / $7.50. The registry cannot hold a schedule, so on that date this
-    test fails until the two numbers (and this expectation) are updated on purpose."""
-    spec = ModelRegistry.from_file(REGISTRY_FILE).resolve("gemini", 1)
-    if date.today() < date(2027, 1, 1):
-        assert (spec.input_per_mtok_usd, spec.output_per_mtok_usd) == (Decimal("0.75"), Decimal("3.75"))
-    else:
-        assert (spec.input_per_mtok_usd, spec.output_per_mtok_usd) == (Decimal("1.50"), Decimal("7.50")), (
-            "update registry/models.yaml to the 2027-01-01 paid price"
-        )
+def test_the_previous_model_is_gone_and_gemini_has_exactly_one_enabled_model() -> None:
+    """gemini-3.6-flash (5 RPM / 20 RPD on the free tier) was replaced; nothing references it any more."""
+    raw = shipped()
+    assert "gemini-3.6-flash" not in raw["models"]
+    assert "gemini-3.6-flash" not in {m for tiers in raw["routes"].values() for m in tiers.values()}
+    assert [m for m, spec in raw["models"].items() if spec["provider"] == "gemini" and spec["enabled"]] == [
+        MODEL
+    ]
 
 
 def test_the_model_is_enabled_only_because_gemini_is_synthetic_test_only() -> None:
@@ -118,10 +115,10 @@ def test_the_exact_model_id_is_accepted_at_startup() -> None:
     "wrong",
     [
         "gemini-other-model",
-        "gemini-3.6-flash-preview",
-        "Gemini-3.6-Flash",
-        "gemini-3.6",
-        "gemini-3.6-flash.1",
+        "gemini-3.1-flash-lite-preview",
+        "Gemini-3.1-Flash-Lite",
+        "gemini-3.1",
+        "gemini-3.1-flash-lite.1",
     ],
 )
 def test_any_other_model_id_is_refused_at_startup_with_the_registry_model_named(wrong: str) -> None:
@@ -133,7 +130,12 @@ def test_any_other_model_id_is_refused_at_startup_with_the_registry_model_named(
 
 
 def test_a_model_id_with_whitespace_or_url_syntax_is_refused_before_the_registry_is_even_asked() -> None:
-    for bad in ("gemini-3.6-flash ", " gemini-3.6-flash", "gemini-3.6-flash/../x", "gemini-3.6-flash?x=1"):
+    for bad in (
+        "gemini-3.1-flash-lite ",
+        " gemini-3.1-flash-lite",
+        "gemini-3.1-flash-lite/../x",
+        "gemini-3.1-flash-lite?x=1",
+    ):
         with pytest.raises(ValidationError):
             synthetic(gemini_model=bad)
 
@@ -179,8 +181,8 @@ async def test_synthetic_data_with_the_opt_in_runs_the_exact_model_and_counts_th
     result = await gw.invoke(request())
     assert result.provider == "gemini" and result.model == MODEL
     assert transport.requests[0].url.path.endswith(f"/models/{MODEL}:generateContent")
-    # 2,000 in x $0.75 + 800 out x $3.75 = $1.5e-3 + $3.0e-3 = $0.0045 = 4,500 micro-USD, never zero.
-    assert result.cost_micro_usd == 4_500 and sink.records[-1].cost_micro_usd == 4_500
+    # 2,000 in x $0.25 + 800 out x $1.50 = $0.5e-3 + $1.2e-3 = $0.0017 = 1,700 micro-USD, never zero.
+    assert result.cost_micro_usd == 1_700 and sink.records[-1].cost_micro_usd == 1_700
 
 
 @pytest.mark.parametrize(

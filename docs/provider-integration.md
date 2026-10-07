@@ -46,10 +46,10 @@ repository, and nothing here may be enabled until every gate in section 5 holds.
   (extraction, routing, specialists, verification, review, report, questions, second opinion) resolve to it.
 * **Configuration (backend environment only).** `GEMINI_API_KEY` and `GEMINI_MODEL` (plus `ADVISORAI_AI_PROVIDER=gemini`).
   No key is in the repository, the frontend, n8n or any test. The model is **not chosen in
-  the environment**: the registry routes it (`registry/models.yaml`, `routes.gemini`, every tier to **`gemini-3.6-flash`**)
+  the environment**: the registry routes it (`registry/models.yaml`, `routes.gemini`, every tier to **`gemini-3.1-flash-lite`**)
   and `GEMINI_MODEL` must equal that id **exactly**. A different value fails at startup ("GEMINI_MODEL must equal the model
   registry/models.yaml routes for gemini"), and the adapter independently sends nothing on a mismatch
-  (`provider_model_mismatch`). So set `GEMINI_MODEL=gemini-3.6-flash`.
+  (`provider_model_mismatch`). So set `GEMINI_MODEL=gemini-3.1-flash-lite`.
 * **Fake provider stays the default; the Luna adapter is untouched.** `ADVISORAI_AI_PROVIDER` defaults to `fake`.
 * **Gemini is for synthetic testing ONLY, and it is blocked unless you opt in.** Gemini is not zero retention (its
   unpaid quota may be used by Google to improve its products, and its paid quota is logged for a limited time), so it
@@ -63,16 +63,17 @@ repository, and nothing here may be enabled until every gate in section 5 holds.
   (`privacy_policy_blocked`) before anything is sent. In real-data mode Gemini counts as unverified and is a blocker in
   the privacy gate, with or without the flag. Every other unverified provider (including GPT-6 Luna) is still refused in
   every data mode: only this one registry state has the exception, and the privacy gate itself is unchanged.
-* **Model and price.** `gemini-3.6-flash`, enabled **only** because the Gemini provider is recorded
-  `synthetic_test_only` (flip that state and the registry refuses to load). Sources, read by the owner on 2026-10-06:
-  models <https://ai.google.dev/gemini-api/docs/models>; pricing <https://ai.google.dev/gemini-api/docs/pricing>. Standard pricing per 1M tokens: free tier $0 in / $0 out; paid through
-  2026-12-31 $0.75 in / $3.75 out; from 2027-01-01 $1.50 in / $7.50 out. The registry records the **paid** price for cost
+* **Model and price.** `gemini-3.1-flash-lite`, enabled **only** because the Gemini provider is recorded
+  `synthetic_test_only` (flip that state and the registry refuses to load). Sources, checked on 2026-10-07:
+  model <https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite>; pricing
+  <https://ai.google.dev/gemini-api/docs/pricing>. Standard pricing per 1M tokens (text): **$0.25 in / $1.50 out**; the
+  free tier is $0 (15 RPM, 500 RPD in AI Studio on that date). The registry records the **paid** Standard price for cost
   accounting. The prototype test uses the **free tier**, so real spend is $0, but the free tier is a testing allowance and
   not a production price, so the ledger and budget guard never assume free usage. Free-tier content may be used by
-  Google to improve its products, so **synthetic data only** stays mandatory. The registry cannot hold a price
-  schedule: a test fails from 2027-01-01 until the two numbers are updated.
+  Google to improve its products, so **synthetic data only** stays mandatory. It replaced `gemini-3.6-flash`, whose free
+  quota (5 RPM / 20 RPD) was exhausted. Re-check the price when Google changes it: the registry holds a single price.
 * **Still needed before the first live synthetic call:** `GEMINI_API_KEY` in the backend environment (done on Render by
-  the owner), `GEMINI_MODEL=gemini-3.6-flash`, `ADVISORAI_AI_PROVIDER=gemini`, `ADVISORAI_DATA_MODE=synthetic_only` and
+  the owner), `GEMINI_MODEL=gemini-3.1-flash-lite`, `ADVISORAI_AI_PROVIDER=gemini`, `ADVISORAI_DATA_MODE=synthetic_only` and
   `ADVISORAI_GEMINI_SYNTHETIC_ONLY=true`, then `uv run python -m app.ai.status` and one smoke call on synthetic text.
   Never real data. Check the free-tier daily request limit on the pricing page before a benchmark run.
 * **Status.** `uv run python -m app.ai.status` shows the line `Gemini: Synthetic testing only` with whether it is
