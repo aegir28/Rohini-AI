@@ -81,6 +81,9 @@ class GatewayRequest[T: BaseModel]:
     known_identifiers: tuple[str, ...] = ()
     # Images for a multimodal call. Pixels cannot be scrubbed, so: synthetic data only (see `_plan`).
     images: tuple[ImagePart, ...] = ()
+    # The JSON Schema shown to the provider, when it should describe more than `schema` does (for example the
+    # real shape of a nested dict field). The answer is still validated against `schema`, never against this.
+    wire_schema: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -306,7 +309,7 @@ class AIGateway:
         model_request = ModelRequest(
             model=spec.id,
             messages=messages,
-            response_schema=request.schema.model_json_schema(),
+            response_schema=request.wire_schema or request.schema.model_json_schema(),
             schema_name=request.schema.__name__,
             max_output_tokens=max_output,
             timeout_s=self._config.request_timeout_s,

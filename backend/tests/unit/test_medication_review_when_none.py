@@ -10,8 +10,9 @@ from typing import Any
 
 import pytest
 
+from app.orchestration.medication_shape import NO_MEDICINES_LIMITATION
+from app.orchestration.medication_shape import review_when_no_medicines as _review_when_no_medicines
 from app.orchestration.promptstore import load
-from app.orchestration.service import NO_MEDICINES_LIMITATION, _review_when_no_medicines
 from app.schemas.medication_review import MedicationReview
 from tests.journey_support import quiet
 from tests.orch_support import drive, make_rig, specialist_json

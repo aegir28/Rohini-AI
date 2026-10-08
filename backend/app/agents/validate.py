@@ -89,6 +89,14 @@ def _ordered_fact_refs(case: CaseV1) -> list[str]:
 _ID_SHAPE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
 
 _CORRECTIONS: dict[str, str] = {
+    "medication_review_invalid": "the medication_review does not match the required shape. Every medicine's "
+    'purpose, dose, frequency and duration is an OBJECT {"status": "documented"|"not_documented"|'
+    '"unclear", "value": "<text, only when documented>"}, never a plain string, a list or null; every '
+    "concern has fact_refs and source_ids lists; limitations has at least one sentence",
+    "medication_not_reviewed": "a documented medicine has no entry in medication_review.medicines; add one "
+    "for it",
+    "medicine_fact_not_a_medication": "a medicine entry cites a fact that is not a medication; cite the "
+    "listed medication fact",
     "unknown_fact_ref": "a fact reference not in the allowed list; use only listed ones, exactly as written",
     "patient_fact_untraced": "a patient_fact finding with no fact reference; add a listed one or make it an "
     "interpretation",

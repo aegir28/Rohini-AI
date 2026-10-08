@@ -45,7 +45,9 @@ from app.schemas.synthesis import Synthesis
 
 _PRIORITY_ORDER: dict[str, int] = {"high": 0, "medium": 1, "low": 2}
 MAX_ISSUES = 12
-MAX_SPECIALIST_FINDINGS = 8
+MAX_SPECIALIST_FINDINGS = 8  # the most points shown when none is high importance
+MIN_OTHER_SPECIALIST_FINDINGS = 3  # lower-importance points always shown beside the high ones
+MAX_HIGH_SPECIALIST_FINDINGS = 16  # a hard ceiling for high-importance groups; overflow is one traceable line
 # Section 5 (missing information) shows at most this many items. Every perspective may list what it wishes it had
 # seen, and 51 of them together would bury the few gaps that matter; the rest are named in one closing line.
 MAX_MISSING_ITEMS = 10
@@ -1121,8 +1123,30 @@ class _Builder:
                 else:
                     t, rk, ns, ids = merged[hit]
                     merged[hit] = (t, min(rk, rank), [*ns, r.name], [*ids, pid])
-        merged.sort(key=lambda m: (m[1], -len(m[2])))
-        for text, rank, names, ids in merged[:MAX_SPECIALIST_FINDINGS]:
+        # Near-duplicate HIGH-importance groups say the same thing in different words: they become one group (every
+        # id is kept), so the list of important points stays short without losing any.
+        high_groups: list[tuple[str, int, list[str], list[str]]] = []
+        for group in (m for m in merged if m[1] == 0):
+            twin = next((i for i, h in enumerate(high_groups) if near_duplicate(h[0], group[0])), None)
+            if twin is None:
+                high_groups.append(group)
+            else:
+                t, rk, ns, ids = high_groups[twin]
+                high_groups[twin] = (t, rk, [*ns, *group[2]], [*ids, *group[3]])
+        rest = [m for m in merged if m[1] != 0]
+        rest.sort(key=lambda m: (m[1], -len(m[2])))
+        high_groups.sort(key=lambda m: -len(set(m[2])))
+        # A high-importance point is never dropped. Lower-importance points are capped; if the high ones alone pass
+        # a hard ceiling, the overflow is kept in ONE closing line that still carries every id.
+        shown_high, overflow = (
+            high_groups[:MAX_HIGH_SPECIALIST_FINDINGS],
+            high_groups[MAX_HIGH_SPECIALIST_FINDINGS:],
+        )
+        shown = [
+            *shown_high,
+            *rest[: max(MIN_OTHER_SPECIALIST_FINDINGS, MAX_SPECIALIST_FINDINGS - len(high_groups))],
+        ]
+        for text, rank, names, ids in shown:
             names = list(dict.fromkeys(names))
             priority: Priority = ("high", "medium", "low")[rank]
             self.add(
@@ -1143,6 +1167,23 @@ class _Builder:
                 rank == 0
             ):  # lower-rated points stay in the specialist section; only a material concern is also an issue
                 self.issue(priority, _sentence(text), f"Raised by {join(names)}.", [f"j_{ids[0]}"])
+        if overflow:
+            over_names = list(dict.fromkeys(n for g in overflow for n in g[2]))
+            over_ids = [i for g in overflow for i in g[3]]
+            self.add(
+                _node(
+                    "spec_more_high",
+                    S_SPECIALISTS,
+                    _sentence(
+                        f"{len(overflow)} more important {'point was' if len(overflow) == 1 else 'points were'} "
+                        f"also raised by {join(over_names)}; they are in the perspectives' own records"
+                    ),
+                    "interpretation",
+                    over_ids,
+                    priority="high",
+                    meta={"by": join(over_names), "outcome": "material_concern"},
+                )
+            )
         # Medicine concerns (evidence-checked by contract) from any perspective.
         seen: list[str] = []
         for r in self.reports:

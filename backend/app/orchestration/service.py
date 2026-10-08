@@ -50,6 +50,7 @@ from app.orchestration import (
     comparison,
     crossreview,
     image_evidence,
+    medication_shape,
     own_description,
     quality_gate,
     questions,
@@ -86,6 +87,8 @@ from app.orchestration.contracts import (
 )
 from app.orchestration.journey import JourneyInputs, build_journey
 from app.orchestration.journey_models import JourneyAnalysis
+from app.orchestration.medication_shape import NO_MEDICINES_LIMITATION as NO_MEDICINES_LIMITATION
+from app.orchestration.medication_shape import normalize as normalize_medication_review
 from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.promptstore import PromptError, load, specialist_prompt
 from app.orchestration.results import RunResults, parse_results, trace_sources
@@ -136,6 +139,18 @@ REVIEW_ALL_REASON = "Every perspective reviews every case; no signal specific to
 
 _ID_SHAPE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
 _MAX_LOGGED_VIOLATIONS = 20
+
+
+def _lint_summary(found: list[tuple[str, Any]]) -> str:
+    """`index:rule@field#sentence` for a log line: the rule that fired, the NAME of the field it fired in and the
+    sentence number. No text from the answer ever reaches it (the field is a schema key, not content)."""
+    parts = [
+        f"{i}:{v.rule}@{re.sub(r'[^A-Za-z0-9_]', '', str(key))[:40] or 'text'}#{v.sentence}"
+        for i, (key, v) in enumerate(found[:_MAX_LOGGED_VIOLATIONS], start=1)
+    ]
+    if len(found) > _MAX_LOGGED_VIOLATIONS:
+        parts.append(f"+{len(found) - _MAX_LOGGED_VIOLATIONS}_more")
+    return ",".join(parts)
 
 
 def _violation_summary(violations: list[Violation]) -> str:
@@ -202,36 +217,6 @@ def _plain(fn: Callable[[RunRecord], Awaitable[Outcome]]) -> SingleFn:
 
 def _dump(model: BaseModel) -> dict[str, Any]:
     return model.model_dump(mode="json")
-
-
-NO_MEDICINES_LIMITATION = "No medicines were found in the record, so no medicine could be reviewed."
-
-
-def _review_when_no_medicines(raw: dict[str, Any] | None, case: CaseV1) -> dict[str, Any] | None:
-    """The medication review of a case that documents NO medicine, when the model left it empty or incomplete.
-
-    Only a review that holds no medicine, concern or discussion point is completed: the fixed schema version and,
-    if the model gave none, the one fixed limitation sentence. Nothing else is invented, and a review that names a
-    medicine, a concern or a discussion point is never touched (the strict contract still judges it). Cases that
-    document a medicine are never completed this way."""
-    if case.medications:
-        return raw
-    raw = dict(raw or {})
-    if any(raw.get(k) for k in ("medicines", "concerns", "discussion_points")):
-        return raw
-    limits = raw.get("limitations")
-    kept = [x for x in limits if isinstance(x, str) and x.strip()] if isinstance(limits, list) else []
-    missing = raw.get("missing_information")
-    return {
-        "schema_version": "medication_review.v1",
-        "medicines": [],
-        "concerns": [],
-        "discussion_points": [],
-        "missing_information": [x for x in missing if isinstance(x, str) and x.strip()]
-        if isinstance(missing, list)
-        else [],
-        "limitations": kept or [NO_MEDICINES_LIMITATION],
-    }
 
 
 def _evidence_line(e: Any) -> str:
@@ -1188,11 +1173,19 @@ class OrchestrationService:
         # that still fails it is `invalid_output`, never repaired or accepted.
         attempt = 0
         correction: list[PromptSegment] = []
+        is_medication = spec.extension == "medication_review"
+        # The medication specialist is shown the real shape of its review (the answer is still validated against
+        # SpecialistModelOutput and, below, the strict MedicationReview contract).
+        wire = (
+            medication_shape.wire_schema(SpecialistModelOutput.model_json_schema()) if is_medication else None
+        )
+        review_obj: MedicationReview | None = None
         while True:
             try:
                 result = await self._invoke_with_transient_retries(
                     GatewayRequest(
                         schema=SpecialistModelOutput,
+                        wire_schema=wire,
                         system=system,
                         segments=[*segments, *correction],
                         tier=spec.tier,
@@ -1232,7 +1225,13 @@ class OrchestrationService:
                 limitations=out.limitations,
                 extensions=None,
             )
-            violations = errors(validate_specialist_report(built, payload, spec))
+            report_violations = errors(validate_specialist_report(built, payload, spec))
+            medication_violations: list[Violation] = []
+            if is_medication:
+                review_obj, medication_violations = self._check_medication_review(
+                    out.medication_review, ctx.case
+                )
+            violations = [*report_violations, *medication_violations]
             if not violations:
                 break
             # Which rule failed, and on which id. Codes and id-shaped refs only: never statements or other text.
@@ -1245,23 +1244,26 @@ class OrchestrationService:
                 _violation_summary(violations),
             )
             if attempt >= self._policy.specialists.max_validation_retries:
-                return self._unavailable(agent_id, "invalid_output")
+                only_review = bool(medication_violations) and not report_violations
+                return self._unavailable(
+                    agent_id, "invalid_medication_review" if only_review else "invalid_output"
+                )
             attempt += 1
             correction = [
                 PromptSegment("<<CORRECTION: your previous answer failed an automatic check>>", "template"),
                 PromptSegment(correction_note(violations), "template"),
             ]
-        if lint_document(_dump(built)):
+        lint = lint_document(_dump(built))
+        if lint:
+            # Rule metadata only: which rule, which field, which sentence number. Never the text itself.
+            logger.warning(
+                "specialist output unsafe agent=%s run=%s violations=%s",
+                agent_id,
+                run.id,
+                _lint_summary(lint),
+            )
             return self._unavailable(agent_id, "unsafe_output")
-        if spec.extension == "medication_review":
-            try:
-                review_obj = MedicationReview.model_validate(
-                    _review_when_no_medicines(out.medication_review, ctx.case) or {}
-                )
-            except ValidationError:
-                return self._unavailable(agent_id, "invalid_medication_review")
-            if errors(validate_medication_review(review_obj, ctx.case, set())):
-                return self._unavailable(agent_id, "invalid_medication_review")
+        if review_obj is not None:
             built = built.model_copy(update={"extensions": {"medication_review": _dump(review_obj)}})
         return make(
             SpecialistArtifact,
@@ -1270,6 +1272,19 @@ class OrchestrationService:
             status="ok",
             report=built,
         )
+
+    @staticmethod
+    def _check_medication_review(
+        raw: dict[str, Any] | None, case: CaseV1
+    ) -> tuple[MedicationReview | None, list[Violation]]:
+        """The medication review, judged by the strict contract after the allowed shape repairs (see
+        medication_shape). Fixed codes only, so a failure can be sent back to the model as a correction."""
+        try:
+            review = MedicationReview.model_validate(normalize_medication_review(raw, case) or {})
+        except ValidationError:
+            return None, [Violation("medication_review_invalid")]
+        found = errors(validate_medication_review(review, case, set()))
+        return (None, found) if found else (review, [])
 
     async def _invoke_with_transient_retries(
         self, request: GatewayRequest[Any], deadline: float, agent_id: str
