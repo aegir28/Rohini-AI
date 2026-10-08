@@ -59,7 +59,7 @@ export type EvidenceData = z.infer<typeof S.EvidenceDataSchema>;
 export type SynthesisItem = z.infer<typeof S.SynthesisItemSchema>;
 export type Synthesis = z.infer<typeof S.SynthesisSchema>;
 
-// ── Report (report.v1) ───────────────────────────────────
+// ── Report (report.v2) ───────────────────────────────────
 export type ReportItem = z.infer<typeof S.ReportItemSchema>;
 export type ReportSectionType = z.infer<typeof S.ReportSectionTypeSchema>;
 export type ReportSection = z.infer<typeof S.ReportSectionSchema>;

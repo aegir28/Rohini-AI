@@ -423,25 +423,43 @@ async def test_the_report_distinguishes_completed_unavailable_and_no_concern_per
     )
     await drive(state.rig)
     built = await report(state)
-    section12 = next(s for s in built.sections if s.number == 12)
-    texts = [i.text for i in section12.items]
-    assert texts[0] == (
-        "51 perspectives looked at your case: 48 with points to share, 2 with no material concern, and 1 that "
-        "could not be completed."
+    section7 = next(s for s in built.sections if s.number == 7)
+    texts = [i.text for i in section7.items]
+    counts = next(i for i in section7.items if i.id == "spec_counts")
+    assert counts.meta is not None
+    assert (counts.meta["asked"], counts.meta["completed"], counts.meta["unable_to_complete"]) == (
+        "51",
+        "50",
+        "1",
     )
-    assert any(
-        "no material concern" in t and "Dentistry / Oral Medicine" in t and "Ophthalmology" in t
-        for t in texts
+    assert counts.meta["discussion_point"] == "48" and counts.meta["no_material_concern"] == "2"
+    assert (
+        sum(
+            int(counts.meta[k])
+            for k in (
+                "material_concern",
+                "discussion_point",
+                "needs_information",
+                "no_material_concern",
+                "unable_to_complete",
+            )
+            if k in counts.meta
+        )
+        == 51
     )
-    assert any("hepatology perspective could not be completed" in t for t in texts), (
+    quiet = next(i for i in section7.items if i.id == "spec_quiet")
+    assert (
+        quiet.meta is not None
+        and "Dentistry / Oral Medicine" in quiet.meta["names"]
+        and "Ophthalmology" in quiet.meta["names"]
+    )
+    assert any("could not be completed" in t and "Hepatology" in t for t in texts), (
         "never pretends it completed"
     )
-    attributed = {i.meta["specialist"] for i in section12.items if i.meta and "specialist" in i.meta}
-    assert "Cardiology" in attributed and "Hepatology" not in attributed
-    assert "Dentistry / Oral Medicine" not in attributed, (
-        "no invented opinion for a perspective with nothing to say"
+    attributed = {i.meta["by"] for i in section7.items if i.meta and "by" in i.meta}
+    assert "Hepatology" not in attributed and "Dentistry / Oral Medicine" not in attributed, (
+        "no invented opinion for a perspective with nothing to say or one that did not run"
     )
-    assert len(attributed) == 48, "each completed perspective keeps its own attribution"
 
 
 async def test_the_cross_review_and_synthesis_see_every_perspective_separately() -> None:

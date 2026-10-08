@@ -1,4 +1,4 @@
-"""An over-limit section (the timeline, section 3) is simplified safely when it can be, and left as it is when it
+"""An over-limit section (a long section 3) is simplified safely when it can be, and left as it is when it
 cannot. The thresholds (8.0 overall, 10.0 per section) are not touched; a rewrite is kept only if it keeps every
 number and negation, adds none, is not cut down to a stub, makes the section easier and stays safe."""
 
@@ -66,8 +66,19 @@ async def hard_report(rig: Rig, count: int = N) -> PatientReport:
     await drive(rig)
     built = await rig.service.final_report(rig.run_id)
     assert built is not None
+    # The test rig names its documents by a long id, which reads hard; give the sources plain titles so the only
+    # over-limit section is the one under test.
+    plain = [
+        i.model_copy(update={"text": "Your case records."}) if i.kind != "template" else i
+        for i in built.sections[10].items
+    ]
     sections = [
-        s.model_copy(update={"items": entries(count)}) if s.number == 3 else s for s in built.sections
+        s.model_copy(update={"items": entries(count)})
+        if s.number == 3
+        else s.model_copy(update={"items": plain})
+        if s.number == 11
+        else s
+        for s in built.sections
     ]
     return built.model_copy(update={"sections": sections})
 

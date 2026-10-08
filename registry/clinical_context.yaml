@@ -1,0 +1,149 @@
+# General background the report uses to explain a result or a gap in plain words. It is NOT a fact about any person
+# and never a diagnosis, a dose, or a reason a person takes a medicine: the report states a medicine's purpose only
+# when the person's own records say so. Wording is neutral and short (it is read by non-medical people).
+#
+# `tests`      what a test is, why a doctor looks at it, which medicine groups a doctor usually looks at it for
+#              (`reviewed_with`), and which of a person's described symptoms it can help a doctor understand
+#              (`symptoms`, keys of `symptom_groups`).
+# `medicine_groups`  names (lower case, generic) that belong to a group. Matching is by the first word(s) of a
+#              documented medicine name.
+# `monitoring` the tests a doctor usually reviews alongside a medicine group or a single medicine. A test listed
+#              here and absent from the records is raised as "ask whether this has been checked", with this text.
+version: 1
+
+symptom_groups:
+  tiredness: [tired, tiredness, fatigue, fatigued, exhausted, exhaustion, weakness, lethargy, low energy]
+  breathlessness: [breathless, breathlessness, "short of breath", "shortness of breath", dyspnea, dyspnoea, "out of breath"]
+  chest_discomfort: ["chest pain", "chest tightness", "chest discomfort", palpitations]
+  thirst_urination: [thirst, thirsty, "passing urine", polyuria, "frequent urination"]
+  dizziness: [dizzy, dizziness, lightheaded, giddy, faint, fainting]
+  swelling: [swelling, swollen, oedema, edema]
+
+tests:
+  hba1c:
+    name: HbA1c
+    short: HbA1c
+    aliases: [hba1c, "hb a1c", a1c, "glycated hemoglobin", "glycosylated hemoglobin", "glycated haemoglobin"]
+    role: "It shows the average blood sugar over about the last 2 to 3 months."
+    why_for_treatment: "Doctors use it to see how well a diabetes treatment is working."
+    reviewed_with: [diabetes]
+    symptoms: [tiredness, thirst_urination]
+  blood_glucose:
+    name: Blood sugar (glucose)
+    short: blood sugar
+    aliases: [glucose, "blood sugar", "fasting glucose", "fasting blood sugar", "random glucose", "random blood sugar", fbs, rbs, ppbs, "postprandial glucose"]
+    role: "It shows the blood sugar at the moment the blood was taken."
+    why_for_treatment: "Doctors read it together with the HbA1c to understand blood sugar control."
+    reviewed_with: [diabetes]
+    symptoms: [tiredness, thirst_urination]
+  kidney_function:
+    name: Kidney function (creatinine or eGFR)
+    short: kidney function
+    aliases: [creatinine, egfr, "e-gfr", gfr, "serum creatinine", urea, bun, "blood urea", "kidney function", "renal function"]
+    role: "It shows how well the kidneys clear waste from the blood."
+    why_for_treatment: "Doctors look at it when they decide whether some medicines, including metformin, still suit a person."
+    reviewed_with: [diabetes, kidney_reviewed]
+    symptoms: [tiredness, swelling]
+  liver_tests:
+    name: Liver tests (ALT, AST)
+    plural: true
+    short: liver tests
+    aliases: [alt, ast, sgpt, sgot, alp, "alkaline phosphatase", bilirubin, ggt, "liver function", "liver enzymes", "liver test", "liver tests"]
+    role: "They show how the liver is doing."
+    why_for_treatment: "Doctors check them when a person takes medicines that the liver processes, such as statins."
+    reviewed_with: [statin]
+    symptoms: [tiredness]
+  lipid_profile:
+    name: Cholesterol (lipid profile)
+    short: cholesterol
+    aliases: [cholesterol, ldl, hdl, triglycerides, "total cholesterol", "lipid profile", lipids, "lipid panel"]
+    role: "It shows the fats in the blood, including LDL and HDL cholesterol."
+    why_for_treatment: "Doctors use it to see how well a cholesterol treatment is working."
+    reviewed_with: [statin]
+    symptoms: []
+  hemoglobin:
+    name: Hemoglobin
+    short: hemoglobin
+    aliases: [hemoglobin, haemoglobin, hb, hgb, "complete blood count", cbc, "full blood count"]
+    role: "It measures the part of the blood that carries oxygen."
+    why_for_treatment: "Doctors look at it when a person feels tired or breathless, because a low level can be one reason."
+    reviewed_with: []
+    symptoms: [tiredness, breathlessness, dizziness]
+  blood_pressure:
+    name: Blood pressure
+    short: blood pressure
+    aliases: ["blood pressure", bp, systolic, diastolic]
+    role: "It shows how hard the blood pushes on the walls of the blood vessels."
+    why_for_treatment: "Doctors use it to see how well a blood-pressure treatment is working."
+    reviewed_with: [blood_pressure]
+    symptoms: [dizziness, chest_discomfort, breathlessness]
+  thyroid:
+    name: Thyroid test (TSH)
+    short: thyroid test
+    aliases: [tsh, thyroid, "thyroid function", t3, t4, "free t4"]
+    role: "It shows how well the thyroid gland is working."
+    why_for_treatment: "Doctors use it to see how well a thyroid treatment is working, and look at it when a person feels tired for a long time."
+    reviewed_with: [thyroid_medicine]
+    symptoms: [tiredness]
+  inr:
+    name: Clotting test (INR)
+    short: clotting test (INR)
+    aliases: [inr, "international normalized ratio", "international normalised ratio", "prothrombin time", pt]
+    role: "It shows how long the blood takes to clot."
+    why_for_treatment: "Doctors use it to see how a warfarin-type treatment is working."
+    reviewed_with: [anticoagulant]
+    symptoms: []
+  ecg:
+    name: ECG (heart tracing)
+    short: ECG
+    aliases: [ecg, ekg, electrocardiogram]
+    role: "It records the electrical activity of the heart."
+    why_for_treatment: "Doctors look at it when a person has breathlessness or chest discomfort."
+    reviewed_with: []
+    symptoms: [breathlessness, chest_discomfort, dizziness]
+  echocardiogram:
+    name: Echocardiogram (heart ultrasound)
+    short: echocardiogram
+    aliases: [echo, echocardiogram, "heart ultrasound", "2d echo"]
+    role: "It uses sound waves to show the heart's size and how it pumps."
+    why_for_treatment: "Doctors look at it when a person has breathlessness or swelling."
+    reviewed_with: []
+    symptoms: [breathlessness, swelling]
+  body_size:
+    name: Height, weight and BMI
+    short: height, weight and BMI
+    aliases: [height, weight, bmi, "body mass index"]
+    role: "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol."
+    why_for_treatment: "Doctors read them together with other results; they do not settle a treatment on their own."
+    reviewed_with: []
+    symptoms: []
+
+medicine_groups:
+  diabetes:
+    label: a diabetes medicine
+    names: [metformin, gliclazide, glimepiride, glipizide, glibenclamide, sitagliptin, vildagliptin, linagliptin, saxagliptin, empagliflozin, dapagliflozin, canagliflozin, pioglitazone, repaglinide, liraglutide, semaglutide, dulaglutide, insulin]
+  statin:
+    label: a cholesterol medicine (statin)
+    names: [atorvastatin, rosuvastatin, simvastatin, pravastatin, lovastatin, pitavastatin, fluvastatin]
+  blood_pressure:
+    label: a blood-pressure medicine
+    names: [amlodipine, nifedipine, felodipine, lisinopril, enalapril, ramipril, perindopril, losartan, valsartan, telmisartan, olmesartan, candesartan, metoprolol, atenolol, bisoprolol, carvedilol, nebivolol, hydrochlorothiazide, chlorthalidone, indapamide, diltiazem, verapamil]
+  thyroid_medicine:
+    label: a thyroid medicine
+    names: [levothyroxine, thyroxine, liothyronine, carbimazole, methimazole, propylthiouracil]
+  anticoagulant:
+    label: a blood-thinning medicine (warfarin type)
+    names: [warfarin, acenocoumarol, phenprocoumon]
+  kidney_reviewed:
+    label: a medicine that is reviewed against kidney function
+    names: [lisinopril, enalapril, ramipril, perindopril, losartan, valsartan, telmisartan, olmesartan, candesartan, hydrochlorothiazide, chlorthalidone, indapamide, furosemide, spironolactone]
+
+# What a doctor usually reviews alongside a medicine group (or one medicine). Only these are raised when absent.
+monitoring:
+  diabetes: [hba1c]
+  metformin: [kidney_function]
+  statin: [lipid_profile, liver_tests]
+  blood_pressure: [blood_pressure]
+  kidney_reviewed: [kidney_function]
+  thyroid_medicine: [thyroid]
+  anticoagulant: [inr]

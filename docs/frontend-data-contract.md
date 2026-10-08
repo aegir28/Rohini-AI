@@ -27,7 +27,7 @@ schema; a test fails if a method is missing from it.
 | --- | --- | --- |
 | Canonical structured case | `case.v1` | `CaseV1Schema` (the backend stores it; agents read pseudonymous slices of it) |
 | Specialist report | `specialist_report.v1` | each item of `getPerspectives().reports` |
-| Patient report | `report.v1` | `getReport()` |
+| Patient report | `report.v2` | `getReport()` |
 | Trace | `trace.v1` | `getTrace()` |
 | Analysis run | `run.v1` | `getRun()` |
 

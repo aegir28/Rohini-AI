@@ -1,0 +1,1223 @@
+"""Build the patient-journey analysis from verified artifacts (deterministic; no model; nothing invented).
+
+Inputs: the structured case with its facts, the specialist reports, the cross-review and the synthesis. Output: nodes
+for the twelve report sections (see `journey_models`), each carrying the ids it rests on, plus the outcome of every
+perspective. What the records do not say stays missing: a medicine's purpose is the one the record states, never one
+implied by the medicine's name or by a condition the person describes; a test is raised as "ask whether this has been
+checked" only when a specialist raised it, the case structuring found the gap, or a documented medicine is usually
+reviewed with it (registry/clinical_context.yaml, general background, said to be background).
+"""
+
+import re
+from collections import defaultdict
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, field
+
+from app.docintel.normalize import NormalizedFact
+from app.orchestration import clinical_context as cc
+from app.orchestration.contracts import CaseContext
+from app.orchestration.journey_models import (
+    JOURNEY_SCHEMA_VERSION,
+    S_ISSUES,
+    S_MEDICINES,
+    S_MISSING,
+    S_RECORDS,
+    S_SAFETY,
+    S_SOURCES,
+    S_SPECIALISTS,
+    S_SUMMARY,
+    S_SYMPTOMS,
+    S_TESTS,
+    JourneyAnalysis,
+    JourneyNode,
+    Priority,
+    SpecialistOutcome,
+)
+from app.orchestration.outcomes import classify_all, interpretations, medication_concerns
+from app.orchestration.own_description import is_own_description
+from app.schemas.case import Medication
+from app.schemas.cross_review import CrossReviewData
+from app.schemas.specialist_report import SpecialistReport
+from app.schemas.synthesis import Synthesis
+
+_PRIORITY_ORDER: dict[str, int] = {"high": 0, "medium": 1, "low": 2}
+MAX_ISSUES = 12
+MAX_SPECIALIST_FINDINGS = 8
+_RECORD_VERBS = {
+    "procedure": "A procedure in your records",
+    "surgery": "A surgery in your records",
+    "hospitalization": "A hospital stay in your records",
+    "encounter": "A visit in your records",
+    "history": "Your records mention",
+    "allergy": "An allergy in your records",
+    "treatment_history": "Past treatment in your records",
+    "recommendation": "A recommendation in your records",
+}
+_HIGH_CONCERNS = ("possible_interaction", "possible_duplication", "documented_conflict")
+
+
+@dataclass(frozen=True)
+class JourneyInputs:
+    context: CaseContext
+    reports: Sequence[SpecialistReport] = ()
+    unavailable: Sequence[str] = ()
+    names: Mapping[str, str] = field(default_factory=dict)
+    cross: CrossReviewData | None = None
+    removed_claims: Collection[str] = frozenset()
+    synthesis: Synthesis | None = (
+        None  # the reviewer's verified items: they add to the journey, never replace it
+    )
+
+
+_FIRST_PERSON = (
+    (re.compile(r"\bI am\b"), "you are"),
+    (re.compile(r"\bI\b"), "you"),
+    (re.compile(r"\b[Mm]y\b"), "your"),
+    (re.compile(r"\b[Mm]e\b"), "you"),
+)
+
+
+def plain(label: str) -> str:
+    """A fact's wording turned from the person's own voice into ours ("when I stand up" -> "when you stand up")."""
+    for pattern, repl in _FIRST_PERSON:
+        label = pattern.sub(repl, label)
+    return lower_first(label)
+
+
+_PLAN_PREFIX = re.compile(r"^(?:proposed treatment|treatment plan|plan)\s*:\s*", re.I)
+
+
+def _sym_label(group: str) -> str:
+    """A symptom group's key in plain words ("thirst_urination" -> "thirst and passing urine more often")."""
+    return {"thirst_urination": "thirst and passing urine more often"}.get(group, group.replace("_", " "))
+
+
+@dataclass
+class MedCard:
+    id: str
+    name: str
+    phrase: str
+    source: str  # records | description | both
+    evidence: list[str]
+    missing: list[str]
+    absent_tests: list[str]
+    reason: str | None
+    dose: str | None
+    freq: str | None
+    fact: str
+    conflict: bool
+
+
+@dataclass
+class TestRow:
+    __test__ = False  # not a pytest class
+
+    tid: str | None
+    result: str
+    name: str
+    fact: str
+
+
+@dataclass
+class GapSlot:
+    display: str
+    tid: str | None
+    whys: list[str] = field(default_factory=list)
+    raisers: list[str] = field(default_factory=list)
+    ids: list[str] = field(default_factory=list)
+    meds: list[str] = field(default_factory=list)
+    source: list[str] = field(default_factory=list)
+
+
+# ── small helpers ────────────────────────────────────────────────────────────────────────────────
+def join(items: Sequence[str]) -> str:
+    items = [i for i in items if i]
+    if len(items) <= 1:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def lower_first(text: str) -> str:
+    """Lower-case the first letter unless the first word is an acronym or a mixed-case name (HbA1c, ECG, BMI)."""
+    first = text.split(" ", 1)[0]
+    return text if any(c.isupper() for c in first[1:]) else text[:1].lower() + text[1:]
+
+
+def cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def text_key(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9 ]+", " ", text.lower()).split())
+
+
+def similar(a: str, b: str) -> bool:
+    x, y = set(text_key(a).split()), set(text_key(b).split())
+    return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.8
+
+
+def ev(fact_id: str) -> str:
+    return f"ev_{fact_id}"
+
+
+def _sentence(text: str) -> str:
+    text = text.strip()
+    return text if text.endswith((".", "?", "!")) else text + "."
+
+
+def _when(f: NormalizedFact) -> str:
+    return f" ({lower_first(f.date.text)})" if f.date.text else ""
+
+
+def _value(f: NormalizedFact) -> str:
+    return " ".join(p for p in (f.value, f.unit) if p)
+
+
+def _names_of(text: str) -> list[str]:
+    return [x.strip() for x in re.split(r",| and ", text) if x.strip()]
+
+
+def _med_key(name: str) -> str:
+    return text_key(name).split(" ")[0] if text_key(name) else name.lower()
+
+
+def _node(
+    id: str,
+    section: int,
+    text: str,
+    kind: str,
+    derived: Sequence[str] = (),
+    *,
+    flag: str | None = None,
+    priority: str | None = None,
+    meta: Mapping[str, str] | None = None,
+) -> JourneyNode:
+    """A node; optional fields are left out (never null) as the wire contracts require."""
+    extra: dict[str, object] = {}
+    if flag:
+        extra["flag"] = flag
+    if priority:
+        extra["priority"] = priority
+    return JourneyNode(
+        id=id,
+        section=section,
+        text=text,
+        kind=kind,  # type: ignore[arg-type]
+        derived_from=list(dict.fromkeys(derived)),
+        meta=dict(meta or {}),
+        **extra,  # type: ignore[arg-type]
+    )
+
+
+class _Builder:
+    def __init__(self, inp: JourneyInputs) -> None:
+        self.inp = inp
+        self.ctx = inp.context
+        self.case = inp.context.case
+        self.facts: dict[str, NormalizedFact] = {f.fact_id: f for f in self.ctx.facts if f.verified}
+        self.own = [f for f in self.facts.values() if is_own_description(f.doc_id)]
+        self.rec = [f for f in self.facts.values() if not is_own_description(f.doc_id)]
+        self.nodes: list[JourneyNode] = []
+        self.ids: set[str] = set()
+        self.issues: list[tuple[Priority, str, str, list[str]]] = []  # priority, text, why, derived_from
+        self.symptoms = [f for f in self.facts.values() if f.category == "symptom"]
+        self.conditions = [f for f in self.facts.values() if f.category in ("diagnosis", "condition")]
+        self.removed = set(inp.removed_claims)
+        self.reports = list(inp.reports)
+        self.med_cards: list[MedCard] = []
+        self.test_rows: list[TestRow] = []
+        self.present_tests: set[str] = set()
+        self.symptom_groups: list[str] = []
+
+    # node plumbing
+    def add(self, node: JourneyNode) -> JourneyNode:
+        if node.id not in self.ids:
+            self.ids.add(node.id)
+            self.nodes.append(node)
+        return node
+
+    def issue(self, priority: Priority, text: str, why: str, derived: Sequence[str]) -> None:
+        if not any(similar(text, t) for _, t, _, _ in self.issues):
+            self.issues.append((priority, text, why, list(dict.fromkeys(derived))))
+
+    def _medication_facts(self) -> list[tuple[Medication, NormalizedFact]]:
+        out = []
+        for m in self.case.medications:
+            f = self.facts.get(m.fact_ref)
+            if f is not None:
+                out.append((m, f))
+        return out
+
+    # ═══ 1. case summary ═══
+    def summary(self) -> None:
+        for f in self.symptoms:
+            own = is_own_description(f.doc_id)
+            who = "You describe:" if own else "Your records mention:"
+            self.add(
+                _node(
+                    f"fact_{f.fact_id}",
+                    S_SUMMARY,
+                    _sentence(f"{who} {plain(f.label)}{_when(f)}"),
+                    "patient_fact",
+                    [ev(f.fact_id)],
+                    meta={
+                        "role": "symptom",
+                        "from": "description" if own else "records",
+                        "label": lower_first(f.label),
+                    },
+                )
+            )
+        for f in self.conditions:
+            own = is_own_description(f.doc_id)
+            if own:
+                text = f"You describe: {plain(f.label)}"
+            elif f.certainty == "suspected":
+                text = f"Your records mention {plain(f.label)} as a possibility"
+            else:
+                text = f"Your records document {plain(f.label)}"
+            self.add(
+                _node(
+                    f"fact_{f.fact_id}",
+                    S_SUMMARY,
+                    _sentence(text),
+                    "patient_fact",
+                    [ev(f.fact_id)],
+                    meta={
+                        "role": "condition",
+                        "from": "description" if own else "records",
+                        "label": lower_first(f.label),
+                    },
+                )
+            )
+        listed = [c for c in self.med_cards if c.source != "description"]
+        own_only = [c for c in self.med_cards if c.source == "description"]
+        for group, lead, node_id in (
+            (listed, "The medicines in your records are", "sum_treatment"),
+            (own_only, "You say you also take", "sum_treatment_own"),
+        ):
+            if group:
+                self.add(
+                    _node(
+                        node_id,
+                        S_SUMMARY,
+                        # A long list keeps to names (the doses are in the medicine section) so it stays easy to read.
+                        _sentence(f"{lead} {join([c.phrase if len(group) <= 3 else c.name for c in group])}"),
+                        "patient_fact",
+                        [x for c in group for x in c.evidence],
+                        meta={"role": "treatment"},
+                    )
+                )
+
+    # ═══ 2. what the records show ═══
+    def records(self) -> None:
+        measures: list[NormalizedFact] = []
+        for f in self.rec:
+            if f.category in ("measurement", "vital_sign"):
+                measures.append(f)
+            elif f.category in _RECORD_VERBS:
+                self.add(
+                    _node(
+                        f"fact_{f.fact_id}",
+                        S_RECORDS,
+                        _sentence(f"{_RECORD_VERBS[f.category]}: {f.label}{_when(f)}"),
+                        "patient_fact",
+                        [ev(f.fact_id)],
+                    )
+                )
+        # Symptoms, conditions, medicines and tests have their own sections; the summary names the symptoms and
+        # conditions, so they are not repeated here.
+        if measures:
+            parts = [f"{lower_first(f.label)} {_value(f)}".strip() for f in measures]
+            self.add(
+                _node(
+                    "sum_measurements",
+                    S_RECORDS,
+                    _sentence(f"Measurements in your records: {'; '.join(parts)}"),
+                    "patient_fact",
+                    [ev(f.fact_id) for f in measures],
+                )
+            )
+        for c in self.ctx.conflicts:
+            high = c.kind in ("medication", "lab")
+            text = _sentence(c.description)
+            self.add(
+                _node(
+                    f"conf_{c.id}",
+                    S_RECORDS,
+                    text,
+                    "interpretation",
+                    [ev(x) for x in c.fact_ids],
+                    flag="disagreement",
+                    priority="high" if high else "medium",
+                )
+            )
+            self.issue(
+                "high" if high else "medium",
+                text,
+                "When records disagree, a doctor needs to say which one is right.",
+                [f"conf_{c.id}"],
+            )
+
+    # ═══ 3. medicines ═══
+    def medicines(self) -> None:
+        by_key: dict[str, dict[str, list[tuple[Medication, NormalizedFact]]]] = defaultdict(
+            lambda: {"rec": [], "own": []}
+        )
+        order: list[str] = []
+        for m, f in self._medication_facts():
+            key = _med_key(m.name)
+            if key not in order:
+                order.append(key)
+            by_key[key]["own" if is_own_description(f.doc_id) else "rec"].append((m, f))
+        first_seen = {k: i for i, k in enumerate(order)}
+        order.sort(key=lambda k: (0 if by_key[k]["rec"] else 1, first_seen[k]))
+        own_names = [m.name for m, f in self._medication_facts() if is_own_description(f.doc_id)]
+        registry = cc.load()
+        for key in order:
+            rec, own = by_key[key]["rec"], by_key[key]["own"]
+            m, f = (rec or own)[0]
+            source = "both" if rec and own else ("records" if rec else "description")
+            phrase = " ".join(p for p in (m.name, m.dose, m.freq.lower() if m.freq else None) if p)
+            evidence = [ev(x.fact_id) for _, x in rec + own]
+            missing = [
+                label
+                for label, present in (
+                    ("the reason it is used", m.indication),
+                    ("the dose", m.dose),
+                    ("how often it is taken", m.freq),
+                    ("how long it has been taken", m.duration),
+                )
+                if not present
+            ]
+            related: list[str] = []
+            absent: list[str] = []
+            for tid in cc.monitoring_for(m.name):
+                info = registry.tests[tid]
+                row = next((r for r in self.test_rows if r.tid == tid), None)
+                if row is not None:
+                    related.append(f"{cap(info.short)}: {row.result}")
+                else:
+                    absent.append(tid)
+                    related.append(f"{cap(info.short)}: not in your records")
+            concerns: list[str] = []
+            first_word = text_key(m.name).split(" ")[0]
+            for r in self.reports:
+                for c in medication_concerns(r):
+                    stmt = str(c.get("statement", ""))
+                    if stmt and first_word in stmt.lower() and not any(similar(stmt, x) for x in concerns):
+                        concerns.append(stmt)
+            conflict = any(c.kind == "medication" and f.fact_id in c.fact_ids for c in self.ctx.conflicts)
+            card = MedCard(
+                id=f"med_{m.fact_ref}",
+                name=m.name,
+                phrase=phrase,
+                source=source,
+                evidence=evidence,
+                missing=missing,
+                absent_tests=absent,
+                reason=m.indication,
+                dose=m.dose,
+                freq=m.freq,
+                fact=f.fact_id,
+                conflict=conflict,
+            )
+            self.med_cards.append(card)
+            not_written = "Not written in your records"
+            meta = {
+                "medicine": m.name,
+                "dose": m.dose or not_written,
+                "frequency": m.freq or not_written,
+                "duration": m.duration or not_written,
+                "reason": m.indication or not_written,
+                "reason_documented": "yes" if m.indication else "no",
+                "from": source,
+                "quote": f.snippet,
+                "missing": "; ".join(missing)
+                if missing
+                else "Nothing further is missing about this medicine.",
+                "related_results": "; ".join(related)
+                if related
+                else "No usual follow-up test is on AdvisorAI's background list for this medicine.",
+            }
+            if concerns:
+                meta["points_raised"] = " ".join(concerns[:2])
+            if source == "records" and own_names:
+                meta["note"] = "You did not mention this medicine in your own description."
+            if source == "description":
+                meta["note"] = "You mention this medicine, but it is not in your uploaded records."
+            self.add(_node(card.id, S_MEDICINES, _sentence(phrase), "patient_fact", evidence, meta=meta))
+        unlisted = [c for c in self.med_cards if c.source == "records"]
+        if own_names and unlisted:
+            names = join([c.name for c in unlisted])
+            self.add(
+                _node(
+                    "disc_medicines",
+                    S_RECORDS,
+                    _sentence(
+                        f"In your own description you name {join(own_names)}. Your records also list {names}"
+                    ),
+                    "interpretation",
+                    [x for c in unlisted for x in c.evidence],
+                    flag="disagreement",
+                )
+            )
+            self.issue(
+                "medium",
+                _sentence(f"Your records list {names}, which you did not mention in your own description"),
+                "A doctor should confirm which medicines you really take.",
+                ["disc_medicines"],
+            )
+        noreason = [c for c in self.med_cards if not c.reason]
+        if noreason:
+            self.issue(
+                "medium",
+                _sentence(f"No reason is written in your records for {join([c.name for c in noreason])}"),
+                "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+                [x for c in noreason for x in c.evidence],
+            )
+        for card in self.med_cards:
+            if card.conflict:
+                self.issue(
+                    "high",
+                    _sentence(f"Your records give different details for {card.name}"),
+                    "Different doses or timings in the records need a doctor's answer.",
+                    card.evidence,
+                )
+
+    # ═══ 4. tests ═══
+    def tests(self) -> None:
+        inv = self.case.investigations
+        registry = cc.load()
+        med_names = [m.name for m, _ in self._medication_facts()]
+        symptom_groups: list[str] = []
+        for f in self.symptoms:
+            symptom_groups += cc.symptom_groups_of(f.label)
+        self.symptom_groups = list(dict.fromkeys(symptom_groups))
+        for kind, items in (
+            ("lab", inv.labs),
+            ("imaging", inv.imaging),
+            ("heart tracing", inv.ecg),
+            ("pathology", inv.pathology),
+        ):
+            for it in items:
+                fact = self.facts.get(it.fact_ref)
+                if fact is None or is_own_description(fact.doc_id):
+                    continue
+                result = " ".join(p for p in (it.value, it.impression or it.diagnosis) if p) or (
+                    "No result is written in the record"
+                )
+                tid = cc.match_test(it.name)
+                info = registry.tests.get(tid) if tid else None
+                if tid:
+                    self.present_tests.add(tid)
+                why = info.role if info else "The records do not say why this was done."
+                linked = list(
+                    dict.fromkeys(
+                        n
+                        for n in med_names
+                        if info and set(cc.medicine_groups_of(n)) & set(info.reviewed_with)
+                    )
+                )
+                sym = [s for s in (info.symptoms if info else []) if s in self.symptom_groups]
+                if linked and info:
+                    relation = f"Doctors look at it when they review {join(linked)}. {info.why_for_treatment}"
+                elif sym and info:
+                    relation = f"You describe {join([_sym_label(s) for s in sym])}. {info.why_for_treatment}"
+                elif info:
+                    relation = info.why_for_treatment
+                else:
+                    relation = "The records do not show how this result relates to your treatment."
+                meta = {
+                    "test": it.name,
+                    "result": result,
+                    "date": it.date or "No date in the records",
+                    "why": why,
+                    "relation": relation,
+                    "quote": fact.snippet,
+                    "kind": kind,
+                }
+                if it.reference_range:
+                    meta["reference_range"] = it.reference_range
+                if it.flag:
+                    meta["marked"] = f"The document marks this result as {it.flag}."
+                    self.issue(
+                        "high",
+                        _sentence(f"Your records mark {it.name} ({result}) as {it.flag}"),
+                        "A result the document itself marks as outside the usual range is worth asking about.",
+                        [f"test_{it.fact_ref}"],
+                    )
+                self.test_rows.append(TestRow(tid, result, it.name, it.fact_ref))
+                self.add(
+                    _node(
+                        f"test_{it.fact_ref}",
+                        S_TESTS,
+                        _sentence(f"{it.name}: {result}"),
+                        "patient_fact",
+                        [ev(it.fact_ref)],
+                        meta=meta,
+                    )
+                )
+        measures = [f for f in self.rec if f.category in ("measurement", "vital_sign")]
+        if measures:
+            info = registry.tests["body_size"]
+            result = "; ".join(f"{lower_first(f.label)} {_value(f)}".strip() for f in measures)
+            self.present_tests.add("body_size")
+            for f in measures:
+                tid = cc.match_test(f.label)
+                if tid:
+                    self.present_tests.add(tid)
+            self.add(
+                _node(
+                    "test_measurements",
+                    S_TESTS,
+                    _sentence(f"Measurements: {result}"),
+                    "patient_fact",
+                    [ev(f.fact_id) for f in measures],
+                    meta={
+                        "test": "Height, weight and BMI",
+                        "result": result,
+                        "date": "No date in the records",
+                        "why": info.role,
+                        "relation": info.why_for_treatment,
+                        "quote": measures[0].snippet,
+                        "kind": "measurement",
+                    },
+                )
+            )
+
+    # ═══ 5. missing information ═══
+    def missing(self) -> None:
+        registry = cc.load()
+        slots: dict[str, GapSlot] = {}
+
+        def slot(key: str, display: str, tid: str | None) -> GapSlot:
+            if key not in slots:
+                slots[key] = GapSlot(display=display, tid=tid)
+            return slots[key]
+
+        for r in self.reports:
+            for m in r.missing_info:
+                tid = cc.match_test(m.item)
+                if tid and tid in self.present_tests:
+                    continue
+                s = slot(
+                    tid or text_key(m.item),
+                    registry.tests[tid].name if tid else m.item.strip().rstrip("."),
+                    tid,
+                )
+                s.whys.append(m.why_it_matters)
+                s.raisers.append(r.name)
+                s.ids.append(f"miss_{r.specialist}_{m.id}")
+        for card in self.med_cards:
+            for tid in card.absent_tests:
+                if tid in self.present_tests:
+                    continue
+                s = slot(tid, registry.tests[tid].name, tid)
+                s.meds.append(card.name)
+                s.ids.append(f"gapmon_{card.fact}_{tid}")
+                s.source.append(card.id)
+                s.whys.append(registry.tests[tid].why_for_treatment)
+        for s in slots.values():
+            info = registry.tests[s.tid] if s.tid else None
+            meds = list(dict.fromkeys(s.meds))
+            raisers = list(dict.fromkeys(s.raisers))
+            whys = [w for w in s.whys if w]
+            why = whys[0] if whys else "It could change how your doctor reads the rest of your records."
+            if info and not meds:
+                meds = [
+                    c.name
+                    for c in self.med_cards
+                    if set(cc.medicine_groups_of(c.name)) & set(info.reviewed_with)
+                ]
+            sym = [x for x in (info.symptoms if info else []) if x in self.symptom_groups]
+            if meds:
+                decision = f"Your doctor's review of {join(meds)}: whether it still suits you."
+            elif sym:
+                decision = f"How your doctor understands {join([_sym_label(x) for x in sym])}."
+            else:
+                decision = "How completely your doctor can review your case."
+            lead = f"{s.display}: not found in your records"
+            if meds and not raisers:
+                lead += f". Doctors usually look at it when they review {join(meds)}"
+            node_id = (
+                f"j_{s.ids[0]}"
+                if s.ids and s.ids[0].startswith("miss_")
+                else f"gap_{text_key(s.tid or s.display).replace(' ', '_')[:40]}"
+            )
+            derived = [i for i in s.ids if not i.startswith("gapmon_")] + s.source
+            priority: Priority = "medium" if (meds or len(raisers) >= 2) else "low"
+            short = info.short if info else lower_first(s.display)
+            plural = info.plural if info else (short.endswith("s") and not short.endswith("ss"))
+            self.add(
+                _node(
+                    node_id,
+                    S_MISSING,
+                    _sentence(lead),
+                    "interpretation",
+                    derived,
+                    flag="missing",
+                    priority=priority,
+                    meta={
+                        "item": s.display,
+                        "short": short,
+                        "why": why,
+                        "decision": decision,
+                        "question": (
+                            f"{'Have' if plural else 'Has'} my {short} been checked recently, "
+                            "and what did it show?"
+                        ),
+                        "raised_by": join(raisers) if raisers else "A review of your medicines",
+                    },
+                )
+            )
+            are = "are" if plural else "is"
+            self.issue(priority, _sentence(f"Your {short} {are} not in your records"), why, [node_id])
+        for i, g in enumerate(self.case.missing_information):
+            low = g.item.lower()
+            shown, ask = g.item, f"Where in my records is this written: {lower_first(g.item)}?"
+            decision, priority = "How your results fit together in time.", "low"
+            if mt := re.match(r"the documented purpose of: (.+)", g.item, re.I):
+                shown = f"The reason for using {join(_names_of(mt.group(1)))} is not written in your records"
+                ask = "What is each of my medicines for, and where is that written in my records?"
+                decision, priority = (
+                    "Whether each medicine is still the right one for your documented condition.",
+                    "medium",
+                )
+            elif mt := re.match(r"the frequency of: (.+)", g.item, re.I):
+                shown = f"How often to take {join(_names_of(mt.group(1)))} is not written in your records"
+                ask = "How often should I be taking each of my medicines?"
+                decision = "Whether the dose you take matches what was prescribed."
+            elif mt := re.match(r"the dose of: (.+)", g.item, re.I):
+                shown = f"The dose of {join(_names_of(mt.group(1)))} is not written in your records"
+                ask = "What dose of each of my medicines am I meant to be taking?"
+                decision = "Whether the dose you take matches what was prescribed."
+            elif low.startswith("dates for"):
+                shown = g.item.replace("finding(s)", "findings").replace(
+                    "1 documented findings", "1 documented finding"
+                )
+                ask = "Can the missing dates in my records be filled in so my results can be placed in time?"
+            elif "could not be read" in low:
+                decision, priority = "What those documents might add to your case.", "medium"
+                ask = "Could the documents that could not be read be provided in a readable form?"
+            self.add(
+                _node(
+                    f"cmiss_{i}",
+                    S_MISSING,
+                    _sentence(shown),
+                    "interpretation",
+                    [],
+                    flag="missing",
+                    priority=priority,
+                    meta={
+                        "item": g.item,
+                        "short": lower_first(shown),
+                        "why": g.why_matters,
+                        "decision": decision,
+                        "question": ask,
+                        "raised_by": "A check of your records",
+                    },
+                )
+            )
+
+        if not self.facts:
+            self.add(
+                _node(
+                    "gap_records",
+                    S_MISSING,
+                    "No medical details could be read from your records or your description",
+                    "interpretation",
+                    [],
+                    flag="missing",
+                    priority="high",
+                    meta={
+                        "item": "Readable medical records",
+                        "short": "readable medical records",
+                        "why": "Without them, no one can check your medicines, tests or symptoms.",
+                        "decision": "Whether a useful review of your case is possible at all.",
+                        "question": "Which records do you need from me to review my case?",
+                        "raised_by": "A check of your records",
+                    },
+                )
+            )
+            self.issue(
+                "high",
+                "No medical details could be read from your records or your description.",
+                "Without them, no one can check your medicines, tests or symptoms.",
+                ["gap_records"],
+            )
+
+    # ═══ 6. symptoms and treatment ═══
+    def symptoms_and_treatment(self) -> None:
+        sym_ids = [ev(f.fact_id) for f in self.symptoms]
+        if self.symptoms:
+            self.add(
+                _node(
+                    "rel_symptoms",
+                    S_SYMPTOMS,
+                    _sentence(
+                        "Your symptoms, in your records or your own description: "
+                        + join([plain(f.label) for f in self.symptoms])
+                    ),
+                    "patient_fact",
+                    sym_ids,
+                )
+            )
+        cond_ids = [ev(f.fact_id) for f in self.conditions]
+        listed = [c for c in self.med_cards if c.source != "description"] or self.med_cards
+        med_ids = [x for c in listed for x in c.evidence]
+        with_reason = [c for c in listed if c.reason]
+        for c in with_reason:
+            self.add(
+                _node(
+                    f"rel_reason_{c.fact}",
+                    S_SYMPTOMS,
+                    _sentence(f"Your records give “{c.reason}” as the reason for {c.name}"),
+                    "patient_fact",
+                    c.evidence,
+                )
+            )
+        if listed and len(with_reason) < len(listed):
+            cond = [plain(f.label) for f in self.conditions]
+            lead = f"You describe {join(cond)}. " if cond else ""
+            unexplained = [c for c in listed if not c.reason]
+            what = "what each one is for" if len(unexplained) > 1 else "what it is for"
+            tail = " So they do not show which medicine is for which condition." if cond else ""
+            self.add(
+                _node(
+                    "rel_none",
+                    S_SYMPTOMS,
+                    f"{lead}Your records list {join([c.name for c in listed])}. "
+                    f"They do not say {what}.{tail}",
+                    "interpretation",
+                    med_ids + cond_ids + sym_ids,
+                    flag="uncertain",
+                    priority="medium",
+                )
+            )
+        if self.symptoms and listed:
+            self.add(
+                _node(
+                    "rel_cannot",
+                    S_SYMPTOMS,
+                    "Your records alone cannot show whether your symptoms fit your treatment. "
+                    "They cannot show whether another cause should be considered. A doctor needs to look at this.",
+                    "interpretation",
+                    sym_ids + med_ids,
+                    flag="uncertain",
+                    priority="medium",
+                )
+            )
+            self.issue(
+                "medium",
+                "Your records do not show whether your symptoms fit your current treatment.",
+                "Only a doctor who examines you can judge this.",
+                ["rel_cannot"],
+            )
+        if self.symptoms and not listed:
+            self.add(
+                _node(
+                    "rel_notreatment",
+                    S_SYMPTOMS,
+                    "No medicine is listed in your records, so there is no treatment here to compare your "
+                    "symptoms with. A doctor needs to look at what could explain them.",
+                    "interpretation",
+                    sym_ids,
+                    flag="uncertain",
+                    priority="medium",
+                )
+            )
+        registry = cc.load()
+        for row in self.test_rows:
+            if not row.tid:
+                continue
+            sym = [s for s in registry.tests[row.tid].symptoms if s in self.symptom_groups]
+            if sym:
+                self.add(
+                    _node(
+                        f"rel_test_{row.fact}",
+                        S_SYMPTOMS,
+                        _sentence(
+                            f"{row.name} ({row.result}) is a result doctors look at when a person has "
+                            f"{join([_sym_label(s) for s in sym])}. This is general background; "
+                            "the records do not say how it relates to your symptoms"
+                        ),
+                        "interpretation",
+                        [ev(row.fact), *sym_ids],
+                        flag="uncertain",
+                    )
+                )
+        for f in self.facts.values():
+            if f.category in ("recommendation", "treatment_history"):
+                self.add(
+                    _node(
+                        f"rel_plan_{f.fact_id}",
+                        S_SYMPTOMS,
+                        _sentence(
+                            f"The plan in your records is {lower_first(_PLAN_PREFIX.sub('', f.label))}{_when(f)}"
+                        ),
+                        "patient_fact",
+                        [ev(f.fact_id)],
+                    )
+                )
+        if listed:
+            gaps = [c.name for c in listed if c.missing]
+            count = {1: "one medicine", 2: "two medicines", 3: "three medicines"}.get(
+                len(listed), f"{len(listed)} medicines"
+            )
+            detail = " For each one, some details are missing." if gaps else ""
+            self.add(
+                _node(
+                    "rel_treatment",
+                    S_SYMPTOMS,
+                    f"Your records list {count}: {join([c.name for c in listed])}.{detail} "
+                    "Ask your doctor what evidence supports each medicine and its dose.",
+                    "interpretation",
+                    med_ids,
+                    priority="medium",
+                )
+            )
+
+    # ═══ 7. specialists ═══
+    def specialists(self) -> list[SpecialistOutcome]:
+        outcomes = classify_all(
+            self.reports,
+            self.inp.unavailable,
+            dict(self.inp.names),
+            self.removed,
+            data_available=bool(self.facts),
+        )
+        by_outcome: dict[str, list[SpecialistOutcome]] = defaultdict(list)
+        for o in outcomes:
+            by_outcome[o.outcome].append(o)
+        counts = {k: len(v) for k, v in by_outcome.items()}
+        ran = [o for o in outcomes if o.outcome != "unable_to_complete"]
+        if outcomes:
+            self.add(
+                _node(
+                    "spec_counts",
+                    S_SPECIALISTS,
+                    f"{len(outcomes)} reviews were asked and {len(ran)} completed. "
+                    f"{counts.get('material_concern', 0)} raised a material concern, "
+                    f"{counts.get('discussion_point', 0)} raised a point to discuss, "
+                    f"{counts.get('needs_information', 0)} needed more information, "
+                    f"{counts.get('no_material_concern', 0)} found nothing to raise and "
+                    f"{counts.get('unable_to_complete', 0)} could not be completed.",
+                    "interpretation",
+                    [r.id for r in self.reports][:50],
+                    meta={k: str(v) for k, v in counts.items()}
+                    | {"asked": str(len(outcomes)), "completed": str(len(ran))},
+                )
+            )
+        # Meaningful findings: interpretations (not repeated record facts), merged across perspectives.
+        merged: list[tuple[str, int, list[str], list[str]]] = []  # text, importance rank, names, ids
+        for r in self.reports:
+            for f in interpretations(r, self.removed):
+                pid = f"persp_{r.specialist}_{f.id}"
+                rank = {"high": 0, "medium": 1, "low": 2}[f.importance]
+                hit = next((i for i, m in enumerate(merged) if similar(m[0], f.statement)), None)
+                if hit is None:
+                    merged.append((f.statement, rank, [r.name], [pid]))
+                else:
+                    t, rk, ns, ids = merged[hit]
+                    merged[hit] = (t, min(rk, rank), [*ns, r.name], [*ids, pid])
+        merged.sort(key=lambda m: (m[1], -len(m[2])))
+        for text, rank, names, ids in merged[:MAX_SPECIALIST_FINDINGS]:
+            names = list(dict.fromkeys(names))
+            priority: Priority = ("high", "medium", "low")[rank]
+            self.add(
+                _node(
+                    f"j_{ids[0]}",
+                    S_SPECIALISTS,
+                    _sentence(text),
+                    "interpretation",
+                    ids,
+                    priority=priority,
+                    meta={
+                        "by": join(names),
+                        "outcome": "material_concern" if rank == 0 else "discussion_point",
+                    },
+                )
+            )
+            if (
+                rank == 0
+            ):  # lower-rated points stay in the specialist section; only a material concern is also an issue
+                self.issue(priority, _sentence(text), f"Raised by {join(names)}.", [f"j_{ids[0]}"])
+        # Medicine concerns (evidence-checked by contract) from any perspective.
+        seen: list[str] = []
+        for r in self.reports:
+            for c in medication_concerns(r):
+                stmt = str(c.get("statement", ""))
+                if not stmt or any(similar(stmt, x) for x in seen):
+                    continue
+                seen.append(stmt)
+                high = c.get("kind") in _HIGH_CONCERNS
+                refs = c.get("fact_refs")
+                node_id = f"medconcern_{r.specialist}_{c.get('id')}"
+                self.add(
+                    _node(
+                        node_id,
+                        S_SPECIALISTS,
+                        _sentence(stmt),
+                        "interpretation",
+                        [ev(x) for x in refs if isinstance(x, str)] if isinstance(refs, list) else [],
+                        priority="high" if high else "medium",
+                        meta={"by": r.name, "outcome": "material_concern" if high else "discussion_point"},
+                    )
+                )
+                if high:
+                    self.issue("high", _sentence(stmt), f"Raised by {r.name}.", [node_id])
+        # Disagreements between perspectives are kept, never settled. Two perspectives that report the same conflict
+        # make one entry.
+        if self.inp.cross:
+            seen_topics: list[str] = []
+            for row in self.inp.cross.rows:
+                if row.relationship not in ("disagreement", "medication_conflict"):
+                    continue
+                if any(similar(row.topic, t) for t in seen_topics):
+                    continue
+                seen_topics.append(row.topic)
+                high = row.relationship == "medication_conflict"
+                topic = row.topic.strip().rstrip(".")
+                self.add(
+                    _node(
+                        f"j_{row.id}",
+                        S_SPECIALISTS,
+                        _sentence(f"The reviews differ: {lower_first(topic)}. Both views are kept"),
+                        "interpretation",
+                        [row.id],
+                        flag="disagreement",
+                        priority="high" if high else "medium",
+                        meta={"outcome": "disagreement", "topic": topic},
+                    )
+                )
+                already = any(
+                    set(row.item_ids) & set(c.fact_ids) or similar(topic, c.description)
+                    for c in self.ctx.conflicts
+                )
+                if not already:  # a conflict in the records is already an issue of its own
+                    self.issue(
+                        "high" if high else "medium",
+                        _sentence(f"The reviews differ: {lower_first(topic)}"),
+                        "AdvisorAI does not choose between them; ask a doctor to explain.",
+                        [f"j_{row.id}"],
+                    )
+        quiet = by_outcome.get("no_material_concern", [])
+        if quiet:
+            self.add(
+                _node(
+                    "spec_quiet",
+                    S_SPECIALISTS,
+                    _sentence(f"{len(quiet)} reviews found nothing to raise from the information available"),
+                    "interpretation",
+                    [o.report_id for o in quiet if o.report_id][:50],
+                    meta={"names": join([o.name for o in quiet]), "outcome": "no_material_concern"},
+                )
+            )
+        needs = by_outcome.get("needs_information", [])
+        if needs:
+            self.add(
+                _node(
+                    "spec_needs",
+                    S_SPECIALISTS,
+                    _sentence(f"{len(needs)} reviews needed more information before they could judge"),
+                    "interpretation",
+                    [o.report_id for o in needs if o.report_id][:50],
+                    flag="missing",
+                    meta={"names": join([o.name for o in needs]), "outcome": "needs_information"},
+                )
+            )
+        return outcomes
+
+    # ═══ the reviewer's verified items, placed by what they are ═══
+    def reviewed(self) -> None:
+        if self.inp.synthesis is None:
+            return
+        target = {
+            "fact": S_RECORDS,
+            "interpretation": S_ISSUES,
+            "clarification": S_ISSUES,
+            "medication": S_ISSUES,
+            "disagreement": S_ISSUES,
+            "agreement": S_SPECIALISTS,
+            "missing": S_MISSING,
+            "uncertainty": S_SAFETY,
+            "proposal": S_SYMPTOMS,
+        }
+        for item in self.inp.synthesis.items:
+            section = target.get(item.group)
+            if section is None:
+                continue
+            twin = next((n for n in self.nodes if similar(item.text, n.text)), None)
+            if twin is not None:
+                # Already said, in the words of the record: the reviewer's item is kept as a source of that entry,
+                # so what it traces to (and the questions about it) stay reachable.
+                if (
+                    item.group in ("missing", "uncertainty", "disagreement")
+                    and item.id not in twin.derived_from
+                ):
+                    self.nodes[self.nodes.index(twin)] = twin.model_copy(
+                        update={"derived_from": [*twin.derived_from, item.id]}
+                    )
+                continue
+            if item.group == "disagreement" and any(
+                n.meta.get("outcome") == "disagreement" for n in self.nodes
+            ):
+                continue  # kept above, with both views
+            if item.group == "fact" and len(item.text.split()) < 4:
+                continue
+            self.add(
+                _node(
+                    item.id,
+                    section,
+                    _sentence(item.text),
+                    "patient_fact" if item.kind == "patient_fact" else "interpretation",
+                    item.derived_from,
+                    flag=item.flag,
+                    priority=(item.impact or "medium") if section == S_ISSUES else None,
+                    meta={"from": "review", "group": item.group},
+                )
+            )
+
+    # ═══ 11/12. sources and what cannot be determined ═══
+    def sources(self) -> None:
+        by_doc: dict[str, list[NormalizedFact]] = defaultdict(list)
+        for f in self.facts.values():
+            by_doc[f.doc_id].append(f)
+        n = 0
+        for doc_id, fs in sorted(by_doc.items(), key=lambda kv: (not is_own_description(kv[0]), kv[0])):
+            pages = sorted({f.page for f in fs})
+            shown = join([str(p) for p in pages])
+            if is_own_description(doc_id):
+                text = f"Your own description of your case (page {shown})."
+            else:
+                n += 1
+                text = f"Your uploaded document {n} ({'page' if len(pages) == 1 else 'pages'} {shown})."
+            self.add(
+                _node(
+                    f"src_{doc_id}",
+                    S_SOURCES,
+                    text,
+                    "patient_fact",
+                    [ev(f.fact_id) for f in fs],
+                    meta={"doc_id": doc_id, "pages": ", ".join(str(p) for p in pages), "facts": str(len(fs))},
+                )
+            )
+
+    def uncertainty(self) -> None:
+        listed = [c for c in self.med_cards if c.source != "description"] or self.med_cards
+        cannot: list[str] = []
+        if any(not c.reason for c in listed):
+            cannot.append("why each medicine is used")
+        if listed:
+            cannot.append("whether each dose is right for you")
+        if self.symptoms and listed:
+            cannot.append("whether your symptoms fit your treatment")
+        if cannot:
+            self.add(
+                _node(
+                    "unc_cannot",
+                    S_SAFETY,
+                    _sentence(f"From your records alone, AdvisorAI cannot tell {join(cannot)}"),
+                    "interpretation",
+                    [x for c in listed for x in c.evidence] + [ev(f.fact_id) for f in self.symptoms],
+                    flag="uncertain",
+                )
+            )
+        gaps = [n for n in self.nodes if n.section == S_MISSING]
+        if gaps:
+            self.add(
+                _node(
+                    "unc_missing",
+                    S_SAFETY,
+                    f"{len(gaps)} {'item is' if len(gaps) == 1 else 'items are'} missing from your records. "
+                    "They are listed in the section on missing information, with the question to ask for each.",
+                    "interpretation",
+                    [g.id for g in gaps],
+                    flag="missing",
+                )
+            )
+        seen: list[str] = []
+        for r in self.reports:
+            for u in r.uncertainties:
+                if u.impact == "low" or len(seen) >= 4 or any(similar(u.text, x) for x in seen):
+                    continue
+                seen.append(u.text)
+                self.add(
+                    _node(
+                        f"j_unc_{r.specialist}_{u.id}",
+                        S_SAFETY,
+                        _sentence(f"The {r.name} perspective was unsure: {u.text}"),
+                        "interpretation",
+                        [f"unc_{r.specialist}_{u.id}"],
+                        flag="uncertain",
+                    )
+                )
+        shown_notes = [
+            n
+            for n in self.ctx.uncertainties
+            if not (
+                (fact := self.facts.get(n.fact_id)) is not None
+                and is_own_description(fact.doc_id)
+                and n.text.startswith(("the date", "low extraction"))
+            )
+        ]
+        for note in shown_notes[:3]:
+            self.add(
+                _node(
+                    f"func_{note.fact_id}",
+                    S_SAFETY,
+                    _sentence(f"A detail in your records is uncertain: {note.text}"),
+                    "interpretation",
+                    [ev(note.fact_id)],
+                    flag="uncertain",
+                )
+            )
+
+    # ═══ 8. priority list ═══
+    def priorities(self) -> None:
+        ranked = sorted(enumerate(self.issues), key=lambda p: (_PRIORITY_ORDER[p[1][0]], p[0]))[:MAX_ISSUES]
+        for n, (_, (priority, text, why, derived)) in enumerate(ranked, start=1):
+            gap = "not in your records" in text or "No reason" in text
+            self.add(
+                _node(
+                    f"issue_{n}",
+                    S_ISSUES,
+                    text,
+                    "interpretation",
+                    derived,
+                    flag="missing" if gap else None,
+                    priority=priority,
+                    meta={"why": why},
+                )
+            )
+
+
+def build_journey(inp: JourneyInputs) -> JourneyAnalysis:
+    from app.orchestration.journey_questions import build_questions
+
+    b = _Builder(inp)
+    b.tests()  # test rows first: a medicine card lists the related results found in them
+    b.medicines()
+    b.summary()
+    b.records()
+    b.missing()
+    b.symptoms_and_treatment()
+    outcomes = b.specialists()
+    b.sources()
+    b.reviewed()
+    b.uncertainty()
+    b.priorities()
+    questions = build_questions(b.nodes, b.med_cards, inp)
+    counts: dict[str, int] = {f"section_{n}": sum(1 for x in b.nodes if x.section == n) for n in range(1, 13)}
+    counts["medicines"] = len(b.med_cards)
+    counts["tests"] = len(b.test_rows)
+    for o in outcomes:
+        counts[o.outcome] = counts.get(o.outcome, 0) + 1
+    counts["questions"] = len(questions)
+    return JourneyAnalysis(
+        schema_version=JOURNEY_SCHEMA_VERSION,  # type: ignore[arg-type]
+        nodes=b.nodes,
+        outcomes=outcomes,
+        questions=questions,
+        counts=counts,
+    )

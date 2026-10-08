@@ -76,11 +76,11 @@ describe.each(scenarioList.map((sc) => [sc.id, sc] as const))("scenario %s", (_i
     expect(PerspectivesDataSchema.safeParse(buildPerspectives(sc, caseId, runId)).success).toBe(true);
   });
 
-  it("has a valid report.v1 with the 19 sections", () => {
+  it("has a valid report.v2 with the 12 sections", () => {
     const parsed = PatientReportSchema.safeParse(report);
     expect(parsed.success, parsed.success ? "" : JSON.stringify(parsed.error.issues)).toBe(true);
-    expect(report.schema_version).toBe("report.v1");
-    expect(report.sections.map((s) => s.number)).toEqual(Array.from({ length: 19 }, (_, i) => i + 1));
+    expect(report.schema_version).toBe("report.v2");
+    expect(report.sections.map((s) => s.number)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
   });
 
   it("traces every report claim to a valid trace.v1 that ends at a document page", () => {

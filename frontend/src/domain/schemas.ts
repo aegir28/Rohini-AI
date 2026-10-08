@@ -10,7 +10,7 @@ import { z } from "zod";
  * which rejects malformed mock or backend data before it reaches the UI.
  *
  * Versioned contracts carry an explicit `schema_version`:
- *   case.v1 · specialist_report.v1 · report.v1 · trace.v1 · run.v1
+ *   case.v1 · specialist_report.v1 · report.v2 · trace.v1 · run.v1
  *
  * Naming note: this file is the FRONTEND DOMAIN model. It mixes snake_case
  * (`schema_version`, `run_id`, `missing_info`, ...) and the camelCase names the
@@ -23,7 +23,7 @@ import { z } from "zod";
 export const SCHEMA_VERSIONS = {
   case: "case.v1",
   specialistReport: "specialist_report.v1",
-  report: "report.v1",
+  report: "report.v2",
   trace: "trace.v1",
   run: "run.v1",
 } as const;
@@ -297,15 +297,14 @@ export const SynthesisSchema = z.object({
   rubric: z.array(z.object({ factor: z.string(), weight: z.string() })),
 });
 
-// ── Report: report.v1 ────────────────────────────────────
+// ── Report: report.v2 (twelve sections, the patient's journey) ──
 export const ReportSectionTypeSchema = z.enum([
-  "prose",
   "bullets",
   "medicines",
-  "timeline",
-  "perspectives",
-  "agreements",
-  "disagreements",
+  "tests",
+  "missing",
+  "specialists",
+  "priorities",
   "questions",
   "references",
   "disclaimer",
@@ -329,8 +328,8 @@ export const ReportItemSchema = z
   });
 
 export const ReportSectionSchema = z.object({
-  /** 1..19, fixed. */
-  number: z.number().int().min(1).max(19),
+  /** 1..12, fixed. */
+  number: z.number().int().min(1).max(12),
   type: ReportSectionTypeSchema,
   items: z.array(ReportItemSchema),
   questionAudience: QuestionAudienceSchema.optional(),
@@ -348,8 +347,8 @@ export const PatientReportSchema = z
     review_status: z.enum(["ready", "needs_review"]).optional(),
     review_reasons: z.array(z.string().regex(/^[a-z][a-z0-9_]{0,63}$/)).optional(),
   })
-  .refine((r) => r.sections.length === 19 && r.sections.every((s, i) => s.number === i + 1), {
-    message: "a report has exactly the 19 blueprint sections, numbered 1..19 in order",
+  .refine((r) => r.sections.length === 12 && r.sections.every((s, i) => s.number === i + 1), {
+    message: "a report has exactly the 12 blueprint sections, numbered 1..12 in order",
     path: ["sections"],
   });
 
@@ -473,7 +472,8 @@ const TestItem = z.object({
   name: z.string(),
   value: z.string().optional(),
   flag: z.string().optional(),
-  date: IsoDate,
+  /** Only when the document states a readable date: an undated result is still a result. */
+  date: IsoDate.optional(),
   fact_ref: Id,
   // Only what the document states; an unstated field is absent, never inferred.
   unit: z.string().optional(),

@@ -47,7 +47,7 @@ async def test_an_unmet_requirement_marks_the_report_needs_review_and_the_run_pa
     steps = await rig.store.step_statuses(rig.run_id)
     assert steps["final_report"][:2] == ("warning", "reading_level_not_met")
     # The marker is said in plain words in the disclaimer section, not only in a field.
-    assert any("marked for review" in i.text for i in report.sections[18].items)
+    assert any("marked for review" in i.text for i in report.sections[11].items)
 
 
 async def test_needs_review_keeps_the_medically_faithful_content_untouched() -> None:
@@ -59,7 +59,7 @@ async def test_needs_review_keeps_the_medically_faithful_content_untouched() -> 
     assert a is not None and b is not None
 
     def content(r: PatientReport) -> list[list[str]]:
-        return [[i.text for i in s.items] for s in r.sections if s.number != 19]
+        return [[i.text for i in s.items] for s in r.sections if s.number != 12]
 
     assert content(a) == content(b), "only the status and its note differ; no clinical text was changed"
 

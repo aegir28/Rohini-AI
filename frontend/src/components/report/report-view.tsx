@@ -8,18 +8,18 @@ import { cn } from "@/lib/utils";
 import { SectionRenderer } from "./section-renderer";
 
 /**
- * The blueprint's 19 fixed sections stay in the data. People see eight calm
+ * The blueprint's 12 fixed sections follow the patient's journey. People see eight calm
  * groups that open on demand. Group → section numbers:
  */
 export const REPORT_GROUPS: { key: string; sections: number[]; open?: boolean }[] = [
-  { key: "reportGroup.1", sections: [1], open: true },
-  { key: "reportGroup.2", sections: [2, 3], open: true },
-  { key: "reportGroup.3", sections: [4, 5, 6, 7, 8] },
-  { key: "reportGroup.4", sections: [9, 10, 11, 17] },
-  { key: "reportGroup.5", sections: [12, 13, 14] },
-  { key: "reportGroup.6", sections: [15, 16] },
-  { key: "reportGroup.7", sections: [18] },
-  { key: "reportGroup.8", sections: [19] },
+  { key: "reportGroup.1", sections: [1, 2], open: true },
+  { key: "reportGroup.2", sections: [3], open: true },
+  { key: "reportGroup.3", sections: [4] },
+  { key: "reportGroup.4", sections: [5] },
+  { key: "reportGroup.5", sections: [6] },
+  { key: "reportGroup.6", sections: [7, 8] },
+  { key: "reportGroup.7", sections: [9, 10], open: true },
+  { key: "reportGroup.8", sections: [11, 12] },
 ];
 
 export function ReportView({ report, caseId }: { report: PatientReport; caseId: string }) {

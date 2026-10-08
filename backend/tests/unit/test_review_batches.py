@@ -215,7 +215,7 @@ async def test_the_reviews_time_budget_stops_new_batches_and_the_rest_is_carried
 async def test_the_synthesis_stays_valid_for_the_questions_and_the_report_stages() -> None:
     rig = await run51(echo_review)
     report = await rig.service.final_report(rig.run_id)
-    assert report is not None and [s.number for s in report.sections] == list(range(1, 20))
+    assert report is not None and [s.number for s in report.sections] == list(range(1, 13))
     syn = await synthesis_of(rig)
     assert len({i.id for i in syn.synthesis.items}) == len(syn.synthesis.items), (
         "unique syn_ ids across batches"

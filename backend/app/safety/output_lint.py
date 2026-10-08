@@ -159,6 +159,13 @@ def lint_evidence_ids(cited: Iterable[str], known: Collection[str]) -> list[Lint
 # Keys whose string values are identifiers or enums, never prose.
 _NON_PROSE_KEYS = frozenset(
     {
+        "quote",  # a verbatim quote of the person's own document
+        "pages",
+        "facts",
+        "from",
+        "names",
+        "by",
+        "reason_documented",
         "id",
         "ids",
         "schema_version",

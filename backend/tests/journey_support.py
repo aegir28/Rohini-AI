@@ -1,0 +1,173 @@
+"""Synthetic end-to-end cases for the patient-journey report.
+
+Each `Case` is entirely fictional: a document (its pages), the person's own description, the facts a model would
+extract from each, and what chosen specialists would answer. The offline provider is scripted from it, so the REAL
+pipeline (all 51 specialists, verification, cross-review, synthesis, questions, report, trace, PDF) runs end to end
+without a network call. The words of the scripted answers are test data: they exercise plumbing and content rules,
+they are not medical advice."""
+
+import io
+import json
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+from pypdf import PdfReader
+
+from app.agents.registry import SpecialtyRegistry
+from app.ai.types import ModelRequest
+from app.orchestration.policy import OrchestrationPolicy
+from app.orchestration.results import RunResults, parse_results
+from app.reports.patient_pdf import build_patient_pdf
+from tests.docs_support import make_pdf
+from tests.orch_support import DOC, DOC8, Rig, drive, make_rig
+
+OWN8 = "own_desc"
+
+
+def fact(category: str, text: str, snippet: str, page: int = 1, **extra: Any) -> dict[str, Any]:
+    return {
+        "category": category,
+        "text": text,
+        "confidence": "high",
+        "page": page,
+        "snippet": snippet,
+        **extra,
+    }
+
+
+def quiet() -> dict[str, Any]:
+    """A perspective with nothing to add: the specialist prompt's own "no material concern" answer."""
+    return {
+        "status": "complete",
+        "confidence": {"overall": "moderate", "reason": "Nothing in the record points to a concern here."},
+        "findings": [],
+        "uncertainties": [],
+        "missing_info": [],
+        "contradictions": [],
+        "considerations": [],
+        "questions": [],
+        "evidence_refs": [],
+        "limitations": ["No material concern for this perspective based on the available information."],
+    }
+
+
+@dataclass
+class Case:
+    name: str
+    pages: list[str]
+    doc_facts: list[dict[str, Any]]
+    own_text: str
+    own_facts: list[dict[str, Any]] = field(default_factory=list)
+    specialists: dict[str, dict[str, Any]] = field(default_factory=dict)  # id -> specialist answer body
+    failing: set[str] = field(default_factory=set)  # specialists whose answers never validate
+    review_items: list[dict[str, Any]] = field(default_factory=list)
+    model_questions: list[dict[str, Any]] = field(default_factory=list)
+
+    def doc_ref(self, n: int) -> str:
+        return f"f_{DOC8}_{n}"
+
+    def own_ref(self, n: int) -> str:
+        return f"f_{OWN8}_{n}"
+
+
+def _spec_of(request: ModelRequest, focuses: dict[str, str]) -> str | None:
+    text = request.messages[0].content
+    hits = [sid for sid, focus in focuses.items() if focus and focus in text]
+    return hits[0] if len(hits) == 1 else None
+
+
+def default_review(case: Case) -> dict[str, Any]:
+    """The Medication Safety answer when a case does not script one: every listed medicine reviewed, nothing claimed
+    that the record does not state (so each purpose, duration and so on stays "not documented")."""
+    entries = []
+    for ref, facts_ in ((case.doc_ref, case.doc_facts), (case.own_ref, case.own_facts)):
+        for n, f in enumerate(facts_, 1):
+            if f["category"] == "medication":
+                entries.append(
+                    {
+                        "id": f"med_{ref(n)}",
+                        "medication": f["text"].split(" ")[0],
+                        "fact_refs": [ref(n)],
+                        "purpose": {"status": "not_documented"},
+                        "dose": {"status": "not_documented"},
+                        "frequency": {"status": "not_documented"},
+                        "duration": {"status": "not_documented"},
+                    }
+                )
+    return {
+        **quiet(),
+        "medication_review": {
+            "schema_version": "medication_review.v1",
+            "medicines": entries,
+            "concerns": [],
+            "discussion_points": [],
+            "missing_information": [],
+            "limitations": ["Only documented medicines were reviewed."],
+        },
+    }
+
+
+async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> tuple[Rig, RunResults]:
+    registry = SpecialtyRegistry.from_file()
+    focuses = {s.id: s.focus for s in registry.specs()}
+    assert len(set(focuses.values())) == len(focuses), (
+        "specialist focus lines must be unique for the scripted rig"
+    )
+
+    def facts(request: ModelRequest) -> str:
+        body = request.messages[-1].content
+        own = case.own_text[:30] in body
+        return json.dumps({"facts": case.own_facts if own else case.doc_facts})
+
+    def specialist(request: ModelRequest) -> str:
+        sid = _spec_of(request, focuses)
+        if sid in case.failing:
+            return "this is not json"
+        body = case.specialists.get(sid or "") or (
+            default_review(case) if sid == "medication_safety" else quiet()
+        )
+        return json.dumps(body)
+
+    def review(_: ModelRequest) -> str:
+        return json.dumps({"items": case.review_items})
+
+    def questions(_: ModelRequest) -> str:
+        return json.dumps({"questions": case.model_questions})
+
+    rig = await make_rig(
+        responders={
+            "FactsModelOutput": facts,
+            "SpecialistModelOutput:general": specialist,
+            "SpecialistModelOutput:medication": specialist,
+            "ReviewModelOutput": review,
+            "QuestionsModelOutput": questions,
+        },
+        pdf=make_pdf(case.pages),
+        registry=registry,
+        enabled=tuple(registry.enabled_ids()),
+        concern=case.own_text,
+        policy=policy,
+    )
+    await drive(rig)
+    rows = [
+        (a.kind, a.key, a.status, a.payload)
+        for (rid, _k, _key), a in rig.store.artifacts.items()
+        if rid == rig.run_id
+    ]
+    results = parse_results(rig.run_id, uuid.uuid4(), "case_analysis", rows)
+    return rig, results
+
+
+def pdf_text(results: RunResults, titles: dict[str, str] | None = None) -> str:
+    pdf = build_patient_pdf(results, titles or {str(DOC): "Case records.pdf"}, case_code="AC-TEST")
+    return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf)).pages)
+
+
+def section(results: RunResults, number: int) -> list[Any]:
+    assert results.report is not None
+    return next(s for s in results.report.sections if s.number == number).items
+
+
+def texts(results: RunResults, number: int) -> list[str]:
+    return [i.text for i in section(results, number)]

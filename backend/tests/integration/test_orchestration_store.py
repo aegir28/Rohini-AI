@@ -83,7 +83,7 @@ async def test_the_owner_reads_their_artifacts_and_another_user_does_not(
     run_id, _ = await store.create_run(
         owner.user_id, case_id, "key-integration-3", "case_analysis", ["s_one"]
     )
-    await store.put_artifact(run_id, "report", "-", "report.v1", "ok", {"hello": "world"})
+    await store.put_artifact(run_id, "report", "-", "report.v2", "ok", {"hello": "world"})
     sql = text("select count(*) from public.analysis_artifacts where run_id = :r")
     async with database.user_session(owner) as conn:
         assert (await conn.execute(sql, {"r": run_id})).scalar_one() == 1

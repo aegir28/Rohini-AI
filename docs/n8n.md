@@ -193,8 +193,14 @@ every stage / plan / finish call (no body) failed. A Code node signed `sha256(""
 set to Send Body ON / Raw with an empty string does not put an empty body on the wire** (it sends something else), so the
 body the backend hashed was never the body that was signed. The same signed request sent with Send Body OFF, or from a
 Code node through `this.helpers.httpRequest` with no `body` key, is accepted. A manual run of 05 only ever used the begin
-payload, which is why it "worked". The fix is the committed 05: **one Code node signs and sends the same variable**; there
-is no HTTP Request node in 05.
+payload, which is why it "worked".
 
-Also: `this.helpers.httpRequest` rejects with an `AxiosError` whose status is `e.status`. 05 reads
-`e.status || e.statusCode || e.httpCode || e.response.status`, so a 4xx is final and a 5xx / network error is retried.
+### Second production failure: `Task execution timed out after 60 seconds`
+
+n8n Cloud aborts any Code node that runs longer than 60 s. A first fix made 05 sign AND send inside one Code node, so a
+stage that takes more than a minute was killed (executions 243, 263, 264). **No Code node may wait on the network.**
+The committed 05 is therefore: `Sign` (Code, computes the signature) -> `Has body?` -> `Send with body` (HTTP Request,
+Raw, the signed string) or `Send without body` (HTTP Request, Send Body OFF; an empty Raw body is not sent as empty) ->
+`Classify` (Code: 2xx done, 4xx final, 5xx / network error / timeout retried) -> `Retry?` -> `Backoff` (Wait) -> back to
+`Sign`, or `Result`. The HTTP nodes carry the stage's timeout (up to 180 s) and have `On Error: Continue` so a refused
+connection reaches `Classify`. `tests/unit/test_n8n_chain_replay.py` fails if a Code node calls the network or sleeps.

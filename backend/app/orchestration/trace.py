@@ -15,6 +15,7 @@ from app.docintel.contracts import MAX_SNIPPET_CHARS
 from app.docintel.normalize import NormalizedFact
 from app.orchestration import report as report_module
 from app.orchestration.contracts import CaseContext
+from app.orchestration.journey_models import JourneyAnalysis
 from app.orchestration.wire import make
 from app.schemas.common import SourceRef
 from app.schemas.comparison import Comparison
@@ -38,10 +39,18 @@ class TraceSources:
     synthesis: Synthesis | None = None
     questions: Sequence[Question] = ()
     comparison: Comparison | None = None
+    journey: JourneyAnalysis | None = None
+
+
+_ALIAS_PREFIXES = ("ev_", "med_", "test_", "fact_")
 
 
 def _bare(identifier: str) -> str:
-    return identifier.removeprefix("ev_")
+    """A fact id, with any alias a report line uses for it (evidence, medicine, test, fact) removed."""
+    for prefix in _ALIAS_PREFIXES:
+        if identifier.startswith(prefix):
+            return identifier.removeprefix(prefix)
+    return identifier
 
 
 class Tracer:
@@ -68,6 +77,7 @@ class Tracer:
         self.rows = {r.id: r for r in s.cross.rows} if s.cross else {}
         self.questions = {q.id: q for q in s.questions}
         self.comparison = {r.id: r for r in s.comparison.rows} if s.comparison else {}
+        self.journey = {n.id: n for n in s.journey.nodes} if s.journey else {}
 
     # ── resolution ──
     def resolve(
@@ -92,6 +102,18 @@ class Tracer:
                     out.append(node)
             return out
 
+        if item_id in self.journey:
+            n = self.journey[item_id]
+            return make(
+                TraceNode,
+                id=item_id,
+                level="synthesis",
+                text=n.text,
+                kind=n.kind,
+                flag=n.flag,
+                label="Built from your records and the reviews",
+                children=kids(n.derived_from),
+            )
         if item_id in self.findings:
             r, f = self.findings[item_id]
             return make(
@@ -238,7 +260,7 @@ class Tracer:
                 children=kids([*c2.evidence_a, *c2.evidence_b, *c2.item_ids]),
             )
         # A report line about a medicine is the fact itself under another id.
-        fact = self.facts.get(_bare(item_id.removeprefix("med_")))
+        fact = self.facts.get(_bare(item_id))
         if fact is not None:
             return self._fact_node(item_id, fact)
         return None
@@ -363,7 +385,7 @@ class Tracer:
 
         walk(node)
         for f in facts:
-            known = self.facts.get(_bare(f.id.removeprefix("med_")))
+            known = self.facts.get(_bare(f.id))
             quote = f.source.snippet if f.source else ""
             if known is None or not known.verified or not quote or len(quote) > MAX_SNIPPET_CHARS:
                 return "untraceable_fact_unverified"
@@ -382,7 +404,7 @@ def fact_ids(trace: Trace | None) -> set[str]:
 
     def walk(node: TraceNode) -> None:
         if node.level == "fact":
-            out.add(_bare(node.id.removeprefix("med_")))
+            out.add(_bare(node.id))
         for child in node.children:
             walk(child)
 

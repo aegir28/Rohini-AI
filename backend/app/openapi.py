@@ -23,7 +23,7 @@ right or wrong.
 * Wire format: every key is `snake_case` (see ADR 0001).
 * Errors: every error response is `{"error": {"code", "message", "request_id", "details"}}`
   (see ADR 0002). Send `X-Request-ID` to correlate; it is echoed on every response.
-* Versioned contracts: `case.v1`, `specialist_report.v1`, `report.v1`, `trace.v1`, `run.v1`.
+* Versioned contracts: `case.v1`, `specialist_report.v1`, `report.v2`, `trace.v1`, `run.v1`.
 """
 
 

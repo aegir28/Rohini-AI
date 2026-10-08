@@ -16,7 +16,7 @@ backend, its OpenAPI document and any other client need one rule.
 ## Decision
 
 1. **The wire format is snake_case, consistently.** Every key in every versioned contract
-   (`case.v1`, `specialist_report.v1`, `report.v1`, `trace.v1`, `run.v1`) and in the error envelope
+   (`case.v1`, `specialist_report.v1`, `report.v2`, `trace.v1`, `run.v1`) and in the error envelope
    is snake_case. The backend does **not** use a camelCase alias generator.
 2. **Free-form content is exempt.** Keys inside `extensions` and `meta` are data, not contract, and
    are never renamed.
@@ -30,7 +30,7 @@ backend, its OpenAPI document and any other client need one rule.
    The adapter is `frontend/src/lib/api/http/casing.ts`: an explicit key table, **not** a blanket
    camelCase/snake_case rule. A blanket rule would rename the domain's existing snake_case fields and
    break the UI. Because `case_id` / `run_id` are already snake_case in the domain for `case.v1` and
-   `specialist_report.v1` but camelCase for `report.v1` and `run.v1`, decoding takes the contract name.
+   `specialist_report.v1` but camelCase for `report.v2` and `run.v1`, decoding takes the contract name.
 4. **The frontend domain model may stay camelCase where it already is.** No Phase 1 screen changes.
    New contracts should be snake_case in the domain too, so the adapter table does not grow.
 

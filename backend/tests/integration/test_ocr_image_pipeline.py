@@ -50,7 +50,12 @@ async def image_case(
 ) -> tuple[Any, str, str, uuid.UUID]:
     api: Api = s["api"]
     person = await make_user()
-    case = (await api.create_case(person))["id"]
+    # A case with no description of its own, so the photo is the only source: these tests are about a photo that
+    # cannot be read (a readable own description would let the run go on with it, which another test covers).
+    bare = {"intent": "Understanding my treatment", "concern": "Help", "age_years": 52, "sex": "M"}
+    created = await api.client.post("/api/v1/cases", json=bare, headers=api.h(person))
+    assert created.status_code == 201, created.text
+    case = created.json()["id"]
     done = await api.upload(person, case, data, mime="image/png", name="lab-photo.png")
     assert done.status_code == 200 and done.json()["status"] == "ready", done.text
     doc_id = done.json()["id"]

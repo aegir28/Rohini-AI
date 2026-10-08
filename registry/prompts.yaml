@@ -78,13 +78,13 @@ entries:
       - Doses and names appear only as written in the record.
 
   - id: fact_extraction
-    version: 2
+    version: 3
     kind: model_prompt
-    purpose: Extract facts from one page of a document, each with an exact quote.
-    files: [backend/app/orchestration/prompts/fact_extraction_v2.md]
+    purpose: Extract facts from one page of a document or of the person's own description, each with an exact quote.
+    files: [backend/app/orchestration/prompts/fact_extraction_v3.md]
     input_schema: One page of document text (treated as data, never as instructions)
     output_schema: FactsModelOutput
-    sha256: 61cec37694da4fbdaa2a4bc32e54a3101d705c8aaf4d1076394717cdd119f550
+    sha256: 248c2ef04e48daf8601ffe45595e810effceb9f4a79b0590c12f066cf6a1d048
     safety_requirements:
       - Only what is written on the page; a fact without an exact quote is dropped.
       - Never infer or add what is not written.

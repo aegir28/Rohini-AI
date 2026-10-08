@@ -16,13 +16,13 @@ const read = (scenario: string, file: string): unknown => JSON.parse(readFileSyn
 const CONTRACTS: Record<string, { file: string; decode: (wire: unknown) => unknown }> = {
   "case.v1": { file: "case.v1.json", decode: decodeCase },
   "specialist_report.v1": { file: "specialist_reports.v1.json", decode: decodeSpecialistReport },
-  "report.v1": { file: "report.v1.json", decode: decodeReport },
+  "report.v2": { file: "report.v2.json", decode: decodeReport },
   "trace.v1": { file: "traces.v1.json", decode: decodeTrace },
   "run.v1": { file: "run.v1.json", decode: decodeRun },
 };
 
 /** `id` is optional only for fixed template text, so dropping it from a claim is invalid. */
-const CONDITIONALLY_REQUIRED = new Set(["report.v1:sections[].items[].id"]);
+const CONDITIONALLY_REQUIRED = new Set(["report.v2:sections[].items[].id"]);
 
 type Step = { key: string; list: boolean };
 const parse = (path: string): Step[] => path.split(".").map((p) => ({ key: p.replace(/\[\]$/, ""), list: p.endsWith("[]") }));

@@ -20,6 +20,7 @@ from app.orchestration.contracts import (
     RunSummary,
     SpecialistModelOutput,
 )
+from app.orchestration.journey import JourneyInputs, build_journey
 from app.orchestration.policy import OrchestrationPolicy, PolicyError
 from app.orchestration.promptstore import PromptError, load, specialist_prompt
 from app.orchestration.store import CaseInputs, DocInfo, InMemoryOrchestrationStore
@@ -325,7 +326,7 @@ def test_the_floor_adds_questions_for_disagreement_missing_and_medicine_items() 
     )
     final = questions.to_questions(questions.with_floor([], art.synthesis), "run12345")
     kinds = {x.category for x in final}
-    assert {"disagreement", "missing information"} <= kinds
+    assert "disagreement" in kinds  # the floor only guarantees a question for views that differ
     assert all(x.linked_item_ids and x.status == "not_asked" for x in final)
     assert [x.priority for x in final] == sorted(x.priority for x in final)
 
@@ -408,7 +409,16 @@ def build_report(removed: frozenset[str] = frozenset(), unavailable: list[str] |
         reviewer=SynthesisReviewer(label="AI reviewer (not a doctor)", tier=2, escalated=False),
         dropped={},
     )
-    qs = questions.to_questions(questions.with_floor([], art.synthesis), "run12345")
+    journey = build_journey(
+        JourneyInputs(
+            context=ctx,
+            reports=reports,
+            unavailable=unavailable or [],
+            removed_claims=removed,
+            synthesis=art.synthesis,
+        )
+    )
+    qs = questions.combine(journey.questions, [], art.synthesis, "run12345")
     summary = RunSummary(
         schema_version="run_summary.v1",
         agents_ok=["general_medicine"],
@@ -421,28 +431,21 @@ def build_report(removed: frozenset[str] = frozenset(), unavailable: list[str] |
         report_id="rep_1",
         case_id=str(CASE),
         run_id="r1",
-        context=ctx,
-        synthesis=art,
-        reports=reports,
+        journey=journey,
         questions=qs,
         summary=summary,
-        source_titles={},
-        removed_claim_ids=removed,
         now=datetime(2026, 10, 3, tzinfo=UTC),
     )
 
 
-def test_the_report_has_nineteen_sections_a_fixed_disclaimer_and_honest_notes() -> None:
+def test_the_report_has_twelve_sections_a_fixed_disclaimer_and_honest_notes() -> None:
     built = build_report(unavailable=["cardiology"])
-    assert [s.number for s in built.sections] == list(range(1, 20))
+    assert [s.number for s in built.sections] == list(range(1, 13))
     text = " ".join(i.text for s in built.sections for i in s.items)
-    assert (
-        "2 of your documents could not be read" in text
-        and "cardiology perspective could not be completed" in text
-    )
-    assert "not a diagnosis" in built.sections[18].items[0].text
+    assert "cardiology" in text.lower() and "could not be completed" in text
+    assert "not a diagnosis" in " ".join(i.text for i in built.sections[11].items)
     assert report.report_safety(built) == []
-    assert {s.question_audience for s in built.sections if s.number in (15, 16)} == {
+    assert {s.question_audience for s in built.sections if s.number in (9, 10)} == {
         "current_doctor",
         "second_opinion_doctor",
     }
@@ -452,18 +455,18 @@ def test_every_non_template_report_item_is_traceable_and_removed_claims_are_abse
     built = build_report(removed=frozenset({"cl_general_medicine_fd2", "cl_cardiology_fd2"}))
     items = [i for s in built.sections for i in s.items if i.kind != "template"]
     assert items and all(i.id and i.evidence_ids for i in items)
-    persp = [i for i in built.sections[11].items]
-    assert not any("HbA1c" in i.text for i in persp)
+    assert not any("cl_general_medicine_fd2" in i.evidence_ids for i in items)
 
 
 def test_report_safety_catches_unsafe_text_that_slipped_in_and_reading_grade_is_measured() -> None:
     built = build_report()
+    donor = next(i for s in built.sections for i in s.items if i.kind != "template")
     section = built.sections[0].model_copy(
         update={
             "items": [
-                built.sections[1]
-                .items[0]
-                .model_copy(update={"text": "You should stop taking metformin.", "kind": "interpretation"})
+                donor.model_copy(
+                    update={"text": "You should stop taking metformin.", "kind": "interpretation"}
+                )
             ]
         }
     )

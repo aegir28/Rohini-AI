@@ -86,17 +86,22 @@ def call_sub(f: Flow, name: str, flow_key: str, pos: tuple[int, int], mode: str 
     }, pos, 1.1)
 
 
-SIGNER = "signed-call/3"  # bump when the signing code in 05 changes; the backend logs it on a rejection
+SIGNER = "signed-call/4"  # bump when the signing code in 05 changes; the backend logs it on a rejection
 
 
 # ═══ 1. signed call: the only place a request to the backend is built, signed and retried ═══════
+# n8n Cloud aborts a Code node that runs longer than 60 s ("Task execution timed out after 60 seconds"), and a stage
+# call can take minutes. So NO Code node waits on the network: a Code node only signs, an HTTP Request node sends
+# (no such limit), a Code node classifies the answer, and a loop (Wait, back to the signer) does the retries.
+# The empty body is sent by turning "Send Body" OFF: an HTTP node with Send Body ON and an empty Raw body does NOT
+# send an empty body, which is what broke the signature on every body-less call.
 def signed_call() -> Flow:
     f = Flow("signed", "AdvisorAI · 05 Signed backend call",
              "Reusable. One HMAC-signed POST to the backend capability API with the caller's retry/backoff/timeout "
              "(from the stage descriptor). Returns {ok, result} or {ok:false, code, retryable}. 4xx is never retried. "
              "Holds no credential in the file.")
     t = sub_trigger(f)
-    call = f.add("Sign and call", "n8n-nodes-base.code", {"jsCode": (
+    sign = f.add("Sign", "n8n-nodes-base.code", {"jsCode": (
         "const crypto = require('crypto');\n"
         + CFG +
         "const secret = cfg('ADVISORAI_N8N_HMAC_SECRET');\n"
@@ -104,36 +109,85 @@ def signed_call() -> Flow:
         "if (!secret || !base) throw new Error('advisorai_env_missing');\n"
         "const { path } = $json; const body = $json.body || '';\n"
         "if (!String(path).startsWith('" + API + "/')) throw new Error('path_not_allowed');\n"
-        "const tries = Math.max(1, Number($json.max_tries) || 1);\n"
-        "const backoff = Math.max(0, Number($json.backoff_ms) || 0);\n"
-        "const timeout = Math.max(1000, Number($json.timeout_ms) || 60000);\n"
-        "for (let attempt = 1; attempt <= tries; attempt++) {\n"
-        "  const ts = String(Math.floor(Date.now() / 1000));\n"
-        "  const hash = crypto.createHash('sha256').update(body).digest('hex');\n"
-        "  const sig = crypto.createHmac('sha256', secret).update(`${ts}.POST.${path}.${hash}`).digest('hex');\n"
-        "  const keyId = crypto.createHmac('sha256', secret).update('advisorai-key-id').digest('hex').slice(0, 8);\n"
-        "  try {\n"
-        "    const res = await this.helpers.httpRequest({\n"
-        "      method: 'POST', url: base + path, timeout,\n"
-        "      headers: {\n"
-        "        'Content-Type': 'application/json', 'X-Advisorai-Timestamp': ts, 'X-Advisorai-Signature': sig,\n"
-        "        'X-Advisorai-Signer': '" + SIGNER + "', 'X-Advisorai-Signed-Path': path,\n"
-        "        'X-Advisorai-Signed-Body-Sha256': hash, 'X-Advisorai-Key-Id': keyId,\n"
-        "      },\n"
-        "      ...(body ? { body } : {}),\n"
-        "    });\n"
-        "    const parsed = typeof res === 'string' ? JSON.parse(res) : res;\n"
-        "    return [{ json: { ok: true, result: parsed } }];\n"
-        "  } catch (e) {\n"
-        "    // the n8n request helper throws an AxiosError: the status is `e.status` (older builds: httpCode / response)\n"
-        "    const status = Number(e.status || e.statusCode || e.httpCode || (e.response && e.response.status) || 0);\n"
-        "    if (status >= 400 && status < 500) return [{ json: { ok: false, code: `orchestrator_http_${status}`, retryable: false } }];\n"
-        "    if (attempt < tries && backoff) await new Promise((r) => setTimeout(r, backoff));\n"
-        "  }\n"
-        "}\n"
-        "return [{ json: { ok: false, code: 'orchestrator_http_error', retryable: true } }];\n"
+        "const ts = String(Math.floor(Date.now() / 1000));\n"
+        "const hash = crypto.createHash('sha256').update(body).digest('hex');\n"
+        "const sig = crypto.createHmac('sha256', secret).update(`${ts}.POST.${path}.${hash}`).digest('hex');\n"
+        "const keyId = crypto.createHmac('sha256', secret).update('advisorai-key-id').digest('hex').slice(0, 8);\n"
+        "return [{ json: {\n"
+        "  path, body, max_tries: $json.max_tries, backoff_ms: $json.backoff_ms, timeout_ms: $json.timeout_ms,\n"
+        "  attempt: Number($json.attempt) || 1,\n"
+        "  request_url: base + path, request_timestamp: ts, request_signature: sig, request_body: body,\n"
+        "  has_body: body !== '', request_hash: hash, request_key_id: keyId,\n"
+        "} }];\n"
     )}, (240, 0), 2)
-    f.link(t, call)
+    has_body = f.add("Has body?", "n8n-nodes-base.if", {"conditions": {
+        "options": {"caseSensitive": True, "typeValidation": "loose"},
+        "conditions": [{"id": "c1", "leftValue": "={{ $json.has_body }}", "rightValue": True,
+                        "operator": {"type": "boolean", "operation": "true"}}], "combinator": "and"}},
+        (480, 0), 2.2)
+    headers = {"parameters": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "X-Advisorai-Timestamp", "value": "={{ $json.request_timestamp }}"},
+        {"name": "X-Advisorai-Signature", "value": "={{ $json.request_signature }}"},
+        {"name": "X-Advisorai-Signer", "value": SIGNER},
+        {"name": "X-Advisorai-Signed-Path", "value": "={{ $json.path }}"},
+        {"name": "X-Advisorai-Signed-Body-Sha256", "value": "={{ $json.request_hash }}"},
+        {"name": "X-Advisorai-Key-Id", "value": "={{ $json.request_key_id }}"},
+    ]}
+    options = {"timeout": "={{ $json.timeout_ms }}",
+               "response": {"response": {"fullResponse": True, "neverError": True}}}
+    # "Send Body" cannot be an expression, hence two nodes. Only the Raw node ever carries a (non-empty) body.
+    send_body = f.add("Send with body", "n8n-nodes-base.httpRequest", {
+        "method": "POST", "url": "={{ $json.request_url }}", "sendHeaders": True, "headerParameters": headers,
+        "sendBody": True, "contentType": "raw", "rawContentType": "application/json",
+        "body": "={{ $json.request_body }}", "options": options,
+    }, (720, -100), 4.5, onError="continueRegularOutput")
+    send_none = f.add("Send without body", "n8n-nodes-base.httpRequest", {
+        "method": "POST", "url": "={{ $json.request_url }}", "sendHeaders": True, "headerParameters": headers,
+        "sendBody": False, "options": options,
+    }, (720, 100), 4.5, onError="continueRegularOutput")
+    classify = f.add("Classify", "n8n-nodes-base.code", {"jsCode": (
+        "// 2xx = done. 4xx = final, never retried. 5xx, a network error or a timeout = retried up to max_tries.\n"
+        "const s = $('Sign').last().json;\n"
+        "const r = $input.first().json;\n"
+        "const status = Number(r.statusCode || 0);\n"
+        "if (status >= 200 && status < 300) {\n"
+        "  try {\n"
+        "    const b = r.body;\n"
+        "    return [{ json: { retry: false, ok: true, result: typeof b === 'string' ? JSON.parse(b) : b } }];\n"
+        "  } catch (e) { return [{ json: { retry: false, ok: false, code: 'orchestrator_bad_response', retryable: false } }]; }\n"
+        "}\n"
+        "if (status >= 400 && status < 500) {\n"
+        "  return [{ json: { retry: false, ok: false, code: `orchestrator_http_${status}`, retryable: false } }];\n"
+        "}\n"
+        "const tries = Math.max(1, Number(s.max_tries) || 1);\n"
+        "if (s.attempt < tries) {\n"
+        "  return [{ json: { retry: true, wait_s: Math.max(0, Number(s.backoff_ms) || 0) / 1000, path: s.path, body: s.body,\n"
+        "    max_tries: s.max_tries, backoff_ms: s.backoff_ms, timeout_ms: s.timeout_ms, attempt: s.attempt + 1 } }];\n"
+        "}\n"
+        "return [{ json: { retry: false, ok: false, code: 'orchestrator_http_error', retryable: true } }];\n"
+    )}, (960, 0), 2)
+    again = f.add("Retry?", "n8n-nodes-base.if", {"conditions": {
+        "options": {"caseSensitive": True, "typeValidation": "loose"},
+        "conditions": [{"id": "c1", "leftValue": "={{ $json.retry }}", "rightValue": True,
+                        "operator": {"type": "boolean", "operation": "true"}}], "combinator": "and"}},
+        (1200, 0), 2.2)
+    wait = f.add("Backoff", "n8n-nodes-base.wait", {
+        "resume": "timeInterval", "amount": "={{ $json.wait_s }}", "unit": "seconds"}, (1440, -120), 1.1)
+    result = f.add("Result", "n8n-nodes-base.code", {"jsCode": (
+        "const { ok, result, code, retryable } = $json;\n"
+        "return [{ json: ok ? { ok: true, result } : { ok: false, code, retryable: !!retryable } }];\n"
+    )}, (1440, 120), 2)
+    f.link(t, sign)
+    f.link(sign, has_body)
+    f.link(has_body, send_body, 0)
+    f.link(has_body, send_none, 1)
+    f.link(send_body, classify)
+    f.link(send_none, classify)
+    f.link(classify, again)
+    f.link(again, wait, 0)
+    f.link(again, result, 1)
+    f.link(wait, sign)
     return f
 
 

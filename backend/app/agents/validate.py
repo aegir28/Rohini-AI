@@ -212,6 +212,10 @@ def validate_specialist_report(
     return out
 
 
+def _name_key(name: str) -> str:
+    return " ".join(name.lower().split())
+
+
 def validate_medication_review(
     review: MedicationReview, case: CaseV1, source_ids: set[str]
 ) -> list[Violation]:
@@ -230,7 +234,17 @@ def validate_medication_review(
     if len(set(ids)) != len(ids):
         out.append(Violation("duplicate_id"))
     reviewed = {ref for m in review.medicines for ref in m.fact_refs}
+    # The same medicine and dose written twice (in a document and in the person's own description) is one
+    # medicine: reviewing one entry covers its repeats. A different dose or medicine is not covered this way.
+    by_ref = {
+        m.fact_ref: (_name_key(m.name), (m.dose or "").replace(" ", "").lower()) for m in case.medications
+    }
+    reviewed_keys = {by_ref[ref] for ref in reviewed if ref in by_ref}
+    reviewed_names = {name for name, _ in reviewed_keys}
     for ref in sorted(med_fact_refs - reviewed):
+        name, dose = by_ref.get(ref, ("", ""))
+        if (name, dose) in reviewed_keys or (not dose and name in reviewed_names):
+            continue  # a repeat of a reviewed medicine, or the same medicine named without a dose
         out.append(Violation("medication_not_reviewed", ref))
     for medicine in review.medicines:
         for ref in medicine.fact_refs:

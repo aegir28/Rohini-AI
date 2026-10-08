@@ -144,25 +144,30 @@ async def test_every_retry_attempt_is_a_fresh_valid_signature() -> None:
     assert all(replay(client, r).status_code == 200 for r in out["captured"])
 
 
-@pytest.mark.parametrize("shape", ["axios", "httpCode", "response"])
-async def test_a_4xx_from_the_backend_is_not_retried_whatever_shape_the_error_has(shape: str) -> None:
-    """n8n's `this.helpers.httpRequest` rejects with an AxiosError whose status is `e.status`; reading only
-    `httpCode`/`response.status` made every 4xx look like a status-0 failure that was retried."""
+async def test_a_4xx_from_the_backend_is_final_and_never_retried() -> None:
     _, run_id = await client_and_run()
-    out = run_chain(
-        "stage", run_id, http_status=401, err_shape=shape, descriptor={"retries": 2, "backoff_seconds": 0}
-    )
+    out = run_chain("stage", run_id, http_status=401, descriptor={"retries": 2, "backoff_seconds": 0})
     assert len(out["captured"]) == 1
     assert out["output"][0]["json"]["code"] == "orchestrator_http_401"
+    assert out["output"][0]["json"]["retryable"] is False
 
 
-@pytest.mark.parametrize("shape", ["axios", "httpCode", "response"])
-async def test_a_5xx_is_retried_up_to_max_tries(shape: str) -> None:
+async def test_a_5xx_is_retried_up_to_max_tries_then_reported_retryable() -> None:
     _, run_id = await client_and_run()
+    out = run_chain("stage", run_id, http_status=503, descriptor={"retries": 2, "backoff_seconds": 0})
+    assert len(out["captured"]) == 3, "max_tries = retries + 1"
+    assert out["output"][0]["json"]["code"] == "orchestrator_http_error"
+    assert out["output"][0]["json"]["retryable"] is True
+
+
+async def test_a_network_failure_is_retried_and_a_later_success_is_returned() -> None:
+    client, run_id = await client_and_run()
     out = run_chain(
-        "stage", run_id, http_status=503, err_shape=shape, descriptor={"retries": 1, "backoff_seconds": 0}
+        "stage", run_id, http_status_seq=[0, 503, 200], descriptor={"retries": 2, "backoff_seconds": 0}
     )
-    assert len(out["captured"]) == 2
+    assert len(out["captured"]) == 3
+    assert out["output"][0]["json"]["status"] == "ok"
+    assert all(replay(client, r).status_code == 200 for r in out["captured"]), "each attempt is signed afresh"
 
 
 # ── what breaks it, and what the server log then says ───────────────────────────────────────────────
@@ -243,10 +248,26 @@ async def test_the_log_names_the_signer_version_and_never_the_signature() -> Non
     assert req["headers"]["X-Advisorai-Signature"] not in line
 
 
-def test_05_signs_and_sends_one_variable_in_one_node() -> None:
+def test_05_never_waits_on_the_network_inside_a_code_node() -> None:
+    """n8n Cloud aborts a Code node after 60 s ("Task execution timed out after 60 seconds"); a stage call can take
+    minutes. So no Code node may call the network or sleep; HTTP Request nodes send, a Wait node backs off."""
     wf = json.loads((WORKFLOWS / "advisorai-05-signed-call.json").read_text())
-    code = [n for n in wf["nodes"] if n["type"].endswith(".code")]
-    assert len(code) == 1 and not any(n["type"].endswith("httpRequest") for n in wf["nodes"])
-    js = code[0]["parameters"]["jsCode"]
-    assert js.count("this.helpers.httpRequest") == 1 and "request_body" not in js
-    assert "update(body)" in js and "...(body ? { body } : {})" in js, "the hashed string is the sent string"
+    by_name = {n["name"]: n for n in wf["nodes"]}
+    for n in wf["nodes"]:
+        if n["type"].endswith(".code"):
+            js = n["parameters"]["jsCode"]
+            for forbidden in ("httpRequest", "fetch(", "setTimeout", "await "):
+                assert forbidden not in js, f"{n['name']} must not use {forbidden}"
+    with_body, without = by_name["Send with body"], by_name["Send without body"]
+    assert with_body["parameters"]["sendBody"] is True and with_body["parameters"]["contentType"] == "raw"
+    assert with_body["parameters"]["body"] == "={{ $json.request_body }}"
+    assert without["parameters"]["sendBody"] is False, "an empty body is sent as NO body"
+    for n in (with_body, without):
+        assert n.get("onError") == "continueRegularOutput", "a network failure must reach Classify"
+        assert n["parameters"]["options"]["response"]["response"] == {
+            "fullResponse": True,
+            "neverError": True,
+        }
+    assert by_name["Backoff"]["type"].endswith(".wait")
+    sign = by_name["Sign"]["parameters"]["jsCode"]
+    assert "update(body)" in sign and "request_body: body" in sign and "has_body: body !== ''" in sign
