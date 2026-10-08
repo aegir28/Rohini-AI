@@ -74,6 +74,9 @@ def build_patient_pdf(
     if report is None:
         raise ValueError("no report to print")
     tracer = Tracer(trace_sources(results))
+    # An uploaded image with no name of its own is called by its image id ("Image IMG-001").
+    docs = results.context.documents if results.context is not None else []
+    titles = {**{d.doc_id: f"Image {d.image_id}" for d in docs if d.image_id}, **titles}
 
     def sources(item_id: str | None) -> str:
         if not item_id:
@@ -97,11 +100,19 @@ def build_patient_pdf(
         pdf.paragraph(f"Case {case_code}")
     pdf.paragraph(f"Prepared from the records you uploaded. Generated {report.generated_at}.")
     if report.review_status == "needs_review":
-        pdf.paragraph(
-            "This report is marked for review: some of its wording is harder to read than we aim for. "
-            "Please go through it with a person before you rely on it.",
-            bold=True,
-        )
+        reasons = report.review_reasons or []
+        if any(not r.startswith("quality_") for r in reasons) or not reasons:
+            pdf.paragraph(
+                "This report is marked for review: some of its wording is harder to read than we aim for. "
+                "Please go through it with a person before you rely on it.",
+                bold=True,
+            )
+        if any(r.startswith("quality_") for r in reasons):
+            pdf.paragraph(
+                "This report is marked for review: an automatic quality check found something a person "
+                "should look at. Please go through it with a person before you rely on it.",
+                bold=True,
+            )
 
     by_number = {s.number: s for s in report.sections}
 

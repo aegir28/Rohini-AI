@@ -21,6 +21,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.schemas.errors import ErrorBody, ErrorCode, ErrorEnvelope
 
+from .logging import exception_summary
 from .request_id import get_request_id
 
 logger = logging.getLogger("advisorai.errors")
@@ -134,8 +135,9 @@ class ErrorBoundaryMiddleware:
 
         try:
             await self.app(scope, receive, tracking_send)
-        except Exception:
-            logger.exception("Unhandled error")
+        except Exception as exc:
+            # Type and location only: an exception message can quote a row or a request field.
+            logger.error("Unhandled error: %s", exception_summary(exc))
             if response_started:
                 raise
             response = error_response(500, ErrorCode.INTERNAL_ERROR, "Something went wrong on our side.")

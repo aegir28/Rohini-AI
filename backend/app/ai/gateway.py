@@ -35,6 +35,7 @@ from app.ai.types import (
     CallContext,
     ChatMessage,
     GatewayError,
+    ImagePart,
     ModelRequest,
     ModelResponse,
     ProviderError,
@@ -50,6 +51,8 @@ from app.safety.deidentify import deidentify, find_residual
 logger = logging.getLogger("advisorai.ai")
 
 MAX_BACKOFF_S = 30.0
+# What one image costs the input budget, as a worst-case token estimate (a model bills an image by its size).
+IMAGE_TOKEN_ESTIMATE = 1600
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +79,11 @@ class GatewayRequest[T: BaseModel]:
     context: CallContext = field(default_factory=CallContext)
     # Exact strings the system already knows are identity (the person's name, email, phone).
     known_identifiers: tuple[str, ...] = ()
+    # Images for a multimodal call. Pixels cannot be scrubbed, so: synthetic data only (see `_plan`).
+    images: tuple[ImagePart, ...] = ()
+    # The JSON Schema shown to the provider, when it should describe more than `schema` does (for example the
+    # real shape of a nested dict field). The answer is still validated against `schema`, never against this.
+    wire_schema: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,8 +172,16 @@ class AIGateway:
 
     def _plan(self, request: GatewayRequest[Any]) -> list[Candidate]:
         """Candidates for this call, after the registry, provider availability and the privacy policy."""
+        if request.images and self._config.data_mode != "synthetic_only":
+            # An image can carry a name or a record number in its pixels, and pixels cannot be de-identified:
+            # an image is only ever sent while the deployment is synthetic-only.
+            raise GatewayError("images_need_synthetic_data")
         candidates = self._registry.candidates(request.task, self._default_provider, request.tier)
         available = [c for c in candidates if c.provider in self._providers]
+        if request.images:
+            available = [
+                c for c in available if getattr(self._providers[c.provider], "supports_images", False)
+            ]
         if not available:
             raise GatewayError("model_not_configured")
         allowed = [
@@ -293,15 +309,20 @@ class AIGateway:
         model_request = ModelRequest(
             model=spec.id,
             messages=messages,
-            response_schema=request.schema.model_json_schema(),
+            response_schema=request.wire_schema or request.schema.model_json_schema(),
             schema_name=request.schema.__name__,
             max_output_tokens=max_output,
             timeout_s=self._config.request_timeout_s,
+            images=request.images,
         )
         estimate_for_ambiguous: int | None = None
         try:
             estimate = spec.cost_micro_usd(
-                Usage(estimate_input_tokens("".join(m.content for m in messages)), max_output)
+                Usage(
+                    estimate_input_tokens("".join(m.content for m in messages))
+                    + IMAGE_TOKEN_ESTIMATE * len(request.images),
+                    max_output,
+                )
             )
             estimate_for_ambiguous = estimate
             if (

@@ -100,6 +100,11 @@ def _case_json(request: Any) -> dict[str, Any]:
     return {}
 
 
+def _claim(value: Any) -> dict[str, Any]:
+    """What the record states, word for word, or that it does not."""
+    return {"status": "documented", "value": value} if value else {"status": "not_documented"}
+
+
 def _medication_reviewing(base: Callable[[Any], str]) -> Callable[[Any], str]:
     """A scripted medicine reviewer that does what a careful one would from the STRUCTURED case: it records what is
     and is not documented for each medicine, raises a concern where the record disagrees with itself, and a
@@ -121,10 +126,10 @@ def _medication_reviewing(base: Callable[[Any], str]) -> Callable[[Any], str]:
                     "id": f"med{n}",
                     "medication": m["name"],
                     "fact_refs": [m["fact_ref"]],
-                    "purpose": {"status": "not_documented"},
-                    "dose": {"status": "documented", "value": dose} if dose else {"status": "not_documented"},
-                    "frequency": {"status": "not_documented"},
-                    "duration": {"status": "not_documented"},
+                    "purpose": _claim(m.get("indication")),
+                    "dose": _claim(dose),
+                    "frequency": _claim(m.get("freq")),
+                    "duration": _claim(m.get("duration")),
                 }
             )
             if not dose:

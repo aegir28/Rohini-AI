@@ -1,5 +1,6 @@
 "use client";
 
+import { prototype } from "@/lib/prototype";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -79,18 +80,20 @@ export default function ProfilePage() {
         <p className="text-sm text-muted-foreground">Language: English. Hindi and Hinglish can be added later without changing the screens.</p>
       </section>
 
+      {prototype && (
       <section aria-labelledby="data" className="space-y-3">
-        <h2 id="data" className="text-xl">Prototype data</h2>
+        <h2 id="data" className="text-xl">Offline demo data</h2>
         <p className="max-w-lg text-sm text-muted-foreground">
           Everything here lives only in this browser. Reset to remove cases you created, notes and sign-in, and bring back the three demo cases.
         </p>
-        <Button variant="destructive" onClick={() => setConfirm(true)}>Reset prototype data</Button>
+        <Button variant="destructive" onClick={() => setConfirm(true)}>Reset offline demo data</Button>
       </section>
+      )}
 
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-heading text-xl">Reset all prototype data?</DialogTitle>
+            <DialogTitle className="font-heading text-xl">Reset all offline demo data?</DialogTitle>
             <DialogDescription>This clears your created cases, question notes and sign-in on this device. The demo cases come back.</DialogDescription>
           </DialogHeader>
           <DialogFooter>

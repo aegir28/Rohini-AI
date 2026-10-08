@@ -29,7 +29,11 @@ services:
       - {key: ADVISORAI_AUDIT_IP_HMAC_SECRET, sync: false}       # >= 32 random characters
       - {key: ADVISORAI_OCR_ENGINE, value: tesseract}            # installed by backend/Dockerfile; startup fails if missing
       - {key: ADVISORAI_EVIDENCE_RETRIEVAL, value: "off"}          # set to `pgvector` AFTER migration 20261013000001 is applied to Supabase (startup loads the synthetic library)
-      - {key: ADVISORAI_AI_PROVIDER, value: fake}                # switch to `openai` only with a key and real model ids
+      # Gemini is the only production AI provider. The app REFUSES TO START with this provider unless GEMINI_API_KEY (a
+      # dashboard secret) is set, and it never falls back to the offline `fake` provider. Synthetic data only.
+      - {key: ADVISORAI_AI_PROVIDER, value: gemini}
+      - {key: GEMINI_MODEL, value: gemini-3.1-flash-lite}        # must equal the registry model (registry/models.yaml) or no call is sent
+      - {key: ADVISORAI_GEMINI_SYNTHETIC_ONLY, value: "true"}    # Gemini is not zero-retention: synthetic data only
       # AI gateway limits for the 51-specialist canary (docs/canary-51-specialists.md). The provider's real limit is
       # NOT verified from this repository: 12 requests/minute is a conservative share of the 15 RPM that AI Studio
       # showed on 2026-10-07 for the current free-tier model. Set it to the provider's real limit (paid tier: higher).
@@ -38,7 +42,7 @@ services:
       - {key: ADVISORAI_AI_REQUEST_TIMEOUT_SECONDS, value: "45"}
       - {key: ADVISORAI_AI_RUN_BUDGET_USD, value: "1.00"}       # per analysis run, paid-price accounting (see the doc)
       - {key: ADVISORAI_AI_DAILY_BUDGET_INR, value: "500"}      # per UTC day, on top of the cumulative ADVISORAI_AI_TOTAL_BUDGET_INR
-      - {key: GEMINI_API_KEY, sync: false}             # backend only; leave unset (Gemini needs ADVISORAI_GEMINI_SYNTHETIC_ONLY=true and synthetic data mode; off by default)
+      - {key: GEMINI_API_KEY, sync: false}             # backend only; set in the dashboard secret store, never in this file
       - {key: OPENAI_API_KEY, sync: false}             # backend only; leave unset until real calls are enabled
       # n8n orchestration (docs/n8n.md, docs/deployment.md). With n8n enabled the app REFUSES TO START until both
       # values below are set (config.py validates them; the webhook must be https in production). The skew (300 s)

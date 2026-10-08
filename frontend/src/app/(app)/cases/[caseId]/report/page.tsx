@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { t } from "@/i18n";
 
-/** The PDF is built by the backend, so the button exists only when the app talks to it (never in the in-browser mock). */
+/** The PDF is built by the backend, so the button exists only when the app talks to it (never in the offline demo mode). */
 const PDF_AVAILABLE = process.env.NEXT_PUBLIC_API_MODE === "http";
 
 export default function ReportPage() {
@@ -52,7 +52,7 @@ export default function ReportPage() {
       {/* Print-only masthead */}
       <div className="print-only mb-4 border-b pb-3">
         <p className="font-heading text-xl">{BRAND.name} · {t("report.title")}</p>
-        <p className="text-sm">Prototype on fictional data. {t("disclaimer.short")}</p>
+        <p className="text-sm">Demo on fictional data. {t("disclaimer.short")}</p>
       </div>
 
       <PageIntro

@@ -1,32 +1,16 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ChevronDown, FileText, Trash2, Upload } from "lucide-react";
+import { ChevronDown, Trash2, Upload } from "lucide-react";
+import { FileKindIcon } from "@/components/medical/file-kind-icon";
+import { displayName, fileKind, formatLabel, rememberPreview } from "@/lib/file-kind";
 import { Button } from "@/components/ui/button";
 import type { DocumentItem, DocumentStatus } from "@/domain/types";
 import { formatSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } from "@/lib/upload-rules";
 
-export const MAX_FILE_MB = 20;
-const ALLOWED = ["application/pdf", "image/jpeg", "image/png"];
-const ALLOWED_EXT = /\.(pdf|jpe?g|png)$/i;
-
-export interface FileCheck {
-  valid: File[];
-  errors: string[];
-}
-
-/** Mirrors the blueprint's upload limits: PDF/JPG/PNG only, 20 MB per file. */
-export function validateFiles(files: File[]): FileCheck {
-  const valid: File[] = [];
-  const errors: string[] = [];
-  for (const f of files) {
-    if (!(ALLOWED.includes(f.type) || ALLOWED_EXT.test(f.name))) errors.push(`“${f.name}” isn’t a PDF, JPG or PNG, so it was skipped.`);
-    else if (f.size > MAX_FILE_MB * 1024 * 1024) errors.push(`“${f.name}” is larger than ${MAX_FILE_MB} MB, so it was skipped.`);
-    else valid.push(f);
-  }
-  return { valid, errors };
-}
+export { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILES_AT_ONCE, MAX_FILE_MB, validateFiles, type FileCheck } from "@/lib/upload-rules";
 
 export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { onFiles: (check: FileCheck) => void; busy?: boolean; prompt?: string }) {
   const inputId = useId();
@@ -34,7 +18,11 @@ export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { 
   const [over, setOver] = useState(false);
 
   const handle = (list: FileList | null) => {
-    if (list && list.length) onFiles(validateFiles(Array.from(list)));
+    if (list && list.length) {
+      const check = validateFiles(Array.from(list));
+      check.valid.forEach(rememberPreview);
+      onFiles(check);
+    }
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -51,10 +39,10 @@ export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { 
       <Upload aria-hidden className="size-7 text-primary" />
       <div className="space-y-1">
         <p className="text-xl font-heading text-ink">{prompt}</p>
-        <p className="text-sm text-muted-foreground">PDF, JPG or PNG · Up to {MAX_FILE_MB} MB</p>
+        <p className="text-sm text-muted-foreground">{ACCEPT_HINT} · Up to {MAX_FILE_MB} MB each</p>
       </div>
       <input
-        ref={inputRef} id={inputId} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        ref={inputRef} id={inputId} type="file" multiple accept={ACCEPT_ATTR}
         className="sr-only" onChange={(e) => handle(e.target.files)}
       />
       <Button type="button" size="lg" className="rounded-2xl px-6" disabled={busy} onClick={() => inputRef.current?.click()}>
@@ -87,12 +75,17 @@ export function DocumentList({ documents, onRemove }: { documents: DocumentItem[
         <li key={d.id} className="flex items-start gap-2 px-4 py-3.5">
           <details className="group min-w-0 flex-1">
             <summary className="flex cursor-pointer list-none items-center gap-3">
-              <FileText aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1 truncate font-medium">{d.name.replace(/\.(pdf|jpe?g|png)$/i, "")}</span>
+              <FileKindIcon name={d.name} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{displayName(d.name)}</span>
+                {fileKind(d.name) === "photo" && (
+                  <span className="block text-xs font-medium text-photo">Photo{formatLabel(d.name) ? ` · ${formatLabel(d.name)}` : ""}</span>
+                )}
+              </span>
               <span className={cn("shrink-0 text-sm", docStatusCls[d.status])}>{docStatusText[d.status]}</span>
               <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
             </summary>
-            <dl className="mt-3 space-y-1 pl-8 text-sm text-muted-foreground">
+            <dl className="mt-3 space-y-1 pl-12 text-sm text-muted-foreground">
               <div className="flex gap-2"><dt>File</dt><dd className="break-all text-foreground">{d.name}</dd></div>
               <div className="flex gap-2"><dt>Size</dt><dd className="text-foreground">{d.pages !== undefined ? `${d.pages} ${d.pages === 1 ? "page" : "pages"} · ` : ""}{formatSize(d.sizeKb)}</dd></div>
               {d.ocrConfidence !== undefined && (

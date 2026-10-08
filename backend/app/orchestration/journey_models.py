@@ -32,6 +32,7 @@ QuestionCategory = Literal[
     "records_needed",
     "specialist",
     "differing_records",
+    "image",
     "general",
 ]
 

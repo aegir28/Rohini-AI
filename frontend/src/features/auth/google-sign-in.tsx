@@ -41,7 +41,7 @@ export function GoogleSignInButton({ consentGiven, disabled, label = "Continue w
           <DialogHeader>
             <DialogTitle className="font-heading text-xl">Choose an account</DialogTitle>
             <DialogDescription>
-              Prototype: this simulates Google sign-in. No Google account is used and nothing is sent anywhere.
+              Offline demo: this simulates Google sign-in. No Google account is used and nothing is sent anywhere.
             </DialogDescription>
           </DialogHeader>
           <button

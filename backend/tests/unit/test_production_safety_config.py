@@ -114,6 +114,17 @@ def test_interim_review_and_final_report_have_their_own_bounded_timeouts() -> No
     assert POLICY.timeouts.interim_review_seconds > 0 and POLICY.timeouts.report_simplify_seconds > 0
 
 
+def test_reading_images_has_its_own_bounded_time_inside_the_stage_timeout() -> None:
+    wf = WorkflowRegistry.from_file().get("case_analysis")
+    own = {s.id: s.timeout_seconds for s in wf.stages if s.timeout_seconds is not None}
+    assert POLICY.timeouts.image_analysis_seconds > 0
+    assert own["document_text"] > POLICY.timeouts.image_analysis_seconds + 30, (
+        "the stage outlasts the image budget"
+    )
+    second = WorkflowRegistry.from_file().get("second_opinion")
+    assert {s.id: s.timeout_seconds for s in second.stages}["document_text"] == own["document_text"]
+
+
 def test_the_model_heavy_stages_fit_inside_the_n8n_execution_limit_with_room_to_spare() -> None:
     wf = WorkflowRegistry.from_file().get("case_analysis")
     ceilings = stage_ceilings()

@@ -83,6 +83,17 @@ repository, and nothing here may be enabled until every gate in section 5 holds.
   responses, error normalisation, model-id checks, missing key, token and cost accounting, secret redaction, and that
   the shipped registry never verifies Gemini. `test_gemini_registry.py` pins the exact model id, the official sources and
   date, the paid price, the exact `GEMINI_MODEL` match and the blocked real-data mode. No Gemini call is made in any test.
+* **Daily quota.** A 429 whose body names a per-day quota is not retried: the adapter raises
+  `provider_daily_quota_exhausted` at once (retrying cannot succeed until the quota resets and would only burn the run's
+  time budget). A per-minute 429 keeps the bounded retry. Either way the specialist is shown as unavailable in the
+  report, never hidden.
+* **Medication answers are checked against the record.** Every purpose, dose, frequency and duration the medication
+  specialist writes must match the structured record (or say "not documented" / "unclear" where the record does); a
+  contradiction triggers the bounded correction re-ask (`medication_conflicts_record`), then "unavailable".
+* **Logs carry no record text.** Unhandled errors and stage failures are logged as the exception type plus the last
+  frames (`exception_summary`), never the message, because a validation error quotes the data that failed.
+* **OpenRouter.** An earlier validation-only OpenRouter adapter was removed before merge; it is not needed for
+  production. `docs/openrouter-free-model-research.md` is kept as research only.
 
 ## 1. Environment variables
 

@@ -164,9 +164,13 @@ def finding(
 
 
 def review_of(
-    c: Case, meds: list[tuple[int, str, str | None, str | None, str | None]], concerns: list[dict[str, Any]]
+    c: Case,
+    meds: list[tuple[int, str, str | None, str | None, str | None]],
+    concerns: list[dict[str, Any]],
+    durations: dict[int, str] | None = None,
 ) -> dict[str, Any]:
-    """A medication-safety answer: one entry per medicine (fact number, name, dose, frequency, purpose)."""
+    """A medication-safety answer: one entry per medicine (fact number, name, dose, frequency, purpose).
+    `durations` gives the duration the record states for a fact number; every other duration is not documented."""
 
     def value(v: str | None) -> dict[str, Any]:
         return {"status": "documented", "value": v} if v else {"status": "not_documented"}
@@ -183,7 +187,7 @@ def review_of(
                     "purpose": value(purpose),
                     "dose": value(dose),
                     "frequency": value(freq),
-                    "duration": {"status": "not_documented"},
+                    "duration": value((durations or {}).get(n)),
                 }
                 for n, name, dose, freq, purpose in meds
             ],
@@ -282,6 +286,7 @@ def chronic_case() -> Case:
                 (3, "Atorvastatin", "20 mg", "once daily", "high cholesterol"),
             ],
             [],
+            durations={1: "5 years"},
         ),
     }
     return c

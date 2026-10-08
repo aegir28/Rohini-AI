@@ -15,8 +15,9 @@ import type {
 } from "@/domain/types";
 import { SCHEMA_VERSIONS } from "@/domain/schemas";
 import { t } from "@/i18n";
+import { imageTypeLabel } from "@/lib/image-evidence";
 import { specialistNames } from "./scenarios";
-import type { ScenarioData } from "./scenarios/types";
+import type { ScenarioData, ScenarioImage } from "./scenarios/types";
 
 /**
  * Derived-data builders. In the real system the backend computes these and
@@ -105,10 +106,110 @@ function resolve(sc: ScenarioData, id: string, depth: number, seen: Set<string>)
   // Questions and comparison rows
   const q = sc.questions.find((x) => x.id === id);
   if (q) return { id, level: "question", text: q.text, kind: "interpretation", label: "Question", children: kids(q.linkedItemIds) };
+  // Items made from an uploaded photo or scan (see imageReportItems): traced to the observations they rest on.
+  const imageItem = Object.values(imageReportItems(sc)).flat().find((i) => i.id === id);
+  if (imageItem) {
+    return {
+      id, level: "synthesis", text: imageItem.text, kind: imageItem.kind, flag: imageItem.flag, label: "Photo check",
+      children: kids(imageItem.evidenceIds.filter((e) => e !== id)),
+    };
+  }
   const cmp = sc.comparison.rows.find((x) => x.id === id);
   if (cmp) return { id, level: "comparison", text: `${cmp.topic}. A: ${cmp.opinionA} B: ${cmp.opinionB}`, kind: "interpretation", label: "Comparison", children: kids([...cmp.evidenceA, ...cmp.evidenceB, ...cmp.itemIds]) };
 
   return null;
+}
+
+
+// ── Photos and scans ─────────────────────────────────────
+
+const QUALITY_LINE: Record<"adequate" | "limited" | "insufficient", string> = {
+  adequate: "Image quality is adequate.",
+  limited: "Image quality is limited, so what can be seen is limited too.",
+  insufficient: "The image quality is insufficient for reliable assessment.",
+};
+
+/**
+ * The report items that come from uploaded photos and scans, in the same shape the backend sends (journey.py
+ * `images_section`): `meta.role` says what each one is, and every item is traceable. Keyed by report section number.
+ */
+export function imageReportItems(sc: ScenarioData): Partial<Record<1 | 2 | 5 | 8 | 12, ReportItem[]>> {
+  const images: ScenarioImage[] = sc.images ?? [];
+  if (!images.length) return {};
+  const out: Record<1 | 2 | 5 | 8 | 12, ReportItem[]> = { 1: [], 2: [], 5: [], 8: [], 12: [] };
+  const read = images.filter((i) => i.quality !== "failed");
+  const gap = (image: ScenarioImage, text: string, why: string, decision: string, question: string, short: string): ReportItem => ({
+    id: `gap_image_${image.imageId}`, text, kind: "interpretation", flag: "missing", evidenceIds: [`gap_image_${image.imageId}`],
+    meta: { item: short, why, decision, question, raised_by: "A check of your images", priority: image.quality === "insufficient" ? "medium" : "low" },
+  });
+  if (read.length) {
+    out[1].push({
+      id: "sum_images",
+      text: `You uploaded ${read.length === 1 ? "an image" : "images"}: ${read.map((i) => `${i.imageId} (${imageTypeLabel(i.type).toLowerCase()})`).join(", ")}.`,
+      kind: "interpretation",
+      evidenceIds: read.flatMap((i) => i.observations.map((o) => o.factId)),
+      meta: { role: "images", source_type: "image_observation" },
+    });
+  }
+  for (const image of images) {
+    const label = imageTypeLabel(image.type).toLowerCase();
+    if (image.quality === "failed") {
+      out[12].push({
+        id: `imgfail_${image.imageId}`,
+        text: `Image analysis could not be completed for ${image.imageId}. Specialist review continued using the other available case information.`,
+        kind: "interpretation", flag: "uncertain", evidenceIds: [`imgfail_${image.imageId}`],
+        meta: { role: "image_failed", image_id: image.imageId },
+      });
+      out[5].push(gap(image, `${image.imageId} could not be analysed`, "The image could not be read, so nothing in it is part of this report.", "Whether what the image shows matters to your care.", `Could the area shown in ${image.imageId} be looked at in person?`, `Analysis of ${image.imageId}`));
+      continue;
+    }
+    const facts = image.observations.map((o) => o.factId);
+    out[2].push({
+      id: `img_${image.imageId}`,
+      text: `${image.imageId} is ${/^[aeiou]/.test(label) ? "an" : "a"} ${label}. ${QUALITY_LINE[image.quality]}`,
+      kind: "interpretation",
+      flag: image.quality === "adequate" ? undefined : "uncertain",
+      evidenceIds: facts.length ? facts : [`img_${image.imageId}`],
+      meta: { role: "image", source_type: "image_observation", image_id: image.imageId, image_type: image.type, quality: image.quality },
+    });
+    for (const o of image.observations) {
+      out[2].push({
+        id: `imgobs_${o.factId}`, text: o.text, kind: "patient_fact", evidenceIds: [o.factId],
+        meta: { role: "image_observation", source_type: "image_observation", image_id: image.imageId, image_type: image.type, label: o.text },
+      });
+    }
+    if (image.crosscheck) {
+      const x = image.crosscheck;
+      const text = x.kind === "contradiction"
+        ? `Your description says there is no ${x.sign}, while ${image.imageId} appears to show ${x.sign}. The image alone cannot establish what it is, so a clinician should look at it in person.`
+        : `Your description says it is getting worse, and ${image.imageId} appears to show ${x.sign}. These two sources point the same way, which is worth showing to a doctor.`;
+      const nodeId = `imgx_${x.kind}_${x.sign.replace(" ", "_")}`;
+      const node: ReportItem = {
+        id: nodeId, text, kind: "interpretation",
+        flag: x.kind === "contradiction" ? "disagreement" : "uncertain", evidenceIds: facts,
+        meta: { role: "image_crosscheck", kind: x.kind, sign: x.sign, image_id: image.imageId, patient_says: x.patientSays, source_type: "image_observation" },
+      };
+      out[2].push(node);
+      out[8].push({ ...node, id: `iss_${nodeId}`, meta: { priority: "high", why: "Two sources differ, and neither is assumed to be right." }, evidenceIds: [nodeId] });
+    }
+    if (image.quality !== "adequate") {
+      out[5].push(gap(image, `A clearer photograph or an in-person look for ${image.imageId}`, `The image quality ${image.quality === "insufficient" ? "is insufficient" : "is limited"}, so little or nothing can be said from it.`, "Whether the area can be judged from a photograph at all.", `Could you look at the area shown in ${image.imageId} in person, or would a clearer image help?`, `A clearer image for ${image.imageId}`));
+    }
+    out[12].push({
+      id: `imglim_${image.imageId}_1`, text: `${image.imageId}: Only part of the area is in focus, so some details may be missing.`,
+      kind: "interpretation", flag: "uncertain", evidenceIds: facts.length ? facts : [`imglim_${image.imageId}_1`],
+      meta: { role: "image_limits", image_id: image.imageId },
+    });
+  }
+  if (read.length) {
+    out[12].unshift({
+      id: "unc_images",
+      text: "An image is described only as it appears. A photograph or a scan cannot show what causes what is visible, and AdvisorAI cannot make a diagnosis from one.",
+      kind: "interpretation", flag: "uncertain", evidenceIds: read.flatMap((i) => i.observations.map((o) => o.factId)),
+      meta: { role: "image_limits" },
+    });
+  }
+  return out;
 }
 
 // ── Report ───────────────────────────────────────────────
@@ -216,19 +317,20 @@ export function buildReport(sc: ScenarioData, caseId: string, runId: string, gen
     .filter((s) => usedSourceIds.has(s.id))
     .map((s) => ({ id: s.id, text: `${s.title}. ${s.publisher}, ${s.year}`, kind: "external_evidence", evidenceIds: [s.id] }));
 
+  const img = imageReportItems(sc);
   const sections: ReportSection[] = [
-    { number: 1, type: "bullets", items: byId(p.s1) },
-    { number: 2, type: "bullets", items: byId([...p.s2, ...p.s4]) },
+    { number: 1, type: "bullets", items: [...byId(p.s1), ...(img[1] ?? [])] },
+    { number: 2, type: "bullets", items: [...byId([...p.s2, ...p.s4]), ...(img[2] ?? [])] },
     { number: 3, type: "medicines", items: medicines },
     { number: 4, type: "tests", items: tests },
-    { number: 5, type: "missing", items: missing },
+    { number: 5, type: "missing", items: [...missing, ...(img[5] ?? [])] },
     { number: 6, type: "bullets", items: byId([...p.s6, ...p.s7, ...p.s9]) },
     { number: 7, type: "specialists", items: specialists },
-    { number: 8, type: "priorities", items: issues },
+    { number: 8, type: "priorities", items: [...issues, ...(img[8] ?? [])] },
     { number: 9, type: "questions", questionAudience: "current_doctor", items: sc.questions.filter((q) => q.audience === "current_doctor").map(qToItem) },
     { number: 10, type: "questions", questionAudience: "second_opinion_doctor", items: sc.questions.filter((q) => q.audience === "second_opinion_doctor").map(qToItem) },
     { number: 11, type: "references", items: references },
-    { number: 12, type: "disclaimer", items: [...byId(p.s17), template("disclaimer.long")] },
+    { number: 12, type: "disclaimer", items: [...byId(p.s17), ...(img[12] ?? []), template("disclaimer.long")] },
   ];
 
   return { schema_version: SCHEMA_VERSIONS.report, id: `rep_${runId}`, caseId, runId, generatedAt, sections };

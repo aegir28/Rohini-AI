@@ -94,7 +94,7 @@ class DocumentMetadata(WireModel):
     """Technical facts about a document: page count, size, hash, how much of it is machine-readable."""
 
     doc_id: Id
-    mime_type: Literal["application/pdf", "image/jpeg", "image/png"]
+    mime_type: Literal["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]
     size_bytes: Annotated[int, Field(ge=0)]
     sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
     page_count: PageNumber

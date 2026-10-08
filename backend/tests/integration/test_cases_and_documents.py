@@ -20,6 +20,7 @@ from pypdf import PdfWriter
 from app.auth.dependencies import CurrentUser
 from app.core.config import Settings
 from app.main import create_app
+from tests.image_support import png
 from tests.integration.conftest import Admin
 from tests.support import ISSUER, InMemoryStorage, StaticKeyProvider, claims, make_keypair, mint
 
@@ -35,7 +36,7 @@ NEW_CASE = {
     "age_years": 52,
     "sex": "M",
 }
-PNG = b"\x89PNG\r\n\x1a\n" + b"synthetic image bytes"
+PNG = png()
 
 
 def pdf(pages: int = 1, *, password: str | None = None, salt: bytes = b"") -> bytes:
@@ -293,7 +294,11 @@ async def test_completing_before_the_file_arrived_is_409(api: Api, make_user: Ma
 @pytest.mark.parametrize(
     ("data", "mime", "note"),
     [
-        (b"MZ\x90\x00 definitely an executable", "application/pdf", "Only PDF, JPG and PNG"),
+        (
+            b"MZ\x90\x00 definitely an executable",
+            "application/pdf",
+            "Only PDF files and JPG, PNG, WEBP, HEIC or HEIF images",
+        ),
         (PNG, "application/pdf", "does not match"),
         (pdf(), "image/png", "does not match"),
         (b"%PDF-1.4 truncated garbage", "application/pdf", "could not open"),

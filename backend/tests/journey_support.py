@@ -6,6 +6,7 @@ pipeline (all 51 specialists, verification, cross-review, synthesis, questions, 
 without a network call. The words of the scripted answers are test data: they exercise plumbing and content rules,
 they are not medical advice."""
 
+import hashlib
 import io
 import json
 import uuid
@@ -20,6 +21,7 @@ from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.results import RunResults, parse_results
 from app.reports.patient_pdf import build_patient_pdf
 from tests.docs_support import make_pdf
+from tests.image_support import ImageSpec
 from tests.orch_support import DOC, DOC8, Rig, drive, make_rig
 
 OWN8 = "own_desc"
@@ -63,6 +65,7 @@ class Case:
     failing: set[str] = field(default_factory=set)  # specialists whose answers never validate
     review_items: list[dict[str, Any]] = field(default_factory=list)
     model_questions: list[dict[str, Any]] = field(default_factory=list)
+    images: list[ImageSpec] = field(default_factory=list)  # uploaded images and their scripted vision answers
 
     def doc_ref(self, n: int) -> str:
         return f"f_{DOC8}_{n}"
@@ -77,24 +80,29 @@ def _spec_of(request: ModelRequest, focuses: dict[str, str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
-def default_review(case: Case) -> dict[str, Any]:
-    """The Medication Safety answer when a case does not script one: every listed medicine reviewed, nothing claimed
-    that the record does not state (so each purpose, duration and so on stays "not documented")."""
+def default_review(request: ModelRequest) -> dict[str, Any]:
+    """The Medication Safety answer when a case does not script one: every medicine in the case record reviewed,
+    each purpose / dose / frequency / duration exactly as the record states it ("not documented" where it is silent)."""
+    text = "\n".join(m.content for m in request.messages)
+    start = text.index("{", text.index("<<CASE CONTEXT"))
+    record, _ = json.JSONDecoder().raw_decode(text[start:])
     entries = []
-    for ref, facts_ in ((case.doc_ref, case.doc_facts), (case.own_ref, case.own_facts)):
-        for n, f in enumerate(facts_, 1):
-            if f["category"] == "medication":
-                entries.append(
-                    {
-                        "id": f"med_{ref(n)}",
-                        "medication": f["text"].split(" ")[0],
-                        "fact_refs": [ref(n)],
-                        "purpose": {"status": "not_documented"},
-                        "dose": {"status": "not_documented"},
-                        "frequency": {"status": "not_documented"},
-                        "duration": {"status": "not_documented"},
-                    }
-                )
+    for m in record.get("medications", []):
+
+        def claim(value: Any) -> dict[str, Any]:
+            return {"status": "documented", "value": value} if value else {"status": "not_documented"}
+
+        entries.append(
+            {
+                "id": f"med_{m['fact_ref']}",
+                "medication": m["name"],
+                "fact_refs": [m["fact_ref"]],
+                "purpose": claim(m.get("indication")),
+                "dose": claim(m.get("dose")),
+                "frequency": claim(m.get("freq")),
+                "duration": claim(m.get("duration")),
+            }
+        )
     return {
         **quiet(),
         "medication_review": {
@@ -125,9 +133,17 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
         if sid in case.failing:
             return "this is not json"
         body = case.specialists.get(sid or "") or (
-            default_review(case) if sid == "medication_safety" else quiet()
+            default_review(request) if sid == "medication_safety" else quiet()
         )
         return json.dumps(body)
+
+    by_sha = {i.sha: i for i in case.images}
+
+    def vision(request: ModelRequest) -> str:
+        spec_ = by_sha.get(hashlib.sha256(request.images[0].data).hexdigest()) if request.images else None
+        if spec_ is None or spec_.answer is None:
+            return "this is not valid json"
+        return json.dumps(spec_.answer)
 
     def review(_: ModelRequest) -> str:
         return json.dumps({"items": case.review_items})
@@ -140,10 +156,13 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
             "FactsModelOutput": facts,
             "SpecialistModelOutput:general": specialist,
             "SpecialistModelOutput:medication": specialist,
+            "ImageAnalysisOutput": vision,
             "ReviewModelOutput": review,
             "QuestionsModelOutput": questions,
         },
-        pdf=make_pdf(case.pages),
+        pdf=make_pdf(case.pages) if case.pages else None,
+        pdf_document=bool(case.pages),
+        extra_docs=[(i.doc_id, i.mime, i.data) for i in case.images],
         registry=registry,
         enabled=tuple(registry.enabled_ids()),
         concern=case.own_text,

@@ -19,7 +19,14 @@ DocumentType = Literal["lab", "ecg", "prescription", "discharge", "imaging", "co
 DocumentStatus = Literal["ready", "processing", "needs_attention", "duplicate"]
 RedFlagCategory = Literal["cardiac", "stroke", "breathing", "bleeding", "self_harm"]
 
-ALLOWED_MIME_TYPES = ("application/pdf", "image/jpeg", "image/png")
+ALLOWED_MIME_TYPES = (
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/heic",
+    "image/heif",
+)
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 Concern = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
@@ -64,7 +71,7 @@ class DocumentItem(WireModel):
 class UploadUrlRequest(WireModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
     type: DocumentType = "other"
-    mime_type: Literal["application/pdf", "image/jpeg", "image/png"]
+    mime_type: Literal["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]
     size_bytes: Annotated[int, Field(ge=1, le=MAX_UPLOAD_BYTES)]
 
 

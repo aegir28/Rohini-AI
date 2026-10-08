@@ -1,6 +1,42 @@
 [
   {
     "schema_version": "trace.v1",
+    "item_id": "f_img1_1",
+    "root": {
+      "id": "f_img1_1",
+      "level": "fact",
+      "text": "A slightly puffy area appears visible on the inner side of the right knee.",
+      "kind": "patient_fact",
+      "label": "Fact from your records",
+      "source": {
+        "doc_id": "d_photo",
+        "page": 1,
+        "section": "Image observation",
+        "snippet": "IMG-001 (skin photograph): A slightly puffy area appears visible on the inner side of the right knee."
+      },
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "f_img1_2",
+    "root": {
+      "id": "f_img1_2",
+      "level": "fact",
+      "text": "The skin colour appears similar on both sides of the kneecap.",
+      "kind": "patient_fact",
+      "label": "Fact from your records",
+      "source": {
+        "doc_id": "d_photo",
+        "page": 1,
+        "section": "Image observation",
+        "snippet": "IMG-001 (skin photograph): The skin colour appears similar on both sides of the kneecap."
+      },
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
     "item_id": "f_km1",
     "root": {
       "id": "f_km1",
@@ -51,6 +87,87 @@
         "snippet": "Mild narrowing of the medial joint space, approx. 3.? mm (unclear in scan)."
       },
       "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "gap_image_IMG-001",
+    "root": {
+      "id": "gap_image_IMG-001",
+      "level": "synthesis",
+      "text": "A clearer photograph or an in-person look for IMG-001",
+      "kind": "interpretation",
+      "flag": "missing",
+      "label": "Photo check",
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "gap_image_IMG-002",
+    "root": {
+      "id": "gap_image_IMG-002",
+      "level": "synthesis",
+      "text": "IMG-002 could not be analysed",
+      "kind": "interpretation",
+      "flag": "missing",
+      "label": "Photo check",
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "imgfail_IMG-002",
+    "root": {
+      "id": "imgfail_IMG-002",
+      "level": "synthesis",
+      "text": "Image analysis could not be completed for IMG-002. Specialist review continued using the other available case information.",
+      "kind": "interpretation",
+      "flag": "uncertain",
+      "label": "Photo check",
+      "children": []
+    }
+  },
+  {
+    "schema_version": "trace.v1",
+    "item_id": "imgx_contradiction_swelling",
+    "root": {
+      "id": "imgx_contradiction_swelling",
+      "level": "synthesis",
+      "text": "Your description says there is no swelling, while IMG-001 appears to show swelling. The image alone cannot establish what it is, so a clinician should look at it in person.",
+      "kind": "interpretation",
+      "flag": "disagreement",
+      "label": "Photo check",
+      "children": [
+        {
+          "id": "f_img1_1",
+          "level": "fact",
+          "text": "A slightly puffy area appears visible on the inner side of the right knee.",
+          "kind": "patient_fact",
+          "label": "Fact from your records",
+          "source": {
+            "doc_id": "d_photo",
+            "page": 1,
+            "section": "Image observation",
+            "snippet": "IMG-001 (skin photograph): A slightly puffy area appears visible on the inner side of the right knee."
+          },
+          "children": []
+        },
+        {
+          "id": "f_img1_2",
+          "level": "fact",
+          "text": "The skin colour appears similar on both sides of the kneecap.",
+          "kind": "patient_fact",
+          "label": "Fact from your records",
+          "source": {
+            "doc_id": "d_photo",
+            "page": 1,
+            "section": "Image observation",
+            "snippet": "IMG-001 (skin photograph): The skin colour appears similar on both sides of the kneecap."
+          },
+          "children": []
+        }
+      ]
     }
   },
   {

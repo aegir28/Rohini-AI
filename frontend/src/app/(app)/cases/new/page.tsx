@@ -15,6 +15,8 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 import { INTENTS, RED_FLAGS } from "@/lib/chat/intake";
+import { SEX_REQUIRED_MESSAGE, SexPicker } from "@/components/chat/sex-picker";
+import { prototype } from "@/lib/prototype";
 import { readWizardStep, withWizardStep } from "@/lib/wizard-history";
 
 /** Three short questions, one at a time. Never a form. */
@@ -25,7 +27,7 @@ export default function NewCasePage() {
   const [intent, setIntent] = useState<string>("");
   const [story, setStory] = useState("");
   const [age, setAge] = useState("");
-  const [sex, setSex] = useState<Sex>("F");
+  const [sex, setSex] = useState<Sex | null>(null);
   const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,12 +62,14 @@ export default function NewCasePage() {
       const ageNum = Number(age);
       if (story.trim().length < 8) return setError("Tell us a little more, in your own words. A sentence or two is plenty.");
       if (!Number.isFinite(ageNum) || ageNum < 1 || ageNum > 120) return setError("Please add your age (or the patient’s age).");
+      if (!sex) return setError(SEX_REQUIRED_MESSAGE);
     }
     setError(null);
     goToStep(step + 1);
   };
 
   const finish = async (symptoms: string[] = flags) => {
+    if (!sex) return setError(SEX_REQUIRED_MESSAGE); // never reached by the steps; a guard so a case is never created without it
     setBusy(true);
     setError(null);
     try {
@@ -138,19 +142,7 @@ export default function NewCasePage() {
               <Label htmlFor={ids.age}>Age</Label>
               <Input id={ids.age} type="number" inputMode="numeric" min={1} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="e.g. 52" className="w-28" />
             </div>
-            <fieldset className="space-y-2">
-              <legend className="mb-2 text-sm font-medium">Sex</legend>
-              <div role="radiogroup" aria-label="Sex" className="flex gap-2">
-                {([["F", "Female"], ["M", "Male"], ["X", "Other"]] as const).map(([v, label]) => (
-                  <button
-                    key={v} type="button" role="radio" aria-checked={sex === v} onClick={() => setSex(v)}
-                    className={cn("rounded-full border px-4 py-2 text-sm font-medium transition-colors", sex === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary")}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={!sex && error === SEX_REQUIRED_MESSAGE} describedBy={error ? ids.err : undefined} />
           </div>
           <p className="text-sm text-muted-foreground">We use your age and sex only to understand your reports. Your name is never part of an analysis.</p>
           {error && <p id={ids.err} role="alert" className="text-sm font-medium text-destructive">{error}</p>}
@@ -180,14 +172,16 @@ export default function NewCasePage() {
             <Button size="lg" className="h-14 w-full rounded-2xl text-base sm:w-auto sm:px-8" onClick={() => finish()} disabled={busy}>
               {busy ? "Checking…" : flags.length ? "Continue" : "None of these. Continue"} <ArrowRight aria-hidden data-icon="inline-end" />
             </Button>
-            <div>
-              <Button
-                type="button" variant="ghost" size="sm" className="no-print text-muted-foreground"
-                onClick={() => { setFlags(["chest_pain_now"]); void finish(["chest_pain_now"]); }}
-              >
-                Demo: show me the urgent-care screen
-              </Button>
-            </div>
+            {prototype && (
+              <div>
+                <Button
+                  type="button" variant="ghost" size="sm" className="no-print text-muted-foreground"
+                  onClick={() => { setFlags(["chest_pain_now"]); void finish(["chest_pain_now"]); }}
+                >
+                  Offline demo: show me the urgent-care screen
+                </Button>
+              </div>
+            )}
           </div>
         </section>
       )}

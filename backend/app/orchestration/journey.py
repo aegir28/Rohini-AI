@@ -12,10 +12,13 @@ import re
 from collections import defaultdict
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 from app.docintel.normalize import NormalizedFact
 from app.orchestration import clinical_context as cc
+from app.orchestration import image_crosscheck
 from app.orchestration.contracts import CaseContext
+from app.orchestration.image_evidence import ImageEvidence, definitive_claim, unsupported_image_statement
 from app.orchestration.journey_models import (
     JOURNEY_SCHEMA_VERSION,
     S_ISSUES,
@@ -42,7 +45,49 @@ from app.schemas.synthesis import Synthesis
 
 _PRIORITY_ORDER: dict[str, int] = {"high": 0, "medium": 1, "low": 2}
 MAX_ISSUES = 12
-MAX_SPECIALIST_FINDINGS = 8
+MAX_SPECIALIST_FINDINGS = 8  # the most points shown when none is high importance
+MIN_OTHER_SPECIALIST_FINDINGS = 3  # lower-importance points always shown beside the high ones
+MAX_HIGH_SPECIALIST_FINDINGS = 16  # a hard ceiling for high-importance groups; overflow is one traceable line
+# Section 5 (missing information) shows at most this many items. Every perspective may list what it wishes it had
+# seen, and 51 of them together would bury the few gaps that matter; the rest are named in one closing line.
+MAX_MISSING_ITEMS = 10
+_FILLER = frozenset(
+    [
+        "a",
+        "an",
+        "the",
+        "of",
+        "or",
+        "and",
+        "by",
+        "for",
+        "to",
+        "in",
+        "on",
+        "at",
+        "with",
+        "from",
+        "about",
+        "regarding",
+        "any",
+        "current",
+        "previous",
+        "your",
+        "my",
+        "records",
+        "record",
+        "documentation",
+        "document",
+        "report",
+        "reports",
+        "results",
+        "result",
+        "information",
+        "details",
+        "detail",
+    ]
+)
+_HEAD_END = re.compile(r"\s(?:regarding|of|for|from|about|on|in|such as|including|with|by)\s|[(,]")
 _RECORD_VERBS = {
     "procedure": "A procedure in your records",
     "surgery": "A surgery in your records",
@@ -53,6 +98,7 @@ _RECORD_VERBS = {
     "treatment_history": "Past treatment in your records",
     "recommendation": "A recommendation in your records",
 }
+MAX_CITED_FACTS = 5  # the facts one image-limit line cites (it never cites a whole image's worth)
 _HIGH_CONCERNS = ("possible_interaction", "possible_duplication", "documented_conflict")
 
 
@@ -66,6 +112,10 @@ class JourneyInputs:
     removed_claims: Collection[str] = frozenset()
     synthesis: Synthesis | None = (
         None  # the reviewer's verified items: they add to the journey, never replace it
+    )
+    images: Sequence[ImageEvidence] = ()  # one record per uploaded image (read, failed or not read in time)
+    own_text: str = (
+        ""  # the person's own words, for comparing what they wrote with what an image appears to show
     )
 
 
@@ -85,6 +135,11 @@ def plain(label: str) -> str:
 
 
 _PLAN_PREFIX = re.compile(r"^(?:proposed treatment|treatment plan|plan)\s*:\s*", re.I)
+
+
+def _a(phrase: str) -> str:
+    """ "a" or "an" for a phrase ("an X-ray image", "an eye photograph", "a wound photograph")."""
+    return "an" if phrase[:1].lower() in "aeiou" or phrase.lower().startswith(("x-ray", "mri")) else "a"
 
 
 def _sym_label(group: str) -> str:
@@ -122,6 +177,7 @@ class TestRow:
 class GapSlot:
     display: str
     tid: str | None
+    mandatory: bool = False  # raised by at least one perspective the plan marked mandatory
     whys: list[str] = field(default_factory=list)
     raisers: list[str] = field(default_factory=list)
     ids: list[str] = field(default_factory=list)
@@ -149,6 +205,34 @@ def cap(text: str) -> str:
 
 def text_key(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]+", " ", text.lower()).split())
+
+
+def near_duplicate(a: str, b: str) -> bool:
+    """Two missing-information items that ask for the same thing in different words: they share at least two
+    content words and three quarters of the shorter one's content words ("clinical assessment of the wound" and "wound
+    assessment by a clinician")."""
+    x, y = _content_words(a), _content_words(b)
+    shared = x & y
+    return len(shared) >= 2 and len(shared) / min(len(x), len(y)) >= 0.75
+
+
+def _content_words(text: str) -> set[str]:
+    return {w.rstrip("s") if len(w) > 3 else w for w in text_key(text).split() if w not in _FILLER}
+
+
+def is_plural_noun_phrase(phrase: str) -> bool:
+    """Whether a noun phrase is plural ("details regarding the procedure", "pain scores or a description",
+    "systemic symptoms such as fever"), so the sentence around it can say "are" and "Have". Only the head is read:
+    the words up to the first preposition, and the noun just before an "or" / "and" inside it."""
+    head = _HEAD_END.split(f" {phrase.strip()} ", 1)[0].split()
+    nouns = [head[-1]] if head else []
+    nouns += [w for w, nxt in pairwise(head) if nxt.lower() in ("or", "and")]
+    return any(_plural_word(w) for w in nouns)
+
+
+def _plural_word(word: str) -> bool:
+    w = word.lower()
+    return w.endswith("s") and not w.endswith(("ss", "us", "is", "ics", "ous"))
 
 
 def similar(a: str, b: str) -> bool:
@@ -214,7 +298,18 @@ class _Builder:
         self.inp = inp
         self.ctx = inp.context
         self.case = inp.context.case
-        self.facts: dict[str, NormalizedFact] = {f.fact_id: f for f in self.ctx.facts if f.verified}
+        self.images: dict[str, ImageEvidence] = {e.doc_id: e for e in inp.images}
+        # What an image appears to show is kept apart from what a document states: it has its own entries, so it is
+        # not mixed into the records, the tests or the medicines.
+        self.img_facts = [
+            f
+            for f in self.ctx.facts
+            if f.verified and f.doc_id in self.images and f.category == "imaging_finding"
+        ]
+        image_fact_ids = {f.fact_id for f in self.img_facts}
+        self.facts: dict[str, NormalizedFact] = {
+            f.fact_id: f for f in self.ctx.facts if f.verified and f.fact_id not in image_fact_ids
+        }
         self.own = [f for f in self.facts.values() if is_own_description(f.doc_id)]
         self.rec = [f for f in self.facts.values() if not is_own_description(f.doc_id)]
         self.nodes: list[JourneyNode] = []
@@ -228,6 +323,15 @@ class _Builder:
         self.test_rows: list[TestRow] = []
         self.present_tests: set[str] = set()
         self.symptom_groups: list[str] = []
+        self.dropped_image_claims = 0
+        self._dropped_image_texts: set[str] = set()
+
+    def drop_image_claim(self, text: str) -> None:
+        """Count a sentence about an image that was left out (the same sentence reaching us twice counts once)."""
+        key = " ".join(text.lower().split())
+        if key not in self._dropped_image_texts:
+            self._dropped_image_texts.add(key)
+            self.dropped_image_claims += 1
 
     # node plumbing
     def add(self, node: JourneyNode) -> JourneyNode:
@@ -592,6 +696,11 @@ class _Builder:
 
         def slot(key: str, display: str, tid: str | None) -> GapSlot:
             if key not in slots:
+                if tid is None:
+                    # The same thing asked for in different words by another perspective is ONE gap.
+                    for other in slots.values():
+                        if other.tid is None and near_duplicate(other.display, display):
+                            return other
                 slots[key] = GapSlot(display=display, tid=tid)
             return slots[key]
 
@@ -607,6 +716,7 @@ class _Builder:
                 )
                 s.whys.append(m.why_it_matters)
                 s.raisers.append(r.name)
+                s.mandatory = s.mandatory or r.priority == "mandatory"
                 s.ids.append(f"miss_{r.specialist}_{m.id}")
         for card in self.med_cards:
             for tid in card.absent_tests:
@@ -617,7 +727,11 @@ class _Builder:
                 s.ids.append(f"gapmon_{card.fact}_{tid}")
                 s.source.append(card.id)
                 s.whys.append(registry.tests[tid].why_for_treatment)
-        for s in slots.values():
+        # Every candidate is built first, then ranked and capped (see the end of this method).
+        pending: list[
+            tuple[tuple[int, ...], JourneyNode, tuple[Priority, str, str, list[str]] | None, bool]
+        ] = []
+        for order, s in enumerate(slots.values()):
             info = registry.tests[s.tid] if s.tid else None
             meds = list(dict.fromkeys(s.meds))
             raisers = list(dict.fromkeys(s.raisers))
@@ -647,31 +761,49 @@ class _Builder:
             derived = [i for i in s.ids if not i.startswith("gapmon_")] + s.source
             priority: Priority = "medium" if (meds or len(raisers) >= 2) else "low"
             short = info.short if info else lower_first(s.display)
-            plural = info.plural if info else (short.endswith("s") and not short.endswith("ss"))
-            self.add(
-                _node(
-                    node_id,
-                    S_MISSING,
-                    _sentence(lead),
-                    "interpretation",
-                    derived,
-                    flag="missing",
-                    priority=priority,
-                    meta={
-                        "item": s.display,
-                        "short": short,
-                        "why": why,
-                        "decision": decision,
-                        "question": (
-                            f"{'Have' if plural else 'Has'} my {short} been checked recently, "
-                            "and what did it show?"
-                        ),
-                        "raised_by": join(raisers) if raisers else "A review of your medicines",
-                    },
-                )
+            plural = info.plural if info else is_plural_noun_phrase(short)
+            node = _node(
+                node_id,
+                S_MISSING,
+                _sentence(lead),
+                "interpretation",
+                derived,
+                flag="missing",
+                priority=priority,
+                meta={
+                    "item": s.display,
+                    "short": short,
+                    "why": why,
+                    "decision": decision,
+                    # A listed test reads "Has my HbA1c been checked recently...". A free-text item from a
+                    # perspective ("details regarding the type of procedure") does not fit "my ...", so it is
+                    # asked about in words that fit any noun phrase.
+                    "question": (
+                        f"{'Have' if plural else 'Has'} my {short} been checked recently, "
+                        "and what did it show?"
+                        if info
+                        else f"I could not find {short} in my records. "
+                        + (
+                            "Are they available, and what do they show?"
+                            if plural
+                            else "Is it available, and what does it show?"
+                        )
+                    ),
+                    "raised_by": join(raisers) if raisers else "A review of your medicines",
+                },
             )
             are = "are" if plural else "is"
-            self.issue(priority, _sentence(f"Your {short} {are} not in your records"), why, [node_id])
+            issue = (priority, _sentence(f"Your {short} {are} not in your records"), why, [node_id])
+            # Rank: what the plan marked mandatory, what a medicine needs watched, what several perspectives
+            # raised, then priority, then the order they were first raised in.
+            rank = (
+                0 if s.mandatory else 1,
+                0 if meds else 1,
+                -len(raisers),
+                _PRIORITY_ORDER[priority],
+                order,
+            )
+            pending.append((rank, node, issue, False))
         for i, g in enumerate(self.case.missing_information):
             low = g.item.lower()
             shown, ask = g.item, f"Where in my records is this written: {lower_first(g.item)}?"
@@ -699,27 +831,36 @@ class _Builder:
             elif "could not be read" in low:
                 decision, priority = "What those documents might add to your case.", "medium"
                 ask = "Could the documents that could not be read be provided in a readable form?"
-            self.add(
-                _node(
-                    f"cmiss_{i}",
-                    S_MISSING,
-                    _sentence(shown),
-                    "interpretation",
-                    [],
-                    flag="missing",
-                    priority=priority,
-                    meta={
-                        "item": g.item,
-                        "short": lower_first(shown),
-                        "why": g.why_matters,
-                        "decision": decision,
-                        "question": ask,
-                        "raised_by": "A check of your records",
-                    },
+            node = _node(
+                f"cmiss_{i}",
+                S_MISSING,
+                _sentence(shown),
+                "interpretation",
+                [],
+                flag="missing",
+                priority=priority,
+                meta={
+                    "item": g.item,
+                    "short": lower_first(shown),
+                    "why": g.why_matters,
+                    "decision": decision,
+                    "question": ask,
+                    "raised_by": "A check of your records",
+                },
+            )
+            # Gaps about unreadable documents always stay; the others compete by priority.
+            pending.append(
+                (
+                    (0 if "could not be read" in low else 2, 1, 0, _PRIORITY_ORDER[priority], 1000 + i),
+                    node,
+                    None,
+                    "could not be read" in low,
                 )
             )
 
-        if not self.facts:
+        self._add_capped_missing(pending)
+
+        if not self.facts and not self.img_facts:
             self.add(
                 _node(
                     "gap_records",
@@ -745,6 +886,60 @@ class _Builder:
                 "Without them, no one can check your medicines, tests or symptoms.",
                 ["gap_records"],
             )
+
+    def _add_capped_missing(
+        self,
+        pending: list[tuple[tuple[int, ...], JourneyNode, tuple[Priority, str, str, list[str]] | None, bool]],
+    ) -> None:
+        """Add the ranked missing-information items, at most MAX_MISSING_ITEMS in all, and one closing line naming
+        the rest. Image-quality gaps (already added) and unreadable-document gaps are never dropped.
+
+        The order is deterministic: what a mandatory perspective raised, what a medicine needs watched, what
+        several perspectives raised, then priority, then the order they came in."""
+        already = sum(1 for n in self.nodes if n.section == S_MISSING and n.id.startswith("gap_image_"))
+        room = max(0, MAX_MISSING_ITEMS - already)
+        ordered = sorted(pending, key=lambda p: p[0])
+        keep: list[tuple[tuple[int, ...], JourneyNode, tuple[Priority, str, str, list[str]] | None, bool]] = [
+            p for p in ordered if p[3]
+        ]
+        for p in ordered:
+            if not p[3] and len(keep) < room:
+                keep.append(p)
+        kept_ids = {id(p) for p in keep}
+        for p in pending:  # the order they were built in, so the report reads the same way every time
+            if id(p) in kept_ids:
+                self.add(p[1])
+                if p[2] is not None:
+                    self.issue(*p[2])
+        dropped = [p for p in ordered if id(p) not in kept_ids]
+        if not dropped:
+            return
+        names = [str(p[1].meta.get("short") or p[1].meta.get("item") or "") for p in dropped]
+        shown = [x for x in names if x][:3]
+        more = len(dropped)
+        derived = list(dict.fromkeys(i for p in dropped for i in p[1].derived_from))
+        self.add(
+            _node(
+                "gap_more",
+                S_MISSING,
+                _sentence(
+                    f"{more} more {'detail is' if more == 1 else 'details are'} also missing from your records"
+                    + (f", such as {join(shown)}" if shown else "")
+                ),
+                "interpretation",
+                derived,
+                flag="missing",
+                priority="low",
+                meta={
+                    "item": "Other details",
+                    "short": "other details",
+                    "why": "Fewer reviews raised them, or they matter less for your next conversation.",
+                    "decision": "How completely your doctor can review your case.",
+                    "question": "Are any other details missing from my records that I should bring?",
+                    "raised_by": "A review of your records",
+                },
+            )
+        )
 
     # ═══ 6. symptoms and treatment ═══
     def symptoms_and_treatment(self) -> None:
@@ -884,7 +1079,7 @@ class _Builder:
             self.inp.unavailable,
             dict(self.inp.names),
             self.removed,
-            data_available=bool(self.facts),
+            data_available=bool(self.facts) or bool(self.img_facts),
         )
         by_outcome: dict[str, list[SpecialistOutcome]] = defaultdict(list)
         for o in outcomes:
@@ -909,9 +1104,17 @@ class _Builder:
                 )
             )
         # Meaningful findings: interpretations (not repeated record facts), merged across perspectives.
+        image_fact_ids = {i.fact_id for i in self.img_facts}
         merged: list[tuple[str, int, list[str], list[str]]] = []  # text, importance rank, names, ids
         for r in self.reports:
             for f in interpretations(r, self.removed):
+                if unsupported_image_statement(f.statement) or (
+                    set(f.fact_refs) & image_fact_ids and definitive_claim(f.statement)
+                ):
+                    # A photograph or scan cannot support a diagnosis or a certainty: the statement stays in the
+                    # specialist's own record but is not shown as a finding.
+                    self.drop_image_claim(f.statement)
+                    continue
                 pid = f"persp_{r.specialist}_{f.id}"
                 rank = {"high": 0, "medium": 1, "low": 2}[f.importance]
                 hit = next((i for i, m in enumerate(merged) if similar(m[0], f.statement)), None)
@@ -920,8 +1123,30 @@ class _Builder:
                 else:
                     t, rk, ns, ids = merged[hit]
                     merged[hit] = (t, min(rk, rank), [*ns, r.name], [*ids, pid])
-        merged.sort(key=lambda m: (m[1], -len(m[2])))
-        for text, rank, names, ids in merged[:MAX_SPECIALIST_FINDINGS]:
+        # Near-duplicate HIGH-importance groups say the same thing in different words: they become one group (every
+        # id is kept), so the list of important points stays short without losing any.
+        high_groups: list[tuple[str, int, list[str], list[str]]] = []
+        for group in (m for m in merged if m[1] == 0):
+            twin = next((i for i, h in enumerate(high_groups) if near_duplicate(h[0], group[0])), None)
+            if twin is None:
+                high_groups.append(group)
+            else:
+                t, rk, ns, ids = high_groups[twin]
+                high_groups[twin] = (t, rk, [*ns, *group[2]], [*ids, *group[3]])
+        rest = [m for m in merged if m[1] != 0]
+        rest.sort(key=lambda m: (m[1], -len(m[2])))
+        high_groups.sort(key=lambda m: -len(set(m[2])))
+        # A high-importance point is never dropped. Lower-importance points are capped; if the high ones alone pass
+        # a hard ceiling, the overflow is kept in ONE closing line that still carries every id.
+        shown_high, overflow = (
+            high_groups[:MAX_HIGH_SPECIALIST_FINDINGS],
+            high_groups[MAX_HIGH_SPECIALIST_FINDINGS:],
+        )
+        shown = [
+            *shown_high,
+            *rest[: max(MIN_OTHER_SPECIALIST_FINDINGS, MAX_SPECIALIST_FINDINGS - len(high_groups))],
+        ]
+        for text, rank, names, ids in shown:
             names = list(dict.fromkeys(names))
             priority: Priority = ("high", "medium", "low")[rank]
             self.add(
@@ -942,6 +1167,23 @@ class _Builder:
                 rank == 0
             ):  # lower-rated points stay in the specialist section; only a material concern is also an issue
                 self.issue(priority, _sentence(text), f"Raised by {join(names)}.", [f"j_{ids[0]}"])
+        if overflow:
+            over_names = list(dict.fromkeys(n for g in overflow for n in g[2]))
+            over_ids = [i for g in overflow for i in g[3]]
+            self.add(
+                _node(
+                    "spec_more_high",
+                    S_SPECIALISTS,
+                    _sentence(
+                        f"{len(overflow)} more important {'point was' if len(overflow) == 1 else 'points were'} "
+                        f"also raised by {join(over_names)}; they are in the perspectives' own records"
+                    ),
+                    "interpretation",
+                    over_ids,
+                    priority="high",
+                    meta={"by": join(over_names), "outcome": "material_concern"},
+                )
+            )
         # Medicine concerns (evidence-checked by contract) from any perspective.
         seen: list[str] = []
         for r in self.reports:
@@ -1047,6 +1289,9 @@ class _Builder:
             section = target.get(item.group)
             if section is None:
                 continue
+            if unsupported_image_statement(item.text):
+                self.drop_image_claim(item.text)
+                continue
             twin = next((n for n in self.nodes if similar(item.text, n.text)), None)
             if twin is not None:
                 # Already said, in the words of the record: the reviewer's item is kept as a source of that entry,
@@ -1090,10 +1335,189 @@ class _Builder:
                 )
             )
 
+    # ═══ images: what each uploaded image appears to show, kept apart from records and from inference ═══
+    def images_section(self) -> None:
+        by_image: dict[str, list[NormalizedFact]] = defaultdict(list)
+        for f in self.img_facts:
+            by_image[self.images[f.doc_id].image_id].append(f)
+        ok = [e for e in self.images.values() if e.status == "ok"]
+        for e in sorted(self.images.values(), key=lambda x: x.image_id):
+            facts = by_image.get(e.image_id, [])
+            if e.status == "ok":
+                quality = {
+                    "adequate": "Image quality is adequate.",
+                    "limited": "Image quality is limited, so what can be seen is limited too.",
+                    "insufficient": "The image quality is insufficient for reliable assessment.",
+                }[e.quality.rating]
+                self.add(
+                    _node(
+                        f"img_{e.image_id}",
+                        S_RECORDS,
+                        f"{e.image_id} is {_a(e.label)} {e.label}. {quality}",
+                        "interpretation",
+                        [ev(f.fact_id) for f in facts] or [],
+                        flag=None if e.quality.rating == "adequate" else "uncertain",
+                        meta={
+                            "role": "image",
+                            "source_type": "image_observation",
+                            "image_id": e.image_id,
+                            "image_type": e.image_type,
+                            "quality": e.quality.rating,
+                        },
+                    )
+                )
+                if e.quality.rating != "adequate":
+                    insufficient = e.quality.rating == "insufficient"
+                    self.add(
+                        _node(
+                            f"gap_image_{e.image_id}",
+                            S_MISSING,
+                            f"A clearer photograph or an in-person look for {e.image_id}",
+                            "interpretation",
+                            [],
+                            flag="missing",
+                            priority="medium" if insufficient else "low",
+                            meta={
+                                "item": f"A clearer image for {e.image_id}",
+                                "short": f"a clearer image for {e.image_id}",
+                                "why": "The image quality "
+                                + ("is insufficient" if insufficient else "is limited")
+                                + ", so little or nothing can be said from it.",
+                                "decision": "Whether the area can be judged from a photograph at all.",
+                                "question": f"Could you look at the area shown in {e.image_id} in person, "
+                                "or would a clearer image help?",
+                                "raised_by": "A check of your images",
+                            },
+                        )
+                    )
+                for f in facts:
+                    self.add(
+                        _node(
+                            f"imgobs_{f.fact_id}",
+                            S_RECORDS,
+                            _sentence(f.label),
+                            "patient_fact",
+                            [ev(f.fact_id)],
+                            meta={
+                                "role": "image_observation",
+                                "source_type": "image_observation",
+                                "image_id": e.image_id,
+                                "image_type": e.image_type,
+                                "label": f.label,
+                            },
+                        )
+                    )
+            else:
+                self.add(
+                    _node(
+                        f"imgfail_{e.image_id}",
+                        S_SAFETY,
+                        f"Image analysis could not be completed for {e.image_id}. Specialist review continued "
+                        "using the other available case information.",
+                        "interpretation",
+                        [],
+                        flag="uncertain",
+                        meta={"role": "image_failed", "image_id": e.image_id},
+                    )
+                )
+                self.add(
+                    _node(
+                        f"gap_image_{e.image_id}",
+                        S_MISSING,
+                        f"{e.image_id} could not be analysed",
+                        "interpretation",
+                        [],
+                        flag="missing",
+                        priority="medium",
+                        meta={
+                            "item": f"Analysis of {e.image_id}",
+                            "short": f"an analysis of {e.image_id}",
+                            "why": "The image could not be read, so nothing in it is part of this report.",
+                            "decision": "Whether what the image shows matters to your care.",
+                            "question": f"Could the area shown in {e.image_id} be looked at in person?",
+                            "raised_by": "A check of your images",
+                        },
+                    )
+                )
+        if ok:
+            kinds = join([f"{e.image_id} ({e.label})" for e in ok])
+            self.add(
+                _node(
+                    "sum_images",
+                    S_SUMMARY,
+                    _sentence(f"You uploaded {'an image' if len(ok) == 1 else 'images'}: {kinds}"),
+                    "interpretation",
+                    [ev(f.fact_id) for f in self.img_facts][:20] or [],
+                    meta={"role": "images", "source_type": "image_observation"},
+                )
+            )
+        # What was written against what an image appears to show.
+        observed = [
+            image_crosscheck.Observation(f.fact_id, self.images[f.doc_id].image_id, f.label)
+            for f in self.img_facts
+        ]
+        for finding in image_crosscheck.crosscheck(self.inp.own_text, observed):
+            ids = [ev(x) for x in finding.fact_ids]
+            image = join(list(finding.image_ids))
+            if finding.kind == "contradiction":
+                text = _sentence(
+                    f"Your description says there is no {finding.sign}, while {image} appears to show "
+                    f"{finding.sign}. The image alone cannot establish what it is, so a clinician should look "
+                    "at it in person"
+                )
+                why = "Two sources differ, and neither is assumed to be right."
+                flag, priority = "disagreement", "high"
+            elif finding.kind == "appearance":
+                # The soft tier: two descriptions that may differ. It never says what the area is, and never
+                # that the person is wrong; it only suggests showing it to a doctor.
+                text = _sentence(
+                    f"Your description says {finding.says}, while {image} appears to show "
+                    f"{_a(finding.appearance)} {finding.appearance} area. The image alone cannot show what it "
+                    "is, so it is worth showing to a doctor"
+                )
+                why = "Two descriptions may differ, and neither is assumed to be right."
+                flag, priority = "uncertain", "medium"
+            else:
+                text = _sentence(
+                    f"Your description says it is getting worse, and {image} appears to show {finding.sign}. "
+                    "These two sources point the same way, which is worth showing to a doctor"
+                )
+                why = "Two separate sources point the same way; neither shows the cause."
+                flag, priority = "uncertain", "medium"
+            node_id = f"imgx_{finding.kind}_{finding.sign.replace(' ', '_')}"
+            self.add(
+                _node(
+                    node_id,
+                    S_RECORDS,
+                    text,
+                    "interpretation",
+                    ids,
+                    flag=flag,
+                    priority=priority,
+                    meta={
+                        "role": "image_crosscheck",
+                        "kind": finding.kind,
+                        "sign": finding.sign,
+                        "image_id": image,
+                        "patient_says": finding.patient_sentence,
+                        **(
+                            {
+                                "says": finding.says,
+                                "appearance_phrase": f"{_a(finding.appearance)} {finding.appearance} area",
+                            }
+                            if finding.kind == "appearance"
+                            else {}
+                        ),
+                        "source_type": "image_observation",
+                    },
+                )
+            )
+            self.issue(priority, text, why, [node_id])  # type: ignore[arg-type]
+
     # ═══ 11/12. sources and what cannot be determined ═══
     def sources(self) -> None:
         by_doc: dict[str, list[NormalizedFact]] = defaultdict(list)
-        for f in self.facts.values():
+        for f in [*self.facts.values(), *self.img_facts]:
             by_doc[f.doc_id].append(f)
         n = 0
         for doc_id, fs in sorted(by_doc.items(), key=lambda kv: (not is_own_description(kv[0]), kv[0])):
@@ -1101,6 +1525,8 @@ class _Builder:
             shown = join([str(p) for p in pages])
             if is_own_description(doc_id):
                 text = f"Your own description of your case (page {shown})."
+            elif doc_id in self.images:
+                text = f"Your uploaded image {self.images[doc_id].image_id} (page {shown})."
             else:
                 n += 1
                 text = f"Your uploaded document {n} ({'page' if len(pages) == 1 else 'pages'} {shown})."
@@ -1133,6 +1559,50 @@ class _Builder:
                     "interpretation",
                     [x for c in listed for x in c.evidence] + [ev(f.fact_id) for f in self.symptoms],
                     flag="uncertain",
+                )
+            )
+        read = [e for e in self.images.values() if e.status == "ok"]
+        if read:
+            self.add(
+                _node(
+                    "unc_images",
+                    S_SAFETY,
+                    "An image is described only as it appears. A photograph or a scan cannot show what causes "
+                    "what is visible, and AdvisorAI cannot make a diagnosis from one.",
+                    "interpretation",
+                    [ev(f.fact_id) for f in self.img_facts][:20] or [],
+                    flag="uncertain",
+                    meta={"role": "image_limits"},
+                )
+            )
+            for e in read:
+                for i, text in enumerate(e.limitations[:3], start=1):
+                    self.add(
+                        _node(
+                            f"imglim_{e.image_id}_{i}",
+                            S_SAFETY,
+                            f"{e.image_id}: {text}",
+                            "interpretation",
+                            [ev(f.fact_id) for f in self.img_facts if f.doc_id == e.doc_id][:MAX_CITED_FACTS]
+                            or [],
+                            flag="uncertain",
+                            meta={"role": "image_limits", "image_id": e.image_id},
+                        )
+                    )
+        if self.dropped_image_claims:
+            self.add(
+                _node(
+                    "unc_image_claims",
+                    S_SAFETY,
+                    _sentence(
+                        f"{self.dropped_image_claims} "
+                        f"{'statement' if self.dropped_image_claims == 1 else 'statements'} about images "
+                        "left out, because an image alone cannot support a diagnosis or a certainty"
+                    ),
+                    "interpretation",
+                    [ev(f.fact_id) for f in self.img_facts][:20] or [],
+                    flag="uncertain",
+                    meta={"role": "image_limits"},
                 )
             )
         gaps = [n for n in self.nodes if n.section == S_MISSING]
@@ -1212,6 +1682,7 @@ def build_journey(inp: JourneyInputs) -> JourneyAnalysis:
     b.medicines()
     b.summary()
     b.records()
+    b.images_section()
     b.missing()
     b.symptoms_and_treatment()
     outcomes = b.specialists()

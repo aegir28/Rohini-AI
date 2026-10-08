@@ -22,7 +22,17 @@ from app.orchestration.journey_models import (
 )
 from app.schemas.common import Rank
 
-MAX_CURRENT = 12
+MAX_CURRENT = 14
+MAX_IMAGE_QUESTIONS = 3
+_IMAGE_ASK = {
+    "wound": "Could you examine this in person and tell me whether it is normal healing or whether it needs treatment?",
+    "skin": "Could you examine this in person and tell me whether it is expected or needs treatment?",
+    "xray": "Could this image be reviewed formally by a doctor who reads such images, and does the area described matter for my care?",
+    "ct": "Could this image be reviewed formally by a doctor who reads such images, and does the area described matter for my care?",
+    "mri": "Could this image be reviewed formally by a doctor who reads such images, and does the area described matter for my care?",
+    "ultrasound": "Could this image be reviewed formally by a doctor who reads such images, and does the area described matter for my care?",
+    "unknown": "Could you review this image with me and tell me whether it matters for my care?",
+}
 MAX_SECOND = 10
 
 
@@ -234,6 +244,55 @@ def build_questions(
             n_spec += len(current) - before
     del removed
 
+    # ── images: what a photograph or scan appears to show, asked about in the person's own case ──
+    image_nodes = [n for n in nodes if n.meta.get("role") == "image_observation"]
+    by_image: dict[str, list[JourneyNode]] = {}
+    for n in image_nodes:
+        by_image.setdefault(n.meta.get("image_id", ""), []).append(n)
+    for obs in list(by_image.values())[:MAX_IMAGE_QUESTIONS]:
+        first = obs[0]
+        kind = first.meta.get("image_type", "unknown")
+        ask = _IMAGE_ASK.get(kind, _IMAGE_ASK["unknown"])
+        add(current, 2, "image", f"{first.meta.get('label', first.text).rstrip('.')}. {ask}", [first.id])
+    crosses = [n for n in nodes if n.meta.get("role") == "image_crosscheck"]
+    for image in dict.fromkeys(n.meta.get("image_id", "my image") for n in crosses):
+        mine = [n for n in crosses if n.meta.get("image_id", "my image") == image]
+        differ = [n for n in mine if n.meta.get("kind") == "contradiction"]
+        if differ:
+            named = [n.meta.get("sign", "this") for n in differ]
+            none_of = " or no ".join(named)
+            add(
+                current,
+                1,
+                "image",
+                f"I wrote that there is no {none_of}, while {image} appears to show "
+                f"{'it' if len(named) == 1 else 'them'}. Could you examine this in person and tell me what "
+                f"{'it is' if len(named) == 1 else 'they are'}?",
+                [n.id for n in differ],
+            )
+        soft = [n for n in mine if n.meta.get("kind") == "appearance"]
+        if soft:
+            add(
+                current,
+                1,
+                "image",
+                f"I wrote that {soft[0].meta.get('says', 'there is no discharge')}, while {image} appears to show "
+                f"{soft[0].meta.get('appearance_phrase', 'an area that looks different')}. Could you look at it "
+                "in person and tell me what it is?",
+                [n.id for n in soft],
+            )
+        same = [n for n in mine if n.meta.get("kind") == "reinforcement"]
+        if same:
+            named_signs = _join([n.meta.get("sign", "this") for n in same])
+            add(
+                current,
+                1,
+                "image",
+                f"I described that it is getting worse, and {image} appears to show {named_signs}. Could you examine "
+                "whether this is normal healing or whether there are signs that need treatment?",
+                [n.id for n in same],
+            )
+
     # ── second-opinion doctor: the questions that matter most ──
     med_ids = [c.id for c in cards]
     names = [c.name for c in cards]
@@ -268,7 +327,7 @@ def build_questions(
         return g.meta.get("short") or g.meta.get("item") or g.text.rstrip(".")
 
     # Only results and tests are named here; a gap about wording or dates is not "something I could not find".
-    findable = [g for g in gaps if not g.id.startswith("cmiss_")]
+    findable = [g for g in gaps if not g.id.startswith(("cmiss_", "gap_image_"))]
     shown = [name_of(g) for g in findable if g.priority in ("medium", "high")][:4] or [
         name_of(g) for g in findable
     ][:4]
@@ -320,6 +379,16 @@ def build_questions(
             "differing_records",
             "My records and my own list of medicines differ. Which medicines should be on my list, and why?",
             ["disc_medicines"],
+        )
+    if by_image:
+        images_named = _join(list(by_image)[:MAX_IMAGE_QUESTIONS])
+        add(
+            second,
+            1,
+            "image",
+            f"I uploaded {images_named}. Could you look at {'it' if len(by_image) == 1 else 'them'} together with my "
+            "records and my description, and tell me which parts matter for my care?",
+            [n.id for n in image_nodes][:20],
         )
     anchor = med_ids or [n.id for n in nodes if n.section == S_ISSUES][:1] or [nodes[0].id] if nodes else []
     add(

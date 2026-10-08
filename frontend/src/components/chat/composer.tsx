@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { ArrowUp, FileText, Paperclip, X } from "lucide-react";
-import { MAX_FILE_MB, validateFiles, type FileCheck } from "@/components/case/documents";
+import { ArrowUp, Paperclip, X } from "lucide-react";
+import { FileKindIcon } from "@/components/medical/file-kind-icon";
+import { fileKind, rememberPreview } from "@/lib/file-kind";
+import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } from "@/components/case/documents";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -79,9 +81,17 @@ export function Composer({
         {files.length > 0 && (
           <ul aria-label="Attached reports" className="flex flex-wrap gap-2 px-2 pb-1 pt-1">
             {files.map((f, i) => (
-              <li key={`${f.name}-${i}`} className="flex max-w-full items-center gap-1.5 rounded-full bg-secondary py-1 pl-3 pr-1.5 text-sm">
-                <FileText aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              <li
+                key={`${f.name}-${i}`}
+                data-kind={fileKind(f.name, f.type)}
+                className={cn(
+                  "flex max-w-full items-center gap-1.5 rounded-full py-1 pl-2 pr-1.5 text-sm",
+                  fileKind(f.name, f.type) === "photo" ? "border border-photo/30 bg-photo-soft" : "bg-secondary pl-3",
+                )}
+              >
+                <FileKindIcon name={f.name} mimeType={f.type} size="sm" />
                 <span className="truncate">{f.name}</span>
+                {fileKind(f.name, f.type) === "photo" && <span className="shrink-0 text-xs font-medium text-photo">Photo</span>}
                 {onRemoveFile && (
                   <button
                     type="button"
@@ -125,11 +135,15 @@ export function Composer({
                 multiple
                 tabIndex={-1}
                 aria-hidden
-                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                accept={ACCEPT_ATTR}
                 className="sr-only"
                 onChange={(e) => {
                   const list = e.target.files;
-                  if (list && list.length) onFiles(validateFiles(Array.from(list)));
+                  if (list && list.length) {
+                    const check = validateFiles(Array.from(list));
+                    check.valid.forEach(rememberPreview);
+                    onFiles(check);
+                  }
                   e.target.value = "";
                 }}
               />
@@ -137,11 +151,11 @@ export function Composer({
                 type="button"
                 disabled={disabled || busy}
                 onClick={() => picker.current?.click()}
-                aria-label={`Attach reports (PDF, JPG or PNG, up to ${MAX_FILE_MB} MB each)`}
+                aria-label={`Attach reports or medical photos. ${ACCEPT_HINT}, up to ${MAX_FILE_MB} MB each`}
                 className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
               >
                 <Paperclip aria-hidden className="size-5" />
-                <span className="hidden sm:inline">Attach reports</span>
+                <span className="hidden sm:inline">Attach reports or photos</span>
               </button>
             </>
           ) : <span />}

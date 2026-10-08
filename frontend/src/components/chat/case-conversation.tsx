@@ -177,7 +177,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-9.5rem)] flex-col">
+    <div className="flex min-h-[calc(100dvh-11rem)] flex-col sm:min-h-[calc(100dvh-13.75rem)]">
       <title>{`${caseTitle(c)} · AdvisorAI`}</title>
       <div className="flex-1 space-y-8 py-4">
         <header className="space-y-0.5">
@@ -364,7 +364,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="font-heading text-xl">Delete this case?</DialogTitle>
-            <DialogDescription>This removes the case, its reports and everything we prepared from this prototype. It can’t be undone.</DialogDescription>
+            <DialogDescription>This removes the case, its reports and everything we prepared. It can’t be undone.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmDelete(false)}>Keep it</Button>

@@ -33,6 +33,9 @@ def tokens_of(text: str) -> int:
 
 class FakeProvider:
     name = "fake"
+    supports_images = (
+        True  # it only records the request (images included, in memory) so tests can assert on it
+    )
 
     def __init__(
         self,

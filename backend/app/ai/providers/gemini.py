@@ -33,6 +33,7 @@ does:
   network.
 """
 
+import base64
 import re
 from typing import Any
 from urllib.parse import urlsplit
@@ -72,6 +73,25 @@ def _non_negative_int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
+def _daily_quota_exhausted(response: httpx.Response) -> bool:
+    """Whether a 429 says the PER-DAY quota is used up (a quota id such as `GenerateRequestsPerDay...`),
+    as opposed to a per-minute limit that clears within the minute. Reads fixed fields only."""
+    try:
+        body = response.json()
+        details = body["error"]["details"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    if not isinstance(details, list):
+        return False
+    for detail in details:
+        violations = detail.get("violations") if isinstance(detail, dict) else None
+        for violation in violations if isinstance(violations, list) else []:
+            quota_id = violation.get("quotaId") if isinstance(violation, dict) else None
+            if isinstance(quota_id, str) and "PerDay" in quota_id:
+                return True
+    return False
+
+
 def valid_model_id(model: str) -> bool:
     """A Gemini model id is a plain token (for example `gemini-...`): no slash, query or other URL syntax."""
     return bool(_MODEL_ID.match(model))
@@ -79,6 +99,7 @@ def valid_model_id(model: str) -> bool:
 
 class GeminiProvider:
     name = "gemini"
+    supports_images = True  # the Gemini API takes inline image parts in `generateContent`
 
     def __init__(
         self,
@@ -109,6 +130,22 @@ class GeminiProvider:
         contents = [
             {"role": "user", "parts": [{"text": m.content}]} for m in request.messages if m.role == "user"
         ]
+        if request.images:
+            # Images ride on the last user turn as inline data (base64). The bytes exist only in this payload.
+            if not contents:
+                contents = [{"role": "user", "parts": []}]
+            contents[-1]["parts"] = [
+                *contents[-1]["parts"],
+                *[
+                    {
+                        "inlineData": {
+                            "mimeType": img.mime_type,
+                            "data": base64.b64encode(img.data).decode("ascii"),
+                        }
+                    }
+                    for img in request.images
+                ],
+            ]
         generation: dict[str, Any] = {"maxOutputTokens": request.max_output_tokens}
         if request.response_schema is not None:
             generation["responseMimeType"] = "application/json"
@@ -143,6 +180,10 @@ class GeminiProvider:
 
     def _parse(self, response: httpx.Response, request: ModelRequest) -> ModelResponse:
         status = response.status_code
+        if status == 429 and _daily_quota_exhausted(response):
+            # The day's quota is spent (it resets in hours). Retrying, or waiting between retries, cannot help
+            # and would only hold every specialist for minutes: say so at once. Not billed, so a rejection.
+            raise ProviderRejectedError("provider_daily_quota_exhausted")
         if status == 429:
             retry_after = response.headers.get("retry-after", "")
             try:

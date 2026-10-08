@@ -19,6 +19,7 @@ import {
   useSynthesis,
 } from "@/features/case/hooks";
 import { cn } from "@/lib/utils";
+import { ImageText } from "@/components/medical/image-evidence";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -81,7 +82,7 @@ export function Card({
 function Sentence({ item }: { item: ReportItem }) {
   return (
     <li className="space-y-1.5">
-      <p className="leading-relaxed">{item.text}</p>
+      <p className="leading-relaxed"><ImageText text={item.text} /></p>
       <div className="flex flex-wrap items-center gap-2">
         {item.flag && <FlagMarker flag={item.flag} />}
         {item.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} describes={item.text} />)}
@@ -181,7 +182,7 @@ export function QuestionsCard({ caseId }: { caseId: string }) {
             {first.length ? `, ${first.length} to start with` : ""}
           </p>
           <ul className="space-y-3">
-            {shown.map((q) => <li key={q.id} className="border-l-2 border-primary/40 pl-4">{q.text}</li>)}
+            {shown.map((q) => <li key={q.id} className="border-l-2 border-primary/40 pl-4"><ImageText text={q.text} /></li>)}
           </ul>
         </>
       ) : <p className="text-muted-foreground">No questions came up for this case.</p>}
@@ -225,10 +226,15 @@ export function SpecialistsCard({ caseId }: { caseId: string }) {
             {plural(reports.length, "specialist looked", "specialists looked")} at your case from their own angle:
           </p>
           <ul className="space-y-1">
-            {reports.slice(0, 5).map((r) => (
+            {/* A viewpoint that could not be completed is listed first and marked, so it is never lost behind the others. */}
+            {[...reports.filter((r) => r.status !== "complete"), ...reports.filter((r) => r.status === "complete")].slice(0, 5).map((r) => (
               <li key={r.id} className="flex flex-wrap items-baseline gap-x-2">
                 <span className="font-medium">{r.name}</span>
-                <span className="text-sm text-muted-foreground">{plural(r.findings.length, "finding", "findings")}</span>
+                {r.status !== "complete" ? (
+                  <FlagMarker flag="uncertain" label="Couldn’t be completed" />
+                ) : (
+                  <span className="text-sm text-muted-foreground">{plural(r.findings.length, "finding", "findings")}</span>
+                )}
               </li>
             ))}
           </ul>

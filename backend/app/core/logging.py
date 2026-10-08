@@ -6,6 +6,7 @@ the first place; this formatter is the safety net for the day something slips th
 
 import logging
 import re
+import traceback
 
 from .request_id import RequestIdFilter
 
@@ -23,6 +24,17 @@ _REDACTIONS: list[tuple[re.Pattern[str], str]] = [
     # Passwords inside connection strings: scheme://user:password@host
     (re.compile(r"(?i)(://[^:/\s@]+:)[^@\s]+@"), r"\1[redacted]@"),
 ]
+
+
+def exception_summary(exc: BaseException, frames: int = 6) -> str:
+    """Where an exception happened, without what it said: the type and the last few frames.
+
+    An exception message can carry the data that failed (a pydantic validation error quotes the offending
+    input, a database error quotes a row), and here that can be a person's medical text. Logs get this
+    summary, never the message and never `exc_info`."""
+    tail = traceback.extract_tb(exc.__traceback__)[-frames:]
+    where = " <- ".join(f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno} in {f.name}" for f in reversed(tail))
+    return f"{type(exc).__name__} at {where or 'unknown'}"
 
 
 def redact(message: str) -> str:
