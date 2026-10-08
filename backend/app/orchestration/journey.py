@@ -1065,6 +1065,18 @@ class _Builder:
                 continue  # kept above, with both views
             if item.group == "fact" and len(item.text.split()) < 4:
                 continue
+            meta = {"from": "review", "group": item.group}
+            if section == S_MISSING:
+                # A missing item is shown as a card (what, why, what it affects, what to ask): a reviewer's item
+                # gets the same fields, worded only from what the reviewer wrote.
+                meta |= {
+                    "item": item.text.rstrip("."),
+                    "short": lower_first(item.text.rstrip(".")),
+                    "why": "A review of your records raised this as something that is not there.",
+                    "decision": "How completely your doctor can review your case.",
+                    "question": f"Is this available, and what does it show: {lower_first(item.text.rstrip('.'))}?",
+                    "raised_by": "A review of your records",
+                }
             self.add(
                 _node(
                     item.id,
@@ -1074,7 +1086,7 @@ class _Builder:
                     item.derived_from,
                     flag=item.flag,
                     priority=(item.impact or "medium") if section == S_ISSUES else None,
-                    meta={"from": "review", "group": item.group},
+                    meta=meta,
                 )
             )
 

@@ -175,7 +175,8 @@ def build_questions(
             ("the documented purpose", "the frequency", "the dose")
         ):
             continue
-        add(current, _rank(g.priority, 3), "missing_information", g.meta["question"], [g.id])
+        if question := g.meta.get("question"):
+            add(current, _rank(g.priority, 3), "missing_information", question, [g.id])
     # ── symptoms and treatment ──
     sym = [n for n in nodes if n.section == S_SYMPTOMS and n.id == "rel_symptoms"]
     cannot = by_id.get("rel_cannot")
@@ -233,18 +234,6 @@ def build_questions(
             n_spec += len(current) - before
     del removed
 
-    # A missing item the reviewers kept that no question above reaches still gets its own question.
-    asked = {x for q in current for x in q.linked_item_ids}
-    for n in nodes:
-        if n.meta.get("from") == "review" and n.meta.get("group") == "missing" and n.id not in asked:
-            add(
-                current,
-                2,
-                "missing_information",
-                f"Is this available, and what does it show: {_low(n.text.rstrip('.'))}?",
-                [n.id],
-            )
-
     # ── second-opinion doctor: the questions that matter most ──
     med_ids = [c.id for c in cards]
     names = [c.name for c in cards]
@@ -276,7 +265,7 @@ def build_questions(
         )
 
     def name_of(g: JourneyNode) -> str:
-        return g.meta.get("short") or g.meta["item"]
+        return g.meta.get("short") or g.meta.get("item") or g.text.rstrip(".")
 
     # Only results and tests are named here; a gap about wording or dates is not "something I could not find".
     findable = [g for g in gaps if not g.id.startswith("cmiss_")]
