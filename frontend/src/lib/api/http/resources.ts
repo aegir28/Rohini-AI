@@ -103,7 +103,31 @@ export function encodeNewCase(input: NewCaseInput): Record<string, unknown> {
   return body;
 }
 
-export const ALLOWED_UPLOAD_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;
+export const ALLOWED_UPLOAD_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+] as const;
+
+const TYPE_BY_EXTENSION: Record<string, (typeof ALLOWED_UPLOAD_TYPES)[number]> = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  heic: "image/heic",
+  heif: "image/heif",
+};
+
+/** The type to send for a file. Some browsers leave the type empty for HEIC/HEIF, so the extension fills it in. */
+export function resolveUploadType(name: string, declared: string): string {
+  if ((ALLOWED_UPLOAD_TYPES as readonly string[]).includes(declared)) return declared;
+  const ext = name.toLowerCase().split(".").pop() ?? "";
+  return declared === "" ? (TYPE_BY_EXTENSION[ext] ?? declared) : declared;
+}
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 /** A first guess at the document type from the file name; the person can change nothing here yet. */

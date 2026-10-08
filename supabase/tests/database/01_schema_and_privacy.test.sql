@@ -148,7 +148,8 @@ select is((select public from storage.buckets where id = 'case-documents'), fals
 select is((select file_size_limit from storage.buckets where id = 'case-documents'), 20971520::bigint, 'case-documents is limited to 20 MB');
 select is(
   (select allowed_mime_types from storage.buckets where id = 'case-documents'),
-  array['application/pdf', 'image/jpeg', 'image/png'], 'case-documents allows only PDF, JPEG and PNG'
+  array['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'],
+  'case-documents allows only PDF, JPEG, PNG, WEBP, HEIC and HEIF'
 );
 select is(
   (select count(*)::int from pg_policies

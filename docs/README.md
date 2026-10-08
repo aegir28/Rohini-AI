@@ -8,6 +8,8 @@
 - [`n8n.md`](n8n.md): n8n workflows, env vars, local/prod, activation.
 - [`n8n-cloud.md`](n8n-cloud.md): importing the workflows into n8n Cloud for canvas inspection (Cloud ids, custom variables).
 - [`provider-integration.md`](provider-integration.md): **tomorrow's checklist**: env vars, model ids, embedding model, live-provider switch, cost limits, zero-retention requirements, validation, smoke test.
+- [`patient-journey-report.md`](patient-journey-report.md): how the 12-section `report.v2` is built from the evidence, and the rules that keep it honest.
+- [`image-evidence.md`](image-evidence.md): medical images as evidence: supported formats, observation-first reading by Gemini, how all 51 specialists see them, the text-vs-image cross-check, the quality gate, privacy.
 - [`ai-architecture.md`](ai-architecture.md): the pipeline stage by stage, what uses a model and what does not.
 - [`security.md`](security.md): isolation, secrets, logging, output safety.
 - [`local-development.md`](local-development.md): running every check locally.

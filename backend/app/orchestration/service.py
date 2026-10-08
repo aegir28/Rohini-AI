@@ -15,7 +15,8 @@ import time
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any
+from datetime import UTC, datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel, ValidationError
 
@@ -37,6 +38,7 @@ from app.docintel.contracts import (
     DocumentText,
     ExtractedFact,
     ExtractionBatch,
+    PageText,
     TextExtractor,
     drop_unverified,
     verify_provenance,
@@ -47,7 +49,9 @@ from app.evidence.embedding import Embedder
 from app.orchestration import (
     comparison,
     crossreview,
+    image_evidence,
     own_description,
+    quality_gate,
     questions,
     report,
     review,
@@ -86,7 +90,7 @@ from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.promptstore import PromptError, load, specialist_prompt
 from app.orchestration.results import RunResults, parse_results, trace_sources
 from app.orchestration.specialist_context import build_specialist_context, render_segments
-from app.orchestration.store import CaseInputs, OrchestrationStore, RunRecord
+from app.orchestration.store import CaseInputs, DocInfo, OrchestrationStore, RunRecord
 from app.orchestration.trace import Tracer, TraceSources
 from app.orchestration.trace import enforce as enforce_traceability
 from app.orchestration.trace import fact_ids as trace_fact_ids
@@ -148,6 +152,7 @@ def _violation_summary(violations: list[Violation]) -> str:
 MAX_DOC_BYTES = 15 * 1024 * 1024
 MAX_PAGE_CHARS = 6000
 MAX_DOC_CHARS = 24000
+MAX_PARALLEL_IMAGES = 3
 MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
 TEXT_ARTIFACT, FACTS_ARTIFACT = "document_text", "facts"
 _FINISHED = frozenset({"done", "warning", "skipped"})
@@ -551,37 +556,26 @@ class OrchestrationService:
             raise StageError("storage_unavailable", retryable=True)
         extractor, readable, unreadable = self._text, 0, 0
         reasons: dict[str, str] = {}
-        for doc in inputs.documents:
-            if await self._store.get_artifact(run.id, TEXT_ARTIFACT, doc.id) is not None:
-                readable += 1  # idempotent retry
-                continue
-            confidence: float | None = None
-            try:
-                data = await self._storage.read_object(
-                    StoragePath(inputs.owner_user_id, inputs.case_id, uuid.UUID(doc.id)),
-                    max_bytes=MAX_DOC_BYTES,
-                )
-                text = await extractor.extract(data, doc.mime_type or "application/pdf", doc.id)
-            except (ObjectNotFoundError, ExtractionError):
-                unreadable += 1
-                reasons[doc.id] = "unreadable"
-                await self._flag_unreadable(run, doc.id, "unreadable", None)
-                continue
-            except StorageError:
-                raise StageError("storage_unavailable", retryable=True) from None
-            if text.text_layer == "none":
-                # Never an empty success: an unreadable document is counted, reasoned and shown on the document.
-                unreadable += 1
-                reason = text.unreadable_reason or "unreadable"
-                reasons[doc.id] = reason
-                confidences = [p.ocr_confidence for p in text.pages if p.ocr_confidence is not None]
-                confidence = max(confidences) if confidences else None
-                await self._flag_unreadable(run, doc.id, reason, confidence)
-                continue
-            readable += 1
-            await self._store.put_artifact(
-                run.id, TEXT_ARTIFACT, doc.id, "document_text.v1", "ok", _dump(text)
+        # Uploaded images are read by the vision model (concurrently, inside one time budget); other documents as
+        # before. The label IMG-001, IMG-002, ... follows upload order and names an image everywhere in the report.
+        labels = {
+            d.id: f"IMG-{n:03d}"
+            for n, d in enumerate(
+                (d for d in inputs.documents if (d.mime_type or "") in image_evidence.IMAGE_MIMES), start=1
             )
+        }
+        reads = await self._read_documents(run, inputs, extractor, labels)
+        for doc in inputs.documents:
+            outcome = reads.get(doc.id)
+            if outcome is None:
+                continue
+            if outcome == "stored":
+                readable += 1
+                continue
+            unreadable += 1
+            reason, confidence = outcome
+            reasons[doc.id] = reason
+            await self._flag_unreadable(run, doc.id, reason, confidence)
         if reasons:
             await self._store.put_artifact(
                 run.id, "document_issues", "-", "document_issues.v1", "ok", {"reasons": reasons}
@@ -594,6 +588,140 @@ class OrchestrationService:
             {"readable": readable, "unreadable": unreadable},
             {"needs_ocr": unreadable > 0},
         )
+
+    async def _read_documents(
+        self,
+        run: RunRecord,
+        inputs: CaseInputs,
+        extractor: TextExtractor,
+        labels: dict[str, str],
+    ) -> dict[str, tuple[str, float | None] | Literal["stored"]]:
+        """Read every uploaded document. `stored` = its text is saved; a pair = unreadable (reason, OCR confidence).
+
+        Documents that need no model are read one after another (as always). Images are read at the same time and
+        share one time budget, so several photos cannot make this stage run past its timeout."""
+        out: dict[str, tuple[str, float | None] | Literal["stored"]] = {}
+        images: list[DocInfo] = []
+        for doc in inputs.documents:
+            if await self._store.get_artifact(run.id, TEXT_ARTIFACT, doc.id) is not None:
+                out[doc.id] = "stored"  # idempotent retry
+            elif doc.id in labels:
+                images.append(doc)
+            else:
+                out[doc.id] = await self._read_document(run, inputs, doc, extractor, None)
+        if images:
+            budget = self._policy.timeouts.image_analysis_seconds or None
+            gate = asyncio.Semaphore(MAX_PARALLEL_IMAGES)
+
+            async def one(doc: DocInfo) -> tuple[str, tuple[str, float | None] | Literal["stored"]]:
+                async with gate:
+                    return doc.id, await self._read_document(run, inputs, doc, extractor, labels[doc.id])
+
+            tasks = {asyncio.ensure_future(one(d)): d for d in images}
+            done, pending = await asyncio.wait(tasks, timeout=budget)
+            try:
+                for task in done:
+                    doc_id, result = task.result()
+                    out[doc_id] = result
+            except BaseException:
+                for task in pending:
+                    task.cancel()  # a failed read (storage down) stops the rest; the stage is retried as a whole
+                raise
+            for task in pending:
+                task.cancel()
+                doc = tasks[task]
+                # Out of time: the image is recorded as not analysed; the case goes on without it.
+                logger.warning("image analysis out of time image=%s run=%s", labels[doc.id], run.id)
+                await self._store.put_artifact(
+                    run.id,
+                    image_evidence.ARTIFACT_KIND,
+                    doc.id,
+                    image_evidence.SCHEMA_VERSION,
+                    "unavailable",
+                    _dump(
+                        image_evidence.failed(
+                            image_id=labels[doc.id],
+                            doc_id=doc.id,
+                            mime_type=doc.mime_type or "image/jpeg",
+                            code="image_analysis_timeout",
+                        )
+                    ),
+                )
+                out[doc.id] = ("unreadable", None)  # the document card uses the fixed note for "unreadable"
+        return out
+
+    async def _read_document(
+        self,
+        run: RunRecord,
+        inputs: CaseInputs,
+        doc: DocInfo,
+        extractor: TextExtractor,
+        image_label: str | None,
+    ) -> tuple[str, float | None] | Literal["stored"]:
+        try:
+            data = await self._storage.read_object(  # type: ignore[union-attr]
+                StoragePath(inputs.owner_user_id, inputs.case_id, uuid.UUID(doc.id)),
+                max_bytes=MAX_DOC_BYTES,
+            )
+        except ObjectNotFoundError:
+            return ("unreadable", None)
+        except StorageError:
+            raise StageError("storage_unavailable", retryable=True) from None
+        mime = doc.mime_type or "application/pdf"
+        try:
+            text = await extractor.extract(data, mime, doc.id)
+        except ExtractionError:
+            if image_label is None:
+                return ("unreadable", None)
+            text = DocumentText(doc_id=doc.id, pages=[], extractor="image-unreadable")
+        if image_label is not None:
+            text = await self._with_image_evidence(run, doc, data, mime, text, image_label)
+        if text.text_layer == "none":
+            # Never an empty success: an unreadable document is counted, reasoned and shown on the document.
+            confidences = [p.ocr_confidence for p in text.pages if p.ocr_confidence is not None]
+            return (text.unreadable_reason or "unreadable", max(confidences) if confidences else None)
+        await self._store.put_artifact(run.id, TEXT_ARTIFACT, doc.id, "document_text.v1", "ok", _dump(text))
+        return "stored"
+
+    async def _with_image_evidence(
+        self, run: RunRecord, doc: DocInfo, data: bytes, mime: str, ocr: DocumentText, label: str
+    ) -> DocumentText:
+        """Read one image with the vision model and return its text: the observation page first (page 1), then any
+        text OCR or a transcription found. The structured record is stored as an `image_evidence` artifact. A
+        failure is recorded, never raised: the rest of the analysis goes on."""
+        stamp = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        evidence, transcript = await image_evidence.analyze(
+            self._gw,
+            data=data,
+            mime_type=mime,
+            image_id=label,
+            doc_id=doc.id,
+            context=self._ctx(run, "document_text", "image.analysis"),
+            created_at=stamp,
+        )
+        await self._store.put_artifact(
+            run.id,
+            image_evidence.ARTIFACT_KIND,
+            doc.id,
+            image_evidence.SCHEMA_VERSION,
+            "ok" if evidence.status == "ok" else "unavailable",
+            _dump(evidence),
+        )
+        if evidence.status != "ok":
+            return ocr  # OCR text alone, if it found any; otherwise the document is unreadable, as before
+        pages = [PageText(page=1, text=image_evidence.render_page(evidence), has_text_layer=True)]
+        read_pages = [p for p in ocr.pages if p.has_text_layer]
+        for p in read_pages:
+            pages.append(p.model_copy(update={"page": len(pages) + 1}))
+        if not read_pages and transcript:
+            pages.append(
+                PageText(
+                    page=2,
+                    text=f"{image_evidence.TRANSCRIPT_NOTE}\n{transcript}",
+                    has_text_layer=True,
+                )
+            )
+        return DocumentText(doc_id=doc.id, pages=pages, extractor=f"{ocr.extractor}+image-analysis")
 
     async def _flag_unreadable(
         self, run: RunRecord, doc_id: str, reason: str, confidence: float | None
@@ -622,9 +750,27 @@ class OrchestrationService:
             if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is not None:
                 continue
             text = DocumentText.model_validate(art.payload)
+            # An analysed image: its observations are already structured and quoted from page 1 (no second model
+            # call); only the pages after it (OCR or a transcription of a photographed report) go to extraction.
+            evidence = await self._image_evidence_for(run, art.key)
+            seeded: list[ExtractedFact] = (
+                image_evidence.observation_facts(evidence, art.key, art.key[:8]) if evidence else []
+            )
+            first_page = 2 if evidence is not None else 1
             body = "\n\n".join(
-                f"[page {p.page}]\n{p.text[:MAX_PAGE_CHARS]}" for p in text.pages if p.has_text_layer
+                f"[page {p.page}]\n{p.text[:MAX_PAGE_CHARS]}"
+                for p in text.pages
+                if p.has_text_layer and p.page >= first_page
             )[:MAX_DOC_CHARS]
+            if evidence is not None and not body:
+                batch = ExtractionBatch(doc_id=art.key, facts=seeded)
+                kept = drop_unverified(batch, verify_provenance(batch, text))
+                total += len(kept.facts)
+                dropped += len(batch.facts) - len(kept.facts)
+                await self._store.put_artifact(
+                    run.id, FACTS_ARTIFACT, art.key, "extraction_batch.v1", "ok", _dump(kept)
+                )
+                continue
             result = await self._gw.invoke(
                 GatewayRequest(
                     schema=FactsModelOutput,
@@ -635,8 +781,8 @@ class OrchestrationService:
                     context=self._ctx(run, "fact_extraction", "docintel.facts"),
                 )
             )
-            facts: list[ExtractedFact] = []
-            for n, f in enumerate(result.output.facts, start=1):
+            facts: list[ExtractedFact] = list(seeded)
+            for n, f in enumerate(result.output.facts, start=len(seeded) + 1):
                 raw: dict[str, Any] = {
                     "id": f"f_{art.key[:8]}_{n}",
                     "doc_id": art.key,
@@ -661,6 +807,18 @@ class OrchestrationService:
             raise StageError("no_facts_extracted")
         return "ok", None, {"facts": total, "dropped_unverified": dropped}, {}
 
+    async def _images(self, run: RunRecord) -> list[image_evidence.ImageEvidence]:
+        return [
+            image_evidence.ImageEvidence.model_validate(a.payload)
+            for a in await self._store.list_artifacts(run.id, image_evidence.ARTIFACT_KIND)
+        ]
+
+    async def _image_evidence_for(self, run: RunRecord, doc_id: str) -> image_evidence.ImageEvidence | None:
+        art = await self._store.get_artifact(run.id, image_evidence.ARTIFACT_KIND, doc_id)
+        if art is None or art.status != "ok":
+            return None
+        return image_evidence.ImageEvidence.model_validate(art.payload)
+
     async def _facts(self, run: RunRecord) -> list[ExtractedFact]:
         out: list[ExtractedFact] = []
         for art in await self._store.list_artifacts(run.id, FACTS_ARTIFACT):
@@ -680,12 +838,15 @@ class OrchestrationService:
             if own_description.is_own_description(art.key):
                 continue  # the person's own words are a source, not an uploaded document
             info = next((d for d in inputs.documents if d.id == art.key), None)
+            image = await self._image_evidence_for(run, art.key)
+            extra = {"image_id": image.image_id} if image else {}
             briefs.append(
                 DocumentBrief(
                     doc_id=art.key,
                     type=info.type if info else "other",
                     pages=len(text.pages),
                     text_layer=text.text_layer,
+                    **extra,
                 )
             )
         unreadable = len(inputs.documents) - len(briefs)
@@ -953,6 +1114,10 @@ class OrchestrationService:
         except (PromptNotWrittenError, PromptError):
             return self._unavailable(agent_id, "prompt_not_written")
         ctx = await self._load(run, "case_context", CaseContext)
+        if any(d.image_id for d in ctx.documents):
+            # Every perspective is shown the images' observations; this tells it how to read them (as appearances,
+            # never as diagnoses). A case with no image gets exactly the prompt it always had.
+            system = f"{system}\n\n{load('image_addendum').text}"
         evidence = "\n".join(_evidence_line(e) for e in ctx.evidence_index)
         references = await self._reference_sources(run)
         segments = [
@@ -1394,8 +1559,15 @@ class OrchestrationService:
         ver = await self._load(run, "verification", VerificationArtifact)
         reports, down = await self._reports(run)
         cross_art = await self._store.get_artifact(run.id, "cross_review")
+        images = await self._images(run)
+        own_art = await self._store.get_artifact(run.id, TEXT_ARTIFACT, own_description.OWN_DESCRIPTION_ID)
+        own_text = (
+            "\n".join(p.text for p in DocumentText.model_validate(own_art.payload).pages) if own_art else ""
+        )
         return build_journey(
             JourneyInputs(
+                images=images,
+                own_text=own_text,
                 context=ctx,
                 reports=reports,
                 unavailable=down,
@@ -1477,6 +1649,20 @@ class OrchestrationService:
             )
         )
         built, untraceable = enforce_traceability(built, tracer)
+        # Whole-report quality check (see quality_gate): a fixable problem is fixed, the rest marks the report for review.
+        images = await self._images(run)
+        read_docs = {e.doc_id for e in images if e.status == "ok"}
+        gate = quality_gate.review(
+            built,
+            journey,
+            reports=reports,
+            removed_claims={c.id for c in ver.claims if c.removed},
+            images=images,
+            image_fact_ids={
+                f.fact_id for f in ctx.facts if f.category == "imaging_finding" and f.doc_id in read_docs
+            },
+        )
+        built = gate.report
         built, simplified = await self._simplify_if_hard(run, built)
         violations = report.report_safety(built)
         if violations:
@@ -1507,16 +1693,23 @@ class OrchestrationService:
             "removed_untraceable_items": sum(untraceable.values()),
             "simplified": int(simplified),
             "reading_findings": len(findings),
+            "quality_findings": len(gate.findings),
+            "quality_fixed": sum(gate.fixed.values()),
         }
         if findings and reading.when_unmet == "fail":
             # Fail safely: no report is served as final, but the faithful draft is kept for a person to review.
             await self._store.put_artifact(run.id, "report_draft", "-", "report.v2", "ok", _dump(built))
             raise StageError("reading_level_not_met")
-        built = report.mark_review_status(built, findings)
+        quality = [f"quality_{c}" for c in gate.findings]
+        if quality:
+            logger.warning("quality gate findings run=%s codes=%s", run.id, ",".join(gate.findings))
+        built = report.mark_review_status(built, [*findings, *quality])
         if report.report_safety(built):
             raise StageError("report_unsafe")
         await self._store.put_artifact(run.id, "report", "-", "report.v2", "ok", _dump(built))
         flags = {"reading_level_ok": not findings}
+        if quality and not findings:
+            return "unavailable", "quality_check_not_met", counts, flags
         if findings:
             # Shipped but NOT as a normal final report: the stage is unavailable (so the run is `partial`)
             # and the report itself says `needs_review`.

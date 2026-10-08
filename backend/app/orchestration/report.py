@@ -272,14 +272,24 @@ NEEDS_REVIEW_NOTE = (
 )
 
 
+QUALITY_REVIEW_NOTE = (
+    "This report has been marked for review: an automatic quality check found something a person should look at. "
+    "A person should check it with you before you rely on it."
+)
+
+
 def mark_review_status(report: PatientReport, reasons: list[str]) -> PatientReport:
     """`ready` when there is no reason; otherwise `needs_review` with the reasons and a plain note in the
     disclaimer section. The medical content is not touched."""
     if not reasons:
         return report.model_copy(update={"review_status": "ready", "review_reasons": None})
+    notes = []
+    if any(not r.startswith("quality_") for r in reasons):
+        notes.append(_note(NEEDS_REVIEW_NOTE))
+    if any(r.startswith("quality_") for r in reasons):
+        notes.append(_note(QUALITY_REVIEW_NOTE))
     sections = [
-        s.model_copy(update={"items": [*s.items, _note(NEEDS_REVIEW_NOTE)]}) if s.number == 12 else s
-        for s in report.sections
+        s.model_copy(update={"items": [*s.items, *notes]}) if s.number == 12 else s for s in report.sections
     ]
     return report.model_copy(
         update={"sections": sections, "review_status": "needs_review", "review_reasons": reasons}

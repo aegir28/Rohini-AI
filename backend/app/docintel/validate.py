@@ -19,11 +19,16 @@ from pypdf import PdfReader
 MAX_BYTES: Final = 20 * 1024 * 1024
 MAX_PDF_PAGES: Final = 300
 
-Mime = Literal["application/pdf", "image/jpeg", "image/png"]
+Mime = Literal["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]
 Verdict = Literal["ok", "rejected"]
 
 _PNG: Final = b"\x89PNG\r\n\x1a\n"
 _JPEG: Final = b"\xff\xd8\xff"
+# ISO base media "ftyp" brands: HEIC (an HEVC still) and HEIF (the generic container). The bytes are not
+# decoded here; the vision model reads them as they are.
+_HEIC_BRANDS: Final = frozenset({b"heic", b"heix", b"hevc", b"hevx"})
+_HEIF_BRANDS: Final = frozenset({b"mif1", b"msf1", b"heim", b"heis"})
+MAX_IMAGE_SIDE: Final = 20000
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +48,14 @@ def sniff_mime(head: bytes) -> Mime | None:
         return "image/png"
     if head.startswith(_JPEG):
         return "image/jpeg"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image/webp"
+    if head[4:8] == b"ftyp":
+        brand = head[8:12]
+        if brand in _HEIC_BRANDS:
+            return "image/heic"
+        if brand in _HEIF_BRANDS:
+            return "image/heif"
     # A PDF may have a few bytes of junk before the header; the spec allows the first 1024.
     if b"%PDF-" in head[:1024]:
         return "application/pdf"
@@ -65,6 +78,33 @@ def _count_pdf_pages(data: bytes) -> tuple[int | None, str | None]:
     return pages, None
 
 
+def _image_problem(data: bytes, mime: str) -> str | None:
+    """A fixed note when an image is evidently damaged (cut short, or an impossible header), else None.
+
+    A structural check on a few header and trailer bytes, not a decode: it catches a truncated or corrupt file
+    early with a plain message instead of failing later inside the analysis."""
+    damaged = "We could not read this image. It may be damaged. Please upload another copy."
+    if mime == "image/png":
+        if data[12:16] != b"IHDR" or len(data) < 33:
+            return damaged
+        width, height = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        if not (0 < width <= MAX_IMAGE_SIDE and 0 < height <= MAX_IMAGE_SIDE):
+            return damaged
+        if b"IEND" not in data[-64:]:
+            return damaged
+    elif mime == "image/jpeg":
+        if len(data) < 125 or b"\xff\xd9" not in data[-4096:]:
+            return damaged
+    elif mime == "image/webp":
+        if len(data) < 30 or int.from_bytes(data[4:8], "little") + 8 > len(data):
+            return damaged
+    elif mime in ("image/heic", "image/heif"):
+        box = int.from_bytes(data[:4], "big")
+        if box < 12 or box > min(len(data), 1024) or len(data) < 64:
+            return damaged
+    return None
+
+
 def _reject(size: int, sha256: str | None, note: str) -> ValidationResult:
     return ValidationResult("rejected", size, sha256, None, None, note)
 
@@ -78,7 +118,7 @@ def _validate(data: bytes, declared: str) -> ValidationResult:
     digest = hashlib.sha256(data).hexdigest()
     actual = sniff_mime(data[:1024])
     if actual is None:
-        return _reject(size, digest, "Only PDF, JPG and PNG files are supported.")
+        return _reject(size, digest, "Only PDF files and JPG, PNG, WEBP, HEIC or HEIF images are supported.")
     if actual != declared:
         return _reject(size, digest, "The file does not match the type it was uploaded as.")
     if actual == "application/pdf":
@@ -86,6 +126,9 @@ def _validate(data: bytes, declared: str) -> ValidationResult:
         if problem is not None:
             return _reject(size, digest, problem)
         return ValidationResult("ok", size, digest, actual, pages, None)
+    problem = _image_problem(data, actual)
+    if problem is not None:
+        return _reject(size, digest, problem)
     return ValidationResult("ok", size, digest, actual, 1, None)
 
 

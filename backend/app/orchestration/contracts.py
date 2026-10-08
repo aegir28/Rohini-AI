@@ -156,6 +156,9 @@ class DocumentBrief(WireModel):
     type: str
     pages: Annotated[int, Field(ge=0)]
     text_layer: Literal["full", "partial", "none"]
+    # Set when the document is an uploaded image that was read by the vision model ("IMG-001"): what it shows is an
+    # observation, which has no date of its own and is not a record to be dated.
+    image_id: str | None = None
 
 
 class TimelineEntry(WireModel):

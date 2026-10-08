@@ -4,7 +4,7 @@ workflow) drives a run end to end in tests, including failures."""
 
 import json
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -239,8 +239,21 @@ async def make_rig(
     proposed_treatment: str | None = None,
     prompts: Any = None,
     reference: dict[str, Any] | None = None,
+    extra_docs: Sequence[tuple[uuid.UUID, str, bytes]] = (),
+    pdf_document: bool = True,
 ) -> Rig:
+    """`extra_docs`: more uploads as (id, mime type, bytes), for example images. `pdf_document=False` leaves the
+    default PDF out (a case made only of other uploads)."""
     store = InMemoryOrchestrationStore()
+    docs = (
+        [DocInfo(str(DOC), "lab", "ready", f"{OWNER}/{CASE}/{DOC}", "application/pdf", 1000, 1)]
+        if pdf_document
+        else []
+    )
+    docs += [
+        DocInfo(str(i), "other", "ready", f"{OWNER}/{CASE}/{i}", mime, len(data), 1)
+        for i, mime, data in extra_docs
+    ]
     store.inputs[CASE] = CaseInputs(
         CASE,
         OWNER,
@@ -249,7 +262,7 @@ async def make_rig(
         "second_opinion",
         age_years,
         sex,
-        [DocInfo(str(DOC), "lab", "ready", f"{OWNER}/{CASE}/{DOC}", "application/pdf", 1000, 1)],
+        docs,
     )
     workflows = workflows or WorkflowRegistry.from_file()
     definition = workflows.get(workflow)
@@ -266,7 +279,12 @@ async def make_rig(
         policy or OrchestrationPolicy.from_file(),
         extractor or SignalExtractor.from_file(),
         workflows,
-        storage=FakeStorage({DOC: pdf if pdf is not None else make_pdf([PAGE])}),
+        storage=FakeStorage(
+            {
+                **({DOC: pdf if pdf is not None else make_pdf([PAGE])} if pdf_document else {}),
+                **{i: d for i, _, d in extra_docs},
+            }
+        ),
         prompts=prompts,
         **(reference or {}),
     )

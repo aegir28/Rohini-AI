@@ -27,6 +27,7 @@ _JOURNEY_TRIGGER = {
     "records_needed": "A doctor will need more records",
     "specialist": "A review of your records raised this",
     "differing_records": "Your records or lists differ",
+    "image": "An image you uploaded",
     "general": "A general point",
 }
 _TRIGGER_TEXT = {

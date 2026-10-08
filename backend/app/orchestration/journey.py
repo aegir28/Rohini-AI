@@ -15,7 +15,9 @@ from dataclasses import dataclass, field
 
 from app.docintel.normalize import NormalizedFact
 from app.orchestration import clinical_context as cc
+from app.orchestration import image_crosscheck
 from app.orchestration.contracts import CaseContext
+from app.orchestration.image_evidence import ImageEvidence, definitive_claim, unsupported_image_statement
 from app.orchestration.journey_models import (
     JOURNEY_SCHEMA_VERSION,
     S_ISSUES,
@@ -53,6 +55,7 @@ _RECORD_VERBS = {
     "treatment_history": "Past treatment in your records",
     "recommendation": "A recommendation in your records",
 }
+MAX_CITED_FACTS = 5  # the facts one image-limit line cites (it never cites a whole image's worth)
 _HIGH_CONCERNS = ("possible_interaction", "possible_duplication", "documented_conflict")
 
 
@@ -66,6 +69,10 @@ class JourneyInputs:
     removed_claims: Collection[str] = frozenset()
     synthesis: Synthesis | None = (
         None  # the reviewer's verified items: they add to the journey, never replace it
+    )
+    images: Sequence[ImageEvidence] = ()  # one record per uploaded image (read, failed or not read in time)
+    own_text: str = (
+        ""  # the person's own words, for comparing what they wrote with what an image appears to show
     )
 
 
@@ -85,6 +92,11 @@ def plain(label: str) -> str:
 
 
 _PLAN_PREFIX = re.compile(r"^(?:proposed treatment|treatment plan|plan)\s*:\s*", re.I)
+
+
+def _a(phrase: str) -> str:
+    """ "a" or "an" for a phrase ("an X-ray image", "an eye photograph", "a wound photograph")."""
+    return "an" if phrase[:1].lower() in "aeiou" or phrase.lower().startswith(("x-ray", "mri")) else "a"
 
 
 def _sym_label(group: str) -> str:
@@ -214,7 +226,18 @@ class _Builder:
         self.inp = inp
         self.ctx = inp.context
         self.case = inp.context.case
-        self.facts: dict[str, NormalizedFact] = {f.fact_id: f for f in self.ctx.facts if f.verified}
+        self.images: dict[str, ImageEvidence] = {e.doc_id: e for e in inp.images}
+        # What an image appears to show is kept apart from what a document states: it has its own entries, so it is
+        # not mixed into the records, the tests or the medicines.
+        self.img_facts = [
+            f
+            for f in self.ctx.facts
+            if f.verified and f.doc_id in self.images and f.category == "imaging_finding"
+        ]
+        image_fact_ids = {f.fact_id for f in self.img_facts}
+        self.facts: dict[str, NormalizedFact] = {
+            f.fact_id: f for f in self.ctx.facts if f.verified and f.fact_id not in image_fact_ids
+        }
         self.own = [f for f in self.facts.values() if is_own_description(f.doc_id)]
         self.rec = [f for f in self.facts.values() if not is_own_description(f.doc_id)]
         self.nodes: list[JourneyNode] = []
@@ -228,6 +251,15 @@ class _Builder:
         self.test_rows: list[TestRow] = []
         self.present_tests: set[str] = set()
         self.symptom_groups: list[str] = []
+        self.dropped_image_claims = 0
+        self._dropped_image_texts: set[str] = set()
+
+    def drop_image_claim(self, text: str) -> None:
+        """Count a sentence about an image that was left out (the same sentence reaching us twice counts once)."""
+        key = " ".join(text.lower().split())
+        if key not in self._dropped_image_texts:
+            self._dropped_image_texts.add(key)
+            self.dropped_image_claims += 1
 
     # node plumbing
     def add(self, node: JourneyNode) -> JourneyNode:
@@ -719,7 +751,7 @@ class _Builder:
                 )
             )
 
-        if not self.facts:
+        if not self.facts and not self.img_facts:
             self.add(
                 _node(
                     "gap_records",
@@ -884,7 +916,7 @@ class _Builder:
             self.inp.unavailable,
             dict(self.inp.names),
             self.removed,
-            data_available=bool(self.facts),
+            data_available=bool(self.facts) or bool(self.img_facts),
         )
         by_outcome: dict[str, list[SpecialistOutcome]] = defaultdict(list)
         for o in outcomes:
@@ -909,9 +941,17 @@ class _Builder:
                 )
             )
         # Meaningful findings: interpretations (not repeated record facts), merged across perspectives.
+        image_fact_ids = {i.fact_id for i in self.img_facts}
         merged: list[tuple[str, int, list[str], list[str]]] = []  # text, importance rank, names, ids
         for r in self.reports:
             for f in interpretations(r, self.removed):
+                if unsupported_image_statement(f.statement) or (
+                    set(f.fact_refs) & image_fact_ids and definitive_claim(f.statement)
+                ):
+                    # A photograph or scan cannot support a diagnosis or a certainty: the statement stays in the
+                    # specialist's own record but is not shown as a finding.
+                    self.drop_image_claim(f.statement)
+                    continue
                 pid = f"persp_{r.specialist}_{f.id}"
                 rank = {"high": 0, "medium": 1, "low": 2}[f.importance]
                 hit = next((i for i, m in enumerate(merged) if similar(m[0], f.statement)), None)
@@ -1047,6 +1087,9 @@ class _Builder:
             section = target.get(item.group)
             if section is None:
                 continue
+            if unsupported_image_statement(item.text):
+                self.drop_image_claim(item.text)
+                continue
             twin = next((n for n in self.nodes if similar(item.text, n.text)), None)
             if twin is not None:
                 # Already said, in the words of the record: the reviewer's item is kept as a source of that entry,
@@ -1090,10 +1133,171 @@ class _Builder:
                 )
             )
 
+    # ═══ images: what each uploaded image appears to show, kept apart from records and from inference ═══
+    def images_section(self) -> None:
+        by_image: dict[str, list[NormalizedFact]] = defaultdict(list)
+        for f in self.img_facts:
+            by_image[self.images[f.doc_id].image_id].append(f)
+        ok = [e for e in self.images.values() if e.status == "ok"]
+        for e in sorted(self.images.values(), key=lambda x: x.image_id):
+            facts = by_image.get(e.image_id, [])
+            if e.status == "ok":
+                quality = {
+                    "adequate": "Image quality is adequate.",
+                    "limited": "Image quality is limited, so what can be seen is limited too.",
+                    "insufficient": "The image quality is insufficient for reliable assessment.",
+                }[e.quality.rating]
+                self.add(
+                    _node(
+                        f"img_{e.image_id}",
+                        S_RECORDS,
+                        f"{e.image_id} is {_a(e.label)} {e.label}. {quality}",
+                        "interpretation",
+                        [ev(f.fact_id) for f in facts] or [],
+                        flag=None if e.quality.rating == "adequate" else "uncertain",
+                        meta={
+                            "role": "image",
+                            "source_type": "image_observation",
+                            "image_id": e.image_id,
+                            "image_type": e.image_type,
+                            "quality": e.quality.rating,
+                        },
+                    )
+                )
+                if e.quality.rating != "adequate":
+                    insufficient = e.quality.rating == "insufficient"
+                    self.add(
+                        _node(
+                            f"gap_image_{e.image_id}",
+                            S_MISSING,
+                            f"A clearer photograph or an in-person look for {e.image_id}",
+                            "interpretation",
+                            [],
+                            flag="missing",
+                            priority="medium" if insufficient else "low",
+                            meta={
+                                "item": f"A clearer image for {e.image_id}",
+                                "short": f"a clearer image for {e.image_id}",
+                                "why": "The image quality "
+                                + ("is insufficient" if insufficient else "is limited")
+                                + ", so little or nothing can be said from it.",
+                                "decision": "Whether the area can be judged from a photograph at all.",
+                                "question": f"Could you look at the area shown in {e.image_id} in person, "
+                                "or would a clearer image help?",
+                                "raised_by": "A check of your images",
+                            },
+                        )
+                    )
+                for f in facts:
+                    self.add(
+                        _node(
+                            f"imgobs_{f.fact_id}",
+                            S_RECORDS,
+                            _sentence(f.label),
+                            "patient_fact",
+                            [ev(f.fact_id)],
+                            meta={
+                                "role": "image_observation",
+                                "source_type": "image_observation",
+                                "image_id": e.image_id,
+                                "image_type": e.image_type,
+                                "label": f.label,
+                            },
+                        )
+                    )
+            else:
+                self.add(
+                    _node(
+                        f"imgfail_{e.image_id}",
+                        S_SAFETY,
+                        f"Image analysis could not be completed for {e.image_id}. Specialist review continued "
+                        "using the other available case information.",
+                        "interpretation",
+                        [],
+                        flag="uncertain",
+                        meta={"role": "image_failed", "image_id": e.image_id},
+                    )
+                )
+                self.add(
+                    _node(
+                        f"gap_image_{e.image_id}",
+                        S_MISSING,
+                        f"{e.image_id} could not be analysed",
+                        "interpretation",
+                        [],
+                        flag="missing",
+                        priority="medium",
+                        meta={
+                            "item": f"Analysis of {e.image_id}",
+                            "short": f"an analysis of {e.image_id}",
+                            "why": "The image could not be read, so nothing in it is part of this report.",
+                            "decision": "Whether what the image shows matters to your care.",
+                            "question": f"Could the area shown in {e.image_id} be looked at in person?",
+                            "raised_by": "A check of your images",
+                        },
+                    )
+                )
+        if ok:
+            kinds = join([f"{e.image_id} ({e.label})" for e in ok])
+            self.add(
+                _node(
+                    "sum_images",
+                    S_SUMMARY,
+                    _sentence(f"You uploaded {'an image' if len(ok) == 1 else 'images'}: {kinds}"),
+                    "interpretation",
+                    [ev(f.fact_id) for f in self.img_facts][:20] or [],
+                    meta={"role": "images", "source_type": "image_observation"},
+                )
+            )
+        # What was written against what an image appears to show.
+        observed = [
+            image_crosscheck.Observation(f.fact_id, self.images[f.doc_id].image_id, f.label)
+            for f in self.img_facts
+        ]
+        for finding in image_crosscheck.crosscheck(self.inp.own_text, observed):
+            ids = [ev(x) for x in finding.fact_ids]
+            image = join(list(finding.image_ids))
+            if finding.kind == "contradiction":
+                text = _sentence(
+                    f"Your description says there is no {finding.sign}, while {image} appears to show "
+                    f"{finding.sign}. The image alone cannot establish what it is, so a clinician should look "
+                    "at it in person"
+                )
+                why = "Two sources differ, and neither is assumed to be right."
+                flag, priority = "disagreement", "high"
+            else:
+                text = _sentence(
+                    f"Your description says it is getting worse, and {image} appears to show {finding.sign}. "
+                    "These two sources point the same way, which is worth showing to a doctor"
+                )
+                why = "Two separate sources point the same way; neither shows the cause."
+                flag, priority = "uncertain", "medium"
+            node_id = f"imgx_{finding.kind}_{finding.sign.replace(' ', '_')}"
+            self.add(
+                _node(
+                    node_id,
+                    S_RECORDS,
+                    text,
+                    "interpretation",
+                    ids,
+                    flag=flag,
+                    priority=priority,
+                    meta={
+                        "role": "image_crosscheck",
+                        "kind": finding.kind,
+                        "sign": finding.sign,
+                        "image_id": image,
+                        "patient_says": finding.patient_sentence,
+                        "source_type": "image_observation",
+                    },
+                )
+            )
+            self.issue(priority, text, why, [node_id])  # type: ignore[arg-type]
+
     # ═══ 11/12. sources and what cannot be determined ═══
     def sources(self) -> None:
         by_doc: dict[str, list[NormalizedFact]] = defaultdict(list)
-        for f in self.facts.values():
+        for f in [*self.facts.values(), *self.img_facts]:
             by_doc[f.doc_id].append(f)
         n = 0
         for doc_id, fs in sorted(by_doc.items(), key=lambda kv: (not is_own_description(kv[0]), kv[0])):
@@ -1101,6 +1305,8 @@ class _Builder:
             shown = join([str(p) for p in pages])
             if is_own_description(doc_id):
                 text = f"Your own description of your case (page {shown})."
+            elif doc_id in self.images:
+                text = f"Your uploaded image {self.images[doc_id].image_id} (page {shown})."
             else:
                 n += 1
                 text = f"Your uploaded document {n} ({'page' if len(pages) == 1 else 'pages'} {shown})."
@@ -1133,6 +1339,50 @@ class _Builder:
                     "interpretation",
                     [x for c in listed for x in c.evidence] + [ev(f.fact_id) for f in self.symptoms],
                     flag="uncertain",
+                )
+            )
+        read = [e for e in self.images.values() if e.status == "ok"]
+        if read:
+            self.add(
+                _node(
+                    "unc_images",
+                    S_SAFETY,
+                    "An image is described only as it appears. A photograph or a scan cannot show what causes "
+                    "what is visible, and AdvisorAI cannot make a diagnosis from one.",
+                    "interpretation",
+                    [ev(f.fact_id) for f in self.img_facts][:20] or [],
+                    flag="uncertain",
+                    meta={"role": "image_limits"},
+                )
+            )
+            for e in read:
+                for i, text in enumerate(e.limitations[:3], start=1):
+                    self.add(
+                        _node(
+                            f"imglim_{e.image_id}_{i}",
+                            S_SAFETY,
+                            f"{e.image_id}: {text}",
+                            "interpretation",
+                            [ev(f.fact_id) for f in self.img_facts if f.doc_id == e.doc_id][:MAX_CITED_FACTS]
+                            or [],
+                            flag="uncertain",
+                            meta={"role": "image_limits", "image_id": e.image_id},
+                        )
+                    )
+        if self.dropped_image_claims:
+            self.add(
+                _node(
+                    "unc_image_claims",
+                    S_SAFETY,
+                    _sentence(
+                        f"{self.dropped_image_claims} "
+                        f"{'statement' if self.dropped_image_claims == 1 else 'statements'} about images "
+                        "left out, because an image alone cannot support a diagnosis or a certainty"
+                    ),
+                    "interpretation",
+                    [ev(f.fact_id) for f in self.img_facts][:20] or [],
+                    flag="uncertain",
+                    meta={"role": "image_limits"},
                 )
             )
         gaps = [n for n in self.nodes if n.section == S_MISSING]
@@ -1212,6 +1462,7 @@ def build_journey(inp: JourneyInputs) -> JourneyAnalysis:
     b.medicines()
     b.summary()
     b.records()
+    b.images_section()
     b.missing()
     b.symptoms_and_treatment()
     outcomes = b.specialists()

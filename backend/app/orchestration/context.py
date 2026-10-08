@@ -6,7 +6,7 @@ becomes an evidence item, so any later statement can be traced to a page.
 """
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 
 from app.docintel.contracts import DocumentText, ExtractedFact
 from app.docintel.normalize import (
@@ -139,7 +139,9 @@ def _clean_fact(fact: NormalizedFact) -> NormalizedFact:
     return NormalizedFact.model_validate(_clean_tree(fact.model_dump(mode="json", exclude_none=True)))
 
 
-def _gaps(facts: Sequence[NormalizedFact], unreadable: int) -> list[MissingInformation]:
+def _gaps(
+    facts: Sequence[NormalizedFact], unreadable: int, image_docs: Collection[str] = ()
+) -> list[MissingInformation]:
     """What the documents do not say that this kind of record normally would (one line per kind, not per fact)."""
     out: list[MissingInformation] = []
     if unreadable:
@@ -150,7 +152,7 @@ def _gaps(facts: Sequence[NormalizedFact], unreadable: int) -> list[MissingInfor
             )
         )
     # The person's own description has no dates and no prescriptions to check: only documents are held to that.
-    facts = [f for f in facts if not is_own_description(f.doc_id)]
+    facts = [f for f in facts if not is_own_description(f.doc_id) and f.doc_id not in image_docs]
     undated = [f for f in facts if not f.date.known and f.category in _DATED_CATEGORIES]
     if undated:
         out.append(
@@ -311,7 +313,7 @@ def build_case_context(
         proposed=Proposed(treatment=proposed, procedure=[]),
         timeline_ref=f"timeline_{inputs.case_id}",
         unresolved_questions=[],
-        missing_information=_gaps(cleaned, unreadable_documents),
+        missing_information=_gaps(cleaned, unreadable_documents, {d.doc_id for d in documents if d.image_id}),
         evidence_refs=[e.id for e in evidence],
         extensions={},
     )

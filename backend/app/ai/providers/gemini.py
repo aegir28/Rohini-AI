@@ -33,6 +33,7 @@ does:
   network.
 """
 
+import base64
 import re
 from typing import Any
 from urllib.parse import urlsplit
@@ -79,6 +80,7 @@ def valid_model_id(model: str) -> bool:
 
 class GeminiProvider:
     name = "gemini"
+    supports_images = True  # the Gemini API takes inline image parts in `generateContent`
 
     def __init__(
         self,
@@ -109,6 +111,22 @@ class GeminiProvider:
         contents = [
             {"role": "user", "parts": [{"text": m.content}]} for m in request.messages if m.role == "user"
         ]
+        if request.images:
+            # Images ride on the last user turn as inline data (base64). The bytes exist only in this payload.
+            if not contents:
+                contents = [{"role": "user", "parts": []}]
+            contents[-1]["parts"] = [
+                *contents[-1]["parts"],
+                *[
+                    {
+                        "inlineData": {
+                            "mimeType": img.mime_type,
+                            "data": base64.b64encode(img.data).decode("ascii"),
+                        }
+                    }
+                    for img in request.images
+                ],
+            ]
         generation: dict[str, Any] = {"maxOutputTokens": request.max_output_tokens}
         if request.response_schema is not None:
             generation["responseMimeType"] = "application/json"

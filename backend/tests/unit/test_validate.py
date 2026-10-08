@@ -7,11 +7,12 @@ import pytest
 from pypdf import PdfWriter
 
 from app.docintel.validate import MAX_BYTES, MAX_PDF_PAGES, sniff_mime, validate_upload
+from tests.image_support import jpeg, png
 
 pytestmark = pytest.mark.anyio
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 20
-JPEG = b"\xff\xd8\xff\xe0" + b"x" * 20
+PNG = png()
+JPEG = jpeg()
 
 
 def make_pdf(pages: int = 1, password: str | None = None) -> bytes:
@@ -51,7 +52,7 @@ async def test_images_have_one_page() -> None:
     ("data", "declared", "fragment"),
     [
         (b"", "application/pdf", "empty"),
-        (b"MZ" + b"0" * 50, "application/pdf", "Only PDF, JPG and PNG"),
+        (b"MZ" + b"0" * 50, "application/pdf", "Only PDF files and JPG, PNG, WEBP, HEIC or HEIF images"),
         (PNG, "application/pdf", "does not match"),
         (make_pdf(), "image/jpeg", "does not match"),
         (b"%PDF-1.4 not really", "application/pdf", "could not open"),

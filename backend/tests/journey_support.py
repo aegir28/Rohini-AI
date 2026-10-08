@@ -6,6 +6,7 @@ pipeline (all 51 specialists, verification, cross-review, synthesis, questions, 
 without a network call. The words of the scripted answers are test data: they exercise plumbing and content rules,
 they are not medical advice."""
 
+import hashlib
 import io
 import json
 import uuid
@@ -20,6 +21,7 @@ from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.results import RunResults, parse_results
 from app.reports.patient_pdf import build_patient_pdf
 from tests.docs_support import make_pdf
+from tests.image_support import ImageSpec
 from tests.orch_support import DOC, DOC8, Rig, drive, make_rig
 
 OWN8 = "own_desc"
@@ -63,6 +65,7 @@ class Case:
     failing: set[str] = field(default_factory=set)  # specialists whose answers never validate
     review_items: list[dict[str, Any]] = field(default_factory=list)
     model_questions: list[dict[str, Any]] = field(default_factory=list)
+    images: list[ImageSpec] = field(default_factory=list)  # uploaded images and their scripted vision answers
 
     def doc_ref(self, n: int) -> str:
         return f"f_{DOC8}_{n}"
@@ -129,6 +132,14 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
         )
         return json.dumps(body)
 
+    by_sha = {i.sha: i for i in case.images}
+
+    def vision(request: ModelRequest) -> str:
+        spec_ = by_sha.get(hashlib.sha256(request.images[0].data).hexdigest()) if request.images else None
+        if spec_ is None or spec_.answer is None:
+            return "this is not valid json"
+        return json.dumps(spec_.answer)
+
     def review(_: ModelRequest) -> str:
         return json.dumps({"items": case.review_items})
 
@@ -140,10 +151,13 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
             "FactsModelOutput": facts,
             "SpecialistModelOutput:general": specialist,
             "SpecialistModelOutput:medication": specialist,
+            "ImageAnalysisOutput": vision,
             "ReviewModelOutput": review,
             "QuestionsModelOutput": questions,
         },
-        pdf=make_pdf(case.pages),
+        pdf=make_pdf(case.pages) if case.pages else None,
+        pdf_document=bool(case.pages),
+        extra_docs=[(i.doc_id, i.mime, i.data) for i in case.images],
         registry=registry,
         enabled=tuple(registry.enabled_ids()),
         concern=case.own_text,

@@ -89,6 +89,9 @@ class Timeouts(_Strict):
     # the stage's `timeout_seconds` in registry/workflows.yaml must be larger than the budget (checked by a test).
     interim_review_seconds: Annotated[int, Field(ge=0, le=900)] = 0
     report_simplify_seconds: Annotated[int, Field(ge=0, le=900)] = 0
+    # The same for reading uploaded images (concurrently, inside `document_text`): an image still unread when the
+    # budget ends is recorded as not analysed (a fixed code) and the rest of the case goes on without it.
+    image_analysis_seconds: Annotated[int, Field(ge=0, le=900)] = 0
 
 
 class Reading(_Strict):

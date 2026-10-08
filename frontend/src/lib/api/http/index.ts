@@ -3,6 +3,7 @@ import type { AdvisorApi } from "../types";
 import { ApiError, createHttpClient, type HttpClient } from "./client";
 import {
   ALLOWED_UPLOAD_TYPES,
+  resolveUploadType,
   MAX_UPLOAD_BYTES,
   UploadUrlWireSchema,
   decodeCaseSummary,
@@ -203,9 +204,11 @@ async function uploadDocument(
   blob: Blob,
   kind: "record" | "second-opinion" = "record",
 ): Promise<DocumentItem> {
-  if (!(ALLOWED_UPLOAD_TYPES as readonly string[]).includes(blob.type)) {
-    throw new ApiError(0, "UNSUPPORTED_FILE_TYPE", "Only PDF, JPG and PNG files can be added.", "req_local");
+  const mime = resolveUploadType(name, blob.type);
+  if (!(ALLOWED_UPLOAD_TYPES as readonly string[]).includes(mime)) {
+    throw new ApiError(0, "UNSUPPORTED_FILE_TYPE", "Only PDF reports and JPG, PNG, WEBP, HEIC or HEIF photos can be added.", "req_local");
   }
+  if (mime !== blob.type) blob = new Blob([blob], { type: mime });
   if (blob.size === 0 || blob.size > MAX_UPLOAD_BYTES) {
     throw new ApiError(0, "FILE_SIZE_NOT_ALLOWED", "Files must be between 1 byte and 20 MB.", "req_local");
   }
@@ -213,7 +216,7 @@ async function uploadDocument(
     await client.request(
       "POST",
       kind === "record" ? `/cases/${enc(caseId)}/documents/upload-url` : `/cases/${enc(caseId)}/second-opinion/upload-url`,
-      { body: { name, type: kind === "record" ? guessDocumentType(name) : "consult", mime_type: blob.type, size_bytes: blob.size } },
+      { body: { name, type: kind === "record" ? guessDocumentType(name) : "consult", mime_type: mime, size_bytes: blob.size } },
     ),
   );
 

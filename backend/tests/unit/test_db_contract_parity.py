@@ -88,13 +88,31 @@ def test_workflow_steps_and_run_step_count_match_run_v1() -> None:
 
 
 def test_the_document_mime_allow_list_matches_the_storage_bucket() -> None:
-    documents = db_values("documents", "mime_type")
-    bucket = set(
-        re.findall(
-            r"'([a-z]+/[a-z]+)'", MIGRATIONS[MIGRATIONS.index("insert into storage.buckets") :].split(";")[0]
-        )
+    """The latest definition of each wins (a later migration widens the first one: images from phones)."""
+    table = re.findall(r"documents_mime_type_check\s+check \(mime_type in \(([^)]*)\)\)", MIGRATIONS)
+    assert table, "the documents mime check was not redefined"
+    documents = set(re.findall(r"'([a-z]+/[a-z]+)'", table[-1]))
+    buckets = re.findall(r"allowed_mime_types\s*=\s*array\[([^\]]*)\]", MIGRATIONS)
+    bucket = set(re.findall(r"'([a-z]+/[a-z]+)'", buckets[-1]))
+    assert (
+        documents
+        == bucket
+        == {
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/heic",
+            "image/heif",
+        }
     )
-    assert documents == bucket == {"application/pdf", "image/jpeg", "image/png"}
+
+
+def test_the_backend_accepts_exactly_the_types_the_database_allows() -> None:
+    from app.schemas.case_api import ALLOWED_MIME_TYPES
+
+    table = re.findall(r"documents_mime_type_check\s+check \(mime_type in \(([^)]*)\)\)", MIGRATIONS)
+    assert set(ALLOWED_MIME_TYPES) == set(re.findall(r"'([a-z]+/[a-z]+)'", table[-1]))
 
 
 def test_the_storage_size_limit_is_20_mb_in_the_table_and_the_bucket() -> None:

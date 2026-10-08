@@ -170,6 +170,8 @@ the cumulative hard stop with atomic reservations (`ADVISORAI_AI_TOTAL_BUDGET_IN
 the cumulative cap is. Retries are bounded by the gateway configuration, never unbounded.
 ## OCR
 
+Uploaded images are also read by the vision model (see [`image-evidence.md`](image-evidence.md)): apply migration `20261015000001_image_mime_types.sql` before enabling WEBP/HEIC/HEIF uploads, and note that images are only ever sent while the deployment is `synthetic_only`.
+
 Text extraction reads PDF text layers. Every page without one (a scan, a photo, an image upload) goes to an `OcrEngine`
 (`app/docintel/ocr.py`); the OCR path is always present, so **an image is never read as an empty success**:
 

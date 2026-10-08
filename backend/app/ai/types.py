@@ -13,6 +13,15 @@ class ChatMessage:
 
 
 @dataclass(frozen=True, slots=True)
+class ImagePart:
+    """One image attached to the user turn. Raw bytes: never logged, never in a repr, never persisted by the
+    gateway. Only an adapter that accepts images (`supports_images`) receives it."""
+
+    mime_type: str
+    data: bytes = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
 class ModelRequest:
     """What an adapter receives. Already de-identified and already routed to a concrete model."""
 
@@ -25,6 +34,8 @@ class ModelRequest:
     timeout_s: float = 60.0
     # Provider-neutral hint ("minimal" / "low" / "medium" / "high"); None keeps the adapter default.
     reasoning_effort: str | None = None
+    # Images for the user turn (a multimodal call). Empty for every text-only call.
+    images: tuple[ImagePart, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
