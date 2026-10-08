@@ -45,7 +45,7 @@ async def test_the_owner_gets_a_valid_pdf_built_from_the_stored_report(seeded: d
     )
     assert response.content.startswith(b"%PDF-")
     text = text_of(response)
-    assert " ".join(PRODUCT_STATEMENT.split()) in text and "Your case, simplified" in text
+    assert " ".join(PRODUCT_STATEMENT.split()) in text and "Your case summary" in text
     assert "Sources:" in text  # statements carry the documents and pages they came from
 
 

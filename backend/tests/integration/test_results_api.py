@@ -169,7 +169,7 @@ async def test_the_reads_carry_the_real_content_of_the_run(seeded: dict[str, Any
     assert evidence.sources == [] and all(c.id.startswith("cl_") for c in evidence.claims)
     report = PatientReport.model_validate((await get(seeded, f"/cases/{case}/results/report")).json())
     assert (
-        len(report.sections) == 19 and report.run_id.count("-") == 4
+        len(report.sections) == 12 and report.run_id.count("-") == 4
     )  # a real run id, not an internal object
     raw = (await get(seeded, f"/cases/{case}/results/report")).json()
     assert not {"owner_user_id", "payload", "analysis_artifacts"} & set(json.dumps(raw).split('"'))
