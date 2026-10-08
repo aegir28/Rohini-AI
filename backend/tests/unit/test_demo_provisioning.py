@@ -4,6 +4,7 @@ import importlib.util
 import json
 import stat
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -15,7 +16,9 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 
-def client(existing: set[str] = frozenset(), seen: list | None = None) -> httpx.Client:  # type: ignore[assignment]
+def client(
+    existing: frozenset[str] = frozenset(), seen: list[tuple[httpx.Request, dict[str, Any]]] | None = None
+) -> httpx.Client:
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         if seen is not None:
@@ -28,7 +31,7 @@ def client(existing: set[str] = frozenset(), seen: list | None = None) -> httpx.
 
 
 def test_five_ordinary_confirmed_users_with_distinct_strong_passwords() -> None:
-    seen: list = []
+    seen: list[tuple[httpx.Request, dict[str, Any]]] = []
     rows = mod.provision(client(seen=seen), "https://x.supabase.co", "k", "demo.example.org")
     assert [r[0] for r in rows] == [f"AdvisorAI Demo User {n:02d}" for n in range(1, 6)]
     passwords = [r[2] for r in rows]
@@ -46,7 +49,7 @@ def test_five_ordinary_confirmed_users_with_distinct_strong_passwords() -> None:
 
 
 def test_existing_users_are_left_untouched() -> None:
-    rows = mod.provision(client({"advisorai.demo02@d.org"}), "https://x.supabase.co", "k", "d.org")
+    rows = mod.provision(client(frozenset({"advisorai.demo02@d.org"})), "https://x.supabase.co", "k", "d.org")
     assert rows[1][2] is None and all(r[2] for i, r in enumerate(rows) if i != 1)
 
 
