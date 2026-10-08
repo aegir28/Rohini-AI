@@ -330,3 +330,39 @@ async def test_an_unreadable_scan_with_a_readable_description_gives_a_limited_ho
         i.text for s in results.report.sections for i in s.items
     )
     assert medicines(results) == {}
+
+
+async def test_every_kind_of_reviewer_item_renders_without_breaking_the_report() -> None:
+    """A real reviewer returns items of every group (a missing item of its own wording, an uncertainty, a
+    disagreement, an agreement, ...); each must become a well-formed entry, never a crash (a live run once did)."""
+    case = jc.chronic_case()
+    parent = ["cl_diabetology_fd1"]
+    groups = ("fact", "interpretation", "clarification", "medication", "disagreement", "agreement", "missing")
+    case.review_items = [
+        {
+            "text": f"A reviewer's own wording about the {g} group, which matches nothing else here.",
+            "kind": "interpretation",
+            "group": g,
+            "confidence": "moderate",
+            "derived_from": parent,
+        }
+        for g in groups
+    ] + [
+        {
+            "text": "Eye examination results are not in the records.",
+            "kind": "interpretation",
+            "group": "missing",
+            "confidence": "moderate",
+            "derived_from": parent,
+        }
+    ]
+    _, results = await run_case(case)
+    assert results.report is not None
+    eye = [g for g in gaps(results) if "Eye examination" in g["item"]]
+    assert eye and eye[0]["question"].endswith("?") and eye[0]["why"] and eye[0]["decision"]
+    assert any(
+        "eye examination" in q.text.lower() for q in results.questions if q.audience == "current_doctor"
+    )
+    _, removed = enforce(results.report, Tracer(trace_sources(results)))
+    assert removed == {}
+    assert "Eye examination" in " ".join(pdf_text(results).split())
