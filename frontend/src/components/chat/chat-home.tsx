@@ -1,5 +1,6 @@
 "use client";
 
+import { SEX_REQUIRED_MESSAGE, SexPicker } from "./sex-picker";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
@@ -19,7 +20,6 @@ import { AssistantMessage, Thread, UserMessage } from "./messages";
 
 type Phase = "compose" | "details" | "safety" | "creating" | "uploadIssues" | "urgent";
 
-const SEX: readonly (readonly [Sex, string])[] = [["F", "Female"], ["M", "Male"], ["X", "Other"]];
 const SEX_LABEL: Record<Sex, string> = { F: "female", M: "male", X: "another sex" };
 
 /**
@@ -38,7 +38,7 @@ export function ChatHome() {
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
   const [age, setAge] = useState("");
-  const [sex, setSex] = useState<Sex>("F");
+  const [sex, setSex] = useState<Sex | null>(null);
   const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [urgent, setUrgent] = useState<SafetyCheckResult | null>(null);
@@ -85,12 +85,16 @@ export function ChatHome() {
       setError("Please add your age (or the patient’s age).");
       return;
     }
+    if (!sex) {
+      setError(SEX_REQUIRED_MESSAGE);
+      return;
+    }
     setError(null);
     setPhase("safety");
   };
 
   const finish = async () => {
-    if (ageNum === null) return;
+    if (ageNum === null || !sex) return;
     setPhase("creating");
     setError(null);
     try {
@@ -128,7 +132,7 @@ export function ChatHome() {
   if (phase === "urgent" && urgent) return <UrgentCareScreen result={urgent} />;
 
   return (
-    <div className="flex min-h-[calc(100dvh-9.5rem)] flex-col">
+    <div className="flex min-h-[calc(100dvh-11rem)] flex-col sm:min-h-[calc(100dvh-13.75rem)]">
       <title>{`New conversation · ${BRAND.name}`}</title>
 
       <div className="flex-1">
@@ -187,26 +191,7 @@ export function ChatHome() {
                         className="w-28"
                       />
                     </div>
-                    <fieldset className="space-y-2">
-                      <legend className="mb-2 text-sm font-medium">Sex</legend>
-                      <div role="radiogroup" aria-label="Sex" className="flex gap-2">
-                        {SEX.map(([v, label]) => (
-                          <button
-                            key={v}
-                            type="button"
-                            role="radio"
-                            aria-checked={sex === v}
-                            onClick={() => setSex(v)}
-                            className={cn(
-                              "rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-                              sex === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary",
-                            )}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                    </fieldset>
+                    <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={!sex && error === SEX_REQUIRED_MESSAGE} describedBy={error ? ids.err : undefined} />
                     <p className="text-sm text-muted-foreground">
                       I use age and sex only to understand your reports. Your name is never part of an analysis.
                     </p>
@@ -218,7 +203,7 @@ export function ChatHome() {
                 ) : (
                   <p className="flex items-center gap-2 text-muted-foreground">
                     <Check aria-hidden className="size-4 text-primary" />
-                    Age {age}, {SEX_LABEL[sex]}
+                    Age {age}, {sex ? SEX_LABEL[sex] : ""}
                   </p>
                 )}
               </AssistantMessage>

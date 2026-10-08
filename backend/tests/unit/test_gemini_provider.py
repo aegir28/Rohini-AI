@@ -473,3 +473,75 @@ def test_the_key_name_appears_only_where_it_is_declared_and_never_in_the_fronten
     assert line.strip() == "GEMINI_API_KEY=", "the example env file holds no key"
     # n8n holds no provider key and never calls a provider: it only calls the backend.
     assert "gemini" not in (repo / "registry" / "workflows.yaml").read_text(encoding="utf-8").lower()
+
+
+# ── the day's quota is spent: fail at once, honestly, instead of retrying for minutes ──────────────────────────
+DAILY_QUOTA_429 = {
+    "error": {
+        "code": 429,
+        "message": "You exceeded your current quota. Please retry in 17h58m26s.",
+        "status": "RESOURCE_EXHAUSTED",
+        "details": [
+            {
+                "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                "violations": [
+                    {
+                        "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+                        "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+                    }
+                ],
+            }
+        ],
+    }
+}
+PER_MINUTE_429 = {
+    "error": {
+        "code": 429,
+        "status": "RESOURCE_EXHAUSTED",
+        "details": [
+            {
+                "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                "violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}],
+            }
+        ],
+    }
+}
+
+
+async def test_a_spent_daily_quota_is_rejected_at_once_and_never_retried() -> None:
+    transport = FakeGeminiTransport(httpx.Response(429, json=DAILY_QUOTA_429))
+    gateway, sink, sleeper = gemini_gateway(
+        transport, config=GatewayConfig(max_attempts=4, backoff_base_s=0.5, request_timeout_s=2.0)
+    )
+    with pytest.raises(GatewayError) as caught:
+        await gateway.invoke(request())
+    assert len(transport.requests) == 1, "one request: a spent day cannot be retried into success"
+    assert sleeper.delays == [], "no waiting"
+    assert caught.value.code == "provider_daily_quota_exhausted"
+    assert "17h58m" not in repr(caught.value), "no text from the provider's body"
+    assert len(sink.records) == 1
+
+
+async def test_a_per_minute_429_and_an_unreadable_429_are_still_retried() -> None:
+    for first in (
+        httpx.Response(429, json=PER_MINUTE_429),
+        httpx.Response(429, text="not json"),
+        httpx.Response(429, json={"error": {"details": "not a list"}}),
+        httpx.Response(429, json=["unexpected"]),
+        httpx.Response(429, json={"error": {"details": [{"violations": "nope"}, 7, None]}}),
+    ):
+        transport = FakeGeminiTransport(first, httpx.Response(200, json=gemini_body()))
+        gateway, _, _ = gemini_gateway(
+            transport, config=GatewayConfig(max_attempts=3, backoff_base_s=0.0, request_timeout_s=2.0)
+        )
+        result = await gateway.invoke(request())
+        assert result.attempts == 2 and len(transport.requests) == 2
+
+
+async def test_the_provider_classifies_a_daily_quota_429_as_a_rejection() -> None:
+    from app.ai.types import ProviderRejectedError
+
+    provider = gemini_provider(FakeGeminiTransport(httpx.Response(429, json=DAILY_QUOTA_429)))
+    with pytest.raises(ProviderRejectedError) as caught:
+        await provider.complete(REQ)
+    assert str(caught.value) == "provider_daily_quota_exhausted"

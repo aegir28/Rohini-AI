@@ -80,24 +80,29 @@ def _spec_of(request: ModelRequest, focuses: dict[str, str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
-def default_review(case: Case) -> dict[str, Any]:
-    """The Medication Safety answer when a case does not script one: every listed medicine reviewed, nothing claimed
-    that the record does not state (so each purpose, duration and so on stays "not documented")."""
+def default_review(request: ModelRequest) -> dict[str, Any]:
+    """The Medication Safety answer when a case does not script one: every medicine in the case record reviewed,
+    each purpose / dose / frequency / duration exactly as the record states it ("not documented" where it is silent)."""
+    text = "\n".join(m.content for m in request.messages)
+    start = text.index("{", text.index("<<CASE CONTEXT"))
+    record, _ = json.JSONDecoder().raw_decode(text[start:])
     entries = []
-    for ref, facts_ in ((case.doc_ref, case.doc_facts), (case.own_ref, case.own_facts)):
-        for n, f in enumerate(facts_, 1):
-            if f["category"] == "medication":
-                entries.append(
-                    {
-                        "id": f"med_{ref(n)}",
-                        "medication": f["text"].split(" ")[0],
-                        "fact_refs": [ref(n)],
-                        "purpose": {"status": "not_documented"},
-                        "dose": {"status": "not_documented"},
-                        "frequency": {"status": "not_documented"},
-                        "duration": {"status": "not_documented"},
-                    }
-                )
+    for m in record.get("medications", []):
+
+        def claim(value: Any) -> dict[str, Any]:
+            return {"status": "documented", "value": value} if value else {"status": "not_documented"}
+
+        entries.append(
+            {
+                "id": f"med_{m['fact_ref']}",
+                "medication": m["name"],
+                "fact_refs": [m["fact_ref"]],
+                "purpose": claim(m.get("indication")),
+                "dose": claim(m.get("dose")),
+                "frequency": claim(m.get("freq")),
+                "duration": claim(m.get("duration")),
+            }
+        )
     return {
         **quiet(),
         "medication_review": {
@@ -128,7 +133,7 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
         if sid in case.failing:
             return "this is not json"
         body = case.specialists.get(sid or "") or (
-            default_review(case) if sid == "medication_safety" else quiet()
+            default_review(request) if sid == "medication_safety" else quiet()
         )
         return json.dumps(body)
 

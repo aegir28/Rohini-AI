@@ -73,6 +73,25 @@ def _non_negative_int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
+def _daily_quota_exhausted(response: httpx.Response) -> bool:
+    """Whether a 429 says the PER-DAY quota is used up (a quota id such as `GenerateRequestsPerDay...`),
+    as opposed to a per-minute limit that clears within the minute. Reads fixed fields only."""
+    try:
+        body = response.json()
+        details = body["error"]["details"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    if not isinstance(details, list):
+        return False
+    for detail in details:
+        violations = detail.get("violations") if isinstance(detail, dict) else None
+        for violation in violations if isinstance(violations, list) else []:
+            quota_id = violation.get("quotaId") if isinstance(violation, dict) else None
+            if isinstance(quota_id, str) and "PerDay" in quota_id:
+                return True
+    return False
+
+
 def valid_model_id(model: str) -> bool:
     """A Gemini model id is a plain token (for example `gemini-...`): no slash, query or other URL syntax."""
     return bool(_MODEL_ID.match(model))
@@ -161,6 +180,10 @@ class GeminiProvider:
 
     def _parse(self, response: httpx.Response, request: ModelRequest) -> ModelResponse:
         status = response.status_code
+        if status == 429 and _daily_quota_exhausted(response):
+            # The day's quota is spent (it resets in hours). Retrying, or waiting between retries, cannot help
+            # and would only hold every specialist for minutes: say so at once. Not billed, so a rejection.
+            raise ProviderRejectedError("provider_daily_quota_exhausted")
         if status == 429:
             retry_after = response.headers.get("retry-after", "")
             try:

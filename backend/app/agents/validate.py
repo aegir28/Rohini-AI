@@ -93,6 +93,9 @@ _CORRECTIONS: dict[str, str] = {
     'purpose, dose, frequency and duration is an OBJECT {"status": "documented"|"not_documented"|'
     '"unclear", "value": "<text, only when documented>"}, never a plain string, a list or null; every '
     "concern has fact_refs and source_ids lists; limitations has at least one sentence",
+    "medication_conflicts_record": "this medicine's purpose, dose, frequency or duration contradicts the "
+    "record. Use status documented ONLY with a value written in the cited record item (copy it exactly), "
+    "not_documented ONLY when the record does not state it, and unclear when it gives several values",
     "medication_not_reviewed": "a documented medicine has no entry in medication_review.medicines; add one "
     "for it",
     "medicine_fact_not_a_medication": "a medicine entry cites a fact that is not a medication; cite the "

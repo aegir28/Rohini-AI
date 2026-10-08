@@ -33,7 +33,7 @@ export default function WelcomePage() {
       <div className="flex items-start gap-3 rounded-2xl bg-secondary/60 p-4 text-left">
         <Checkbox id={id} checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-1" />
         <Label htmlFor={id} className="block text-sm font-normal leading-relaxed">
-          I understand this is a <strong>prototype</strong>: I will only use fictional information, never real medical records. I
+          I understand this is a <strong>demo</strong>: I will only use fictional information, never real medical records. I
           understand {BRAND.name} helps me prepare for a conversation with a doctor and is <strong>not medical advice</strong>.
         </Label>
       </div>

@@ -7,7 +7,9 @@ from typing import Any
 
 import yaml
 
+from app.ai.types import ModelRequest
 from app.schemas import CaseV1
+from tests.journey_support import default_review
 
 CASES_FILE = Path(__file__).resolve().parents[2] / "evals" / "specialist_routing" / "cases.yaml"
 DATE = "2026-03-12"
@@ -186,28 +188,13 @@ def specialist_responder(facts_json: str, doc8: str) -> Any:
             }
         )
 
-    def medication() -> str:
-        meds = [(n, f) for n, f in enumerate(facts) if f["category"] == "medication"]
+    def medication(request: ModelRequest) -> str:
+        """Generic answer plus a medication review taken from the record in the request (nothing the record
+        does not state)."""
         body = json.loads(generic())
-        body["medication_review"] = {
-            "schema_version": "medication_review.v1",
-            "medicines": [
-                {
-                    "id": f"med{n}",
-                    "medication": f["text"],
-                    "fact_refs": [ref[n]],
-                    "purpose": {"status": "not_documented"},
-                    "dose": {"status": "not_documented"},
-                    "frequency": {"status": "not_documented"},
-                    "duration": {"status": "not_documented"},
-                }
-                for n, f in meds
-            ],
-            "concerns": [],
-            "discussion_points": [],
-            "missing_information": ["Duration of treatment"] if meds else [],
-            "limitations": ["Only documented medicines were reviewed."],
-        }
+        review_ = default_review(request)["medication_review"]
+        review_["missing_information"] = ["Duration of treatment"] if review_["medicines"] else []
+        body["medication_review"] = review_
         return json.dumps(body)
 
     def review() -> str:
@@ -228,7 +215,7 @@ def specialist_responder(facts_json: str, doc8: str) -> Any:
 
     return {
         "SpecialistModelOutput:general": lambda request: generic(),
-        "SpecialistModelOutput:medication": lambda request: medication(),
+        "SpecialistModelOutput:medication": medication,
         "ReviewModelOutput": lambda request: review(),
     }
 

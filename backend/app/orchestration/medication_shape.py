@@ -14,10 +14,12 @@ shapes (`"dose": "500 mg"`, `"purpose": ["documented", "type 2 diabetes"]`, `"pu
 
 import copy
 import re
+from collections.abc import Iterable
 from typing import Any
 
+from app.docintel.normalize import NormalizedFact
 from app.schemas.case import CaseV1, Medication
-from app.schemas.medication_review import MedicationReview
+from app.schemas.medication_review import DocumentedValue, MedicationReview
 
 NO_MEDICINES_LIMITATION = "No medicines were found in the record, so no medicine could be reviewed."
 
@@ -152,3 +154,49 @@ def normalize(raw: dict[str, Any] | None, case: CaseV1) -> dict[str, Any] | None
                 concern.setdefault("source_ids", [])
                 concern.setdefault("fact_refs", [])
     return dict(review)
+
+
+# ── grounding: what the review says about a medicine must match what the record says ───────────────────────────
+def _norm(text: str) -> str:
+    """Lower case, one space between words, no space between a number and its unit ("500 mg" == "500mg")."""
+    text = re.sub(r"\s+", " ", text.strip().lower()).rstrip(".")
+    return re.sub(r"(\d)\s+([a-zµ%])", r"\1\2", text)
+
+
+def conflicts_with_record(
+    review: MedicationReview, case: CaseV1, facts: Iterable[NormalizedFact]
+) -> list[str]:
+    """Ids of the review's medicines whose purpose / dose / frequency / duration contradict the record.
+
+    The record is the case's Medication entries plus the text and quote of the facts the entry cites. A claim is
+    grounded when:
+      * "documented": its value appears in a cited fact's text or quote, or equals the Medication entry's value;
+      * "not_documented": the Medication entry has no value for it (the record is silent);
+      * "unclear": the record does not give one single value for it.
+    Anything else is a contradiction, never silently accepted. Entries that cite no fact of this case are left to
+    `validate_medication_review`."""
+    by_fact = {f.fact_id: f for f in facts}
+    records: dict[str, list[Medication]] = {}
+    for m in case.medications:
+        records.setdefault(m.fact_ref, []).append(m)
+    out: list[str] = []
+    for medicine in review.medicines:
+        meds = [m for ref in medicine.fact_refs for m in records.get(ref, [])]
+        cited = [by_fact[ref] for ref in medicine.fact_refs if ref in by_fact]
+        if not meds and not cited:
+            continue
+        texts = [_norm(t) for f in cited for t in (f.label, f.snippet)]
+        bad = False
+        for field in _RECORD_FIELD:
+            claim: DocumentedValue = getattr(medicine, field)
+            recorded = {_norm(v) for v in _recorded(field, meds)}
+            if claim.status == "documented":
+                value = _norm(claim.value or "")
+                bad |= not (value in recorded or any(value in t for t in texts))
+            elif claim.status == "not_documented":
+                bad |= bool(recorded)
+            else:  # unclear
+                bad |= len(recorded) == 1
+        if bad:
+            out.append(medicine.id)
+    return out

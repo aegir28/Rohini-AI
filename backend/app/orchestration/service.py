@@ -13,7 +13,7 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
@@ -34,6 +34,7 @@ from app.agents.validate import (
 )
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
+from app.core.logging import exception_summary
 from app.docintel.contracts import (
     DocumentText,
     ExtractedFact,
@@ -44,6 +45,7 @@ from app.docintel.contracts import (
     verify_provenance,
 )
 from app.docintel.extract import ExtractionError, PypdfTextExtractor
+from app.docintel.normalize import NormalizedFact
 from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
 from app.evidence.embedding import Embedder
 from app.orchestration import (
@@ -365,8 +367,9 @@ class OrchestrationService:
             return await self._failed(run_id, stage_id, spec.critical, exc.code, exc.retryable)
         except GatewayError as exc:
             return await self._failed(run_id, stage_id, spec.critical, exc.args[0], exc.retryable)
-        except (ValidationError, KeyError, ValueError):
-            logger.exception("orchestration stage failed", extra={"stage": stage_id})
+        except (ValidationError, KeyError, ValueError) as exc:
+            # The type and the code location only: a validation error's message quotes the data that failed.
+            logger.error("orchestration stage failed stage=%s error=%s", stage_id, exception_summary(exc))
             return await self._failed(run_id, stage_id, spec.critical, "stage_internal_error", False)
         # A stage may only set flags it declared: an undeclared flag would be invisible to `when` checks.
         set_flags = {k: v for k, v in set_flags.items() if k in spec.flags}
@@ -1229,7 +1232,7 @@ class OrchestrationService:
             medication_violations: list[Violation] = []
             if is_medication:
                 review_obj, medication_violations = self._check_medication_review(
-                    out.medication_review, ctx.case
+                    out.medication_review, ctx.case, ctx.facts
                 )
             violations = [*report_violations, *medication_violations]
             if not violations:
@@ -1275,7 +1278,7 @@ class OrchestrationService:
 
     @staticmethod
     def _check_medication_review(
-        raw: dict[str, Any] | None, case: CaseV1
+        raw: dict[str, Any] | None, case: CaseV1, facts: Sequence[NormalizedFact] = ()
     ) -> tuple[MedicationReview | None, list[Violation]]:
         """The medication review, judged by the strict contract after the allowed shape repairs (see
         medication_shape). Fixed codes only, so a failure can be sent back to the model as a correction."""
@@ -1284,6 +1287,11 @@ class OrchestrationService:
         except ValidationError:
             return None, [Violation("medication_review_invalid")]
         found = errors(validate_medication_review(review, case, set()))
+        # What the review says about each medicine must match what the record says (never silently accepted).
+        found += [
+            Violation("medication_conflicts_record", medicine_id)
+            for medicine_id in medication_shape.conflicts_with_record(review, case, facts)
+        ]
         return (None, found) if found else (review, [])
 
     async def _invoke_with_transient_retries(

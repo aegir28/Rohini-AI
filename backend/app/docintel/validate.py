@@ -28,6 +28,7 @@ _JPEG: Final = b"\xff\xd8\xff"
 # decoded here; the vision model reads them as they are.
 _HEIC_BRANDS: Final = frozenset({b"heic", b"heix", b"hevc", b"hevx"})
 _HEIF_BRANDS: Final = frozenset({b"mif1", b"msf1", b"heim", b"heis"})
+_HEIF_FAMILY: Final = frozenset({"image/heic", "image/heif"})
 MAX_IMAGE_SIDE: Final = 20000
 
 
@@ -119,7 +120,10 @@ def _validate(data: bytes, declared: str) -> ValidationResult:
     actual = sniff_mime(data[:1024])
     if actual is None:
         return _reject(size, digest, "Only PDF files and JPG, PNG, WEBP, HEIC or HEIF images are supported.")
-    if actual != declared:
+    # HEIC and HEIF are one container family: phones and browsers label the same file either way. The sniffed
+    # type is the one stored, so the bytes are never relabelled.
+    same_family = {actual, declared} <= _HEIF_FAMILY
+    if actual != declared and not same_family:
         return _reject(size, digest, "The file does not match the type it was uploaded as.")
     if actual == "application/pdf":
         pages, problem = _count_pdf_pages(data)

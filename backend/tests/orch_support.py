@@ -121,7 +121,9 @@ def specialist_json(medication: bool = False, statement: str | None = None) -> s
                     "id": "med1",
                     "medication": "Metformin",
                     "fact_refs": [F_MED],
-                    "purpose": {"status": "documented", "value": "type 2 diabetes"},
+                    "purpose": {
+                        "status": "not_documented"
+                    },  # the quoted record item does not state a purpose
                     "dose": {"status": "documented", "value": "500 mg"},
                     "frequency": {"status": "documented", "value": "twice daily"},
                     "duration": {"status": "not_documented"},

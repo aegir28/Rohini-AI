@@ -11,6 +11,7 @@ import { t, tk } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ErrorState, LoadingState } from "./states";
 import { FlagMarker, KindTag, VerificationBadge, kindAccent } from "./markers";
+import { ImageText } from "@/components/medical/image-evidence";
 
 /** Walk the trace tree once and collect what a person actually wants to see. */
 function summarise(trace: Trace) {
@@ -77,7 +78,7 @@ export function TraceDrawer() {
           {data && s && (
             <>
               <section aria-label="This statement" className="space-y-2">
-                <p className="text-lg leading-relaxed">{data.root.text}</p>
+                <p className="text-lg leading-relaxed"><ImageText text={data.root.text} /></p>
                 <div className="flex flex-wrap items-center gap-2">
                   {data.root.kind && <KindTag kind={data.root.kind} plain />}
                   {data.root.flag && <FlagMarker flag={data.root.flag} />}
@@ -99,7 +100,7 @@ export function TraceDrawer() {
                     {s.findings.slice(0, 4).map((f) => (
                       <li key={f.id} className="space-y-0.5">
                         <p className="text-xs text-muted-foreground">{f.label}</p>
-                        <p className="leading-relaxed">{f.text}</p>
+                        <p className="leading-relaxed"><ImageText text={f.text} /></p>
                       </li>
                     ))}
                   </ul>
@@ -112,7 +113,7 @@ export function TraceDrawer() {
                   <ul className="space-y-3">
                     {s.checks.map((c) => (
                       <li key={c.id} className="space-y-1.5">
-                        <p className="leading-relaxed">{c.text}</p>
+                        <p className="leading-relaxed"><ImageText text={c.text} /></p>
                         {c.status && (
                           <>
                             <VerificationBadge status={c.status} />
@@ -183,7 +184,7 @@ function TraceNodeView({ node, docName, top }: { node: TraceNode; docName: (id: 
           <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{node.label ?? node.level}</span>
           {node.status && <VerificationBadge status={node.status} />}
         </div>
-        <p className="text-sm leading-relaxed">{node.text}</p>
+        <p className="text-sm leading-relaxed"><ImageText text={node.text} /></p>
         {node.source && <p className="mt-1.5 text-xs text-muted-foreground">{docName(node.source.docId)} · page {node.source.page}</p>}
       </div>
       {node.children.length > 0 && (

@@ -42,7 +42,7 @@ export const missingInfo: ScenarioData = {
     proposedTreatment: "Arthroscopic partial meniscectomy (right knee)",
     status: "partial",
     scenario: "missing_info",
-    documentCount: 5,
+    documentCount: 6,
     updatedAt: "2026-10-01T16:40:00Z",
     runId: "r_78",
     title: "Knee pain",
@@ -53,6 +53,7 @@ export const missingInfo: ScenarioData = {
     { id: "d_xr", name: "Right knee X-ray report.pdf", type: "imaging", pages: 1, sizeKb: 640, status: "needs_attention", ocrConfidence: 0.58, note: "Scan quality is low. One measurement could not be read with confidence and is marked uncertain.", uploadedAt: "2026-09-29T08:01:00Z" },
     { id: "d_mri", name: "MRI films photo.jpg", type: "imaging", pages: 1, sizeKb: 2890, status: "needs_attention", ocrConfidence: 0.12, note: "We couldn't read this image. A clear copy of the written MRI report would help.", uploadedAt: "2026-09-29T08:02:00Z" },
     { id: "d_rx2", name: "Current medicines.jpg", type: "prescription", pages: 1, sizeKb: 910, status: "ready", ocrConfidence: 0.88, uploadedAt: "2026-09-29T08:03:00Z" },
+    { id: "d_photo", name: "Right knee photo.jpg", type: "imaging", pages: 1, sizeKb: 1480, status: "ready", ocrConfidence: 0.7, note: "Described as it appears. A photo cannot show what is causing what is visible.", uploadedAt: "2026-09-29T08:02:30Z" },
     { id: "d_dup", name: "Right knee X-ray report (copy).pdf", type: "imaging", pages: 1, sizeKb: 640, status: "duplicate", note: "Identical to a file you already added, so it was skipped. No extra cost.", uploadedAt: "2026-09-29T08:04:00Z" },
   ],
   facts: [
@@ -62,6 +63,8 @@ export const missingInfo: ScenarioData = {
     { id: "f_xr1", type: "imaging", label: "X-ray: medial joint space narrowing", value: "Mild (value unclear)", flag: "abnormal", date: "2026-05-22", confidence: 0.58, uncertainValue: true, source: src("d_xr", 1, "Findings", "Mild narrowing of the medial joint space, approx. 3.? mm (unclear in scan).") },
     { id: "f_k4", type: "diagnosis", label: "Medial meniscus tear (suspected)", value: "Suspected, not confirmed", date: "2026-06-18", confidence: 0.82, source: src("d_oc", 2, "Impression", "Likely medial meniscus tear. MRI reviewed in clinic.") },
     { id: "f_k5", type: "recommendation", label: "Surgeon's suggestion", value: "Arthroscopic partial meniscectomy", date: "2026-06-18", confidence: 0.9, source: src("d_oc", 2, "Plan", "Advise arthroscopic partial meniscectomy, right knee.") },
+    { id: "f_img1_1", type: "imaging", label: "A slightly puffy area appears visible on the inner side of the right knee.", date: "2026-09-29", confidence: 0.6, source: src("d_photo", 1, "Image observation", "IMG-001 (skin photograph): A slightly puffy area appears visible on the inner side of the right knee.") },
+    { id: "f_img1_2", type: "imaging", label: "The skin colour appears similar on both sides of the kneecap.", date: "2026-09-29", confidence: 0.55, source: src("d_photo", 1, "Image observation", "IMG-001 (skin photograph): The skin colour appears similar on both sides of the kneecap.") },
     { id: "f_km1", type: "medication", label: "Ibuprofen", value: "400 mg, three times a day", date: "2026-06-18", confidence: 0.86, source: src("d_rx2", 1, "Medicines", "Tab. Ibuprofen 400 mg TDS x 3 months") },
     { id: "f_km2", type: "medication", label: "Pantoprazole", value: "40 mg, once daily", date: "2026-06-18", confidence: 0.88, source: src("d_rx2", 1, "Medicines", "Tab. Pantoprazole 40 mg OD") },
   ],
@@ -269,4 +272,18 @@ export const missingInfo: ScenarioData = {
     7: "Medication Safety didn't finish; continuing without it.",
   },
   finalStatus: "partial",
+  images: [
+    {
+      imageId: "IMG-001",
+      docId: "d_photo",
+      type: "skin",
+      quality: "limited",
+      observations: [
+        { factId: "f_img1_1", text: "A slightly puffy area appears visible on the inner side of the right knee." },
+        { factId: "f_img1_2", text: "The skin colour appears similar on both sides of the kneecap." },
+      ],
+      crosscheck: { kind: "contradiction", sign: "swelling", patientSays: "There is no swelling in my knee." },
+    },
+    { imageId: "IMG-002", docId: "d_mri", type: "mri", quality: "failed", observations: [] },
+  ],
 };

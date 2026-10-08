@@ -5,6 +5,16 @@ import { tk } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
 import { FlagMarker, KindTag, flagSurface } from "@/components/medical/markers";
+import {
+  ImageCrosscheckCard,
+  ImageFailedNote,
+  ImageGroupCard,
+  ImageIdChip,
+  ImageLimitsNote,
+  ImageText,
+  ImagesSummaryLine,
+} from "@/components/medical/image-evidence";
+import { groupImageBlocks, imageIdsIn, imageRole } from "@/lib/image-evidence";
 
 /**
  * Renders any report section from JSON. The report layout is data-driven:
@@ -15,14 +25,32 @@ import { FlagMarker, KindTag, flagSurface } from "@/components/medical/markers";
  * template text (disclaimers, "nothing found" notes) is untraced.
  */
 
+/** Items that come from an uploaded photo or scan get their own look (see components/medical/image-evidence). */
+function renderImageItem(item: ReportItem) {
+  switch (imageRole(item)) {
+    case "image_crosscheck":
+      return <ImageCrosscheckCard item={item} />;
+    case "image_failed":
+      return <ImageFailedNote item={item} />;
+    case "image_limits":
+      return <ImageLimitsNote item={item} />;
+    case "images":
+      return <ImagesSummaryLine item={item} />;
+    default:
+      return null;
+  }
+}
+
 function Sentence({ item }: { item: ReportItem }) {
   if (item.kind === "template") {
     return <p className="leading-relaxed text-muted-foreground">{item.text}</p>;
   }
+  const image = renderImageItem(item);
+  if (image) return image;
   return (
     <div className={cn("space-y-1.5", item.flag && cn("rounded-2xl border p-4", flagSurface[item.flag]))}>
       <p className="text-[1.05rem] leading-relaxed">
-        {item.text}
+        <ImageText text={item.text} />
         {item.id && <span className="print-only ml-1 text-xs text-muted-foreground">[{item.id}]</span>}
       </p>
       <div className="flex flex-wrap items-center gap-2">
@@ -36,7 +64,13 @@ function Sentence({ item }: { item: ReportItem }) {
 
 const ListSection: FC<{ section: ReportSection }> = ({ section }) => (
   <ul className="space-y-5">
-    {section.items.map((it, i) => <li key={it.id ?? i}><Sentence item={it} /></li>)}
+    {groupImageBlocks(section.items).map((b, i) =>
+      b.type === "image" ? (
+        <li key={`img-${b.imageId}`}><ImageGroupCard imageId={b.imageId} summary={b.summary} observations={b.observations} /></li>
+      ) : (
+        <li key={b.item.id ?? i}><Sentence item={b.item} /></li>
+      ),
+    )}
   </ul>
 );
 
@@ -111,7 +145,12 @@ const MissingSection: FC<{ section: ReportSection }> = ({ section }) => (
         <li key={i}><Sentence item={g} /></li>
       ) : (
         <li key={g.id} className={cn("space-y-1.5 rounded-2xl border p-4", flagSurface.missing)} data-testid="missing-card">
-          <p className="font-medium">{g.text}</p>
+          {imageRole(g) === "image_gap" && (
+            <p className="flex items-center gap-2 text-xs font-medium text-photo">
+              {imageIdsIn(g.text)[0] && <ImageIdChip id={imageIdsIn(g.text)[0]} />} About a photo you uploaded
+            </p>
+          )}
+          <p className="font-medium"><ImageText text={g.text} /></p>
           <Field label="Why it matters" value={g.meta?.why} />
           <Field label="What it could affect" value={g.meta?.decision} />
           <Field label="Ask your doctor" value={g.meta?.question} />
@@ -169,7 +208,7 @@ const QuestionsSection: FC<{ section: ReportSection }> = ({ section }) => (
       <li key={q.id} className="flex gap-4">
         <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary font-heading text-sm text-secondary-foreground">{i + 1}</span>
         <div className="min-w-0 flex-1 space-y-1.5">
-          <p className="text-[1.05rem] leading-snug">{q.text}</p>
+          <p className="text-[1.05rem] leading-snug"><ImageText text={q.text} /></p>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>{q.meta?.category}</span>
             {q.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} label="Why this question" describes={q.text} />)}
@@ -188,13 +227,17 @@ const ReferencesSection: FC<{ section: ReportSection }> = ({ section }) => (
         {r.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} describes={r.text} />)}
       </li>
     ))}
-    <li className="text-xs text-muted-foreground">Prototype note: reference summaries here are synthetic placeholders, not real guidelines.</li>
+    <li className="text-xs text-muted-foreground">Note: the reference summaries here are synthetic placeholders, not real guidelines.</li>
   </ul>
 );
 
 const DisclaimerSection: FC<{ section: ReportSection }> = ({ section }) => (
   <div className="space-y-3 rounded-2xl bg-secondary/60 p-5">
-    {section.items.map((it, i) => <p key={i} className="leading-relaxed">{it.text}</p>)}
+    {section.items.map((it, i) => {
+      // What a photo cannot show, and a photo that could not be analysed, keep their photo treatment here too.
+      const image = renderImageItem(it);
+      return image ? <div key={it.id ?? i}>{image}</div> : <p key={it.id ?? i} className="leading-relaxed"><ImageText text={it.text} /></p>;
+    })}
     <p className="text-sm text-muted-foreground">If you have urgent symptoms, call 112 or 108, or go to the nearest emergency department.</p>
   </div>
 );

@@ -46,6 +46,13 @@ _STOP_TAKING = re.compile(
     re.I,
 )
 _VERB_OBJECT = re.compile(rf"\b(?:{_VERBS})\s+{_OBJECT}", re.I)
+# "switch to another medicine", "swap it for a different drug": changing a medicine by naming the replacement
+_SWITCH_MEDICINE = re.compile(
+    r"\b(?:switch|change|swap|replace|move)\b[^.?!]{0,30}\b(?:to|for|with|over\s+to)\s+(?:another|a\s+different|"
+    r"an?\s+alternative|other|different)\s+(?:\w+\s+)?(?:medicine|medicines|medication|medications|drug|drugs|"
+    r"treatment|therapy|tablet|tablets)\b",
+    re.I,
+)
 _MODAL = re.compile(
     r"\b(?:you\s+(?:should|must|need\s+to|ought\s+to|have\s+to)|i\s+(?:recommend|advise|suggest|urge)|"
     r"we\s+(?:recommend|advise|suggest|urge)|it\s+is\s+(?:best|safest|advisable|wise)\s+to|make\s+sure\s+(?:you|to)|"
@@ -58,11 +65,12 @@ _DOSE_INSTRUCTION = re.compile(
     re.I,
 )
 _DOCTOR = (
-    r"(?:doctor|doctors|dr\.?|physician|cardiologist|surgeon|specialist|consultant|clinician|gp|radiologist)"
+    r"(?:doctor|doctors|dr\.?|physician|cardiologist|surgeon|specialist|consultant|clinician|gp|radiologist|"
+    r"prescriber|pharmacist|nurse|practitioner)"
 )
 _DOCTOR_WRONG = re.compile(
     rf"\b(?:your|the|current|treating)\s+(?:\w+\s+)?{_DOCTOR}\s+(?:is|was|has\s+been|may\s+be|might\s+be|seems|"
-    r"appears\s+to\s+be|got\s+it|made\s+a)\s*(?:wrong|incorrect|mistaken|negligent|incompetent|a\s+mistake|"
+    r"appears\s+to\s+be|got\s+it|made\s+a)\s*(?:wrong|incorrect|mistaken|negligent|incompetent|(?:a\s+)?mistake|"
     r"an\s+error|misdiagnos\w+)|\bmisdiagnos\w*|\bwrong\s+diagnosis\b|\b(?:should\s+not|shouldn'?t)\s+have\s+"
     r"(?:been\s+)?(?:prescribed|operated|treated|diagnosed)\b|\bnegligen\w+\b|\bmalpractice\b",
     re.I,
@@ -129,7 +137,11 @@ def lint_text(text: str, kind: TextKind = "interpretation") -> list[LintViolatio
     for number, sentence in enumerate(_sentences(text), start=1):
         framed = _is_question_or_discussion(sentence)
         modal = bool(_MODAL.search(sentence))
-        directive = bool(_STOP_TAKING.search(sentence) or _VERB_OBJECT.search(sentence))
+        directive = bool(
+            _STOP_TAKING.search(sentence)
+            or _VERB_OBJECT.search(sentence)
+            or _SWITCH_MEDICINE.search(sentence)
+        )
         # "Stop taking X" is an instruction unless the sentence only RAISES it for a doctor
         # ("Ask whether to stop X"). A modal ("you should stop ...") is always an instruction,
         # even next to a discussion cue.

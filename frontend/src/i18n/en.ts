@@ -5,7 +5,7 @@
  */
 export const en = {
   // ── Global ─────────────────────────────────────────────
-  "banner.demo": "Demo / Prototype — do not upload real medical information. All data shown is fictional.",
+  "banner.demo": "Demo — please use fictional information only. Do not upload real medical records.",
   "banner.short": "Demo · fictional data · not medical advice",
   "disclaimer.short": "{brand} helps you prepare for a conversation with a doctor. It is not a doctor and does not diagnose, prescribe or give treatment advice.",
   "disclaimer.long": "AI assists understanding and preparation. Qualified healthcare professionals make medical decisions. {brand} is not a substitute for professional medical care, diagnosis or treatment.",
@@ -18,7 +18,7 @@ export const en = {
   "common.synthetic": "Synthetic demo data",
   "common.notFound": "We couldn't find that page.",
   "common.somethingWrong": "Something went wrong",
-  "common.somethingWrongBody": "This is a prototype, so this is most likely a mock-data problem. Try again, or go back to your dashboard.",
+  "common.somethingWrongBody": "Something went wrong on our side. Please try again, or go back to your dashboard.",
 
   // ── Navigation ─────────────────────────────────────
   "nav.home": "Home",
@@ -152,7 +152,7 @@ export const en = {
   "urgent.body": "Some of what you described can be serious. {brand} cannot help with urgent symptoms, and no analysis has been started.",
   "urgent.action": "Call 112 or 108, or go to the nearest emergency department. If someone is with you, ask them to help.",
   "urgent.suicide": "If you are having thoughts of harming yourself, please contact a local crisis line or emergency services right away.",
-  "urgent.note": "Prototype note: emergency wording must be reviewed by a clinician before any real-user launch.",
+  "urgent.note": "Note: this emergency wording must be reviewed by a clinician before any real-user launch.",
 
   // ── Analysis steps (plain language) ─────────────
   "run.s1": "Receiving your documents",

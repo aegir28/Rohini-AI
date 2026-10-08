@@ -8,6 +8,7 @@ import { tk } from "@/i18n";
 import { createDebouncedSaver } from "@/lib/debounced-saver";
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
+import { ImageText } from "@/components/medical/image-evidence";
 
 const STATUSES: QuestionStatus[] = ["not_asked", "partially_answered", "answered"];
 const AUDIENCES: QuestionAudience[] = ["current_doctor", "second_opinion_doctor"];
@@ -76,7 +77,7 @@ export function QuestionItem({ question, onChange, index, startHere }: { questio
         <span aria-hidden className="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-secondary font-heading text-secondary-foreground">{index}</span>
         <div className="min-w-0 flex-1 space-y-1.5">
           {startHere && <p className="text-xs font-medium uppercase tracking-wide text-primary">Start here</p>}
-          <p className={cn("text-xl leading-snug", question.status === "answered" && "text-muted-foreground")}>{question.text}</p>
+          <p className={cn("text-xl leading-snug", question.status === "answered" && "text-muted-foreground")}><ImageText text={question.text} /></p>
         </div>
         <button type="button" onClick={copy} aria-label="Copy this question" data-no-print className="no-print mt-1 text-muted-foreground hover:text-foreground">
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
@@ -104,7 +105,7 @@ export function QuestionItem({ question, onChange, index, startHere }: { questio
         {noteOpen && (
           <Textarea
             aria-label="Your note about this question"
-            placeholder="What did the doctor say? (saved only on this device in the prototype)"
+            placeholder="What did the doctor say?"
             value={note}
             onChange={(e) => { setNote(e.target.value); saver.schedule(e.target.value); }}
             onBlur={() => saver.flush()}

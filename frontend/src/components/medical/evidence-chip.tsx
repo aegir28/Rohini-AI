@@ -30,14 +30,17 @@ export function EvidenceChip({
       data-no-print
       aria-label={evidenceAriaLabel(label, describes)}
       aria-current={activeId === itemId ? "true" : undefined}
+      title={label.length > 40 ? label : undefined}
       className={cn(
-        "no-print inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/25 bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-primary hover:text-primary-foreground",
+        // `max-w-full min-w-0` + a truncating label: a long title (a reference source) shrinks to the line instead of
+        // running past the card edge. Short labels such as "Source" are unaffected.
+        "no-print inline-flex max-w-full min-w-0 items-center gap-1 rounded-full border border-primary/25 bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-primary hover:text-primary-foreground",
         activeId === itemId && "bg-primary text-primary-foreground",
         className,
       )}
     >
-      <Link2 aria-hidden className="size-3" />
-      {label}
+      <Link2 aria-hidden className="size-3 shrink-0" />
+      <span className="truncate">{label}</span>
     </Link>
   );
 }

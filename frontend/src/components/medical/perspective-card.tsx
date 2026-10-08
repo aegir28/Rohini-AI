@@ -3,12 +3,13 @@ import type { Finding, SpecialistReport } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
 import { ConfidenceBadge, FlagMarker, KindTag, flagSurface } from "./markers";
+import { ImageText } from "./image-evidence";
 
 /** One finding from a specialist: a sentence, where it comes from, and its Source. */
 export function FindingCard({ finding }: { finding: Finding }) {
   return (
     <li className="space-y-1.5">
-      <p className="text-[1.05rem] leading-relaxed">{finding.statement}</p>
+      <p className="text-[1.05rem] leading-relaxed"><ImageText text={finding.statement} /></p>
       <div className="flex flex-wrap items-center gap-2">
         <KindTag kind={finding.kind} plain />
         <EvidenceChip itemId={finding.id} describes={finding.statement} />
@@ -31,11 +32,21 @@ export function perspectiveSummary(report: SpecialistReport): string {
 export function PerspectiveCard({ report, defaultOpen }: { report: SpecialistReport; defaultOpen?: boolean }) {
   const incomplete = report.status !== "complete";
   return (
-    <details className="group py-1" open={defaultOpen}>
+    <details
+      className={cn("group py-1", incomplete && "my-3 rounded-2xl border border-uncertain/40 border-l-4 border-l-uncertain bg-uncertain-soft/50 px-4")}
+      open={defaultOpen}
+      data-status={incomplete ? "incomplete" : "complete"}
+    >
       <summary className="flex cursor-pointer list-none items-start gap-4 py-4">
         <div className="min-w-0 flex-1 space-y-1">
-          <h3 className="text-xl">{report.name}</h3>
-          <p className="line-clamp-2 text-muted-foreground group-open:hidden">{perspectiveSummary(report)}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {incomplete && <TriangleAlert aria-hidden className="size-5 shrink-0 text-uncertain" />}
+            <h3 className="text-xl">{report.name}</h3>
+            {incomplete && <FlagMarker flag="uncertain" label="Couldn’t be completed" />}
+          </div>
+          <p className={cn("line-clamp-2 group-open:hidden", incomplete ? "text-foreground" : "text-muted-foreground")}>
+            {incomplete ? "This view is not part of your report. Nothing was guessed in its place." : perspectiveSummary(report)}
+          </p>
         </div>
         <ChevronDown aria-hidden className="mt-1.5 size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>

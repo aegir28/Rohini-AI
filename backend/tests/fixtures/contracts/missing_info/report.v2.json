@@ -16,6 +16,19 @@
           "evidence_ids": [
             "syn_1"
           ]
+        },
+        {
+          "id": "sum_images",
+          "text": "You uploaded an image: IMG-001 (skin photograph).",
+          "kind": "interpretation",
+          "evidence_ids": [
+            "f_img1_1",
+            "f_img1_2"
+          ],
+          "meta": {
+            "role": "images",
+            "source_type": "image_observation"
+          }
         }
       ]
     },
@@ -48,6 +61,71 @@
           "evidence_ids": [
             "syn_4"
           ]
+        },
+        {
+          "id": "img_IMG-001",
+          "text": "IMG-001 is a skin photograph. Image quality is limited, so what can be seen is limited too.",
+          "kind": "interpretation",
+          "flag": "uncertain",
+          "evidence_ids": [
+            "f_img1_1",
+            "f_img1_2"
+          ],
+          "meta": {
+            "role": "image",
+            "source_type": "image_observation",
+            "image_id": "IMG-001",
+            "image_type": "skin",
+            "quality": "limited"
+          }
+        },
+        {
+          "id": "imgobs_f_img1_1",
+          "text": "A slightly puffy area appears visible on the inner side of the right knee.",
+          "kind": "patient_fact",
+          "evidence_ids": [
+            "f_img1_1"
+          ],
+          "meta": {
+            "role": "image_observation",
+            "source_type": "image_observation",
+            "image_id": "IMG-001",
+            "image_type": "skin",
+            "label": "A slightly puffy area appears visible on the inner side of the right knee."
+          }
+        },
+        {
+          "id": "imgobs_f_img1_2",
+          "text": "The skin colour appears similar on both sides of the kneecap.",
+          "kind": "patient_fact",
+          "evidence_ids": [
+            "f_img1_2"
+          ],
+          "meta": {
+            "role": "image_observation",
+            "source_type": "image_observation",
+            "image_id": "IMG-001",
+            "image_type": "skin",
+            "label": "The skin colour appears similar on both sides of the kneecap."
+          }
+        },
+        {
+          "id": "imgx_contradiction_swelling",
+          "text": "Your description says there is no swelling, while IMG-001 appears to show swelling. The image alone cannot establish what it is, so a clinician should look at it in person.",
+          "kind": "interpretation",
+          "flag": "disagreement",
+          "evidence_ids": [
+            "f_img1_1",
+            "f_img1_2"
+          ],
+          "meta": {
+            "role": "image_crosscheck",
+            "kind": "contradiction",
+            "sign": "swelling",
+            "image_id": "IMG-001",
+            "patient_says": "There is no swelling in my knee.",
+            "source_type": "image_observation"
+          }
         }
       ]
     },
@@ -117,6 +195,38 @@
             "quote": "Mild narrowing of the medial joint space, approx. 3.? mm (unclear in scan).",
             "marked": "The document marks this result as abnormal."
           }
+        },
+        {
+          "id": "f_img1_1",
+          "text": "A slightly puffy area appears visible on the inner side of the right knee.",
+          "kind": "patient_fact",
+          "evidence_ids": [
+            "f_img1_1"
+          ],
+          "meta": {
+            "test": "A slightly puffy area appears visible on the inner side of the right knee.",
+            "result": "See the report",
+            "date": "2026-09-29",
+            "why": "The records do not say why this was done.",
+            "relation": "The records do not show how this result relates to your treatment.",
+            "quote": "IMG-001 (skin photograph): A slightly puffy area appears visible on the inner side of the right knee."
+          }
+        },
+        {
+          "id": "f_img1_2",
+          "text": "The skin colour appears similar on both sides of the kneecap.",
+          "kind": "patient_fact",
+          "evidence_ids": [
+            "f_img1_2"
+          ],
+          "meta": {
+            "test": "The skin colour appears similar on both sides of the kneecap.",
+            "result": "See the report",
+            "date": "2026-09-29",
+            "why": "The records do not say why this was done.",
+            "relation": "The records do not show how this result relates to your treatment.",
+            "quote": "IMG-001 (skin photograph): The skin colour appears similar on both sides of the kneecap."
+          }
         }
       ]
     },
@@ -170,6 +280,40 @@
             "decision": "How completely your doctor can review your case.",
             "question": "Could this missing information be provided or checked?",
             "raised_by": "A review of your records"
+          }
+        },
+        {
+          "id": "gap_image_IMG-001",
+          "text": "A clearer photograph or an in-person look for IMG-001",
+          "kind": "interpretation",
+          "flag": "missing",
+          "evidence_ids": [
+            "gap_image_IMG-001"
+          ],
+          "meta": {
+            "item": "A clearer image for IMG-001",
+            "why": "The image quality is limited, so little or nothing can be said from it.",
+            "decision": "Whether the area can be judged from a photograph at all.",
+            "question": "Could you look at the area shown in IMG-001 in person, or would a clearer image help?",
+            "raised_by": "A check of your images",
+            "priority": "low"
+          }
+        },
+        {
+          "id": "gap_image_IMG-002",
+          "text": "IMG-002 could not be analysed",
+          "kind": "interpretation",
+          "flag": "missing",
+          "evidence_ids": [
+            "gap_image_IMG-002"
+          ],
+          "meta": {
+            "item": "Analysis of IMG-002",
+            "why": "The image could not be read, so nothing in it is part of this report.",
+            "decision": "Whether what the image shows matters to your care.",
+            "question": "Could the area shown in IMG-002 be looked at in person?",
+            "raised_by": "A check of your images",
+            "priority": "low"
           }
         }
       ]
@@ -304,6 +448,19 @@
             "priority": "medium",
             "why": "Worth raising with a doctor."
           }
+        },
+        {
+          "id": "iss_imgx_contradiction_swelling",
+          "text": "Your description says there is no swelling, while IMG-001 appears to show swelling. The image alone cannot establish what it is, so a clinician should look at it in person.",
+          "kind": "interpretation",
+          "flag": "disagreement",
+          "evidence_ids": [
+            "imgx_contradiction_swelling"
+          ],
+          "meta": {
+            "priority": "high",
+            "why": "Two sources differ, and neither is assumed to be right."
+          }
         }
       ]
     },
@@ -426,6 +583,46 @@
           "evidence_ids": [
             "syn_16"
           ]
+        },
+        {
+          "id": "unc_images",
+          "text": "An image is described only as it appears. A photograph or a scan cannot show what causes what is visible, and AdvisorAI cannot make a diagnosis from one.",
+          "kind": "interpretation",
+          "flag": "uncertain",
+          "evidence_ids": [
+            "f_img1_1",
+            "f_img1_2"
+          ],
+          "meta": {
+            "role": "image_limits"
+          }
+        },
+        {
+          "id": "imglim_IMG-001_1",
+          "text": "IMG-001: Only part of the area is in focus, so some details may be missing.",
+          "kind": "interpretation",
+          "flag": "uncertain",
+          "evidence_ids": [
+            "f_img1_1",
+            "f_img1_2"
+          ],
+          "meta": {
+            "role": "image_limits",
+            "image_id": "IMG-001"
+          }
+        },
+        {
+          "id": "imgfail_IMG-002",
+          "text": "Image analysis could not be completed for IMG-002. Specialist review continued using the other available case information.",
+          "kind": "interpretation",
+          "flag": "uncertain",
+          "evidence_ids": [
+            "imgfail_IMG-002"
+          ],
+          "meta": {
+            "role": "image_failed",
+            "image_id": "IMG-002"
+          }
         },
         {
           "text": "AI assists understanding and preparation. Qualified healthcare professionals make medical decisions. AdvisorAI is not a substitute for professional medical care, diagnosis or treatment.",

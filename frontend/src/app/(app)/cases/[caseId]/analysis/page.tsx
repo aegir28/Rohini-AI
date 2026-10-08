@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowRight, ChevronRight, RefreshCcw } from "lucide-react";
+import { ArrowRight, ChevronRight, FastForward, RefreshCcw } from "lucide-react";
 import { PageIntro } from "@/components/layout/page-intro";
 import { EmptyState, ErrorState, LoadingState, PartialNotice } from "@/components/medical/states";
 import { RunProgress } from "@/components/medical/run-progress";
@@ -67,7 +67,7 @@ export default function AnalysisPage() {
       <>
         <PageIntro
           title={r.status === "failed" ? "We had to stop" : "Reviewing your case"}
-          action={r.status === "running" && prototype ? <Button variant="ghost" size="sm" onClick={() => void prototype?.skipToResults(r.id)}>Skip ahead (prototype)</Button> : undefined}
+          action={r.status === "running" && prototype ? <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => void prototype?.skipToResults(r.id)}><FastForward aria-hidden className="size-4" /> Skip ahead (prototype)</Button> : undefined}
         >
           {r.status === "failed"
             ? "Here is where things stopped, and what would help."
