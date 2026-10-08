@@ -1,6 +1,6 @@
 # The patient-journey report (`report.v2`)
 
-AdvisorAI prepares a person for a conversation with a doctor. It never diagnoses, prescribes, or tells anyone to
+SevoAI prepares a person for a conversation with a doctor. It never diagnoses, prescribes, or tells anyone to
 start, stop or change a medicine. This page describes how the report is built so that it follows that rule.
 
 ## Pipeline

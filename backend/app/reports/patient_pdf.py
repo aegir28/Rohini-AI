@@ -16,7 +16,7 @@ from app.schemas.common import SourceRef
 from app.schemas.trace import TraceNode
 
 PRODUCT_STATEMENT = (
-    "AdvisorAI helps you prepare for a conversation with a doctor. It is not a doctor and does not diagnose, "
+    "SevoAI helps you prepare for a conversation with a doctor. It is not a doctor and does not diagnose, "
     "prescribe or give treatment advice."
 )
 PROTOTYPE_NOTICE = "Demo / Prototype - do not upload real medical information. All data shown is fictional."
@@ -90,10 +90,8 @@ def build_patient_pdf(
         refs = [_source_text(found[k], titles) for k in sorted(found)]
         return ("Sources: " + "; ".join(refs)) if refs else ""
 
-    pdf = PdfDocument(
-        title="AdvisorAI case preparation report", footer="AdvisorAI - prototype with fictional data"
-    )
-    pdf.heading("AdvisorAI case preparation report", 1)
+    pdf = PdfDocument(title="SevoAI case preparation report", footer="SevoAI - prototype with fictional data")
+    pdf.heading("SevoAI case preparation report", 1)
     pdf.paragraph(PRODUCT_STATEMENT, bold=True)
     pdf.paragraph(PROTOTYPE_NOTICE)
     if case_code:

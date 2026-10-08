@@ -119,7 +119,7 @@ class PdfDocument:
         font_bold = add(
             b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
         )
-        info = add(f"<< /Title ({_escape(clean(self.title))}) /Producer (AdvisorAI) >>".encode("latin-1"))
+        info = add(f"<< /Title ({_escape(clean(self.title))}) /Producer (SevoAI) >>".encode("latin-1"))
         page_ids: list[int] = []
         total = len(pages)
         for number, lines in enumerate(pages, start=1):

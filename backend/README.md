@@ -1,6 +1,6 @@
 # backend
 
-FastAPI service for AdvisorAI. **Phase 2A foundation + Phase 2B Supabase foundation.** AdvisorAI is decision support and
+FastAPI service for SevoAI. **Phase 2A foundation + Phase 2B Supabase foundation.** SevoAI is decision support and
 second-opinion preparation, not medical advice.
 
 ## What exists

@@ -19,7 +19,7 @@ Authentication is kept completely separate from the AI layer: nothing here touch
 3. **The backend decides who you are, from the token.** The browser sends `Authorization: Bearer <access token>`
    to FastAPI only; FastAPI verifies it against the project's JWKS (ADR 0005). The anon key is never sent to the
    backend, the access token is never logged, and the user's email stays in Supabase (`auth.users`): the frontend
-   shows the email from the Supabase session and never sends it to AdvisorAI's own API.
+   shows the email from the Supabase session and never sends it to SevoAI's own API.
 4. **Consent is recorded on the profile.** `POST /api/v1/me/consent {version}` sets `profiles.consented_at` and
    `consent_version` for the caller (RLS plus the existing column grant). Consent ticked on the sign-up screen
    survives the Google redirect in `sessionStorage` (not `localStorage`) and is recorded once after sign-in.

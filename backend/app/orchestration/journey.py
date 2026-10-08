@@ -541,7 +541,7 @@ class _Builder:
                 else "Nothing further is missing about this medicine.",
                 "related_results": "; ".join(related)
                 if related
-                else "No usual follow-up test is on AdvisorAI's background list for this medicine.",
+                else "No usual follow-up test is on SevoAI's background list for this medicine.",
             }
             if concerns:
                 meta["points_raised"] = " ".join(concerns[:2])
@@ -1240,7 +1240,7 @@ class _Builder:
                     self.issue(
                         "high" if high else "medium",
                         _sentence(f"The reviews differ: {lower_first(topic)}"),
-                        "AdvisorAI does not choose between them; ask a doctor to explain.",
+                        "SevoAI does not choose between them; ask a doctor to explain.",
                         [f"j_{row.id}"],
                     )
         quiet = by_outcome.get("no_material_concern", [])
@@ -1555,7 +1555,7 @@ class _Builder:
                 _node(
                     "unc_cannot",
                     S_SAFETY,
-                    _sentence(f"From your records alone, AdvisorAI cannot tell {join(cannot)}"),
+                    _sentence(f"From your records alone, SevoAI cannot tell {join(cannot)}"),
                     "interpretation",
                     [x for c in listed for x in c.evidence] + [ev(f.fact_id) for f in self.symptoms],
                     flag="uncertain",
@@ -1568,7 +1568,7 @@ class _Builder:
                     "unc_images",
                     S_SAFETY,
                     "An image is described only as it appears. A photograph or a scan cannot show what causes "
-                    "what is visible, and AdvisorAI cannot make a diagnosis from one.",
+                    "what is visible, and SevoAI cannot make a diagnosis from one.",
                     "interpretation",
                     [ev(f.fact_id) for f in self.img_facts][:20] or [],
                     flag="uncertain",

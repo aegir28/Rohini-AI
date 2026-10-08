@@ -18,7 +18,7 @@ import { scenarioBlurbs, scenarioList, scenarios, seededCaseIds } from "./scenar
 import type { ScenarioData } from "./scenarios/types";
 
 /**
- * In-memory, localStorage-backed mock of the AdvisorAI backend.
+ * In-memory, localStorage-backed mock of the SevoAI backend.
  * Everything here is synthetic. Nothing leaves the browser.
  */
 
