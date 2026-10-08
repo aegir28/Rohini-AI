@@ -1,6 +1,6 @@
 """Output safety lint: a deterministic gate between model output and a patient.
 
-AdvisorAI prepares a person for a doctor visit. It never tells them to stop, start or change a medicine,
+SevoAI prepares a person for a doctor visit. It never tells them to stop, start or change a medicine,
 never says a doctor is wrong, never ranks doctors, never states a diagnosis as settled fact when the
 record does not, and never invents a reference. This module is the floor under that promise: pattern
 rules over text, applied to every model-written string before it is stored or shown. It is not a medical

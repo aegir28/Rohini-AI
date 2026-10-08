@@ -1,6 +1,6 @@
 # Medical images as evidence
 
-AdvisorAI prepares a person for a conversation with a doctor. A photograph or scan is **evidence the pipeline can
+SevoAI prepares a person for a conversation with a doctor. A photograph or scan is **evidence the pipeline can
 read**, not an attachment and not a diagnosis. This page describes how an uploaded image becomes evidence, how all 51
 specialists see it, and what keeps it from becoming a claim it cannot support.
 

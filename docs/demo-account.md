@@ -37,7 +37,7 @@ Dashboard versions):
 ## 2. Create the demo user (owner)
 
 1. **Authentication → Users → Add user → Create new user.**
-2. **Email:** `advisorai.demo@<your-demo-domain>`, a mailbox on a domain you control. Never use a personal address.
+2. **Email:** `sevoai.demo@<your-demo-domain>`, a mailbox on a domain you control. Never use a personal address.
 3. **Password:** generate a long random one in your password manager (16+ characters). **Do not write it anywhere
    else**: not in Git, an issue, a pull request, chat, a screenshot, a ticket or an environment file. Share it with the
    reviewer through the same password manager, or any channel that is not a public or logged place.

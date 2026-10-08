@@ -1,6 +1,6 @@
 # Design direction
 
-AdvisorAI should feel premium, calm, trustworthy, healthcare-focused, AI-native and patient-first,
+SevoAI should feel premium, calm, trustworthy, healthcare-focused, AI-native and patient-first,
 and extremely easy to understand. Three directions were explored before building; one was chosen.
 
 ## Directions considered

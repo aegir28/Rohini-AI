@@ -82,6 +82,7 @@ async def test_the_report_pdf_carries_the_product_statement_every_statement_and_
     flat = " ".join(text.split())
     assert " ".join(PRODUCT_STATEMENT.split()) in flat
     assert "Demo / Prototype" in flat and "AC-TEST01" in flat
+    assert "SevoAI" in flat and "AdvisorAI" not in flat and b"/Producer (SevoAI)" in pdf
     has_source = sources_available(results)
     printed = 0
     for section in results.report.sections:

@@ -1,13 +1,13 @@
-# AdvisorAI
+# SevoAI
 
 **Before you take a second opinion, know exactly what to ask.**
 
-AdvisorAI is a decision-support and second-opinion **preparation** platform. A person adds their
+SevoAI is a decision-support and second-opinion **preparation** platform. A person adds their
 medical records; specialist AI perspectives read them, every important claim is checked against
 evidence, and the person receives a calm plain-language report plus personalised, prioritised
 questions to take to a qualified doctor.
 
-AdvisorAI is **not** a doctor. It does not diagnose, prescribe, tell anyone to stop a medicine, say
+SevoAI is **not** a doctor. It does not diagnose, prescribe, tell anyone to stop a medicine, say
 a doctor is right or wrong, or decide whether a procedure should happen.
 
 > **Status: Phase 1 prototype + the non-AI backend foundation (Phases 2A to 2F).** The clickable frontend

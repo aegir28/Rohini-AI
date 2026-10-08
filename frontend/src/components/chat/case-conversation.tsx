@@ -178,7 +178,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
   return (
     <div className="flex min-h-[calc(100dvh-11rem)] flex-col sm:min-h-[calc(100dvh-13.75rem)]">
-      <title>{`${caseTitle(c)} · AdvisorAI`}</title>
+      <title>{`${caseTitle(c)} · SevoAI`}</title>
       <div className="flex-1 space-y-8 py-4">
         <header className="space-y-0.5">
           <h1 className="truncate font-heading text-2xl text-ink sm:text-3xl">{caseTitle(c)}</h1>

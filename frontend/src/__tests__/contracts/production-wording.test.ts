@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { en as messages } from "@/i18n/en";
@@ -39,5 +40,18 @@ describe("production-visible wording", () => {
     expect(src("app/(app)/cases/new/page.tsx")).toMatch(/\{prototype && \(/);
     expect(src("app/(app)/profile/page.tsx")).toMatch(/\{prototype && \(/);
     expect(src("app/(app)/cases/[caseId]/analysis/page.tsx")).toMatch(/&& prototype \?/);
+  });
+
+  it("is called SevoAI everywhere the person can see it", () => {
+    expect(BRAND.name).toBe("SevoAI");
+    const root = fileURLToPath(new URL("../../", import.meta.url));
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((f) => {
+        const p = join(dir, f);
+        return statSync(p).isDirectory() ? (f === "__tests__" ? [] : walk(p)) : /\.(tsx?|css)$/.test(f) ? [p] : [];
+      });
+    const stale = walk(root).filter((f) => /Advisor ?AI/.test(readFileSync(f, "utf8")));
+    expect(stale).toEqual([]);
+    for (const value of Object.values(messages)) expect(String(value)).not.toMatch(/Advisor ?AI/);
   });
 });

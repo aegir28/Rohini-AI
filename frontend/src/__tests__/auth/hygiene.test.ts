@@ -49,7 +49,7 @@ describe("no credential leakage", () => {
       const text = read(f);
       expect(text, f).not.toMatch(/\bpassword\s*[:=]\s*["'`][^"'`\s<$]{6,}["'`]/i);
       // The documented demo identity is a placeholder, never a concrete mailbox.
-      expect(text, f).not.toMatch(/advisorai\.demo@(?!<)[\w.-]+/i);
+      expect(text, f).not.toMatch(/(?:advisor|sevo)ai\.demo@(?!<)[\w.-]+/i);
     }
   });
 
