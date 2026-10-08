@@ -12,6 +12,7 @@ import re
 from collections import defaultdict
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 from app.docintel.normalize import NormalizedFact
 from app.orchestration import clinical_context as cc
@@ -45,6 +46,46 @@ from app.schemas.synthesis import Synthesis
 _PRIORITY_ORDER: dict[str, int] = {"high": 0, "medium": 1, "low": 2}
 MAX_ISSUES = 12
 MAX_SPECIALIST_FINDINGS = 8
+# Section 5 (missing information) shows at most this many items. Every perspective may list what it wishes it had
+# seen, and 51 of them together would bury the few gaps that matter; the rest are named in one closing line.
+MAX_MISSING_ITEMS = 10
+_FILLER = frozenset(
+    [
+        "a",
+        "an",
+        "the",
+        "of",
+        "or",
+        "and",
+        "by",
+        "for",
+        "to",
+        "in",
+        "on",
+        "at",
+        "with",
+        "from",
+        "about",
+        "regarding",
+        "any",
+        "current",
+        "previous",
+        "your",
+        "my",
+        "records",
+        "record",
+        "documentation",
+        "document",
+        "report",
+        "reports",
+        "results",
+        "result",
+        "information",
+        "details",
+        "detail",
+    ]
+)
+_HEAD_END = re.compile(r"\s(?:regarding|of|for|from|about|on|in|such as|including|with|by)\s|[(,]")
 _RECORD_VERBS = {
     "procedure": "A procedure in your records",
     "surgery": "A surgery in your records",
@@ -134,6 +175,7 @@ class TestRow:
 class GapSlot:
     display: str
     tid: str | None
+    mandatory: bool = False  # raised by at least one perspective the plan marked mandatory
     whys: list[str] = field(default_factory=list)
     raisers: list[str] = field(default_factory=list)
     ids: list[str] = field(default_factory=list)
@@ -161,6 +203,34 @@ def cap(text: str) -> str:
 
 def text_key(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]+", " ", text.lower()).split())
+
+
+def near_duplicate(a: str, b: str) -> bool:
+    """Two missing-information items that ask for the same thing in different words: they share at least two
+    content words and three quarters of the shorter one's content words ("clinical assessment of the wound" and "wound
+    assessment by a clinician")."""
+    x, y = _content_words(a), _content_words(b)
+    shared = x & y
+    return len(shared) >= 2 and len(shared) / min(len(x), len(y)) >= 0.75
+
+
+def _content_words(text: str) -> set[str]:
+    return {w.rstrip("s") if len(w) > 3 else w for w in text_key(text).split() if w not in _FILLER}
+
+
+def is_plural_noun_phrase(phrase: str) -> bool:
+    """Whether a noun phrase is plural ("details regarding the procedure", "pain scores or a description",
+    "systemic symptoms such as fever"), so the sentence around it can say "are" and "Have". Only the head is read:
+    the words up to the first preposition, and the noun just before an "or" / "and" inside it."""
+    head = _HEAD_END.split(f" {phrase.strip()} ", 1)[0].split()
+    nouns = [head[-1]] if head else []
+    nouns += [w for w, nxt in pairwise(head) if nxt.lower() in ("or", "and")]
+    return any(_plural_word(w) for w in nouns)
+
+
+def _plural_word(word: str) -> bool:
+    w = word.lower()
+    return w.endswith("s") and not w.endswith(("ss", "us", "is", "ics", "ous"))
 
 
 def similar(a: str, b: str) -> bool:
@@ -624,6 +694,11 @@ class _Builder:
 
         def slot(key: str, display: str, tid: str | None) -> GapSlot:
             if key not in slots:
+                if tid is None:
+                    # The same thing asked for in different words by another perspective is ONE gap.
+                    for other in slots.values():
+                        if other.tid is None and near_duplicate(other.display, display):
+                            return other
                 slots[key] = GapSlot(display=display, tid=tid)
             return slots[key]
 
@@ -639,6 +714,7 @@ class _Builder:
                 )
                 s.whys.append(m.why_it_matters)
                 s.raisers.append(r.name)
+                s.mandatory = s.mandatory or r.priority == "mandatory"
                 s.ids.append(f"miss_{r.specialist}_{m.id}")
         for card in self.med_cards:
             for tid in card.absent_tests:
@@ -649,7 +725,11 @@ class _Builder:
                 s.ids.append(f"gapmon_{card.fact}_{tid}")
                 s.source.append(card.id)
                 s.whys.append(registry.tests[tid].why_for_treatment)
-        for s in slots.values():
+        # Every candidate is built first, then ranked and capped (see the end of this method).
+        pending: list[
+            tuple[tuple[int, ...], JourneyNode, tuple[Priority, str, str, list[str]] | None, bool]
+        ] = []
+        for order, s in enumerate(slots.values()):
             info = registry.tests[s.tid] if s.tid else None
             meds = list(dict.fromkeys(s.meds))
             raisers = list(dict.fromkeys(s.raisers))
@@ -679,31 +759,49 @@ class _Builder:
             derived = [i for i in s.ids if not i.startswith("gapmon_")] + s.source
             priority: Priority = "medium" if (meds or len(raisers) >= 2) else "low"
             short = info.short if info else lower_first(s.display)
-            plural = info.plural if info else (short.endswith("s") and not short.endswith("ss"))
-            self.add(
-                _node(
-                    node_id,
-                    S_MISSING,
-                    _sentence(lead),
-                    "interpretation",
-                    derived,
-                    flag="missing",
-                    priority=priority,
-                    meta={
-                        "item": s.display,
-                        "short": short,
-                        "why": why,
-                        "decision": decision,
-                        "question": (
-                            f"{'Have' if plural else 'Has'} my {short} been checked recently, "
-                            "and what did it show?"
-                        ),
-                        "raised_by": join(raisers) if raisers else "A review of your medicines",
-                    },
-                )
+            plural = info.plural if info else is_plural_noun_phrase(short)
+            node = _node(
+                node_id,
+                S_MISSING,
+                _sentence(lead),
+                "interpretation",
+                derived,
+                flag="missing",
+                priority=priority,
+                meta={
+                    "item": s.display,
+                    "short": short,
+                    "why": why,
+                    "decision": decision,
+                    # A listed test reads "Has my HbA1c been checked recently...". A free-text item from a
+                    # perspective ("details regarding the type of procedure") does not fit "my ...", so it is
+                    # asked about in words that fit any noun phrase.
+                    "question": (
+                        f"{'Have' if plural else 'Has'} my {short} been checked recently, "
+                        "and what did it show?"
+                        if info
+                        else f"I could not find {short} in my records. "
+                        + (
+                            "Are they available, and what do they show?"
+                            if plural
+                            else "Is it available, and what does it show?"
+                        )
+                    ),
+                    "raised_by": join(raisers) if raisers else "A review of your medicines",
+                },
             )
             are = "are" if plural else "is"
-            self.issue(priority, _sentence(f"Your {short} {are} not in your records"), why, [node_id])
+            issue = (priority, _sentence(f"Your {short} {are} not in your records"), why, [node_id])
+            # Rank: what the plan marked mandatory, what a medicine needs watched, what several perspectives
+            # raised, then priority, then the order they were first raised in.
+            rank = (
+                0 if s.mandatory else 1,
+                0 if meds else 1,
+                -len(raisers),
+                _PRIORITY_ORDER[priority],
+                order,
+            )
+            pending.append((rank, node, issue, False))
         for i, g in enumerate(self.case.missing_information):
             low = g.item.lower()
             shown, ask = g.item, f"Where in my records is this written: {lower_first(g.item)}?"
@@ -731,25 +829,34 @@ class _Builder:
             elif "could not be read" in low:
                 decision, priority = "What those documents might add to your case.", "medium"
                 ask = "Could the documents that could not be read be provided in a readable form?"
-            self.add(
-                _node(
-                    f"cmiss_{i}",
-                    S_MISSING,
-                    _sentence(shown),
-                    "interpretation",
-                    [],
-                    flag="missing",
-                    priority=priority,
-                    meta={
-                        "item": g.item,
-                        "short": lower_first(shown),
-                        "why": g.why_matters,
-                        "decision": decision,
-                        "question": ask,
-                        "raised_by": "A check of your records",
-                    },
+            node = _node(
+                f"cmiss_{i}",
+                S_MISSING,
+                _sentence(shown),
+                "interpretation",
+                [],
+                flag="missing",
+                priority=priority,
+                meta={
+                    "item": g.item,
+                    "short": lower_first(shown),
+                    "why": g.why_matters,
+                    "decision": decision,
+                    "question": ask,
+                    "raised_by": "A check of your records",
+                },
+            )
+            # Gaps about unreadable documents always stay; the others compete by priority.
+            pending.append(
+                (
+                    (0 if "could not be read" in low else 2, 1, 0, _PRIORITY_ORDER[priority], 1000 + i),
+                    node,
+                    None,
+                    "could not be read" in low,
                 )
             )
+
+        self._add_capped_missing(pending)
 
         if not self.facts and not self.img_facts:
             self.add(
@@ -777,6 +884,60 @@ class _Builder:
                 "Without them, no one can check your medicines, tests or symptoms.",
                 ["gap_records"],
             )
+
+    def _add_capped_missing(
+        self,
+        pending: list[tuple[tuple[int, ...], JourneyNode, tuple[Priority, str, str, list[str]] | None, bool]],
+    ) -> None:
+        """Add the ranked missing-information items, at most MAX_MISSING_ITEMS in all, and one closing line naming
+        the rest. Image-quality gaps (already added) and unreadable-document gaps are never dropped.
+
+        The order is deterministic: what a mandatory perspective raised, what a medicine needs watched, what
+        several perspectives raised, then priority, then the order they came in."""
+        already = sum(1 for n in self.nodes if n.section == S_MISSING and n.id.startswith("gap_image_"))
+        room = max(0, MAX_MISSING_ITEMS - already)
+        ordered = sorted(pending, key=lambda p: p[0])
+        keep: list[tuple[tuple[int, ...], JourneyNode, tuple[Priority, str, str, list[str]] | None, bool]] = [
+            p for p in ordered if p[3]
+        ]
+        for p in ordered:
+            if not p[3] and len(keep) < room:
+                keep.append(p)
+        kept_ids = {id(p) for p in keep}
+        for p in pending:  # the order they were built in, so the report reads the same way every time
+            if id(p) in kept_ids:
+                self.add(p[1])
+                if p[2] is not None:
+                    self.issue(*p[2])
+        dropped = [p for p in ordered if id(p) not in kept_ids]
+        if not dropped:
+            return
+        names = [str(p[1].meta.get("short") or p[1].meta.get("item") or "") for p in dropped]
+        shown = [x for x in names if x][:3]
+        more = len(dropped)
+        derived = list(dict.fromkeys(i for p in dropped for i in p[1].derived_from))
+        self.add(
+            _node(
+                "gap_more",
+                S_MISSING,
+                _sentence(
+                    f"{more} more {'detail is' if more == 1 else 'details are'} also missing from your records"
+                    + (f", such as {join(shown)}" if shown else "")
+                ),
+                "interpretation",
+                derived,
+                flag="missing",
+                priority="low",
+                meta={
+                    "item": "Other details",
+                    "short": "other details",
+                    "why": "Fewer reviews raised them, or they matter less for your next conversation.",
+                    "decision": "How completely your doctor can review your case.",
+                    "question": "Are any other details missing from my records that I should bring?",
+                    "raised_by": "A review of your records",
+                },
+            )
+        )
 
     # ═══ 6. symptoms and treatment ═══
     def symptoms_and_treatment(self) -> None:
@@ -1265,6 +1426,16 @@ class _Builder:
                 )
                 why = "Two sources differ, and neither is assumed to be right."
                 flag, priority = "disagreement", "high"
+            elif finding.kind == "appearance":
+                # The soft tier: two descriptions that may differ. It never says what the area is, and never
+                # that the person is wrong; it only suggests showing it to a doctor.
+                text = _sentence(
+                    f"Your description says {finding.says}, while {image} appears to show "
+                    f"{_a(finding.appearance)} {finding.appearance} area. The image alone cannot show what it "
+                    "is, so it is worth showing to a doctor"
+                )
+                why = "Two descriptions may differ, and neither is assumed to be right."
+                flag, priority = "uncertain", "medium"
             else:
                 text = _sentence(
                     f"Your description says it is getting worse, and {image} appears to show {finding.sign}. "
@@ -1288,6 +1459,14 @@ class _Builder:
                         "sign": finding.sign,
                         "image_id": image,
                         "patient_says": finding.patient_sentence,
+                        **(
+                            {
+                                "says": finding.says,
+                                "appearance_phrase": f"{_a(finding.appearance)} {finding.appearance} area",
+                            }
+                            if finding.kind == "appearance"
+                            else {}
+                        ),
                         "source_type": "image_observation",
                     },
                 )

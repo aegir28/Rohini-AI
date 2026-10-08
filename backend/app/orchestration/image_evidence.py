@@ -151,6 +151,14 @@ _DIAGNOSIS = re.compile(
     r"sepsis|gangrene|osteomyelitis|stroke|haemorrhage|hemorrhage|pneumothorax|effusion|embolism))\b",
     re.I,
 )
+# Words that name a medical conclusion about what is visible. They were never accepted before (an "X shows an infected
+# wound" had no appearance word and was refused as not_observational); with plain verbs like "shows" accepted, they
+# are refused by name, so widening the phrasing cannot let a conclusion through.
+_CONCLUSION = re.compile(
+    r"\b(?:infect(?:ed|ion|ious)|inflam(?:ed|mation|matory)|cancer(?:ous)?|malignan\w*|fracture[ds]?|"
+    r"necro(?:sis|tic)|septic|sepsis|gangren\w*|abscess(?:es|ed)?|diseased?|pathological|tumou?rs?)\b",
+    re.I,
+)
 _MEASURE = re.compile(
     r"\b\d+(?:[.,]\d+)?\s*(?:mm|cm|millimet\w+|centimet\w+|inch(?:es)?|ml|%|degrees?)\b", re.I
 )
@@ -162,7 +170,12 @@ _CERTAINTY = re.compile(
 # An observation is phrased as an appearance, or says what is visible.
 _OBSERVATIONAL = re.compile(
     r"\b(?:appears?|appearing|seems?|seemingly|may|might|possibl[ey]|visible|visibly|looks?|suggests?|"
-    r"could|can\s+be\s+seen|is\s+seen|are\s+seen|present|shown|noted)\b",
+    r"could|can\s+be\s+seen|is\s+seen|are\s+seen|present|shown|noted|"
+    # Plain neutral descriptions of what is in the picture ("The image shows a series of shapes", "There is a
+    # lighter area around the oval", "A white oval surrounds the centre"). They say what is there, not what it is;
+    # every diagnosis, measurement, certainty, advice and identity check still runs before this one.
+    r"shows?|depicts?|displays?|contains?|lists?|includes?|features?|consists?|surrounds?|"
+    r"there\s+(?:is|are)|centered|centred|located|surrounded|arranged|positioned|placed|situated)\b",
     re.I,
 )
 _ADVICE = re.compile(
@@ -212,6 +225,8 @@ def claim_problem(text: str) -> str | None:
         return "measurement"
     if _CERTAINTY.search(text):
         return "certainty"
+    if _CONCLUSION.search(text):
+        return "diagnosis"
     if lint_text(text, "interpretation"):
         return "unsafe_wording"
     if _ADVICE.search(text):

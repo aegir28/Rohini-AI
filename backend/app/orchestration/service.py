@@ -114,6 +114,7 @@ from app.router.router import Router
 from app.router.signals import SignalExtractor
 from app.router.strategies import RegistryRuleStrategy
 from app.safety.output_lint import lint_document
+from app.schemas.case import CaseV1
 from app.schemas.common import ExternalSource
 from app.schemas.cross_review import CrossReviewData
 from app.schemas.evidence import Claim
@@ -201,6 +202,36 @@ def _plain(fn: Callable[[RunRecord], Awaitable[Outcome]]) -> SingleFn:
 
 def _dump(model: BaseModel) -> dict[str, Any]:
     return model.model_dump(mode="json")
+
+
+NO_MEDICINES_LIMITATION = "No medicines were found in the record, so no medicine could be reviewed."
+
+
+def _review_when_no_medicines(raw: dict[str, Any] | None, case: CaseV1) -> dict[str, Any] | None:
+    """The medication review of a case that documents NO medicine, when the model left it empty or incomplete.
+
+    Only a review that holds no medicine, concern or discussion point is completed: the fixed schema version and,
+    if the model gave none, the one fixed limitation sentence. Nothing else is invented, and a review that names a
+    medicine, a concern or a discussion point is never touched (the strict contract still judges it). Cases that
+    document a medicine are never completed this way."""
+    if case.medications:
+        return raw
+    raw = dict(raw or {})
+    if any(raw.get(k) for k in ("medicines", "concerns", "discussion_points")):
+        return raw
+    limits = raw.get("limitations")
+    kept = [x for x in limits if isinstance(x, str) and x.strip()] if isinstance(limits, list) else []
+    missing = raw.get("missing_information")
+    return {
+        "schema_version": "medication_review.v1",
+        "medicines": [],
+        "concerns": [],
+        "discussion_points": [],
+        "missing_information": [x for x in missing if isinstance(x, str) and x.strip()]
+        if isinstance(missing, list)
+        else [],
+        "limitations": kept or [NO_MEDICINES_LIMITATION],
+    }
 
 
 def _evidence_line(e: Any) -> str:
@@ -1224,7 +1255,9 @@ class OrchestrationService:
             return self._unavailable(agent_id, "unsafe_output")
         if spec.extension == "medication_review":
             try:
-                review_obj = MedicationReview.model_validate(out.medication_review or {})
+                review_obj = MedicationReview.model_validate(
+                    _review_when_no_medicines(out.medication_review, ctx.case) or {}
+                )
             except ValidationError:
                 return self._unavailable(agent_id, "invalid_medication_review")
             if errors(validate_medication_review(review_obj, ctx.case, set())):

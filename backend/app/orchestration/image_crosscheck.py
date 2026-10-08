@@ -86,12 +86,68 @@ class Observation:
 
 @dataclass(frozen=True, slots=True)
 class Finding:
-    kind: str  # "contradiction" | "reinforcement"
+    kind: str  # "contradiction" | "appearance" | "reinforcement"
     sign: str
     fact_ids: tuple[str, ...]
     image_ids: tuple[str, ...]
     patient_sentence: str
     observation: str
+    # Only for kind "appearance": what the description says ("there is no discharge", "the area is dry") and the
+    # appearance the observation names ("yellowish"). Both are fixed phrases from the lists below, never free text.
+    says: str = ""
+    appearance: str = ""
+
+
+# ── the soft tier ───────────────────────────────────────────────────────────────────────────────────────────
+# The strict tier above needs the observation to NAME a sign ("discharge", "pus"). An observation is written as an
+# appearance and is not allowed to name what something is, so it will say "a pale, yellowish area" and never
+# "discharge". The soft tier bridges that gap in one place only: when the person wrote that there is no discharge
+# (or that the area is dry) and an observation describes a yellowish / greenish / cloudy / moist / wet / fluid-like
+# / crust-like area. It is a note that two descriptions may differ, NEVER a finding that something is discharge,
+# and it never says the person is wrong. The strict tier is untouched and takes precedence for the same sign.
+_SOFT_NEGATION = (
+    r"(?:no|not|without|nil|never|denies|denied|free\s+of|nothing|nor|"
+    r"(?:is|are|was|were|has|have|had|does|do|did|could|can)n[\'\u2019]?t)"
+)
+_SOFT_DRY = re.compile(r"\bdry\b", re.I)
+_SOFT_DRY_SITE = re.compile(
+    r"\b(?:it|wound|cut|sore|area|site|incision|stitches?|dressing|bandage|scar|skin)\b", re.I
+)
+# appearance words -> the plain word used in the report. Order matters: the first match names the appearance.
+SOFT_APPEARANCE: tuple[tuple[str, str], ...] = (
+    (r"yellow(?:ish)?", "yellowish"),
+    (r"green(?:ish)?", "greenish"),
+    (r"cloudy|milky|opaque\s+white", "cloudy"),
+    (r"pale\s+(?:\w+\s+){0,2}(?:material|substance|matter|fluid)", "pale, material-like"),
+    (r"moist|damp|glistening|shiny", "moist"),
+    (r"wet", "wet"),
+    (r"fluid|liquid", "fluid-like"),
+    (r"crust[- ]?like|crusty|crusted|encrusted", "crust-like"),
+)
+
+
+def soft_absent_in(text: str) -> tuple[str, str] | None:
+    """(what the description says, its sentence) when it says there is no discharge in a form the strict tier does
+    not read: contractions ("isn't leaking", "doesn't ooze") or a dry area. None otherwise."""
+    for sentence in _sentences(text):
+        for w in SIGNS["discharge"]:
+            if re.search(rf"\b{_SOFT_NEGATION}\b(?:\W+\w+){{0,3}}?\W+{_word(w)}", sentence, re.I):
+                return "there is no discharge", sentence
+        if _SOFT_DRY.search(sentence) and _SOFT_DRY_SITE.search(sentence):
+            return "the area is dry", sentence
+    return None
+
+
+def soft_appearance_in(observation: str) -> str | None:
+    """The plain word for the first soft appearance an observation describes, unless it says that thing is absent
+    ("no visible yellow material")."""
+    for pattern, plain in SOFT_APPEARANCE:
+        for m in re.finditer(rf"\b(?:{pattern})\b", observation, re.I):
+            before = observation[max(0, m.start() - 40) : m.start()]
+            if re.search(rf"\b{_SOFT_NEGATION}\b(?:\W+\w+){{0,3}}\W*$", before, re.I):
+                continue
+            return plain
+    return None
 
 
 def crosscheck(own_text: str, observations: Iterable[Observation]) -> list[Finding]:
@@ -107,6 +163,27 @@ def crosscheck(own_text: str, observations: Iterable[Observation]) -> list[Findi
             if sign in absent and ("contradiction", sign) not in seen:
                 seen.add(("contradiction", sign))
                 out.append(Finding("contradiction", sign, (o.fact_id,), (o.image_id,), absent[sign], o.text))
+    # The soft tier: only for discharge, and only where the strict tier found nothing for it.
+    if ("contradiction", "discharge") not in seen:
+        soft = soft_absent_in(own_text)
+        if soft is not None:
+            says, sentence = soft
+            for o in obs:
+                appearance = soft_appearance_in(o.text)
+                if appearance is not None:
+                    out.append(
+                        Finding(
+                            "appearance",
+                            "discharge",
+                            (o.fact_id,),
+                            (o.image_id,),
+                            sentence,
+                            o.text,
+                            says=says,
+                            appearance=appearance,
+                        )
+                    )
+                    break
     worse = next((s for s in _sentences(own_text) if _WORSENING.search(s)), None)
     if worse is not None:
         for o in obs:

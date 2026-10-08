@@ -270,6 +270,17 @@ def build_questions(
                 f"{'it is' if len(named) == 1 else 'they are'}?",
                 [n.id for n in differ],
             )
+        soft = [n for n in mine if n.meta.get("kind") == "appearance"]
+        if soft:
+            add(
+                current,
+                1,
+                "image",
+                f"I wrote that {soft[0].meta.get('says', 'there is no discharge')}, while {image} appears to show "
+                f"{soft[0].meta.get('appearance_phrase', 'an area that looks different')}. Could you look at it "
+                "in person and tell me what it is?",
+                [n.id for n in soft],
+            )
         same = [n for n in mine if n.meta.get("kind") == "reinforcement"]
         if same:
             named_signs = _join([n.meta.get("sign", "this") for n in same])
