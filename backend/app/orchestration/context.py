@@ -10,6 +10,7 @@ from collections.abc import Collection, Mapping, Sequence
 
 from app.docintel.contracts import DocumentText, ExtractedFact
 from app.docintel.normalize import (
+    PLAIN_DOSE,
     ImagingDetail,
     LabDetail,
     MedicationDetail,
@@ -211,10 +212,13 @@ def build_case_context(
     pathology: list[InvestigationItem] = []
     timeline: list[TimelineEntry] = []
 
+    # The category after normalisation: a "medication" that is really a statement of taking no medicine is history.
+    category_of = {f.fact_id: f.category for f in normalised.facts}
+
     for fact in kept:
         text, iso = clean(fact.text), to_iso_date(fact.date)
         d = detail[fact.id].detail
-        match fact.category:
+        match category_of.get(fact.id, fact.category):
             case "symptom":
                 symptoms.append(
                     make(Symptom, text=text, onset=fact.date and clean(fact.date), fact_ref=fact.id)
@@ -230,7 +234,10 @@ def build_case_context(
                 )
             case "medication":
                 m = d if isinstance(d, MedicationDetail) else None
-                dose = _value(fact) or (f"{m.dose} {m.unit or ''}".strip() if m and m.dose else None)
+                # `value` is a dose only when it is a number: a model that files the whole line there ("Metformin
+                # tablet - twice daily") has given no dose.
+                plain = _value(fact) if fact.value and PLAIN_DOSE.fullmatch(fact.value.strip()) else None
+                dose = plain or (f"{m.dose} {m.unit or ''}".strip() if m and m.dose else None)
                 meds.append(
                     make(
                         Medication,

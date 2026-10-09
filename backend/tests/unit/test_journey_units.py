@@ -293,3 +293,38 @@ def test_a_test_name_and_its_result_are_kept_apart_and_a_medicine_is_named_by_it
     assert (med.name, med.indication, med.freq) == ("Metformin", "type 2 diabetes", "twice daily")
     lab = ctx.case.investigations.labs[0]
     assert (lab.name, lab.value, lab.flag) == ("HbA1c", "8.2 %", "high")
+
+
+def test_the_case_context_files_a_no_medicine_statement_as_history_and_ignores_a_whole_line_dose() -> None:
+    """Found in a live run: 'take no medicines at all' became a medicine card, and a model that put the whole
+    line in `value` made 'Metformin tablet - twice daily' the dose of Metformin."""
+    from app.orchestration.context import build_case_context
+    from app.orchestration.contracts import DocumentBrief
+    from tests.unit.test_orchestration_modules import DOC, INPUTS, fact
+
+    facts = [
+        fact(
+            1,
+            "medication",
+            "Metformin tablet - twice daily",
+            "Metformin tablet - twice daily",
+            value="Metformin tablet - twice daily",
+        ),
+        fact(
+            2,
+            "medication",
+            "Amlodipine 5 mg - once daily",
+            "Amlodipine 5 mg - once daily",
+            value="5",
+            unit="mg",
+        ),
+        fact(3, "medication", "take no medicines at all", "I take no medicines at all"),
+    ]
+    ctx = build_case_context(
+        INPUTS, facts, [DocumentBrief(doc_id=DOC, type="lab", pages=1, text_layer="full")], 0
+    )
+    meds = {m.name: m for m in ctx.case.medications}
+    assert set(meds) == {"Metformin tablet", "Amlodipine"}, "the no-medicine statement is not a medicine"
+    assert meds["Metformin tablet"].dose is None and meds["Metformin tablet"].freq == "twice daily"
+    assert meds["Amlodipine"].dose == "5 mg"
+    assert any("no medicines" in h.text for h in ctx.case.history), "the statement is kept, as history"
