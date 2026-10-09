@@ -159,3 +159,28 @@ async def test_the_key_never_appears_in_repr_or_in_errors() -> None:
 def test_an_empty_key_cannot_build_the_adapter() -> None:
     with pytest.raises(ValueError):
         OpenAIProvider(SecretStr(""))
+
+
+def test_images_ride_on_last_user_turn_as_input_image_parts() -> None:
+    from app.ai.types import ImagePart
+
+    request = ModelRequest(
+        model="some-model",
+        messages=(ChatMessage("system", "sys"), ChatMessage("user", "describe")),
+        images=(ImagePart("image/png", b"\x89PNGfake"),),
+    )
+    payload = OpenAIProvider(FAKE_KEY).build_payload(request)
+    assert payload["input"][0] == {"role": "system", "content": "sys"}
+    content = payload["input"][1]["content"]
+    assert content[0] == {"type": "input_text", "text": "describe"}
+    assert content[1]["type"] == "input_image"
+    assert content[1]["image_url"].startswith("data:image/png;base64,")
+    assert "\x89PNG" not in json.dumps(payload)  # raw bytes never appear, only base64
+
+
+def test_text_only_payload_is_unchanged_and_repr_hides_images() -> None:
+    from app.ai.types import ImagePart
+
+    payload = OpenAIProvider(FAKE_KEY).build_payload(REQUEST)
+    assert payload["input"][1] == {"role": "user", "content": "hello"}
+    assert "fake" not in repr(ImagePart("image/png", b"fakebytes"))

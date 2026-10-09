@@ -27,6 +27,7 @@ What this module guarantees, whatever the provider (or the network) does:
   (`provider_usage_missing`): usage is never fabricated.
 """
 
+import base64
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -62,6 +63,9 @@ def _non_negative_int(value: object) -> int | None:
 
 class OpenAIProvider:
     name = "openai"
+    # The Responses API takes `input_image` parts (base64 data URLs) on a user turn. UNVERIFIED against the
+    # live model: whether the chosen model accepts images is a registry/verification question, not assumed.
+    supports_images = True
 
     def __init__(
         self,
@@ -87,10 +91,29 @@ class OpenAIProvider:
     def __repr__(self) -> str:  # never show the key, even by accident
         return f"OpenAIProvider(base_url={self._base_url!r}, key=[redacted])"
 
+    @staticmethod
+    def _input(request: ModelRequest) -> list[dict[str, Any]]:
+        items: list[dict[str, Any]] = [{"role": m.role, "content": m.content} for m in request.messages]
+        if not request.images:
+            return items
+        # Images ride on the last user turn as base64 data URLs; the bytes exist only inside this payload.
+        parts: list[dict[str, Any]] = [
+            {
+                "type": "input_image",
+                "image_url": f"data:{img.mime_type};base64,{base64.b64encode(img.data).decode('ascii')}",
+            }
+            for img in request.images
+        ]
+        for item in reversed(items):
+            if item["role"] == "user":
+                item["content"] = [{"type": "input_text", "text": item["content"]}, *parts]
+                return items
+        return [*items, {"role": "user", "content": parts}]
+
     def build_payload(self, request: ModelRequest) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "model": request.model,
-            "input": [{"role": m.role, "content": m.content} for m in request.messages],
+            "input": self._input(request),
             "max_output_tokens": request.max_output_tokens,
             "store": False,
         }
