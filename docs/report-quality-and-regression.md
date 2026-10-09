@@ -1,0 +1,46 @@
+# Report quality, optional evidence and the five-case regression suite
+
+Status of this work: software behaviour verified with deterministic, scripted model answers. **No live model run,
+no clinical validation.** A passing test here is not proof of medical accuracy or safety.
+
+## What changed
+
+| Area | Change |
+|---|---|
+| Medicine wording | A schedule extracted as a "dose" (`twice daily`) is no longer shown twice ("Metformin tablet twice daily twice daily"). A missing strength stays "not written"; nothing is invented. (`journey.dose_and_frequency`) |
+| Conflicting doses | A record conflict now states what each record says ("dose: 500 mg and 1000 mg"), and each conflict is its own question. Before, the values were hidden and the second conflict's question was merged away as a near-duplicate. |
+| Question lists | Visit list capped at 10 (was 14), second-opinion list at 6 (was 10); at most 2 "one review raised this" quotes. Questions that differ in a number or named subject are not treated as duplicates. |
+| Repeated contradiction | A record-versus-record disagreement already shown once in the records section is not repeated per medicine in the specialists section (the cross-review row itself is untouched). |
+| Image claims | A statement built on an image that says what something *is* ("the yellowish area is pus", "the wound is infected") is refused, even if it never says "photo". Hedged wording ("may be discharge") still passes. |
+| Evidence optional | A standard review may start with no document if the person's own words are long enough (same 20-character minimum the pipeline uses). Second-opinion comparison still needs the second document. The report states plainly that it rests only on what the person wrote. |
+| Public status | The five internal stage labels are gone from the public progress view. It shows one truthful state: *Review in progress*, *Report ready*, *Report ready, with some gaps*, or *We couldn't finish your review*, taken from the run's own status. The "What we did" stage dump is removed. Backend stages and protected diagnostics are unchanged. |
+
+## Measured on the seven existing synthetic fixtures (before -> after)
+
+Scripted reviewers, so these understate what a live run would show.
+
+| Fixture | Items | Words | Questions |
+|---|---|---|---|
+| diabetes | 60 -> 59 | 962 -> 941 | 16 -> 15 |
+| chronic | 55 -> 54 | 867 -> 851 | 17 -> 16 |
+| medication_heavy | 62 -> 58 | 1051 -> 949 | 19 -> 15 |
+| symptom_heavy / missing_tests / insufficient | unchanged | unchanged | unchanged |
+| conflicting | 43 -> 42 | 690 -> 671 | 14 -> 13 |
+
+Duplicate-question pairs (>= 80% shared words) did not change on these fixtures (1, 2, 1, 1, 0, 0, 0). The measured
+length reduction is small (0-10%); the large repetition seen in the live Case 4 run (about 100 items) comes from
+many real reviewers restating the same point, which scripted fixtures do not reproduce. It has not been re-measured live.
+
+## Five-case regression suite
+
+`backend/tests/regression_cases.py` holds **reconstructed** synthetic cases (the original audit PDFs are not in the
+repository); `backend/tests/unit/test_five_case_regression.py` checks them. Against the previous code, 8 of the 30
+checks fail; all pass now.
+
+## Not done / open
+
+- Luna: model id, price and image support are unverified; no live Luna call has been made. Gemini stays the runtime provider.
+- Clinical review is needed for: how chest pressure with dizziness is ranked against record disagreements in the
+  priorities list (the report keeps it visible, but ordering is not clinically reviewed), and the wording of
+  every safety statement.
+- Readability (third/fourth-grade goal) was not re-measured; live runs measured about grade 7.

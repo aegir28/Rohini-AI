@@ -7,7 +7,7 @@ import type { CaseStatus, DocumentItem } from "@/domain/types";
 export interface ConversationStage {
   /** No review yet: reports can still be added. */
   canAddReports: boolean;
-  /** At least one report is in and the review has not started. */
+  /** The review has not started. Reports are optional: the person's own written description is enough. */
   canReview: boolean;
   /** The review is running. */
   reviewing: boolean;
@@ -17,11 +17,11 @@ export interface ConversationStage {
   hasResults: boolean;
 }
 
-export function conversationStage(status: CaseStatus, documentCount: number, analysisAvailable: boolean): ConversationStage {
+export function conversationStage(status: CaseStatus, _documentCount: number, analysisAvailable: boolean): ConversationStage {
   const notStarted = status === "draft" || status === "awaiting_upload";
   return {
     canAddReports: notStarted,
-    canReview: notStarted && documentCount > 0,
+    canReview: notStarted,
     reviewing: status === "processing",
     failed: status === "failed",
     hasResults: analysisAvailable && (status === "complete" || status === "partial"),

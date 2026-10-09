@@ -203,6 +203,33 @@ def cap(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+_FREQUENCY_WORDS = re.compile(
+    r"\b(once|twice|thrice|daily|weekly|nightly|hourly|every|per day|a day|times|at night|bd|bid|od|tds|qid)\b",
+    re.IGNORECASE,
+)
+
+
+def dose_and_frequency(dose: str | None, freq: str | None) -> tuple[str | None, str | None]:
+    """The dose and the frequency as the record wrote them, without the same words twice.
+
+    An extracted "dose" that is really a schedule ("twice daily") is a frequency: it is moved there, never
+    shown as a dose, and never repeated beside an identical frequency. Nothing is invented: if the record has
+    no strength, the dose stays empty ("not written")."""
+    dose = dose.strip() if dose and dose.strip() else None
+    freq = freq.strip() if freq and freq.strip() else None
+    if (
+        dose
+        and _FREQUENCY_WORDS.search(dose)
+        and not re.search(r"\d\s*(mg|mcg|g|ml|iu|units?)\b", dose, re.I)
+    ):
+        if freq is None or freq.lower() == dose.lower():
+            return None, dose
+        return None, f"{dose}; {freq}" if dose.lower() not in freq.lower() else freq
+    if dose and freq and freq.lower() in dose.lower():
+        return dose, None  # the dose text already carries the schedule
+    return dose, freq
+
+
 def text_key(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]+", " ", text.lower()).split())
 
@@ -237,7 +264,11 @@ def _plural_word(word: str) -> bool:
 
 def similar(a: str, b: str) -> bool:
     x, y = set(text_key(a).split()), set(text_key(b).split())
-    return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.8
+    if not (x and y) or len(x & y) / min(len(x), len(y)) < 0.8:
+        return False
+    # Different numbers mean different facts ("20 mg and 40 mg" versus "500 mg and 1000 mg"), not a repeat.
+    nx, ny = {w for w in x if w.isdigit()}, {w for w in y if w.isdigit()}
+    return not (nx and ny and nx != ny)
 
 
 def ev(fact_id: str) -> str:
@@ -481,14 +512,15 @@ class _Builder:
             rec, own = by_key[key]["rec"], by_key[key]["own"]
             m, f = (rec or own)[0]
             source = "both" if rec and own else ("records" if rec else "description")
-            phrase = " ".join(p for p in (m.name, m.dose, m.freq.lower() if m.freq else None) if p)
+            m_dose, m_freq = dose_and_frequency(m.dose, m.freq)
+            phrase = " ".join(p for p in (m.name, m_dose, m_freq.lower() if m_freq else None) if p)
             evidence = [ev(x.fact_id) for _, x in rec + own]
             missing = [
                 label
                 for label, present in (
                     ("the reason it is used", m.indication),
-                    ("the dose", m.dose),
-                    ("how often it is taken", m.freq),
+                    ("the dose", m_dose),
+                    ("how often it is taken", m_freq),
                     ("how long it has been taken", m.duration),
                 )
                 if not present
@@ -520,8 +552,8 @@ class _Builder:
                 missing=missing,
                 absent_tests=absent,
                 reason=m.indication,
-                dose=m.dose,
-                freq=m.freq,
+                dose=m_dose,
+                freq=m_freq,
                 fact=f.fact_id,
                 conflict=conflict,
             )
@@ -529,8 +561,8 @@ class _Builder:
             not_written = "Not written in your records"
             meta = {
                 "medicine": m.name,
-                "dose": m.dose or not_written,
-                "frequency": m.freq or not_written,
+                "dose": m_dose or not_written,
+                "frequency": m_freq or not_written,
                 "duration": m.duration or not_written,
                 "reason": m.indication or not_written,
                 "reason_documented": "yes" if m.indication else "no",
@@ -1220,6 +1252,14 @@ class _Builder:
                 seen_topics.append(row.topic)
                 high = row.relationship == "medication_conflict"
                 topic = row.topic.strip().rstrip(".")
+                already = any(
+                    set(row.item_ids) & set(c.fact_ids) or similar(topic, c.description)
+                    for c in self.ctx.conflicts
+                )
+                if already and row.relationship == "disagreement" and row.id.startswith("mx_rec_"):
+                    # The same conflict is already shown once in the records section; repeating it per
+                    # medicine adds length, not information. The cross-review row itself is untouched.
+                    continue
                 self.add(
                     _node(
                         f"j_{row.id}",
@@ -1231,10 +1271,6 @@ class _Builder:
                         priority="high" if high else "medium",
                         meta={"outcome": "disagreement", "topic": topic},
                     )
-                )
-                already = any(
-                    set(row.item_ids) & set(c.fact_ids) or similar(topic, c.description)
-                    for c in self.ctx.conflicts
                 )
                 if not already:  # a conflict in the records is already an issue of its own
                     self.issue(
@@ -1285,11 +1321,22 @@ class _Builder:
             "uncertainty": S_SAFETY,
             "proposal": S_SYMPTOMS,
         }
+        image_fact_ids = {i.fact_id for i in self.img_facts}
+        # Claims a perspective built on an image: a definitive statement derived from one is refused even when the
+        # sentence never says "photo" (an image cannot support a diagnosis or a certainty).
+        image_claims = {
+            f"cl_{r.specialist}_{f.id}"
+            for r in self.reports
+            for f in r.findings
+            if set(f.fact_refs) & image_fact_ids
+        }
         for item in self.inp.synthesis.items:
             section = target.get(item.group)
             if section is None:
                 continue
-            if unsupported_image_statement(item.text):
+            if unsupported_image_statement(item.text) or (
+                set(item.derived_from) & image_claims and definitive_claim(item.text)
+            ):
                 self.drop_image_claim(item.text)
                 continue
             twin = next((n for n in self.nodes if similar(item.text, n.text)), None)

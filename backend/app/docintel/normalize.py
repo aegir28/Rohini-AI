@@ -648,6 +648,31 @@ def find_conflicts(facts: Sequence[NormalizedFact]) -> list[FactConflict]:
                 add("date", label, [a.fact_id, b.fact_id], ["date"])
 
     found.sort(key=lambda x: x[0])
+    by_id = {f.fact_id: f for f in facts}
+
+    def stated(kind: str, fields: list[str], ids: list[str]) -> str:
+        """What each record says, exactly as written, so neither value is hidden ("500 mg and 1000 mg")."""
+        out: list[str] = []
+        for field in fields:
+            values: list[str] = []
+            for fid in ids:
+                d = by_id[fid].detail if fid in by_id else None
+                if kind == "medication" and isinstance(d, MedicationDetail):
+                    v = _med_key_fields(d).get(field)
+                elif kind == "lab" and isinstance(d, LabDetail):
+                    v = (
+                        (f"{d.value} {d.unit or ''}".strip() if d.value else None)
+                        if field == "value"
+                        else d.unit
+                    )
+                else:
+                    v = None
+                if v and v not in values:
+                    values.append(v)
+            if len(values) > 1:
+                out.append(f"{field}: {' and '.join(values)}")
+        return f" The records say: {'; '.join(out)}." if out else ""
+
     names = {
         "medication": "medicine",
         "lab": "lab result",
@@ -663,8 +688,8 @@ def find_conflicts(facts: Sequence[NormalizedFact]) -> list[FactConflict]:
             fact_ids=ids,
             fields=fields,
             description=(
-                f"The records disagree on the {' and '.join(fields)} of the same {names[kind]} ({subject}). "
-                "Both are kept; neither has been chosen."
+                f"The records disagree on the {' and '.join(fields)} of the same {names[kind]} ({subject})."
+                f"{stated(kind, fields, ids)} Both are kept; neither has been chosen."
             ),
         )
         for n, (_k, kind, subject, ids, fields) in enumerate(found, start=1)

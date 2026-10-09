@@ -16,7 +16,7 @@ describe("demo journey: start, add reports, review, results, second opinion", ()
 
     // 2. A case, then (prototype only) the fictional sample reports.
     const created = await api.createCase({ intent: "Understanding my treatment", concern: "A fictional demo concern.", ageYears: 52, sex: "M" });
-    expect(conversationStage(created.status, 0, false)).toMatchObject({ canAddReports: true, canReview: false });
+    expect(conversationStage(created.status, 0, false)).toMatchObject({ canAddReports: true, canReview: true });
     await prototypeControls.attachSampleRecords(created.id, "cardiology");
     const docs = await api.getDocuments(created.id);
     expect(docs.length).toBeGreaterThan(0);

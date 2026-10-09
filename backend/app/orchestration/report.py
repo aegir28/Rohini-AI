@@ -33,7 +33,7 @@ from app.schemas.report import (
 )
 
 DISCLAIMER = (
-    "This report helps you prepare for a conversation with a doctor. It was made by AI from the documents you "
+    "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you "
     "shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, "
     "stop or change any medicine because of this report. Talk to a doctor who knows you."
 )
@@ -49,6 +49,11 @@ _EMPTY: dict[int, str] = {
     9: "No questions for your current doctor were generated.",
     10: "No questions for a second-opinion doctor were generated.",
     11: "No sources were available for this report.",
+}
+# The same sections when the person added no record or image: nothing was uploaded, so nothing was "found".
+_EMPTY_TEXT_ONLY: dict[int, str] = {
+    2: "No records or images were added, so there are no other findings to show.",
+    4: "No records were added, so there are no test results to show.",
 }
 _TYPES: dict[int, ReportSectionType] = {
     1: "bullets",
@@ -150,9 +155,19 @@ def assemble_report(
                 flag="missing",
             )
         )
+    # Records and images are optional: with none added, the report rests on the person's own words and says so.
+    only_description = (
+        not any((i.meta or {}).get("doc_id") not in (None, "own_description") for i in buckets[11])
+        and not summary.unreadable_documents
+    )
     if summary.missing_info_branch:
         buckets[12].append(
-            _note("Few details could be read from your records, so this report is limited.", "missing")
+            _note(
+                "This report rests only on what you wrote. No records or images were added, so it is limited."
+                if only_description
+                else "Few details could be read from your records, so this report is limited.",
+                "missing",
+            )
         )
     buckets[12] = [_note(CANNOT_DETERMINE), *buckets[12], _note(DISCLAIMER)]
 
@@ -160,7 +175,7 @@ def assemble_report(
     for n in range(1, 13):
         items = buckets[n]
         if not items and n in _EMPTY:
-            items = [_note(_EMPTY[n])]
+            items = [_note(_EMPTY_TEXT_ONLY.get(n, _EMPTY[n]) if only_description else _EMPTY[n])]
         sections.append(
             make(
                 ReportSection,

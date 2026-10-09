@@ -118,6 +118,7 @@ def review(
     lost = any(
         f.importance == "high"
         and not unsupported_image_statement(f.statement)  # left out on purpose: an image cannot support it
+        and not (set(f.fact_refs) & set(image_fact_ids) and definitive_claim(f.statement))
         and f"persp_{r.specialist}_{f.id}" not in shown_evidence
         for r in reports
         for f in interpretations(r, removed_claims)

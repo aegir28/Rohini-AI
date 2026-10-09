@@ -275,7 +275,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
           {stage.canReview && (
             <AssistantMessage>
-              <p>I’m ready when you are. I’ll read your reports and prepare a clear summary. It usually takes a few minutes.</p>
+              <p>I’m ready when you are. I’ll use what you’ve told me{documents.length > 0 ? " and your reports" : ""} to prepare a clear summary. Reports are optional, and you can add more later. It usually takes a few minutes.</p>
               <Button size="lg" className="h-12 rounded-2xl px-6" onClick={review} disabled={busy}>
                 Review my case <ArrowRight aria-hidden data-icon="inline-end" />
               </Button>

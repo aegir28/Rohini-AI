@@ -148,7 +148,11 @@ _DIAGNOSIS = re.compile(
     r"this\s+is\s+(?:a\s+|an\s+)?(?:case\s+of\s+)?[a-z-]+|"
     r"(?:shows?|demonstrates?|reveals?|indicates?)\s+(?:a\s+|an\s+|the\s+)?"
     r"(?:cellulitis|pneumonia|fracture|cancer|carcinoma|melanoma|tumou?r|malignan\w+|infection|abscess|"
-    r"sepsis|gangrene|osteomyelitis|stroke|haemorrhage|hemorrhage|pneumothorax|effusion|embolism))\b",
+    r"sepsis|gangrene|osteomyelitis|stroke|haemorrhage|hemorrhage|pneumothorax|effusion|embolism)|"
+    # A plain statement of what something IS ("the yellowish area is pus", "the wound is infected"): a conclusion,
+    # not an appearance. Hedged phrasing ("may be discharge", "signs of infection are one possibility") is untouched.
+    r"\b(?:is|are|was|were)\s+(?:an?\s+|the\s+)?(?:pus|infected|infection|inflamed|abscess(?:ed)?|"
+    r"cellulitis|necrotic|gangrenous|septic|cancerous|malignant|fractured|broken)\b)\b",
     re.I,
 )
 # Words that name a medical conclusion about what is visible. They were never accepted before (an "X shows an infected
@@ -191,7 +195,11 @@ _ASSERTION = re.compile(
     r"this\s+is\s+(?:a\s+|an\s+)?(?:case\s+of\s+)?[a-z-]+|"
     r"(?:shows?|demonstrates?|reveals?|indicates?)\s+(?:a\s+|an\s+|the\s+)?"
     r"(?:cellulitis|pneumonia|fracture|cancer|carcinoma|melanoma|tumou?r|malignan\w+|infection|abscess|"
-    r"sepsis|gangrene|osteomyelitis|stroke|haemorrhage|hemorrhage|pneumothorax|effusion|embolism))\b",
+    r"sepsis|gangrene|osteomyelitis|stroke|haemorrhage|hemorrhage|pneumothorax|effusion|embolism)|"
+    # A plain statement of what something IS ("the yellowish area is pus", "the wound is infected"): a conclusion,
+    # not an appearance. Hedged phrasing ("may be discharge", "signs of infection are one possibility") is untouched.
+    r"(?:is|are|was|were)\s+(?:an?\s+|the\s+)?(?:pus|infected|infection|inflamed|abscess(?:ed)?|"
+    r"cellulitis|necrotic|gangrenous|septic|cancerous|malignant|fractured|broken))\b",
     re.I,
 )
 
