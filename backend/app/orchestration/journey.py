@@ -51,6 +51,9 @@ MAX_HIGH_SPECIALIST_FINDINGS = 16  # a hard ceiling for high-importance groups; 
 # Section 5 (missing information) shows at most this many items. Every perspective may list what it wishes it had
 # seen, and 51 of them together would bury the few gaps that matter; the rest are named in one closing line.
 MAX_MISSING_ITEMS = 10
+MAX_GAP_PRIORITIES = (
+    3  # missing-information lines shown among the priorities (the full list is its own section)
+)
 MAX_REVIEW_MISSING = 3  # new missing lines a reviewer's synthesis may add after the ranked list
 _FILLER = frozenset(
     [
@@ -1804,7 +1807,19 @@ class _Builder:
         ranked = sorted(
             enumerate(self.issues), key=lambda p: (_PRIORITY_ORDER[p[1][0]], tier(p[1][3]), p[0])
         )[:MAX_ISSUES]
-        for n, (_, (priority, text, why, derived)) in enumerate(ranked, start=1):
+        shown_gaps = 0
+        kept: list[tuple[int, tuple[Priority, str, str, list[str]]]] = []
+        for pair in ranked:
+            text = pair[1][1]
+            if "not in your records" in text or "No reason" in text:
+                # "Not in your records" lines are already listed, one by one, in the missing-information section
+                # (each with its question). Priorities lists only the few that rank highest, so real concerns are
+                # not buried under a long copy of that list. Nothing is deleted: the section keeps every item.
+                shown_gaps += 1
+                if shown_gaps > MAX_GAP_PRIORITIES and pair[1][0] != "high":
+                    continue
+            kept.append(pair)
+        for n, (_, (priority, text, why, derived)) in enumerate(kept, start=1):
             gap = "not in your records" in text or "No reason" in text
             self.add(
                 _node(
