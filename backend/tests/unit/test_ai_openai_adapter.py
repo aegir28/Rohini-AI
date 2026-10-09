@@ -313,3 +313,18 @@ def test_the_default_provider_is_still_the_responses_api_and_chat_is_explicit() 
     assert type(build_provider(settings("responses"))) is OpenAIProvider
     assert type(build_provider(settings("chat"))) is OpenAIChatProvider
     assert "x" * 30 not in repr(OpenAIChatProvider(key))
+
+
+def test_chat_mode_sends_an_explicit_none_effort_but_responses_mode_still_omits_it() -> None:
+    assert (
+        OpenAIChatProvider(FAKE_KEY, reasoning_effort="none").build_payload(REQUEST)["reasoning_effort"]
+        == "none"
+    )
+    assert (
+        OpenAIChatProvider(FAKE_KEY, reasoning_effort="low").build_payload(REQUEST)["reasoning_effort"]
+        == "low"
+    )
+    assert "reasoning_effort" not in OpenAIChatProvider(FAKE_KEY).build_payload(
+        REQUEST
+    )  # unset: the model default
+    assert "reasoning" not in OpenAIProvider(FAKE_KEY, reasoning_effort="none").build_payload(REQUEST)

@@ -236,6 +236,13 @@ class OpenAIChatProvider(OpenAIProvider):
 
     _path = "/chat/completions"
 
+    def __init__(self, *args: Any, reasoning_effort: str | None = None, **kwargs: Any) -> None:
+        super().__init__(*args, reasoning_effort=reasoning_effort, **kwargs)
+        # A reasoning model spends its output budget on hidden thinking; with too little budget it returns
+        # NOTHING (finish "length", empty text). Here an explicit "none" is SENT (Responses mode omits it), so
+        # thinking can be switched off for a model that supports it. Unset sends nothing: the model's default.
+        self._effort = reasoning_effort
+
     @staticmethod
     def _messages(request: ModelRequest) -> list[dict[str, Any]]:
         messages: list[dict[str, Any]] = [{"role": m.role, "content": m.content} for m in request.messages]
@@ -266,7 +273,7 @@ class OpenAIChatProvider(OpenAIProvider):
             "store": False,
         }
         effort = request.reasoning_effort or self._effort
-        if effort and effort != "none":
+        if effort:
             payload["reasoning_effort"] = effort
         if request.response_schema is not None:
             payload["response_format"] = {
