@@ -44,3 +44,36 @@ checks fail; all pass now.
   priorities list (the report keeps it visible, but ordering is not clinically reviewed), and the wording of
   every safety statement.
 - Readability (third/fourth-grade goal) was not re-measured; live runs measured about grade 7.
+
+
+## Second pass (source-layer dedupe, OCR, integration)
+
+**Dedupe at the source (`journey.py`, `journey_questions.py`).** A reviewer line that only restates a record fact is
+folded into the entry that already says it and its source id is kept there (traceable, not lost); a line with a
+negation, an interpretive word ("suggests", "may", "risk"...) or a new point is never folded. Reviewer "not in your
+records" lines are capped at 3 after the ranked list and fold into the closing "N more details" entry. Rephrasings
+of one contradiction are one entry. Questions that repeat per medicine ("What is the reason for X...") become one
+question naming the medicines once there are three or more.
+
+**Safety-priority order.** Within one priority, a point a reviewer rated a *material concern* is listed before routine
+record discrepancies and missing details, and is no longer at risk of being cut by the list cap. This orders by the
+reviewers' own importance label. It is **not** clinical triage: no new triage rule was added.
+*Needs clinician review before clinical release:* (1) whether exertional chest pressure with dizziness should be
+escalated by a rule rather than by a reviewer's label (the existing deterministic red-flag gate only covers symptoms
+happening *now*: chest pain now, stroke signs, breathlessness at rest, heavy bleeding, self-harm); (2) the wording of
+every safety statement; (3) the image-claim refusal patterns.
+
+**Scanned PDFs.** `TesseractOcrEngine` now renders a scanned page locally with poppler (`pdftoppm`, 200 dpi, private
+temp dir, deleted at once) and reads it with tesseract; the page number is kept. Without poppler the page is
+"unavailable", an unrenderable page is "failed", a blank one "empty": never invented text. `poppler-utils` was added
+to `backend/Dockerfile` (not deployed).
+
+**Measured.** On the five reconstructed regression cases (scripted reviewers) the change from commit 886144f is small:
+r2 items 55->54, questions 15->14, near-duplicate pairs 3->2; r1, r3, r4, r5 unchanged. The live Case 4 comparison
+(items 123->94, words 1983->1645, missing 31->14) is **not a clean measure**: that run had only 36 of 51
+perspectives complete because Gemini's daily quota ran out, so fewer reviewer lines existed. No live improvement is claimed.
+
+**Environments.** A local PostgreSQL 16 (pgvector, pgTAP) with a hand-written stand-in for Supabase's roles, `auth`,
+`storage` and `extensions` schemas ran all 23 migrations (including the RLS/grant assertions migration), the 230
+database integration tests and 393 pgTAP assertions. It is **not** real Supabase: the two Storage-API tests and the
+live n8n smoke tests did not run.

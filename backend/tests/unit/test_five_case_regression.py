@@ -174,3 +174,47 @@ async def test_case5_a_blurry_photo_is_not_treated_as_evidence() -> None:
     assert "very blurry" in body
     assert not re.search(r"\b(torn|ligament|arthritis|fracture|meniscus)\b", body, re.I)
     assert "Orthopedics" not in counts_line(results)
+
+
+async def test_case2_a_reviewer_rated_material_concern_is_listed_before_routine_record_discrepancies() -> (
+    None
+):
+    """Orders by the reviewers' own importance label within a priority. NOT clinical triage."""
+    results = await ran("r2")
+    first = texts(results, 8)[0]
+    assert "chest pressure" in first.lower()
+    later = " ".join(texts(results, 8)[1:])
+    assert "disagree on the dose" in later  # the dose disagreements are still there, just not first
+
+
+async def test_a_restating_finding_is_folded_with_its_source_but_a_new_finding_is_kept() -> None:
+    """Source-layer dedupe: a perspective that only repeats a record fact adds no line, yet stays traceable;
+    a perspective that adds something new (an interpretation) is still listed."""
+    from tests.journey_cases import answer, finding
+    from tests.regression_cases import case4_thirst_glucose_conflicts
+
+    case = case4_thirst_glucose_conflicts()
+    case.specialists["endocrinology"] = answer(
+        findings=[
+            finding(1, "Fasting glucose is 182 mg/dL.", [case.doc_ref(2)], "medium"),  # only a repeat
+            finding(
+                2,
+                "Raised glucose together with thirst may point to poorly controlled blood sugar, so a doctor should look at it.",
+                [case.doc_ref(2), case.own_ref(1)],
+                "medium",
+            ),
+        ]
+    )
+    _, results = await run_case(case)
+    shown = texts(results, 7)
+    assert not any(t == "Fasting glucose is 182 mg/dL." for t in shown)  # folded, not listed again
+    assert any("poorly controlled blood sugar" in t for t in shown)  # new, kept
+    assert results.report is not None
+    folded = [
+        e
+        for s in results.report.sections
+        for i in s.items
+        for e in i.evidence_ids
+        if e == "persp_endocrinology_fd1"
+    ]
+    assert folded, "the folded finding's source id must stay reachable from the entry that absorbed it"

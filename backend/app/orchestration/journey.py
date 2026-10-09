@@ -51,6 +51,7 @@ MAX_HIGH_SPECIALIST_FINDINGS = 16  # a hard ceiling for high-importance groups; 
 # Section 5 (missing information) shows at most this many items. Every perspective may list what it wishes it had
 # seen, and 51 of them together would bury the few gaps that matter; the rest are named in one closing line.
 MAX_MISSING_ITEMS = 10
+MAX_REVIEW_MISSING = 3  # new missing lines a reviewer's synthesis may add after the ranked list
 _FILLER = frozenset(
     [
         "a",
@@ -243,6 +244,30 @@ def near_duplicate(a: str, b: str) -> bool:
     return len(shared) >= 2 and len(shared) / min(len(x), len(y)) >= 0.75
 
 
+_NEGATION = re.compile(r"\b(no|not|never|without|denies|deny|none|unclear|unknown|cannot|can't)\b", re.I)
+
+
+def covered_by(text: str, pool: Collection[str], threshold: float = 0.75) -> bool:
+    """Whether (nearly) every content word of `text` is already said by the texts in `pool`: a restatement, not a
+    new point. Text with a negation is never covered ("no chest pain" is not "chest pain"); at least three
+    content words are needed, so a short, specific statement is never dropped."""
+    words = _content_words(text)
+    if len(words) < 3 or _NEGATION.search(text):
+        return False
+    have: set[str] = set()
+    for t in pool:
+        have |= _content_words(t)
+    return len(words & have) / len(words) >= threshold
+
+
+_INTERPRETIVE = re.compile(
+    r"\b(suggest\w*|may|might|could|risk\w*|important|concern\w*|associated|indicat\w*|likely|possible|because|"
+    r"contradict\w*|conflict\w*|differ\w*|however|but)\b",
+    re.I,
+)
+_REVIEWER_RAISED = ("j_persp_", "medconcern_")  # ids of points a reviewer rated a material concern
+
+
 def _content_words(text: str) -> set[str]:
     return {w.rstrip("s") if len(w) > 3 else w for w in text_key(text).split() if w not in _FILLER}
 
@@ -356,6 +381,22 @@ class _Builder:
         self.symptom_groups: list[str] = []
         self.dropped_image_claims = 0
         self._dropped_image_texts: set[str] = set()
+
+    def _restated_record_node(self, statement: str, *, strict: bool) -> JourneyNode | None:
+        """The records-section entry that already says all of `statement`, if it only restates a record fact.
+        A sentence that interprets ("suggests", "may", "risk", "important") is a finding, never a restatement."""
+        if _INTERPRETIVE.search(statement):
+            return None
+        pool = [
+            n
+            for n in self.nodes
+            if n.section in (S_SUMMARY, S_RECORDS, S_MEDICINES, S_TESTS, S_SYMPTOMS)
+            and n.kind == "patient_fact"
+        ]
+        if not covered_by(statement, [n.text for n in pool], 0.9 if strict else 0.75):
+            return None
+        words = _content_words(statement)
+        return max(pool, key=lambda n: len(words & _content_words(n.text)), default=None)
 
     def drop_image_claim(self, text: str) -> None:
         """Count a sentence about an image that was left out (the same sentence reaching us twice counts once)."""
@@ -1149,6 +1190,14 @@ class _Builder:
                     continue
                 pid = f"persp_{r.specialist}_{f.id}"
                 rank = {"high": 0, "medium": 1, "low": 2}[f.importance]
+                restated = self._restated_record_node(f.statement, strict=rank == 0)
+                if restated is not None:
+                    # Only repeats what the records section already says ("The patient is taking X, Y and Z"):
+                    # it adds no finding. Its source is kept on that entry, so it stays traceable, not lost.
+                    self.nodes[self.nodes.index(restated)] = restated.model_copy(
+                        update={"derived_from": [*restated.derived_from, pid]}
+                    )
+                    continue
                 hit = next((i for i, m in enumerate(merged) if similar(m[0], f.statement)), None)
                 if hit is None:
                     merged.append((f.statement, rank, [r.name], [pid]))
@@ -1247,8 +1296,13 @@ class _Builder:
             for row in self.inp.cross.rows:
                 if row.relationship not in ("disagreement", "medication_conflict"):
                     continue
-                if any(similar(row.topic, t) for t in seen_topics):
+                if any(similar(row.topic, t) or near_duplicate(row.topic, t) for t in seen_topics):
                     continue
+                if row.id.startswith("mx_rec_") and any(
+                    r2.id.startswith("mx_con_") and set(r2.item_ids) & set(row.item_ids)
+                    for r2 in self.inp.cross.rows
+                ):
+                    continue  # the reported contradiction below already covers this record fact
                 seen_topics.append(row.topic)
                 high = row.relationship == "medication_conflict"
                 topic = row.topic.strip().rstrip(".")
@@ -1330,6 +1384,7 @@ class _Builder:
             for f in r.findings
             if set(f.fact_refs) & image_fact_ids
         }
+        review_missing = 0
         for item in self.inp.synthesis.items:
             section = target.get(item.group)
             if section is None:
@@ -1340,11 +1395,31 @@ class _Builder:
                 self.drop_image_claim(item.text)
                 continue
             twin = next((n for n in self.nodes if similar(item.text, n.text)), None)
+            if twin is None and item.group in ("fact", "missing", "uncertainty"):
+                # Said again in other words: fold it into the entry that already says it (its source is kept) so
+                # the report states each point once. Only restatements are folded; a new point is never dropped.
+                pool_sections = {
+                    "fact": (S_SUMMARY, S_RECORDS, S_MEDICINES, S_TESTS, S_SYMPTOMS),
+                    "missing": (S_MISSING, S_MEDICINES),
+                    "uncertainty": (S_SAFETY,),
+                }[item.group]
+                pool_nodes = [n for n in self.nodes if n.section in pool_sections]
+                if item.group == "missing":
+                    twin = next((n for n in pool_nodes if near_duplicate(item.text, n.text)), None)
+                if twin is None and covered_by(item.text, [n.text for n in pool_nodes]):
+                    twin = next(
+                        (
+                            n
+                            for n in pool_nodes
+                            if len(_content_words(item.text) & _content_words(n.text)) >= 2
+                        ),
+                        pool_nodes[0] if pool_nodes else None,
+                    )
             if twin is not None:
                 # Already said, in the words of the record: the reviewer's item is kept as a source of that entry,
                 # so what it traces to (and the questions about it) stay reachable.
                 if (
-                    item.group in ("missing", "uncertainty", "disagreement")
+                    item.group in ("fact", "missing", "uncertainty", "disagreement")
                     and item.id not in twin.derived_from
                 ):
                     self.nodes[self.nodes.index(twin)] = twin.model_copy(
@@ -1359,6 +1434,16 @@ class _Builder:
                 continue
             meta = {"from": "review", "group": item.group}
             if section == S_MISSING:
+                review_missing += 1
+                if review_missing > MAX_REVIEW_MISSING:
+                    # Beyond the first few, further "not in your records" lines are folded into the closing
+                    # "N more details" entry (their source ids are kept there).
+                    more = next((n for n in self.nodes if n.id == "gap_more"), None)
+                    if more is not None:
+                        self.nodes[self.nodes.index(more)] = more.model_copy(
+                            update={"derived_from": [*more.derived_from, item.id]}
+                        )
+                        continue
                 # A missing item is shown as a card (what, why, what it affects, what to ask): a reviewer's item
                 # gets the same fields, worded only from what the reviewer wrote.
                 meta |= {
@@ -1704,7 +1789,15 @@ class _Builder:
 
     # ═══ 8. priority list ═══
     def priorities(self) -> None:
-        ranked = sorted(enumerate(self.issues), key=lambda p: (_PRIORITY_ORDER[p[1][0]], p[0]))[:MAX_ISSUES]
+        # Within one priority, a point a reviewer rated a material concern comes before a routine record
+        # discrepancy or a missing detail, so it is neither pushed down the list nor cut by the cap. This orders by
+        # the reviewers' own importance label; it is NOT clinical triage (see docs/report-quality-and-regression.md).
+        def tier(derived: Sequence[str]) -> int:
+            return 0 if any(d.startswith(_REVIEWER_RAISED) for d in derived) else 1
+
+        ranked = sorted(
+            enumerate(self.issues), key=lambda p: (_PRIORITY_ORDER[p[1][0]], tier(p[1][3]), p[0])
+        )[:MAX_ISSUES]
         for n, (_, (priority, text, why, derived)) in enumerate(ranked, start=1):
             gap = "not in your records" in text or "No reason" in text
             self.add(

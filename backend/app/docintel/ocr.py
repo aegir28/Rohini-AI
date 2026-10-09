@@ -7,8 +7,9 @@ information as missing instead of acting on a guess.
 
 * `UnavailableOcrEngine` is the default: it reads nothing, so behaviour without a real engine is unchanged.
 * `FixtureOcrEngine` is deterministic (text keyed by the SHA-256 of the file) for tests and demos.
-* `TesseractOcrEngine` runs the local `tesseract` binary when it is installed (images only; it does not read
-  PDFs). No network, no AI provider.
+* `TesseractOcrEngine` runs the local `tesseract` binary when it is installed. A scanned PDF page is first
+  rendered locally with poppler's `pdftoppm` (page numbers are kept, so a fact still points at its page);
+  without poppler such a page is reported "unavailable". No network, no AI provider.
 
 Recognised text is the content of a medical record: returned to the caller, never logged.
 """
@@ -17,13 +18,16 @@ import asyncio
 import hashlib
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Protocol
 
 from app.docintel.contracts import DocumentText, PageText, TextExtractor
 from app.docintel.extract import ExtractionError
 
 DEFAULT_MIN_CONFIDENCE = 0.6
+PDF_OCR_DPI = 200
 
 
 @dataclass(frozen=True)
@@ -63,7 +67,7 @@ class FixtureOcrEngine:
 
 
 class TesseractOcrEngine:
-    """The local `tesseract` CLI, images only. `available()` says whether the binary is on the PATH."""
+    """The local `tesseract` CLI: images, and scanned PDF pages (rendered locally with poppler)."""
 
     name = "tesseract"
 
@@ -71,6 +75,7 @@ class TesseractOcrEngine:
         self, binary: str = "tesseract", language: str = "eng", timeout_seconds: float = 60.0
     ) -> None:
         self._binary, self._lang, self._timeout = binary, language, timeout_seconds
+        self._pdftoppm = "pdftoppm"
 
     def available(self) -> bool:
         return shutil.which(self._binary) is not None
@@ -88,11 +93,49 @@ class TesseractOcrEngine:
             raise ExtractionError("ocr_failed")
         return parse_tesseract_tsv(proc.stdout.decode("utf-8", errors="replace"))
 
+    def _render_pdf_page(self, data: bytes, page: int) -> bytes:
+        """One PDF page as a PNG, rendered locally with poppler (`pdftoppm`) in a private temporary directory
+        that is deleted straight away. Nothing leaves the machine and the page content is never logged."""
+        with tempfile.TemporaryDirectory(prefix="sevoai-ocr-") as tmp:
+            src = Path(tmp) / "in.pdf"
+            src.write_bytes(data)
+            proc = subprocess.run(
+                [
+                    self._pdftoppm,
+                    "-f",
+                    str(page),
+                    "-l",
+                    str(page),
+                    "-r",
+                    str(PDF_OCR_DPI),
+                    "-png",
+                    str(src),
+                    str(Path(tmp) / "pg"),
+                ],
+                capture_output=True,
+                timeout=self._timeout,
+                check=False,
+            )
+            images = sorted(Path(tmp).glob("pg*.png"))
+            if proc.returncode != 0 or not images:
+                raise ExtractionError("ocr_pdf_render_failed")
+            return images[0].read_bytes()
+
+    def _run_pdf(self, data: bytes, page: int) -> OcrResult:
+        return self._run(self._render_pdf_page(data, page))
+
     async def recognize(self, data: bytes, mime_type: str, page: int) -> OcrResult:
-        del page
-        if mime_type not in ("image/png", "image/jpeg") or not self.available():
+        if not self.available():
             return OcrResult(text="", confidence=0.0, available=False)  # never a silent "nothing found"
         try:
+            if mime_type == "application/pdf":
+                # A scanned PDF page is rendered, then read like any image. Without poppler the page is
+                # reported "unavailable", never as an empty page.
+                if shutil.which(self._pdftoppm) is None:
+                    return OcrResult(text="", confidence=0.0, available=False)
+                return await asyncio.to_thread(self._run_pdf, data, page)
+            if mime_type not in ("image/png", "image/jpeg"):
+                return OcrResult(text="", confidence=0.0, available=False)
             return await asyncio.to_thread(self._run, data)
         except subprocess.TimeoutExpired as exc:
             raise ExtractionError("ocr_timeout") from exc

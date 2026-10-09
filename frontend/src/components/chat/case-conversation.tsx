@@ -201,7 +201,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
                 />
               </>
             ) : (
-              <p>Add your reports with the paperclip below. Reports, scans, prescriptions or discharge notes: whatever you have.</p>
+              <p>You can add reports with the paperclip below, if you have them: reports, scans, prescriptions or discharge notes. They are optional.</p>
             )}
             {stage.canAddReports && prototype && (
               <details className="no-print rounded-2xl border border-dashed p-4 text-sm" open={documents.length === 0}>
@@ -296,7 +296,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
             <AssistantMessage>
               <div role="alert" className="space-y-3 rounded-2xl bg-urgent-soft p-5">
                 <h2 className="font-heading text-xl">I couldn’t finish your review</h2>
-                <p>One of your reports was too hard to read safely. Nothing was lost. A clearer copy would help.</p>
+                <p>Something went wrong while preparing your review. Nothing was lost. You can look at what happened and try again{documents.length > 0 ? ". A clearer copy of a report may help" : ""}.</p>
                 <Link href={`/cases/${caseId}/analysis`} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>See what happened</Link>
               </div>
             </AssistantMessage>

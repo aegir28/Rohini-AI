@@ -34,3 +34,13 @@ def test_a_schedule_is_not_turned_into_a_dose_and_a_missing_dose_stays_missing()
 def test_question_lists_stay_short() -> None:
     assert MAX_CURRENT <= 10
     assert MAX_SECOND <= 6
+
+
+def test_covered_by_folds_restatements_but_never_negations_or_new_points() -> None:
+    from app.orchestration.journey import covered_by
+
+    pool = ["You describe: thirsty.", "HbA1c: 8.4 %.", "Metformin tablet twice daily."]
+    assert covered_by("The record shows an HbA1c of 8.4 % and thirsty symptoms", pool, 0.5)
+    assert not covered_by("No thirst and no HbA1c result were reported by the person", pool, 0.1)  # negation
+    assert not covered_by("Kidney function creatinine eGFR documented recently", pool)  # a new point
+    assert not covered_by("HbA1c high", pool)  # too short to judge
