@@ -14,7 +14,7 @@ from app.ai.privacy_gate import GateInputs, require_open, require_permitted_prov
 from app.ai.provider import Provider
 from app.ai.providers.fake import FakeProvider
 from app.ai.providers.gemini import GeminiProvider
-from app.ai.providers.openai import OpenAIProvider
+from app.ai.providers.openai import OpenAIChatProvider, OpenAIProvider
 from app.ai.registry import ModelRegistry
 from app.ai.types import AIConfigError
 from app.ai.usage import UsageSink
@@ -39,7 +39,8 @@ def build_provider(settings: Settings) -> Provider:
     if settings.openai_api_key is None:
         # Reached only if validation was bypassed; Settings refuses this combination.
         raise AIConfigError("openai_api_key_missing")
-    return OpenAIProvider(
+    openai_class = OpenAIChatProvider if settings.openai_api == "chat" else OpenAIProvider
+    return openai_class(
         settings.openai_api_key,
         base_url=settings.openai_base_url,
         reasoning_effort=settings.ai_reasoning_effort,

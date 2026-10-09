@@ -63,6 +63,7 @@ def _non_negative_int(value: object) -> int | None:
 
 class OpenAIProvider:
     name = "openai"
+    _path = "/responses"
     # The Responses API takes `input_image` parts (base64 data URLs) on a user turn. UNVERIFIED against the
     # live model: whether the chosen model accepts images is a registry/verification question, not assumed.
     supports_images = True
@@ -134,7 +135,7 @@ class OpenAIProvider:
     async def complete(self, request: ModelRequest) -> ModelResponse:
         try:
             response = await self._client.post(
-                f"{self._base_url}/responses",
+                f"{self._base_url}{self._path}",
                 json=self.build_payload(request),
                 headers={"Authorization": f"Bearer {self._key.get_secret_value()}"},
                 timeout=request.timeout_s,
@@ -149,7 +150,8 @@ class OpenAIProvider:
             raise ProviderAmbiguousError("provider_transport_error") from None
         return self._parse(response, request)
 
-    def _parse(self, response: httpx.Response, request: ModelRequest) -> ModelResponse:
+    def _body(self, response: httpx.Response) -> dict[str, Any]:
+        """The decoded JSON body of a 200, or a classified provider error (see the module docstring)."""
         status = response.status_code
         if status == 429:
             retry_after = response.headers.get("retry-after", "")
@@ -176,7 +178,10 @@ class OpenAIProvider:
             raise ProviderAmbiguousError("provider_bad_response") from None
         if not isinstance(body, dict):
             raise ProviderAmbiguousError("provider_bad_response")
+        return body
 
+    def _parse(self, response: httpx.Response, request: ModelRequest) -> ModelResponse:
+        body = self._body(response)
         usage = body.get("usage")
         tokens_in = _non_negative_int(usage.get("input_tokens")) if isinstance(usage, dict) else None
         tokens_out = _non_negative_int(usage.get("output_tokens")) if isinstance(usage, dict) else None
@@ -219,3 +224,95 @@ class OpenAIProvider:
             finish_reason=finish,
             provider_request_id=_safe_id(body.get("id")) or _safe_id(response.headers.get("x-request-id")),
         )
+
+
+class OpenAIChatProvider(OpenAIProvider):
+    """The same provider over the Chat Completions API (`POST /chat/completions`), for a key that has the
+    `model.request` scope but not the Responses scope. Selected ONLY by the explicit setting
+    `ADVISORAI_OPENAI_API=chat`; the default stays the Responses API and nothing switches silently.
+
+    Same guarantees as the base class (fixed error codes, no key or body in any error, usage taken from the
+    provider's own `usage`, truncated output reported as "length" and never trusted)."""
+
+    _path = "/chat/completions"
+
+    @staticmethod
+    def _messages(request: ModelRequest) -> list[dict[str, Any]]:
+        messages: list[dict[str, Any]] = [{"role": m.role, "content": m.content} for m in request.messages]
+        if not request.images:
+            return messages
+        # Images ride on the last user turn as base64 data URLs; the bytes exist only inside this payload.
+        parts: list[dict[str, Any]] = [
+            {
+                "type": "image_url",
+                "image_url": {
+                    "url": f"data:{img.mime_type};base64,{base64.b64encode(img.data).decode('ascii')}",
+                    "detail": "high",
+                },
+            }
+            for img in request.images
+        ]
+        for message in reversed(messages):
+            if message["role"] == "user":
+                message["content"] = [{"type": "text", "text": message["content"]}, *parts]
+                return messages
+        return [*messages, {"role": "user", "content": parts}]
+
+    def build_payload(self, request: ModelRequest) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "model": request.model,
+            "messages": self._messages(request),
+            "max_completion_tokens": request.max_output_tokens,
+            "store": False,
+        }
+        effort = request.reasoning_effort or self._effort
+        if effort and effort != "none":
+            payload["reasoning_effort"] = effort
+        if request.response_schema is not None:
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": request.schema_name,
+                    "schema": dict(request.response_schema),
+                    "strict": self._strict,
+                },
+            }
+        return payload
+
+    def _parse(self, response: httpx.Response, request: ModelRequest) -> ModelResponse:
+        body = self._body(response)
+        usage = body.get("usage")
+        tokens_in = _non_negative_int(usage.get("prompt_tokens")) if isinstance(usage, dict) else None
+        tokens_out = _non_negative_int(usage.get("completion_tokens")) if isinstance(usage, dict) else None
+        if tokens_in is None or tokens_out is None:
+            raise ProviderAmbiguousError("provider_usage_missing")  # paid, but not by an amount we can trust
+        choices = body.get("choices")
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise ProviderAmbiguousError("provider_bad_response")
+        message = choices[0].get("message")
+        if not isinstance(message, dict):
+            raise ProviderAmbiguousError("provider_bad_response")
+        content = message.get("content")
+        if content is not None and not isinstance(content, str):
+            raise ProviderAmbiguousError("provider_bad_response")
+        reason = choices[0].get("finish_reason")
+        if message.get("refusal") or reason == "content_filter":
+            finish = "refusal"
+        elif reason == "length":
+            finish = "length"  # truncated output is never trusted by the gateway
+        elif reason in (None, "stop"):
+            finish = "stop"
+        else:
+            raise ProviderAmbiguousError("provider_generation_failed")
+        model = body.get("model")
+        return ModelResponse(
+            text=content or "",
+            usage=Usage(tokens_in, tokens_out),
+            model=model if isinstance(model, str) and model else request.model,
+            provider=self.name,
+            finish_reason=finish,
+            provider_request_id=_safe_id(body.get("id")) or _safe_id(response.headers.get("x-request-id")),
+        )
+
+    def __repr__(self) -> str:
+        return f"OpenAIChatProvider(base_url={self._base_url!r}, key=[redacted])"

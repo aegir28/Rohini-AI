@@ -96,6 +96,11 @@ class Settings(BaseSettings):
         default=None, validation_alias=AliasChoices("OPENAI_API_KEY", "openai_api_key")
     )
     openai_base_url: str = "https://api.openai.com/v1"
+    # OpenAI API the adapter speaks: "responses" (default) or "chat" (Chat Completions, for a restricted key
+    # with the model-request scope only). Explicit; there is no automatic switching.
+    openai_api: Literal["responses", "chat"] = Field(
+        default="responses", validation_alias=AliasChoices("ADVISORAI_OPENAI_API", "openai_api")
+    )
     # Reasoning effort sent on every provider call (one setting). Reasoning tokens bill as output tokens,
     # so "low" keeps cost down; "none" sends no reasoning parameter.
     ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "low"
