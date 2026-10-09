@@ -77,3 +77,13 @@ perspectives complete because Gemini's daily quota ran out, so fewer reviewer li
 `storage` and `extensions` schemas ran all 23 migrations (including the RLS/grant assertions migration), the 230
 database integration tests and 393 pgTAP assertions. It is **not** real Supabase: the two Storage-API tests and the
 live n8n smoke tests did not run.
+
+
+## Live n8n smoke test (third pass)
+
+Run against a real n8n 2.35.7 (the version `docs/n8n.md` was verified on; needs Node 24) and the native PostgreSQL
+harness (`supabase/native/run.sh`): **19 passed, 5 failed**. The same 5 fail identically on the base commit 427c568, so
+they are **pre-existing, not caused by these changes**: the "sampler saw n8n calling the backend" check, a second-opinion
+step list that predates the `evidence_retrieval`/`comparison` stages, a registry-size expectation, and three checks that
+assume one `fact_extraction` call (it is now called twice, once per source). They need their expectations reviewed;
+they were not weakened here. n8n 2.42.6 cannot start in this sandbox (its `isolated-vm` native module fails).
