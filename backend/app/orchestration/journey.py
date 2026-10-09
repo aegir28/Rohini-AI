@@ -866,7 +866,13 @@ class _Builder:
                 },
             )
             are = "are" if plural else "is"
-            issue = (priority, _sentence(f"Your {short} {are} not in your records"), why, [node_id])
+            if re.match(
+                r"(?i)(an?|the|any|some)\s", short
+            ):  # "a physical examination ..." is not "Your a ..."
+                lead_in = f"{short[0].upper()}{short[1:]} {are} not in your records"
+            else:
+                lead_in = f"Your {short} {are} not in your records"
+            issue = (priority, _sentence(lead_in), why, [node_id])
             # Rank: what the plan marked mandatory, what a medicine needs watched, what several perspectives
             # raised, then priority, then the order they were first raised in.
             rank = (

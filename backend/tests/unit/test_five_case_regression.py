@@ -218,3 +218,11 @@ async def test_a_restating_finding_is_folded_with_its_source_but_a_new_finding_i
         if e == "persp_endocrinology_fd1"
     ]
     assert folded, "the folded finding's source id must stay reachable from the entry that absorbed it"
+
+
+async def test_a_missing_item_that_starts_with_an_article_reads_as_a_sentence() -> None:
+    """Regression: 'Your a physical examination of the knee is not in your records.'"""
+    results = await ran("r5")
+    for section_number in (5, 8):
+        for text in texts(results, section_number):
+            assert not re.search(r"\b[Yy]our (a|an|the|any|some) ", text), text
