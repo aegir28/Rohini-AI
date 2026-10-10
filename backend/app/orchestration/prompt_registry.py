@@ -59,12 +59,13 @@ def fingerprint(entry: PromptEntry, root: Path = ROOT) -> str:
 
 def _schema_exists(name: str) -> bool:
     from app.orchestration import contracts as orch
-    from app.orchestration import image_evidence
+    from app.orchestration import image_evidence, interim_doctor
     from app.schemas import comparison, cross_review, routing
 
     wanted = name.split(" ")[0]
     return any(
-        hasattr(module, wanted) for module in (orch, image_evidence, comparison, cross_review, routing)
+        hasattr(module, wanted)
+        for module in (orch, image_evidence, interim_doctor, comparison, cross_review, routing)
     )
 
 

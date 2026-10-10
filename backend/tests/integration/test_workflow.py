@@ -149,7 +149,7 @@ async def test_a_run_completes_and_every_step_is_persisted_and_audited(
     state = await run_state(admin, run_id)
     assert state["run"]["status"] == "complete" and float(state["run"]["progress"]) == 1
     assert state["run"]["finished_at"] is not None and state["run"]["locked_by"] is None
-    assert {s["status"] for s in state["steps"]} == {"done"} and node.calls == 14
+    assert {s["status"] for s in state["steps"]} == {"done"} and node.calls == 16
     assert all(len(s["input_hash"]) == 64 and s["attempts"] == 1 for s in state["steps"])
     events = await admin(
         "select action, metadata::text m from public.audit_logs where target_id = :r order by at",
@@ -357,14 +357,14 @@ async def test_an_identical_step_in_a_later_run_of_the_same_case_is_reused(
     second_run = await enqueue(repo, user, case_id)
     second = RecordingNode()
     assert await drive(repo, build_engine(repo, second)) == "complete"
-    assert first.calls == 14 and second.calls == 0
+    assert first.calls == 16 and second.calls == 0
     assert {s["status"] for s in (await run_state(admin, second_run))["steps"]} == {"done"}
     # A different case never reuses it.
     other_user, other_case = await one_case(database, make_user)
     await enqueue(repo, other_user, other_case)
     third = RecordingNode()
     await drive(repo, build_engine(repo, third))
-    assert third.calls == 14
+    assert third.calls == 16
 
 
 # ── Lease protocol ──────────────────────────────────────────────────────────────────────────────
@@ -590,7 +590,7 @@ async def test_enqueue_analysis_checks_ownership_documents_and_concurrency(
 
     run_id = await service.enqueue_analysis(a, ids["case"], "foundation_smoke", 1)
     state = await run_state(admin, run_id)
-    assert state["run"]["status"] == "queued" and len(state["steps"]) == 14
+    assert state["run"]["status"] == "queued" and len(state["steps"]) == 16
     assert (await admin("select status from public.cases where id = :c", {"c": ids["case"]}))[0][
         "status"
     ] == "processing"
