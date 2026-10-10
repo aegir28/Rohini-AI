@@ -27,7 +27,9 @@ from app.docintel.contracts import DocumentText, PageText, TextExtractor
 from app.docintel.extract import ExtractionError
 
 DEFAULT_MIN_CONFIDENCE = 0.6
-PDF_OCR_DPI = 200
+# A rendered page fits inside this many pixels per side whatever the PDF's page size: a crafted PDF with a
+# huge page cannot ask poppler for an unbounded image (A4 at ~200 dpi is about 1700 x 2300).
+PDF_OCR_MAX_SIDE_PX = 2400
 
 
 @dataclass(frozen=True)
@@ -106,8 +108,8 @@ class TesseractOcrEngine:
                     str(page),
                     "-l",
                     str(page),
-                    "-r",
-                    str(PDF_OCR_DPI),
+                    "-scale-to",
+                    str(PDF_OCR_MAX_SIDE_PX),
                     "-png",
                     str(src),
                     str(Path(tmp) / "pg"),

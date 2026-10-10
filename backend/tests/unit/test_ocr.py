@@ -199,6 +199,25 @@ async def test_a_scanned_pdf_page_is_read_and_keeps_its_page_number() -> None:
     assert "+tesseract" in text.extractor
 
 
+@pytest.mark.skipif(shutil.which("pdftoppm") is None, reason="needs poppler (pdftoppm)")
+def test_a_pdf_with_a_huge_page_is_rendered_inside_a_bounded_image() -> None:
+    """A crafted PDF cannot make poppler produce an unbounded image: the page is scaled into a fixed box."""
+    import io
+    import struct
+
+    from pypdf import PdfWriter
+
+    from app.docintel.ocr import PDF_OCR_MAX_SIDE_PX
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=14400, height=14400)  # 200 inches square: ~40000 px at 200 dpi
+    buf = io.BytesIO()
+    writer.write(buf)
+    png = TesseractOcrEngine()._render_pdf_page(buf.getvalue(), 1)
+    width, height = struct.unpack(">II", png[16:24])
+    assert 0 < width <= PDF_OCR_MAX_SIDE_PX and 0 < height <= PDF_OCR_MAX_SIDE_PX
+
+
 async def test_without_poppler_a_scanned_pdf_page_is_reported_unavailable_not_empty(monkeypatch: Any) -> None:
     monkeypatch.setattr(shutil, "which", lambda name: "/usr/bin/tesseract" if name == "tesseract" else None)
     data = Path(SCANNED).read_bytes()
