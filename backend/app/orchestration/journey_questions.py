@@ -24,6 +24,7 @@ from app.schemas.common import Rank
 
 # Short on purpose: a patient takes a few questions to the visit, not a long list.
 MAX_CURRENT = 5  # the default list is short: 3-5 questions
+MAX_SECOND_HARD = 5
 MAX_CURRENT_HARD = 8  # more only for what is clinically necessary: a disagreement or differing records
 MUST_KEEP = frozenset({"specialist", "differing_records"})
 MAX_IMAGE_QUESTIONS = 3
@@ -458,4 +459,8 @@ def build_questions(
     room = MAX_CURRENT_HARD - len(kept)
     # A disagreement or a difference between records is never dropped to meet the short-list target.
     kept += [q for q in current[MAX_CURRENT:] if q.category in MUST_KEEP][: max(room, 0)]
-    return kept + second[:MAX_SECOND]
+    kept_second = second[:MAX_SECOND]
+    kept_second += [q for q in second[MAX_SECOND:] if q.category in MUST_KEEP][
+        : MAX_SECOND_HARD - len(kept_second)
+    ]
+    return kept + kept_second
