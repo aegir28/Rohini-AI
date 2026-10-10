@@ -160,6 +160,16 @@ def assemble_report(
         not any((i.meta or {}).get("doc_id") not in (None, "own_description") for i in buckets[11])
         and not summary.unreadable_documents
     )
+    if summary.facts_not_verified:
+        n = summary.facts_not_verified
+        detail = "detail" if n == 1 else "details"
+        caution = (
+            f"{n} {detail} read from your documents could not be matched word for word to the page, so "
+            f"{'it was' if n == 1 else 'they were'} left out of this report. A test, medicine or date shown as "
+            "not found may still be in your documents. Please check the originals."
+        )
+        buckets[12].append(_note(caution, flag="missing"))
+        buckets[5].insert(0, _note(caution, flag="missing"))
     if summary.missing_info_branch:
         buckets[12].append(
             _note(

@@ -225,6 +225,70 @@ def verify_provenance(batch: ExtractionBatch, document: DocumentText) -> Provena
     return ProvenanceReport(verdicts=verdicts)
 
 
+def _segment_pattern(segment: str) -> re.Pattern[str]:
+    """The segment as it can appear on the page: the same words, any whitespace between them, any case."""
+    return re.compile(r"\s+".join(re.escape(w) for w in segment.split()), re.IGNORECASE)
+
+
+def _repair_snippet(fact: ExtractedFact, page: str) -> ExtractedFact | None:
+    """A fact whose quote joins lines that are NOT next to each other, re-quoted from the page, or None.
+
+    Only a quote whose every line really is on the page is repaired (an invented line is never rescued). The
+    new quote is always an exact, contiguous piece of the page, chosen by code, never composed by a model:
+      1. the shortest stretch of the page covering all the quoted lines, when it is short enough to be a quote
+         (the lines in between are then shown, as written);
+      2. otherwise ONE quoted line that carries the fact's own words, value and unit. A date that is not in
+         that line is removed from the fact: the value is kept, the unverifiable date is not.
+    The strict check (`verify_provenance`) still runs on the result and decides."""
+    segments = [s.strip() for s in re.split(r"[\r\n]+", fact.source.snippet) if s.strip()]
+    if len(segments) < 2:
+        return None  # a one-line quote that is not on the page is wrong, not merely joined
+    found = [_segment_pattern(seg).search(page) for seg in segments]
+    if any(m is None for m in found):
+        return None  # part of the quote is not on the page at all: rejected, as before
+    spans = [m.span() for m in found if m is not None]
+    start, end = min(a for a, _ in spans), max(b for _, b in spans)
+    candidates: list[tuple[str, bool]] = []
+    if end - start <= MAX_SNIPPET_CHARS:
+        candidates.append((page[start:end], False))
+    candidates += [(page[a:b], True) for a, b in spans]
+    for quote, single_line in candidates:
+        date = fact.date
+        if (
+            single_line
+            and date
+            and not re.search(rf"(?<![a-z0-9]){re.escape(_norm(date))}(?![a-z0-9])", _norm(quote))
+        ):
+            date = None
+        fields = fact.model_dump(exclude={"source", "date"})
+        fields["source"] = fact.source.model_copy(update={"snippet": quote})
+        if date is not None:
+            fields["date"] = date
+        candidate = ExtractedFact.model_validate(fields)
+        if _source_supports(candidate):
+            return candidate
+    return None
+
+
+def salvage_snippets(batch: ExtractionBatch, document: DocumentText) -> tuple[ExtractionBatch, int]:
+    """Replace a model-joined quote by an exact contiguous quote from the page where that is possible (see
+    `_repair_snippet`). Facts that need no repair, or cannot be repaired, are returned unchanged."""
+    out: list[ExtractedFact] = []
+    repaired = 0
+    for fact in batch.facts:
+        page = document.page_text(fact.source.page) if fact.source.doc_id == document.doc_id else None
+        if page is None or _norm(fact.source.snippet) in _norm(page):
+            out.append(fact)
+            continue
+        fixed = _repair_snippet(fact, page)
+        if fixed is None:
+            out.append(fact)
+        else:
+            out.append(fixed)
+            repaired += 1
+    return ExtractionBatch(doc_id=batch.doc_id, facts=out), repaired
+
+
 def drop_unverified(batch: ExtractionBatch, report: ProvenanceReport) -> ExtractionBatch:
     """The batch without facts that failed provenance, in original order."""
     return ExtractionBatch(

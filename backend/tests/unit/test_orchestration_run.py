@@ -9,7 +9,7 @@ from app.ai.types import ProviderUnavailableError
 from app.orchestration.contracts import CaseContext, SpecialistArtifact, SynthesisArtifact
 from app.orchestration.workflows import WorkflowRegistry
 from app.schemas.report import PatientReport
-from tests.orch_support import DOC, F_MED, Rig, drive, make_rig, specialist_json
+from tests.orch_support import DOC, F_MED, Rig, drive, facts_json, make_rig, specialist_json
 
 pytestmark = pytest.mark.anyio
 
@@ -310,3 +310,20 @@ async def test_every_ledger_node_and_purpose_satisfies_the_database_constraints(
     for r in records:
         assert r.node_id is not None and re.match(node_re.group(1), r.node_id), r.node_id
         assert re.match(purpose_re.group(1), r.purpose), r.purpose
+
+
+async def test_a_joined_quote_is_requoted_and_a_rejected_fact_is_disclosed_in_the_report() -> None:
+    """Valid facts whose quote joined non-adjacent lines survive; an invented one is dropped and counted."""
+    facts = json.loads(facts_json())["facts"]
+    # Joins two non-adjacent lines of the page: salvage re-quotes it from the page.
+    facts[1]["snippet"] = "Metformin 500 mg twice daily\nHbA1c was 8.2 % on 12 March 2026"
+    # Not on the page at all: must still be rejected.
+    facts[2]["snippet"] = "Increased thirst for nine years"
+    rig = await make_rig(responders={"FactsModelOutput": lambda _: json.dumps({"facts": facts})})
+    await drive(rig)
+    stats = await rig.store.list_artifacts(rig.run_id, "extraction_stats")
+    assert (3, 2) in [(a.payload["returned"], a.payload["kept"]) for a in stats]
+    report = await report_of(rig)
+    text = " ".join(i.text for s in report.sections for i in s.items)
+    assert "could not be matched word for word" in text
+    assert "HbA1c" in text
