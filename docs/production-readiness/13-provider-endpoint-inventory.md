@@ -31,3 +31,6 @@ Not used by the code: OpenAI Files, Vector Stores, Conversations, Batch, Assista
 3. Written data-processing terms, regions and retention: Render (logs), Supabase (database, storage, backups, point-in-time
    restore), Netlify (build/deploy logs, function logs), n8n Cloud (execution data retention and pruning).
 4. Whether OpenAI's agreement and the Indian data-transfer position are acceptable to counsel.
+
+## Update 2026-10-10 (owner states ZDR enabled)
+See [16-openai-zdr-evidence-record.md](16-openai-zdr-evidence-record.md). The owner's statement is recorded but unevidenced: patient data remains **not allowed** on every path, and the registry stays `synthetic_test_only`.

@@ -12,8 +12,8 @@ owner_approval:
   date: ""
 gates:
   - {id: repository_private,        status: PASS_WITH_EVIDENCE, evidence: "GitHub API 2026-10-10: aegir28/sevoai private=true (repo id 1401454345, renamed from advisorai). History secret scan not done.", owner: repository owner}
-  - {id: openai_zdr_approved,       status: BLOCKED,  evidence: "", owner: OpenAI account owner}
-  - {id: provider_endpoints_eligible, status: NOT_TESTED, evidence: "", owner: OpenAI account owner}
+  - {id: openai_zdr_approved,       status: EXTERNAL_REVIEW_REQUIRED, evidence: "", owner: OpenAI account owner}  # owner states ZDR is enabled (2026-10-10, in chat); no record held yet: see docs/production-readiness/16-openai-zdr-evidence-record.md for the exact missing items
+  - {id: provider_endpoints_eligible, status: EXTERNAL_REVIEW_REQUIRED, evidence: "", owner: OpenAI account owner}  # code side done (test_openai_zdr_payload.py: two endpoints, store false, no stored-object features); the live official eligibility table could not be read from the sandbox
   - {id: hosting_subprocessor_terms, status: EXTERNAL_REVIEW_REQUIRED, evidence: "", owner: owner + counsel}
   - {id: preview_frontend_guard,    status: PASS_WITH_EVIDENCE, evidence: "frontend/src/lib/environment.ts + environment.test.ts: previews and branch deploys use sample data only; verified in a built preview-context bundle (no calls to configured hosts). Front end only.", owner: engineering}
   - {id: preview_backend_isolation, status: BLOCKED, evidence: "", owner: "owner (Netlify context-scoped variables or a separate backend; needs approval)"}
