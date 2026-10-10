@@ -37,6 +37,17 @@ SNIPPETS = [
 F_MED, F_LAB, F_SYM = (f"f_{DOC8}_{n}" for n in (1, 2, 3))
 
 
+
+def _all_specialists_policy() -> OrchestrationPolicy:
+    """The shipped policy, with the optional `all_enabled` plan switched on. The shipped default is `routed` (the case
+    router chooses, see test_shipped_routing_policy.py); the report/regression suites built on this rig were written
+    for, and still exercise, the all-specialists mechanism."""
+    from app.orchestration.policy import Specialists
+
+    policy = OrchestrationPolicy.from_file()
+    plan = Specialists.model_validate(policy.specialists.model_dump() | {"plan": "all_enabled"})
+    return policy.model_copy(update={"specialists": plan})
+
 class FakeStorage:
     def __init__(self, objects: dict[uuid.UUID, bytes]) -> None:
         self.objects = objects
@@ -278,7 +289,7 @@ async def make_rig(
         store,
         gateway,
         registry,
-        policy or OrchestrationPolicy.from_file(),
+        policy or _all_specialists_policy(),
         extractor or SignalExtractor.from_file(),
         workflows,
         storage=FakeStorage(
@@ -372,7 +383,7 @@ async def second_opinion_rig(
         store,
         gateway,
         (registry or SpecialtyRegistry.from_file()).with_enabled(set(enabled)),
-        policy or OrchestrationPolicy.from_file(),
+        policy or _all_specialists_policy(),
         SignalExtractor.from_file(),
         workflows,
         storage=FakeStorage({DOC_B: pdf if pdf is not None else make_pdf([PAGE_B])}),
