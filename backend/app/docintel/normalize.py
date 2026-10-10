@@ -451,7 +451,9 @@ def _detail(fact: ExtractedFact) -> MedicationDetail | LabDetail | ImagingDetail
 def _notes(fact: ExtractedFact, date: DocDate, detail: object) -> tuple[list[str], list[str]]:
     uncertainty: list[str] = []
     missing: list[str] = []
-    if fact.date is None:
+    if (
+        fact.date is None or not fact.date.strip()
+    ):  # a blank date is no date, not "a date that cannot be read"
         missing.append("date")
     elif not date.known:
         uncertainty.append(f"the date could not be read without guessing: {date.text}")

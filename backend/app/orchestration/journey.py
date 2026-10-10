@@ -17,6 +17,7 @@ from itertools import pairwise
 from app.docintel.normalize import NormalizedFact
 from app.orchestration import clinical_context as cc
 from app.orchestration import image_crosscheck
+from app.orchestration.conflict_text import restates
 from app.orchestration.contracts import CaseContext
 from app.orchestration.image_evidence import ImageEvidence, definitive_claim, unsupported_image_statement
 from app.orchestration.journey_models import (
@@ -247,6 +248,20 @@ def near_duplicate(a: str, b: str) -> bool:
     return len(shared) >= 2 and len(shared) / min(len(x), len(y)) >= 0.75
 
 
+_SENTENCE = re.compile(
+    r"^(no|not|there is no|there are no|the records?|the record)\b|\b(do|does|did|is|are|was|were|has|have)\s+not\b|"
+    r"\b(is|are|was|were|has|have)\s+(documented|recorded|included|shown|written|stated|listed|available|given|"
+    r"mentioned|reported|clear)\b",
+    re.I,
+)
+
+
+def is_sentence_like(text: str) -> bool:
+    """A statement ("No stress test is documented") rather than the name of a thing that can be looked for."""
+    return bool(_SENTENCE.search(text)) or len(text.split()) > 14
+
+
+_SAMPLE_DATE = re.compile(r"\b(sample|specimen|collect|report date|reported)", re.I)
 _NEGATION = re.compile(r"\b(no|not|never|without|denies|deny|none|unclear|unknown|cannot|can't)\b", re.I)
 
 
@@ -664,6 +679,19 @@ class _Builder:
                     card.evidence,
                 )
 
+    def _document_date(self, fact: NormalizedFact) -> str:
+        """The sample or report date written in the same document, for a result whose own row carries none. Only
+        when the document states exactly one such date: the date is shown as the document's, never as the row's."""
+        found = {
+            f.date.text
+            for f in self.facts.values()
+            if f.doc_id == fact.doc_id
+            and f.category == "encounter"
+            and f.date.text
+            and _SAMPLE_DATE.search(f.label)
+        }
+        return f"{found.pop()} (the sample date written in the same document)" if len(found) == 1 else ""
+
     # ═══ 4. tests ═══
     def tests(self) -> None:
         inv = self.case.investigations
@@ -710,7 +738,7 @@ class _Builder:
                 meta = {
                     "test": it.name,
                     "result": result,
-                    "date": it.date or "No date in the records",
+                    "date": it.date or self._document_date(fact) or "No date in the records",
                     "why": why,
                     "relation": relation,
                     "quote": fact.snippet,
@@ -858,6 +886,8 @@ class _Builder:
                         f"{'Have' if plural else 'Has'} my {short} been checked recently, "
                         "and what did it show?"
                         if info
+                        else f"Is this available, and what does it show: {short}?"
+                        if is_sentence_like(short)
                         else f"I could not find {short} in my records. "
                         + (
                             "Are they available, and what do they show?"
@@ -1302,8 +1332,14 @@ class _Builder:
         # make one entry.
         if self.inp.cross:
             seen_topics: list[str] = []
+            med_names = [m.name for m in self.ctx.case.medications]
+            # Conflicts already shown (in the records section or above): a reviewer's restatement of one is no news.
+            shown_conflicts: list[str] = [c.description for c in self.ctx.conflicts]
             for row in self.inp.cross.rows:
                 if row.relationship not in ("disagreement", "medication_conflict"):
+                    continue
+                reported = row.id.startswith(("mx_con_", "mx_med_"))
+                if reported and restates(row.topic, shown_conflicts, med_names):
                     continue
                 if any(similar(row.topic, t) or near_duplicate(row.topic, t) for t in seen_topics):
                     continue
@@ -1313,6 +1349,8 @@ class _Builder:
                 ):
                     continue  # the reported contradiction below already covers this record fact
                 seen_topics.append(row.topic)
+                if reported:
+                    shown_conflicts.append(row.topic)
                 high = row.relationship == "medication_conflict"
                 topic = row.topic.strip().rstrip(".")
                 already = any(
@@ -1327,7 +1365,11 @@ class _Builder:
                     _node(
                         f"j_{row.id}",
                         S_SPECIALISTS,
-                        _sentence(f"The reviews differ: {lower_first(topic)}. Both views are kept"),
+                        _sentence(
+                            f"A review found a conflict in your records: {lower_first(topic)}. Both views are kept"
+                            if reported
+                            else f"The reviews differ: {lower_first(topic)}. Both views are kept"
+                        ),
                         "interpretation",
                         [row.id],
                         flag="disagreement",
@@ -1338,7 +1380,11 @@ class _Builder:
                 if not already:  # a conflict in the records is already an issue of its own
                     self.issue(
                         "high" if high else "medium",
-                        _sentence(f"The reviews differ: {lower_first(topic)}"),
+                        _sentence(
+                            f"A review found a conflict in your records: {lower_first(topic)}"
+                            if reported
+                            else f"The reviews differ: {lower_first(topic)}"
+                        ),
                         "SevoAI does not choose between them; ask a doctor to explain.",
                         [f"j_{row.id}"],
                     )

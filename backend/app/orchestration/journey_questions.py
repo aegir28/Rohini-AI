@@ -9,7 +9,7 @@ in tests and again when the report is assembled).
 from collections.abc import Sequence
 
 from app.orchestration import clinical_context as cc
-from app.orchestration.journey import MedCard
+from app.orchestration.journey import MedCard, is_sentence_like
 from app.orchestration.journey_models import (
     S_ISSUES,
     S_MISSING,
@@ -365,7 +365,9 @@ def build_questions(
         return g.meta.get("short") or g.meta.get("item") or g.text.rstrip(".")
 
     # Only results and tests are named here; a gap about wording or dates is not "something I could not find".
-    findable = [g for g in gaps if not g.id.startswith(("cmiss_", "gap_image_"))]
+    findable = [
+        g for g in gaps if not g.id.startswith(("cmiss_", "gap_image_")) and not is_sentence_like(name_of(g))
+    ]
     shown = [name_of(g) for g in findable if g.priority in ("medium", "high")][:4] or [
         name_of(g) for g in findable
     ][:4]

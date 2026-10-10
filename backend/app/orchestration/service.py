@@ -169,6 +169,8 @@ def _violation_summary(violations: list[Violation]) -> str:
 
 
 MAX_DOC_BYTES = 15 * 1024 * 1024
+# A full question list is longer than the gateway default (1024): a list cut off mid-way is not valid JSON.
+QUESTIONS_MAX_OUTPUT_TOKENS = 3000
 MAX_PAGE_CHARS = 6000
 MAX_DOC_CHARS = 24000
 MAX_PARALLEL_IMAGES = 3
@@ -1671,6 +1673,7 @@ class OrchestrationService:
                     system=load("questions").text,
                     segments=[PromptSegment(body, "free_text")],
                     task="questions",
+                    max_output_tokens=QUESTIONS_MAX_OUTPUT_TOKENS,
                     context=self._ctx(run, "personalized_questions", "questions.personal"),
                 )
             )
@@ -1678,7 +1681,10 @@ class OrchestrationService:
         except GatewayError as exc:
             status, code = "unavailable", f"questions_{exc.args[0]}"
         journey = await self._journey(run)
-        final = questions.combine(journey.questions, kept, syn.synthesis, str(run.id))
+        ctx = await self._load(run, "case_context", CaseContext)
+        final = questions.combine(
+            journey.questions, kept, syn.synthesis, str(run.id), [m.name for m in ctx.case.medications]
+        )
         await self._store.put_artifact(
             run.id, "questions", "-", "questions.v1", "ok", {"questions": [_dump(q) for q in final]}
         )
