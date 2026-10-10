@@ -19,3 +19,12 @@ Obligation matrix (to be finalised by counsel): notice, purpose limitation, cons
 erasure, processor contracts, security safeguards, retention, breach notification, grievance officer, children's data.
 Implemented in software so far: private storage, deletion of a case, fixed-code logs, synthetic-only gate. Not
 implemented: export, correction, consent records, withdrawal, grievance workflow, guardian flow.
+
+## Recheck 2026-10-10 (later)
+Official sites (PIB, NMC, CDSCO, e-Gazette) could not be fetched from this environment (DNS blocked). Search results again show no
+2025 or later notification replacing the NMC position: the 2023 conduct regulations are "not operative till further Gazette
+notification" and the 2002 regulations govern in the interim; the telemedicine text that surfaced is a 2022 draft, so the
+telemedicine rules in force are **unverified** here. DPDP phasing (18-month main duties, about May 2027) and the CDSCO
+21 July 2026 guidance are unchanged from the earlier row. Counsel must confirm all three from the primary sources. Because the
+main DPDP duties are not yet in force while SPDI Rules 2011 apply, which regime governs a pilot starting now is a question for
+counsel.

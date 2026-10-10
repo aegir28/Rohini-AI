@@ -20,6 +20,7 @@ contractual or security approval.** A document in this folder that lists a contr
 | [12-migration-review-20261017000001.md](12-migration-review-20261017000001.md) | Full SQL, findings, hazards, recovery (NOT applied) |
 | [13-provider-endpoint-inventory.md](13-provider-endpoint-inventory.md) | Provider endpoints, ZDR distinctions, owner-only checks |
 | [14-security-and-workflow-status.md](14-security-and-workflow-status.md) | Scans, CSP, n8n, workflows status |
+| [15-patient-rights-and-clinician-workflow.md](15-patient-rights-and-clinician-workflow.md) | Consent, data rights and clinician workflow: gaps and decisions needed |
 
 ## Launch-gate matrix (statuses: `PASS_WITH_EVIDENCE`, `BLOCKED`, `EXTERNAL_REVIEW_REQUIRED`, `NOT_TESTED`)
 

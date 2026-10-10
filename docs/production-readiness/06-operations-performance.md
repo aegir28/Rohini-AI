@@ -42,3 +42,9 @@ measures no real provider, queue delay, retry or rate-limit wait. Live stage tim
 from an approved synthetic run.
 
 A second run at 0.02 s per call gave 1.49 s / 0.97 s / 0.61 s / 0.53 s for concurrency 1 / 2 / 4 / 8 (speed-up 1.0 / 1.5 / 2.5 / 2.8): with short calls the fixed per-item bookkeeping (about 10 ms per item) dominates, so the speed-up depends on how long a real call takes. Treat the speed-ups as indicative, single-run, one machine.
+
+## Measured extraction timing (`backend/scripts/bench_extraction.py`, this machine, synthetic files, 2026-10-10)
+PDF text layer: 1 page 1.9 ms, 10 pages 16.6 ms, 50 pages 47.0 ms (median of 5). Tesseract OCR, one rendered synthetic image
+page: 402 ms (median of 3). So extraction is not the bottleneck for text PDFs; a 20-page scanned PDF would take on the order of
+8 s of OCR on a comparable machine (extrapolation, not measured), and a Render free instance will be slower. Still unmeasured:
+real provider latency, queue delay, retries, rate-limit waits, the ~35-minute run.
