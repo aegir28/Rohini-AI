@@ -18,7 +18,10 @@ def test_five_gates_in_order() -> None:
 
 def test_default_state_blocks_activation() -> None:
     closed = status.activation_blockers(_settings())
-    assert {"pricing_verified", "zero_retention_verified", "provider_configuration_approved"} <= set(closed)
+    # Luna's official prices are recorded (2026-10-10), so the pricing gate is open; the REAL-DATA gates are not:
+    # zero retention is not verified and the provider configuration is not approved.
+    assert {"zero_retention_verified", "provider_configuration_approved"} <= set(closed)
+    assert "pricing_verified" not in closed
     assert "safety_and_privacy_pass" in closed  # nothing is benchmarked or reviewed
 
 

@@ -19,6 +19,19 @@ MICROS = Decimal(1_000_000)
 
 
 @dataclass(frozen=True, slots=True)
+class LongContextPricing:
+    """A second price tier for requests whose input exceeds a threshold. When `input_tokens` is MORE than
+    `above_input_tokens`, the WHOLE request (input, cached, cache-write and output) is charged at these rates;
+    at or below it the model's ordinary rates apply. Never a blend of the two."""
+
+    above_input_tokens: int
+    input_per_mtok_usd: Decimal
+    output_per_mtok_usd: Decimal
+    cached_input_per_mtok_usd: Decimal | None = None
+    cache_write_per_mtok_usd: Decimal | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ModelSpec:
     id: str
     provider: str
@@ -39,44 +52,73 @@ class ModelSpec:
     # the others.
     cached_input_per_mtok_usd: Decimal | None = None
     cache_write_per_mtok_usd: Decimal | None = None
+    # Optional long-context tier (see `LongContextPricing`). `None` = one price for every request size.
+    long_context: LongContextPricing | None = None
+
+    def _rates(self, usage: Usage) -> tuple[Decimal, Decimal, Decimal | None, Decimal | None]:
+        """(input, output, cached-input, cache-write) rates for THIS request: the long-context tier when the
+        input is above its threshold, otherwise the ordinary rates."""
+        tier = self.long_context
+        if tier is not None and usage.input_tokens > tier.above_input_tokens:
+            return (
+                tier.input_per_mtok_usd,
+                tier.output_per_mtok_usd,
+                tier.cached_input_per_mtok_usd,
+                tier.cache_write_per_mtok_usd,
+            )
+        return (
+            self.input_per_mtok_usd,
+            self.output_per_mtok_usd,
+            self.cached_input_per_mtok_usd,
+            self.cache_write_per_mtok_usd,
+        )
 
     def cost_micro_usd(self, usage: Usage) -> int | None:
         """Integer micro-USD for this usage, or None when the model has no price entered yet.
 
         Plain input = input tokens - cached - cache-write, at the input price; cached tokens at the cached
         price and cache-write tokens at the cache-write price, each falling back to the input price when the
-        model has no price for it; output at the output price. `Usage` guarantees the parts never overlap or
-        go negative."""
+        model has no price for it; output at the output price. All of it at the rates of ONE tier, chosen by
+        the request's total input tokens. `Usage` guarantees the parts never overlap or go negative."""
         if not self.priced:
             return None
-        cached_rate = self.cached_input_per_mtok_usd
-        write_rate = self.cache_write_per_mtok_usd
+        input_rate, output_rate, cached_rate, write_rate = self._rates(usage)
         cached = usage.cached_input_tokens if cached_rate is not None else 0
         written = usage.cache_write_tokens if write_rate is not None else 0
         plain = usage.input_tokens - cached - written
         usd = (
-            Decimal(plain) * self.input_per_mtok_usd
+            Decimal(plain) * input_rate
             + Decimal(cached) * (cached_rate or Decimal(0))
             + Decimal(written) * (write_rate or Decimal(0))
-            + Decimal(usage.output_tokens) * self.output_per_mtok_usd
+            + Decimal(usage.output_tokens) * output_rate
         ) / MICROS
         return int((usd * MICROS).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
     def worst_case_cost_micro_usd(self, usage: Usage) -> int | None:
         """An upper bound used BEFORE a call (reservations, per-call caps, an ambiguous call's cost): every
-        input token is priced at the dearest input-side rate the model has, so a cache write that costs more
-        than plain input can never make the estimate too low. Equal to `cost_micro_usd` for a model with no
-        cache price."""
+        input token is priced at the dearest input-side rate the model has in ANY tier, and output at the
+        dearest output rate, so neither a dear cache write nor an input that turns out to cross the
+        long-context threshold can make the estimate too low. Equal to `cost_micro_usd` for a model with a
+        single tier and no cache price."""
         if not self.priced:
             return None
+        zero = Decimal(0)
         rate = max(
             self.input_per_mtok_usd,
-            self.cached_input_per_mtok_usd or Decimal(0),
-            self.cache_write_per_mtok_usd or Decimal(0),
+            self.cached_input_per_mtok_usd or zero,
+            self.cache_write_per_mtok_usd or zero,
         )
-        usd = (
-            Decimal(usage.input_tokens) * rate + Decimal(usage.output_tokens) * self.output_per_mtok_usd
-        ) / MICROS
+        output_rate = self.output_per_mtok_usd
+        if self.long_context is not None:
+            tier = self.long_context
+            rate = max(
+                rate,
+                tier.input_per_mtok_usd,
+                tier.cached_input_per_mtok_usd or zero,
+                tier.cache_write_per_mtok_usd or zero,
+            )
+            output_rate = max(output_rate, tier.output_per_mtok_usd)
+        usd = (Decimal(usage.input_tokens) * rate + Decimal(usage.output_tokens) * output_rate) / MICROS
         return int((usd * MICROS).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
@@ -205,6 +247,7 @@ class ModelRegistry:
                     pricing_verified_at=_opt_str((spec.get("pricing") or {}).get("verified_at")),
                     cached_input_per_mtok_usd=_opt_decimal(spec.get("cached_input_per_mtok_usd")),
                     cache_write_per_mtok_usd=_opt_decimal(spec.get("cache_write_per_mtok_usd")),
+                    long_context=_long_context(spec.get("long_context")),
                 )
                 for mid, spec in raw["models"].items()
             }
@@ -360,6 +403,30 @@ def _opt_decimal(value: object) -> Decimal | None:
     return number
 
 
+def _long_context(value: object) -> LongContextPricing | None:
+    """The optional `long_context` block: a positive integer threshold and finite prices > 0."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("long_context must be a mapping")
+    threshold = value["above_input_tokens"]
+    if not isinstance(threshold, int) or isinstance(threshold, bool) or threshold <= 0:
+        raise ValueError("above_input_tokens must be a positive integer")
+    input_rate, output_rate = (
+        _opt_decimal(value["input_per_mtok_usd"]),
+        _opt_decimal(value["output_per_mtok_usd"]),
+    )
+    if input_rate is None or output_rate is None:
+        raise ValueError("long_context needs an input and an output price")
+    return LongContextPricing(
+        above_input_tokens=threshold,
+        input_per_mtok_usd=input_rate,
+        output_per_mtok_usd=output_rate,
+        cached_input_per_mtok_usd=_opt_decimal(value.get("cached_input_per_mtok_usd")),
+        cache_write_per_mtok_usd=_opt_decimal(value.get("cache_write_per_mtok_usd")),
+    )
+
+
 def _opt_str(value: object) -> str | None:
     return None if value is None else str(value)
 
@@ -382,6 +449,30 @@ def _evidence_complete(policy: ProviderPolicy) -> bool:
     )
 
 
+def _long_context_is_sound(spec: ModelSpec) -> bool:
+    """A long-context tier belongs to a priced model, has only positive prices, defines a cache price wherever
+    the ordinary tier does, and is never CHEAPER than the ordinary tier (a typo that cheapened large requests
+    would under-count spend)."""
+    tier = spec.long_context
+    if tier is None or not spec.priced:
+        return False
+    pairs = [
+        (spec.input_per_mtok_usd, tier.input_per_mtok_usd),
+        (spec.output_per_mtok_usd, tier.output_per_mtok_usd),
+    ]
+    for base, long in (
+        (spec.cached_input_per_mtok_usd, tier.cached_input_per_mtok_usd),
+        (spec.cache_write_per_mtok_usd, tier.cache_write_per_mtok_usd),
+    ):
+        if base is not None and long is None:
+            return False
+        if long is not None and base is None:
+            return False
+        if base is not None and long is not None:
+            pairs.append((base, long))
+    return all(long > 0 and long >= base for base, long in pairs)
+
+
 def _check_models_against_providers(
     models: dict[str, ModelSpec], providers: dict[str, ProviderPolicy]
 ) -> None:
@@ -396,6 +487,8 @@ def _check_models_against_providers(
             raise AIConfigError("model_registry_invalid")  # same for a cache price that is entered
         if not spec.priced and any(p is not None for p in cache_prices):
             raise AIConfigError("model_registry_invalid")  # an unpriced model carries no guessed number
+        if spec.long_context is not None and not _long_context_is_sound(spec):
+            raise AIConfigError("model_registry_invalid")
         if spec.priced and spec.currency != "USD":
             raise AIConfigError("model_registry_invalid")  # the guard works in USD; no silent conversion
         if offline:

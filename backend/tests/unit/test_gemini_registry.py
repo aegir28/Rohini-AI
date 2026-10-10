@@ -98,11 +98,16 @@ def test_the_model_is_enabled_only_because_gemini_is_synthetic_test_only() -> No
             ModelRegistry.from_dict(raw)
 
 
-def test_no_other_real_model_was_enabled_and_luna_is_untouched() -> None:
+def test_only_gemini_and_the_synthetic_gated_luna_are_enabled_and_luna_has_its_official_price() -> None:
     raw = shipped()
     enabled = {m for m, spec in raw["models"].items() if spec["provider"] != "fake" and spec["enabled"]}
-    assert enabled == {MODEL}
-    assert raw["models"]["gpt-6-luna"]["enabled"] is False and raw["models"]["gpt-6-luna"]["priced"] is False
+    assert enabled == {MODEL, "gpt-6-luna"}
+    luna = raw["models"]["gpt-6-luna"]
+    assert luna["enabled"] is True and luna["priced"] is True
+    assert luna["pricing"]["pricing_source"].startswith("https://developers.openai.com/")
+    assert luna["pricing"]["verified_at"] == "2026-10-10" and luna["pricing"]["currency"] == "USD"
+    # ... but only because the provider is recorded synthetic-test-only: it is never verified, never for real data.
+    assert raw["providers"]["openai"]["data_handling"]["zero_retention"] == "synthetic_test_only"
     assert raw["routes"]["openai"] == {1: "gpt-6-luna", 2: "gpt-6-luna", 3: "gpt-6-luna"}
 
 

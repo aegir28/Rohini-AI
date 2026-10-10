@@ -294,19 +294,16 @@ def test_the_key_is_read_from_openai_api_key_only(monkeypatch: pytest.MonkeyPatc
     assert key is not None and key.get_secret_value() == LUNA_KEY
 
 
-def test_the_shipped_registry_keeps_luna_off_so_no_real_call_can_happen() -> None:
+def test_the_shipped_registry_enables_luna_only_behind_the_synthetic_testing_gate() -> None:
     registry = ModelRegistry.from_file(REGISTRY_FILE)
     luna = registry.get(LUNA_MODEL)
     assert luna is not None
-    assert luna.provider == "openai" and not luna.enabled and not luna.priced
+    assert luna.provider == "openai" and luna.enabled and luna.priced
     assert not registry.provider_policy("openai").strictly_verified
-    assert registry.configured("openai") == [], "disabled and unpriced: the gateway refuses the model"
-    with pytest.raises(ValidationError, match="not verified"):
-        settings(
-            ai_provider="openai",
-            openai_api_key=LUNA_KEY,
-            system_database_url="postgresql+asyncpg://app_system@localhost/advisorai",
-        )
+    assert registry.provider_policy("openai").synthetic_test_only
+    url = "postgresql+asyncpg://app_system@localhost/advisorai"
+    with pytest.raises(ValidationError, match="available only for synthetic testing"):  # no opt-in: refused
+        settings(ai_provider="openai", openai_api_key=LUNA_KEY, system_database_url=url)
     with pytest.raises(AIConfigError):  # belt to Settings' braces: the factory refuses too
         build_gateway(
             settings().model_copy(update={"ai_provider": "openai", "openai_api_key": SecretStr(LUNA_KEY)})

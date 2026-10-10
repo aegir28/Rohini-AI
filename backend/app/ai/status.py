@@ -52,11 +52,7 @@ def activation_checklist(settings: Settings) -> list[Check]:
         configured = registry.configured("openai")
         for tier in (1, 2, 3):
             ready = any(m.tier == tier for m in configured)
-            detail = (
-                "configured"
-                if ready
-                else "model disabled or placeholder (gpt-6-luna stays off until ZDR approval)"
-            )
+            detail = "configured" if ready else "model disabled or placeholder (see registry/models.yaml)"
             checks.append(Check(f"openai tier {tier} model", ready, detail, PROVIDER))
         unpriced = [m.id for m in configured if not m.priced]
         if not configured:

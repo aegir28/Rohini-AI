@@ -43,17 +43,20 @@ providers:
     data_handling: {zero_retention: not_applicable, notes: "Deterministic offline provider; nothing leaves the process."}
   openai:
     data_handling:
-      zero_retention: requestable          # documented as available on approval; NOT held by this project
+      # SYNTHETIC TESTING ONLY, exactly like Gemini: OpenAI is NOT zero-retention here and is NEVER "verified", so it
+      # can never carry real or patient data. It is callable only when ALL hold: ADVISORAI_AI_PROVIDER=openai,
+      # ADVISORAI_DATA_MODE=synthetic_only and ADVISORAI_OPENAI_SYNTHETIC_ONLY=true. Gemini stays the default.
+      zero_retention: synthetic_test_only
       privacy_status: unverified
       retention_status: unverified         # (the page excerpt reads: abuse-monitoring logs up to 30 days by default)
       training_status: unverified
-      zdr_status: requestable
-      verification_source: null            # the official page could not be read from the build environment
+      zdr_status: requestable              # ZDR / Modified Abuse Monitoring need OpenAI approval this project does not hold
+      verification_source: null
       verified_at: null
       approval_reference: null
       source: https://developers.openai.com/api/docs/guides/your-data   # where the "requestable" finding came from
       checked_on: "2026-10-03"
-      notes: "Search excerpt only (official domain blocked). Abuse-monitoring logs up to 30 days by default; Zero Data Retention / Modified Abuse Monitoring need OpenAI approval. Not held by this project. UNVERIFIED, DISABLED."
+      notes: "Synthetic-data testing ONLY. Abuse-monitoring logs up to 30 days by default; Zero Data Retention needs OpenAI approval, which this project does not hold. Never for real or patient data: real-data mode counts OpenAI as unverified and refuses it whatever the flags say."
 
   gemini:
     data_handling:
@@ -123,14 +126,31 @@ models:
     input_per_mtok_usd: 5.00
     output_per_mtok_usd: 20.00
     max_output_tokens: 8192
+  # GPT-6 Luna. Standard-tier prices per 1M tokens, as supplied by the project owner, who verified them against
+  #   model:   https://developers.openai.com/api/docs/models/gpt-6-luna
+  #   pricing: https://developers.openai.com/api/docs/pricing
+  # on 2026-10-10 (this repository's build environment cannot reach developers.openai.com, so the numbers were not
+  # read here). Up to 272,000 input tokens: input $0.10, cached input $0.01, cache write $0.125, output $0.50.
+  # ABOVE 272,000 input tokens the whole request (input, cached, cache write and output) is charged the long-context
+  # rates: input $0.20, cached $0.02, cache write $0.25, output $0.75. "272K" is read as 272,000 (the lower reading,
+  # so large requests are never under-counted). No other service tier (batch, flex, priority) is priced here.
+  # Enabled ONLY behind the synthetic-testing gate on the `openai` provider above; Gemini remains the default.
   gpt-6-luna:
     provider: openai
-    enabled: false                         # stays false until ZDR is approved and the provider is `verified`
-    priced: false                          # no price from an official page yet: cost is unknown, the budget guard refuses it
-    input_per_mtok_usd: 0
-    output_per_mtok_usd: 0
+    enabled: true
+    priced: true
+    input_per_mtok_usd: 0.10
+    output_per_mtok_usd: 0.50
+    cached_input_per_mtok_usd: 0.01
+    cache_write_per_mtok_usd: 0.125
+    long_context:
+      above_input_tokens: 272000
+      input_per_mtok_usd: 0.20
+      output_per_mtok_usd: 0.75
+      cached_input_per_mtok_usd: 0.02
+      cache_write_per_mtok_usd: 0.25
     max_output_tokens: 8192
-    pricing: {currency: null, pricing_source: null, verified_at: null}   # unverified: no price, no source
+    pricing: {currency: USD, pricing_source: "https://developers.openai.com/api/docs/pricing", verified_at: "2026-10-10"}
   # Gemini 3.1 Flash-Lite. Sources:
   #   model:   https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite
   #   pricing: https://ai.google.dev/gemini-api/docs/pricing   (Standard tier, text input; checked 2026-10-07)

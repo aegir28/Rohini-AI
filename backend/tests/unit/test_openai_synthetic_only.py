@@ -13,12 +13,11 @@ from typing import Any
 
 import httpx
 import pytest
-import yaml
 from pydantic import SecretStr, ValidationError
 
 from app.ai.factory import build_gateway
 from app.ai.gateway import AIGateway, GatewayConfig
-from app.ai.privacy_gate import require_permitted_provider
+from app.ai.privacy_gate import GateInputs, blockers, require_permitted_provider
 from app.ai.providers.openai import OpenAIProvider
 from app.ai.registry import ModelRegistry, ProviderPolicy
 from app.ai.status import activation_checklist
@@ -65,33 +64,57 @@ def synthetic_registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return path
 
 
-# ── the shipped registry keeps Luna off, whatever the flags say ───────────────────────────────────────────────
-def test_the_shipped_registry_keeps_luna_disabled_and_unpriced_and_openai_unverified() -> None:
+# ── the shipped registry: Luna is enabled and priced ONLY behind the synthetic-testing gate ───────────────────
+def test_the_shipped_registry_records_openai_as_synthetic_test_only_never_verified() -> None:
     registry = ModelRegistry.from_file(REGISTRY_FILE)
-    luna = yaml.safe_load(REGISTRY_FILE.read_text(encoding="utf-8"))["models"]["gpt-6-luna"]
-    assert luna["enabled"] is False and luna["priced"] is False
-    assert luna["input_per_mtok_usd"] == 0 and luna["output_per_mtok_usd"] == 0
-    assert luna["pricing"] == {"currency": None, "pricing_source": None, "verified_at": None}
     policy = registry.provider_policy("openai")
-    assert not policy.strictly_verified and not policy.synthetic_test_only
-    assert registry.configured("openai") == []
+    assert policy.synthetic_test_only and not policy.strictly_verified and not policy.permitted
+    assert policy.privacy_status == policy.retention_status == policy.training_status == "unverified"
+    assert not policy.verification_source and not policy.verified_at and not policy.approval_reference
+    assert {m.id for m in registry.configured("openai")} == {"gpt-6-luna"}
+    # In the real-data check it counts as unverified: the exception never reaches real data.
+    found = blockers(
+        GateInputs("real_data", "openai", total_budget_inr_positive=True, system_database_configured=True),
+        registry,
+    )
+    assert "active_provider_not_verified" in found
 
 
-@pytest.mark.parametrize("opt_in", [True, False])
-@pytest.mark.parametrize("data_mode", ["synthetic_only", "real_data"])
-def test_with_the_shipped_registry_openai_is_refused_in_every_configuration(
-    data_mode: str, opt_in: bool
+def test_the_default_provider_is_not_openai_and_the_blueprint_still_selects_gemini() -> None:
+    assert settings().ai_provider == "fake"
+    blueprint = (REGISTRY_FILE.parents[1] / "render.yaml").read_text(encoding="utf-8")
+    assert "{key: ADVISORAI_AI_PROVIDER, value: gemini}" in blueprint
+    assert "OPENAI_SYNTHETIC_ONLY" not in blueprint, "the blueprint never turns the OpenAI opt-in on"
+
+
+@pytest.mark.parametrize(
+    ("data_mode", "opt_in", "allowed"),
+    [
+        ("synthetic_only", True, True),  # the only way in
+        ("synthetic_only", False, False),
+        ("real_data", True, False),  # real data, even with the flag
+        ("real_data", False, False),
+    ],
+)
+def test_with_the_shipped_registry_openai_starts_only_for_synthetic_data_with_the_flag(
+    data_mode: str, opt_in: bool, allowed: bool
 ) -> None:
+    if allowed:
+        s = openai_settings(data_mode=data_mode, openai_synthetic_only=opt_in)
+        assert s.ai_provider == "openai" and s.synthetic_opt_in is True
+        return
     with pytest.raises(ValidationError) as caught:
         openai_settings(data_mode=data_mode, openai_synthetic_only=opt_in)
     assert LUNA_KEY not in str(caught.value), "the error never echoes the key"
 
 
-def test_the_shipped_registry_gives_the_gate_no_way_through() -> None:
+def test_the_shipped_registry_gives_the_gate_exactly_one_way_through() -> None:
     registry = ModelRegistry.from_file(REGISTRY_FILE)
-    with pytest.raises(AIConfigError) as caught:
-        require_permitted_provider("openai", registry, data_mode="synthetic_only", synthetic_opt_in=True)
-    assert caught.value.code == "provider_not_verified"
+    require_permitted_provider("openai", registry, data_mode="synthetic_only", synthetic_opt_in=True)
+    for data_mode, opt_in in (("synthetic_only", False), ("real_data", True), ("real_data", False)):
+        with pytest.raises(AIConfigError) as caught:
+            require_permitted_provider("openai", registry, data_mode=data_mode, synthetic_opt_in=opt_in)
+        assert caught.value.code == "provider_synthetic_testing_only"
 
 
 # ── startup: the rule as a matrix, against a registry that records openai as synthetic_test_only ──────────────
@@ -195,9 +218,23 @@ def test_the_factory_refuses_openai_without_the_opt_in_or_in_any_other_data_mode
             build_gateway(bypassed(synthetic_registry, **kwargs))
 
 
-def test_the_factory_with_the_shipped_registry_refuses_openai_even_with_both_conditions() -> None:
-    with pytest.raises(AIConfigError):
-        build_gateway(bypassed(REGISTRY_FILE, openai_synthetic_only=True))
+class NoSpend:
+    """A budget ledger with nothing spent (the factory refuses a live provider without one)."""
+
+    async def total_micro_usd(self) -> int:
+        return 0
+
+
+def test_the_factory_with_the_shipped_registry_builds_openai_only_with_both_conditions() -> None:
+    gateway = build_gateway(bypassed(REGISTRY_FILE, openai_synthetic_only=True), spend_reader=NoSpend())
+    assert gateway is not None
+    for kwargs in (
+        {"openai_synthetic_only": False},
+        {"openai_synthetic_only": True, "data_mode": "real_data"},
+        {"openai_synthetic_only": False, "data_mode": "real_data"},
+    ):
+        with pytest.raises(AIConfigError):
+            build_gateway(bypassed(REGISTRY_FILE, **kwargs), spend_reader=NoSpend())
 
 
 # ── gateway: allowed, blocked, and no request is ever sent when blocked ───────────────────────────────────────
@@ -243,11 +280,14 @@ def test_a_synthetic_test_only_state_is_never_verification() -> None:
 
 
 # ── readiness status ──────────────────────────────────────────────────────────────────────────────────────────
-def test_the_status_says_openai_is_refused_by_the_shipped_registry_and_never_enables_it() -> None:
-    names = {c.name: c for c in activation_checklist(settings(openai_synthetic_only=True))}
-    row = names["openai synthetic testing"]
-    assert row.ok is False and "refused" in row.detail
-    assert names["provider"].ok is False, "the flag is recorded without a provider switch"
+def test_the_status_reports_the_opt_in_without_switching_the_provider() -> None:
+    def row(**kw: object) -> Any:
+        return {c.name: c for c in activation_checklist(settings(**kw))}
+
+    on = row(openai_synthetic_only=True)
+    assert on["openai synthetic testing"].ok is True
+    assert on["provider"].ok is False, "the flag is recorded without a provider switch"
+    assert row()["openai synthetic testing"].ok is False
 
 
 def test_the_status_reports_the_opt_in_states_for_a_synthetic_registry(synthetic_registry: Path) -> None:
