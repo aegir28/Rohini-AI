@@ -171,7 +171,6 @@ def bypassed(registry_file: Path, **kw: object) -> Settings:
         ai_provider="openai",
         openai_api_key=SecretStr(LUNA_KEY),
         openai_api="responses",
-        openai_base_url="https://api.openai.com/v1",
         ai_reasoning_effort="low",
         openai_synthetic_only=False,
         gemini_synthetic_only=False,
