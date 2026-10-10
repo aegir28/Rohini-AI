@@ -23,7 +23,9 @@ from app.orchestration.journey_models import (
 from app.schemas.common import Rank
 
 # Short on purpose: a patient takes a few questions to the visit, not a long list.
-MAX_CURRENT = 5
+MAX_CURRENT = 5  # the default list is short: 3-5 questions
+MAX_CURRENT_HARD = 8  # more only for what is clinically necessary: a disagreement or differing records
+MUST_KEEP = frozenset({"specialist", "differing_records"})
 MAX_IMAGE_QUESTIONS = 3
 MANY_MEDICINES = 3  # from this many medicines, a question that would repeat per medicine becomes one
 _IMAGE_ASK = {
@@ -452,4 +454,8 @@ def build_questions(
     current.sort(key=lambda q: q.priority)
     second.sort(key=lambda q: q.priority)
     del sym_text
-    return current[:MAX_CURRENT] + second[:MAX_SECOND]
+    kept = current[:MAX_CURRENT]
+    room = MAX_CURRENT_HARD - len(kept)
+    # A disagreement or a difference between records is never dropped to meet the short-list target.
+    kept += [q for q in current[MAX_CURRENT:] if q.category in MUST_KEEP][: max(room, 0)]
+    return kept + second[:MAX_SECOND]

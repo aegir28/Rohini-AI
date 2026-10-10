@@ -8,18 +8,30 @@ real waiting (no virtual time) against a provider that hangs or keeps asking to 
 
 import asyncio
 import time
+from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from app.ai.ratelimit import WINDOW_S, RequestLimiter
 from app.ai.types import ModelRequest, ModelResponse, ProviderRateLimitedError
+from app.orchestration.policy import OrchestrationPolicy
 from tests.orch_support import Rig
 from tests.unit.test_all_specialists import IDS, artifacts, build
 from tests.unit.test_request_limiter import VirtualTime
 from tests.unit.test_specialist_resilience import TARGET, _run, advance_to_fanout
 
 pytestmark = pytest.mark.anyio
+
+_BLUEPRINT_ENV = {
+    e["key"]: e.get("value")
+    for e in yaml.safe_load((Path(__file__).resolve().parents[3] / "render.yaml").read_text())["services"][0][
+        "envVars"
+    ]
+}
+SHIPPED_RPM = int(_BLUEPRINT_ENV["ADVISORAI_AI_PROVIDER_REQUESTS_PER_MINUTE"])
+SHIPPED_CONCURRENT = int(_BLUEPRINT_ENV["ADVISORAI_AI_MAX_CONCURRENT_REQUESTS"])
 
 
 class Hangs:
@@ -120,7 +132,7 @@ async def test_collect_cannot_declare_an_item_not_run_while_its_result_is_being_
 
 
 # ── the request rate of the 51-specialist fan-out under the canary configuration ──────────────────────
-async def test_the_canary_fan_out_never_exceeds_12_requests_per_minute_or_2_in_flight() -> None:
+async def test_the_fan_out_never_exceeds_the_configured_rate_or_in_flight_bound() -> None:
     state = await build()
     rig = state.rig
     vt = VirtualTime()
@@ -131,7 +143,9 @@ async def test_the_canary_fan_out_never_exceeds_12_requests_per_minute_or_2_in_f
             await super()._take_rate_slot()
             granted.append(vt.now)
 
-    rig.service._gw._limiter = Recording(12, 2, clock=vt.clock, sleep=vt.sleep)
+    rpm = SHIPPED_RPM
+    cap = SHIPPED_CONCURRENT
+    rig.service._gw._limiter = Recording(rpm, cap, clock=vt.clock, sleep=vt.sleep)
     in_flight = peak = 0
     provider = rig.provider
     original = provider.complete
@@ -150,7 +164,7 @@ async def test_the_canary_fan_out_never_exceeds_12_requests_per_minute_or_2_in_f
     await advance_to_fanout(rig)
     plan = await rig.service.fanout_plan(rig.run_id, "specialist_fanout")
     max_parallel = plan.max_parallel
-    assert max_parallel == 2
+    assert max_parallel == cap == OrchestrationPolicy.from_file().limits.max_parallel_agents
     ids = [i.id for i in plan.items]
     for start in range(0, len(ids), max_parallel):  # n8n's batches of max_parallel items
         await asyncio.gather(
@@ -164,9 +178,9 @@ async def test_the_canary_fan_out_never_exceeds_12_requests_per_minute_or_2_in_f
     )
     assert len(granted) >= 51
     for t in granted:
-        assert len([g for g in granted if t <= g < t + WINDOW_S]) <= 12, (
-            "more than 12 requests in a 60 s window"
+        assert len([g for g in granted if t <= g < t + WINDOW_S]) <= rpm, (
+            "more requests in a 60 s window than the configured rate"
         )
-    assert peak <= 2
-    assert vt.now >= (len(granted) / 12 - 1) * WINDOW_S, "the rate limit, not speed, set the pace"
+    assert peak <= cap
+    assert vt.now >= (len(granted) / rpm - 1) * WINDOW_S, "the rate limit, not speed, set the pace"
     assert set(state.calls) == set(IDS)
