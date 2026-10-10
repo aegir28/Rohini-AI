@@ -1,6 +1,8 @@
 """The real-patient launch gate fails closed. No provider call, no database; reads the shipped checklist."""
 
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -16,7 +18,7 @@ def write(tmp_path: Path, data: object) -> Path:
     return p
 
 
-def good() -> dict:
+def good() -> dict[str, Any]:
     return {
         "owner_approval": {"approved": True, "approver": "A. Owner", "date": "2026-12-01"},
         "gates": [{"id": "g1", "status": "PASS_WITH_EVIDENCE", "evidence": "doc-123"}],
@@ -50,7 +52,9 @@ def test_a_complete_checklist_with_owner_approval_is_the_only_thing_that_opens_i
         (lambda d: d.update(gates=[]), "release_gates_missing"),
     ],
 )
-def test_any_incomplete_gate_or_missing_approval_keeps_it_closed(tmp_path: Path, mutate, code: str) -> None:  # type: ignore[no-untyped-def]
+def test_any_incomplete_gate_or_missing_approval_keeps_it_closed(
+    tmp_path: Path, mutate: Callable[[dict[str, Any]], object], code: str
+) -> None:
     data = good()
     mutate(data)
     assert code in blockers(write(tmp_path, data))
@@ -65,5 +69,5 @@ def test_a_missing_or_garbled_file_is_a_blocker(tmp_path: Path) -> None:
 
 def test_real_data_mode_is_refused_while_the_shipped_checklist_is_open() -> None:
     with pytest.raises(ValidationError) as err:
-        Settings(data_mode="real_data", _env_file=None)  # type: ignore[call-arg]
+        Settings(data_mode="real_data", _env_file=None)
     assert "real data is refused" in str(err.value)  # by the provider gate first, then the checklist
