@@ -80,11 +80,12 @@ def test_the_shipped_registry_records_openai_as_synthetic_test_only_never_verifi
     assert "active_provider_not_verified" in found
 
 
-def test_the_default_provider_is_not_openai_and_the_blueprint_still_selects_gemini() -> None:
+def test_the_default_provider_is_not_openai_and_the_blueprint_selects_openai_with_the_opt_in() -> None:
     assert settings().ai_provider == "fake"
     blueprint = (REGISTRY_FILE.parents[1] / "render.yaml").read_text(encoding="utf-8")
-    assert "{key: ADVISORAI_AI_PROVIDER, value: gemini}" in blueprint
-    assert "OPENAI_SYNTHETIC_ONLY" not in blueprint, "the blueprint never turns the OpenAI opt-in on"
+    assert "{key: ADVISORAI_AI_PROVIDER, value: openai}" in blueprint
+    assert '{key: ADVISORAI_OPENAI_SYNTHETIC_ONLY, value: "true"}' in blueprint
+    assert "{key: ADVISORAI_DATA_MODE, value: synthetic_only}" in blueprint
 
 
 @pytest.mark.parametrize(

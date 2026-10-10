@@ -1,4 +1,4 @@
-"""The Render blueprint names Gemini (pinned model, synthetic-only) and nothing else as the AI provider."""
+"""The Render blueprint names OpenAI Luna (synthetic-only opt-in) and nothing else as the AI provider."""
 
 from pathlib import Path
 from typing import Any
@@ -14,13 +14,13 @@ def env() -> dict[str, dict[str, Any]]:
     return {e["key"]: e for e in svc["envVars"]}
 
 
-def test_provider_is_gemini_with_the_registry_model_and_synthetic_only() -> None:
+def test_provider_is_openai_luna_synthetic_only_and_gemini_is_not_configured() -> None:
     e = env()
-    assert e["ADVISORAI_AI_PROVIDER"]["value"] == "gemini"
-    assert e["GEMINI_MODEL"]["value"] == "gemini-3.1-flash-lite"
-    assert "gemini-3.1-flash-lite" in REGISTRY.read_text()
-    assert e["ADVISORAI_GEMINI_SYNTHETIC_ONLY"]["value"] == "true"
+    assert e["ADVISORAI_AI_PROVIDER"]["value"] == "openai"
+    assert e["ADVISORAI_OPENAI_SYNTHETIC_ONLY"]["value"] == "true"
     assert e["ADVISORAI_DATA_MODE"]["value"] == "synthetic_only"
+    assert "gpt-6-luna" in REGISTRY.read_text()
+    assert not [k for k in e if "GEMINI" in k], "no Gemini variable: no silent fallback target"
 
 
 def test_the_key_is_a_dashboard_secret_and_no_other_provider_or_local_url_is_configured() -> None:
