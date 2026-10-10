@@ -23,7 +23,7 @@ from app.orchestration.journey_models import (
 from app.schemas.common import Rank
 
 # Short on purpose: a patient takes a few questions to the visit, not a long list.
-MAX_CURRENT = 10
+MAX_CURRENT = 5
 MAX_IMAGE_QUESTIONS = 3
 MANY_MEDICINES = 3  # from this many medicines, a question that would repeat per medicine becomes one
 _IMAGE_ASK = {
@@ -35,7 +35,7 @@ _IMAGE_ASK = {
     "ultrasound": "Could this image be reviewed formally by a doctor who reads such images, and does the area described matter for my care?",
     "unknown": "Could you review this image with me and tell me whether it matters for my care?",
 }
-MAX_SECOND = 6
+MAX_SECOND = 3
 MAX_REVIEW_QUOTES = 2  # "One review raised this" questions: only the top few, never one per finding
 
 

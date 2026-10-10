@@ -23,7 +23,7 @@ limits:
   # n8n runs this many specialist items at once (all of them still run, in more waves). 2 is the canary value: with the
   # provider limiter at 12 requests/minute (render.yaml) it keeps the free-tier model under its assumed 15 RPM. On a
   # paid tier raise this together with ADVISORAI_AI_PROVIDER_REQUESTS_PER_MINUTE.
-  max_parallel_agents: 2
+  max_parallel_agents: 4
   # Cross-agent review needs at least this many usable specialist reports; fewer skips it with a note.
   min_specialists_for_cross_review: 2
   max_documents: 30
@@ -35,7 +35,7 @@ specialists:
   minimum_capability_status: structural
   # Every enabled specialist reviews every case (all 51 of registry/agents.yaml). The router still records which ones the
   # case's signals point to; it never removes one. Work items run through the bounded fan-out (limits.max_parallel_agents).
-  plan: all_enabled
+  plan: routed
   # One bounded re-ask of the same specialist when its answer fails validation (never a relaxed validator).
   max_validation_retries: 1
   # One specialist work item. n8n waits `item_timeout_seconds`; the backend stops itself 20 s earlier, so it always
