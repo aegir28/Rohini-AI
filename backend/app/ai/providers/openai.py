@@ -34,6 +34,7 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import SecretStr
 
+from app.ai.image_convert import for_vision_api
 from app.ai.types import (
     ModelRequest,
     ModelResponse,
@@ -59,6 +60,12 @@ def _safe_id(value: object) -> str | None:
 
 def _non_negative_int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def _data_url(mime_type: str, data: bytes) -> str:
+    """The image as a base64 data URL; HEIC/HEIF is converted to JPEG first (OpenAI rejects them)."""
+    mime_type, data = for_vision_api(mime_type, data)
+    return f"data:{mime_type};base64,{base64.b64encode(data).decode('ascii')}"
 
 
 def _usage(tokens_in: int, tokens_out: int, details: object) -> Usage:
@@ -127,11 +134,7 @@ class OpenAIProvider:
             return items
         # Images ride on the last user turn as base64 data URLs; the bytes exist only inside this payload.
         parts: list[dict[str, Any]] = [
-            {
-                "type": "input_image",
-                "image_url": f"data:{img.mime_type};base64,{base64.b64encode(img.data).decode('ascii')}",
-            }
-            for img in request.images
+            {"type": "input_image", "image_url": _data_url(img.mime_type, img.data)} for img in request.images
         ]
         for item in reversed(items):
             if item["role"] == "user":
@@ -280,13 +283,7 @@ class OpenAIChatProvider(OpenAIProvider):
             return messages
         # Images ride on the last user turn as base64 data URLs; the bytes exist only inside this payload.
         parts: list[dict[str, Any]] = [
-            {
-                "type": "image_url",
-                "image_url": {
-                    "url": f"data:{img.mime_type};base64,{base64.b64encode(img.data).decode('ascii')}",
-                    "detail": "high",
-                },
-            }
+            {"type": "image_url", "image_url": {"url": _data_url(img.mime_type, img.data), "detail": "high"}}
             for img in request.images
         ]
         for message in reversed(messages):
