@@ -16,6 +16,7 @@ establishes the structure, with fixed-text summaries.
 import re
 
 from app.evidence.contracts import EvidenceItem
+from app.orchestration.conflict_text import clip
 from app.orchestration.wire import make
 from app.schemas.common import SpecialistId
 from app.schemas.cross_review import (
@@ -85,7 +86,7 @@ def cross_review(
             make(
                 MatrixRow,
                 id=f"mx_rec_{n}",
-                topic=f"What the record says: {fact_text.get(ref, ref)[:140]}",
+                topic=f"What the record says: {clip(fact_text.get(ref, ref), 140)}",
                 cells=cells,
                 relationship=relationship,
                 summary=f"Cited by {len(by_agent)} perspectives. Verification: "
@@ -106,7 +107,7 @@ def cross_review(
                 make(
                     MatrixRow,
                     id=f"mx_con_{report.specialist}_{con.id}",
-                    topic=con.description[:160] or "Two parts of the record conflict",
+                    topic=clip(con.description, 160) or "Two parts of the record conflict",
                     cells={report.specialist: "flags_issue"},
                     relationship="disagreement",
                     summary="A perspective found these parts of the record in conflict. Both are kept.",
@@ -129,7 +130,7 @@ def cross_review(
             make(
                 MatrixRow,
                 id=f"mx_gap_{n}",
-                topic=f"Missing: {text}"[:160],
+                topic=clip(f"Missing: {text}", 160),
                 cells={a: "flags_issue" for a in agents},
                 relationship="missing_info",
                 summary=f"Raised by {len(set(agents))} perspective(s). The record does not contain it.",
@@ -148,7 +149,7 @@ def cross_review(
                     make(
                         MatrixRow,
                         id=f"mx_med_{agent}_{concern.id}",
-                        topic=concern.statement[:160],
+                        topic=clip(concern.statement, 160),
                         cells={agent: "flags_issue"},
                         relationship="medication_conflict",
                         summary="A medication review concern backed by the record or a registered source.",

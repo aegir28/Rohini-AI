@@ -60,7 +60,7 @@ describe("matching a typed message to a part of the case", () => {
 describe("what the conversation shows", () => {
   it("follows the case status", () => {
     const stage = (s: Parameters<typeof conversationStage>[0], docs: number, done = false) => conversationStage(s, docs, done);
-    expect(stage("draft", 0)).toMatchObject({ canAddReports: true, canReview: false });
+    expect(stage("draft", 0)).toMatchObject({ canAddReports: true, canReview: true }); // reports are optional
     expect(stage("awaiting_upload", 2)).toMatchObject({ canAddReports: true, canReview: true });
     expect(stage("processing", 2)).toMatchObject({ canAddReports: false, reviewing: true, hasResults: false });
     expect(stage("failed", 2)).toMatchObject({ failed: true, hasResults: false });

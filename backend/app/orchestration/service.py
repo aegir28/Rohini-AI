@@ -42,6 +42,7 @@ from app.docintel.contracts import (
     PageText,
     TextExtractor,
     drop_unverified,
+    salvage_snippets,
     verify_provenance,
 )
 from app.docintel.extract import ExtractionError, PypdfTextExtractor
@@ -168,6 +169,8 @@ def _violation_summary(violations: list[Violation]) -> str:
 
 
 MAX_DOC_BYTES = 15 * 1024 * 1024
+# A full question list is longer than the gateway default (1024): a list cut off mid-way is not valid JSON.
+QUESTIONS_MAX_OUTPUT_TOKENS = 3000
 MAX_PAGE_CHARS = 6000
 MAX_DOC_CHARS = 24000
 MAX_PARALLEL_IMAGES = 3
@@ -255,6 +258,7 @@ class OrchestrationService:
         self._sleep = sleep
         # Specialist items running in THIS process, and when each run's fan-out started (see `_specialist_item`).
         self._inflight: set[tuple[uuid.UUID, str]] = set()
+        self._stage_locks: dict[tuple[uuid.UUID, str], list[Any]] = {}  # (lock, callers) per running stage
         self._fanout_started: dict[tuple[uuid.UUID, str], float] = {}
         self._extractor, self._storage, self._prompts = extractor, storage, prompts or PromptStore()
         if unknown := registry.unknown_signals(extractor.signal_names):
@@ -331,6 +335,21 @@ class OrchestrationService:
         return flags
 
     async def run_stage(self, run_id: uuid.UUID, stage_id: str) -> StageResult:
+        """Run one stage once. n8n retries a call that timed out while the first call is still working, so two
+        calls for the same stage can overlap: the second waits for the first and then returns its stored result,
+        instead of running the stage (and calling, and paying for, the model) a second time."""
+        key = (run_id, stage_id)
+        entry = self._stage_locks.setdefault(key, [asyncio.Lock(), 0])
+        entry[1] += 1
+        try:
+            async with entry[0]:
+                return await self._run_stage(run_id, stage_id)
+        finally:
+            entry[1] -= 1
+            if entry[1] == 0:
+                self._stage_locks.pop(key, None)
+
+    async def _run_stage(self, run_id: uuid.UUID, stage_id: str) -> StageResult:
         run = await self._run(run_id)
         wf = await self._definition(run)
         try:
@@ -764,7 +783,7 @@ class OrchestrationService:
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         total, dropped = 0, 0
-        prompt = load("fact_extraction", 3)
+        prompt = load("fact_extraction", 4)
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
             if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is not None:
                 continue
@@ -816,15 +835,35 @@ class OrchestrationService:
                 }
                 facts.append(ExtractedFact.model_validate({k: v for k, v in raw.items() if v is not None}))
             batch = ExtractionBatch(doc_id=art.key, facts=facts)
+            # A quote the model joined from lines that are not neighbours is re-quoted from the page by code (an
+            # exact, contiguous piece of it); the strict check below still decides, and a fact it rejects is
+            # counted and reported, never silently lost.
+            batch, repaired = salvage_snippets(batch, text)
             kept = drop_unverified(batch, verify_provenance(batch, text))
             total += len(kept.facts)
             dropped += len(batch.facts) - len(kept.facts)
             await self._store.put_artifact(
                 run.id, FACTS_ARTIFACT, art.key, "extraction_batch.v1", "ok", _dump(kept)
             )
+            await self._store.put_artifact(
+                run.id,
+                "extraction_stats",
+                art.key,
+                "extraction_stats.v1",
+                "ok",
+                {"returned": len(batch.facts), "kept": len(kept.facts), "repaired": repaired},
+            )
         if total == 0 and not await self._store.list_artifacts(run.id, FACTS_ARTIFACT):
             raise StageError("no_facts_extracted")
         return "ok", None, {"facts": total, "dropped_unverified": dropped}, {}
+
+    async def _facts_not_verified(self, run: RunRecord) -> int:
+        """How many details the model read from the person's documents that failed the exact-quote check and so
+        were left out (the number is shown in the report: a result may be in a document and still be missing)."""
+        lost = 0
+        for art in await self._store.list_artifacts(run.id, "extraction_stats"):
+            lost += max(0, int(art.payload.get("returned", 0)) - int(art.payload.get("kept", 0)))
+        return lost
 
     async def _images(self, run: RunRecord) -> list[image_evidence.ImageEvidence]:
         return [
@@ -1650,6 +1689,7 @@ class OrchestrationService:
                     system=load("questions").text,
                     segments=[PromptSegment(body, "free_text")],
                     task="questions",
+                    max_output_tokens=QUESTIONS_MAX_OUTPUT_TOKENS,
                     context=self._ctx(run, "personalized_questions", "questions.personal"),
                 )
             )
@@ -1657,7 +1697,10 @@ class OrchestrationService:
         except GatewayError as exc:
             status, code = "unavailable", f"questions_{exc.args[0]}"
         journey = await self._journey(run)
-        final = questions.combine(journey.questions, kept, syn.synthesis, str(run.id))
+        ctx = await self._load(run, "case_context", CaseContext)
+        final = questions.combine(
+            journey.questions, kept, syn.synthesis, str(run.id), [m.name for m in ctx.case.medications]
+        )
         await self._store.put_artifact(
             run.id, "questions", "-", "questions.v1", "ok", {"questions": [_dump(q) for q in final]}
         )
@@ -1679,6 +1722,7 @@ class OrchestrationService:
             unreadable_documents=ctx.unreadable_documents,
             missing_info_branch=self._missing_info(ctx),
             removed_claims=sum(1 for c in ver.claims if c.removed),
+            facts_not_verified=await self._facts_not_verified(run) + ctx.unverified_facts_dropped,
         )
         await self._save(run, "run_summary", summary, "run_summary.v1")
         journey = await self._journey(run)

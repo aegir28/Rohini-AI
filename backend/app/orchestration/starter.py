@@ -13,12 +13,19 @@ from app.auth.dependencies import CurrentUser
 from app.core.errors import AppError
 from app.db import cases as case_repo
 from app.db.database import Database
+from app.orchestration import own_description
 from app.orchestration.contracts import OrchestrationStart
 from app.orchestration.n8n_client import N8nClient, OrchestratorUnavailableError
 from app.orchestration.store import OrchestrationStore
 from app.orchestration.workflows import WorkflowConfigError, WorkflowRegistry
 from app.schemas.errors import ErrorCode
 from app.services.cases import case_not_found
+
+
+def has_written_description(case: case_repo.CaseRow) -> bool:
+    """Whether the person's own words are long enough to review (the same minimum the pipeline applies)."""
+    parts = [case.concern.strip(), (case.proposed_treatment or "").strip()]
+    return len(" ".join(p for p in parts if p)) >= own_description.MIN_CHARS
 
 
 class AnalysisStarter:
@@ -36,7 +43,8 @@ class AnalysisStarter:
         baseline_run_id: uuid.UUID | None = None,
     ) -> tuple[uuid.UUID, bool]:
         async with self._db.user_session(user) as conn:
-            if await case_repo.get_case(conn, user.user_id, case_id) is None:
+            case = await case_repo.get_case(conn, user.user_id, case_id)
+            if case is None:
                 raise case_not_found()
             ready = (
                 await conn.execute(
@@ -60,7 +68,10 @@ class AnalysisStarter:
                     {"c": case_id, "o": user.user_id},
                 )
             ).first()
-        if ready < 1:
+        # A document is optional for a standard review: the person's own written description is evidence enough
+        # to start (the pipeline reads it as its own source and the report says it rests on nothing else). A
+        # second-opinion comparison still needs the second doctor's document.
+        if ready < 1 and not (workflow != "second_opinion" and has_written_description(case)):
             message = (
                 "Add the second doctor's document before comparing."
                 if workflow == "second_opinion"

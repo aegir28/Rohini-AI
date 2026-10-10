@@ -17,6 +17,7 @@ from itertools import pairwise
 from app.docintel.normalize import NormalizedFact
 from app.orchestration import clinical_context as cc
 from app.orchestration import image_crosscheck
+from app.orchestration.conflict_text import restates
 from app.orchestration.contracts import CaseContext
 from app.orchestration.image_evidence import ImageEvidence, definitive_claim, unsupported_image_statement
 from app.orchestration.journey_models import (
@@ -51,6 +52,10 @@ MAX_HIGH_SPECIALIST_FINDINGS = 16  # a hard ceiling for high-importance groups; 
 # Section 5 (missing information) shows at most this many items. Every perspective may list what it wishes it had
 # seen, and 51 of them together would bury the few gaps that matter; the rest are named in one closing line.
 MAX_MISSING_ITEMS = 10
+MAX_GAP_PRIORITIES = (
+    3  # missing-information lines shown among the priorities (the full list is its own section)
+)
+MAX_REVIEW_MISSING = 3  # new missing lines a reviewer's synthesis may add after the ranked list
 _FILLER = frozenset(
     [
         "a",
@@ -203,6 +208,33 @@ def cap(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+_FREQUENCY_WORDS = re.compile(
+    r"\b(once|twice|thrice|daily|weekly|nightly|hourly|every|per day|a day|times|at night|bd|bid|od|tds|qid)\b",
+    re.IGNORECASE,
+)
+
+
+def dose_and_frequency(dose: str | None, freq: str | None) -> tuple[str | None, str | None]:
+    """The dose and the frequency as the record wrote them, without the same words twice.
+
+    An extracted "dose" that is really a schedule ("twice daily") is a frequency: it is moved there, never
+    shown as a dose, and never repeated beside an identical frequency. Nothing is invented: if the record has
+    no strength, the dose stays empty ("not written")."""
+    dose = dose.strip() if dose and dose.strip() else None
+    freq = freq.strip() if freq and freq.strip() else None
+    if (
+        dose
+        and _FREQUENCY_WORDS.search(dose)
+        and not re.search(r"\d\s*(mg|mcg|g|ml|iu|units?)\b", dose, re.I)
+    ):
+        if freq is None or freq.lower() == dose.lower():
+            return None, dose
+        return None, f"{dose}; {freq}" if dose.lower() not in freq.lower() else freq
+    if dose and freq and freq.lower() in dose.lower():
+        return dose, None  # the dose text already carries the schedule
+    return dose, freq
+
+
 def text_key(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]+", " ", text.lower()).split())
 
@@ -214,6 +246,44 @@ def near_duplicate(a: str, b: str) -> bool:
     x, y = _content_words(a), _content_words(b)
     shared = x & y
     return len(shared) >= 2 and len(shared) / min(len(x), len(y)) >= 0.75
+
+
+_SENTENCE = re.compile(
+    r"^(no|not|there is no|there are no|the records?|the record)\b|\b(do|does|did|is|are|was|were|has|have)\s+not\b|"
+    r"\b(is|are|was|were|has|have)\s+(documented|recorded|included|shown|written|stated|listed|available|given|"
+    r"mentioned|reported|clear)\b",
+    re.I,
+)
+
+
+def is_sentence_like(text: str) -> bool:
+    """A statement ("No stress test is documented") rather than the name of a thing that can be looked for."""
+    return bool(_SENTENCE.search(text)) or len(text.split()) > 14
+
+
+_SAMPLE_DATE = re.compile(r"\b(sample|specimen|collect|report date|reported)", re.I)
+_NEGATION = re.compile(r"\b(no|not|never|without|denies|deny|none|unclear|unknown|cannot|can't)\b", re.I)
+
+
+def covered_by(text: str, pool: Collection[str], threshold: float = 0.75) -> bool:
+    """Whether (nearly) every content word of `text` is already said by the texts in `pool`: a restatement, not a
+    new point. Text with a negation is never covered ("no chest pain" is not "chest pain"); at least three
+    content words are needed, so a short, specific statement is never dropped."""
+    words = _content_words(text)
+    if len(words) < 3 or _NEGATION.search(text):
+        return False
+    have: set[str] = set()
+    for t in pool:
+        have |= _content_words(t)
+    return len(words & have) / len(words) >= threshold
+
+
+_INTERPRETIVE = re.compile(
+    r"\b(suggest\w*|may|might|could|risk\w*|important|concern\w*|associated|indicat\w*|likely|possible|because|"
+    r"contradict\w*|conflict\w*|differ\w*|however|but)\b",
+    re.I,
+)
+_REVIEWER_RAISED = ("j_persp_", "medconcern_")  # ids of points a reviewer rated a material concern
 
 
 def _content_words(text: str) -> set[str]:
@@ -237,7 +307,11 @@ def _plural_word(word: str) -> bool:
 
 def similar(a: str, b: str) -> bool:
     x, y = set(text_key(a).split()), set(text_key(b).split())
-    return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.8
+    if not (x and y) or len(x & y) / min(len(x), len(y)) < 0.8:
+        return False
+    # Different numbers mean different facts ("20 mg and 40 mg" versus "500 mg and 1000 mg"), not a repeat.
+    nx, ny = {w for w in x if w.isdigit()}, {w for w in y if w.isdigit()}
+    return not (nx and ny and nx != ny)
 
 
 def ev(fact_id: str) -> str:
@@ -325,6 +399,22 @@ class _Builder:
         self.symptom_groups: list[str] = []
         self.dropped_image_claims = 0
         self._dropped_image_texts: set[str] = set()
+
+    def _restated_record_node(self, statement: str, *, strict: bool) -> JourneyNode | None:
+        """The records-section entry that already says all of `statement`, if it only restates a record fact.
+        A sentence that interprets ("suggests", "may", "risk", "important") is a finding, never a restatement."""
+        if _INTERPRETIVE.search(statement):
+            return None
+        pool = [
+            n
+            for n in self.nodes
+            if n.section in (S_SUMMARY, S_RECORDS, S_MEDICINES, S_TESTS, S_SYMPTOMS)
+            and n.kind == "patient_fact"
+        ]
+        if not covered_by(statement, [n.text for n in pool], 0.9 if strict else 0.75):
+            return None
+        words = _content_words(statement)
+        return max(pool, key=lambda n: len(words & _content_words(n.text)), default=None)
 
     def drop_image_claim(self, text: str) -> None:
         """Count a sentence about an image that was left out (the same sentence reaching us twice counts once)."""
@@ -481,14 +571,15 @@ class _Builder:
             rec, own = by_key[key]["rec"], by_key[key]["own"]
             m, f = (rec or own)[0]
             source = "both" if rec and own else ("records" if rec else "description")
-            phrase = " ".join(p for p in (m.name, m.dose, m.freq.lower() if m.freq else None) if p)
+            m_dose, m_freq = dose_and_frequency(m.dose, m.freq)
+            phrase = " ".join(p for p in (m.name, m_dose, m_freq.lower() if m_freq else None) if p)
             evidence = [ev(x.fact_id) for _, x in rec + own]
             missing = [
                 label
                 for label, present in (
                     ("the reason it is used", m.indication),
-                    ("the dose", m.dose),
-                    ("how often it is taken", m.freq),
+                    ("the dose", m_dose),
+                    ("how often it is taken", m_freq),
                     ("how long it has been taken", m.duration),
                 )
                 if not present
@@ -520,8 +611,8 @@ class _Builder:
                 missing=missing,
                 absent_tests=absent,
                 reason=m.indication,
-                dose=m.dose,
-                freq=m.freq,
+                dose=m_dose,
+                freq=m_freq,
                 fact=f.fact_id,
                 conflict=conflict,
             )
@@ -529,8 +620,8 @@ class _Builder:
             not_written = "Not written in your records"
             meta = {
                 "medicine": m.name,
-                "dose": m.dose or not_written,
-                "frequency": m.freq or not_written,
+                "dose": m_dose or not_written,
+                "frequency": m_freq or not_written,
                 "duration": m.duration or not_written,
                 "reason": m.indication or not_written,
                 "reason_documented": "yes" if m.indication else "no",
@@ -588,6 +679,19 @@ class _Builder:
                     card.evidence,
                 )
 
+    def _document_date(self, fact: NormalizedFact) -> str:
+        """The sample or report date written in the same document, for a result whose own row carries none. Only
+        when the document states exactly one such date: the date is shown as the document's, never as the row's."""
+        found = {
+            f.date.text
+            for f in self.facts.values()
+            if f.doc_id == fact.doc_id
+            and f.category == "encounter"
+            and f.date.text
+            and _SAMPLE_DATE.search(f.label)
+        }
+        return f"{found.pop()} (the sample date written in the same document)" if len(found) == 1 else ""
+
     # ═══ 4. tests ═══
     def tests(self) -> None:
         inv = self.case.investigations
@@ -634,7 +738,7 @@ class _Builder:
                 meta = {
                     "test": it.name,
                     "result": result,
-                    "date": it.date or "No date in the records",
+                    "date": it.date or self._document_date(fact) or "No date in the records",
                     "why": why,
                     "relation": relation,
                     "quote": fact.snippet,
@@ -782,6 +886,8 @@ class _Builder:
                         f"{'Have' if plural else 'Has'} my {short} been checked recently, "
                         "and what did it show?"
                         if info
+                        else f"Is this available, and what does it show: {short}?"
+                        if is_sentence_like(short)
                         else f"I could not find {short} in my records. "
                         + (
                             "Are they available, and what do they show?"
@@ -793,7 +899,13 @@ class _Builder:
                 },
             )
             are = "are" if plural else "is"
-            issue = (priority, _sentence(f"Your {short} {are} not in your records"), why, [node_id])
+            if re.match(
+                r"(?i)(an?|the|any|some)\s", short
+            ):  # "a physical examination ..." is not "Your a ..."
+                lead_in = f"{short[0].upper()}{short[1:]} {are} not in your records"
+            else:
+                lead_in = f"Your {short} {are} not in your records"
+            issue = (priority, _sentence(lead_in), why, [node_id])
             # Rank: what the plan marked mandatory, what a medicine needs watched, what several perspectives
             # raised, then priority, then the order they were first raised in.
             rank = (
@@ -1117,6 +1229,14 @@ class _Builder:
                     continue
                 pid = f"persp_{r.specialist}_{f.id}"
                 rank = {"high": 0, "medium": 1, "low": 2}[f.importance]
+                restated = self._restated_record_node(f.statement, strict=rank == 0)
+                if restated is not None:
+                    # Only repeats what the records section already says ("The patient is taking X, Y and Z"):
+                    # it adds no finding. Its source is kept on that entry, so it stays traceable, not lost.
+                    self.nodes[self.nodes.index(restated)] = restated.model_copy(
+                        update={"derived_from": [*restated.derived_from, pid]}
+                    )
+                    continue
                 hit = next((i for i, m in enumerate(merged) if similar(m[0], f.statement)), None)
                 if hit is None:
                     merged.append((f.statement, rank, [r.name], [pid]))
@@ -1212,19 +1332,44 @@ class _Builder:
         # make one entry.
         if self.inp.cross:
             seen_topics: list[str] = []
+            med_names = [m.name for m in self.ctx.case.medications]
+            # Conflicts already shown (in the records section or above): a reviewer's restatement of one is no news.
+            shown_conflicts: list[str] = [c.description for c in self.ctx.conflicts]
             for row in self.inp.cross.rows:
                 if row.relationship not in ("disagreement", "medication_conflict"):
                     continue
-                if any(similar(row.topic, t) for t in seen_topics):
+                reported = row.id.startswith(("mx_con_", "mx_med_"))
+                if reported and restates(row.topic, shown_conflicts, med_names):
                     continue
+                if any(similar(row.topic, t) or near_duplicate(row.topic, t) for t in seen_topics):
+                    continue
+                if row.id.startswith("mx_rec_") and any(
+                    r2.id.startswith("mx_con_") and set(r2.item_ids) & set(row.item_ids)
+                    for r2 in self.inp.cross.rows
+                ):
+                    continue  # the reported contradiction below already covers this record fact
                 seen_topics.append(row.topic)
+                if reported:
+                    shown_conflicts.append(row.topic)
                 high = row.relationship == "medication_conflict"
                 topic = row.topic.strip().rstrip(".")
+                already = any(
+                    set(row.item_ids) & set(c.fact_ids) or similar(topic, c.description)
+                    for c in self.ctx.conflicts
+                )
+                if already and row.relationship == "disagreement" and row.id.startswith("mx_rec_"):
+                    # The same conflict is already shown once in the records section; repeating it per
+                    # medicine adds length, not information. The cross-review row itself is untouched.
+                    continue
                 self.add(
                     _node(
                         f"j_{row.id}",
                         S_SPECIALISTS,
-                        _sentence(f"The reviews differ: {lower_first(topic)}. Both views are kept"),
+                        _sentence(
+                            f"A review found a conflict in your records: {lower_first(topic)}. Both views are kept"
+                            if reported
+                            else f"The reviews differ: {lower_first(topic)}. Both views are kept"
+                        ),
                         "interpretation",
                         [row.id],
                         flag="disagreement",
@@ -1232,14 +1377,14 @@ class _Builder:
                         meta={"outcome": "disagreement", "topic": topic},
                     )
                 )
-                already = any(
-                    set(row.item_ids) & set(c.fact_ids) or similar(topic, c.description)
-                    for c in self.ctx.conflicts
-                )
                 if not already:  # a conflict in the records is already an issue of its own
                     self.issue(
                         "high" if high else "medium",
-                        _sentence(f"The reviews differ: {lower_first(topic)}"),
+                        _sentence(
+                            f"A review found a conflict in your records: {lower_first(topic)}"
+                            if reported
+                            else f"The reviews differ: {lower_first(topic)}"
+                        ),
                         "SevoAI does not choose between them; ask a doctor to explain.",
                         [f"j_{row.id}"],
                     )
@@ -1285,19 +1430,51 @@ class _Builder:
             "uncertainty": S_SAFETY,
             "proposal": S_SYMPTOMS,
         }
+        image_fact_ids = {i.fact_id for i in self.img_facts}
+        # Claims a perspective built on an image: a definitive statement derived from one is refused even when the
+        # sentence never says "photo" (an image cannot support a diagnosis or a certainty).
+        image_claims = {
+            f"cl_{r.specialist}_{f.id}"
+            for r in self.reports
+            for f in r.findings
+            if set(f.fact_refs) & image_fact_ids
+        }
+        review_missing = 0
         for item in self.inp.synthesis.items:
             section = target.get(item.group)
             if section is None:
                 continue
-            if unsupported_image_statement(item.text):
+            if unsupported_image_statement(item.text) or (
+                set(item.derived_from) & image_claims and definitive_claim(item.text)
+            ):
                 self.drop_image_claim(item.text)
                 continue
             twin = next((n for n in self.nodes if similar(item.text, n.text)), None)
+            if twin is None and item.group in ("fact", "missing", "uncertainty"):
+                # Said again in other words: fold it into the entry that already says it (its source is kept) so
+                # the report states each point once. Only restatements are folded; a new point is never dropped.
+                pool_sections = {
+                    "fact": (S_SUMMARY, S_RECORDS, S_MEDICINES, S_TESTS, S_SYMPTOMS),
+                    "missing": (S_MISSING, S_MEDICINES),
+                    "uncertainty": (S_SAFETY,),
+                }[item.group]
+                pool_nodes = [n for n in self.nodes if n.section in pool_sections]
+                if item.group == "missing":
+                    twin = next((n for n in pool_nodes if near_duplicate(item.text, n.text)), None)
+                if twin is None and covered_by(item.text, [n.text for n in pool_nodes]):
+                    twin = next(
+                        (
+                            n
+                            for n in pool_nodes
+                            if len(_content_words(item.text) & _content_words(n.text)) >= 2
+                        ),
+                        pool_nodes[0] if pool_nodes else None,
+                    )
             if twin is not None:
                 # Already said, in the words of the record: the reviewer's item is kept as a source of that entry,
                 # so what it traces to (and the questions about it) stay reachable.
                 if (
-                    item.group in ("missing", "uncertainty", "disagreement")
+                    item.group in ("fact", "missing", "uncertainty", "disagreement")
                     and item.id not in twin.derived_from
                 ):
                     self.nodes[self.nodes.index(twin)] = twin.model_copy(
@@ -1312,6 +1489,16 @@ class _Builder:
                 continue
             meta = {"from": "review", "group": item.group}
             if section == S_MISSING:
+                review_missing += 1
+                if review_missing > MAX_REVIEW_MISSING:
+                    # Beyond the first few, further "not in your records" lines are folded into the closing
+                    # "N more details" entry (their source ids are kept there).
+                    more = next((n for n in self.nodes if n.id == "gap_more"), None)
+                    if more is not None:
+                        self.nodes[self.nodes.index(more)] = more.model_copy(
+                            update={"derived_from": [*more.derived_from, item.id]}
+                        )
+                        continue
                 # A missing item is shown as a card (what, why, what it affects, what to ask): a reviewer's item
                 # gets the same fields, worded only from what the reviewer wrote.
                 meta |= {
@@ -1657,8 +1844,28 @@ class _Builder:
 
     # ═══ 8. priority list ═══
     def priorities(self) -> None:
-        ranked = sorted(enumerate(self.issues), key=lambda p: (_PRIORITY_ORDER[p[1][0]], p[0]))[:MAX_ISSUES]
-        for n, (_, (priority, text, why, derived)) in enumerate(ranked, start=1):
+        # Within one priority, a point a reviewer rated a material concern comes before a routine record
+        # discrepancy or a missing detail, so it is neither pushed down the list nor cut by the cap. This orders by
+        # the reviewers' own importance label; it is NOT clinical triage (see docs/report-quality-and-regression.md).
+        def tier(derived: Sequence[str]) -> int:
+            return 0 if any(d.startswith(_REVIEWER_RAISED) for d in derived) else 1
+
+        ranked = sorted(
+            enumerate(self.issues), key=lambda p: (_PRIORITY_ORDER[p[1][0]], tier(p[1][3]), p[0])
+        )[:MAX_ISSUES]
+        shown_gaps = 0
+        kept: list[tuple[int, tuple[Priority, str, str, list[str]]]] = []
+        for pair in ranked:
+            text = pair[1][1]
+            if "not in your records" in text or "No reason" in text:
+                # "Not in your records" lines are already listed, one by one, in the missing-information section
+                # (each with its question). Priorities lists only the few that rank highest, so real concerns are
+                # not buried under a long copy of that list. Nothing is deleted: the section keeps every item.
+                shown_gaps += 1
+                if shown_gaps > MAX_GAP_PRIORITIES and pair[1][0] != "high":
+                    continue
+            kept.append(pair)
+        for n, (_, (priority, text, why, derived)) in enumerate(kept, start=1):
             gap = "not in your records" in text or "No reason" in text
             self.add(
                 _node(

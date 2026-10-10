@@ -9,7 +9,7 @@ from app.ai.types import ProviderUnavailableError
 from app.orchestration.contracts import CaseContext, SpecialistArtifact, SynthesisArtifact
 from app.orchestration.workflows import WorkflowRegistry
 from app.schemas.report import PatientReport
-from tests.orch_support import DOC, F_MED, Rig, drive, make_rig, specialist_json
+from tests.orch_support import DOC, F_MED, Rig, drive, facts_json, make_rig, specialist_json
 
 pytestmark = pytest.mark.anyio
 
@@ -310,3 +310,48 @@ async def test_every_ledger_node_and_purpose_satisfies_the_database_constraints(
     for r in records:
         assert r.node_id is not None and re.match(node_re.group(1), r.node_id), r.node_id
         assert re.match(purpose_re.group(1), r.purpose), r.purpose
+
+
+async def test_a_joined_quote_is_requoted_and_a_rejected_fact_is_disclosed_in_the_report() -> None:
+    """Valid facts whose quote joined non-adjacent lines survive; an invented one is dropped and counted."""
+    facts = json.loads(facts_json())["facts"]
+    # Joins two non-adjacent lines of the page: salvage re-quotes it from the page.
+    facts[1]["snippet"] = "Metformin 500 mg twice daily\nHbA1c was 8.2 % on 12 March 2026"
+    # Not on the page at all: must still be rejected.
+    facts[2]["snippet"] = "Increased thirst for nine years"
+    rig = await make_rig(responders={"FactsModelOutput": lambda _: json.dumps({"facts": facts})})
+    await drive(rig)
+    stats = await rig.store.list_artifacts(rig.run_id, "extraction_stats")
+    assert (3, 2) in [(a.payload["returned"], a.payload["kept"]) for a in stats]
+    report = await report_of(rig)
+    text = " ".join(i.text for s in report.sections for i in s.items)
+    assert "could not be matched word for word" in text
+    assert "HbA1c" in text
+
+
+async def test_two_overlapping_calls_for_one_stage_run_it_once_and_bill_it_once() -> None:
+    """n8n retries a call that timed out while the first is still working. Both calls reach the backend at the
+    same time; the model must be called once per document, not twice (a duplicate would be billed)."""
+    import asyncio
+
+    rig = await make_rig()
+    orig = rig.provider.complete
+
+    async def slow(request):  # type: ignore[no-untyped-def]
+        await asyncio.sleep(0.2)
+        return await orig(request)
+
+    rig.provider.complete = slow  # type: ignore[method-assign]
+    svc, run_id = rig.service, rig.run_id
+    await svc.begin(run_id)
+    for stage in ("intake_safety", "document_text"):
+        await svc.run_stage(run_id, stage)
+    await svc.skip_stage(run_id, "vision_ocr", "condition_not_met")
+    first, second = await asyncio.gather(
+        svc.run_stage(run_id, "fact_extraction"), svc.run_stage(run_id, "fact_extraction")
+    )
+    documents = [a for a in await rig.store.list_artifacts(run_id, "facts")]
+    calls = [r for r in rig.provider.requests if r.schema_name == "FactsModelOutput"]
+    assert documents and len(calls) == len(documents), "one extraction per document, however many callers"
+    assert sorted([first.cached, second.cached]) == [False, True], "the second caller got the stored result"
+    assert svc._stage_locks == {}, "no lock is left behind"

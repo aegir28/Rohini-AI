@@ -9,7 +9,7 @@ in tests and again when the report is assembled).
 from collections.abc import Sequence
 
 from app.orchestration import clinical_context as cc
-from app.orchestration.journey import MedCard
+from app.orchestration.journey import MedCard, is_sentence_like
 from app.orchestration.journey_models import (
     S_ISSUES,
     S_MISSING,
@@ -22,8 +22,10 @@ from app.orchestration.journey_models import (
 )
 from app.schemas.common import Rank
 
-MAX_CURRENT = 14
+# Short on purpose: a patient takes a few questions to the visit, not a long list.
+MAX_CURRENT = 10
 MAX_IMAGE_QUESTIONS = 3
+MANY_MEDICINES = 3  # from this many medicines, a question that would repeat per medicine becomes one
 _IMAGE_ASK = {
     "wound": "Could you examine this in person and tell me whether it is normal healing or whether it needs treatment?",
     "skin": "Could you examine this in person and tell me whether it is expected or needs treatment?",
@@ -33,7 +35,8 @@ _IMAGE_ASK = {
     "ultrasound": "Could this image be reviewed formally by a doctor who reads such images, and does the area described matter for my care?",
     "unknown": "Could you review this image with me and tell me whether it matters for my care?",
 }
-MAX_SECOND = 10
+MAX_SECOND = 6
+MAX_REVIEW_QUOTES = 2  # "One review raised this" questions: only the top few, never one per finding
 
 
 def _join(items: Sequence[str]) -> str:
@@ -48,9 +51,19 @@ def _low(text: str) -> str:
     return text if any(c.isupper() for c in first[1:]) else text[:1].lower() + text[1:]
 
 
+def _anchors(words: set[str]) -> set[str]:
+    """The words that name WHAT a question is about: numbers ("500", "1000") and a parenthesised subject."""
+    return {w.strip(".,;:?") for w in words if any(c.isdigit() for c in w) or w.startswith("(")}
+
+
 def _same(a: str, b: str) -> bool:
     x, y = set(a.lower().split()), set(b.lower().split())
-    return bool(x and y) and len(x & y) / min(len(x), len(y)) >= 0.8
+    if not (x and y) or len(x & y) / min(len(x), len(y)) < 0.8:
+        return False
+    # Two questions that differ in a number or in the named subject ask about different things (the dose of one
+    # medicine versus the dose of another), however much of their wording is shared.
+    ax, ay = _anchors(x), _anchors(y)
+    return not (ax and ay and ax != ay)
 
 
 def _slug(text: str) -> str:
@@ -87,10 +100,34 @@ def build_questions(
     covered_gap_tests: set[str] = set()
 
     # ── medicines: the heart of the visit ──
+    # The same question for many medicines is ONE question naming them (a long list of identical sentences hides
+    # the questions that differ). With one or two medicines each keeps its own, with its dose.
+    no_reason = [c for c in cards if not c.reason]
+    many_no_reason = len(no_reason) >= MANY_MEDICINES
+    if many_no_reason:
+        add(
+            current,
+            1,
+            "medicine",
+            f"What is each of these medicines for, and where is it written in my records: "
+            f"{_join([c.name for c in no_reason])}?",
+            [c.id for c in no_reason],
+        )
+    taking = [c for c in cards if c.source != "description"]
+    many_taking = len(taking) >= MANY_MEDICINES
+    if many_taking:
+        add(
+            current,
+            3,
+            "medicine",
+            f"How long have I been taking each of these medicines, and how long is each planned: "
+            f"{_join([c.name for c in taking])}?",
+            [c.id for c in taking],
+        )
     for c in cards:
         cid, name, phrase = c.id, c.name, c.phrase
         absent = [cc.load().tests[t].short for t in c.absent_tests]
-        if not c.reason:
+        if not c.reason and not many_no_reason:
             add(
                 current,
                 1,
@@ -138,7 +175,7 @@ def build_questions(
                 f"What evidence supports continuing {phrase}, and when will it be reviewed?",
                 [cid],
             )
-        if c.source != "description":
+        if c.source != "description" and not many_taking:
             add(
                 current,
                 3,
@@ -175,7 +212,8 @@ def build_questions(
                 current,
                 1,
                 "differing_records",
-                f"{n.text.split('. ')[0].rstrip('.')}. Which one is correct for me?",
+                # The values the records give stay in the question, so each conflict is its own question.
+                f"{n.text.replace(' Both are kept; neither has been chosen.', '').rstrip('.')}. Which one is correct for me?",
                 [n.id],
             )
     # ── gaps ──
@@ -327,7 +365,9 @@ def build_questions(
         return g.meta.get("short") or g.meta.get("item") or g.text.rstrip(".")
 
     # Only results and tests are named here; a gap about wording or dates is not "something I could not find".
-    findable = [g for g in gaps if not g.id.startswith(("cmiss_", "gap_image_"))]
+    findable = [
+        g for g in gaps if not g.id.startswith(("cmiss_", "gap_image_")) and not is_sentence_like(name_of(g))
+    ]
     shown = [name_of(g) for g in findable if g.priority in ("medium", "high")][:4] or [
         name_of(g) for g in findable
     ][:4]
@@ -349,13 +389,16 @@ def build_questions(
             "Do my symptoms fit my current treatment, or should another explanation be considered?",
             [cannot.id, "rel_symptoms"],
         )
+    quoted = 0
     for n in nodes:
         if (
             n.section == S_SPECIALISTS
             and n.priority == "high"
             and n.id != "spec_counts"
             and not n.id.startswith("spec_")
+            and quoted < MAX_REVIEW_QUOTES
         ):
+            quoted += 1
             add(
                 second,
                 1,

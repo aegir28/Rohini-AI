@@ -337,11 +337,25 @@ def _whole(fact: ExtractedFact) -> str:
     return _SPACE.sub(" ", " ".join(p for p in (fact.text, fact.value, fact.unit, quote) if p))
 
 
+PLAIN_DOSE = re.compile(r"\d+(?:[.,]\d+)?(?:\s*[-\u2013/]\s*\d+(?:[.,]\d+)?)?")
+# A statement that the person takes NO medicine is not a medicine ("take no medicines at all"), whatever the
+# model filed it under. It stays in the record as a statement (history), so the contradiction with a listed
+# medicine is still visible; it just never becomes a medication card.
+_NO_MEDICINES = re.compile(
+    r"^\s*(?:i\s+)?(?:(?:do\s*n[o']?t|don'?t|am\s+not|not)\s+(?:take|taking|use|using|on)|take|taking|use|using|"
+    r"have|am\s+on)?\s*(?:no|any|none\s+of|zero)\b[^.]{0,30}\b(?:medicines?|medications?|drugs?|pills?|tablets?)\b"
+    r"|\b(?:no|not\s+on(?:\s+any)?)\s+(?:regular\s+|current\s+)?(?:medicines?|medications?)\b",
+    re.IGNORECASE,
+)
+
+
 def _medication(fact: ExtractedFact) -> MedicationDetail:
     whole = _whole(fact)
     dose_match = _DOSE.search(whole)
     dose, unit = (dose_match[1].replace(" ", ""), _unit(dose_match[2])) if dose_match else (None, None)
-    if dose is None and fact.value:
+    if dose is None and fact.value and PLAIN_DOSE.fullmatch(fact.value.strip()):
+        # Only a number (or range) is a dose. A model that puts the WHOLE line in `value` ("Metformin tablet -
+        # twice daily") has not given a dose, and the text must not be shown as one.
         dose, unit = fact.value.strip(), _unit(fact.unit)
     freq = _FREQ.search(whole)
     duration = _DURATION.search(whole)
@@ -351,6 +365,7 @@ def _medication(fact: ExtractedFact) -> MedicationDetail:
     name = _FORM_WORDS.sub("", fact.text.strip())
     if cut := _NAME_END.search(name):
         name = name[: cut.start()]
+    name = name.rstrip(" \t-\u2013\u2014:;,/(")  # "Metformin tablet -" -> "Metformin tablet"
     return _build(
         MedicationDetail,
         name=_tidy(name) or fact.text.strip(),
@@ -436,7 +451,9 @@ def _detail(fact: ExtractedFact) -> MedicationDetail | LabDetail | ImagingDetail
 def _notes(fact: ExtractedFact, date: DocDate, detail: object) -> tuple[list[str], list[str]]:
     uncertainty: list[str] = []
     missing: list[str] = []
-    if fact.date is None:
+    if (
+        fact.date is None or not fact.date.strip()
+    ):  # a blank date is no date, not "a date that cannot be read"
         missing.append("date")
     elif not date.known:
         uncertainty.append(f"the date could not be read without guessing: {date.text}")
@@ -499,6 +516,8 @@ def normalize_facts(
     out: list[NormalizedFact] = []
     rejected: dict[str, Provenance] = {}
     for fact in facts:
+        if fact.category == "medication" and _NO_MEDICINES.search(fact.text):
+            fact = fact.model_copy(update={"category": "history"})
         verdict = verdicts.get(fact.id)
         if documents is not None and verdict != "verified":
             rejected[fact.id] = verdict or "page_missing"
@@ -648,6 +667,31 @@ def find_conflicts(facts: Sequence[NormalizedFact]) -> list[FactConflict]:
                 add("date", label, [a.fact_id, b.fact_id], ["date"])
 
     found.sort(key=lambda x: x[0])
+    by_id = {f.fact_id: f for f in facts}
+
+    def stated(kind: str, fields: list[str], ids: list[str]) -> str:
+        """What each record says, exactly as written, so neither value is hidden ("500 mg and 1000 mg")."""
+        out: list[str] = []
+        for field in fields:
+            values: list[str] = []
+            for fid in ids:
+                d = by_id[fid].detail if fid in by_id else None
+                if kind == "medication" and isinstance(d, MedicationDetail):
+                    v = _med_key_fields(d).get(field)
+                elif kind == "lab" and isinstance(d, LabDetail):
+                    v = (
+                        (f"{d.value} {d.unit or ''}".strip() if d.value else None)
+                        if field == "value"
+                        else d.unit
+                    )
+                else:
+                    v = None
+                if v and v not in values:
+                    values.append(v)
+            if len(values) > 1:
+                out.append(f"{field}: {' and '.join(values)}")
+        return f" The records say: {'; '.join(out)}." if out else ""
+
     names = {
         "medication": "medicine",
         "lab": "lab result",
@@ -663,8 +707,8 @@ def find_conflicts(facts: Sequence[NormalizedFact]) -> list[FactConflict]:
             fact_ids=ids,
             fields=fields,
             description=(
-                f"The records disagree on the {' and '.join(fields)} of the same {names[kind]} ({subject}). "
-                "Both are kept; neither has been chosen."
+                f"The records disagree on the {' and '.join(fields)} of the same {names[kind]} ({subject})."
+                f"{stated(kind, fields, ids)} Both are kept; neither has been chosen."
             ),
         )
         for n, (_k, kind, subject, ids, fields) in enumerate(found, start=1)

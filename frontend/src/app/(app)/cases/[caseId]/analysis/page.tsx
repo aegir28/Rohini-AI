@@ -125,10 +125,6 @@ export default function AnalysisPage() {
         </div>
       </section>
 
-      <details className="no-print mt-12 text-sm">
-        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">What we did</summary>
-        <div className="mt-6"><RunProgress run={r} /></div>
-      </details>
     </>
   );
 }

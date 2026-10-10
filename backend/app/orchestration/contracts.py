@@ -239,6 +239,8 @@ class RunSummary(WireModel):
     unreadable_documents: int
     missing_info_branch: bool
     removed_claims: int
+    # Details read from the person's documents that failed the exact-quote check and were left out of the case.
+    facts_not_verified: int = 0
 
 
 # ═══ Model-output schemas (what the gateway asks a model for) ═════════════════════════════════════

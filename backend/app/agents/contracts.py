@@ -123,7 +123,7 @@ class AgentSpec(WireModel):
     prompt_mode: PromptMode = "file"
     # A structured addition to the specialist report, validated by its own contract (medication_review.v1).
     extension: Extension = "none"
-    max_output_tokens: Annotated[int, Field(ge=256, le=8192)] = 2048
+    max_output_tokens: Annotated[int, Field(ge=256, le=8192)] = 3072
     # Agent-specific spend ceiling per call, in micro-USD. 0 = no extra ceiling beyond the run budget.
     max_call_cost_micro_usd: Annotated[int, Field(ge=0)] = 0
     # Capability PERMISSIONS: names from registry/tools.yaml this agent may use. A permission is not an

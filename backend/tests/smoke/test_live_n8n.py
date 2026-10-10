@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 import pytest
 
+from app.orchestration.workflows import WorkflowRegistry
 from tests.docs_support import make_pdf
 from tests.orch_support import PAGE
 from tests.smoke.conftest import SMOKE_PROVIDER, Case, Stack, run_sql
@@ -55,7 +56,11 @@ class ConnectionSampler:
             for line in out.splitlines():
                 if line.startswith("c"):
                     command = line[1:]
-                elif line.startswith("n") and command.startswith(("node", "n8n")) and "->" in line:
+                elif (
+                    line.startswith("n")
+                    and command.startswith(("node", "n8n", "MainThread"))
+                    and "->" in line
+                ):
                     local, remote = line[1:].split("->")
                     # keep (local port, remote): the test separates n8n's own listeners from its outbound calls
                     self.seen.add((local.rsplit(":", 1)[1], remote))
@@ -365,7 +370,16 @@ def test_a_stage_that_times_out_is_retried_and_the_retry_is_cached_not_billed_tw
     assert len(calls) == 2, "n8n timed out once and retried"
     assert run["status"] == "complete"
     extraction = [u for u in stack.usage(run_id) if u["node"] == "fact_extraction"]
-    assert len(extraction) == 1, "the model was called once: the retry returned the stored result"
+    documents = [k for k in stack.artifacts(run_id) if k.startswith("facts:")]
+    # One model call per document (the case has its uploaded document AND the person's own description). A
+    # duplicate execution of the stage would show as more calls than documents.
+    assert documents and len(extraction) == len(documents), (
+        "each document was extracted once: the retry returned the stored result"
+    )
+    retry = [r for r in calls if not r["injected"]]
+    assert retry and all(r["seconds"] < 5 for r in retry), (
+        "the retry was answered from the stored result, not recomputed"
+    )
 
 
 def test_a_persistent_failure_of_a_critical_stage_fails_the_run_safely(stack: Stack) -> None:
@@ -430,7 +444,8 @@ def test_a_larger_registry_selects_more_specialists_and_the_unchanged_n8n_workfl
     assert run["status"] in ("complete", "partial"), run
     paths = [r["path"].split(run_id)[1] for r in stack.requests_for(run_id)]
     items = sorted(p.rsplit("/", 1)[1] for p in paths if p.startswith("/stages/specialist_fanout/items/"))
-    assert items == ["diabetology", "endocrinology", "general_medicine", "medication_safety"]
+    # `specialists.plan: all_enabled`: every enabled specialist is planned for every case.
+    assert items == sorted(every.split(","))
     assert paths.count("/stages/specialist_fanout/plan") == 1  # one plan, however many items
     arts = stack.artifacts(run_id)
     assert all(arts[f"specialist:{i}"]["status"] == "ok" for i in items)
@@ -470,17 +485,9 @@ def test_second_opinion_definition_runs_through_the_same_n8n_master(stack: Stack
     run = stack.wait_for_end(run_id)
     assert run["definition"] == "second_opinion" and run["status"] in ("complete", "partial"), run
     steps = stack.steps(run_id)
-    assert list(steps) == [
-        "intake_safety",
-        "document_text",
-        "vision_ocr",
-        "fact_extraction",
-        "case_structuring",
-        "routing",
-        "specialist_fanout",
-        "specialist_collect",
-        "comparison",
-    ]
+    expected = WorkflowRegistry.from_file().get("second_opinion").stage_ids
+    assert expected[-1] == "comparison" and "specialist_fanout" in expected
+    assert list(steps) == expected
     assert steps["comparison"]["status"] in ("done", "warning"), steps["comparison"]
     assert "comparison:-" in stack.artifacts(run_id)
 
@@ -528,7 +535,12 @@ def test_a_run_survives_n8n_being_killed_and_resumes_without_redoing_work(stack:
     assert run["status"] == "complete", (run, stack.steps(run_id))
     assert "fact_extraction" in done_before
     after = [u["node"] for u in stack.usage(run_id)]
-    assert after.count("fact_extraction") == billed_before.count("fact_extraction") == 1, "not re-billed"
+    documents = [k for k in stack.artifacts(run_id) if k.startswith("facts:")]
+    assert documents, "the documents were extracted"
+    # One extraction per document, and resuming after the kill billed none of them again.
+    assert after.count("fact_extraction") == billed_before.count("fact_extraction") == len(documents), (
+        "not re-billed"
+    )
 
 
 # ── 7b. accounting integrity: a call whose cost cannot be recorded fails closed ─────────────────────

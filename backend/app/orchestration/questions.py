@@ -6,8 +6,9 @@ fixed-text question for every disagreement, missing-information and medicine ite
 covers, so what matters most always reaches the visit even if the question model is unavailable.
 """
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 
+from app.orchestration.conflict_text import restates
 from app.orchestration.contracts import ModelQuestion, QuestionsModelOutput
 from app.orchestration.journey_models import JourneyQuestion
 from app.orchestration.wire import make
@@ -73,6 +74,8 @@ def _floor_question(item: SynthesisItem) -> ModelQuestion | None:
     specific questions from the journey, so a generic "anything about my medicines?" is never added."""
     if item.group == "disagreement":
         topic = item.text.split(": ", 1)[-1].strip().rstrip(".")
+        if topic.lower().startswith("what the record says"):
+            return None  # a quoted record line, not a conflict: the conflict itself has its own question
         text, trigger = (
             f"My records or the reviews of them differ: {topic[:1].lower() + topic[1:]}. "
             "Could you explain why, and what would help settle it?",
@@ -130,7 +133,11 @@ def _similar(a: str, b: str) -> bool:
 
 
 def combine(
-    journey: list[JourneyQuestion], model: list[ModelQuestion], synthesis: Synthesis, run_id: str
+    journey: list[JourneyQuestion],
+    model: list[ModelQuestion],
+    synthesis: Synthesis,
+    run_id: str,
+    medicines: Sequence[str] = (),
 ) -> list[Question]:
     """The final questions: the case-specific ones built from the journey first, then validated model questions that
     say something new, then the disagreement floor. Ranked by priority, capped per audience, numbered from 1."""
@@ -148,6 +155,8 @@ def combine(
     for q in with_floor(model, synthesis):
         if any(_similar(q.text, r[3]) for r in rows):
             continue
+        if q.trigger_kind == "disagreement" and restates(q.text, [r[3] for r in rows], medicines):
+            continue  # the same dose conflict is already asked about, with both values
         rows.append(
             (
                 q.audience,

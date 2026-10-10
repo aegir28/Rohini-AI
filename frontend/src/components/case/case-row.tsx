@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 /** Plain-language status line shown under a case title. */
 export const caseStatusLine: Record<CaseStatus, string> = {
-  draft: "Add your reports to begin",
-  awaiting_upload: "Add your reports to begin",
+  draft: "Ready to review. Reports are optional",
+  awaiting_upload: "Ready to review. Reports are optional",
   processing: "Reviewing your case…",
   complete: "Report ready",
   partial: "Report ready, with some gaps",

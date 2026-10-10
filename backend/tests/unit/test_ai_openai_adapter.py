@@ -3,6 +3,7 @@ an obviously fake constant. These tests prove request shape, response parsing, e
 they do not prove the live API accepts the request (that is the smoke test in docs/handoff-ai-phase.md)."""
 
 import json
+from typing import Any
 
 import httpx
 import pytest
@@ -159,3 +160,171 @@ async def test_the_key_never_appears_in_repr_or_in_errors() -> None:
 def test_an_empty_key_cannot_build_the_adapter() -> None:
     with pytest.raises(ValueError):
         OpenAIProvider(SecretStr(""))
+
+
+def test_images_ride_on_last_user_turn_as_input_image_parts() -> None:
+    from app.ai.types import ImagePart
+
+    request = ModelRequest(
+        model="some-model",
+        messages=(ChatMessage("system", "sys"), ChatMessage("user", "describe")),
+        images=(ImagePart("image/png", b"\x89PNGfake"),),
+    )
+    payload = OpenAIProvider(FAKE_KEY).build_payload(request)
+    assert payload["input"][0] == {"role": "system", "content": "sys"}
+    content = payload["input"][1]["content"]
+    assert content[0] == {"type": "input_text", "text": "describe"}
+    assert content[1]["type"] == "input_image"
+    assert content[1]["image_url"].startswith("data:image/png;base64,")
+    assert "\x89PNG" not in json.dumps(payload)  # raw bytes never appear, only base64
+
+
+def test_text_only_payload_is_unchanged_and_repr_hides_images() -> None:
+    from app.ai.types import ImagePart
+
+    payload = OpenAIProvider(FAKE_KEY).build_payload(REQUEST)
+    assert payload["input"][1] == {"role": "user", "content": "hello"}
+    assert "fake" not in repr(ImagePart("image/png", b"fakebytes"))
+
+
+# ── the explicit Chat Completions mode (ADVISORAI_OPENAI_API=chat) ────────────────────────────────────
+from app.ai.providers.openai import OpenAIChatProvider  # noqa: E402
+
+CHAT_OK = {
+    "id": "chatcmpl_1",
+    "model": "some-model-2026",
+    "choices": [
+        {"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": '{"a": "b"}'}}
+    ],
+    "usage": {"prompt_tokens": 11, "completion_tokens": 7},
+}
+
+
+def chat(handler: httpx.MockTransport, **kwargs: object) -> OpenAIChatProvider:
+    return OpenAIChatProvider(FAKE_KEY, client=httpx.AsyncClient(transport=handler), **kwargs)  # type: ignore[arg-type]
+
+
+async def test_chat_mode_posts_to_chat_completions_with_the_chat_payload_shape() -> None:
+    seen: dict[str, Any] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["body"] = json.loads(request.content)
+        seen["auth"] = request.headers["authorization"]
+        return httpx.Response(200, json=CHAT_OK)
+
+    result = await chat(httpx.MockTransport(handler)).complete(REQUEST)
+    assert seen["url"].endswith("/chat/completions") and not seen["url"].endswith("/responses")
+    body = seen["body"]
+    assert body["max_completion_tokens"] == 321 and body["store"] is False and "input" not in body
+    assert body["messages"][1] == {"role": "user", "content": "hello"}
+    assert (
+        body["response_format"]["json_schema"]["name"] == "Out"
+        and body["response_format"]["type"] == "json_schema"
+    )
+    assert seen["auth"] == f"Bearer {FAKE_KEY.get_secret_value()}"
+    assert (result.text, result.finish_reason, result.usage.input_tokens, result.usage.output_tokens) == (
+        '{"a": "b"}',
+        "stop",
+        11,
+        7,
+    )
+
+
+def test_chat_mode_attaches_images_to_the_last_user_turn_as_image_url_parts() -> None:
+    from app.ai.types import ImagePart
+
+    request = ModelRequest(
+        model="m",
+        messages=(ChatMessage("system", "sys"), ChatMessage("user", "describe")),
+        images=(ImagePart("image/png", b"\x89PNGfake"),),
+    )
+    content = OpenAIChatProvider(FAKE_KEY).build_payload(request)["messages"][1]["content"]
+    assert content[0] == {"type": "text", "text": "describe"}
+    assert content[1]["type"] == "image_url" and content[1]["image_url"]["url"].startswith(
+        "data:image/png;base64,"
+    )
+    assert "PNGfake" not in json.dumps(content)  # raw bytes never appear, only base64
+
+
+@pytest.mark.parametrize(
+    ("reason", "message", "expected"),
+    [
+        ("length", {"role": "assistant", "content": "{"}, "length"),
+        ("content_filter", {"role": "assistant", "content": None}, "refusal"),
+        ("stop", {"role": "assistant", "content": None, "refusal": "no"}, "refusal"),
+    ],
+)
+async def test_chat_mode_never_trusts_truncated_or_refused_output(
+    reason: str, message: dict[str, Any], expected: str
+) -> None:
+    body = {**CHAT_OK, "choices": [{"index": 0, "finish_reason": reason, "message": message}]}
+    result = await chat(httpx.MockTransport(lambda r: httpx.Response(200, json=body))).complete(REQUEST)
+    assert result.finish_reason == expected
+
+
+@pytest.mark.parametrize(
+    ("status", "error"),
+    [
+        (401, ProviderRejectedError),
+        (429, ProviderRateLimitedError),
+        (503, ProviderUnavailableError),
+        (500, ProviderAmbiguousError),
+    ],
+)
+async def test_chat_mode_maps_errors_like_the_responses_mode_and_never_echoes_the_body(
+    status: int, error: type[Exception]
+) -> None:
+    transport = httpx.MockTransport(
+        lambda r: httpx.Response(status, json={"error": {"message": "secret prompt text"}})
+    )
+    with pytest.raises(error) as caught:
+        await chat(transport).complete(REQUEST)
+    assert "secret prompt text" not in repr(caught.value) and FAKE_KEY.get_secret_value() not in repr(
+        caught.value
+    )
+
+
+async def test_chat_mode_a_200_without_usage_or_choices_is_ambiguous_not_a_success() -> None:
+    for bad in ({**CHAT_OK, "usage": None}, {**CHAT_OK, "choices": []}):
+        with pytest.raises(ProviderAmbiguousError):
+            await chat(httpx.MockTransport(lambda r, b=bad: httpx.Response(200, json=b))).complete(REQUEST)
+
+
+def test_the_default_provider_is_still_the_responses_api_and_chat_is_explicit() -> None:
+    from types import SimpleNamespace
+
+    from app.ai.factory import build_provider
+    from app.core.config import Settings
+
+    assert Settings(_env_file=None).openai_api == "responses"  # the default never changes by itself
+    assert Settings(_env_file=None, openai_api="chat").openai_api == "chat"
+    key = SecretStr("x" * 30)
+
+    def settings(api: str) -> Any:
+        return SimpleNamespace(
+            ai_provider="openai",
+            openai_api_key=key,
+            openai_base_url="https://api.openai.com/v1",
+            openai_api=api,
+            ai_reasoning_effort="none",
+        )
+
+    assert type(build_provider(settings("responses"))) is OpenAIProvider
+    assert type(build_provider(settings("chat"))) is OpenAIChatProvider
+    assert "x" * 30 not in repr(OpenAIChatProvider(key))
+
+
+def test_chat_mode_sends_an_explicit_none_effort_but_responses_mode_still_omits_it() -> None:
+    assert (
+        OpenAIChatProvider(FAKE_KEY, reasoning_effort="none").build_payload(REQUEST)["reasoning_effort"]
+        == "none"
+    )
+    assert (
+        OpenAIChatProvider(FAKE_KEY, reasoning_effort="low").build_payload(REQUEST)["reasoning_effort"]
+        == "low"
+    )
+    assert "reasoning_effort" not in OpenAIChatProvider(FAKE_KEY).build_payload(
+        REQUEST
+    )  # unset: the model default
+    assert "reasoning" not in OpenAIProvider(FAKE_KEY, reasoning_effort="none").build_payload(REQUEST)
