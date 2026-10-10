@@ -87,7 +87,7 @@ export function VisualSummary({ report, caseId }: { report: PatientReport; caseI
         </Panel>
       )}
       {illustrations.length > 0 && (
-        <Panel title="Where in the body (educational picture)">
+        <Panel title="Body areas your records mention">
           <BodyIllustrations choices={illustrations} />
         </Panel>
       )}

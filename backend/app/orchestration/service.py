@@ -268,6 +268,9 @@ class OrchestrationService:
         self._sleep = sleep
         # Specialist items running in THIS process, and when each run's fan-out started (see `_specialist_item`).
         self._inflight: set[tuple[uuid.UUID, str]] = set()
+        self.stage_timings: list[
+            tuple[str, str, str, int]
+        ] = []  # (run, stage, status, ms): numbers and codes only
         self._stage_locks: dict[tuple[uuid.UUID, str], list[Any]] = {}  # (lock, callers) per running stage
         self._fanout_started: dict[tuple[uuid.UUID, str], float] = {}
         self._extractor, self._storage, self._prompts = extractor, storage, prompts or PromptStore()
@@ -353,13 +356,37 @@ class OrchestrationService:
         key = (run_id, stage_id)
         entry = self._stage_locks.setdefault(key, [asyncio.Lock(), 0])
         entry[1] += 1
+        waited_from = time.monotonic()
         try:
             async with entry[0]:
-                return await self._run_stage(run_id, stage_id)
+                began = time.monotonic()
+                result = await self._run_stage(run_id, stage_id)
+                self._log_timing(run_id, stage_id, result, began, began - waited_from)
+                return result
         finally:
             entry[1] -= 1
             if entry[1] == 0:
                 self._stage_locks.pop(key, None)
+
+    def _log_timing(
+        self, run_id: uuid.UUID, stage_id: str, result: StageResult, began: float, queued_s: float
+    ) -> None:
+        """One line per stage: the run id (the correlation id), the stage, its outcome and how long it took. Fixed
+        codes and numbers only, so no patient or medical content reaches a log."""
+        duration_ms = int((time.monotonic() - began) * 1000)
+        if not result.cached:
+            self.stage_timings.append((str(run_id), stage_id, result.status, duration_ms))
+            del self.stage_timings[:-2000]
+        logger.info(
+            "stage_timing run=%s stage=%s status=%s code=%s cached=%s duration_ms=%d queued_ms=%d",
+            run_id,
+            stage_id,
+            result.status,
+            result.code or "-",
+            result.cached,
+            duration_ms,
+            int(queued_s * 1000),
+        )
 
     async def _run_stage(self, run_id: uuid.UUID, stage_id: str) -> StageResult:
         run = await self._run(run_id)

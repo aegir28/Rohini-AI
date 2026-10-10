@@ -17,6 +17,12 @@ MIGRATIONS = "\n".join(
 
 def db_values(table: str, column: str) -> set[str]:
     """The literals of `check (<column> in ('a', 'b', ...))` inside `create table public.<table>`."""
+    # A later migration may replace a named constraint; the LAST definition is the one in force.
+    later = re.findall(
+        rf"add constraint {table}_{column}_check\s+check \({column} in \(([^)]*)\)\)", MIGRATIONS
+    )
+    if later:
+        return set(re.findall(r"'([^']+)'", later[-1]))
     start = MIGRATIONS.index(f"create table public.{table} (")
     end = MIGRATIONS.index(");\n", start)
     body = MIGRATIONS[start:end]

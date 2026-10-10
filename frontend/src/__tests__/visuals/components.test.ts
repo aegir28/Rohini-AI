@@ -71,21 +71,27 @@ describe("review status (counts come only from actual results)", () => {
   });
 });
 
-describe("educational illustration", () => {
-  it("is chosen only from words in the person's own records and is labelled as not a scan", () => {
+describe("body-part mentions (no body picture)", () => {
+  it("lists only the parts of the body the records mention, in their own words, and draws no marker", () => {
     const c = chooseIllustrations(["Pain in the upper right belly after meals", "Ultrasound mentions the gallbladder"]);
-    expect(c[0]).toMatchObject({ region: "abdomen", quadrant: "upper_right" });
+    expect(c[0].region).toBe("abdomen");
+    expect(c[0]).not.toHaveProperty("quadrant"); // a side or quadrant is never inferred from an organ name
     const html = renderToStaticMarkup(createElement(BodyIllustrations, { choices: c }));
-    expect(html).toContain("Educational illustration only");
+    expect(html).toContain("Parts of the body your records mention");
+    expect(html).toContain("A mention is not a finding");
     expect(html).toContain("not your scan");
-    expect(html).toContain("Your records mention the upper right part of the belly");
+    expect(html).not.toContain("<svg"); // no outline, box or highlighted region
+    expect(html).not.toMatch(/Right side|Left side|upper right/);
   });
-  it("draws nothing when no body area is mentioned", () => {
+  it("treats chest and heart as a mention, never as an abnormal finding", () => {
+    const html = renderToStaticMarkup(createElement(BodyIllustrations, { choices: chooseIllustrations(["History of chest pain, heart review"]) }));
+    expect(html).toContain("chest");
+    expect(html).not.toMatch(/abnormal|blockage|narrowing|lesion/i);
+    expect(html).not.toContain("<svg");
+  });
+  it("shows nothing when no body area is mentioned", () => {
     expect(chooseIllustrations(["HbA1c was checked", "Taking metformin"])).toEqual([]);
     expect(renderToStaticMarkup(createElement(BodyIllustrations, { choices: [] }))).toBe("");
-  });
-  it("does not guess a side from nothing", () => {
-    expect(chooseIllustrations(["abdominal discomfort"])[0].quadrant).toBeUndefined();
   });
 });
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Logo } from "@/components/layout/logo";
+import { PUBLIC_PAGES } from "@/content/public-pages";
 import { BRAND } from "@/config/brand";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             © {new Date().getFullYear()} {BRAND.name}. Demo built on fictional data.
           </p>
           <p className="max-w-md">{t("disclaimer.short")}</p>
+          <nav aria-label="Information" className="flex w-full flex-wrap gap-x-5 gap-y-2">
+            {PUBLIC_PAGES.map((p) => (
+              <Link key={p.slug} href={`/${p.slug}`} className="underline-offset-4 hover:underline">
+                {p.title}
+              </Link>
+            ))}
+          </nav>
         </div>
       </footer>
     </>
