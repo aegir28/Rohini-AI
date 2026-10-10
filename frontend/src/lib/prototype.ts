@@ -1,6 +1,7 @@
 import { prototypeControls } from "@/mocks/mock-api";
 import type { PrototypeControls } from "./prototype-types";
 import { invalidateQueries } from "./use-query";
+import { effectiveApiMode } from "@/lib/environment";
 
 export type { PrototypeControls, SampleCase } from "./prototype-types";
 
@@ -10,7 +11,7 @@ export type { PrototypeControls, SampleCase } from "./prototype-types";
  * production without any screen changes.
  */
 export const prototype: PrototypeControls | null =
-  process.env.NEXT_PUBLIC_API_MODE === "http"
+  effectiveApiMode() === "http"
     ? null
     : {
         ...prototypeControls,

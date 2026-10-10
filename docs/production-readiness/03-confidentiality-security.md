@@ -1,6 +1,9 @@
 # 3. Repository confidentiality, security, access control
 
-## Repository visibility — BLOCKED
+## Repository visibility — updated: now private (history scan outstanding)
+_Update 2026-10-10 later: the repository was renamed `aegir28/sevoai` (same id 1401454345) and the GitHub API reports `private: true`. The text below describes the earlier public state; the history secret scan and collaborator review remain open._
+
+### Earlier finding (public)
 `aegir28/advisorai` is **public** (GitHub API `visibility: public`, `private: false`, 2026-10-10). Backend code, prompts,
 specialist registry, workflows and infrastructure notes are readable by anyone. The confidentiality requirement is
 **not met**. Making it private was not done from this session (no tool and an owner decision with CI/Netlify/Render

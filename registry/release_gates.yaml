@@ -1,0 +1,29 @@
+# The real-patient launch gate (fail closed). Real patient data may be processed only when EVERY gate below is
+# `PASS_WITH_EVIDENCE` with a non-empty `evidence` reference AND `owner_approval.approved` is true with a named
+# approver and a date. Software cannot certify legal, clinical, contractual or independent security approval: a person
+# edits this file in a reviewed change, and the evidence must exist outside the code (a document id, a ticket, a
+# dashboard record). Statuses: PASS_WITH_EVIDENCE | BLOCKED | EXTERNAL_REVIEW_REQUIRED | NOT_TESTED.
+#
+# Last reviewed: 2026-10-10. Nothing below is approved. See docs/production-readiness/.
+version: 1
+owner_approval:
+  approved: false
+  approver: ""
+  date: ""
+gates:
+  - {id: repository_private,        status: PASS_WITH_EVIDENCE, evidence: "GitHub API 2026-10-10: aegir28/sevoai private=true (repo id 1401454345, renamed from advisorai). History secret scan not done.", owner: repository owner}
+  - {id: openai_zdr_approved,       status: BLOCKED,  evidence: "", owner: OpenAI account owner}
+  - {id: provider_endpoints_eligible, status: NOT_TESTED, evidence: "", owner: OpenAI account owner}
+  - {id: hosting_subprocessor_terms, status: EXTERNAL_REVIEW_REQUIRED, evidence: "", owner: owner + counsel}
+  - {id: preview_isolated_from_production_data, status: PASS_WITH_EVIDENCE, evidence: "frontend/src/lib/environment.ts + environment.test.ts: previews and branch deploys use sample data only; verified in a built preview-context bundle (no calls to configured hosts)", owner: engineering}
+  - {id: consent_and_notice,        status: NOT_TESTED, evidence: "", owner: counsel}
+  - {id: data_rights_workflows,     status: NOT_TESTED, evidence: "", owner: product owner}
+  - {id: sensitive_log_review_hosting, status: NOT_TESTED, evidence: "", owner: operations}
+  - {id: retention_deletion_backup, status: EXTERNAL_REVIEW_REQUIRED, evidence: "", owner: owner + counsel}
+  - {id: independent_security_test, status: NOT_TESTED, evidence: "", owner: security reviewer}
+  - {id: clinical_validation,       status: NOT_TESTED, evidence: "", owner: clinical lead}
+  - {id: registered_clinician_oversight, status: NOT_TESTED, evidence: "", owner: clinical lead}
+  - {id: legal_regulatory_review,   status: EXTERNAL_REVIEW_REQUIRED, evidence: "", owner: counsel}
+  - {id: modality_validation,       status: NOT_TESTED, evidence: "", owner: clinical lead}
+  - {id: incident_backup_rollback_rehearsed, status: NOT_TESTED, evidence: "", owner: operations}
+  - {id: provider_limits_verified,  status: BLOCKED, evidence: "", owner: OpenAI account owner}

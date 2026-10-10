@@ -354,6 +354,8 @@ class Settings(BaseSettings):
             registry = ModelRegistry.from_file(self.ai_models_file)
         except AIConfigError as exc:
             raise ValueError("real data is refused: the model registry is not valid") from exc
+        from app.core.release_gate import blockers as release_blockers
+
         found = blockers(
             GateInputs(
                 data_mode=self.data_mode,
@@ -365,6 +367,10 @@ class Settings(BaseSettings):
         )
         if found:
             raise ValueError("real data is refused by the privacy gate: " + ", ".join(found))
+        # Second, independent layer: the reviewed launch checklist (registry/release_gates.yaml).
+        gate_found = release_blockers()
+        if gate_found:
+            raise ValueError("real data is refused by the release gate: " + ", ".join(gate_found))
         return self
 
     @model_validator(mode="after")

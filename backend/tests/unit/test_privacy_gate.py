@@ -196,8 +196,18 @@ def test_real_data_with_the_shipped_registry_is_refused_even_with_a_key() -> Non
 def test_real_data_settings_open_only_with_the_fully_verified_registry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # The PROVIDER gate in isolation: the separate release checklist is held open here (it has its own tests).
+    monkeypatch.setattr("app.core.release_gate.blockers", lambda *a, **k: [])
     path = write_registry(tmp_path, verified_registry_raw())
     assert settings(path, monkeypatch).data_mode == "real_data"
+
+
+def test_a_fully_verified_provider_still_cannot_open_real_data_while_the_release_checklist_is_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = write_registry(tmp_path, verified_registry_raw())
+    with pytest.raises(ValidationError, match="release gate"):
+        settings(path, monkeypatch)
 
 
 @pytest.mark.parametrize(
