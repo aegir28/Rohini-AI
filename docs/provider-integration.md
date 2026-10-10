@@ -106,6 +106,7 @@ Backend (Render). Names only; never commit values.
 | `ADVISORAI_AI_REASONING_EFFORT` | reasoning effort sent on every call: `none`, `minimal`, `low`, `medium`, `high` (one setting; reasoning tokens bill as output) | `low` |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Gemini key and model id (backend only; see the Gemini section) | unset |
 | `ADVISORAI_GEMINI_SYNTHETIC_ONLY` | explicit opt-in to run Gemini, for synthetic data only (needs `ADVISORAI_DATA_MODE=synthetic_only`) | `false` (Gemini blocked) |
+| `ADVISORAI_OPENAI_SYNTHETIC_ONLY` | explicit opt-in to run OpenAI (GPT-6 Luna), for synthetic data only. Needs `ADVISORAI_DATA_MODE=synthetic_only`, `ADVISORAI_AI_PROVIDER=openai`, AND a registry that records openai as `synthetic_test_only` with an enabled, officially priced model. Today's registry has neither, so OpenAI stays refused | `false` (OpenAI blocked) |
 | `ADVISORAI_OPENAI_BASE_URL` | provider endpoint (override only for a verified regional/ZDR endpoint) | default |
 | `ADVISORAI_AI_MODELS_FILE` | must stay the repository `registry/models.yaml` for a real provider | default |
 | `ADVISORAI_AI_TOTAL_BUDGET_INR` | cumulative hard stop, atomic reservations in Postgres (planning figure: 5000) | 5000 |

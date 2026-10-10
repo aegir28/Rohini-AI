@@ -117,6 +117,34 @@ def activation_checklist(settings: Settings) -> list[Check]:
                 DEPLOYMENT,
             )
         )
+        # OpenAI synthetic testing: read-only facts, the same opt-in rule as Gemini. Nothing here enables it.
+        openai_policy = registry.provider_policy("openai")
+        openai_opted_in = settings.openai_synthetic_only
+        if not openai_policy.synthetic_test_only:
+            openai_detail = "OpenAI: refused (the registry does not record it as synthetic-test-only)"
+        elif synthetic and openai_opted_in:
+            openai_detail = (
+                "OpenAI: Synthetic testing only. Allowed here: synthetic data mode and "
+                "ADVISORAI_OPENAI_SYNTHETIC_ONLY=true. Never for real or patient data"
+            )
+        else:
+            openai_detail = (
+                "OpenAI: Synthetic testing only. Blocked here: "
+                + (
+                    "set ADVISORAI_OPENAI_SYNTHETIC_ONLY=true to opt in"
+                    if synthetic
+                    else "data mode is not synthetic_only"
+                )
+                + ". Never for real or patient data"
+            )
+        checks.append(
+            Check(
+                "openai synthetic testing",
+                openai_policy.synthetic_test_only and synthetic and openai_opted_in,
+                openai_detail,
+                DEPLOYMENT,
+            )
+        )
     except AIConfigError as exc:
         checks.append(Check("model registry", False, exc.code, PROVIDER))
     readiness = SpecialtyRegistry.from_file().readiness(PromptStore())
