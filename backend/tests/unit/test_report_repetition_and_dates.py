@@ -11,7 +11,7 @@ from app.orchestration.conflict_text import clip, doses, restates
 from app.orchestration.contracts import ModelQuestion
 from app.orchestration.journey import is_sentence_like
 from app.orchestration.journey_models import JourneyQuestion
-from app.schemas.synthesis import Synthesis
+from app.schemas.synthesis import Synthesis, SynthesisReviewer
 from tests.docs_support import make_pdf
 from tests.orch_support import Rig, drive, make_rig
 
@@ -66,7 +66,12 @@ def test_the_name_of_a_test_is_not_a_statement(name: str) -> None:
 
 
 def _synthesis() -> Synthesis:
-    return Synthesis.model_construct(items=[])
+    return Synthesis(
+        id="syn_test",
+        reviewer=SynthesisReviewer(label="AI reviewer (not a doctor)", tier=2, escalated=False),
+        items=[],
+        rubric=[],
+    )
 
 
 def test_a_disagreement_question_that_repeats_an_asked_conflict_is_not_asked_again() -> None:
