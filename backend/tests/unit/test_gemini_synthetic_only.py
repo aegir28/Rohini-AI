@@ -113,8 +113,8 @@ def test_the_flag_is_read_from_the_prefixed_environment_variable(monkeypatch: py
 
 
 def test_the_flag_does_not_open_any_other_provider() -> None:
-    """OpenAI (GPT-6 Luna) is unverified and not a synthetic-test-only provider: the flag changes nothing for it."""
-    with pytest.raises(ValidationError, match="not verified"):
+    """Gemini's flag changes nothing for OpenAI (GPT-6 Luna): it has its own flag, ADVISORAI_OPENAI_SYNTHETIC_ONLY."""
+    with pytest.raises(ValidationError, match="ADVISORAI_OPENAI_SYNTHETIC_ONLY=true"):
         settings(
             ai_provider="openai",
             openai_api_key="sk-" + "x" * 40,
@@ -169,9 +169,11 @@ def test_the_factory_refuses_gemini_without_the_opt_in_or_in_any_other_data_mode
     # Called the old way (no data mode, no opt-in) it can never pass: existing callers keep today's behaviour.
     with pytest.raises(AIConfigError):
         require_permitted_provider("gemini", registry)
-    with pytest.raises(AIConfigError) as other:
-        require_permitted_provider("openai", registry, data_mode="synthetic_only", synthetic_opt_in=True)
-    assert other.value.code == "provider_not_verified"
+    with pytest.raises(AIConfigError) as other:  # OpenAI is synthetic-test-only too: no opt-in, no way in
+        require_permitted_provider("openai", registry, data_mode="synthetic_only", synthetic_opt_in=False)
+    assert other.value.code == "provider_synthetic_testing_only"
+    with pytest.raises(AIConfigError):
+        require_permitted_provider("openai", registry, data_mode="real_data", synthetic_opt_in=True)
     require_permitted_provider("gemini", registry, data_mode="synthetic_only", synthetic_opt_in=True)
     require_permitted_provider("fake", registry)
 

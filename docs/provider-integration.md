@@ -6,15 +6,29 @@ the n8n wiring, the reports, the evaluation harness and the cost controls all ru
 configuration plus verification, not new code. This page is the checklist. **No real provider is enabled in this
 repository, and nothing here may be enabled until every gate in section 5 holds.**
 
-## GPT-6 Luna: the intended primary model (preparation only)
+## GPT-6 Luna: synthetic-data testing only
 
 * **Intended primary provider/model:** OpenAI **GPT-6 Luna**, model id `gpt-6-luna`, over the **Responses API**
   (`POST /responses`, JSON-Schema structured output, `store: false`). It is routed for all three tiers in
   `registry/models.yaml`, so one model serves every task until a real benchmark says otherwise.
-* **Status: DISABLED, ZDR approval PENDING.** The registry keeps `gpt-6-luna` at `enabled: false`, `priced: false`
-  and the provider at `requestable` (not `verified`). The gateway refuses a provider that is not verified, so **real
-  API calls are intentionally disabled until approval**. No key exists anywhere in this repository. The Luna price
-  has not been read from an official page and is deliberately not entered.
+* **Status: SYNTHETIC-DATA TESTING ONLY; Gemini stays the default.** The registry records `openai` as
+  `synthetic_test_only` (never `verified`: Zero Data Retention is not held), and `gpt-6-luna` is `enabled: true`,
+  `priced: true`. Luna can be called only when ALL hold: `ADVISORAI_AI_PROVIDER=openai`,
+  `ADVISORAI_DATA_MODE=synthetic_only` and `ADVISORAI_OPENAI_SYNTHETIC_ONLY=true`. Anything else is refused at
+  startup, in the factory and in the gateway (`privacy_policy_blocked`), and real-data mode is refused whatever the
+  flags say. `render.yaml` still selects Gemini; nothing here switches a deployment.
+* **Prices (Standard tier, USD per 1M tokens), supplied by the project owner who checked
+  <https://developers.openai.com/api/docs/models/gpt-6-luna> and <https://developers.openai.com/api/docs/pricing>
+  on 2026-10-10** (the build environment cannot reach that host, so they were not read by the code's author):
+  up to 272,000 input tokens: input 0.10, cached input 0.01, cache write 0.125, output 0.50; above 272,000 input
+  tokens the WHOLE request (input, cached, cache write, output) is charged input 0.20, cached 0.02, cache write
+  0.25, output 0.75. "272K" is read as 272,000. Batch, flex and priority service tiers are not priced here. They
+  are the `long_context` block and cache fields of the model in `registry/models.yaml`.
+* **Key scope and API mode:** a key limited to model requests supports Chat Completions only (the Responses API
+  and model listing returned scope errors with such a key), so set `ADVISORAI_OPENAI_API=chat` for it. Luna rejects
+  `reasoning_effort=minimal` (HTTP 400); `none`, `low` work, and `none` is what the recorded synthetic runs used.
+  The pipeline uses strict JSON-schema structured output and images, both verified with Luna in Chat mode; it uses
+  no function calling. **No live smoke test of the deployed configuration has been run.**
 * **Adapter:** `backend/app/ai/providers/openai.py` (`OpenAIProvider`) is the Luna adapter; it was extended, not
   duplicated. The `Provider` protocol stays generic, so another provider can still be plugged in. It supports
   structured output, the configured reasoning effort (`reasoning: {effort}`), per-call timeout, bounded retries

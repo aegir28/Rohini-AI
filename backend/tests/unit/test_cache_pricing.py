@@ -158,18 +158,17 @@ def test_an_unpriced_model_may_not_carry_a_cache_price() -> None:
         ModelRegistry.from_dict(raw)
 
 
-def test_the_shipped_registry_loads_unchanged_with_no_cache_price_anywhere() -> None:
+def test_only_luna_carries_cache_and_long_context_prices_and_gemini_is_unchanged() -> None:
     registry = ModelRegistry.from_file(REGISTRY_FILE)
     shipped = yaml.safe_load(REGISTRY_FILE.read_text(encoding="utf-8"))
-    assert all(
-        "cached_input_per_mtok_usd" not in m and "cache_write_per_mtok_usd" not in m
-        for m in shipped["models"].values()
-    )
-    luna = shipped["models"]["gpt-6-luna"]
-    assert luna["enabled"] is False and luna["priced"] is False
-    assert luna["input_per_mtok_usd"] == 0 and luna["output_per_mtok_usd"] == 0
-    assert registry.configured("openai") == [], "Luna is still off"
-    assert {m.id for m in registry.configured("gemini")} == {"gemini-3.1-flash-lite"}, "Gemini is unchanged"
+    for mid, model in shipped["models"].items():
+        carries = any(
+            k in model for k in ("cached_input_per_mtok_usd", "cache_write_per_mtok_usd", "long_context")
+        )
+        assert carries == (mid == "gpt-6-luna"), mid
+    gemini = registry.get("gemini-3.1-flash-lite")
+    assert gemini is not None and gemini.cached_input_per_mtok_usd is None and gemini.long_context is None
+    assert (gemini.input_per_mtok_usd, gemini.output_per_mtok_usd) == (Decimal("0.25"), Decimal("1.50"))
 
 
 # ── the OpenAI adapters ───────────────────────────────────────────────────────────────────────────────────────
@@ -349,7 +348,7 @@ async def test_a_model_with_no_price_is_still_refused_by_the_budget_guard() -> N
     from app.ai.budget import LedgerBudgetGuard
 
     class NoSpend:
-        async def total_cost_micro_usd(self) -> int:
+        async def total_micro_usd(self) -> int:
             return 0
 
     raw = copy.deepcopy(verified_registry_raw())
@@ -362,7 +361,7 @@ async def test_a_model_with_no_price_is_still_refused_by_the_budget_guard() -> N
         ModelRegistry.from_dict(raw),
         default_provider="openai",
         config=GatewayConfig(backoff_base_s=0.0),
-        guard=LedgerBudgetGuard(10_000_000, NoSpend()),  # type: ignore[arg-type]
+        guard=LedgerBudgetGuard(10_000_000, NoSpend()),
         sink=InMemoryUsageSink(),
     )
     with pytest.raises(GatewayError) as caught:

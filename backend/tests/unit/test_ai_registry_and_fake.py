@@ -18,13 +18,22 @@ def test_the_shipped_registry_routes_every_tier_for_the_fake_provider() -> None:
     assert [m.id for m in registry.configured("fake")] == ["fake-small", "fake-medium", "fake-large"]
 
 
-def test_openai_routes_are_placeholders_until_you_fill_them_in() -> None:
+def test_openai_routes_resolve_to_luna_and_a_disabled_model_is_refused_not_replaced() -> None:
+    import copy
+
+    import yaml
+
     registry = ModelRegistry.from_file(REGISTRY_FILE)
     for tier in (1, 2, 3):
+        assert registry.resolve("openai", tier).id == "gpt-6-luna"
+    raw = copy.deepcopy(yaml.safe_load(REGISTRY_FILE.read_text(encoding="utf-8")))
+    raw["models"]["gpt-6-luna"]["enabled"] = False
+    off = ModelRegistry.from_dict(raw)
+    for tier in (1, 2, 3):
         with pytest.raises(GatewayError) as exc:
-            registry.resolve("openai", tier)
+            off.resolve("openai", tier)
         assert exc.value.code == "model_not_configured"
-    assert registry.configured("openai") == []
+    assert off.configured("openai") == []
 
 
 def test_an_enabled_priced_openai_route_resolves_and_costs_in_micro_usd() -> None:

@@ -174,11 +174,17 @@ async def test_extra_fields_in_output_are_rejected_by_a_strict_schema() -> None:
 
 
 async def test_an_unconfigured_model_is_refused_not_guessed() -> None:
-    # The registry's openai routes are placeholders until real model ids are entered.
+    # A route whose model is disabled is refused, never guessed or replaced by another model.
+    import copy
+
+    import yaml
+
     from app.ai.registry import ModelRegistry
     from tests.ai_support import REGISTRY_FILE
 
-    registry = ModelRegistry.from_file(REGISTRY_FILE)
+    raw = copy.deepcopy(yaml.safe_load(REGISTRY_FILE.read_text(encoding="utf-8")))
+    raw["models"]["gpt-6-luna"]["enabled"] = False
+    registry = ModelRegistry.from_dict(raw)
     with pytest.raises(GatewayError) as exc:
         registry.resolve("openai", 1)
     assert exc.value.code == "model_not_configured"

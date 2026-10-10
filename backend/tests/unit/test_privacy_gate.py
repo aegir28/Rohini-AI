@@ -181,7 +181,9 @@ def test_real_data_is_refused_by_default_configuration() -> None:
 
 
 def test_real_data_with_the_shipped_registry_is_refused_even_with_a_key() -> None:
-    with pytest.raises(ValidationError, match="not verified"):
+    with pytest.raises(
+        ValidationError, match=r"not verified|available only for synthetic testing|privacy gate"
+    ):
         Settings(
             _env_file=None,
             data_mode="real_data",
@@ -269,4 +271,5 @@ def test_building_a_gateway_for_an_unverified_provider_fails_closed_even_if_sett
     )
     with pytest.raises(AIConfigError) as closed:
         build_gateway(bypassed)
-    assert closed.value.args[0] == "provider_not_verified"
+    # OpenAI is a synthetic-test-only provider: without the opt-in the factory refuses it as such.
+    assert closed.value.args[0] in ("provider_not_verified", "provider_synthetic_testing_only")

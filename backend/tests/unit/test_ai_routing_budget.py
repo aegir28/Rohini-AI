@@ -213,7 +213,12 @@ def test_unlisted_providers_are_unverified_and_the_fake_provider_is_not_applicab
     assert reg.provider_policy("nobody").zero_retention == "unverified"
     assert reg.provider_policy("fake").permitted
     openai = reg.provider_policy("openai")
-    assert openai.zero_retention == "requestable" and not openai.permitted
+    assert (
+        openai.zero_retention == "synthetic_test_only"
+        and not openai.permitted
+        and not openai.strictly_verified
+    )
+    assert openai.zdr_status == "requestable"  # ZDR is available on approval this project does not hold
     assert (openai.privacy_status, openai.retention_status, openai.training_status) == ("unverified",) * 3
     assert openai.verification_source == "" and openai.verified_at == "" and openai.approval_reference == ""
     assert openai.source.startswith("https://") and openai.checked_on == "2026-10-03"
