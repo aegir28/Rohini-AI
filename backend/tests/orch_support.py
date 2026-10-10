@@ -192,6 +192,24 @@ def questions_json() -> str:
 Responder = Callable[[ModelRequest], str]
 
 
+def assessment_json() -> str:
+    """A minimal valid independent assessment (no findings: nothing is invented for a stub model)."""
+    return json.dumps(
+        {
+            "presenting_problem": "The person asks for help understanding their case.",
+            "evidence_interpretation": "The record is limited.",
+            "findings": [],
+            "differentials": [],
+            "alternative_explanations": [],
+            "warning_signs": [],
+            "information_problems": [],
+            "can_conclude": [],
+            "cannot_conclude": [],
+            "key_questions": [],
+        }
+    )
+
+
 def default_responder(overrides: dict[str, Responder] | None = None) -> Responder:
     overrides = overrides or {}
 
@@ -210,6 +228,10 @@ def default_responder(overrides: dict[str, Responder] | None = None) -> Responde
             return review_json()
         if request.schema_name == "QuestionsModelOutput":
             return questions_json()
+        if request.schema_name == "AssessmentModelOutput":
+            return assessment_json()
+        if request.schema_name == "ComparisonModelOutput":
+            return json.dumps({"stances": [], "revisions": [], "unresolved": []})
         return json.dumps({})
 
     return respond

@@ -751,6 +751,12 @@ class _Builder:
                 }
                 if it.reference_range:
                     meta["reference_range"] = it.reference_range
+                # The value and unit exactly as the document states them, so a chart can plot a number without
+                # re-parsing prose. Never filled in when the document does not state them.
+                if it.value:
+                    meta["value"] = it.value
+                if it.unit:
+                    meta["unit"] = it.unit
                 if it.flag:
                     meta["marked"] = f"The document marks this result as {it.flag}."
                     self.issue(
@@ -1483,7 +1489,9 @@ class _Builder:
                     f"the evidence and {tally.get('insufficient_information', 0)} lacked enough information.",
                     "interpretation",
                     [],
-                    meta={"by": "Interim Doctor (AI)", "stage": "comparison"},
+                    meta={"by": "Interim Doctor (AI)", "stage": "comparison"}
+                    | {k: str(v) for k, v in tally.items()}
+                    | {"total": str(len(c.comparison.stances))},
                 )
             )
         for st in c.comparison.stances:

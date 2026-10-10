@@ -68,7 +68,7 @@ async def test_a_stage_retried_returns_the_stored_result_and_is_not_billed_again
 async def test_an_agent_rerun_is_idempotent() -> None:
     rig = await make_rig()
     await rig.service.begin(rig.run_id)
-    for stage_id in WorkflowRegistry.from_file().get("case_analysis").stage_ids[:7]:
+    for stage_id in WorkflowRegistry.from_file().get("case_analysis").stage_ids[:8]:
         await rig.service.run_stage(rig.run_id, stage_id)
     first = await rig.service.run_item(rig.run_id, "specialist_fanout", "general_medicine")
     calls = len(rig.provider.requests)

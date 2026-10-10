@@ -97,7 +97,7 @@ async def test_adding_a_stage_is_config_only() -> None:
     steps = await rig.store.step_statuses(rig.run_id)
     assert len(steps) == 17 and "extra_checkpoint" in steps  # no 14-stage assumption anywhere
     begin = await rig.service.begin(rig.run_id)
-    assert [s.id for s in begin.stages].index("extra_checkpoint") == 13
+    assert [s.id for s in begin.stages].index("extra_checkpoint") == 15
 
 
 async def test_adding_a_fanout_stage_is_config_only() -> None:

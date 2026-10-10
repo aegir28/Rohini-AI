@@ -1,0 +1,148 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { BodyIllustrations } from "@/components/visuals/body-illustration";
+import { DocumentStatusPanel } from "@/components/visuals/document-status";
+import { LabTrendChart, labPlotModel } from "@/components/visuals/lab-trend-chart";
+import { NextStepsPanel } from "@/components/visuals/next-steps-panel";
+import { ReviewStatusChart } from "@/components/visuals/review-status-chart";
+import { JourneyTimelineStrip } from "@/components/visuals/timeline-strip";
+import type { DocumentItem } from "@/domain/types";
+import { buildDocumentRows } from "@/lib/visuals/documents";
+import { chooseIllustrations } from "@/lib/visuals/illustration";
+import { buildLabSeries } from "@/lib/visuals/labs";
+import { buildNextSteps } from "@/lib/visuals/next-steps";
+import { buildReviewStatus } from "@/lib/visuals/review-status";
+import { buildTimelineModel } from "@/lib/visuals/timeline";
+import { item, lab, report } from "./support";
+
+const series = () =>
+  buildLabSeries(report({ 4: [lab("a", { value: "7.1", unit: "%", date: "2025-09-01", range: "4.0-5.6" }), lab("b", { value: "8.2", unit: "%", date: "2026-03-12", range: "4.0-5.6" })] }))[0];
+
+describe("lab chart rendering (synthetic data)", () => {
+  const html = renderToStaticMarkup(createElement(LabTrendChart, { series: series() }));
+  it("has a title with the unit, a text alternative and a table fallback", () => {
+    expect(html).toContain("Synthetic HbA1c (%)");
+    expect(html).toContain('role="img"');
+    expect(html).toMatch(/aria-label="Synthetic HbA1c \(%\): 2025-09-01: 7.1/);
+    expect(html).toContain("Show the values as a table");
+    expect(html).toContain("Range stated in your document: 4.0-5.6");
+  });
+  it("does not rely on colour alone: the legend names the marker shapes and each value is printed", () => {
+    expect(html).toContain("▲ above it");
+    expect(html).toContain(">7.1<");
+    expect(html).toContain(">8.2<");
+  });
+  it("says what it is not: no cause is implied", () => {
+    expect(html).toContain("does not show why they changed");
+  });
+  it("scales the axis to the data and the stated range, never to a fixed demo range", () => {
+    const m = labPlotModel(series());
+    expect(m.min).toBeLessThan(4);
+    expect(m.max).toBeGreaterThan(8.2);
+  });
+  it("renders nothing for a series that cannot be charted", () => {
+    const one = buildLabSeries(report({ 4: [lab("a", { value: "7.1", unit: "%", date: "2025-09-01" })] }))[0];
+    expect(renderToStaticMarkup(createElement(LabTrendChart, { series: one }))).toBe("");
+  });
+});
+
+describe("review status (counts come only from actual results)", () => {
+  const counts = item("spec_counts", { kind: "interpretation", meta: { asked: "51", completed: "50", material_concern: "3", discussion_point: "20", needs_information: "10", no_material_concern: "17", unable_to_complete: "1" } });
+  const stance = item("idoc_stance_summary", { kind: "interpretation", meta: { total: "4", agrees: "2", disagrees: "1", partially_agrees: "1" } });
+  const status = buildReviewStatus(report({ 7: [counts, stance] }));
+  it("reads the defined counts", () => {
+    expect(status.outcomes).toMatchObject({ asked: 51, completed: 50, notCompleted: 1, materialConcern: 3 });
+    expect(status.stances).toMatchObject({ total: 4, agrees: 2, disagrees: 1, partiallyAgrees: 1 });
+  });
+  it("labels a failed review as not a review and shows no percentage, score or probability", () => {
+    const html = renderToStaticMarkup(createElement(ReviewStatusChart, { status }));
+    expect(html).toContain("1 did not complete (no review)");
+    expect(html).toContain("50 of 51 completed");
+    const visible = html.replace(/<[^>]*>/g, " ");
+    expect(visible).not.toMatch(/\d\s*%|confidence|probability|consensus reached/i);
+    expect(visible).toContain("not scores");
+  });
+  it("shows nothing when the report carries no such counts, and rejects impossible counts", () => {
+    expect(buildReviewStatus(report())).toEqual({});
+    const bad = item("spec_counts", { meta: { asked: "3", completed: "9" } });
+    expect(buildReviewStatus(report({ 7: [bad] })).outcomes).toBeUndefined();
+    expect(renderToStaticMarkup(createElement(ReviewStatusChart, { status: {} }))).toBe("");
+  });
+});
+
+describe("educational illustration", () => {
+  it("is chosen only from words in the person's own records and is labelled as not a scan", () => {
+    const c = chooseIllustrations(["Pain in the upper right belly after meals", "Ultrasound mentions the gallbladder"]);
+    expect(c[0]).toMatchObject({ region: "abdomen", quadrant: "upper_right" });
+    const html = renderToStaticMarkup(createElement(BodyIllustrations, { choices: c }));
+    expect(html).toContain("Educational illustration only");
+    expect(html).toContain("not your scan");
+    expect(html).toContain("Your records mention the upper right part of the belly");
+  });
+  it("draws nothing when no body area is mentioned", () => {
+    expect(chooseIllustrations(["HbA1c was checked", "Taking metformin"])).toEqual([]);
+    expect(renderToStaticMarkup(createElement(BodyIllustrations, { choices: [] }))).toBe("");
+  });
+  it("does not guess a side from nothing", () => {
+    expect(chooseIllustrations(["abdominal discomfort"])[0].quadrant).toBeUndefined();
+  });
+});
+
+describe("timeline strip", () => {
+  const data = {
+    events: [
+      { id: "e2", date: "2026-03-01", precision: "day", title: "Ultrasound", detail: "", factId: "f2" },
+      { id: "e1", date: "2026-01-01", precision: "month", title: "Pain began", detail: "", factId: "f1", conflict: "Two dates" },
+    ],
+    gaps: [{ id: "g1", afterEventId: "e1", text: "gap" }],
+    checks: [],
+  } as never;
+  it("places events proportionally in date order and marks conflicts", () => {
+    const m = buildTimelineModel(data);
+    expect(m.points.map((p) => p.id)).toEqual(["e1", "e2"]);
+    expect(m.points[0].x).toBe(0);
+    expect(m.points[1].x).toBe(1);
+    const html = renderToStaticMarkup(createElement(JourneyTimelineStrip, { model: m }));
+    expect(html).toContain("◆ two versions of this date");
+    expect(html).toContain("1 possible gap");
+    expect(html).toContain("Events without a readable date are not placed");
+  });
+  it("draws nothing for fewer than two dated events", () => {
+    expect(renderToStaticMarkup(createElement(JourneyTimelineStrip, { model: buildTimelineModel({ events: [], gaps: [], checks: [] }) }))).toBe("");
+  });
+});
+
+describe("document status", () => {
+  const docs = [
+    { id: "d1", name: "synthetic_report.pdf", status: "ready", pages: 2 },
+    { id: "d2", name: "synthetic_photo.jpg", status: "needs_attention", note: "Very blurry." },
+  ] as DocumentItem[];
+  it("says plainly what could not be read and invents no finer state", () => {
+    const rows = buildDocumentRows(docs);
+    expect(rows.map((r) => r.outcome)).toEqual(["read", "needs_attention"]);
+    const html = renderToStaticMarkup(createElement(DocumentStatusPanel, { rows }));
+    expect(html).toContain("1 of 2 files read, 1 could not be read");
+    expect(html).toContain("Nothing from it is in the report");
+    expect(html).toContain("Very blurry.");
+  });
+});
+
+describe("next steps", () => {
+  const qs = Array.from({ length: 8 }, (_, i) => item(`q${i}`, { kind: "interpretation", text: `Question ${i}?` }));
+  it("shows at most five questions and an urgent warning only when the assessment raised one", () => {
+    const warn = item("idoc_warn_1", { kind: "interpretation", text: "Sudden severe pain needs same-day review.", meta: { urgency: "urgent_review" } });
+    const routine = item("idoc_warn_2", { kind: "interpretation", text: "Routine point.", meta: { urgency: "routine" } });
+    const steps = buildNextSteps(report({ 9: qs, 7: [warn, routine] }));
+    expect(steps.questions).toHaveLength(5);
+    expect(steps.warnings.map((w) => w.id)).toEqual(["idoc_warn_1"]);
+    const html = renderToStaticMarkup(createElement(NextStepsPanel, { steps }));
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("not a diagnosis");
+  });
+  it("shows no warning when none was raised", () => {
+    const steps = buildNextSteps(report({ 9: qs.slice(0, 2) }));
+    expect(steps.warnings).toEqual([]);
+    expect(renderToStaticMarkup(createElement(NextStepsPanel, { steps }))).not.toContain("alert");
+  });
+});

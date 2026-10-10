@@ -324,3 +324,22 @@ async def test_the_report_names_the_specialist_that_did_not_complete() -> None:
 async def test_a_clean_run_has_no_failed_specialist_line() -> None:
     items = await final_items(await run_case())
     assert "idoc_exec_status" not in items
+
+
+async def test_the_stance_summary_carries_machine_readable_counts_that_add_up() -> None:
+    state = await run_case(first_stance="disagrees")
+    items = await final_items(state)
+    meta = items["idoc_stance_summary"].meta or {}
+    counts = {k: int(v) for k, v in meta.items() if k not in {"by", "stage"}}
+    assert counts["total"] == sum(v for k, v in counts.items() if k != "total") >= 1
+    assert counts.get("disagrees", 0) >= 1
+
+
+async def test_a_lab_test_item_carries_its_value_and_unit_exactly_as_stated() -> None:
+    state = await run_case()
+    items = await final_items(state)
+    labs = [i for i in items.values() if (i.meta or {}).get("kind") == "lab"]
+    assert labs, "the synthetic case has lab rows"
+    for i in labs:
+        meta = i.meta or {}
+        assert meta.get("result") and ("value" in meta or "No result" in meta["result"])

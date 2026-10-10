@@ -41,7 +41,7 @@ specialists:
   # One specialist work item. n8n waits `item_timeout_seconds`; the backend stops itself 20 s earlier, so it always
   # answers first. A transient provider failure (429, unavailable, timeout) is retried for the same specialist after
   # 15 s, 30 s (at most 2 more rounds) and only while a whole 45 s attempt still fits; it is stored only when the
-  # retries are used up. The fan-out as a whole gets 20 minutes: items that would start later are recorded
+  # retries are used up. The fan-out as a whole gets 1000 s (51 items in waves of max_parallel_agents; shortened from 1200 s to make room for the Interim Doctor's two stages inside n8n's execution limit): items that would start later are recorded
   # `stage_time_budget_exceeded` (no model call) so the run ends well inside n8n's 3600 s execution limit.
   item_timeout_seconds: 300
   item_deadline_margin_seconds: 20
@@ -49,7 +49,7 @@ specialists:
   transient_backoff_seconds: 15
   min_attempt_window_seconds: 45
   collect_grace_seconds: 60
-  stage_time_budget_seconds: 1200
+  stage_time_budget_seconds: 1000
 
 conditions:
   # Run a second, deeper verification pass when verification found at least this many contradicted claims.
