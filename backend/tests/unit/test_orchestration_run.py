@@ -327,3 +327,31 @@ async def test_a_joined_quote_is_requoted_and_a_rejected_fact_is_disclosed_in_th
     text = " ".join(i.text for s in report.sections for i in s.items)
     assert "could not be matched word for word" in text
     assert "HbA1c" in text
+
+
+async def test_two_overlapping_calls_for_one_stage_run_it_once_and_bill_it_once() -> None:
+    """n8n retries a call that timed out while the first is still working. Both calls reach the backend at the
+    same time; the model must be called once per document, not twice (a duplicate would be billed)."""
+    import asyncio
+
+    rig = await make_rig()
+    orig = rig.provider.complete
+
+    async def slow(request):  # type: ignore[no-untyped-def]
+        await asyncio.sleep(0.2)
+        return await orig(request)
+
+    rig.provider.complete = slow  # type: ignore[method-assign]
+    svc, run_id = rig.service, rig.run_id
+    await svc.begin(run_id)
+    for stage in ("intake_safety", "document_text"):
+        await svc.run_stage(run_id, stage)
+    await svc.skip_stage(run_id, "vision_ocr", "condition_not_met")
+    first, second = await asyncio.gather(
+        svc.run_stage(run_id, "fact_extraction"), svc.run_stage(run_id, "fact_extraction")
+    )
+    documents = [a for a in await rig.store.list_artifacts(run_id, "facts")]
+    calls = [r for r in rig.provider.requests if r.schema_name == "FactsModelOutput"]
+    assert documents and len(calls) == len(documents), "one extraction per document, however many callers"
+    assert sorted([first.cached, second.cached]) == [False, True], "the second caller got the stored result"
+    assert svc._stage_locks == {}, "no lock is left behind"

@@ -258,6 +258,7 @@ class OrchestrationService:
         self._sleep = sleep
         # Specialist items running in THIS process, and when each run's fan-out started (see `_specialist_item`).
         self._inflight: set[tuple[uuid.UUID, str]] = set()
+        self._stage_locks: dict[tuple[uuid.UUID, str], list[Any]] = {}  # (lock, callers) per running stage
         self._fanout_started: dict[tuple[uuid.UUID, str], float] = {}
         self._extractor, self._storage, self._prompts = extractor, storage, prompts or PromptStore()
         if unknown := registry.unknown_signals(extractor.signal_names):
@@ -334,6 +335,21 @@ class OrchestrationService:
         return flags
 
     async def run_stage(self, run_id: uuid.UUID, stage_id: str) -> StageResult:
+        """Run one stage once. n8n retries a call that timed out while the first call is still working, so two
+        calls for the same stage can overlap: the second waits for the first and then returns its stored result,
+        instead of running the stage (and calling, and paying for, the model) a second time."""
+        key = (run_id, stage_id)
+        entry = self._stage_locks.setdefault(key, [asyncio.Lock(), 0])
+        entry[1] += 1
+        try:
+            async with entry[0]:
+                return await self._run_stage(run_id, stage_id)
+        finally:
+            entry[1] -= 1
+            if entry[1] == 0:
+                self._stage_locks.pop(key, None)
+
+    async def _run_stage(self, run_id: uuid.UUID, stage_id: str) -> StageResult:
         run = await self._run(run_id)
         wf = await self._definition(run)
         try:
