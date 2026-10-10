@@ -94,7 +94,8 @@ const MedicinesSection: FC<{ section: ReportSection }> = ({ section }) => (
   <div className="space-y-4">
     <ul className="space-y-4">
       {section.items.map((m, i) =>
-        m.kind === "template" ? (
+        m.kind === "template" || !m.meta?.medicine ? (
+          // Template lines, and notes such as "the prescription could not be read", are plain sentences, never a medicine card.
           <li key={i}><Sentence item={m} /></li>
         ) : (
           <li key={m.id} className="space-y-2 rounded-2xl border p-4" data-testid="medicine-card">

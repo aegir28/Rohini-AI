@@ -115,6 +115,16 @@ describe("documents", () => {
     expect(d.status).toBe("needs_attention");
   });
 
+  it("decodes the partly read and failed document states the backend can send", async () => {
+    const base = { name: "x.pdf", type: "lab", size_kb: 10, uploaded_at: "2026-10-04T10:00:00+00:00" };
+    const wire = [
+      { ...base, id: "d1", status: "partially_read", pages: 3, note: "Only some pages of this document could be read." },
+      { ...base, id: "d2", status: "failed", note: "Reading this document failed." },
+    ];
+    const docs = await setup(() => json(200, wire)).api.getDocuments("c");
+    expect(docs.map((d) => d.status)).toEqual(["partially_read", "failed"]);
+  });
+
   it("uploads in three steps: signed URL, straight to storage, then validation", async () => {
     const put = vi.fn(async () => new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", put);

@@ -189,6 +189,7 @@ def build_case_context(
     documents: Sequence[DocumentBrief],
     unreadable_documents: int,
     texts: Mapping[str, DocumentText] | None = None,
+    unreadable_kinds: Sequence[str] = (),
 ) -> CaseContext:
     """With `texts`, every fact is re-checked against the page it cites and a fact that fails is left out
     (counted in `unverified_facts_dropped`); without them the facts are used as given and marked `unchecked`."""
@@ -335,6 +336,7 @@ def build_case_context(
         documents=list(documents),
         timeline=timeline,
         unreadable_documents=unreadable_documents,
+        unreadable_kinds=list(unreadable_kinds),
         facts=cleaned,
         timeline_detail=build_timeline(cleaned, conflicts),
         conflicts=conflicts,

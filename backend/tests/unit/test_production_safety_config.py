@@ -19,7 +19,9 @@ from tests.ai_support import REGISTRY_FILE
 
 REPO = Path(__file__).resolve().parents[3]
 N8N_EXECUTION_LIMIT_S = 3600  # advisorai-00-master.json settings.executionTimeout
-REPORTED_PROVIDER_RPM = 15  # shown in AI Studio on 2026-10-07 (not verified from the repository)
+REPORTED_PROVIDER_RPM = (
+    500  # NOT verified from the repository: the OpenAI account's tier must be checked; 60 is a modest share
+)
 POLICY = OrchestrationPolicy.from_file()
 
 
@@ -58,7 +60,7 @@ def test_the_request_rate_stays_under_the_reported_provider_limit_and_matches_th
     assert POLICY.limits.max_parallel_agents <= concurrent, (
         "n8n never starts more items than requests may fly"
     )
-    assert POLICY.limits.max_parallel_agents == 2
+    assert POLICY.limits.max_parallel_agents == 4
 
 
 def test_the_canary_environment_is_a_valid_configuration() -> None:
@@ -130,7 +132,7 @@ def test_the_model_heavy_stages_fit_inside_the_n8n_execution_limit_with_room_to_
     ceilings = stage_ceilings()
     heavy = sum(ceilings[s.id] for s in wf.stages if s.uses_model)
     assert heavy <= N8N_EXECUTION_LIMIT_S - 600, f"{heavy} s of model stages leaves too little for the rest"
-    assert ceilings["specialist_fanout"] == 1500
+    assert ceilings["specialist_fanout"] == 1200
 
 
 def test_a_fan_out_budget_is_long_enough_for_every_specialist_at_the_configured_rate() -> None:

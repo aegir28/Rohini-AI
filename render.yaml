@@ -38,9 +38,11 @@ services:
       - {key: ADVISORAI_AI_REASONING_EFFORT, value: none}        # no reasoning tokens (cost); "minimal" is rejected by the API
       # AI gateway limits for the 51-specialist canary (docs/canary-51-specialists.md). The provider's real limit is
       # NOT verified from this repository: 12 requests/minute is a conservative share of the 15 RPM that AI Studio
-      # showed on 2026-10-07 for the former Gemini free tier. Conservative for Luna: raise both limits to the OpenAI account's real tier.
-      - {key: ADVISORAI_AI_PROVIDER_REQUESTS_PER_MINUTE, value: "12"}
-      - {key: ADVISORAI_AI_MAX_CONCURRENT_REQUESTS, value: "2"}
+      # showed on 2026-10-07 for the former Gemini free tier. 60 requests/minute with 4 in flight matches the values the
+      # Luna test runs used without throttling; the OpenAI account's real limits are NOT verified here. Set both to the
+      # account's real tier (and raise registry/orchestration.yaml limits.max_parallel_agents with them).
+      - {key: ADVISORAI_AI_PROVIDER_REQUESTS_PER_MINUTE, value: "60"}
+      - {key: ADVISORAI_AI_MAX_CONCURRENT_REQUESTS, value: "4"}
       - {key: ADVISORAI_AI_REQUEST_TIMEOUT_SECONDS, value: "45"}
       - {key: ADVISORAI_AI_RUN_BUDGET_USD, value: "1.00"}       # per analysis run, paid-price accounting (see the doc)
       - {key: ADVISORAI_AI_DAILY_BUDGET_INR, value: "500"}      # per UTC day, on top of the cumulative ADVISORAI_AI_TOTAL_BUDGET_INR

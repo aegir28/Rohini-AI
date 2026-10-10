@@ -256,6 +256,9 @@ export function buildReport(sc: ScenarioData, caseId: string, runId: string, gen
       meta: {
         test: f.label,
         result: f.value ?? "See the report",
+        // Mirrors the backend's test rows: the kind, and the value exactly as the record states it.
+        kind: f.type === "lab_result" ? "lab" : f.type === "ecg" ? "heart tracing" : f.type === "imaging" ? "imaging" : "procedure",
+        ...(f.value ? { value: f.value } : {}),
         date: f.date,
         why: "The records do not say why this was done.",
         relation: "The records do not show how this result relates to your treatment.",
@@ -290,7 +293,18 @@ export function buildReport(sc: ScenarioData, caseId: string, runId: string, gen
       text: `${sc.specialists.length} perspectives were asked and ${finished.length} completed. ${findings.length} raised a point to discuss, ${quiet.length} found no material concern and ${unfinished.length} could not be completed.`,
       kind: "interpretation",
       evidenceIds: finished.slice(0, 5).map((r) => r.id).concat(finished.length ? [] : [`spec_counts_${sc.id}`]),
-      meta: { asked: String(sc.specialists.length), completed: String(finished.length) },
+      meta: {
+        asked: String(sc.specialists.length),
+        completed: String(finished.length),
+        // One outcome per completed perspective (the strongest thing it raised), so the counts add up to the total.
+        material_concern: String(finished.filter((r) => r.findings.some((f) => f.importance === "high")).length),
+        discussion_point: String(
+          finished.filter((r) => !r.findings.some((f) => f.importance === "high") && (r.findings.length > 0 || r.considerations.length > 0 || r.questions.length > 0)).length,
+        ),
+        needs_information: "0",
+        no_material_concern: String(quiet.length),
+        unable_to_complete: String(unfinished.length),
+      },
     },
     ...findings.map<ReportItem>(({ r, f }) => ({
       id: f.id,

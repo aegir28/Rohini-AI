@@ -67,3 +67,28 @@ def test_the_rules_are_deterministic() -> None:
     assert deidentify(SYNTHETIC, known_identifiers=["Meera Nair"]) == deidentify(
         SYNTHETIC, known_identifiers=["Meera Nair"]
     )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I would like the doctor to address my sugar control.",
+        "Please address the swelling in my leg first.",
+        "How can we address the side effects?",
+    ],
+)
+def test_the_word_address_used_as_a_verb_is_not_treated_as_a_street_address(text: str) -> None:
+    assert "[ADDRESS]" not in deidentify(text).text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Address: 12 Example Road, Sample Town",
+        "My address is 12 Example Road Sample Town",
+        "resident of 12 Example Road",
+    ],
+)
+def test_a_real_looking_address_is_still_removed(text: str) -> None:
+    out = deidentify(text).text
+    assert "[ADDRESS]" in out and "Example Road" not in out

@@ -15,9 +15,10 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { t } from "@/i18n";
+import { effectiveApiMode } from "@/lib/environment";
 
 /** The PDF is built by the backend, so the button exists only when the app talks to it (never in the offline demo mode). */
-const PDF_AVAILABLE = process.env.NEXT_PUBLIC_API_MODE === "http";
+const PDF_AVAILABLE = effectiveApiMode() === "http";
 
 export default function ReportPage() {
   const { caseId } = useParams<{ caseId: string }>();

@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { effectiveAuthMode, mayUseConfiguredServices } from "@/lib/environment";
 
 /**
  * Real authentication is Google sign-in through Supabase Auth, switched on with NEXT_PUBLIC_AUTH_MODE=supabase.
@@ -11,7 +12,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  */
 export type AuthMode = "mock" | "supabase";
 
-export const AUTH_MODE: AuthMode = process.env.NEXT_PUBLIC_AUTH_MODE === "supabase" ? "supabase" : "mock";
+export const AUTH_MODE: AuthMode = effectiveAuthMode();
 
 /** The role claim of a JWT, without verifying it (the point is only to refuse an obviously wrong key). */
 export function jwtRole(token: string): string | null {
@@ -36,6 +37,8 @@ let cached: SupabaseClient | null = null;
 
 export function supabase(): SupabaseClient {
   if (cached) return cached;
+  // Defence in depth: never build a real client in a preview or branch deploy.
+  if (!mayUseConfiguredServices()) throw new Error("Real sign-in is not available in this preview build.");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) throw new Error("NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required for Supabase auth.");

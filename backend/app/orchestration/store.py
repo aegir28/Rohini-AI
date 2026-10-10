@@ -537,7 +537,7 @@ class PostgresOrchestrationStore:
                 await conn.execute(
                     text(
                         "select id, type, status, storage_path, mime_type, size_bytes, pages"
-                        " from public.documents where case_id = :c and status = 'ready'"
+                        " from public.documents where case_id = :c and status in ('ready', 'partially_read')"
                         # The first analysis reads the person's own records; a second-opinion run reads only the
                         # second doctor's document.
                         " and role = case when (select definition from public.workflow_runs where id = :r)"

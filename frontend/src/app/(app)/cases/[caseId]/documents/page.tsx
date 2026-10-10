@@ -15,7 +15,8 @@ export default function DocumentsPage() {
   if (docs.status === "loading") return <LoadingState rows={2} />;
   if (docs.status === "error") return <ErrorState onRetry={docs.reload} />;
   const documents = docs.data ?? [];
-  const attention = documents.filter((d) => d.status === "needs_attention");
+  const attention = documents.filter((d) => d.status === "needs_attention" || d.status === "failed");
+  const partial = documents.filter((d) => d.status === "partially_read");
 
   return (
     <>
@@ -24,6 +25,13 @@ export default function DocumentsPage() {
         <div className="mb-6">
           <PartialNotice title={`${attention.length} ${attention.length === 1 ? "report needs" : "reports need"} a clearer copy`}>
             We marked anything uncertain rather than guessing. A clearer copy would make your summary more complete.
+          </PartialNotice>
+        </div>
+      )}
+      {partial.length > 0 && (
+        <div className="mb-6">
+          <PartialNotice title={`${partial.length} ${partial.length === 1 ? "report was" : "reports were"} only partly read`}>
+            What could be read is used. What is on the pages we could not read is not in your summary. A clearer copy of those pages would help.
           </PartialNotice>
         </div>
       )}

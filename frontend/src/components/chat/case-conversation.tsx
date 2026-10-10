@@ -243,7 +243,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
             )}
           </AssistantMessage>
 
-          {(issues.unreadable.length > 0 || issues.duplicates.length > 0 || issues.processing.length > 0) && (
+          {(issues.unreadable.length > 0 || issues.partial.length > 0 || issues.duplicates.length > 0 || issues.processing.length > 0) && (
             <AssistantMessage>
               <div role="status" className="space-y-2 rounded-2xl bg-uncertain-soft/70 p-4 text-base">
                 {issues.processing.length > 0 && (
@@ -255,10 +255,16 @@ export function CaseConversation({ caseId }: { caseId: string }) {
                     {d.note ?? "A clearer copy, or the written report instead of a photo, would help."}
                   </p>
                 ))}
+                {issues.partial.map((d) => (
+                  <p key={d.id}>
+                    I could only read part of “{d.name}”. What I could read is in your summary; the rest is not.{" "}
+                    {d.note ?? "A clearer copy of the other pages would help."}
+                  </p>
+                ))}
                 {issues.duplicates.length > 0 && (
                   <p>{issues.duplicates.length === 1 ? "One report was" : `${issues.duplicates.length} reports were`} already added, so I kept just one copy.</p>
                 )}
-                {issues.unreadable.length > 0 && stage.canAddReports && (
+                {(issues.unreadable.length > 0 || issues.partial.length > 0) && stage.canAddReports && (
                   <p className="text-sm text-muted-foreground">You can attach another copy below, or remove this one and carry on.</p>
                 )}
               </div>

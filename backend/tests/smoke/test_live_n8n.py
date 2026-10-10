@@ -122,7 +122,7 @@ def test_a_run_started_through_fastapi_is_orchestrated_by_n8n_to_completion(
     assert run["orchestrator"] == "n8n" and run["definition"] == "case_analysis"
     assert run["external_execution_id"], "n8n reported its execution id to the backend"
     steps = stack.steps(happy.run_id)
-    assert len(steps) == 14
+    assert len(steps) == 16
     assert {s["status"] for s in steps.values()} <= {"done", "skipped"}
 
 

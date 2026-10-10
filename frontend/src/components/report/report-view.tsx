@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import type { PatientReport } from "@/domain/types";
 import { tk } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { VisualSummary } from "@/components/visuals/visual-summary";
 import { SectionRenderer } from "./section-renderer";
 
 /**
@@ -52,6 +53,7 @@ export function ReportView({ report, caseId }: { report: PatientReport; caseId: 
           This report is marked for review: some of its wording is harder to read than we aim for. Please go through it with a person before you rely on it.
         </p>
       )}
+      <VisualSummary report={report} caseId={caseId} />
       <div className="no-print mb-2 flex justify-end">
         <button
           type="button"

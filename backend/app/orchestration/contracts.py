@@ -185,6 +185,8 @@ class CaseContext(WireModel):
     timeline: list[TimelineEntry]
     # Counts of documents that could not be read (no text layer, not OCR'd): said out loud, never hidden.
     unreadable_documents: Annotated[int, Field(ge=0)]
+    # The types of the unreadable documents ("prescription", ...): so "not read" is never reported as "not there".
+    unreadable_kinds: list[str] = Field(default_factory=list)
     # The evidence layer. All optional so older stored contexts still load.
     facts: list[NormalizedFact] = Field(default_factory=list)  # every fact with its trail to a page
     timeline_detail: Timeline = Field(default_factory=lambda: Timeline(events=[], undated=[]))

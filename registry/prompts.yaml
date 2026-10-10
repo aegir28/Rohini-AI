@@ -149,6 +149,30 @@ entries:
       - Not a doctor; no diagnosis or instruction; no voting.
       - Every item lists the ids it rests on; removed claims are never used.
 
+  - id: interim_assessment
+    version: 1
+    kind: model_prompt
+    purpose: The Interim Doctor's independent first pass, written from the case context alone, before any specialist runs.
+    files: [backend/app/orchestration/prompts/interim_assessment_v1.md]
+    input_schema: Structured case, evidence index and extraction limits (no specialist output)
+    output_schema: AssessmentModelOutput
+    sha256: 0900fa9b64d1ebf3c95eb87d1fb170c184c7cce1f37dae8b57bf3eb5ddc5c034
+    safety_requirements:
+      - Not a doctor; no diagnosis or instruction; unreadable or thin evidence is stated, never filled in.
+      - Cites only fact ids the case contains; an uncited record claim is demoted to an interpretation.
+
+  - id: interim_comparison
+    version: 1
+    kind: model_prompt
+    purpose: The Interim Doctor's second pass; compares its own assessment with every specialist's execution record and verified findings.
+    files: [backend/app/orchestration/prompts/interim_comparison_v1.md]
+    input_schema: Independent assessment, execution record of every specialist, synthesis items
+    output_schema: ComparisonModelOutput
+    sha256: 5e8a45e5723ba4d5a6a7cb1f63d756729d1a501893a5172c1238ef1965601718
+    safety_requirements:
+      - A specialist that did not complete is never treated as having reviewed anything.
+      - No vote and no forced consensus; disagreement is kept and what would resolve it is named.
+
   - id: report_generator
     version: 1
     kind: model_prompt

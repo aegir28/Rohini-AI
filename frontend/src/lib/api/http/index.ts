@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mayUseConfiguredServices } from "@/lib/environment";
 import type { AdvisorApi } from "../types";
 import { ApiError, createHttpClient, type HttpClient } from "./client";
 import {
@@ -248,6 +249,8 @@ export function setAccessTokenGetter(getter: (() => Promise<string | null>) | un
 }
 
 export function defaultHttpClient(): HttpClient {
+  // Defence in depth: a preview or branch deploy must never reach the shared backend.
+  if (!mayUseConfiguredServices()) throw new Error("The shared backend is not available from this preview build.");
   return createHttpClient({
     baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000",
     getAccessToken: () => (tokenGetter ? tokenGetter() : Promise.resolve(null)),

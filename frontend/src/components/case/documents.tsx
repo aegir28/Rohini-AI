@@ -56,14 +56,18 @@ export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { 
 export const docStatusText: Record<DocumentStatus, string> = {
   ready: "Ready ✓",
   processing: "Processing…",
+  partially_read: "Only partly read",
   needs_attention: "Needs a clearer copy",
+  failed: "Could not be read",
   duplicate: "Already added",
 };
 
 const docStatusCls: Record<DocumentStatus, string> = {
   ready: "text-primary",
   processing: "text-fact",
+  partially_read: "text-uncertain",
   needs_attention: "text-uncertain",
+  failed: "text-uncertain",
   duplicate: "text-muted-foreground",
 };
 

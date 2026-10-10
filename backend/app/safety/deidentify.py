@@ -68,7 +68,10 @@ _RULES: list[tuple[str, re.Pattern[str], str]] = [
     # Street-style addresses and 6-digit PIN codes after an address cue.
     (
         "address",
-        re.compile(r"(?i)\b(?:address|resident\s+of|residing\s+at)\b\s*[:.-]?\s*[^\n.;]{6,80}"),
+        re.compile(
+            r"(?i)\b(?:(?:home\s+|postal\s+|my\s+|current\s+)?address\s*(?:is\s*)?[:.-]\s*|(?:my\s+)?address\s+is\s+"
+            r"|resident\s+of\s+|residing\s+at\s+)[^\n.;]{6,80}"
+        ),
         "[ADDRESS]",
     ),
 ]

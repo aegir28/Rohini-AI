@@ -23,7 +23,10 @@ from app.orchestration.journey_models import (
 from app.schemas.common import Rank
 
 # Short on purpose: a patient takes a few questions to the visit, not a long list.
-MAX_CURRENT = 10
+MAX_CURRENT = 5  # the default list is short: 3-5 questions
+MAX_SECOND_HARD = 5
+MAX_CURRENT_HARD = 8  # more only for what is clinically necessary: a disagreement or differing records
+MUST_KEEP = frozenset({"specialist", "differing_records"})
 MAX_IMAGE_QUESTIONS = 3
 MANY_MEDICINES = 3  # from this many medicines, a question that would repeat per medicine becomes one
 _IMAGE_ASK = {
@@ -35,7 +38,7 @@ _IMAGE_ASK = {
     "ultrasound": "Could this image be reviewed formally by a doctor who reads such images, and does the area described matter for my care?",
     "unknown": "Could you review this image with me and tell me whether it matters for my care?",
 }
-MAX_SECOND = 6
+MAX_SECOND = 3
 MAX_REVIEW_QUOTES = 2  # "One review raised this" questions: only the top few, never one per finding
 
 
@@ -195,6 +198,16 @@ def build_questions(
                 f"My {_low(n.meta['test'])} is marked {flag} ({n.meta['result']}). What does this mean for my treatment?",
                 [n.id],
             )
+    # ── a prescription that could not be read: ask for the real list, never guess ──
+    if by_id.get("med_unread") is not None:
+        add(
+            current,
+            1,
+            "differing_records",
+            "My prescription was not clear enough to read. Could you confirm which medicines, doses and timings "
+            "I was prescribed?",
+            ["med_unread"],
+        )
     # ── records that differ ──
     disc = by_id.get("disc_medicines")
     if disc is not None:
@@ -452,4 +465,12 @@ def build_questions(
     current.sort(key=lambda q: q.priority)
     second.sort(key=lambda q: q.priority)
     del sym_text
-    return current[:MAX_CURRENT] + second[:MAX_SECOND]
+    kept = current[:MAX_CURRENT]
+    room = MAX_CURRENT_HARD - len(kept)
+    # A disagreement or a difference between records is never dropped to meet the short-list target.
+    kept += [q for q in current[MAX_CURRENT:] if q.category in MUST_KEEP][: max(room, 0)]
+    kept_second = second[:MAX_SECOND]
+    kept_second += [q for q in second[MAX_SECOND:] if q.category in MUST_KEEP][
+        : MAX_SECOND_HARD - len(kept_second)
+    ]
+    return kept + kept_second

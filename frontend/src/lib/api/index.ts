@@ -3,6 +3,7 @@ import { invalidateQueries } from "../use-query";
 import { createHttpApi } from "./http";
 import type { AdvisorApi } from "./types";
 import { withValidation } from "./validate";
+import { effectiveApiMode } from "@/lib/environment";
 
 export type { AdvisorApi, SafetyCheckInput } from "./types";
 export { ContractError } from "./validate";
@@ -46,7 +47,7 @@ function withInvalidation(base: AdvisorApi): AdvisorApi {
  * Whichever implementation is used, every response is validated against the contract schemas
  * before it reaches the UI.
  */
-const base: AdvisorApi = process.env.NEXT_PUBLIC_API_MODE === "http" ? createHttpApi() : mockApi;
+const base: AdvisorApi = effectiveApiMode() === "http" ? createHttpApi() : mockApi;
 
 export { setAccessTokenGetter } from "./http";
 

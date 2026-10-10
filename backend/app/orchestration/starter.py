@@ -50,7 +50,7 @@ class AnalysisStarter:
                 await conn.execute(
                     text(
                         "select count(*) from public.documents"
-                        " where case_id = :c and owner_user_id = :o and status = 'ready' and role = :role"
+                        " where case_id = :c and owner_user_id = :o and status in ('ready', 'partially_read') and role = :role"
                     ),
                     {
                         "c": case_id,
