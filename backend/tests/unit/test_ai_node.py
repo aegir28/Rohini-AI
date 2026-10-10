@@ -164,6 +164,8 @@ def test_every_open_status_item_is_classified_and_none_is_application_code() -> 
         "gemini key and model",
         "gemini routed model",
         "gemini synthetic testing",
+        # OpenAI's synthetic-testing opt-in: a deployment variable plus the owner's registry decision.
+        "openai synthetic testing",
     }
     names = {i.name for i in open_items if isinstance(i, status.Check)}
     assert names <= provider_only | {"orchestration"}

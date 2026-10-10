@@ -118,6 +118,11 @@ class Settings(BaseSettings):
     # ONLY for synthetic data: this flag, ADVISORAI_DATA_MODE=synthetic_only and the registry's
     # `synthetic_test_only` record must ALL hold. Off by default: the default configuration refuses Gemini.
     gemini_synthetic_only: bool = False
+    # The same explicit opt-in for OpenAI (ADVISORAI_OPENAI_SYNTHETIC_ONLY=true). It changes nothing alone:
+    # OpenAI may run only if the registry ALSO records it as `synthetic_test_only`, a model is enabled and
+    # priced, the data mode is `synthetic_only` and ADVISORAI_AI_PROVIDER=openai. Off by default; real data
+    # is never allowed.
+    openai_synthetic_only: bool = False
     # Tier -> model map and prices. Default: the repository's registry/models.yaml.
     ai_models_file: Path = REPOSITORY_REGISTRY
     ai_request_timeout_seconds: float = Field(default=60.0, ge=1, le=300)
@@ -230,6 +235,14 @@ class Settings(BaseSettings):
             )
         return value
 
+    @property
+    def synthetic_opt_in(self) -> bool:
+        """The deployment's explicit synthetic-testing opt-in FOR THE SELECTED PROVIDER (each provider has its
+        own flag; one provider's flag never opens another)."""
+        return (self.ai_provider == "gemini" and self.gemini_synthetic_only) or (
+            self.ai_provider == "openai" and self.openai_synthetic_only
+        )
+
     @model_validator(mode="after")
     def _gemini_provider_needs_a_key_and_model(self) -> Self:
         if self.ai_provider == "gemini" and (self.gemini_api_key is None or self.gemini_model is None):
@@ -308,19 +321,23 @@ class Settings(BaseSettings):
         if policy.strictly_verified:
             return self
         if policy.synthetic_test_only:
-            opted_in = self.ai_provider == "gemini" and self.gemini_synthetic_only
-            if self.data_mode == "synthetic_only" and opted_in:
+            if self.data_mode == "synthetic_only" and self.synthetic_opt_in:
                 routed = {m.id for m in registry.configured(self.ai_provider)}
-                if self.gemini_model not in routed:
+                if self.ai_provider == "gemini" and self.gemini_model not in routed:
                     raise ValueError(
                         "GEMINI_MODEL must equal the model registry/models.yaml routes for gemini "
                         f"({', '.join(sorted(routed)) or 'none is enabled'})"
                     )
+                if not routed:
+                    raise ValueError(
+                        f"{self.ai_provider} has no enabled, priced model in registry/models.yaml"
+                    )
                 return self
             raise ValueError(
                 f"{self.ai_provider} is available only for synthetic testing: it needs "
-                "ADVISORAI_DATA_MODE=synthetic_only and ADVISORAI_GEMINI_SYNTHETIC_ONLY=true, and it is "
-                "never allowed for real or patient data"
+                f"ADVISORAI_DATA_MODE=synthetic_only and "
+                f"ADVISORAI_{self.ai_provider.upper()}_SYNTHETIC_ONLY=true, "
+                "and it is never allowed for real or patient data"
             )
         raise ValueError(f"provider {self.ai_provider!r} is not verified in registry/models.yaml")
 

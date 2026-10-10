@@ -69,7 +69,7 @@ def build_gateway(
         registry,
     )
     # No provider is ever built unless the project HOLDS its verification (the offline fake needs none).
-    synthetic_opt_in = settings.ai_provider == "gemini" and settings.gemini_synthetic_only
+    synthetic_opt_in = settings.synthetic_opt_in
     require_permitted_provider(
         settings.ai_provider, registry, data_mode=settings.data_mode, synthetic_opt_in=synthetic_opt_in
     )
