@@ -317,7 +317,7 @@ class AIGateway:
         )
         estimate_for_ambiguous: int | None = None
         try:
-            estimate = spec.cost_micro_usd(
+            estimate = spec.worst_case_cost_micro_usd(
                 Usage(
                     estimate_input_tokens("".join(m.content for m in messages))
                     + IMAGE_TOKEN_ESTIMATE * len(request.images),

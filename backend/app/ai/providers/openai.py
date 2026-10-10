@@ -61,6 +61,34 @@ def _non_negative_int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
+def _usage(tokens_in: int, tokens_out: int, details: object) -> Usage:
+    """The call's `Usage`, with the prompt-cache breakdown when the provider reports one.
+
+    `details` is the provider's own `input_tokens_details` / `prompt_tokens_details`. An absent breakdown (or
+    an absent / null field in it) means 0: those tokens are plain input. A breakdown that is present but
+    cannot be trusted (a negative or non-integer count, or cached + cache-write tokens exceeding the input
+    tokens) makes the call AMBIGUOUS, like missing usage: it was paid, but not by an amount we can trust, so
+    it is never guessed."""
+    cached = write = 0
+    if isinstance(details, dict):
+        for key in ("cached_tokens", "cache_write_tokens"):
+            raw = details.get(key)
+            if raw is None:
+                continue
+            count = _non_negative_int(raw)
+            if count is None:
+                raise ProviderAmbiguousError("provider_usage_inconsistent")
+            if key == "cached_tokens":
+                cached = count
+            else:
+                write = count
+    elif details is not None:
+        raise ProviderAmbiguousError("provider_usage_inconsistent")
+    if cached + write > tokens_in:
+        raise ProviderAmbiguousError("provider_usage_inconsistent")
+    return Usage(tokens_in, tokens_out, cached, write)
+
+
 class OpenAIProvider:
     name = "openai"
     _path = "/responses"
@@ -218,7 +246,9 @@ class OpenAIProvider:
         model = body.get("model")
         return ModelResponse(
             text="".join(pieces),
-            usage=Usage(tokens_in, tokens_out),
+            usage=_usage(
+                tokens_in, tokens_out, usage.get("input_tokens_details") if isinstance(usage, dict) else None
+            ),
             model=model if isinstance(model, str) and model else request.model,
             provider=self.name,
             finish_reason=finish,
@@ -314,7 +344,9 @@ class OpenAIChatProvider(OpenAIProvider):
         model = body.get("model")
         return ModelResponse(
             text=content or "",
-            usage=Usage(tokens_in, tokens_out),
+            usage=_usage(
+                tokens_in, tokens_out, usage.get("prompt_tokens_details") if isinstance(usage, dict) else None
+            ),
             model=model if isinstance(model, str) and model else request.model,
             provider=self.name,
             finish_reason=finish,
