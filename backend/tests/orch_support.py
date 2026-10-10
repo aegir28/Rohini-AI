@@ -37,6 +37,7 @@ SNIPPETS = [
 F_MED, F_LAB, F_SYM = (f"f_{DOC8}_{n}" for n in (1, 2, 3))
 
 
+
 def _all_specialists_policy() -> OrchestrationPolicy:
     """The shipped policy, with the optional `all_enabled` plan switched on. The shipped default is `routed` (the case
     router chooses, see test_shipped_routing_policy.py); the report/regression suites built on this rig were written
@@ -46,7 +47,6 @@ def _all_specialists_policy() -> OrchestrationPolicy:
     policy = OrchestrationPolicy.from_file()
     plan = Specialists.model_validate(policy.specialists.model_dump() | {"plan": "all_enabled"})
     return policy.model_copy(update={"specialists": plan})
-
 
 class FakeStorage:
     def __init__(self, objects: dict[uuid.UUID, bytes]) -> None:

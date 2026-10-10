@@ -308,14 +308,13 @@ async def test_an_image_still_being_read_when_its_time_is_up_is_recorded_and_the
 ) -> None:
     import asyncio
 
-    from app.orchestration.policy import Timeouts
-    from tests.orch_support import _all_specialists_policy
+    from app.orchestration.policy import OrchestrationPolicy, Timeouts
 
     async def never_in_time(*_: Any, **__: Any) -> Any:
         await asyncio.sleep(30)
 
     monkeypatch.setattr(ie, "analyze", never_in_time)
-    base = _all_specialists_policy()
+    base = OrchestrationPolicy.from_file()
     policy = base.model_copy(
         update={
             "timeouts": Timeouts.model_validate(base.timeouts.model_dump() | {"image_analysis_seconds": 1})
