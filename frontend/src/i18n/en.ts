@@ -52,6 +52,8 @@ export const en = {
   "doc.ready": "Read successfully",
   "doc.processing": "Being read",
   "doc.needs_attention": "Needs a clearer copy",
+  "doc.partially_read": "Only partly read",
+  "doc.failed": "Could not be read",
   "doc.duplicate": "Duplicate, skipped",
 
   // ── Fact kinds / flags / confidence ──────────────

@@ -1,7 +1,7 @@
 import type { DocumentRow } from "@/lib/visuals/documents";
 import { documentSummary } from "@/lib/visuals/documents";
 
-const MARK: Record<DocumentRow["outcome"], string> = { read: "✔", reading: "…", needs_attention: "!", duplicate: "=" };
+const MARK: Record<DocumentRow["outcome"], string> = { read: "✔", reading: "…", partially_read: "◐", needs_attention: "!", failed: "✖", duplicate: "=" };
 
 export function DocumentStatusPanel({ rows }: { rows: DocumentRow[] }) {
   if (!rows.length) return null;
@@ -10,7 +10,8 @@ export function DocumentStatusPanel({ rows }: { rows: DocumentRow[] }) {
     <div className="space-y-3" data-testid="document-status">
       <p className="text-sm">
         {s.read} of {rows.length} file{rows.length === 1 ? "" : "s"} read
-        {s.needs_attention ? `, ${s.needs_attention} could not be read` : ""}
+        {s.partially_read ? `, ${s.partially_read} only partly read` : ""}
+        {s.needs_attention + s.failed ? `, ${s.needs_attention + s.failed} could not be read` : ""}
         {s.reading ? `, ${s.reading} still being read` : ""}
         {s.duplicate ? `, ${s.duplicate} duplicate` : ""}.
       </p>

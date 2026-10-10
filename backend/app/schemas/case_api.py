@@ -16,7 +16,7 @@ from .common import Id, Sex, WireModel
 CaseStatus = Literal["draft", "awaiting_upload", "processing", "complete", "partial", "failed"]
 DocumentType = Literal["lab", "ecg", "prescription", "discharge", "imaging", "consult", "other"]
 # `pending_upload` is internal and never leaves the backend (ADR 0004).
-DocumentStatus = Literal["ready", "processing", "needs_attention", "duplicate"]
+DocumentStatus = Literal["ready", "processing", "partially_read", "needs_attention", "failed", "duplicate"]
 RedFlagCategory = Literal["cardiac", "stroke", "breathing", "bleeding", "self_harm"]
 
 ALLOWED_MIME_TYPES = (

@@ -50,7 +50,7 @@ export const missingInfo: ScenarioData = {
   },
   documents: [
     { id: "d_oc", name: "Orthopaedic consultation note.pdf", type: "consult", pages: 2, sizeKb: 498, status: "ready", uploadedAt: "2026-09-29T08:00:00Z" },
-    { id: "d_xr", name: "Right knee X-ray report.pdf", type: "imaging", pages: 1, sizeKb: 640, status: "needs_attention", ocrConfidence: 0.58, note: "Scan quality is low. One measurement could not be read with confidence and is marked uncertain.", uploadedAt: "2026-09-29T08:01:00Z" },
+    { id: "d_xr", name: "Right knee X-ray report.pdf", type: "imaging", pages: 1, sizeKb: 640, status: "partially_read", ocrConfidence: 0.58, note: "Scan quality is low. One measurement could not be read with confidence and is marked uncertain.", uploadedAt: "2026-09-29T08:01:00Z" },
     { id: "d_mri", name: "MRI films photo.jpg", type: "imaging", pages: 1, sizeKb: 2890, status: "needs_attention", ocrConfidence: 0.12, note: "We couldn't read this image. A clear copy of the written MRI report would help.", uploadedAt: "2026-09-29T08:02:00Z" },
     { id: "d_rx2", name: "Current medicines.jpg", type: "prescription", pages: 1, sizeKb: 910, status: "ready", ocrConfidence: 0.88, uploadedAt: "2026-09-29T08:03:00Z" },
     { id: "d_photo", name: "Right knee photo.jpg", type: "imaging", pages: 1, sizeKb: 1480, status: "ready", ocrConfidence: 0.7, note: "Described as it appears. A photo cannot show what is causing what is visible.", uploadedAt: "2026-09-29T08:02:30Z" },

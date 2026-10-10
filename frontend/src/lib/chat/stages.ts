@@ -29,8 +29,10 @@ export function conversationStage(status: CaseStatus, _documentCount: number, an
 }
 
 export interface DocumentIssues {
-  /** Reports that could not be read well enough to use. */
+  /** Reports that could not be read well enough to use, or whose reading failed. */
   unreadable: DocumentItem[];
+  /** Reports of which only some pages could be read. */
+  partial: DocumentItem[];
   /** Reports that were already added. */
   duplicates: DocumentItem[];
   /** Reports still being read. */
@@ -40,7 +42,8 @@ export interface DocumentIssues {
 /** What the conversation should say about the state of the reports, from their status alone. */
 export function documentIssues(documents: readonly DocumentItem[]): DocumentIssues {
   return {
-    unreadable: documents.filter((d) => d.status === "needs_attention"),
+    unreadable: documents.filter((d) => d.status === "needs_attention" || d.status === "failed"),
+    partial: documents.filter((d) => d.status === "partially_read"),
     duplicates: documents.filter((d) => d.status === "duplicate"),
     processing: documents.filter((d) => d.status === "processing"),
   };

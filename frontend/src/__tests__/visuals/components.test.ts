@@ -183,3 +183,28 @@ describe("review status consistency", () => {
     expect(buildReviewStatus(report({ 7: [demo] })).outcomes).toMatchObject({ asked: 2, completed: 2 });
   });
 });
+
+describe("the six document states (synthetic)", () => {
+  const docs = [
+    { id: "a", name: "full.pdf", status: "ready", pages: 2 },
+    { id: "b", name: "partly.pdf", status: "partially_read", pages: 3 },
+    { id: "c", name: "blurry.jpg", status: "needs_attention" },
+    { id: "d", name: "broken.pdf", status: "failed" },
+    { id: "e", name: "copy.pdf", status: "duplicate" },
+    { id: "f", name: "busy.pdf", status: "processing" },
+  ] as DocumentItem[];
+  it("keeps each state apart and says what it means for the report", () => {
+    const rows = buildDocumentRows(docs);
+    expect(rows.map((r) => r.outcome)).toEqual(["read", "partially_read", "needs_attention", "failed", "duplicate", "reading"]);
+    const html = renderToStaticMarkup(createElement(DocumentStatusPanel, { rows }));
+    expect(html).toContain("1 of 6 files read");
+    expect(html).toContain("1 only partly read");
+    expect(html).toContain("2 could not be read");
+    expect(html).toContain("What is on the other pages is not in the report");
+    expect(html).toContain("Reading this file broke with an error");
+  });
+  it("never lists a partly read or failed file as fully read", () => {
+    const rows = buildDocumentRows(docs);
+    expect(rows.filter((r) => r.outcome === "read").map((r) => r.name)).toEqual(["full.pdf"]);
+  });
+});

@@ -66,13 +66,13 @@ export const CaseSummarySchema = z.object({
 });
 
 export const DocumentTypeSchema = z.enum(["lab", "ecg", "prescription", "discharge", "imaging", "consult", "other"]);
-export const DocumentStatusSchema = z.enum(["ready", "processing", "needs_attention", "duplicate"]);
+export const DocumentStatusSchema = z.enum(["ready", "processing", "partially_read", "needs_attention", "failed", "duplicate"]);
 
 export const DocumentItemSchema = z.object({
   id: Id,
   name: z.string().min(1),
   type: DocumentTypeSchema,
-  /** Unknown for a file that could not be read (needs_attention). */
+  /** Unknown for a file that could not be read (needs_attention or failed). */
   pages: z.number().int().min(1).optional(),
   sizeKb: z.number().min(0),
   status: DocumentStatusSchema,

@@ -178,6 +178,11 @@ QUESTIONS_MAX_OUTPUT_TOKENS = 3000
 MAX_PAGE_CHARS = 6000
 MAX_DOC_CHARS = 24000
 MAX_PARALLEL_IMAGES = 3
+PARTIAL_READ = (
+    "partial_read"  # a document read in part: its text is used, its status says only some pages were read
+)
+# What reading one document ended in: `stored` (read in full), or (reason, OCR confidence) for anything else.
+ReadOutcome = tuple[str, float | None] | Literal["stored"]
 MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
 TEXT_ARTIFACT, FACTS_ARTIFACT = "document_text", "facts"
 _FINISHED = frozenset({"done", "warning", "skipped"})
@@ -598,7 +603,7 @@ class OrchestrationService:
             return "skipped", "no_documents", {"documents": 0}, {"needs_ocr": False}
         if self._storage is None:
             raise StageError("storage_unavailable", retryable=True)
-        extractor, readable, unreadable = self._text, 0, 0
+        extractor, readable, unreadable, partial = self._text, 0, 0, 0
         reasons: dict[str, str] = {}
         # Uploaded images are read by the vision model (concurrently, inside one time budget); other documents as
         # before. The label IMG-001, IMG-002, ... follows upload order and names an image everywhere in the report.
@@ -616,8 +621,14 @@ class OrchestrationService:
             if outcome == "stored":
                 readable += 1
                 continue
-            unreadable += 1
             reason, confidence = outcome
+            if reason == PARTIAL_READ:
+                # Its text WAS stored and is used; the document only says it was read in part.
+                readable += 1
+                partial += 1
+                await self._flag_unreadable(run, doc.id, reason, confidence)
+                continue
+            unreadable += 1
             reasons[doc.id] = reason
             await self._flag_unreadable(run, doc.id, reason, confidence)
         if reasons:
@@ -629,7 +640,7 @@ class OrchestrationService:
         return (
             ("ok" if unreadable == 0 else "unavailable"),
             ("some_documents_unreadable" if unreadable else None),
-            {"readable": readable, "unreadable": unreadable},
+            {"readable": readable, "unreadable": unreadable, "partially_read": partial},
             {"needs_ocr": unreadable > 0},
         )
 
@@ -639,12 +650,12 @@ class OrchestrationService:
         inputs: CaseInputs,
         extractor: TextExtractor,
         labels: dict[str, str],
-    ) -> dict[str, tuple[str, float | None] | Literal["stored"]]:
+    ) -> dict[str, ReadOutcome]:
         """Read every uploaded document. `stored` = its text is saved; a pair = unreadable (reason, OCR confidence).
 
         Documents that need no model are read one after another (as always). Images are read at the same time and
         share one time budget, so several photos cannot make this stage run past its timeout."""
-        out: dict[str, tuple[str, float | None] | Literal["stored"]] = {}
+        out: dict[str, ReadOutcome] = {}
         images: list[DocInfo] = []
         for doc in inputs.documents:
             if await self._store.get_artifact(run.id, TEXT_ARTIFACT, doc.id) is not None:
@@ -657,7 +668,7 @@ class OrchestrationService:
             budget = self._policy.timeouts.image_analysis_seconds or None
             gate = asyncio.Semaphore(MAX_PARALLEL_IMAGES)
 
-            async def one(doc: DocInfo) -> tuple[str, tuple[str, float | None] | Literal["stored"]]:
+            async def one(doc: DocInfo) -> tuple[str, ReadOutcome]:
                 async with gate:
                     return doc.id, await self._read_document(run, inputs, doc, extractor, labels[doc.id])
 
@@ -701,7 +712,7 @@ class OrchestrationService:
         doc: DocInfo,
         extractor: TextExtractor,
         image_label: str | None,
-    ) -> tuple[str, float | None] | Literal["stored"]:
+    ) -> ReadOutcome:
         try:
             data = await self._storage.read_object(  # type: ignore[union-attr]
                 StoragePath(inputs.owner_user_id, inputs.case_id, uuid.UUID(doc.id)),
@@ -716,7 +727,7 @@ class OrchestrationService:
             text = await extractor.extract(data, mime, doc.id)
         except ExtractionError:
             if image_label is None:
-                return ("unreadable", None)
+                return ("read_failed", None)  # the reader raised: a failed read, not a blurry one
             text = DocumentText(doc_id=doc.id, pages=[], extractor="image-unreadable")
         if image_label is not None:
             text = await self._with_image_evidence(run, doc, data, mime, text, image_label)
@@ -725,6 +736,11 @@ class OrchestrationService:
             confidences = [p.ocr_confidence for p in text.pages if p.ocr_confidence is not None]
             return (text.unreadable_reason or "unreadable", max(confidences) if confidences else None)
         await self._store.put_artifact(run.id, TEXT_ARTIFACT, doc.id, "document_text.v1", "ok", _dump(text))
+        if text.text_layer == "partial":
+            # Some pages are readable and some are not: what was read is used, and the document says it was only
+            # partly read (never presented as fully read).
+            confidences = [p.ocr_confidence for p in text.pages if p.ocr_confidence is not None]
+            return (PARTIAL_READ, max(confidences) if confidences else None)
         return "stored"
 
     async def _with_image_evidence(

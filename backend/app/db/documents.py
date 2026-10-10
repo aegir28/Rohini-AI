@@ -154,7 +154,7 @@ async def has_ready_duplicate(
     result = await connection.execute(
         text(
             "select 1 from public.documents where case_id = :case and owner_user_id = :owner"
-            " and sha256 = :sha and status = 'ready' and id <> :id"
+            " and sha256 = :sha and status in ('ready', 'partially_read') and id <> :id"
             " and role = (select role from public.documents where id = :id)"
         ),
         {"case": case_id, "owner": owner, "sha": sha256, "id": document_id},

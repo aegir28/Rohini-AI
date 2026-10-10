@@ -41,7 +41,7 @@ class WorkflowService:
                 await connection.execute(
                     text(
                         "select count(*) from public.documents"
-                        " where case_id = :c and owner_user_id = :o and status = 'ready'"
+                        " where case_id = :c and owner_user_id = :o and status in ('ready', 'partially_read')"
                     ),
                     {"c": case_id, "o": user.user_id},
                 )
