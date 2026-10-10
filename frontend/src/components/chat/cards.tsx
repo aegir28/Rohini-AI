@@ -256,8 +256,18 @@ export function ReviewerCard({ caseId }: { caseId: string }) {
   if (synthesis.status !== "success") return <CardState query={synthesis} title="Putting it together" />;
   const items = synthesis.data?.items ?? [];
   const rows = cross.data?.rows ?? [];
-  const open = rows.filter((r) => r.relationship !== "agreement").length;
-  const grouped = (g: string) => items.filter((i) => i.group === g).length;
+  // Counts come from defined categories only: two perspectives resting on the same record line (agreement), a real
+  // conflict (disagreement / medicine conflict) and a gap in the records (missing information). A raw "topics"
+  // total mixed all of these together and read as 0 agreements and 0 differences.
+  const count = (...kinds: string[]) => rows.filter((r) => kinds.includes(r.relationship)).length;
+  const agree = count("agreement");
+  const differ = count("disagreement", "medication_conflict");
+  const gaps = count("missing_info");
+  const parts = [
+    agree ? plural(agree, "point", "points") + " where the viewpoints agree" : null,
+    differ ? plural(differ, "point", "points") + " where they differ" : null,
+    gaps ? plural(gaps, "gap", "gaps") + " in the records" : null,
+  ].filter((x): x is string => x !== null);
   return (
     <Card title="Putting it together" icon={Scale} href={`/cases/${caseId}/analysis/summary`} hrefLabel="See the full summary">
       {items.length ? (
@@ -267,9 +277,7 @@ export function ReviewerCard({ caseId }: { caseId: string }) {
             advise treatment.
           </p>
           <p className="text-sm text-muted-foreground">
-            {plural(grouped("agreement"), "point", "points")} where the viewpoints agree,{" "}
-            {plural(grouped("disagreement"), "where they differ", "where they differ")}
-            {open ? `, and ${plural(open, "topic", "topics")} to look at more closely` : ""}.
+            {parts.length ? `${parts.join("; ")}.` : "No clear agreement or conflict between viewpoints was found; some points need a doctor's view."}
           </p>
         </>
       ) : <p className="text-muted-foreground">Nothing was left to put together for this case.</p>}
