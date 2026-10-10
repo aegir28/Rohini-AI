@@ -71,3 +71,36 @@ def test_real_data_mode_is_refused_while_the_shipped_checklist_is_open() -> None
     with pytest.raises(ValidationError) as err:
         Settings(data_mode="real_data", _env_file=None)
     assert "real data is refused" in str(err.value)  # by the provider gate first, then the checklist
+
+
+REQUIRED = {
+    "repository_private",
+    "preview_frontend_guard",
+    "preview_backend_isolation",
+    "server_side_gate_enforcement",
+    "openai_zdr_approved",
+    "provider_endpoints_eligible",
+    "provider_limits_verified",
+    "hosting_subprocessor_terms",
+    "consent_and_notice",
+    "data_rights_workflows",
+    "sensitive_log_review_hosting",
+    "retention_deletion_backup",
+    "independent_security_test",
+    "clinical_validation",
+    "registered_clinician_oversight",
+    "legal_regulatory_review",
+    "modality_validation",
+    "incident_backup_rollback_rehearsed",
+}
+
+
+def test_the_shipped_checklist_lists_every_required_gate_and_each_pass_has_evidence() -> None:
+    data = load()
+    assert data is not None
+    ids = {g["id"] for g in data["gates"]}
+    assert ids >= REQUIRED, REQUIRED - ids
+    for g in data["gates"]:
+        if g["status"] == "PASS_WITH_EVIDENCE":
+            assert str(g.get("evidence") or "").strip(), g["id"]
+    assert data["owner_approval"]["approved"] is False  # only a person may change this, in a reviewed commit

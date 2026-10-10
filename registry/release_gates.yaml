@@ -15,7 +15,11 @@ gates:
   - {id: openai_zdr_approved,       status: BLOCKED,  evidence: "", owner: OpenAI account owner}
   - {id: provider_endpoints_eligible, status: NOT_TESTED, evidence: "", owner: OpenAI account owner}
   - {id: hosting_subprocessor_terms, status: EXTERNAL_REVIEW_REQUIRED, evidence: "", owner: owner + counsel}
-  - {id: preview_isolated_from_production_data, status: PASS_WITH_EVIDENCE, evidence: "frontend/src/lib/environment.ts + environment.test.ts: previews and branch deploys use sample data only; verified in a built preview-context bundle (no calls to configured hosts)", owner: engineering}
+  - {id: preview_frontend_guard,    status: PASS_WITH_EVIDENCE, evidence: "frontend/src/lib/environment.ts + environment.test.ts: previews and branch deploys use sample data only; verified in a built preview-context bundle (no calls to configured hosts). Front end only.", owner: engineering}
+  - {id: preview_backend_isolation, status: BLOCKED, evidence: "", owner: "owner (Netlify context-scoped variables or a separate backend; needs approval)"}
+  - {id: server_side_gate_enforcement, status: PASS_WITH_EVIDENCE, evidence: "app refuses to start in real_data mode (config validators: provider gate + this checklist); DB check constraints is_synthetic on patients and cases; gateway refuses unverified providers per call; tests test_privacy_gate, test_privacy_bypass, test_release_gate", owner: engineering}
+  - {id: content_security_policy,   status: PASS_WITH_EVIDENCE, evidence: "frontend/next.config.ts + csp.test.ts; built app visited on 5 pages with 0 CSP violations (mock mode); script-src keeps unsafe-inline (documented)", owner: engineering}
+  - {id: dependency_secret_scans,   status: EXTERNAL_REVIEW_REQUIRED, evidence: "", owner: security reviewer}
   - {id: consent_and_notice,        status: NOT_TESTED, evidence: "", owner: counsel}
   - {id: data_rights_workflows,     status: NOT_TESTED, evidence: "", owner: product owner}
   - {id: sensitive_log_review_hosting, status: NOT_TESTED, evidence: "", owner: operations}

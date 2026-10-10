@@ -22,5 +22,5 @@ services. The deployed `develop--sevoai` branch deploy is also forced to sample 
 
 ## Gate (implemented)
 `registry/release_gates.yaml` + `app/core/release_gate.py`: real data is refused unless every gate is
-PASS_WITH_EVIDENCE with evidence and the owner approval is recorded. Currently 16 gates, 2 passed (repository
-private; preview isolation), owner approval absent. This is in addition to the provider privacy gate and the DB lock.
+PASS_WITH_EVIDENCE with evidence and the owner approval is recorded. Currently 20 gates, 4 passed (repository
+private; front-end preview guard; server-side gate enforcement; CSP), owner approval absent. This is in addition to the provider privacy gate and the DB lock.

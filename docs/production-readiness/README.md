@@ -17,6 +17,9 @@ contractual or security approval.** A document in this folder that lists a contr
 | [09-modality-support-matrix.md](09-modality-support-matrix.md) | Medical File & Modality Support Matrix |
 | [10-demo-wording-audit.md](10-demo-wording-audit.md) | Demo-wording classification |
 | [11-real-data-workflow-map.md](11-real-data-workflow-map.md) | Service-by-service workflow, preview isolation, release gate |
+| [12-migration-review-20261017000001.md](12-migration-review-20261017000001.md) | Full SQL, findings, hazards, recovery (NOT applied) |
+| [13-provider-endpoint-inventory.md](13-provider-endpoint-inventory.md) | Provider endpoints, ZDR distinctions, owner-only checks |
+| [14-security-and-workflow-status.md](14-security-and-workflow-status.md) | Scans, CSP, n8n, workflows status |
 
 ## Launch-gate matrix (statuses: `PASS_WITH_EVIDENCE`, `BLOCKED`, `EXTERNAL_REVIEW_REQUIRED`, `NOT_TESTED`)
 

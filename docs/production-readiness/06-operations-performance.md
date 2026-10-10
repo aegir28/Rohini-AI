@@ -26,3 +26,19 @@ account limit.
 - Rollback: Render redeploy previous image; Netlify publish previous deploy; migrations are forward-only
   (the new document-state migration needs a compensating migration to revert).
 - n8n smoke tests (`tests/smoke`) need a live n8n instance and safe credentials; none available here → NOT RUN.
+
+## Measured fan-out scaling (`backend/scripts/bench_fanout.py`, simulated 0.05 s per call, 2026-10-10)
+Real orchestration code, real gateway concurrency limiter, n8n-style waves; the provider is replaced by a sleep.
+| Concurrency | Fan-out wall | In call-latencies | Speed-up vs 1 |
+|---|---|---|---|
+| 1 | 3.00 s | 60.0 | 1.00 |
+| 2 | 1.79 s | 35.8 | 1.68 |
+| 4 | 1.04 s | 20.8 | 2.89 |
+| 8 | 0.74 s | 14.9 | 4.03 |
+Reading: scaling is sub-linear (per-item bookkeeping and wave tails), and one specialist item can make more than one
+model call (60 call-latencies for 51 items). This supports concurrency 4 over 2 *in principle*; real gains depend on
+provider latency and the unverified rate/concurrency limits. It does not reproduce the reported ~35-minute run and
+measures no real provider, queue delay, retry or rate-limit wait. Live stage timing needs the `stage_timing` log lines
+from an approved synthetic run.
+
+A second run at 0.02 s per call gave 1.49 s / 0.97 s / 0.61 s / 0.53 s for concurrency 1 / 2 / 4 / 8 (speed-up 1.0 / 1.5 / 2.5 / 2.8): with short calls the fixed per-item bookkeeping (about 10 ms per item) dominates, so the speed-up depends on how long a real call takes. Treat the speed-ups as indicative, single-run, one machine.
