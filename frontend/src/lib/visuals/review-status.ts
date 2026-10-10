@@ -36,15 +36,20 @@ const int = (v: string | undefined): number | undefined => {
   return Number(v);
 };
 
+/** The backend names the item exactly `id`; the demo data suffixes it with the scenario, so both are accepted. */
 const find = (report: PatientReport, id: string): ReportItem | undefined =>
-  report.sections.flatMap((s) => s.items).find((i) => i.id === id);
+  report.sections.flatMap((s) => s.items).find((i) => i.id === id || (i.id?.startsWith(`${id}_`) ?? false));
 
 export function buildReviewStatus(report: PatientReport): ReviewStatus {
   const out: ReviewStatus = {};
   const sc = find(report, "spec_counts")?.meta;
   const asked = int(sc?.asked);
   const completed = int(sc?.completed);
-  if (sc && asked !== undefined && completed !== undefined && completed <= asked) {
+  const parts = ["material_concern", "discussion_point", "needs_information", "no_material_concern"].map((k) => int(sc?.[k]) ?? 0);
+  const outcomesSum = parts.reduce((a, b) => a + b, 0);
+  // Shown only when the categories add up to the completed reviews: a bar whose parts do not match its total would
+  // be a made-up picture.
+  if (sc && asked !== undefined && completed !== undefined && completed <= asked && outcomesSum === completed) {
     out.outcomes = {
       asked,
       completed,

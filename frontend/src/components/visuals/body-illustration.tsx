@@ -19,7 +19,7 @@ const QUADRANT_TEXT = {
 function Figure({ choice }: { choice: IllustrationChoice }) {
   const q = choice.quadrant;
   return (
-    <svg viewBox="0 0 160 220" role="img" aria-label={`Educational outline of ${LABEL[choice.region]}`} className="h-auto w-40 text-foreground">
+    <svg viewBox="0 0 160 232" role="img" aria-label={`Educational outline of ${LABEL[choice.region]}`} className="h-auto w-40 text-foreground">
       <circle cx={80} cy={22} r={16} fill="none" strokeWidth={2} className="stroke-current" />
       <path d="M58 44 H102 L112 120 H48 Z" fill="none" strokeWidth={2} className="stroke-current" />
       <path d="M58 46 L34 112 M102 46 L126 112" fill="none" strokeWidth={2} className="stroke-current" />
@@ -37,12 +37,13 @@ function Figure({ choice }: { choice: IllustrationChoice }) {
           {q === "lower_right" && <rect x={60} y={98} width={20} height={18} strokeWidth={3} strokeDasharray="4 3" className="fill-primary/25 stroke-current text-primary" />}
           {q === "lower_left" && <rect x={80} y={98} width={20} height={18} strokeWidth={3} strokeDasharray="4 3" className="fill-primary/25 stroke-current text-primary" />}
           {!q && <rect x={60} y={80} width={40} height={36} strokeWidth={3} strokeDasharray="4 3" className="fill-primary/20 stroke-current text-primary" />}
-          <text x={34} y={92} className="fill-current text-[9px] text-muted-foreground">Right</text>
-          <text x={110} y={92} className="fill-current text-[9px] text-muted-foreground">Left</text>
         </g>
       )}
       {choice.region === "knee" && <circle cx={56} cy={162} r={9} strokeWidth={3} strokeDasharray="4 3" className="fill-primary/20 stroke-current text-primary" />}
       {choice.region === "back" && <rect x={74} y={46} width={12} height={72} rx={5} strokeWidth={3} strokeDasharray="4 3" className="fill-primary/20 stroke-current text-primary" />}
+      {/* Below the feet, clear of the outline. The figure faces the viewer, so the person's right is on the left. */}
+      <text x={6} y={226} className="fill-current text-[11px] text-muted-foreground">Right side</text>
+      <text x={154} y={226} textAnchor="end" className="fill-current text-[11px] text-muted-foreground">Left side</text>
     </svg>
   );
 }

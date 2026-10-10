@@ -1,8 +1,10 @@
 import type { LabPoint, LabSeries, RangePosition } from "@/lib/visuals/labs";
 
-const W = 640;
-const H = 260;
-const M = { top: 20, right: 24, bottom: 54, left: 56 };
+// A narrow viewBox: it scales down less on a phone, so tick, value and date labels stay readable.
+const W = 420;
+const H = 270;
+const M = { top: 24, right: 20, bottom: 58, left: 48 };
+const MANY_POINTS = 4; // beyond this the date labels are turned so they cannot overlap
 
 export const POSITION_TEXT: Record<RangePosition, string> = {
   above: "above the range stated in the document",
@@ -56,7 +58,7 @@ export function LabTrendChart({ series }: { series: LabSeries }) {
   return (
     <figure className="space-y-2" data-testid="lab-chart">
       <figcaption className="font-medium">{title}</figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={description} className="h-auto w-full max-w-2xl text-foreground">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={description} className="h-auto w-full max-w-lg text-foreground">
         {band && (
           <g>
             <rect
@@ -66,7 +68,7 @@ export function LabTrendChart({ series }: { series: LabSeries }) {
               height={Math.max(0, (band.low !== undefined ? y(band.low) : H - M.bottom) - (band.high !== undefined ? y(band.high) : M.top))}
               className="fill-current text-primary/10"
             />
-            <text x={W - M.right} y={(band.high !== undefined ? y(band.high) : M.top) - 4} textAnchor="end" className="fill-current text-[11px] text-muted-foreground">
+            <text x={W - M.right} y={(band.high !== undefined ? y(band.high) : M.top) - 4} textAnchor="end" className="fill-current text-[12px] text-muted-foreground">
               Range stated in your document: {band.text}
             </text>
           </g>
@@ -76,22 +78,29 @@ export function LabTrendChart({ series }: { series: LabSeries }) {
         {ticks.map((v) => (
           <g key={v}>
             <line x1={M.left - 4} x2={M.left} y1={y(v)} y2={y(v)} className="stroke-current text-border" />
-            <text x={M.left - 8} y={y(v) + 4} textAnchor="end" className="fill-current text-[11px] text-muted-foreground">
+            <text x={M.left - 8} y={y(v) + 4} textAnchor="end" className="fill-current text-[12px] text-muted-foreground">
               {Number(v.toFixed(2))}
             </text>
           </g>
         ))}
-        <text x={14} y={H / 2} transform={`rotate(-90 14 ${H / 2})`} textAnchor="middle" className="fill-current text-[11px] text-muted-foreground">
+        <text x={12} y={H / 2} transform={`rotate(-90 12 ${H / 2})`} textAnchor="middle" className="fill-current text-[12px] text-muted-foreground">
           {series.unit ?? "value as written"}
         </text>
         <polyline fill="none" strokeDasharray="4 3" strokeWidth={1.5} className="stroke-current text-muted-foreground" points={pts.map((p) => `${x(p.date)},${y(p.value)}`).join(" ")} />
-        {pts.map((p) => (
+        {pts.map((p, i) => (
           <g key={p.itemId}>
             <Marker x={x(p.date)} y={y(p.value)} position={p.position} />
-            <text x={x(p.date)} y={y(p.value) - 12} textAnchor="middle" className="fill-current text-[11px]">
+            <text x={x(p.date)} y={y(p.value) - 12} textAnchor="middle" className="fill-current text-[13px] font-medium">
               {p.value}
             </text>
-            <text x={x(p.date)} y={H - M.bottom + 16} textAnchor="middle" className="fill-current text-[11px] text-muted-foreground">
+            <text
+              x={x(p.date)}
+              y={H - M.bottom + 16}
+              // The first and last labels are anchored inward so they are never cut off at the edge of the chart.
+              textAnchor={pts.length > MANY_POINTS ? "end" : i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"}
+              transform={pts.length > MANY_POINTS ? `rotate(-35 ${x(p.date)} ${H - M.bottom + 16})` : undefined}
+              className="fill-current text-[12px] text-muted-foreground"
+            >
               {p.date}
             </text>
           </g>

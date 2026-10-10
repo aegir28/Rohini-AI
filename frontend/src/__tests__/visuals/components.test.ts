@@ -146,3 +146,40 @@ describe("next steps", () => {
     expect(renderToStaticMarkup(createElement(NextStepsPanel, { steps }))).not.toContain("alert");
   });
 });
+
+describe("responsive layout rules", () => {
+  it("declutters crowded time-line labels but still names every event in the list", () => {
+    const events = Array.from({ length: 10 }, (_, i) => ({
+      id: `e${i}`,
+      date: `2026-03-${String(i + 1).padStart(2, "0")}`,
+      precision: "day",
+      title: `Visit ${i}`,
+      detail: "",
+      factId: `f${i}`,
+    }));
+    const html = renderToStaticMarkup(createElement(JourneyTimelineStrip, { model: buildTimelineModel({ events, gaps: [], checks: [] } as never) }));
+    const drawnTitles = (html.match(/<text[^>]*text-\[12px\][^>]*>Visit \d</g) ?? []).length;
+    expect(drawnTitles).toBeGreaterThan(0);
+    expect(drawnTitles).toBeLessThan(10);
+    for (let i = 0; i < 10; i++) expect(html).toContain(`· Visit ${i}`); // every event is in the text list
+    expect(html).toContain('aria-label="Time line from 2026-03-01 to 2026-03-10');
+  });
+  it("anchors the first and last date labels inward so they are not clipped", () => {
+    const html = renderToStaticMarkup(createElement(LabTrendChart, { series: series() }));
+    expect(html).toContain('text-anchor="start"');
+    expect(html).toContain('text-anchor="end"');
+  });
+});
+
+describe("review status consistency", () => {
+  it("shows no outcome bar when the categories do not add up to the completed reviews", () => {
+    const off = item("spec_counts", { kind: "interpretation", meta: { asked: "10", completed: "10", material_concern: "5", discussion_point: "1" } });
+    expect(buildReviewStatus(report({ 7: [off] })).outcomes).toBeUndefined();
+    const ok = item("spec_counts", { kind: "interpretation", meta: { asked: "10", completed: "9", material_concern: "5", discussion_point: "1", no_material_concern: "3" } });
+    expect(buildReviewStatus(report({ 7: [ok] })).outcomes).toMatchObject({ completed: 9, notCompleted: 1 });
+  });
+  it("accepts the demo item id that carries a scenario suffix", () => {
+    const demo = item("spec_counts_cardiology", { kind: "interpretation", meta: { asked: "2", completed: "2", no_material_concern: "2" } });
+    expect(buildReviewStatus(report({ 7: [demo] })).outcomes).toMatchObject({ asked: 2, completed: 2 });
+  });
+});
