@@ -131,6 +131,15 @@ another provider silently):
 2. For each, `priced: true`, `input_per_mtok_usd` / `output_per_mtok_usd` > 0, and
    `pricing: {currency: USD, pricing_source: <official https url>, verified_at: <date>}`. An unpriced model is
    refused by the budget guard (unknown cost is never treated as free).
+   Optional prompt-cache prices go beside them on the model: `cached_input_per_mtok_usd` and
+   `cache_write_per_mtok_usd` (absent or null = the model has none, every input token is plain input). Each is
+   entered only from the provider's official page, must be > 0, and an unpriced model may carry neither.
+   `Usage.input_tokens` is ALL prompt tokens; `cached_input_tokens` and `cache_write_tokens` are parts of it. Cost =
+   (input - cached - cache-write) at the input price + cached at the cached price + cache-write at the cache-write
+   price + output at the output price; a part with no price is charged the input price. Estimates made before a call
+   (reservations, per-call caps, ambiguous calls) price the whole prompt at the dearest input-side rate. A provider
+   breakdown that is negative, non-integer or larger than the prompt makes the call ambiguous
+   (`provider_usage_inconsistent`), never a guess. Cached-token counts are not stored in the usage ledger (cost is).
 3. Adjust `tasks:` (extraction, routing_assist, specialist, verification, review, report, questions, second_opinion)
    to choose tiers or fallbacks per task. Tier 1 = cheap, tier 2 = reasoning workhorse, tier 3 = escalation only.
 

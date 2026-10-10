@@ -6,7 +6,7 @@ The registry refuses rather than guesses: an unknown tier, a disabled model or a
 
 import re
 from dataclasses import dataclass, replace
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -34,14 +34,48 @@ class ModelSpec:
     currency: str = "USD"
     pricing_source: str | None = None
     pricing_verified_at: str | None = None
+    # Optional prompt-cache prices (USD per 1M tokens). `None` means the model has none: every input token is
+    # then plain input, exactly as before. A price is entered only from the provider's official page, like
+    # the others.
+    cached_input_per_mtok_usd: Decimal | None = None
+    cache_write_per_mtok_usd: Decimal | None = None
 
     def cost_micro_usd(self, usage: Usage) -> int | None:
-        """Integer micro-USD for this usage, or None when the model has no price entered yet."""
+        """Integer micro-USD for this usage, or None when the model has no price entered yet.
+
+        Plain input = input tokens - cached - cache-write, at the input price; cached tokens at the cached
+        price and cache-write tokens at the cache-write price, each falling back to the input price when the
+        model has no price for it; output at the output price. `Usage` guarantees the parts never overlap or
+        go negative."""
         if not self.priced:
             return None
+        cached_rate = self.cached_input_per_mtok_usd
+        write_rate = self.cache_write_per_mtok_usd
+        cached = usage.cached_input_tokens if cached_rate is not None else 0
+        written = usage.cache_write_tokens if write_rate is not None else 0
+        plain = usage.input_tokens - cached - written
         usd = (
-            Decimal(usage.input_tokens) * self.input_per_mtok_usd
+            Decimal(plain) * self.input_per_mtok_usd
+            + Decimal(cached) * (cached_rate or Decimal(0))
+            + Decimal(written) * (write_rate or Decimal(0))
             + Decimal(usage.output_tokens) * self.output_per_mtok_usd
+        ) / MICROS
+        return int((usd * MICROS).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+    def worst_case_cost_micro_usd(self, usage: Usage) -> int | None:
+        """An upper bound used BEFORE a call (reservations, per-call caps, an ambiguous call's cost): every
+        input token is priced at the dearest input-side rate the model has, so a cache write that costs more
+        than plain input can never make the estimate too low. Equal to `cost_micro_usd` for a model with no
+        cache price."""
+        if not self.priced:
+            return None
+        rate = max(
+            self.input_per_mtok_usd,
+            self.cached_input_per_mtok_usd or Decimal(0),
+            self.cache_write_per_mtok_usd or Decimal(0),
+        )
+        usd = (
+            Decimal(usage.input_tokens) * rate + Decimal(usage.output_tokens) * self.output_per_mtok_usd
         ) / MICROS
         return int((usd * MICROS).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
@@ -169,6 +203,8 @@ class ModelRegistry:
                     currency=_currency(spec.get("pricing")),
                     pricing_source=_opt_str((spec.get("pricing") or {}).get("pricing_source")),
                     pricing_verified_at=_opt_str((spec.get("pricing") or {}).get("verified_at")),
+                    cached_input_per_mtok_usd=_opt_decimal(spec.get("cached_input_per_mtok_usd")),
+                    cache_write_per_mtok_usd=_opt_decimal(spec.get("cache_write_per_mtok_usd")),
                 )
                 for mid, spec in raw["models"].items()
             }
@@ -311,6 +347,19 @@ def _currency(pricing: object) -> str:
     return "" if value is None else str(value)
 
 
+def _opt_decimal(value: object) -> Decimal | None:
+    """An optional price: absent or null is None; anything else must be a finite, non-negative number."""
+    if value is None:
+        return None
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise ValueError("price is not a number") from exc
+    if not number.is_finite() or number < 0:
+        raise ValueError("price must be a finite, non-negative number")
+    return number
+
+
 def _opt_str(value: object) -> str | None:
     return None if value is None else str(value)
 
@@ -340,8 +389,13 @@ def _check_models_against_providers(
     for spec in models.values():
         provider = providers.get(spec.provider, ProviderPolicy(spec.provider))
         offline = provider.zero_retention == "not_applicable"
+        cache_prices = (spec.cached_input_per_mtok_usd, spec.cache_write_per_mtok_usd)
         if spec.priced and (spec.input_per_mtok_usd <= 0 or spec.output_per_mtok_usd <= 0):
             raise AIConfigError("model_registry_invalid")  # a zero price is not a price
+        if spec.priced and any(p is not None and p <= 0 for p in cache_prices):
+            raise AIConfigError("model_registry_invalid")  # same for a cache price that is entered
+        if not spec.priced and any(p is not None for p in cache_prices):
+            raise AIConfigError("model_registry_invalid")  # an unpriced model carries no guessed number
         if spec.priced and spec.currency != "USD":
             raise AIConfigError("model_registry_invalid")  # the guard works in USD; no silent conversion
         if offline:

@@ -40,11 +40,29 @@ class ModelRequest:
 
 @dataclass(frozen=True, slots=True)
 class Usage:
+    """Tokens a call used. `input_tokens` is ALL prompt tokens; `cached_input_tokens` and `cache_write_tokens`
+    are the parts of it the provider reports as read from / written to its prompt cache (never added on top
+    of it). A provider that reports no cache breakdown leaves both at 0, so every token is plain input."""
+
     input_tokens: int = 0
     output_tokens: int = 0
+    cached_input_tokens: int = 0
+    cache_write_tokens: int = 0
+
+    def __post_init__(self) -> None:
+        counts = (self.input_tokens, self.output_tokens, self.cached_input_tokens, self.cache_write_tokens)
+        if any(c < 0 for c in counts):
+            raise ValueError("token counts cannot be negative")
+        if self.cached_input_tokens + self.cache_write_tokens > self.input_tokens:
+            raise ValueError("cached and cache-write tokens cannot exceed the input tokens (they overlap)")
 
     def __add__(self, other: "Usage") -> "Usage":
-        return Usage(self.input_tokens + other.input_tokens, self.output_tokens + other.output_tokens)
+        return Usage(
+            self.input_tokens + other.input_tokens,
+            self.output_tokens + other.output_tokens,
+            self.cached_input_tokens + other.cached_input_tokens,
+            self.cache_write_tokens + other.cache_write_tokens,
+        )
 
 
 @dataclass(frozen=True, slots=True)
