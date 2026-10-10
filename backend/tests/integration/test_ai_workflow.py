@@ -117,7 +117,7 @@ async def test_every_ai_step_is_persisted_metered_and_audited_against_its_run_an
     assert await drive(repo, engine) == "complete"
 
     state = await run_state(admin, run_id)
-    assert {s["status"] for s in state["steps"]} == {"done"} and len(node.handled) == 16
+    assert {s["status"] for s in state["steps"]} == {"done"} and len(node.handled) == 14
     rows = await usage_rows(admin, run_id)
     assert [r["node"] for r in rows] == [f"n{i:02d}" for i in range(1, 15)]
     assert {(r["purpose"], r["provider"], r["model"], r["tier"], r["outcome"]) for r in rows} == {
@@ -128,7 +128,7 @@ async def test_every_ai_step_is_persisted_metered_and_audited_against_its_run_an
         "select metadata::text m from public.audit_logs where action = 'ai.call' and target_id = :r",
         {"r": str(run_id)},
     )
-    assert len(audit) == 16 and all(
+    assert len(audit) == 14 and all(
         "synthetic text" not in a["m"] and '"model": "fake-small"' in a["m"] for a in audit
     )
 
@@ -145,7 +145,7 @@ async def test_the_owner_can_read_their_usage_and_nobody_else_can(
     engine, _ = build(database, repo, NodeAwareProvider())
     await drive(repo, engine)
     async with database.user_session(user) as c:
-        assert (await c.execute(text("select count(*) from public.model_usage"))).scalar_one() == 16
+        assert (await c.execute(text("select count(*) from public.model_usage"))).scalar_one() == 14
     async with database.user_session(other) as c:
         assert (await c.execute(text("select count(*) from public.model_usage"))).scalar_one() == 0
 
@@ -203,5 +203,5 @@ async def test_a_second_run_for_the_same_case_reuses_results_and_makes_no_new_pr
 
     second = await enqueue(repo, user, case_id)
     assert await drive(repo, engine, "w2") == "complete"
-    assert sum(provider.calls.values()) == first_calls == 16  # idempotent: inputs unchanged
+    assert sum(provider.calls.values()) == first_calls == 14  # idempotent: inputs unchanged
     assert await usage_rows(admin, second) == []
