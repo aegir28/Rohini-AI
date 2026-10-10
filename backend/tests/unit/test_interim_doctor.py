@@ -317,7 +317,8 @@ async def test_the_report_keeps_the_disagreement_and_the_unresolved_questions_in
 async def test_the_report_names_the_specialist_that_did_not_complete() -> None:
     items = await final_items(await run_case(fail_specialist=True))
     text = items["idoc_exec_status"].text
-    assert "50 of 51" in text and "Cardiology" in text and "not counted as reviews" in text
+    assert "50 of 51" in text and "not counted as reviews" in text
+    assert "Cardiology" in (items["idoc_exec_status"].meta or {})["names"]
     assert items["idoc_exec_status"].flag == "uncertain"
 
 

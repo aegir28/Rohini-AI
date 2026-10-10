@@ -132,7 +132,7 @@ def test_the_model_heavy_stages_fit_inside_the_n8n_execution_limit_with_room_to_
     ceilings = stage_ceilings()
     heavy = sum(ceilings[s.id] for s in wf.stages if s.uses_model)
     assert heavy <= N8N_EXECUTION_LIMIT_S - 600, f"{heavy} s of model stages leaves too little for the rest"
-    assert ceilings["specialist_fanout"] == 1300
+    assert ceilings["specialist_fanout"] == 1200
 
 
 def test_a_fan_out_budget_is_long_enough_for_every_specialist_at_the_configured_rate() -> None:

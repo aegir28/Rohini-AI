@@ -1460,18 +1460,20 @@ class _Builder:
             return
         not_done = [e for e in c.execution if e.status != "completed"]
         if not_done:
-            names = join([e.name for e in not_done][:12])
-            more = f" and {len(not_done) - 12} more" if len(not_done) > 12 else ""
             self.add(
                 _node(
                     "idoc_exec_status",
                     S_SPECIALISTS,
-                    f"{len(c.execution) - len(not_done)} of {len(c.execution)} specialist reviews completed. "
-                    f"These did not complete, so they are not counted as reviews: {names}{more}.",
+                    f"{len(c.execution) - len(not_done)} of {len(c.execution)} specialist reviews finished. "
+                    f"The other {len(not_done)} did not finish, so they are not counted as reviews.",
                     "interpretation",
                     [],
                     flag="uncertain",
-                    meta={"by": "Review status", "stage": "execution"},
+                    meta={
+                        "by": "Review status",
+                        "stage": "execution",
+                        "names": "; ".join(e.name for e in not_done),
+                    },
                 )
             )
         if c.status != "ok" or c.comparison is None:

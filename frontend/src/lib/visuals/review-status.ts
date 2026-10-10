@@ -28,6 +28,7 @@ export interface ReviewStatus {
   stances?: StanceCounts;
   /** Names of specialist reviews that did not complete, when the report names them. */
   notCompletedText?: string;
+  notCompletedNames?: string[];
 }
 
 const int = (v: string | undefined): number | undefined => {
@@ -67,6 +68,9 @@ export function buildReviewStatus(report: PatientReport): ReviewStatus {
     };
   }
   const exec = find(report, "idoc_exec_status");
-  if (exec) out.notCompletedText = exec.text;
+  if (exec) {
+    out.notCompletedText = exec.text;
+    out.notCompletedNames = exec.meta?.names ? exec.meta.names.split("; ") : undefined;
+  }
   return out;
 }

@@ -70,6 +70,12 @@ export function ReviewStatusChart({ status }: { status: ReviewStatus }) {
         />
       )}
       {status.notCompletedText && <p className="text-sm text-muted-foreground">{status.notCompletedText}</p>}
+      {status.notCompletedNames && status.notCompletedNames.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-primary">Which reviews did not finish</summary>
+          <p className="mt-1 text-muted-foreground">{status.notCompletedNames.join(", ")}</p>
+        </details>
+      )}
       <p className="text-xs text-muted-foreground">These are counts of actual reviews, not scores. More reviewers agreeing does not make a finding correct.</p>
     </div>
   );
