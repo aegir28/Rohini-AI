@@ -198,6 +198,16 @@ def build_questions(
                 f"My {_low(n.meta['test'])} is marked {flag} ({n.meta['result']}). What does this mean for my treatment?",
                 [n.id],
             )
+    # ── a prescription that could not be read: ask for the real list, never guess ──
+    if by_id.get("med_unread") is not None:
+        add(
+            current,
+            1,
+            "differing_records",
+            "My prescription was not clear enough to read. Could you confirm which medicines, doses and timings "
+            "I was prescribed?",
+            ["med_unread"],
+        )
     # ── records that differ ──
     disc = by_id.get("disc_medicines")
     if disc is not None:

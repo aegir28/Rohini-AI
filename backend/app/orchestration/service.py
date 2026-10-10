@@ -43,6 +43,7 @@ from app.docintel.contracts import (
     PageText,
     TextExtractor,
     drop_unverified,
+    salvage_claims,
     salvage_snippets,
     verify_provenance,
 )
@@ -861,6 +862,9 @@ class OrchestrationService:
             # exact, contiguous piece of it); the strict check below still decides, and a fact it rejects is
             # counted and reported, never silently lost.
             batch, repaired = salvage_snippets(batch, text)
+            # A quote that is on the page but whose label or date says more than it does: restated from the quote
+            # (a value or unit the quote lacks is never rewritten; that fact is still rejected).
+            batch, relabelled = salvage_claims(batch, text)
             kept = drop_unverified(batch, verify_provenance(batch, text))
             total += len(kept.facts)
             dropped += len(batch.facts) - len(kept.facts)
@@ -873,7 +877,12 @@ class OrchestrationService:
                 art.key,
                 "extraction_stats.v1",
                 "ok",
-                {"returned": len(batch.facts), "kept": len(kept.facts), "repaired": repaired},
+                {
+                    "returned": len(batch.facts),
+                    "kept": len(kept.facts),
+                    "repaired": repaired,
+                    "relabelled": relabelled,
+                },
             )
         if total == 0 and not await self._store.list_artifacts(run.id, FACTS_ARTIFACT):
             raise StageError("no_facts_extracted")
@@ -930,7 +939,9 @@ class OrchestrationService:
                 )
             )
         unreadable = len(inputs.documents) - len(briefs)
-        ctx = build_case_context(inputs, facts, briefs, max(unreadable, 0), texts)
+        read_ids = {b.doc_id for b in briefs}
+        kinds = [str(d.type) for d in inputs.documents if str(d.id) not in read_ids]
+        ctx = build_case_context(inputs, facts, briefs, max(unreadable, 0), texts, unreadable_kinds=kinds)
         await self._save(run, "case_context", ctx, "case_context.v1")
         return (
             "ok",

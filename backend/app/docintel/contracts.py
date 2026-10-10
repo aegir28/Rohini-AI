@@ -294,3 +294,82 @@ def drop_unverified(batch: ExtractionBatch, report: ProvenanceReport) -> Extract
     return ExtractionBatch(
         doc_id=batch.doc_id, facts=[f for f in batch.facts if report.verdicts.get(f.id) == "verified"]
     )
+
+
+# Categories whose label is descriptive prose, so restating it from the quote cannot change WHAT is named.
+# A medicine name, a lab test name and an allergen are never restated: if the quote does not contain the
+# name the model gave, the fact stays rejected (an unreadable name is never replaced by neighbouring words).
+_RELABEL_OK = frozenset(
+    {
+        "imaging_finding",
+        "measurement",
+        "procedure",
+        "history",
+        "recommendation",
+        "symptom",
+        "condition",
+        "diagnosis",
+        "surgery",
+        "vital_sign",
+        "hospitalization",
+        "encounter",
+        "pathology_finding",
+    }
+)
+
+
+def _repair_claims(fact: ExtractedFact) -> ExtractedFact | None:
+    """A fact whose quote IS on the page but whose date or label claims more than the quote says, restated.
+
+    Returns the repaired fact, or None. What is repaired is only what the model ADDED around the quote:
+      - a date that is not inside the quote is removed (the finding and its value are kept, the unverifiable
+        date is not; the document's own date, when it has one, is applied later by code);
+      - a descriptive label with words the quote does not contain ("thickness", "diameter") is replaced by the
+        quoted words themselves. Medicine, lab-test and allergen names are never restated.
+    A value or unit the quote does not contain is NEVER rewritten: that fact stays rejected. The strict
+    check (`verify_provenance`) still runs on the result and decides."""
+    quote = _norm(fact.source.snippet)
+
+    def inside(field: str) -> bool:
+        return re.search(rf"(?<![a-z0-9]){re.escape(_norm(field))}(?![a-z0-9])", quote) is not None
+
+    if any(field and not inside(field) for field in (fact.value, fact.unit)):
+        return None
+    date = fact.date if fact.date and inside(fact.date) else None
+    candidate = ExtractedFact.model_validate(
+        fact.model_dump(exclude={"date"}) | ({"date": date} if date else {})
+    )
+    if _source_supports(candidate):
+        return candidate
+    if fact.category not in _RELABEL_OK:
+        return None
+    relabelled = ExtractedFact.model_validate(
+        candidate.model_dump() | {"text": _SPACE.sub(" ", fact.source.snippet).strip()}
+    )
+    return relabelled if _source_supports(relabelled) else None
+
+
+def salvage_claims(batch: ExtractionBatch, document: DocumentText) -> tuple[ExtractionBatch, int]:
+    """Keep a correctly quoted finding whose label or date goes beyond its quote (see `_repair_claims`).
+
+    The label and date are stated from the quote. Facts that need no repair, whose quote is not on the page,
+    or whose value or unit is unsupported are returned unchanged and are still judged by the strict check."""
+    out: list[ExtractedFact] = []
+    repaired = 0
+    for fact in batch.facts:
+        page = document.page_text(fact.source.page) if fact.source.doc_id == document.doc_id else None
+        if (
+            page is None
+            or len(fact.source.snippet) > MAX_SNIPPET_CHARS
+            or _norm(fact.source.snippet) not in _norm(page)
+            or _source_supports(fact)
+        ):
+            out.append(fact)
+            continue
+        fixed = _repair_claims(fact)
+        if fixed is None:
+            out.append(fact)
+        else:
+            out.append(fixed)
+            repaired += 1
+    return ExtractionBatch(doc_id=batch.doc_id, facts=out), repaired

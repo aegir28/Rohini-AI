@@ -226,3 +226,27 @@ async def test_a_missing_item_that_starts_with_an_article_reads_as_a_sentence() 
     for section_number in (5, 8):
         for text in texts(results, section_number):
             assert not re.search(r"\b[Yy]our (a|an|the|any|some) ", text), text
+
+
+@pytest.mark.parametrize("key", REGRESSION_CASES)
+async def test_no_two_questions_for_one_doctor_are_near_duplicates(key: str) -> None:
+    from app.orchestration.journey_questions import _same
+
+    results = await ran(key)
+    for audience in ("current_doctor", "second_opinion_doctor"):
+        qs = [q.text for q in results.questions if q.audience == audience]
+        for i, a in enumerate(qs):
+            for b in qs[i + 1 :]:
+                assert not _same(a, b), f"near-duplicate questions: {a!r} / {b!r}"
+
+
+@pytest.mark.parametrize("key", REGRESSION_CASES)
+async def test_a_test_result_that_is_in_the_records_is_not_asked_for_as_missing(key: str) -> None:
+    results = await ran(key)
+    assert results.report is not None
+    tests_section = " ".join(i.text.lower() for i in section(results, 4)) if section(results, 4) else ""
+    missing = " ".join(t.lower() for t in texts(results, 5))
+    asked = " ".join(q.text.lower() for q in results.questions if "not in your records" in q.text.lower())
+    for word in ("hba1c", "creatinine", "ecg", "troponin"):
+        if word in tests_section:
+            assert f"{word} is not" not in missing + asked and f"no {word}" not in missing

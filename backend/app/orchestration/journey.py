@@ -646,6 +646,27 @@ class _Builder:
             if source == "description":
                 meta["note"] = "You mention this medicine, but it is not in your uploaded records."
             self.add(_node(card.id, S_MEDICINES, _sentence(phrase), "patient_fact", evidence, meta=meta))
+        rx_uploaded = "prescription" in self.ctx.unreadable_kinds or any(
+            d.type == "prescription" for d in self.ctx.documents
+        )
+        if rx_uploaded and not any(c.source in ("records", "both") for c in self.med_cards):
+            # A prescription was uploaded but no medicine could be confirmed from it: say so; never "none prescribed".
+            self.add(
+                _node(
+                    "med_unread",
+                    S_MEDICINES,
+                    "A prescription was uploaded, but its medicine names, doses and timings could not be read with certainty.",
+                    "interpretation",
+                    [],
+                    flag="uncertain",
+                )
+            )
+            self.issue(
+                "high",
+                "The medicines on your prescription could not be read clearly.",
+                "Please upload a clearer photo, or ask your doctor or pharmacist to confirm what was prescribed.",
+                ["med_unread"],
+            )
         unlisted = [c for c in self.med_cards if c.source == "records"]
         if own_names and unlisted:
             names = join([c.name for c in unlisted])
