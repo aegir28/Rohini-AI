@@ -72,7 +72,11 @@ class Run:
 
 
 async def run_case(
-    *, fail_specialist: bool = False, comparison_fails: bool = False, assessment_fails: bool = False
+    *,
+    fail_specialist: bool = False,
+    comparison_fails: bool = False,
+    assessment_fails: bool = False,
+    first_stance: str = "agrees",
 ) -> Run:
     reg = SpecialtyRegistry.from_file()
     state = Run()
@@ -278,3 +282,45 @@ async def test_if_the_assessment_model_fails_no_assessment_content_is_invented()
     state = await run_case(assessment_fails=True)
     stored = interim.InterimAssessmentArtifact.model_validate(await artifact(state, "interim_assessment"))
     assert stored.status == "unavailable" and stored.assessment is None and stored.reason_code
+
+
+# ── 7-8. the report keeps the Interim Doctor's findings, disagreements, failures and source references ──
+async def final_items(state: Run) -> dict[str, Any]:
+    built = await state.rig.service.final_report(state.rig.run_id)
+    assert built is not None
+    return {i.id: i for sec in built.sections for i in sec.items if i.id}
+
+
+async def test_the_report_shows_the_independent_findings_with_their_source_references() -> None:
+    items = await final_items(await run_case())
+    ind = items["idoc_ind_a1"]
+    assert ind.kind == "patient_fact" and F_MED in ind.evidence_ids
+    assert (ind.meta or {}).get("stage") == "independent"
+    assert items["idoc_ind_a3"].kind == "interpretation", (
+        "an uncited record claim is shown as an interpretation"
+    )
+
+
+async def test_the_report_keeps_the_disagreement_and_the_unresolved_questions_instead_of_a_consensus() -> (
+    None
+):
+    items = await final_items(await run_case(first_stance="disagrees"))
+    stances = [
+        i for k, i in items.items() if k and k.startswith("idoc_stance_") and k != "idoc_stance_summary"
+    ]
+    assert stances and all(i.flag == "disagreement" for i in stances)
+    assert "disagreed" in items["idoc_stance_summary"].text
+    assert "idoc_open_1" in items and items["idoc_open_1"].flag == "uncertain"
+    assert "idoc_rev_1" in items, "a revision of the Interim Doctor's own assessment is shown with its reason"
+
+
+async def test_the_report_names_the_specialist_that_did_not_complete() -> None:
+    items = await final_items(await run_case(fail_specialist=True))
+    text = items["idoc_exec_status"].text
+    assert "50 of 51" in text and "Cardiology" in text and "not counted as reviews" in text
+    assert items["idoc_exec_status"].flag == "uncertain"
+
+
+async def test_a_clean_run_has_no_failed_specialist_line() -> None:
+    items = await final_items(await run_case())
+    assert "idoc_exec_status" not in items

@@ -1799,6 +1799,8 @@ class OrchestrationService:
         own_text = (
             "\n".join(p.text for p in DocumentText.model_validate(own_art.payload).pages) if own_art else ""
         )
+        assess_art = await self._store.get_artifact(run.id, "interim_assessment")
+        compare_art = await self._store.get_artifact(run.id, "interim_comparison")
         return build_journey(
             JourneyInputs(
                 images=images,
@@ -1810,6 +1812,16 @@ class OrchestrationService:
                 cross=CrossReviewData.model_validate(cross_art.payload) if cross_art else None,
                 removed_claims={c.id for c in ver.claims if c.removed},
                 synthesis=syn.synthesis,
+                interim_assessment=(
+                    interim.InterimAssessmentArtifact.model_validate(assess_art.payload)
+                    if assess_art
+                    else None
+                ),
+                interim_comparison=(
+                    interim.InterimComparisonArtifact.model_validate(compare_art.payload)
+                    if compare_art
+                    else None
+                ),
             )
         )
 

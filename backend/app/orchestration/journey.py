@@ -9,7 +9,7 @@ reviewed with it (registry/clinical_context.yaml, general background, said to be
 """
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
@@ -20,6 +20,7 @@ from app.orchestration import image_crosscheck
 from app.orchestration.conflict_text import restates
 from app.orchestration.contracts import CaseContext
 from app.orchestration.image_evidence import ImageEvidence, definitive_claim, unsupported_image_statement
+from app.orchestration.interim_doctor import InterimAssessmentArtifact, InterimComparisonArtifact
 from app.orchestration.journey_models import (
     JOURNEY_SCHEMA_VERSION,
     S_ISSUES,
@@ -55,6 +56,7 @@ MAX_MISSING_ITEMS = 10
 MAX_GAP_PRIORITIES = (
     3  # missing-information lines shown among the priorities (the full list is its own section)
 )
+MAX_INTERIM_FINDINGS = 6  # the Interim Doctor's own lines per kind in the default report
 MAX_REVIEW_MISSING = 3  # new missing lines a reviewer's synthesis may add after the ranked list
 _FILLER = frozenset(
     [
@@ -122,6 +124,9 @@ class JourneyInputs:
     own_text: str = (
         ""  # the person's own words, for comparing what they wrote with what an image appears to show
     )
+    # The Interim Doctor's two passes (validated artifacts; None when that pass did not run).
+    interim_assessment: InterimAssessmentArtifact | None = None
+    interim_comparison: InterimComparisonArtifact | None = None
 
 
 _FIRST_PERSON = (
@@ -1415,6 +1420,110 @@ class _Builder:
             )
         return outcomes
 
+    # ═══ the Interim Doctor: its own first-pass findings, and where the specialists differ from it ═══
+    def interim_doctor(self) -> None:
+        a, c = self.inp.interim_assessment, self.inp.interim_comparison
+        by = "Interim Doctor (AI, independent first pass)"
+        if a is not None and a.status == "ok" and a.assessment is not None:
+            for f in a.assessment.findings[:MAX_INTERIM_FINDINGS]:
+                kind = "patient_fact" if f.kind == "record_fact" and f.fact_refs else "interpretation"
+                self.add(
+                    _node(
+                        f"idoc_ind_{f.id}",
+                        S_SPECIALISTS,
+                        _sentence(f.text),
+                        kind,
+                        f.fact_refs,
+                        flag="uncertain" if f.kind == "limitation" else None,
+                        meta={"by": by, "stage": "independent"},
+                    )
+                )
+            for n, w in enumerate(a.assessment.warning_signs[:MAX_INTERIM_FINDINGS], 1):
+                self.add(
+                    _node(
+                        f"idoc_warn_{n}",
+                        S_SPECIALISTS,
+                        _sentence(w.text),
+                        "interpretation",
+                        w.fact_refs,
+                        priority="high" if w.urgency != "routine" else "medium",
+                        meta={"by": by, "stage": "independent", "urgency": w.urgency},
+                    )
+                )
+        if c is None:
+            return
+        not_done = [e for e in c.execution if e.status != "completed"]
+        if not_done:
+            names = join([e.name for e in not_done][:12])
+            more = f" and {len(not_done) - 12} more" if len(not_done) > 12 else ""
+            self.add(
+                _node(
+                    "idoc_exec_status",
+                    S_SPECIALISTS,
+                    f"{len(c.execution) - len(not_done)} of {len(c.execution)} specialist reviews completed. "
+                    f"These did not complete, so they are not counted as reviews: {names}{more}.",
+                    "interpretation",
+                    [],
+                    flag="uncertain",
+                    meta={"by": "Review status", "stage": "execution"},
+                )
+            )
+        if c.status != "ok" or c.comparison is None:
+            return
+        shown = {i.id: i for i in (self.inp.synthesis.items if self.inp.synthesis else [])}
+        tally = Counter(s.stance for s in c.comparison.stances)
+        if c.comparison.stances:
+            self.add(
+                _node(
+                    "idoc_stance_summary",
+                    S_SPECIALISTS,
+                    f"The Interim Doctor compared {len(c.comparison.stances)} specialist findings with its own "
+                    f"assessment: {tally.get('agrees', 0)} agreed, {tally.get('partially_agrees', 0)} partly agreed, "
+                    f"{tally.get('disagrees', 0)} disagreed, {tally.get('unsupported_by_evidence', 0)} went beyond "
+                    f"the evidence and {tally.get('insufficient_information', 0)} lacked enough information.",
+                    "interpretation",
+                    [],
+                    meta={"by": "Interim Doctor (AI)", "stage": "comparison"},
+                )
+            )
+        for st in c.comparison.stances:
+            if st.stance in ("agrees", "partially_agrees") or st.item_id not in shown:
+                continue
+            self.add(
+                _node(
+                    f"idoc_stance_{st.item_id}",
+                    S_SPECIALISTS,
+                    _sentence(f"{shown[st.item_id].text} The Interim Doctor's view: {st.reasoning}"),
+                    "interpretation",
+                    st.fact_refs,
+                    flag="disagreement" if st.stance == "disagrees" else "uncertain",
+                    meta={"by": "Interim Doctor (AI)", "stage": "comparison", "stance": st.stance},
+                )
+            )
+        for n, r in enumerate(c.comparison.revisions[:MAX_INTERIM_FINDINGS], 1):
+            self.add(
+                _node(
+                    f"idoc_rev_{n}",
+                    S_SPECIALISTS,
+                    _sentence(f"{r.text} Reason: {r.reason}"),
+                    "interpretation",
+                    [],
+                    meta={"by": "Interim Doctor (AI)", "stage": "revision"},
+                )
+            )
+        for n, u in enumerate(c.comparison.unresolved[:MAX_INTERIM_FINDINGS], 1):
+            self.add(
+                _node(
+                    f"idoc_open_{n}",
+                    S_SAFETY,
+                    _sentence(f"{u.text} What could settle it: {u.what_would_resolve}"),
+                    "interpretation",
+                    [],
+                    flag="uncertain",
+                    meta={"by": "Interim Doctor (AI)", "stage": "unresolved"},
+                )
+            )
+
     # ═══ the reviewer's verified items, placed by what they are ═══
     def reviewed(self) -> None:
         if self.inp.synthesis is None:
@@ -1895,6 +2004,7 @@ def build_journey(inp: JourneyInputs) -> JourneyAnalysis:
     outcomes = b.specialists()
     b.sources()
     b.reviewed()
+    b.interim_doctor()
     b.uncertainty()
     b.priorities()
     questions = build_questions(b.nodes, b.med_cards, inp)
