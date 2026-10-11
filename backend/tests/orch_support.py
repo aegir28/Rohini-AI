@@ -265,6 +265,7 @@ async def make_rig(
     reference: dict[str, Any] | None = None,
     extra_docs: Sequence[tuple[uuid.UUID, str, bytes]] = (),
     pdf_document: bool = True,
+    provider_name: str = "fake",
 ) -> Rig:
     """`extra_docs`: more uploads as (id, mime type, bytes), for example images. `pdf_document=False` leaves the
     default PDF out (a case made only of other uploads)."""
@@ -293,7 +294,7 @@ async def make_rig(
     run_id, _ = await store.create_run(
         OWNER, CASE, "test-key-0001", definition.id, definition.stage_ids, definition.version
     )
-    provider = FakeProvider(responder=default_responder(responders))
+    provider = FakeProvider(responder=default_responder(responders), name=provider_name)
     gateway, provider, sink, _ = make_gateway(provider, config=config)
     registry = (registry or SpecialtyRegistry.from_file()).with_enabled(set(enabled))
     service = OrchestrationService(

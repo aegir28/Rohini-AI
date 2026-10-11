@@ -229,6 +229,11 @@ _SHOWN_META = (
 )
 
 
+# Statements copied from a document (an imaging report's own finding) keep the report's wording, so, like the names of
+# medicines and tests, they are not graded for how hard they are to read.
+_QUOTED_ROLES = frozenset({"imaging_report", "key_finding"})
+
+
 def _sentence_of(text: str) -> str:
     return text if text.rstrip().endswith((".", "!", "?")) else text + "."
 
@@ -258,6 +263,8 @@ def _prose(items: Iterable[ReportItem], terms: re.Pattern[str] | None = None) ->
     for i in items:
         if i.kind == "template":
             continue
+        if (i.meta or {}).get("role") in _QUOTED_ROLES:
+            continue  # a finding quoted from the person's own report: it cannot be reworded, like a medicine name
         if len(i.text.split()) >= 5:
             parts.append(_sentence_of(i.text))
         for key in _SHOWN_META:
@@ -268,13 +275,19 @@ def _prose(items: Iterable[ReportItem], terms: re.Pattern[str] | None = None) ->
     return terms.sub("it", text) if terms else text
 
 
+# The patient's questions for a clinician (9, 10) are written to be read aloud to a clinician and are long on purpose:
+# they connect what happened, the symptoms, the finding and the decision wanted. They are not graded for reading level
+# (section 12 is the disclaimer). Everything else is.
+READING_EXEMPT = frozenset({9, 10, 12})
+
+
 def reading_findings(report: PatientReport, max_grade: float, max_section_grade: float) -> list[str]:
     """Codes for every readability requirement the report misses (empty = it meets them)."""
     out: list[str] = []
     if report_grade(report) > max_grade:
         out.append("reading_level_above_target")
     for section in report.sections:
-        if section.number == 12:
+        if section.number in READING_EXEMPT:
             continue
         if grade_level(_prose(section.items, _terms(report))) > max_section_grade:
             out.append(f"section_{section.number}_above_limit")
@@ -286,7 +299,7 @@ def reading_diagnostics(report: PatientReport) -> dict[str, float]:
     graded). No text. Used to see WHICH requirement `reading_findings` tripped and by how much."""
     out: dict[str, float] = {"overall": report_grade(report)}
     for section in report.sections:
-        if section.number != 12:
+        if section.number not in READING_EXEMPT:
             out[f"s{section.number}"] = grade_level(_prose(section.items, _terms(report)))
     return out
 
@@ -323,7 +336,9 @@ def mark_review_status(report: PatientReport, reasons: list[str]) -> PatientRepo
 
 def report_grade(report: PatientReport) -> float:
     return grade_level(
-        _prose((i for s in report.sections if s.number != 12 for i in s.items), _terms(report))
+        _prose(
+            (i for s in report.sections if s.number not in READING_EXEMPT for i in s.items), _terms(report)
+        )
     )
 
 

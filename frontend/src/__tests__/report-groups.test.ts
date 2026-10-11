@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REPORT_GROUPS } from "@/components/report/report-view";
+import { tk } from "@/i18n";
 
 describe("report groups", () => {
   it("cover sections 1-12 exactly once", () => {
@@ -9,5 +10,19 @@ describe("report groups", () => {
   it("lead with the five patient-facing parts in order", () => {
     expect(REPORT_GROUPS.slice(0, 5).map((g) => g.key)).toEqual([1, 2, 3, 4, 5].map((n) => `reportGroup.${n}`));
     expect(REPORT_GROUPS.slice(0, 5).every((g) => g.open)).toBe(true);
+  });
+  it("are named for what the person needs: found, attention, medicines, unclear, discuss next", () => {
+    expect(REPORT_GROUPS.slice(0, 5).map((g) => tk(g.key))).toEqual([
+      "What SevoAI found",
+      "What needs attention, and why",
+      "Medication review",
+      "What remains unclear",
+      "What to discuss next",
+    ]);
+  });
+  it("keep the questions together and the processing detail in the closed group", () => {
+    expect(REPORT_GROUPS[4].sections).toEqual([9, 10]);
+    expect(REPORT_GROUPS[5].open).toBeUndefined();
+    expect(REPORT_GROUPS[5].sections).toContain(7);
   });
 });

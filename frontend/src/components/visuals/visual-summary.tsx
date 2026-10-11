@@ -1,19 +1,23 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import type { PatientReport } from "@/domain/types";
 import { useDocuments, useTimeline } from "@/features/case/hooks";
+import { api } from "@/lib/api";
 import { buildDocumentRows } from "@/lib/visuals/documents";
 import { buildEvidenceCards } from "@/lib/visuals/evidence-cards";
-import { chooseIllustrations } from "@/lib/visuals/illustration";
+import { buildKeyFindings } from "@/lib/visuals/key-findings";
+import { buildMedication } from "@/lib/visuals/medication";
 import { buildLabSeries } from "@/lib/visuals/labs";
 import { buildNextSteps } from "@/lib/visuals/next-steps";
 import { buildReviewStatus } from "@/lib/visuals/review-status";
 import { buildTimelineModel } from "@/lib/visuals/timeline";
-import { BodyIllustrations } from "./body-illustration";
 import { DocumentStatusPanel } from "./document-status";
 import { EvidenceCards } from "./evidence-cards";
+import { KeyFindingsBoard } from "./key-findings-board";
 import { LabSingles, LabTrendChart } from "./lab-trend-chart";
+import { MedicationStatus } from "./medication-status";
 import { NextStepsPanel } from "./next-steps-panel";
 import { ReviewStatusChart } from "./review-status-chart";
 import { JourneyTimelineStrip } from "./timeline-strip";
@@ -27,13 +31,23 @@ function Panel({ title, children, open }: { title: string; children: ReactNode; 
   );
 }
 
-const REPORT_TEXT_SECTIONS = new Set([1, 2, 4, 6]);
-
 /**
  * Charts and pictures built from the finished report and the case's timeline and files. A panel appears only when the
  * data for it exists; nothing is drawn from a default or demo value.
  */
 export function VisualSummary({ report, caseId }: { report: PatientReport; caseId: string }) {
+  const router = useRouter();
+  const [retrying, setRetrying] = useState(false);
+  // Recovery for incomplete specialist reviews: a fresh analysis through the same endpoint (nothing is counted until it finishes).
+  const retry = async () => {
+    setRetrying(true);
+    try {
+      await api.startAnalysis(caseId);
+      router.push(`/cases/${caseId}/analysis`);
+    } finally {
+      setRetrying(false);
+    }
+  };
   const timeline = useTimeline(caseId);
   const documents = useDocuments(caseId);
   const labs = buildLabSeries(report);
@@ -41,28 +55,43 @@ export function VisualSummary({ report, caseId }: { report: PatientReport; caseI
   const review = buildReviewStatus(report);
   const cards = buildEvidenceCards(report);
   const steps = buildNextSteps(report);
-  const texts = report.sections
-    .filter((s) => REPORT_TEXT_SECTIONS.has(s.number))
-    .flatMap((s) => s.items.filter((i) => i.kind !== "template").map((i) => i.text));
-  const illustrations = chooseIllustrations(texts);
+  const findings = buildKeyFindings(report);
+  const medication = buildMedication(report);
   const timelineModel = timeline.data ? buildTimelineModel(timeline.data) : null;
   const docRows = documents.data ? buildDocumentRows(documents.data) : [];
+  const hasFindings = findings.documented.length + findings.attention.length + findings.unclear.length > 0 || !!findings.reviews;
   const hasAny =
-    charts.length > 0 || labs.length > 0 || review.outcomes || review.stances || cards.length > 0 || steps.questions.length > 0 ||
-    steps.warnings.length > 0 || illustrations.length > 0 || (timelineModel?.points.length ?? 0) > 1 || docRows.length > 0;
+    hasFindings || !!medication || charts.length > 0 || labs.length > 0 || review.outcomes || review.stances || cards.length > 0 ||
+    steps.questions.length > 0 || steps.warnings.length > 0 || (timelineModel?.points.length ?? 0) > 1 || docRows.length > 0;
   if (!hasAny) return null;
   return (
     <section aria-label="Charts and pictures" className="mb-6 space-y-3" data-testid="visual-summary">
       <h2 className="font-heading text-2xl text-ink">Charts and pictures</h2>
-      <p className="text-sm text-muted-foreground">Each picture is drawn from your own records and the reviews of them. Open one for more detail.</p>
-      {(steps.warnings.length > 0 || steps.questions.length > 0) && (
+      <p className="text-sm text-muted-foreground">Each part is drawn from your own records and the reviews of them. Where the records do not support a chart, none is drawn.</p>
+      {charts.length === 0 && (
+        <p className="text-sm text-muted-foreground" data-testid="no-chart-note">
+          No test-result chart is drawn: your records have no repeated, dated results that can be compared over time.
+        </p>
+      )}
+      {hasFindings && (
+        <Panel title="Where things stand" open>
+          <KeyFindingsBoard model={findings} onRetry={() => void retry()} retryBusy={retrying} />
+        </Panel>
+      )}
+      {steps.warnings.length > 0 && (
         <Panel title="What to do next" open>
-          <NextStepsPanel steps={steps} />
+          {/* The questions themselves are shown once, in their own part of the report and in the question tracker. */}
+          <NextStepsPanel steps={{ questions: [], warnings: steps.warnings }} />
         </Panel>
       )}
       {timelineModel && timelineModel.points.length > 1 && (
-        <Panel title="Your time line">
+        <Panel title="Your time line" open>
           <JourneyTimelineStrip model={timelineModel} />
+        </Panel>
+      )}
+      {medication && (
+        <Panel title="Your medicines and their review" open>
+          <MedicationStatus model={medication} />
         </Panel>
       )}
       {labs.length > 0 && (
@@ -84,11 +113,6 @@ export function VisualSummary({ report, caseId }: { report: PatientReport; caseI
       {docRows.length > 0 && (
         <Panel title="Your files and what was read">
           <DocumentStatusPanel rows={docRows} />
-        </Panel>
-      )}
-      {illustrations.length > 0 && (
-        <Panel title="Body areas your records mention">
-          <BodyIllustrations choices={illustrations} />
         </Panel>
       )}
     </section>

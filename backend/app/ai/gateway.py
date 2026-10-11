@@ -357,6 +357,20 @@ class AIGateway:
                 if output is None:
                     schema_failures += 1
                     self.metrics.incr("schema_failures")
+                    # Why it failed, without any content: a truncated answer (finish=length: the output budget
+                    # was spent, often on reasoning) differs from an answer that does not match the schema.
+                    logger.warning(
+                        "model answer rejected task=%s purpose=%s model=%s effort=%s finish=%s "
+                        "output_tokens=%d budget=%d attempt=%d",
+                        request.task,
+                        ctx.purpose,
+                        spec.id,
+                        effort,
+                        response.finish_reason,
+                        response.usage.output_tokens,
+                        max_output,
+                        schema_failures,
+                    )
                     if schema_failures > self._config.schema_retries:
                         raise GatewayError("schema_validation_failed")
                     if self._budget.exceeded(ctx.run_id):

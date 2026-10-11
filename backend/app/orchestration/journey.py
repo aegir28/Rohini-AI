@@ -17,6 +17,7 @@ from itertools import pairwise
 from app.docintel.normalize import MedicationDetail, NormalizedFact
 from app.orchestration import clinical_context as cc
 from app.orchestration import image_crosscheck, medication_response
+from app.orchestration.concepts import group_by_meaning, imaging_kind, is_key_finding
 from app.orchestration.conflict_text import restates
 from app.orchestration.contracts import CaseContext
 from app.orchestration.image_evidence import ImageEvidence, definitive_claim, unsupported_image_statement
@@ -105,6 +106,10 @@ _RECORD_VERBS = {
     "treatment_history": "Past treatment in your records",
     "recommendation": "A recommendation in your records",
 }
+_INJURY = re.compile(
+    r"\b(fracture|fractured|broken|sprain|dislocat|injur|accident|crash|collision|laceration|wound|burn|trauma)",
+    re.I,
+)
 MAX_CITED_FACTS = 5  # the facts one image-limit line cites (it never cites a whole image's worth)
 _HIGH_CONCERNS = ("possible_interaction", "possible_duplication", "documented_conflict")
 
@@ -181,6 +186,7 @@ class TestRow:
     result: str
     name: str
     fact: str
+    shown: bool = True  # False: an unrelated result that is not shown or explained
 
 
 @dataclass
@@ -409,6 +415,7 @@ class _Builder:
         self.symptom_groups: list[str] = []
         self.dropped_image_claims = 0
         self._dropped_image_texts: set[str] = set()
+        self._key_finding_ids: set[str] = set()
 
     def _restated_record_node(self, statement: str, *, strict: bool) -> JourneyNode | None:
         """The records-section entry that already says all of `statement`, if it only restates a record fact.
@@ -444,6 +451,22 @@ class _Builder:
         if not any(similar(text, t) for _, t, _, _ in self.issues):
             self.issues.append((priority, text, why, list(dict.fromkeys(derived))))
 
+    def nodes_ids_for_prescribed(self) -> list[str]:
+        return [
+            ev(f.fact_id)
+            for f in self.facts.values()
+            if f.category == "treatment_history"
+            and re.search(r"prescri|medicine|tablet|medication", f.label, re.I)
+        ]
+
+    def _says_prescribed(self) -> bool:
+        """The records or the person's own words say medicines were prescribed (whether or not they are named)."""
+        return any(
+            f.category == "treatment_history"
+            and re.search(r"prescri|medicine|tablet|medication", f.label, re.I)
+            for f in self.facts.values()
+        )
+
     def _medication_facts(self) -> list[tuple[Medication, NormalizedFact]]:
         out = []
         for m in self.case.medications:
@@ -454,26 +477,42 @@ class _Builder:
 
     # ═══ 1. case summary ═══
     def summary(self) -> None:
-        for f in self.symptoms:
-            own = is_own_description(f.doc_id)
-            who = "You describe:" if own else "Your records mention:"
+        # One statement per MEANING. A symptom or condition named in the records and again in the person's own words
+        # ("finger pain" / "pain in the right index finger") is one statement that cites both sources, not two.
+        for same in group_by_meaning(self.symptoms, lambda f: f.label):
+            from_own = [f for f in same if is_own_description(f.doc_id)]
+            from_rec = [f for f in same if not is_own_description(f.doc_id)]
+            shown = (from_own or from_rec)[0]
+            who = (
+                "Your records and your own words both mention:"
+                if from_own and from_rec
+                else "You describe:"
+                if from_own
+                else "Your records mention:"
+            )
             self.add(
                 _node(
-                    f"fact_{f.fact_id}",
+                    f"fact_{same[0].fact_id}",
                     S_SUMMARY,
-                    _sentence(f"{who} {plain(f.label)}{_when(f)}"),
+                    _sentence(f"{who} {plain(shown.label)}{_when(shown)}"),
                     "patient_fact",
-                    [ev(f.fact_id)],
+                    [ev(f.fact_id) for f in same],
                     meta={
                         "role": "symptom",
-                        "from": "description" if own else "records",
-                        "label": lower_first(f.label),
+                        "from": "both"
+                        if from_own and from_rec
+                        else ("description" if from_own else "records"),
+                        "label": lower_first(shown.label),
                     },
                 )
             )
-        for f in self.conditions:
-            own = is_own_description(f.doc_id)
-            if own:
+        for same in group_by_meaning(self.conditions, lambda f: f.label):
+            from_own = [f for f in same if is_own_description(f.doc_id)]
+            from_rec = [f for f in same if not is_own_description(f.doc_id)]
+            f = (from_rec or from_own)[0]
+            if from_rec and from_own:
+                text = f"Your records document {plain(f.label)}, and you describe it too"
+            elif from_own:
                 text = f"You describe: {plain(f.label)}"
             elif f.certainty == "suspected":
                 text = f"Your records mention {plain(f.label)} as a possibility"
@@ -481,18 +520,35 @@ class _Builder:
                 text = f"Your records document {plain(f.label)}"
             self.add(
                 _node(
-                    f"fact_{f.fact_id}",
+                    f"fact_{same[0].fact_id}",
                     S_SUMMARY,
                     _sentence(text),
                     "patient_fact",
-                    [ev(f.fact_id)],
+                    [ev(x.fact_id) for x in same],
                     meta={
                         "role": "condition",
-                        "from": "description" if own else "records",
+                        "from": "description" if (from_own and not from_rec) else "records",
                         "label": lower_first(f.label),
                     },
                 )
             )
+        # The headline finding of an imaging report belongs in the summary, once (section 2 then skips it).
+        kind = imaging_kind(" ".join(f"{f.label} {f.snippet}" for f in self.ctx.facts))
+        for f in self.rec:
+            if f.category == "imaging_finding" and is_key_finding(f.label):
+                label = lower_first(f.label).rstrip(".")
+                self.add(
+                    _node(
+                        f"key_{f.fact_id}",
+                        S_SUMMARY,
+                        _sentence(f"The {kind} report describes {_a(label)} {label}"),
+                        "patient_fact",
+                        [ev(f.fact_id)],
+                        meta={"role": "key_finding"},
+                    )
+                )
+                self._key_finding_ids.add(f.fact_id)
+                break
         listed = [c for c in self.med_cards if c.source != "description"]
         own_only = [c for c in self.med_cards if c.source == "description"]
         for group, lead, node_id in (
@@ -518,6 +574,19 @@ class _Builder:
         for f in self.rec:
             if f.category in ("measurement", "vital_sign"):
                 measures.append(f)
+            elif f.category == "imaging_finding":
+                if f.fact_id in self._key_finding_ids:
+                    continue  # already the headline of the summary
+                self.add(
+                    _node(
+                        f"fact_{f.fact_id}",
+                        S_RECORDS,
+                        _sentence(f"Your imaging report states: {lower_first(f.label)}{_when(f)}"),
+                        "patient_fact",
+                        [ev(f.fact_id)],
+                        meta={"role": "imaging_report"},
+                    )
+                )
             elif f.category in _RECORD_VERBS:
                 self.add(
                     _node(
@@ -697,6 +766,28 @@ class _Builder:
                 "Please upload a clearer photo, or ask your doctor or pharmacist to confirm what was prescribed.",
                 ["med_unread"],
             )
+        if not self.med_cards and not rx_uploaded and self._says_prescribed():
+            # Medicines were prescribed according to the records or the person, but no prescription is available: the
+            # medicines cannot be identified, so nothing about their safety or effect is judged, and "none were
+            # prescribed" is never said.
+            self.add(
+                _node(
+                    "med_unlisted",
+                    S_MEDICINES,
+                    "You say a doctor prescribed medicines. No prescription is in your records, so the medicines "
+                    "and doses cannot be identified. Their safety, interactions and effect cannot be assessed "
+                    "yet. Your prescriber or pharmacist can confirm what you were given.",
+                    "interpretation",
+                    [x for x in (self.nodes_ids_for_prescribed())],
+                    flag="uncertain",
+                )
+            )
+            self.issue(
+                "medium",
+                "The medicines you were prescribed are not identified in your records.",
+                "Without the prescription, their safety, interactions and effect cannot be reviewed.",
+                ["med_unlisted"],
+            )
         unlisted = [c for c in self.med_cards if c.source == "records"]
         if own_names and unlisted:
             names = join([c.name for c in unlisted])
@@ -753,6 +844,11 @@ class _Builder:
         inv = self.case.investigations
         registry = cc.load()
         med_names = [m.name for m, _ in self._medication_facts()]
+        hidden: list[str] = []
+        injury_context = any(
+            _INJURY.search(f.label)
+            for f in [*self.conditions, *(x for x in self.facts.values() if x.category == "history")]
+        )
         symptom_groups: list[str] = []
         for f in self.symptoms:
             symptom_groups += cc.symptom_groups_of(f.label)
@@ -794,7 +890,12 @@ class _Builder:
                     relation = f"Doctors look at it when they review {join(linked)}. {info.why_for_treatment}"
                 elif sym and info:
                     relation = f"You describe {join([_sym_label(s) for s in sym])}. {info.why_for_treatment}"
-                relevant = bool(it.flag) or relation is not None or about_condition or kind != "lab"
+                # A symptom-only link is NOT enough when the symptoms have a documented injury behind them: a normal
+                # blood count or kidney value in the same packet as a finger fracture says nothing about the fracture
+                # and is not explained. Without an injury the symptom link stands (tiredness and a haemoglobin).
+                if sym and info and not linked and injury_context:
+                    relation = None
+                relevant = bool(it.flag) or relation is not None or about_condition
                 meta = {
                     "test": it.name,
                     "result": result,
@@ -821,8 +922,11 @@ class _Builder:
                         "A result the document itself marks as outside the usual range is worth asking about.",
                         [f"test_{it.fact_ref}"],
                     )
-                self.test_rows.append(TestRow(tid, result, it.name, it.fact_ref))
+                if kind == "imaging":
+                    continue  # an imaging report is a finding (section 2), not a result row with a number
+                self.test_rows.append(TestRow(tid, result, it.name, it.fact_ref, relevant))
                 if not relevant:
+                    hidden.append(ev(it.fact_ref))
                     continue  # an unrelated laboratory result is not shown or explained in the patient's report
                 self.add(
                     _node(
@@ -834,6 +938,22 @@ class _Builder:
                         meta=meta,
                     )
                 )
+        if hidden:
+            many = len(hidden) > 1
+            self.add(
+                _node(
+                    "tests_not_shown",
+                    S_TESTS,
+                    f"{len(hidden)} other test result{'s' if many else ''} in your records "
+                    f"{'are' if many else 'is'} not marked by the document as outside the usual range and "
+                    f"{'are' if many else 'is'} not linked to your current problem, so "
+                    f"{'they are' if many else 'it is'} not explained here. The documents are still part of your "
+                    "records.",
+                    "interpretation",
+                    hidden,
+                    meta={"role": "tests_not_shown"},
+                )
+            )
         measures = [f for f in self.rec if f.category in ("measurement", "vital_sign")]
         if measures:
             info = registry.tests["body_size"]
@@ -987,6 +1107,10 @@ class _Builder:
             pending.append((rank, node, issue, False))
         for i, g in enumerate(self.case.missing_information):
             low = g.item.lower()
+            if low.startswith("dates for"):
+                # A completeness check, not a clinical gap: it changes no assessment, so it is neither listed as
+                # something missing nor turned into a question for a doctor.
+                continue
             shown, ask = g.item, f"Where in my records is this written: {lower_first(g.item)}?"
             decision, priority = "How your results fit together in time.", "low"
             if mt := re.match(r"the documented purpose of: (.+)", g.item, re.I):
@@ -1104,7 +1228,12 @@ class _Builder:
                     S_SYMPTOMS,
                     _sentence(
                         "Your symptoms, in your records or your own description: "
-                        + join([plain(f.label) for f in self.symptoms])
+                        + join(
+                            [
+                                plain(([f for f in g if is_own_description(f.doc_id)] or g)[0].label)
+                                for g in group_by_meaning(self.symptoms, lambda f: f.label)
+                            ]
+                        )
                     ),
                     "patient_fact",
                     sym_ids,
@@ -1162,21 +1291,35 @@ class _Builder:
                 ["rel_cannot"],
             )
         if self.symptoms and not listed:
+            said_prescribed = self._says_prescribed()
+            if said_prescribed:
+                # The records themselves say medicines were prescribed: "no medicine" would be false. What is missing
+                # is the prescription, so the medicines (and their doses) cannot be identified or reviewed.
+                text = (
+                    "You say a doctor prescribed medicines after the injury. The prescription is not in your "
+                    "records. So we cannot tell which medicines you were given, or whether they suit you or help, "
+                    "until it is available."
+                )
+            else:
+                text = (
+                    "No medicine is listed in your records, so there is no treatment here to compare your "
+                    "symptoms with. A doctor needs to look at what could explain them."
+                )
             self.add(
                 _node(
                     "rel_notreatment",
                     S_SYMPTOMS,
-                    "No medicine is listed in your records, so there is no treatment here to compare your "
-                    "symptoms with. A doctor needs to look at what could explain them.",
+                    text,
                     "interpretation",
                     sym_ids,
                     flag="uncertain",
                     priority="medium",
+                    meta={"prescribed_but_unlisted": "yes" if said_prescribed else "no"},
                 )
             )
         registry = cc.load()
         for row in self.test_rows:
-            if not row.tid:
+            if not row.tid or not row.shown:
                 continue
             sym = [s for s in registry.tests[row.tid].symptoms if s in self.symptom_groups]
             if sym:
@@ -1196,13 +1339,18 @@ class _Builder:
                 )
         for f in self.facts.values():
             if f.category in ("recommendation", "treatment_history"):
+                label = lower_first(_PLAN_PREFIX.sub("", f.label))
+                if f.category == "treatment_history":
+                    # What was done, in the person's or the record's words: not "the plan".
+                    own = is_own_description(f.doc_id)
+                    text = f"{'You say' if own else 'Your records say'} that treatment was given: {plain(label)}{_when(f)}"
+                else:
+                    text = f"The plan in your records is {label}{_when(f)}"
                 self.add(
                     _node(
                         f"rel_plan_{f.fact_id}",
                         S_SYMPTOMS,
-                        _sentence(
-                            f"The plan in your records is {lower_first(_PLAN_PREFIX.sub('', f.label))}{_when(f)}"
-                        ),
+                        _sentence(text),
                         "patient_fact",
                         [ev(f.fact_id)],
                     )
@@ -1507,7 +1655,33 @@ class _Builder:
                 )
             )
         if c.status != "ok" or c.comparison is None:
+            if c.status != "ok":
+                self.add(
+                    _node(
+                        "idoc_unreconciled",
+                        S_SPECIALISTS,
+                        "The Interim Doctor could not finish comparing the specialist findings with its own "
+                        "assessment, so that comparison is missing from this report.",
+                        "interpretation",
+                        [],
+                        flag="uncertain",
+                        meta={"by": "Review status", "stage": "comparison"},
+                    )
+                )
             return
+        if c.items_unreconciled:
+            self.add(
+                _node(
+                    "idoc_unreconciled",
+                    S_SPECIALISTS,
+                    f"The Interim Doctor compared all but {c.items_unreconciled} specialist findings with its own "
+                    "assessment; those were not compared.",
+                    "interpretation",
+                    [],
+                    flag="uncertain",
+                    meta={"by": "Review status", "stage": "comparison"},
+                )
+            )
         shown = {i.id: i for i in (self.inp.synthesis.items if self.inp.synthesis else [])}
         tally = Counter(s.stance for s in c.comparison.stances)
         if c.comparison.stances:
@@ -2031,7 +2205,7 @@ class _Builder:
 
 
 def build_journey(inp: JourneyInputs) -> JourneyAnalysis:
-    from app.orchestration.journey_questions import build_questions
+    from app.orchestration.journey_questions import build_consult
 
     b = _Builder(inp)
     b.tests()  # test rows first: a medicine card lists the related results found in them
@@ -2047,7 +2221,9 @@ def build_journey(inp: JourneyInputs) -> JourneyAnalysis:
     b.interim_doctor()
     b.uncertainty()
     b.priorities()
-    questions = build_questions(b.nodes, b.med_cards, inp)
+    questions, extra = build_consult(b.nodes, b.med_cards, inp)
+    for node in extra:
+        b.add(node)
     counts: dict[str, int] = {f"section_{n}": sum(1 for x in b.nodes if x.section == n) for n in range(1, 13)}
     counts["medicines"] = len(b.med_cards)
     counts["tests"] = len(b.test_rows)

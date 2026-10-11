@@ -138,7 +138,9 @@ from app.storage.gateway import ObjectNotFoundError, StorageError, StorageGatewa
 logger = logging.getLogger("advisorai.orchestration")
 
 ASSESSMENT_MAX_OUTPUT_TOKENS = 3500  # the independent assessment (ten parts)
-COMPARISON_MAX_OUTPUT_TOKENS = 3500  # one stance per synthesis item plus revisions
+COMPARISON_MAX_OUTPUT_TOKENS = 3500  # one chunk of stances (COMPARISON_CHUNK_ITEMS) plus revisions
+COMPARISON_CHUNK_ITEMS = 12  # synthesis items reconciled per Interim Doctor call
+MAX_PARALLEL_COMPARISON_CHUNKS = 3
 REVIEW_MAX_OUTPUT_TOKENS = 3000  # per batch of review.REVIEW_BATCH_CLAIMS claims (see review.py)
 COLLECT_POLL_SECONDS = 0.25  # how often an in-process wait looks again
 MAX_SIMPLIFY_SECTIONS = 6  # sections rewritten per report: bounds the extra model calls
@@ -179,6 +181,8 @@ QUESTIONS_MAX_OUTPUT_TOKENS = 3000
 MAX_PAGE_CHARS = 6000
 MAX_DOC_CHARS = 24000
 MAX_PARALLEL_IMAGES = 3
+MIN_QUESTIONS = 3  # fewer journey questions than this and the question model tops the set up
+MAX_PARALLEL_EXTRACTIONS = 3  # documents read for facts at the same time (independent calls)
 PARTIAL_READ = (
     "partial_read"  # a document read in part: its text is used, its status says only some pages were read
 )
@@ -832,88 +836,100 @@ class OrchestrationService:
     async def _fact_extraction(
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        total, dropped = 0, 0
+        """One extraction call per document. The documents are independent, so they are read at the same time
+        (bounded by MAX_PARALLEL_EXTRACTIONS); before this they were read one after another, which made this stage
+        scale with the number of uploaded files (measured live: 161 s for seven documents)."""
         prompt = load("fact_extraction", 4)
-        for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
-            if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is not None:
-                continue
-            text = DocumentText.model_validate(art.payload)
-            # An analysed image: its observations are already structured and quoted from page 1 (no second model
-            # call); only the pages after it (OCR or a transcription of a photographed report) go to extraction.
-            evidence = await self._image_evidence_for(run, art.key)
-            seeded: list[ExtractedFact] = (
-                image_evidence.observation_facts(evidence, art.key, art.key[:8]) if evidence else []
-            )
-            first_page = 2 if evidence is not None else 1
-            body = "\n\n".join(
-                f"[page {p.page}]\n{p.text[:MAX_PAGE_CHARS]}"
-                for p in text.pages
-                if p.has_text_layer and p.page >= first_page
-            )[:MAX_DOC_CHARS]
-            if evidence is not None and not body:
-                batch = ExtractionBatch(doc_id=art.key, facts=seeded)
-                kept = drop_unverified(batch, verify_provenance(batch, text))
-                total += len(kept.facts)
-                dropped += len(batch.facts) - len(kept.facts)
-                await self._store.put_artifact(
-                    run.id, FACTS_ARTIFACT, art.key, "extraction_batch.v1", "ok", _dump(kept)
-                )
-                continue
-            result = await self._gw.invoke(
-                GatewayRequest(
-                    schema=FactsModelOutput,
-                    system=prompt.text,
-                    segments=[PromptSegment(body, "free_text")],
-                    task="extraction",
-                    max_output_tokens=3000,
-                    context=self._ctx(run, "fact_extraction", "docintel.facts"),
-                )
-            )
-            facts: list[ExtractedFact] = list(seeded)
-            for n, f in enumerate(result.output.facts, start=len(seeded) + 1):
-                raw: dict[str, Any] = {
-                    "id": f"f_{art.key[:8]}_{n}",
-                    "doc_id": art.key,
-                    "category": f.category,
-                    "text": f.text,
-                    "value": f.value,
-                    "unit": f.unit,
-                    "date": f.date,
-                    "entities": [],
-                    "confidence": f.confidence,
-                    "source": {"doc_id": art.key, "page": f.page, "snippet": f.snippet},
-                }
-                facts.append(ExtractedFact.model_validate({k: v for k, v in raw.items() if v is not None}))
-            batch = ExtractionBatch(doc_id=art.key, facts=facts)
-            # A quote the model joined from lines that are not neighbours is re-quoted from the page by code (an
-            # exact, contiguous piece of it); the strict check below still decides, and a fact it rejects is
-            # counted and reported, never silently lost.
-            batch, repaired = salvage_snippets(batch, text)
-            # A quote that is on the page but whose label or date says more than it does: restated from the quote
-            # (a value or unit the quote lacks is never rewritten; that fact is still rejected).
-            batch, relabelled = salvage_claims(batch, text)
-            kept = drop_unverified(batch, verify_provenance(batch, text))
-            total += len(kept.facts)
-            dropped += len(batch.facts) - len(kept.facts)
-            await self._store.put_artifact(
-                run.id, FACTS_ARTIFACT, art.key, "extraction_batch.v1", "ok", _dump(kept)
-            )
-            await self._store.put_artifact(
-                run.id,
-                "extraction_stats",
-                art.key,
-                "extraction_stats.v1",
-                "ok",
-                {
-                    "returned": len(batch.facts),
-                    "kept": len(kept.facts),
-                    "repaired": repaired,
-                    "relabelled": relabelled,
-                },
-            )
+        gate = asyncio.Semaphore(MAX_PARALLEL_EXTRACTIONS)
+
+        async def one(art: Any) -> tuple[int, int]:
+            async with gate:
+                return await self._extract_document(run, art, prompt.text)
+
+        pending = [
+            art
+            for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT)
+            if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is None
+        ]
+        counts = await asyncio.gather(*(one(a) for a in pending))
+        total, dropped = sum(c[0] for c in counts), sum(c[1] for c in counts)
         if total == 0 and not await self._store.list_artifacts(run.id, FACTS_ARTIFACT):
             raise StageError("no_facts_extracted")
         return "ok", None, {"facts": total, "dropped_unverified": dropped}, {}
+
+    async def _extract_document(self, run: RunRecord, art: Any, prompt_text: str) -> tuple[int, int]:
+        """Extract and verify the facts of ONE document; returns (kept, dropped_unverified)."""
+        text = DocumentText.model_validate(art.payload)
+        # An analysed image: its observations are already structured and quoted from page 1 (no second model
+        # call); only the pages after it (OCR or a transcription of a photographed report) go to extraction.
+        evidence = await self._image_evidence_for(run, art.key)
+        seeded: list[ExtractedFact] = (
+            image_evidence.observation_facts(evidence, art.key, art.key[:8]) if evidence else []
+        )
+        first_page = 2 if evidence is not None else 1
+        body = "\n\n".join(
+            f"[page {p.page}]\n{p.text[:MAX_PAGE_CHARS]}"
+            for p in text.pages
+            if p.has_text_layer and p.page >= first_page
+        )[:MAX_DOC_CHARS]
+        if evidence is not None and not body:
+            batch = ExtractionBatch(doc_id=art.key, facts=seeded)
+            kept = drop_unverified(batch, verify_provenance(batch, text))
+            await self._store.put_artifact(
+                run.id, FACTS_ARTIFACT, art.key, "extraction_batch.v1", "ok", _dump(kept)
+            )
+            return len(kept.facts), len(batch.facts) - len(kept.facts)
+        result = await self._gw.invoke(
+            GatewayRequest(
+                schema=FactsModelOutput,
+                system=prompt_text,
+                segments=[PromptSegment(body, "free_text")],
+                task="extraction",
+                max_output_tokens=3000,
+                context=self._ctx(run, "fact_extraction", "docintel.facts"),
+            )
+        )
+        facts: list[ExtractedFact] = list(seeded)
+        for n, f in enumerate(result.output.facts, start=len(seeded) + 1):
+            raw: dict[str, Any] = {
+                "id": f"f_{art.key[:8]}_{n}",
+                "doc_id": art.key,
+                "category": f.category,
+                "text": f.text,
+                "value": f.value,
+                "unit": f.unit,
+                "date": f.date,
+                "entities": [],
+                "confidence": f.confidence,
+                "source": {"doc_id": art.key, "page": f.page, "snippet": f.snippet},
+            }
+            facts.append(ExtractedFact.model_validate({k: v for k, v in raw.items() if v is not None}))
+        batch = ExtractionBatch(doc_id=art.key, facts=facts)
+        # A quote the model joined from lines that are not neighbours is re-quoted from the page by code (an
+        # exact, contiguous piece of it); the strict check below still decides, and a fact it rejects is
+        # counted and reported, never silently lost.
+        batch, repaired = salvage_snippets(batch, text)
+        # A quote that is on the page but whose label or date says more than it does: restated from the quote
+        # (a value or unit the quote lacks is never rewritten; that fact is still rejected).
+        batch, relabelled = salvage_claims(batch, text)
+        kept = drop_unverified(batch, verify_provenance(batch, text))
+        await self._store.put_artifact(
+            run.id, FACTS_ARTIFACT, art.key, "extraction_batch.v1", "ok", _dump(kept)
+        )
+        await self._store.put_artifact(
+            run.id,
+            "extraction_stats",
+            art.key,
+            "extraction_stats.v1",
+            "ok",
+            {
+                "returned": len(batch.facts),
+                "kept": len(kept.facts),
+                "repaired": repaired,
+                "relabelled": relabelled,
+            },
+        )
+        return len(kept.facts), len(batch.facts) - len(kept.facts)
 
     async def _facts_not_verified(self, run: RunRecord) -> int:
         """How many details the model read from the person's documents that failed the exact-quote check and so
@@ -1173,6 +1189,16 @@ class OrchestrationService:
             )
         finally:
             self._inflight.discard(key)
+        # One line per specialist: how long its whole item took (model calls, retries, validation, re-asks and the
+        # save). Fixed codes and numbers only, so the bottleneck can be read from the log without any content.
+        logger.info(
+            "specialist_timing run=%s agent=%s status=%s code=%s duration_ms=%d",
+            run.id,
+            agent_id,
+            outcome.status,
+            outcome.reason_code or "-",
+            int((time.monotonic() - started) * 1000),
+        )
         if outcome.status != "ok":
             logger.warning("specialist unavailable", extra={"agent": agent_id, "code": outcome.reason_code})
         return outcome.status, outcome.reason_code, False
@@ -1333,20 +1359,35 @@ class OrchestrationService:
                 review_obj, medication_violations = self._check_medication_review(
                     out.medication_review, ctx.case, ctx.facts
                 )
-            violations = [*report_violations, *medication_violations]
+            # The safety lint is part of the same bounded re-ask as every other check (it used to end the specialist
+            # at once, which is how a whole perspective such as Anesthesiology could be lost to one over-certain
+            # sentence). The lint itself is unchanged and strict; a rewrite that still trips it is `unsafe_output`.
+            lint = lint_document(_dump(built))
+            lint_violations = [Violation("unsafe_wording", v.rule) for _key, v in lint]
+            violations = [*report_violations, *medication_violations, *lint_violations]
             if not violations:
                 break
             # Which rule failed, and on which id. Codes and id-shaped refs only: never statements or other text.
             logger.warning(
-                "specialist output rejected agent=%s run=%s attempt=%d count=%d violations=%s",
+                "specialist output rejected agent=%s run=%s attempt=%d count=%d violations=%s lint=%s",
                 agent_id,
                 run.id,
                 attempt + 1,
                 len(violations),
                 _violation_summary(violations),
+                _lint_summary(lint),
             )
             if attempt >= self._policy.specialists.max_validation_retries:
-                only_review = bool(medication_violations) and not report_violations
+                if lint_violations and not report_violations and not medication_violations:
+                    # Rule metadata only: which rule, which field, which sentence number. Never the text itself.
+                    logger.warning(
+                        "specialist output unsafe agent=%s run=%s violations=%s",
+                        agent_id,
+                        run.id,
+                        _lint_summary(lint),
+                    )
+                    return self._unavailable(agent_id, "unsafe_output")
+                only_review = bool(medication_violations) and not report_violations and not lint_violations
                 return self._unavailable(
                     agent_id, "invalid_medication_review" if only_review else "invalid_output"
                 )
@@ -1355,16 +1396,6 @@ class OrchestrationService:
                 PromptSegment("<<CORRECTION: your previous answer failed an automatic check>>", "template"),
                 PromptSegment(correction_note(violations), "template"),
             ]
-        lint = lint_document(_dump(built))
-        if lint:
-            # Rule metadata only: which rule, which field, which sentence number. Never the text itself.
-            logger.warning(
-                "specialist output unsafe agent=%s run=%s violations=%s",
-                agent_id,
-                run.id,
-                _lint_summary(lint),
-            )
-            return self._unavailable(agent_id, "unsafe_output")
         if review_obj is not None:
             built = built.model_copy(update={"extensions": {"medication_review": _dump(review_obj)}})
         return make(
@@ -1794,22 +1825,52 @@ class OrchestrationService:
             "completed": sum(e.status == "completed" for e in execution),
             "not_completed": len(interim.failed_specialists(execution)),
         }
-        try:
-            result = await self._gw.invoke(
-                GatewayRequest(
-                    schema=interim.ComparisonModelOutput,
-                    system=load("interim_comparison").text,
-                    segments=[
-                        PromptSegment(interim.comparison_body(assessment, items, execution), "free_text")
-                    ],
-                    tier=2,
-                    task="review",
-                    max_output_tokens=COMPARISON_MAX_OUTPUT_TOKENS,
-                    context=self._ctx(run, "interim_comparison", "review.interim_comparison"),
+        # The reconciliation is asked in chunks of synthesis items, a few at a time. One call that has to give a
+        # stance for every item (55+ in a real case) plus reasoning at HIGH effort overran the output budget and was
+        # rejected three times in a row (`comparison_schema_validation_failed`, 137 s, no reconciliation at all).
+        # Every chunk carries the same independent assessment and the same execution record of all specialists, at the
+        # same high effort and model; no item is skipped and no stance is invented for a chunk that failed.
+        chunks = interim.chunked(items, COMPARISON_CHUNK_ITEMS)
+        gate = asyncio.Semaphore(MAX_PARALLEL_COMPARISON_CHUNKS)
+
+        async def ask(chunk: list[dict[str, Any]]) -> interim.ComparisonModelOutput:
+            async with gate:
+                result = await self._gw.invoke(
+                    GatewayRequest(
+                        schema=interim.ComparisonModelOutput,
+                        system=load("interim_comparison").text,
+                        segments=[
+                            PromptSegment(interim.comparison_body(assessment, chunk, execution), "free_text")
+                        ],
+                        tier=2,
+                        task="review",
+                        max_output_tokens=COMPARISON_MAX_OUTPUT_TOKENS,
+                        context=self._ctx(run, "interim_comparison", "review.interim_comparison"),
+                    )
                 )
-            )
-        except GatewayError as exc:
-            code = f"comparison_{exc.args[0]}"
+                return result.output
+
+        answers = await asyncio.gather(*(ask(c) for c in chunks), return_exceptions=True)
+        good = [a for a in answers if isinstance(a, interim.ComparisonModelOutput)]
+        errors_ = [a for a in answers if isinstance(a, GatewayError)]
+        unexpected = [a for a in answers if isinstance(a, BaseException) and not isinstance(a, GatewayError)]
+        if unexpected:
+            raise unexpected[0]
+        failed_items = sum(
+            len(c)
+            for c, a in zip(chunks, answers, strict=True)
+            if not isinstance(a, interim.ComparisonModelOutput)
+        )
+        logger.info(
+            "interim comparison run=%s chunks=%d answered=%d items=%d unreconciled=%d",
+            run.id,
+            len(chunks),
+            len(good),
+            len(items),
+            failed_items,
+        )
+        if not good:
+            code = f"comparison_{errors_[0].args[0]}" if errors_ else "comparison_no_answer"
             await self._save(
                 run,
                 "interim_comparison",
@@ -1818,13 +1879,14 @@ class OrchestrationService:
                     status="unavailable",
                     reason_code=code,
                     execution=execution,
+                    items_unreconciled=len(items),
                 ),
                 "interim_comparison.v1",
                 status="unavailable",
             )
             return "unavailable", code, counts, {}
         cleaned, dropped = interim.validate_comparison(
-            result.output, {i.id for i in syn.synthesis.items}, case_fact_refs(ctx.case)
+            interim.merge_comparisons(good), {i.id for i in syn.synthesis.items}, case_fact_refs(ctx.case)
         )
         await self._save(
             run,
@@ -1835,10 +1897,18 @@ class OrchestrationService:
                 execution=execution,
                 comparison=cleaned,
                 stances_dropped=dropped,
+                items_unreconciled=failed_items,
             ),
             "interim_comparison.v1",
         )
-        return "ok", None, counts | {"stances": len(cleaned.stances)}, {}
+        counts = counts | {
+            "stances": len(cleaned.stances),
+            "chunks": len(chunks),
+            "items_unreconciled": failed_items,
+        }
+        if failed_items:
+            return "unavailable", "comparison_partial", counts, {}
+        return "ok", None, counts, {}
 
     async def _journey(self, run: RunRecord) -> JourneyAnalysis:
         """The patient-journey analysis, rebuilt from the stored artifacts (deterministic, so the questions stage and
@@ -1881,28 +1951,33 @@ class OrchestrationService:
 
     # ═══ stage 13: questions ═════════════════════════════════════════════════════════════════════════
     async def _questions(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
+        """Write the patient's question set ONCE for this run (it is read by the Report, the Questions screen and the
+        chat). The case-specific questions come from the verified journey. The question model is asked only when the
+        journey produced fewer than the minimum, as a top-up, so the usual run saves that model call."""
         syn = await self._load(run, "synthesis", SynthesisArtifact)
-        known = {i.id for i in syn.synthesis.items}
-        body = json.dumps(
-            [{"id": i.id, "group": i.group, "text": i.text} for i in syn.synthesis.items], ensure_ascii=False
-        )
+        journey = await self._journey(run)
         kept: list[Any] = []
         status, code = "ok", None
-        try:
-            result = await self._gw.invoke(
-                GatewayRequest(
-                    schema=QuestionsModelOutput,
-                    system=load("questions").text,
-                    segments=[PromptSegment(body, "free_text")],
-                    task="questions",
-                    max_output_tokens=QUESTIONS_MAX_OUTPUT_TOKENS,
-                    context=self._ctx(run, "personalized_questions", "questions.personal"),
-                )
+        if len(journey.questions) < MIN_QUESTIONS:
+            known = {i.id for i in syn.synthesis.items}
+            body = json.dumps(
+                [{"id": i.id, "group": i.group, "text": i.text} for i in syn.synthesis.items],
+                ensure_ascii=False,
             )
-            kept, _ = questions.validate_questions(result.output, known)
-        except GatewayError as exc:
-            status, code = "unavailable", f"questions_{exc.args[0]}"
-        journey = await self._journey(run)
+            try:
+                result = await self._gw.invoke(
+                    GatewayRequest(
+                        schema=QuestionsModelOutput,
+                        system=load("questions").text,
+                        segments=[PromptSegment(body, "free_text")],
+                        task="questions",
+                        max_output_tokens=QUESTIONS_MAX_OUTPUT_TOKENS,
+                        context=self._ctx(run, "personalized_questions", "questions.personal"),
+                    )
+                )
+                kept, _ = questions.validate_questions(result.output, known)
+            except GatewayError as exc:
+                status, code = "unavailable", f"questions_{exc.args[0]}"
         ctx = await self._load(run, "case_context", CaseContext)
         final = questions.combine(
             journey.questions, kept, syn.synthesis, str(run.id), [m.name for m in ctx.case.medications]
