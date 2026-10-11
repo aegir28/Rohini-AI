@@ -164,6 +164,20 @@ def check_cloud_deploy(text: str) -> list[str]:
     for line in text.splitlines():
         if _CLOUD_FORBIDDEN.search(line):
             problems.append(f"forbidden command: {line.strip()[:80]}")
+    # IPv4 session pooler only: GitHub runners have no IPv6, and the direct host is IPv6-only. Every command that
+    # talks to the database goes through the resolved pooler URL, which is masked, and nothing may name the direct host.
+    if "bash scripts/supabase-pooler-url.sh" not in text:
+        problems.append("must resolve the session pooler URL with scripts/supabase-pooler-url.sh")
+    if '::add-mask::$DB_URL' not in text:
+        problems.append("the pooler URL must be masked (::add-mask::$DB_URL)")
+    if re.search(r"(?i)\bdb\.[a-z0-9]{20}\.supabase\.(?:co|com)\b", text):
+        problems.append("must never use the IPv6-only direct database host")
+    for line in text.splitlines():
+        stripped = line.strip()
+        if re.match(r"(?:\S+\s*\|\s*)?supabase (?:migration list|db push)\b", stripped) and '--db-url "$DB_URL"' not in stripped:
+            problems.append(f"database commands must use --db-url \"$DB_URL\": {stripped[:80]}")
+        if "::add-mask::" not in stripped and re.search(r"(?i)\b(?:echo|printf)\b[^\n]*\$\{?DB_URL\b", stripped):
+            problems.append("the pooler URL must never be echoed")
     for name in _CLOUD_SECRET_NAMES:
         if f"${{{{ secrets.{name} }}}}" not in text:
             problems.append(f"{name} must come from `${{{{ secrets.{name} }}}}`")

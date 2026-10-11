@@ -105,9 +105,13 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           set -euo pipefail
-          supabase migration list
+          # IPv4 session pooler (port 5432) of the fixed project, resolved from its own Connect configuration. The
+          # direct database host is IPv6-only and unreachable from this runner; there is no fallback to it.
+          DB_URL="$(bash scripts/supabase-pooler-url.sh)"
+          echo "::add-mask::$DB_URL"
+          supabase migration list --db-url "$DB_URL"
           echo "--- what a push would apply ---"
-          supabase db push --dry-run
+          supabase db push --dry-run --db-url "$DB_URL"
 
       # ---- Deployment: forward-only, skipped on a dry run ------------------------------------------------
       - name: Apply the migrations (forward-only)
@@ -118,7 +122,11 @@ jobs:
         run: |
           set -euo pipefail
           # Plain push: no --include-all (no out-of-order replays), no roles, no seed data.
-          supabase db push --yes
+          # IPv4 session pooler (port 5432) of the fixed project, resolved from its own Connect configuration. The
+          # direct database host is IPv6-only and unreachable from this runner; there is no fallback to it.
+          DB_URL="$(bash scripts/supabase-pooler-url.sh)"
+          echo "::add-mask::$DB_URL"
+          supabase db push --yes --db-url "$DB_URL"
           echo "DEPLOYED=true" >> "$GITHUB_ENV"
 
       # ---- Verification: read-only ----------------------------------------------------------------------
@@ -129,7 +137,11 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           set -euo pipefail
-          supabase migration list | tee /tmp/migration-list.txt
+          # IPv4 session pooler (port 5432) of the fixed project, resolved from its own Connect configuration. The
+          # direct database host is IPv6-only and unreachable from this runner; there is no fallback to it.
+          DB_URL="$(bash scripts/supabase-pooler-url.sh)"
+          echo "::add-mask::$DB_URL"
+          supabase migration list --db-url "$DB_URL" | tee /tmp/migration-list.txt
           # Every local migration must now be in the remote history, with the same version.
           missing=0
           for f in supabase/migrations/*.sql; do
@@ -139,7 +151,7 @@ jobs:
           done
           [ "$missing" -eq 0 ] || exit 1
           echo "--- a second push must have nothing left to apply ---"
-          supabase db push --dry-run | tee /tmp/dry-run-after.txt
+          supabase db push --dry-run --db-url "$DB_URL" | tee /tmp/dry-run-after.txt
           grep -qi "up to date" /tmp/dry-run-after.txt || { echo "::error::The remote still reports unapplied migrations."; exit 1; }
 
       - name: Summary
