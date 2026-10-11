@@ -187,6 +187,49 @@ def check_cloud_deploy(text: str) -> list[str]:
     return problems
 
 
+DB_BACKUP_WORKFLOW = ".github/workflows/supabase-db-backup.yml"
+_BACKUP_FORBIDDEN = re.compile(
+    r"(?i)\bdb\s+(?:push|reset)\b|\bmigration\s+(?:repair|squash)\b|(?-i:(?:^|[|;&]\s*)\s*(?:/\S+/)?pg_restore\b)|\bpg_dumpall\b"
+    r"|\b(?:insert|update|delete|drop|truncate|alter|create)\s+(?:into|from|table|schema|database|role|table)\b"
+    r"|\bcurl\b|\bwget\b|\baws\s+s3\b|\bgsutil\b"
+)
+
+
+def check_db_backup(text: str) -> list[str]:
+    """The one-time backup workflow: manual, read-only, encrypted before storage, pooler-only, nothing plaintext out."""
+    problems: list[str] = []
+    triggers = re.search(r"(?m)^on:\s*\n((?:[ \t]+.*\n|\n)+)", text)
+    keys = re.findall(r"(?m)^  ([a-z_]+):", triggers.group(1)) if triggers else []
+    if keys != ["workflow_dispatch"]:
+        problems.append(f"must be workflow_dispatch only (found triggers: {keys or 'none'})")
+    if f"SUPABASE_PROJECT_REF: {CLOUD_PROJECT_REF}" not in text:
+        problems.append("SUPABASE_PROJECT_REF must be the AdvisorAI project")
+    if "bash scripts/supabase-pooler-url.sh" not in text or "::add-mask::$DB_URL" not in text:
+        problems.append("must resolve and mask the session pooler URL")
+    if re.search(r"(?i)\bdb\.[a-z0-9]{20}\.supabase\.(?:co|com)\b", text):
+        problems.append("must never use the IPv6-only direct database host")
+    if "bash scripts/db-backup.sh" not in text:
+        problems.append("must create the backup with scripts/db-backup.sh (which encrypts before storage)")
+    if "BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_PUBLIC_KEY }}" not in text:
+        problems.append("the age PUBLIC key must come from the BACKUP_AGE_PUBLIC_KEY repository variable")
+    if re.search(r"(?i)age[-_ ]?(?:private|secret)|AGE-SECRET-KEY|\bage\s+(?:-d|--decrypt)\b|secrets\.BACKUP", text):
+        problems.append("the private key must never be in GitHub, and the workflow must not decrypt")
+    for line in text.splitlines():
+        if _BACKUP_FORBIDDEN.search(line) and not line.lstrip().startswith("#"):
+            problems.append(f"forbidden command: {line.strip()[:80]}")
+        if re.search(r"(?i)\b(?:echo|printf)\b[^\n]*\$\{?DB_URL\b", line) and "::add-mask::" not in line:
+            problems.append("the pooler URL must never be echoed")
+    uploads = re.findall(r"(?s)uses: actions/upload-artifact@v4\s+with:.*?path: \|\n((?:\s+backup-out/\S+\n)+)", text)
+    paths = [p.strip() for block in uploads for p in block.splitlines() if p.strip()]
+    if not paths or any(not re.fullmatch(r"backup-out/(?:\*\.dump\.age|manifest\.json|SHA256SUMS)", p) for p in paths):
+        problems.append("only the encrypted dump, the manifest and the checksum may be uploaded")
+    if "uses: actions/upload-artifact@v4" in text and "retention-days" not in text:
+        problems.append("the artifact needs an explicit retention period")
+    if f"${{{{ secrets.SUPABASE_DB_PASSWORD }}}}" not in text:
+        problems.append("SUPABASE_DB_PASSWORD must come from `${{ secrets.SUPABASE_DB_PASSWORD }}`")
+    return problems
+
+
 @dataclass(frozen=True, slots=True)
 class Finding:
     rule: str
@@ -236,6 +279,9 @@ def _jwt_role(payload_b64: str) -> str | None:
 def scan(files: dict[str, str]) -> list[Finding]:
     """`files` maps a repository-relative path to its text."""
     findings: list[Finding] = []
+    backup = files.get(DB_BACKUP_WORKFLOW)
+    if backup is not None:
+        findings.extend(Finding("db-backup", DB_BACKUP_WORKFLOW, 1, p) for p in check_db_backup(backup))
     for path, text in sorted(files.items()):
         name = path.rsplit("/", 1)[-1]
         suffix = Path(path).suffix
@@ -331,7 +377,7 @@ def main(argv: Iterable[str] = ()) -> int:
     if findings:
         print(f"\n{len(findings)} finding(s).", file=sys.stderr)
         return 1
-    print("repo guards: ok (naming, secrets, ai-boundary, cloud-deploy, n8n)")
+    print("repo guards: ok (naming, secrets, ai-boundary, cloud-deploy, db-backup, n8n)")
     return 0
 
 

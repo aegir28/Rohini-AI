@@ -171,3 +171,21 @@ def test_the_workflow_reads_the_optional_host_from_a_variable_not_a_secret() -> 
     text = g.good_cloud()
     assert "SUPABASE_POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}" in text
     assert "secrets.SUPABASE_POOLER_HOST" not in text
+
+
+def test_the_variable_path_needs_no_access_token(api: str) -> None:
+    env = {
+        "PATH": "/usr/bin:/bin:/usr/local/bin",
+        "SUPABASE_PROJECT_REF": REF,
+        "SUPABASE_DB_PASSWORD": PASSWORD,
+        "SUPABASE_POOLER_HOST": "aws-0-ap-northeast-1.pooler.supabase.com",
+        "SUPABASE_API_URL": api,
+    }
+    done = subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    # and the API path still insists on a token
+    env.pop("SUPABASE_POOLER_HOST")
+    assert (
+        subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True, check=False).returncode
+        != 0
+    )

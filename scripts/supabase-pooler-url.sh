@@ -10,7 +10,6 @@
 # SUPABASE_API_URL exists only so tests can point this at a local stand-in server.
 set -euo pipefail
 
-: "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN is required}"
 : "${SUPABASE_PROJECT_REF:?SUPABASE_PROJECT_REF is required}"
 : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD is required}"
 api="${SUPABASE_API_URL:-https://api.supabase.com}"
@@ -24,6 +23,7 @@ if [ -n "${SUPABASE_POOLER_HOST:-}" ]; then
   host="$SUPABASE_POOLER_HOST"
   user="postgres.${SUPABASE_PROJECT_REF}"
 else
+  : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN is required when SUPABASE_POOLER_HOST is not set}"
   code="$(curl -sS -o "$out" -w '%{http_code}' -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
     "${api}/v1/projects/${SUPABASE_PROJECT_REF}/config/database/pooler")" || {
     echo "::error::Could not reach the Supabase Management API." >&2
