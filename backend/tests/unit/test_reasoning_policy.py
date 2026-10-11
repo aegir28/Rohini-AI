@@ -29,9 +29,10 @@ def test_the_interim_doctor_runs_at_high(purpose: str, configured: str | None) -
 
 
 @pytest.mark.parametrize("task", SIMPLE_TASKS)
-def test_simple_tasks_keep_the_configured_value(task: str) -> None:
-    assert reasoning.effective_effort(task, "", "none") is None
-    assert reasoning.effective_effort(task, "", "low") == "low"
+def test_simple_tasks_are_also_never_below_the_main_default(task: str) -> None:
+    assert reasoning.effective_effort(task, "", "none") == "medium"
+    assert reasoning.effective_effort(task, "", "low") == "medium"
+    assert reasoning.effective_effort(task, "", None) == "medium"
 
 
 def test_a_higher_configured_value_is_never_lowered() -> None:
@@ -67,9 +68,8 @@ def test_both_openai_adapters_carry_the_effort_with_structured_output_and_no_too
     assert chat["reasoning_effort"] == "medium" and "tools" not in chat
 
 
-def test_the_shipped_baseline_is_only_for_simple_tasks() -> None:
-    """render.yaml may keep 'none' as the baseline only because the code raises every critical task above it."""
-    assert GatewayConfig().reasoning_effort is None
+def test_every_critical_task_has_a_floor() -> None:
+    assert GatewayConfig().reasoning_effort is None  # the gateway default defers to the main default (medium)
     assert all(reasoning.floor_for(t) != "none" for t in CRITICAL_TASKS)
 
 
@@ -89,4 +89,4 @@ async def test_every_model_call_in_a_full_synthetic_run_carries_the_right_effort
     assert specialist_like and all(v <= {"medium", "high"} for v in specialist_like.values()), seen
     for name in ("AssessmentModelOutput", "ComparisonModelOutput"):
         assert seen.get(name) == {"high"}, seen
-    assert seen.get("FactsModelOutput", set()) <= {None}, seen  # extraction keeps the baseline
+    assert seen.get("FactsModelOutput", set()) <= {"medium"}, seen  # extraction runs at the main default

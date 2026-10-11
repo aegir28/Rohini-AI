@@ -105,7 +105,8 @@ def one_call_worst_case() -> int:
     from app.ai.budget import estimate_input_tokens
 
     sent = "".join(["Return the requested JSON.", "synthetic text"])
-    est = spec.cost_micro_usd(Usage(estimate_input_tokens(sent), 1024))
+    # 1,024 requested output tokens, doubled by the medium-effort headroom every call now carries
+    est = spec.cost_micro_usd(Usage(estimate_input_tokens(sent), 2048))
     assert est is not None
     return est
 

@@ -41,7 +41,9 @@ async def test_the_request_has_the_wire_shape_the_provider_expects(server: WireS
     assert call.had_authorization and call.authorization_ok, "the key travels in the Authorization header"
     body = call.body
     assert body["store"] is False, "sent, but this is a request parameter, not proof of zero retention"
-    assert body["model"] == "test-fixture-model-1" and body["max_output_tokens"] == 200
+    assert (
+        body["model"] == "test-fixture-model-1" and body["max_output_tokens"] == 400
+    )  # 200 requested, doubled by the medium-effort headroom
     assert [m["role"] for m in body["input"]] == ["system", "user"]
     fmt = body["text"]["format"]
     assert fmt["type"] == "json_schema" and fmt["name"] == "SyntheticProbeOutput" and fmt["strict"] is False

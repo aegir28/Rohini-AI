@@ -1,7 +1,7 @@
 """Reasoning-effort policy: critical clinical paths never silently run with reasoning switched off.
 
-The deployment has ONE configured effort (`ADVISORAI_AI_REASONING_EFFORT`), which suits simple
-tasks. Clinical judgement is
+The deployment has ONE configured MAIN effort (`ADVISORAI_AI_REASONING_EFFORT`), default and minimum `medium`:
+no call is ever sent below it. Clinical judgement is
 different: every one of the 51 specialists, the Interim Doctor's independent assessment and its
 comparison, the cross-review
 batches, evidence verification, image analysis, the final report and the second-opinion path must
@@ -21,6 +21,12 @@ added, it must use the Responses route; `assert_endpoint_compatible` fails close
 """
 
 RANK = {"none": 0, "minimal": 1, "low": 2, "medium": 3, "high": 4}
+
+# The MAIN/default effort for every model call. A configured value below it (for example a stale
+# ADVISORAI_AI_REASONING_EFFORT=none) cannot lower any call below it: `normalise_configured` raises it at
+# startup
+# (with a warning) and `effective_effort` enforces it again per call.
+MAIN_EFFORT = "medium"
 
 # Minimum effort by gateway task. Tasks not listed (extraction, routing_assist, questions) keep the
 # configured value.
@@ -52,12 +58,17 @@ def floor_for(task: str, purpose: str = "") -> str:
 
 
 def effective_effort(task: str, purpose: str, configured: str | None) -> str | None:
-    """The effort to send for this call: the higher of the configured value and the floor. None =
-    send nothing."""
-    base = configured if configured in RANK else None
+    """The effort to send for this call: the highest of the configured value, the task floor and the main
+    default (medium). Never lower than medium, so it is always sent."""
+    base = configured if configured in RANK else MAIN_EFFORT
     floor = floor_for(task, purpose)
-    best = max((base or "none", floor), key=lambda e: RANK[e])
-    return None if best == "none" else best
+    best = max((base, floor, MAIN_EFFORT), key=lambda e: RANK[e])
+    return best
+
+
+def normalise_configured(value: str) -> str:
+    """The configured main effort, never below MAIN_EFFORT."""
+    return value if value in RANK and RANK[value] >= RANK[MAIN_EFFORT] else MAIN_EFFORT
 
 
 def output_budget(requested: int, effort: str | None, model_limit: int) -> int:

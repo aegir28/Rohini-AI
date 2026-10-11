@@ -117,7 +117,7 @@ Backend (Render). Names only; never commit values.
 | --- | --- | --- |
 | `ADVISORAI_AI_PROVIDER` | `fake`, `openai` or `gemini` | `fake` |
 | `OPENAI_API_KEY` | the provider key: the unprefixed name, backend/Render environment only (read in settings only, `SecretStr`, never logged) | unset |
-| `ADVISORAI_AI_REASONING_EFFORT` | reasoning effort sent on every call: `none`, `minimal`, `low`, `medium`, `high` (one setting; reasoning tokens bill as output) | `low` |
+| `ADVISORAI_AI_REASONING_EFFORT` | the MAIN reasoning effort for every call; default and minimum `medium` (a lower value such as `none` or `low` is raised to `medium` at startup with a warning). Critical clinical calls are at least `medium`; Interim Doctor reconciliation is `high` (`app/ai/reasoning.py`). `minimal` is rejected by the API; a startup log line `reasoning effort: main=…` shows the effective value |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Gemini key and model id (backend only; see the Gemini section) | unset |
 | `ADVISORAI_GEMINI_SYNTHETIC_ONLY` | explicit opt-in to run Gemini, for synthetic data only (needs `ADVISORAI_DATA_MODE=synthetic_only`) | `false` (Gemini blocked) |
 | `ADVISORAI_OPENAI_SYNTHETIC_ONLY` | explicit opt-in to run OpenAI (GPT-6 Luna), for synthetic data only. Needs `ADVISORAI_DATA_MODE=synthetic_only`, `ADVISORAI_AI_PROVIDER=openai`, AND a registry that records openai as `synthetic_test_only` with an enabled, officially priced model. Today's registry has neither, so OpenAI stays refused | `false` (OpenAI blocked) |

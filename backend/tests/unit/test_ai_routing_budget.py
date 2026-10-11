@@ -258,18 +258,19 @@ async def test_the_budget_converts_rupees_at_an_explicit_rate() -> None:
 
 async def test_the_total_budget_is_a_hard_stop_and_a_reserve_is_kept_back() -> None:
     # (a non-critical task: critical paths reserve more because reasoning headroom is part of their worst case)
-    # alpha-big costs $2/Mtok in and $8/Mtok out. One call here uses 1000 in + 500 out = 6,000 micro-USD, but its
-    # WORST case (the input estimate plus 1,024 max output tokens) is about 8.2k, and that is what is reserved.
-    a = FakeProvider([FakeStep(text=GOOD, usage=Usage(1000, 500)) for _ in range(5)], name="alpha")
-    gw, _, sink, metrics = budgeted({"alpha": a}, 20_000, reserve=0.25)  # usable 15,000
-    assert (await gw.invoke(req("extraction"))).cost_micro_usd == 6_000
+    # alpha-big costs $2/Mtok in and $8/Mtok out. One call here uses 1000 in + 1000 out = 10,000 micro-USD, but its
+    # WORST case (the input estimate plus 1,024 max output tokens doubled by the medium-effort headroom) is about
+    # 16.4k, and that is what is reserved.
+    a = FakeProvider([FakeStep(text=GOOD, usage=Usage(1000, 1000)) for _ in range(5)], name="alpha")
+    gw, _, sink, metrics = budgeted({"alpha": a}, 38_000, reserve=0.25)  # usable 28,500
+    assert (await gw.invoke(req("extraction"))).cost_micro_usd == 10_000
     await gw.invoke(
         req("extraction")
-    )  # 12,000 spent; the next worst case would take it past the usable 15,000
+    )  # 20,000 spent; the next worst case would take it past the usable 28,500
     with pytest.raises(GatewayError) as exc:
-        await gw.invoke(req("extraction"))  # 12,000 + ~8.2k > 15,000
+        await gw.invoke(req("extraction"))  # 20,000 + ~16.4k > 28,500
     assert exc.value.code == "total_budget_exceeded"
-    assert len(a.requests) == 2 and sink.total_cost_micro_usd() == 12_000
+    assert len(a.requests) == 2 and sink.total_cost_micro_usd() == 20_000
     snapshot = metrics.snapshot()
     assert snapshot["budget_total_refused"] == 1 and snapshot["budget_alert_50"] == 1  # alerts fire once
 
@@ -278,7 +279,7 @@ async def test_parallel_calls_reserve_their_worst_case_so_they_cannot_overshoot_
     a = FakeProvider(
         [FakeStep(text=GOOD, usage=Usage(10, 10), delay_s=0.05) for _ in range(10)], name="alpha"
     )
-    gw, _, _, _ = budgeted({"alpha": a}, 20_000)  # room for two worst cases (~8.2k each), not three
+    gw, _, _, _ = budgeted({"alpha": a}, 40_000)  # room for two worst cases (~16.4k each), not three
     results = await asyncio.gather(*(gw.invoke(req("extraction")) for _ in range(4)), return_exceptions=True)
     ok = [r for r in results if not isinstance(r, BaseException)]
     refused = [r for r in results if isinstance(r, GatewayError) and r.code == "total_budget_exceeded"]

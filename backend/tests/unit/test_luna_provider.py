@@ -89,7 +89,7 @@ async def test_reasoning_effort_comes_from_config_and_can_be_overridden_or_omitt
 
 
 def test_the_default_reasoning_effort_is_one_setting_not_scattered() -> None:
-    assert settings().ai_reasoning_effort == "low"
+    assert settings().ai_reasoning_effort == "medium"
     assert settings(ai_reasoning_effort="high").ai_reasoning_effort == "high"
     with pytest.raises(ValidationError):
         settings(ai_reasoning_effort="turbo")
