@@ -86,36 +86,21 @@ The database backup does **not** contain the files. Production currently has one
 
 To compare against the database, the document list is `select id, case_id, name from public.documents` (names only).
 
-## 3. Key custody and recovery (one-time key setup)
+## 3. Key custody and recovery
 
-**Setup (cloud only).** The workflow `backup-key-setup` generates the age key pair inside a GitHub runner, in memory. It
-encrypts the private key with **your passphrase** (GnuPG AES-256, strong key derivation), proves that the encrypted file
-opens, that the public key matches and that a test encryption round-trips, then deletes the plaintext. It uploads only
-`sevoai-backup-private-key.gpg` (the passphrase-encrypted private key) and `PUBLIC_KEY.txt`, as a private artifact kept
-**3 days**. It prints the public key in the run summary. It deploys and publishes nothing and has no Netlify, Render or
-Supabase access. The private key is never printed, never committed, and **never stored as a GitHub secret**.
+**What was done (11 Oct 2026).** The age key pair was generated once, in the cloud, by a temporary workflow. The private
+key was encrypted with the owner's passphrase (GnuPG AES-256) and downloaded as `sevoai-backup-private-key.gpg`; the age
+public key (`age1wm4qt0sn...`) is the repository variable `BACKUP_AGE_PUBLIC_KEY`. The private key was never printed,
+committed or stored as a GitHub secret. The temporary passphrase secret and the artifact were deleted and the workflow
+was removed (it is in the git history). The generator ran on a push to a throwaway branch because a new workflow cannot be
+started by hand until it is on the default branch.
 
-**Why it runs on a push to `ops/backup-key-setup`.** A workflow can be started by hand only once it exists on the
-repository's default branch, which would need PR #63 merged. The workflow therefore triggers on a push to the throwaway
-branch `ops/backup-key-setup` only; merging the file anywhere (including `develop`) cannot run it. The push uses a
-`[skip netlify]` commit message, and a non-`develop` branch can never become the production deploy.
-
-**Owner steps in GitHub** (browser only):
-1. Choose a long passphrase (24+ characters) in your password manager. Add it as an **environment secret** named
-   `BACKUP_KEY_WRAP_PASSPHRASE` in *Settings -> Environments -> supabase-cloud*.
-2. Tell Claude. The branch is pushed and the run starts; open the run's **Summary**.
-3. Copy the `age1...` public key into *Settings -> Secrets and variables -> Actions -> Variables* as
-   `BACKUP_AGE_PUBLIC_KEY`.
-4. Download the artifact `sevoai-backup-private-key-encrypted` (zip) from the run page and keep the `.gpg` file safe.
-5. Delete the `BACKUP_KEY_WRAP_PASSPHRASE` secret and the artifact, then tell Claude to remove the temporary workflow.
-
-**Keep it safe.** Store the `.gpg` file in at least two places (for example your password manager's attachment and a
-private cloud folder you control). Store the passphrase **only** in the password manager. The file alone is useless
-without the passphrase, and the passphrase alone is useless without the file.
+**Keep it safe.** The `.gpg` file lives in at least two places the owner controls; the passphrase lives only in the
+password manager. The file alone is useless without the passphrase, and the passphrase alone is useless without the file.
 
 **Recover / use it later.** To open a backup you need both the `.gpg` file and the passphrase. A restore-verification
-workflow (added when needed, with your approval) takes the `.gpg` file as a workflow input and the passphrase as a
+workflow (added when needed, with the owner's approval) takes the `.gpg` file as a workflow input and the passphrase as a
 temporary environment secret; it unwraps the key in memory, decrypts the backup, restores into a throwaway database and
-reports the comparison, then you delete the temporary secret. **If both copies of the file or the passphrase are lost,
-the backups cannot be opened; there is no recovery path.** To rotate the key, run the setup again (new key pair), update
-`BACKUP_AGE_PUBLIC_KEY`, and take a new backup; old backups still need the old key.
+reports the comparison, then the temporary secret is deleted. **If both copies of the file or the passphrase are lost, the
+backups cannot be opened; there is no recovery path.** To rotate the key, repeat the one-time generation (a new key pair),
+update `BACKUP_AGE_PUBLIC_KEY`, and take a new backup; old backups still need the old key.
