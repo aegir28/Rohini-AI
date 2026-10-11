@@ -33,11 +33,15 @@ The key pair is created **in the cloud, once**, by the `backup-key-setup` workfl
 do not need any tool on your computer. If the private key is lost the backups cannot be opened.
 
 ### Run it
-1. *Actions -> supabase-db-backup -> Run workflow*, `dry_run = true` (default): checks the key, the pooler connection,
-   the server version and six row counts. It writes no dump.
-2. Then `dry_run = false` and type the project ref `mutwtdtqohmhsrgrkvwd` into `confirm_project_ref`. Download the
-   artifact `sevoai-db-backup-encrypted` (file, `manifest.json`, `SHA256SUMS`) to a private location and delete nothing
-   else. Do this inside the write-pause window (so the counts in the manifest match what is restored).
+A new workflow cannot be started by hand until it exists on the default branch, so (until PR #63 is merged) Claude starts it by
+pushing a throwaway branch with a `[skip netlify]` commit: `ops/db-backup-dry-run` (checks the key, the pooler connection,
+the server version and six row counts; writes no dump) or `ops/db-backup-run` (the real, encrypted backup; pushing that
+branch is the confirmation). No other branch can run it, and none of this builds or publishes the application. Once the file
+is on the default branch it can also be run by hand (*Actions -> supabase-db-backup -> Run workflow*).
+
+1. Dry run first, with the owner's go-ahead.
+2. Then the real run inside the write-pause window (so the counts in the manifest match what is restored). The owner downloads the
+   artifact `sevoai-db-backup-encrypted` (encrypted file, `manifest.json`, `SHA256SUMS`) to a private location.
 
 ### Verify the backup (and prove it restores)
 The commands below are the reference procedure (they need PostgreSQL 17 client tools and `age`). Because the project has no

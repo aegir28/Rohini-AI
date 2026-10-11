@@ -8,6 +8,11 @@ name: supabase-db-backup
 # enters GitHub, so nobody who can read the artifact can read the data. A plaintext dump is never written to the
 # workspace or uploaded. See docs/backup-and-restore.md (including how to prove the backup restores).
 #
+# How it is started: by hand (Actions -> Run workflow) once this file is on the default branch, or, until then, by pushing
+# one of two throwaway branches: `ops/db-backup-dry-run` (checks only, writes no dump) or `ops/db-backup-run` (the real,
+# encrypted backup; pushing that branch is the confirmation). No other branch can run it. Commits that start it carry
+# `[skip netlify]`; none of this builds or publishes the application.
+#
 #   Required, nothing else: secret SUPABASE_DB_PASSWORD (already used by the migration workflow) and the repository
 #   VARIABLE BACKUP_AGE_PUBLIC_KEY (an age public key, age1...; it is not a secret). The pooler host comes from the
 #   existing repository variable SUPABASE_POOLER_HOST.
@@ -24,6 +29,11 @@ on:
         type: string
         required: false
         default: ""
+
+  push:
+    branches:
+      - ops/db-backup-dry-run
+      - ops/db-backup-run
 
 permissions:
   contents: read
@@ -45,10 +55,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Preflight (inputs, secret, key)
+      - name: Decide the mode (dry run or real backup)
         env:
-          DRY_RUN: ${{ inputs.dry_run }}
-          CONFIRM_REF: ${{ inputs.confirm_project_ref }}
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_CONFIRM: ${{ inputs.confirm_project_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "push" ]; then
+            case "$REF_NAME" in
+              ops/db-backup-dry-run) dry=true ;;
+              ops/db-backup-run) dry=false ;;
+              *) echo "::error::This branch may not run the backup."; exit 1 ;;
+            esac
+            confirm="$SUPABASE_PROJECT_REF"  # pushing the named throwaway branch is the confirmation
+          else
+            dry="$INPUT_DRY_RUN"
+            confirm="$INPUT_CONFIRM"
+          fi
+          echo "DRY_RUN=$dry" >> "$GITHUB_ENV"
+          echo "CONFIRM_REF=$confirm" >> "$GITHUB_ENV"
+          echo "Mode: dry_run=$dry"
+
+      - name: Preflight (secret, key, project)
+        env:
           HAVE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD != '' }}
         run: |
           set -euo pipefail
@@ -83,7 +114,7 @@ jobs:
           done
 
       - name: Dump, check and encrypt (skipped on a dry run)
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ env.DRY_RUN != 'true' }}
         env:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           PG_DUMP: /usr/lib/postgresql/17/bin/pg_dump
@@ -101,7 +132,7 @@ jobs:
           test "$(ls backup-out | grep -vcE '^(sevoai-db-[0-9TZ]+\.dump\.age|manifest\.json|SHA256SUMS)$')" = "0"
 
       - name: Upload the encrypted backup (private workflow artifact)
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ env.DRY_RUN != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: sevoai-db-backup-encrypted
@@ -116,7 +147,6 @@ jobs:
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-          DRY_RUN: ${{ inputs.dry_run }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$JOB_STATUS" != "success" ]; then status="FAILED"

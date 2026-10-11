@@ -188,6 +188,7 @@ def check_cloud_deploy(text: str) -> list[str]:
 
 
 DB_BACKUP_WORKFLOW = ".github/workflows/supabase-db-backup.yml"
+BACKUP_BRANCHES = ("ops/db-backup-dry-run", "ops/db-backup-run")
 _BACKUP_FORBIDDEN = re.compile(
     r"(?i)\bdb\s+(?:push|reset)\b|\bmigration\s+(?:repair|squash)\b|(?-i:(?:^|[|;&]\s*)\s*(?:/\S+/)?pg_restore\b)|\bpg_dumpall\b"
     r"|\b(?:insert|update|delete|drop|truncate|alter|create)\s+(?:into|from|table|schema|database|role|table)\b"
@@ -196,12 +197,16 @@ _BACKUP_FORBIDDEN = re.compile(
 
 
 def check_db_backup(text: str) -> list[str]:
-    """The one-time backup workflow: manual, read-only, encrypted before storage, pooler-only, nothing plaintext out."""
+    """The one-time backup workflow: manual (or two throwaway branches), read-only, encrypted before storage, pooler-only, nothing plaintext out."""
     problems: list[str] = []
     triggers = re.search(r"(?m)^on:\s*\n((?:[ \t]+.*\n|\n)+)", text)
-    keys = re.findall(r"(?m)^  ([a-z_]+):", triggers.group(1)) if triggers else []
-    if keys != ["workflow_dispatch"]:
-        problems.append(f"must be workflow_dispatch only (found triggers: {keys or 'none'})")
+    block = triggers.group(1) if triggers else ""
+    keys = re.findall(r"(?m)^  ([a-z_]+):", block)
+    branches = re.findall(r"(?m)^      - (\S+)\s*$", block)
+    if sorted(keys) != ["push", "workflow_dispatch"] or sorted(branches) != sorted(BACKUP_BRANCHES):
+        problems.append(
+            f"may start only by hand or by a push to {list(BACKUP_BRANCHES)} (found {keys}, {branches})"
+        )
     if f"SUPABASE_PROJECT_REF: {CLOUD_PROJECT_REF}" not in text:
         problems.append("SUPABASE_PROJECT_REF must be the AdvisorAI project")
     if "bash scripts/supabase-pooler-url.sh" not in text or "::add-mask::$DB_URL" not in text:

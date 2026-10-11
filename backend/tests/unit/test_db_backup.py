@@ -230,13 +230,24 @@ def workflow_text() -> str:
 
 
 def test_the_backup_workflow_is_manual_encrypted_and_uses_only_the_pooler() -> None:
-    assert g.guards.check_db_backup(workflow_text()) == []
+    text = workflow_text()
+    assert g.guards.check_db_backup(text) == []
+    # started by hand, or by a push to exactly two throwaway branches: the dry run and the real run
+    assert "push:\n    branches:\n      - ops/db-backup-dry-run\n      - ops/db-backup-run" in text
+    assert "ops/db-backup-dry-run) dry=true" in text and "ops/db-backup-run) dry=false" in text
+
+
+def test_a_branch_that_is_not_one_of_the_two_cannot_pick_a_mode() -> None:
+    assert '*) echo "::error::This branch may not run the backup."; exit 1 ;;' in workflow_text()
 
 
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        ("on:\n  workflow_dispatch:", "on:\n  push:\n    branches: [develop]\n  workflow_dispatch:"),
+        ("      - ops/db-backup-run", "      - develop"),
+        ("      - ops/db-backup-run", "      - ops/db-backup-run\n      - '**'"),
+        ("      - ops/db-backup-dry-run\n", "      - ops/db-backup-dry-run\n      - feat/anything\n"),
+        ("on:\n  workflow_dispatch:", "on:\n  pull_request:\n  workflow_dispatch:"),
         ("on:\n  workflow_dispatch:", "on:\n  schedule:\n    - cron: '0 3 * * *'\n  workflow_dispatch:"),
         ("bash scripts/db-backup.sh", 'pg_dump "$DB_URL" > backup-out/plain.dump'),
         (
