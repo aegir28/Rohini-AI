@@ -592,9 +592,11 @@ class _Builder:
                     _node(
                         f"fact_{f.fact_id}",
                         S_RECORDS,
-                        _sentence(f"{_RECORD_VERBS[f.category]}: {f.label}{_when(f)}"),
+                        # "Proposed treatment: chemotherapy" under "A recommendation in your records:" says it twice.
+                        _sentence(f"{_RECORD_VERBS[f.category]}: {_PLAN_PREFIX.sub('', f.label)}{_when(f)}"),
                         "patient_fact",
                         [ev(f.fact_id)],
+                        meta={"role": "record_statement"},
                     )
                 )
         # Symptoms, conditions, medicines and tests have their own sections; the summary names the symptoms and
@@ -1091,9 +1093,17 @@ class _Builder:
             if re.match(
                 r"(?i)(an?|the|any|some)\s", short
             ):  # "a physical examination ..." is not "Your a ..."
-                lead_in = f"{short[0].upper()}{short[1:]} {are} not in your records"
+                lead_in = (
+                    f"Not in your records: {short}"  # a comma inside the item would break "X, for Y is not in ..."
+                    if "," in short
+                    else f"{short[0].upper()}{short[1:]} {are} not in your records"
+                )
             else:
-                lead_in = f"Your {short} {are} not in your records"
+                lead_in = (
+                    f"Not in your records: {short}"  # a comma inside the item would break "X, for Y is not in ..."
+                    if "," in short
+                    else f"Your {short} {are} not in your records"
+                )
             issue = (priority, _sentence(lead_in), why, [node_id])
             # Rank: what the plan marked mandatory, what a medicine needs watched, what several perspectives
             # raised, then priority, then the order they were first raised in.

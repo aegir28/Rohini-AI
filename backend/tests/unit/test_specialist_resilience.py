@@ -148,13 +148,16 @@ async def test_a_validation_invalid_answer_still_gets_exactly_its_existing_re_as
     assert state.calls[TARGET] == 2 and pauses.seconds == []
 
 
-async def test_a_safety_lint_failure_is_final_and_never_retried() -> None:
+async def test_a_safety_lint_failure_gets_one_bounded_reask_then_is_final_with_no_pause() -> None:
+    """Changed on purpose: a lint rejection used to end the specialist at once (that is how Anesthesiology was lost in
+    the live run). It now gets the same single re-ask as every other validation failure; the lint is unchanged, a
+    rewrite that still trips it is `unsafe_output`, and nothing is retried beyond that or paused for."""
     unsafe = specialist_json(statement="You should stop taking Metformin.")
     state, pauses = await with_pauses({TARGET: lambda n: unsafe})
     await drive(state.rig)
     art = (await artifacts(state))[TARGET]
     assert art.status == "unavailable" and art.reason_code == "unsafe_output" and art.report is None
-    assert state.calls[TARGET] == 1 and pauses.seconds == [], "no unsafe retry"
+    assert state.calls[TARGET] == 2 and pauses.seconds == [], "one re-ask, then final"
 
 
 # ── time: the backend answers before n8n would give up ────────────────────────────────────────────────

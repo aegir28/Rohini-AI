@@ -229,9 +229,9 @@ _SHOWN_META = (
 )
 
 
-# Statements copied from a document (an imaging report's own finding) keep the report's wording, so, like the names of
-# medicines and tests, they are not graded for how hard they are to read.
-_QUOTED_ROLES = frozenset({"imaging_report", "key_finding"})
+# Statements copied from a document (an imaging finding, a procedure or recommendation the record names) keep the
+# record's wording, so, like the names of medicines and tests, they are not graded for how hard they are to read.
+_QUOTED_ROLES = frozenset({"imaging_report", "key_finding", "record_statement"})
 
 
 def _sentence_of(text: str) -> str:
