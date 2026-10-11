@@ -14,24 +14,31 @@ set -euo pipefail
 : "${SUPABASE_PROJECT_REF:?SUPABASE_PROJECT_REF is required}"
 : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD is required}"
 api="${SUPABASE_API_URL:-https://api.supabase.com}"
+# The exact host may instead be given as SUPABASE_POOLER_HOST (a repository VARIABLE, not a secret: copy it from the
+# project's Connect panel -> Session pooler). It is validated the same way. Otherwise it is read from the project's own
+# pooler configuration through the Management API, which needs the token permission database_pooling_config_read.
 out="$(mktemp)"
 trap 'rm -f "$out"' EXIT
 
-code="$(curl -sS -o "$out" -w '%{http_code}' -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
-  "${api}/v1/projects/${SUPABASE_PROJECT_REF}/config/database/pooler")" || {
-  echo "::error::Could not reach the Supabase Management API." >&2
-  exit 1
-}
-if [ "$code" != "200" ]; then
-  # The API's error text names a missing permission; it never contains a credential.
-  msg="$(jq -r '.message // empty' "$out" 2>/dev/null || true)"
-  echo "::error::Reading the pooler configuration failed (HTTP ${code}): ${msg:-no message}" >&2
-  exit 1
+if [ -n "${SUPABASE_POOLER_HOST:-}" ]; then
+  host="$SUPABASE_POOLER_HOST"
+  user="postgres.${SUPABASE_PROJECT_REF}"
+else
+  code="$(curl -sS -o "$out" -w '%{http_code}' -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+    "${api}/v1/projects/${SUPABASE_PROJECT_REF}/config/database/pooler")" || {
+    echo "::error::Could not reach the Supabase Management API." >&2
+    exit 1
+  }
+  if [ "$code" != "200" ]; then
+    # The API's error text names a missing permission; it never contains a credential.
+    msg="$(jq -r '.message // empty' "$out" 2>/dev/null || true)"
+    echo "::error::Reading the pooler configuration failed (HTTP ${code}): ${msg:-no message}. Either give the token that permission or set the repository variable SUPABASE_POOLER_HOST." >&2
+    exit 1
+  fi
+  host="$(jq -r '(if type=="array" then . else [.] end) | map(select((.database_type // "PRIMARY") == "PRIMARY")) | .[0].db_host // empty' "$out")"
+  user="$(jq -r '(if type=="array" then . else [.] end) | map(select((.database_type // "PRIMARY") == "PRIMARY")) | .[0].db_user // empty' "$out")"
 fi
-
-host="$(jq -r '(if type=="array" then . else [.] end) | map(select((.database_type // "PRIMARY") == "PRIMARY")) | .[0].db_host // empty' "$out")"
-user="$(jq -r '(if type=="array" then . else [.] end) | map(select((.database_type // "PRIMARY") == "PRIMARY")) | .[0].db_user // empty' "$out")"
-[ -n "$host" ] || { echo "::error::The pooler configuration has no PRIMARY pooler host." >&2; exit 1; }
+[ -n "$host" ] || { echo "::error::No session pooler host is available." >&2; exit 1; }
 
 # The host must be a Supabase pooler host. Anything else (in particular the IPv6-only direct host) is refused.
 printf '%s' "$host" | grep -Eq '^[a-z0-9-]+\.pooler\.supabase\.com$' || {

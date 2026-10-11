@@ -48,8 +48,9 @@ def api() -> Iterator[str]:
     server.shutdown()
 
 
-def run(url: str) -> subprocess.CompletedProcess[str]:
+def run(url: str, pooler_host: str = "") -> subprocess.CompletedProcess[str]:
     env = {
+        "SUPABASE_POOLER_HOST": pooler_host,
         "PATH": "/usr/bin:/bin:/usr/local/bin",
         "SUPABASE_ACCESS_TOKEN": TOKEN,
         "SUPABASE_PROJECT_REF": REF,
@@ -149,3 +150,24 @@ def test_the_workflow_guard_refuses_a_direct_or_unmasked_connection(old: str, ne
     assert old in text
     # every occurrence is replaced: the guard must catch a missing mask or connection anywhere
     assert "cloud-deploy" in g.cloud_rules(text.replace(old, new))
+
+
+def test_a_host_given_as_a_repository_variable_is_used_without_calling_the_api(api: str) -> None:
+    done = run(api, pooler_host="aws-1-ap-northeast-1.pooler.supabase.com")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip().endswith(
+        "@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres?sslmode=require"
+    )
+    assert Api.seen == []  # the configuration lookup (and its token permission) is not needed
+
+
+@pytest.mark.parametrize("host", [f"db.{REF}.supabase.co", "pooler.supabase.com.evil.example", "10.0.0.1"])
+def test_a_variable_host_is_validated_like_any_other(api: str, host: str) -> None:
+    done = run(api, pooler_host=host)
+    assert done.returncode != 0 and done.stdout == "" and Api.seen == []
+
+
+def test_the_workflow_reads_the_optional_host_from_a_variable_not_a_secret() -> None:
+    text = g.good_cloud()
+    assert "SUPABASE_POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}" in text
+    assert "secrets.SUPABASE_POOLER_HOST" not in text
