@@ -52,6 +52,8 @@ export interface AdvisorApi {
   getCase(caseId: string): Promise<CaseSummary | null>;
   getCaseOverview(caseId: string): Promise<CaseOverview | null>;
   createCase(input: NewCaseInput): Promise<CaseSummary>;
+  /** PATCH /cases/{id}: changes only the visible name; the id, code, links and documents are untouched. */
+  renameCase(caseId: string, title: string): Promise<CaseSummary>;
   deleteCase(caseId: string): Promise<void>;
   safetyCheck(input: SafetyCheckInput): Promise<SafetyCheckResult>;
 

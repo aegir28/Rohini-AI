@@ -42,6 +42,7 @@ export const ADVISOR_API_METHODS = [
   "getCase",
   "getCaseOverview",
   "createCase",
+  "renameCase",
   "deleteCase",
   "safetyCheck",
   "getDocuments",
@@ -116,6 +117,9 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async createCase(input) {
       return decodeCaseSummary(await client.request("POST", "/cases", { body: encodeNewCase(input) }));
+    },
+    async renameCase(caseId, title) {
+      return decodeCaseSummary(await client.request("PATCH", `/cases/${enc(caseId)}`, { body: { title } }));
     },
     async deleteCase(caseId) {
       await client.request("DELETE", `/cases/${enc(caseId)}`);

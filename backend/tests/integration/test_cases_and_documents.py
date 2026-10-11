@@ -125,6 +125,43 @@ async def test_create_get_and_list_a_case(api: Api, make_user: MakeUser) -> None
     assert [c["id"] for c in listed.json()] == [case["id"]]
 
 
+async def test_cases_get_distinct_names_that_can_be_renamed_and_persist(
+    api: Api, make_user: MakeUser
+) -> None:
+    user, other = await make_user(), await make_user()
+    story = {"intent": "My case", "concern": "I fell off my bike and my finger is broken. A follow-up."}
+    first = await api.create_case(user, **story)
+    second = await api.create_case(user, **story)
+    assert first["title"] == "Bike Accident — Finger Fracture Follow-up"
+    assert second["title"] != first["title"] and second["title"].startswith(first["title"])
+    neutral = await api.create_case(user, intent="My case", concern="Please help me understand things.")
+    assert neutral["title"] == "New Medical Case"
+    # another person's identical story is not a collision, and cannot rename this person's case
+    assert (await api.create_case(other, **story))["title"] == first["title"]
+    denied = await api.client.patch(
+        f"/api/v1/cases/{first['id']}", json={"title": "Not yours"}, headers=api.h(other)
+    )
+    assert denied.status_code == 404
+
+    renamed = await api.client.patch(
+        f"/api/v1/cases/{first['id']}", json={"title": "  Dad's   finger  "}, headers=api.h(user)
+    )
+    assert renamed.status_code == 200, renamed.text
+    body = renamed.json()
+    assert body["title"] == "Dad's finger"
+    assert (body["id"], body["code"]) == (first["id"], first["code"])  # the id and link are unchanged
+    got = await api.client.get(f"/api/v1/cases/{first['id']}", headers=api.h(user))
+    listed = await api.client.get("/api/v1/cases", headers=api.h(user))
+    assert got.json()["title"] == "Dad's finger"
+    assert {c["id"]: c["title"] for c in listed.json()}[first["id"]] == "Dad's finger"
+    taken = await api.client.patch(
+        f"/api/v1/cases/{second['id']}", json={"title": "dad's finger"}, headers=api.h(user)
+    )
+    assert taken.json()["title"] != "dad's finger"  # made distinct, never merged
+    blank = await api.client.patch(f"/api/v1/cases/{first['id']}", json={"title": "  "}, headers=api.h(user))
+    assert blank.status_code == 422
+
+
 async def test_a_user_cannot_see_or_delete_another_users_case(api: Api, make_user: MakeUser) -> None:
     a, b = await make_user(), await make_user()
     case = await api.create_case(a)

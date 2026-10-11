@@ -10,6 +10,7 @@ import type {
   ScenarioId,
   SecondOpinionState,
 } from "@/domain/types";
+import { cleanTitle, distinctTitle, suggestTitle } from "@/lib/case-title";
 import { SCHEMA_VERSIONS } from "@/domain/schemas";
 import type { AdvisorApi, SafetyCheckInput } from "@/lib/api/types";
 import type { PrototypeControls, SampleCase } from "@/lib/prototype-types";
@@ -256,7 +257,7 @@ export const mockApi: AdvisorApi = {
     const id = `c_${Math.random().toString(16).slice(2, 5)}`;
     const code = `AC-${id.slice(2).toUpperCase()}`;
     const c: CaseSummary = {
-      id, code, ownerLabel: "You (synthetic demo)", title: input.intent ?? "New case", ageYears: input.ageYears, sex: input.sex, concern: input.concern,
+      id, code, ownerLabel: "You (synthetic demo)", title: distinctTitle(suggestTitle(input.concern, input.intent), allCases().map((x) => x.title ?? ""), new Date(), code), ageYears: input.ageYears, sex: input.sex, concern: input.concern,
       proposedTreatment: input.proposedTreatment || undefined, status: "awaiting_upload", scenario: input.scenario ?? "cardiology",
       documentCount: 0, updatedAt: new Date().toISOString(), specialtyLabel: "New case",
     };
@@ -264,6 +265,17 @@ export const mockApi: AdvisorApi = {
     store().documents[id] = [];
     save();
     return c;
+  },
+
+  async renameCase(caseId, title) {
+    await delay();
+    const found = allCases().find((x) => x.id === caseId);
+    if (!found) throw new Error("CASE_NOT_FOUND");
+    const wanted = cleanTitle(title);
+    if (!wanted) throw new Error("A case name cannot be empty.");
+    const named = distinctTitle(wanted, allCases().filter((x) => x.id !== caseId).map((x) => x.title ?? ""), new Date(), found.code);
+    patchCase(caseId, { title: named });
+    return { ...found, title: named };
   },
 
   async deleteCase(caseId) {

@@ -9,7 +9,8 @@ import { useCase } from "@/features/case/hooks";
 import { CASE_TABS, activeTabKey } from "@/features/case/stages";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { caseStatusLine, caseTitle } from "./case-row";
+import { caseStatusLine } from "./case-row";
+import { CaseTitleEditor } from "./case-title-editor";
 
 // On a phone the five tabs share the width (icon over a short label) instead of scrolling sideways, so none of them,
 // "Second opinion" in particular, is ever hidden off the edge. From `sm` up the full labels are shown in a row.
@@ -59,7 +60,7 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
         <Link href={href("")} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ChevronLeft aria-hidden className="size-4" /> Back to the conversation
         </Link>
-        <h1 className="text-3xl sm:text-4xl">{caseTitle(c)}</h1>
+        <CaseTitleEditor c={c} className="text-3xl sm:text-4xl" />
         <p className="text-sm text-muted-foreground">
           Case {c.code} · {caseStatusLine[c.status]}
         </p>

@@ -8,7 +8,13 @@ from fastapi import APIRouter, Request, Response, status
 from app.api.dependencies import CaseServiceDep, client_ip
 from app.auth.dependencies import CurrentUserDep
 from app.safety.red_flags import check
-from app.schemas.case_api import CaseSummary, NewCaseInput, SafetyCheckRequest, SafetyCheckResult
+from app.schemas.case_api import (
+    CaseSummary,
+    NewCaseInput,
+    RenameCaseInput,
+    SafetyCheckRequest,
+    SafetyCheckResult,
+)
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -72,6 +78,20 @@ async def create_case(
 )
 async def get_case(case_id: uuid.UUID, user: CurrentUserDep, cases: CaseServiceDep) -> CaseSummary:
     return await cases.get(user, case_id)
+
+
+@router.patch(
+    "/{case_id}",
+    response_model=CaseSummary,
+    response_model_exclude_none=True,
+    summary="Rename a case (only its visible name changes)",
+    operation_id="renameCase",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def rename_case(
+    case_id: uuid.UUID, body: RenameCaseInput, request: Request, user: CurrentUserDep, cases: CaseServiceDep
+) -> CaseSummary:
+    return await cases.rename(user, case_id, body, client_ip=client_ip(request))
 
 
 @router.delete(

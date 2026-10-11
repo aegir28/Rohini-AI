@@ -7,6 +7,7 @@ step fails the rows are kept (still marked), the caller is told to retry, and a 
 
 import logging
 import uuid
+from datetime import UTC, datetime
 
 from app.audit.writer import AuditAction, AuditWriter
 from app.auth.dependencies import CurrentUser
@@ -14,8 +15,9 @@ from app.core.errors import AppError
 from app.db import cases as case_repo
 from app.db import documents as document_repo
 from app.db.database import Database
-from app.schemas.case_api import CaseSummary, NewCaseInput
+from app.schemas.case_api import CaseSummary, NewCaseInput, RenameCaseInput
 from app.schemas.errors import ErrorCode
+from app.services.case_title import clean_title, distinct_title, suggest_title
 from app.storage.gateway import StorageError, StorageGateway, StoragePath
 
 logger = logging.getLogger("advisorai.cases")
@@ -65,6 +67,7 @@ class CaseService:
 
     async def create(self, user: CurrentUser, data: NewCaseInput, *, client_ip: str | None) -> CaseSummary:
         async with self._database.user_session(user) as connection:
+            taken = await case_repo.other_titles(connection, user.user_id)
             case_id = await case_repo.create_case(
                 connection,
                 user.user_id,
@@ -73,11 +76,55 @@ class CaseService:
                 concern=data.concern,
                 proposed_treatment=data.proposed_treatment,
                 intent=data.intent,
+                title=None,
             )
             row = await case_repo.get_case(connection, user.user_id, case_id)
-        assert row is not None  # we just created it, as this user, inside RLS
+            assert row is not None  # we just created it, as this user, inside RLS
+            # Suggested from the person's own words, then made distinct from their other cases (the
+            # code is only known once the row exists, so it is applied here).
+            title = distinct_title(
+                suggest_title(data.concern, data.intent),
+                taken,
+                created=(row.created_at or datetime.now(UTC)).date(),
+                code=row.code,
+            )
+            await case_repo.update_title(connection, user.user_id, case_id, title)
+            row = await case_repo.get_case(connection, user.user_id, case_id)
+        assert row is not None
         await self._audit.record_completed(
             AuditAction.CASE_CREATE,
+            actor=user.user_id,
+            target_type="case",
+            target_id=str(case_id),
+            client_ip=client_ip,
+        )
+        return to_summary(row)
+
+    async def rename(
+        self, user: CurrentUser, case_id: uuid.UUID, data: RenameCaseInput, *, client_ip: str | None
+    ) -> CaseSummary:
+        """Change only the visible name. The case id, code, links, documents and runs are untouched, and every
+        view reads the name from the case, so the new name shows everywhere."""
+        wanted = clean_title(data.title)
+        if not wanted:
+            raise AppError(ErrorCode.VALIDATION_ERROR, "A case name cannot be empty.", status_code=422)
+        async with self._database.user_session(user) as connection:
+            current = await case_repo.get_case(connection, user.user_id, case_id)
+            if current is None:
+                raise case_not_found()
+            taken = await case_repo.other_titles(connection, user.user_id, exclude=case_id)
+            title = distinct_title(
+                wanted,
+                taken,
+                created=(current.created_at or datetime.now(UTC)).date(),
+                code=current.code,
+            )
+            if not await case_repo.update_title(connection, user.user_id, case_id, title):
+                raise case_not_found()
+            row = await case_repo.get_case(connection, user.user_id, case_id)
+        assert row is not None
+        await self._audit.record_completed(
+            AuditAction.CASE_UPDATE,
             actor=user.user_id,
             target_type="case",
             target_id=str(case_id),
