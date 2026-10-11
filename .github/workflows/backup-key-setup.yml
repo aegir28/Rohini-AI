@@ -48,7 +48,9 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$BACKUP_KEY_WRAP_PASSPHRASE" ] || { echo "::error::Add the temporary environment secret BACKUP_KEY_WRAP_PASSPHRASE in the supabase-cloud environment, then re-run this job."; exit 1; }
-          bash scripts/backup-key-setup.sh 2> key-setup.log
+          # The script writes only messages and the PUBLIC key to stderr (never the passphrase or the private key), so the
+          # log is shown whether it succeeds or fails.
+          bash scripts/backup-key-setup.sh 2> key-setup.log || { cat key-setup.log; exit 1; }
           cat key-setup.log
           # Only the encrypted private key and the public key may leave the runner.
           test "$(ls key-out | grep -vcE '^(sevoai-backup-private-key\.gpg|PUBLIC_KEY\.txt)$')" = "0"
