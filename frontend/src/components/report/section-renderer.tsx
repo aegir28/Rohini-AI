@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReportItem, ReportSection, ReportSectionType } from "@/domain/types";
 import { tk } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { SecondOpinionBrief } from "@/components/medical/second-opinion-brief";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
 import { FlagMarker, KindTag, flagSurface } from "@/components/medical/markers";
 import {
@@ -126,8 +127,8 @@ const MedicinesSection: FC<{ section: ReportSection }> = ({ section }) => (
 const TestsSection: FC<{ section: ReportSection }> = ({ section }) => (
   <ul className="space-y-4">
     {section.items.map((t, i) =>
-      t.kind === "template" ? (
-        <li key={i}><Sentence item={t} /></li>
+      t.kind === "template" || !t.meta?.test ? (
+        <li key={t.id ?? i}><Sentence item={t} /></li>
       ) : (
         <li key={t.id} className="space-y-1.5 rounded-2xl border p-4" data-testid="test-card">
           <p className="font-heading text-lg">{t.text.replace(/\.$/, "")}</p>
@@ -168,13 +169,18 @@ const MissingSection: FC<{ section: ReportSection }> = ({ section }) => (
 
 const SpecialistsSection: FC<{ section: ReportSection }> = ({ section }) => (
   <div className="space-y-4">
-    <p className="text-muted-foreground">Several medical perspectives looked at your case separately. We show what they found, not a paragraph for each one.</p>
+    <p className="text-muted-foreground">Several medical perspectives looked at your case separately. We show what they found and how many finished, not a paragraph for each one.</p>
     <ul className="space-y-4">
       {section.items.map((it, i) => (
         <li key={it.id ?? i} className="space-y-1">
           <Sentence item={it} />
           <Field label="Raised by" value={it.meta?.by} />
-          <Field label="These perspectives" value={it.meta?.names} />
+          {it.meta?.names && (
+            <details className="text-sm">
+              <summary className="cursor-pointer text-primary">Which perspectives</summary>
+              <p className="mt-1 text-muted-foreground">{it.meta.names}</p>
+            </details>
+          )}
         </li>
       ))}
     </ul>
@@ -206,22 +212,29 @@ const PrioritiesSection: FC<{ section: ReportSection }> = ({ section }) => (
   </div>
 );
 
-const QuestionsSection: FC<{ section: ReportSection }> = ({ section }) => (
-  <ol className="space-y-5">
-    {section.items.map((q, i) => (
-      <li key={q.id} className="flex gap-4">
-        <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary font-heading text-sm text-secondary-foreground">{i + 1}</span>
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <p className="text-[1.05rem] leading-snug"><ImageText text={q.text} /></p>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span>{q.meta?.category}</span>
-            {q.evidenceIds.slice(0, 1).map((id) => <EvidenceChip key={id} itemId={id} label="Evidence" describes={q.text} />)}
-          </div>
-        </div>
-      </li>
-    ))}
-  </ol>
-);
+const QuestionsSection: FC<{ section: ReportSection }> = ({ section }) => {
+  const brief = section.items.find((i) => i.meta?.role === "second_opinion_brief");
+  const questions = section.items.filter((i) => i.meta?.role !== "second_opinion_brief");
+  return (
+    <div className="space-y-5">
+      {brief && <SecondOpinionBrief item={brief} />}
+      <ol className="space-y-5">
+        {questions.map((q, i) => (
+          <li key={q.id ?? i} className="flex gap-4">
+            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary font-heading text-sm text-secondary-foreground">{i + 1}</span>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <p className="text-[1.05rem] leading-snug"><ImageText text={q.text} /></p>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span>{q.meta?.category}</span>
+                {q.evidenceIds.slice(0, 1).map((id) => <EvidenceChip key={id} itemId={id} label="Evidence" describes={q.text} />)}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+};
 
 const ReferencesSection: FC<{ section: ReportSection }> = ({ section }) => (
   <ul className="space-y-4">

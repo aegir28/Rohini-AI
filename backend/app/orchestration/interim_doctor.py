@@ -128,6 +128,8 @@ class InterimComparisonArtifact(WireModel):
     execution: list[ExecutionRecord]
     comparison: ComparisonModelOutput | None = None
     stances_dropped: int = 0
+    # Synthesis items whose chunk of the reconciliation could not be answered (so they have no stance). 0 = complete.
+    items_unreconciled: int = 0
 
 
 # ── Pass A ──────────────────────────────────────────────────────────────────────────────────────────
@@ -244,6 +246,31 @@ def comparison_body(
         },
         ensure_ascii=False,
     )
+
+
+def merge_comparisons(parts: Sequence[ComparisonModelOutput]) -> ComparisonModelOutput:
+    """Join the answers for the chunks of one reconciliation: stances concatenated, revisions and unresolved points
+    de-duplicated by their wording (the same point raised in two chunks is one point)."""
+
+    def key(text: str) -> str:
+        return " ".join(text.lower().split())
+
+    revisions: dict[str, AssessmentRevision] = {}
+    unresolved: dict[str, Unresolved] = {}
+    for part in parts:
+        for r in part.revisions:
+            revisions.setdefault(key(r.text), r)
+        for u in part.unresolved:
+            unresolved.setdefault(key(u.text), u)
+    return ComparisonModelOutput(
+        stances=[s for part in parts for s in part.stances],
+        revisions=list(revisions.values()),
+        unresolved=list(unresolved.values()),
+    )
+
+
+def chunked[T](items: Sequence[T], size: int) -> list[list[T]]:
+    return [list(items[i : i + size]) for i in range(0, len(items), size)] or [[]]
 
 
 def failed_specialists(execution: Iterable[ExecutionRecord]) -> list[ExecutionRecord]:

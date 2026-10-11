@@ -153,15 +153,18 @@ async def test_a_blank_date_is_missing_not_unreadable_and_the_document_sample_da
     assert any(shown in json.dumps(i.model_dump(), default=str) for i in dated)
 
 
-async def test_the_question_list_is_asked_for_with_room_to_finish_and_the_medicine_review_fits_every_model() -> (
-    None
-):
+async def test_the_question_list_is_asked_for_with_room_to_finish_and_the_medicine_review_fits_every_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Live finding: both calls ended with `finish=length` (cut-off JSON, then schema_validation_failed)."""
     import yaml
 
     from app.agents.registry import SpecialtyRegistry
     from app.orchestration.service import QUESTIONS_MAX_OUTPUT_TOKENS
 
+    # The question model is a top-up now, asked only when the case's own questions are fewer than the minimum; force
+    # it here, because what is pinned is the room it is given when it IS asked.
+    monkeypatch.setattr("app.orchestration.service.MIN_QUESTIONS", 99)
     rig = await make_rig()
     await drive(rig)
     asked = [r for r in rig.provider.requests if r.schema_name == "QuestionsModelOutput"]

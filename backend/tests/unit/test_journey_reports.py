@@ -263,7 +263,7 @@ async def test_symptom_heavy_case_has_no_invented_treatment_comparison() -> None
     summary = " ".join(texts(results, 1))
     assert "tiredness" in summary and "you stand up" in summary, "the person's own voice is turned into ours"
     assert any("Hemoglobin" in str(m.get("test")) and m.get("marked") for m in cards(results, 4).values())
-    assert any("explain the symptoms" in q.text for q in results.questions if q.audience == "current_doctor")
+    assert any("could explain" in q.text for q in results.questions if q.audience == "current_doctor")
     assert any("iron" in g["item"].lower() for g in gaps(results))
 
 

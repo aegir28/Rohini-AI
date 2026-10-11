@@ -8,6 +8,7 @@ import { tk } from "@/i18n";
 import { createDebouncedSaver } from "@/lib/debounced-saver";
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
+import { SecondOpinionBrief } from "./second-opinion-brief";
 import { ImageText } from "@/components/medical/image-evidence";
 
 const STATUSES: QuestionStatus[] = ["not_asked", "partially_answered", "answered"];
@@ -117,7 +118,7 @@ export function QuestionItem({ question, onChange, index, startHere }: { questio
   );
 }
 
-export function QuestionList({ questions, onChange }: { questions: Question[]; onChange: (id: string, patch: QuestionPatch) => void }) {
+export function QuestionList({ questions, onChange, secondOpinionBrief }: { questions: Question[]; onChange: (id: string, patch: QuestionPatch) => void; secondOpinionBrief?: { text: string; evidenceIds: string[] } }) {
   const [audience, setAudience] = useState<QuestionAudience>("current_doctor");
   const list = questions.filter((q) => q.audience === audience).sort((a, b) => a.priority - b.priority);
 
@@ -142,6 +143,7 @@ export function QuestionList({ questions, onChange }: { questions: Question[]; o
           );
         })}
       </div>
+      {audience === "second_opinion_doctor" && secondOpinionBrief && <SecondOpinionBrief item={secondOpinionBrief} />}
       <ol className="divide-y border-y" aria-label={tk(`q.audience.${audience}`)}>
         {list.map((q, i) => (
           <QuestionItem key={q.id} question={q} index={i + 1} startHere={i === 0 && q.priority === 1} onChange={(patch) => onChange(q.id, patch)} />

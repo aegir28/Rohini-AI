@@ -112,7 +112,14 @@ def default_review(request: ModelRequest) -> dict[str, Any]:
     }
 
 
-async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> tuple[Rig, RunResults]:
+async def run_case(
+    case: Case,
+    *,
+    policy: OrchestrationPolicy | None = None,
+    provider_name: str = "fake",
+    config: Any = None,
+    extra_responders: dict[str, Any] | None = None,
+) -> tuple[Rig, RunResults]:
     registry = SpecialtyRegistry.from_file()
     focuses = {s.id: s.focus for s in registry.specs()}
     assert len(set(focuses.values())) == len(focuses), (
@@ -155,6 +162,7 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
             "ImageAnalysisOutput": vision,
             "ReviewModelOutput": review,
             "QuestionsModelOutput": questions,
+            **(extra_responders or {}),
         },
         pdf=make_pdf(case.pages) if case.pages else None,
         pdf_document=bool(case.pages),
@@ -163,6 +171,8 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
         enabled=tuple(registry.enabled_ids()),
         concern=case.own_text,
         policy=policy,
+        provider_name=provider_name,
+        config=config,
     )
     await drive(rig)
     rows = [

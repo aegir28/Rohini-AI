@@ -20,10 +20,11 @@ limits:
   # 50+ specialists and the router selects only the relevant ones; this cap, not a constant in code, bounds a run's
   # cost and size. Mandatory candidates are never dropped silently: more of them than the cap fails routing loudly.
   max_active_agents: 8
-  # n8n runs this many specialist items at once (all of them still run, in more waves). 2 is the canary value: with the
-  # provider limiter at 12 requests/minute (render.yaml) it keeps the free-tier model under its assumed 15 RPM. On a
-  # paid tier raise this together with ADVISORAI_AI_PROVIDER_REQUESTS_PER_MINUTE.
-  max_parallel_agents: 4
+  # n8n runs this many specialist items at once (all of them still run, in more waves). 6 (was 4: 13 waves of 51 items
+  # became 9) is bounded by the gateway's own limiter (render.yaml: 60 requests/minute, 6 in flight); a rate-limited
+  # item is retried with backoff, never dropped. Raise it only together with ADVISORAI_AI_MAX_CONCURRENT_REQUESTS and
+  # the OpenAI account's verified limits.
+  max_parallel_agents: 6
   # Cross-agent review needs at least this many usable specialist reports; fewer skips it with a note.
   min_specialists_for_cross_review: 2
   max_documents: 30

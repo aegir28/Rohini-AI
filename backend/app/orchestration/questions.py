@@ -11,14 +11,14 @@ from collections.abc import Collection, Sequence
 from app.orchestration.conflict_text import restates
 from app.orchestration.contracts import ModelQuestion, QuestionsModelOutput
 from app.orchestration.journey_models import JourneyQuestion
+from app.orchestration.journey_questions import MAX_TOTAL_HARD, MIN_TOTAL
 from app.orchestration.wire import make
 from app.safety.output_lint import lint_text
 from app.schemas.common import Rank
 from app.schemas.questions import Question
 from app.schemas.synthesis import Synthesis, SynthesisItem
 
-MAX_QUESTIONS = 20
-MAX_PER_AUDIENCE = {"current_doctor": 14, "second_opinion_doctor": 12}
+MAX_QUESTIONS = 8  # what the question model may propose; only a top-up reaches the person
 _JOURNEY_TRIGGER = {
     "medicine": "This involves one of your medicines",
     "test": "A test result needs a doctor's view",
@@ -139,8 +139,10 @@ def combine(
     run_id: str,
     medicines: Sequence[str] = (),
 ) -> list[Question]:
-    """The final questions: the case-specific ones built from the journey first, then validated model questions that
-    say something new, then the disagreement floor. Ranked by priority, capped per audience, numbered from 1."""
+    """The FINAL question set, written once: the case-specific questions built from the journey (3 to 5, see
+    journey_questions) are the canonical list. Validated model questions and the disagreement floor are only a top-up
+    when the journey produced fewer than `MIN_TOTAL`, and each must say something new. The set is never longer than
+    `MAX_TOTAL_HARD`, numbered from 1, and is what the Report, the Questions screen and the chat all show."""
     rows: list[tuple[str, int, str, str, str, list[str]]] = [
         (
             q.audience,
@@ -152,30 +154,27 @@ def combine(
         )
         for q in journey
     ]
-    for q in with_floor(model, synthesis):
-        if any(_similar(q.text, r[3]) for r in rows):
-            continue
-        if q.trigger_kind == "disagreement" and restates(q.text, [r[3] for r in rows], medicines):
-            continue  # the same dose conflict is already asked about, with both values
-        rows.append(
-            (
-                q.audience,
-                q.priority,
-                q.category,
-                q.text,
-                _TRIGGER_TEXT[q.trigger_kind],
-                list(q.linked_item_ids),
+    if len(rows) < MIN_TOTAL:
+        for q in with_floor(model, synthesis):
+            if len(rows) >= MIN_TOTAL:
+                break
+            if any(_similar(q.text, r[3]) for r in rows):
+                continue
+            if q.trigger_kind == "disagreement" and restates(q.text, [r[3] for r in rows], medicines):
+                continue  # the same dose conflict is already asked about, with both values
+            rows.append(
+                (
+                    q.audience,
+                    q.priority,
+                    q.category,
+                    q.text,
+                    _TRIGGER_TEXT[q.trigger_kind],
+                    list(q.linked_item_ids),
+                )
             )
-        )
     out: list[Question] = []
-    taken = {"current_doctor": 0, "second_opinion_doctor": 0}
-    ordered = sorted(enumerate(rows), key=lambda p: (p[1][1], p[0]))
-    number = 0
-    for _, (audience, priority, category, text, trigger, links) in ordered:
-        if taken[audience] >= MAX_PER_AUDIENCE[audience]:
-            continue
-        taken[audience] += 1
-        number += 1
+    ordered = sorted(enumerate(rows[:MAX_TOTAL_HARD]), key=lambda p: (p[1][1], p[0]))
+    for number, (_, (audience, priority, category, text, trigger, links)) in enumerate(ordered, start=1):
         rank: Rank = priority  # type: ignore[assignment]
         out.append(
             make(

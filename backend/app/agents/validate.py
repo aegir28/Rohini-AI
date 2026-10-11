@@ -115,6 +115,13 @@ _CORRECTIONS: dict[str, str] = {
     "uncertainties, missing_info or contradictions (a fact reference is not a valid link)",
     "confidence_unexplained": "an empty confidence reason; explain the confidence in a sentence",
     "status_note_missing": "a status other than complete without a status_note; add a short note",
+    "unsafe_wording": "a sentence broke the output safety rule named in the reference (definitive_diagnosis: "
+    "do not state a diagnosis as settled fact unless a record states it, say 'the records describe ...' or "
+    "'this could be consistent with ...'; unsupported_certainty: no 'definitely', 'proves' or '100%'; "
+    "medication_directive/prescribing: never tell the person to start, stop or change a medicine or give a "
+    "dose; "
+    "doctor_wrong/doctor_ranking: never say a doctor is wrong or rank opinions). Rewrite only the offending "
+    "sentences; keep every id, reference and structure",
 }
 
 
