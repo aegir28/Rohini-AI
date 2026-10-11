@@ -5,6 +5,7 @@ never appear in `repr()`, logs or error messages. They are read from the BACKEND
 never reach the frontend or any `NEXT_PUBLIC_*` variable.
 """
 
+import logging
 import re
 import uuid
 from decimal import Decimal
@@ -101,9 +102,10 @@ class Settings(BaseSettings):
     openai_api: Literal["responses", "chat"] = Field(
         default="responses", validation_alias=AliasChoices("ADVISORAI_OPENAI_API", "openai_api")
     )
-    # Reasoning effort sent on every provider call (one setting). Reasoning tokens bill as output tokens,
-    # so "low" keeps cost down; "none" sends no reasoning parameter.
-    ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "low"
+    # The MAIN reasoning effort sent on every provider call. Default and minimum: "medium". A lower value
+    # (a stale "none" or "low") is raised to "medium" at startup with a warning, never silently; critical
+    # clinical calls are raised further in code (app/ai/reasoning.py). Reasoning tokens bill as output.
+    ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "medium"
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend
     # environment only, read from the unprefixed GEMINI_API_KEY / GEMINI_MODEL. The model is NOT chosen here:
     # the registry routes it and prices it; GEMINI_MODEL must equal that registry model or no call is sent.
@@ -170,6 +172,18 @@ class Settings(BaseSettings):
     # item and is idempotent (a repeat returns the stored result), so the wider window only lets a
     # captured call be repeated, within one hour, to the same no-op.
     n8n_item_max_clock_skew_seconds: int = Field(default=3600, ge=30, le=7200)
+
+    @field_validator("ai_reasoning_effort")
+    @classmethod
+    def _main_effort_is_at_least_medium(cls, value: str) -> str:
+        from app.ai.reasoning import normalise_configured
+
+        raised = normalise_configured(value)
+        if raised != value:
+            logging.getLogger("advisorai.config").warning(
+                "ADVISORAI_AI_REASONING_EFFORT=%s is below the main default; using %s", value, raised
+            )
+        return raised
 
     @field_validator("cors_origins", mode="before")
     @classmethod

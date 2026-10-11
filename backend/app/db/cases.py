@@ -22,7 +22,7 @@ _CODE_ATTEMPTS = 8
 # as they are, and no such run -> the stored case status. A second_opinion run never changes it. `run_id`
 # stays the latest run of any kind. Runs are read on the same user-scoped connection, so RLS still applies.
 _SELECT = """
-select c.id, c.code, c.title, c.concern, c.proposed_treatment,
+select c.id, c.code, c.title, c.created_at, c.concern, c.proposed_treatment,
        coalesce(
          case a.status when 'queued' then 'processing' when 'running' then 'processing' else a.status end,
          c.status) as status,
@@ -54,6 +54,7 @@ class CaseRow:
     sex: str
     document_count: int
     run_id: uuid.UUID | None
+    created_at: datetime | None = None
 
 
 def _row(m: Any) -> CaseRow:
@@ -69,6 +70,7 @@ def _row(m: Any) -> CaseRow:
         sex=m["sex"],
         document_count=int(m["document_count"]),
         run_id=m["run_id"],
+        created_at=m["created_at"],
     )
 
 
@@ -96,6 +98,7 @@ async def create_case(
     concern: str,
     proposed_treatment: str | None,
     intent: str | None,
+    title: str | None = None,
 ) -> uuid.UUID:
     """One pseudonymous patient row and one case row. The `awaiting_upload` status is the first state of
     a new case: the next step is adding documents."""
@@ -122,7 +125,7 @@ async def create_case(
                         "owner": owner,
                         "patient": patient_id,
                         "code": new_case_code(),
-                        "title": intent,
+                        "title": title if title is not None else intent,
                         "intent": intent,
                         "concern": concern,
                         "treatment": proposed_treatment or None,
@@ -161,3 +164,30 @@ async def touch_case(connection: AsyncConnection, owner: uuid.UUID, case_id: uui
         text("update public.cases set updated_at = now() where id = :id and owner_user_id = :owner"),
         {"id": case_id, "owner": owner},
     )
+
+
+async def other_titles(
+    connection: AsyncConnection, owner: uuid.UUID, exclude: uuid.UUID | None = None
+) -> list[str]:
+    """The titles of the caller's other cases (a case being deleted is not counted)."""
+    result = await connection.execute(
+        text(
+            "select title from public.cases where owner_user_id = :owner and title is not null"
+            " and deletion_requested_at is null and (cast(:exclude as uuid) is null or id <> :exclude)"
+        ),
+        {"owner": owner, "exclude": exclude},
+    )
+    return [r[0] for r in result]
+
+
+async def update_title(connection: AsyncConnection, owner: uuid.UUID, case_id: uuid.UUID, title: str) -> bool:
+    """Rename a case. Only the visible name changes: the id, code, documents and runs are untouched.
+    False if it is not the caller's case."""
+    result = await connection.execute(
+        text(
+            "update public.cases set title = :title, updated_at = now()"
+            " where id = :id and owner_user_id = :owner and deletion_requested_at is null"
+        ),
+        {"title": title, "id": case_id, "owner": owner},
+    )
+    return bool(result.rowcount)

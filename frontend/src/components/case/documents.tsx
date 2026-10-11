@@ -1,5 +1,6 @@
 "use client";
 
+import { FictionalAckCheckbox, useFictionalAck } from "@/features/privacy/fictional-ack";
 import { useId, useRef, useState } from "react";
 import { ChevronDown, Trash2, Upload } from "lucide-react";
 import { FileKindIcon } from "@/components/medical/file-kind-icon";
@@ -12,12 +13,15 @@ import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } 
 
 export { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILES_AT_ONCE, MAX_FILE_MB, validateFiles, type FileCheck } from "@/lib/upload-rules";
 
-export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { onFiles: (check: FileCheck) => void; busy?: boolean; prompt?: string }) {
+export function UploadDropzone({ onFiles, busy: busyProp, prompt = "Drop files here" }: { onFiles: (check: FileCheck) => void; busy?: boolean; prompt?: string }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  const fictional = useFictionalAck();
+  const busy = busyProp || !fictional; // nothing can be added until the person confirms the data is fictional
 
   const handle = (list: FileList | null) => {
+    if (!fictional) return;
     if (list && list.length) {
       const check = validateFiles(Array.from(list));
       check.valid.forEach(rememberPreview);
@@ -45,8 +49,9 @@ export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { 
         ref={inputRef} id={inputId} type="file" multiple accept={ACCEPT_ATTR}
         className="sr-only" onChange={(e) => handle(e.target.files)}
       />
+      <FictionalAckCheckbox />
       <Button type="button" size="lg" className="rounded-2xl px-6" disabled={busy} onClick={() => inputRef.current?.click()}>
-        {busy ? "Adding…" : "Choose files"}
+        {busyProp ? "Adding…" : "Choose files"}
       </Button>
     </div>
   );

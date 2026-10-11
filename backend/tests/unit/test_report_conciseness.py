@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from app.orchestration.journey import dose_and_frequency
-from app.orchestration.journey_questions import MAX_CURRENT, MAX_SECOND
+from app.orchestration.journey_questions import MAX_TOTAL, MAX_TOTAL_HARD
 
 
 @pytest.mark.parametrize(
@@ -34,8 +34,7 @@ def test_a_schedule_is_not_turned_into_a_dose_and_a_missing_dose_stays_missing()
 
 
 def test_question_lists_stay_short() -> None:
-    assert MAX_CURRENT <= 10
-    assert MAX_SECOND <= 6
+    assert MAX_TOTAL <= 5 and MAX_TOTAL_HARD <= 6  # across the whole report, both audiences together
 
 
 def test_covered_by_folds_restatements_but_never_negations_or_new_points() -> None:

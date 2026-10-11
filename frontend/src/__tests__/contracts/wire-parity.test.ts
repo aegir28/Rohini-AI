@@ -76,7 +76,7 @@ describe("every endpoint the HTTP API calls exists on the backend", () => {
       const api = createHttpApi(client);
       const file = new File([new Uint8Array([1])], "a.pdf", { type: "application/pdf" });
       await Promise.allSettled([
-        api.listCases(), api.getCase("c1"), api.createCase({ concern: "c", ageYears: 1, sex: "F" }), api.deleteCase("c1"),
+        api.listCases(), api.getCase("c1"), api.createCase({ concern: "c", ageYears: 1, sex: "F" }), api.renameCase("c1", "New name"), api.deleteCase("c1"),
         api.safetyCheck({ text: "t", currentSymptoms: [] }), api.getDocuments("c1"), api.uploadDocument("c1", { name: "a.pdf", sizeKb: 1, blob: file }),
         api.removeDocument("c1", "d1"), api.getRun("r1"),
       ]);
@@ -86,7 +86,7 @@ describe("every endpoint the HTTP API calls exists on the backend", () => {
     const templates = Object.entries(surface.paths).flatMap(([p, methods]) =>
       methods.map((m) => ({ m, re: new RegExp(`^${p.replace(/\{[^}]+\}/g, "[^/]+")}$`) })),
     );
-    expect(seen.size).toBeGreaterThanOrEqual(9);
+    expect(seen.size).toBeGreaterThanOrEqual(10);
     for (const call of seen) {
       const [method, path] = call.split(" ");
       expect(templates.some((t) => t.m === method && t.re.test(path)), call).toBe(true);

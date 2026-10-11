@@ -1,0 +1,166 @@
+name: supabase-db-backup
+
+# MANUAL ONLY. A one-time ENCRYPTED logical backup of the REAL AdvisorAI Postgres database, taken before a migration.
+#
+# Reads only: pg_dump and SELECT count(*). It changes nothing and applies no migration. It connects through the
+# IPv4 Session Pooler (port 5432) resolved by scripts/supabase-pooler-url.sh; there is no fallback to the direct host.
+# The dump is checked and encrypted with an age PUBLIC key before anything is stored; the matching private key never
+# enters GitHub, so nobody who can read the artifact can read the data. A plaintext dump is never written to the
+# workspace or uploaded. See docs/backup-and-restore.md (including how to prove the backup restores).
+#
+# How it is started: by hand (Actions -> Run workflow) once this file is on the default branch, or, until then, by pushing
+# one of two throwaway branches: `ops/db-backup-dry-run` (checks only, writes no dump) or `ops/db-backup-run` (the real,
+# encrypted backup; pushing that branch is the confirmation). No other branch can run it. Commits that start it carry
+# `[skip netlify]`; none of this builds or publishes the application.
+#
+#   Required, nothing else: secret SUPABASE_DB_PASSWORD (already used by the migration workflow) and the repository
+#   VARIABLE BACKUP_AGE_PUBLIC_KEY (an age public key, age1...; it is not a secret). The pooler host comes from the
+#   existing repository variable SUPABASE_POOLER_HOST.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check the connection, the key and the row counts only. Writes no dump (recommended first)"
+        type: boolean
+        default: true
+      confirm_project_ref:
+        description: "A real backup needs the project ref typed here (mutwtdtqohmhsrgrkvwd)"
+        type: string
+        required: false
+        default: ""
+
+  push:
+    branches:
+      - ops/db-backup-dry-run
+      - ops/db-backup-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-db-backup
+  cancel-in-progress: false
+
+env:
+  SUPABASE_PROJECT_REF: mutwtdtqohmhsrgrkvwd
+  SUPABASE_POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
+  BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_PUBLIC_KEY }}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: supabase-cloud
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide the mode (dry run or real backup)
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_CONFIRM: ${{ inputs.confirm_project_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "push" ]; then
+            case "$REF_NAME" in
+              ops/db-backup-dry-run) dry=true ;;
+              ops/db-backup-run) dry=false ;;
+              *) echo "::error::This branch may not run the backup."; exit 1 ;;
+            esac
+            confirm="$SUPABASE_PROJECT_REF"  # pushing the named throwaway branch is the confirmation
+          else
+            dry="$INPUT_DRY_RUN"
+            confirm="$INPUT_CONFIRM"
+          fi
+          echo "DRY_RUN=$dry" >> "$GITHUB_ENV"
+          echo "CONFIRM_REF=$confirm" >> "$GITHUB_ENV"
+          echo "Mode: dry_run=$dry"
+
+      - name: Preflight (secret, key, project)
+        env:
+          HAVE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          [ "$HAVE_DB_PASSWORD" = "true" ] || { echo "::error::The GitHub secret SUPABASE_DB_PASSWORD is not set."; exit 1; }
+          [ -n "$SUPABASE_POOLER_HOST" ] || { echo "::error::The repository variable SUPABASE_POOLER_HOST is not set."; exit 1; }
+          [ -n "$BACKUP_AGE_RECIPIENT" ] || { echo "::error::The repository variable BACKUP_AGE_PUBLIC_KEY (an age public key) is not set."; exit 1; }
+          printf '%s' "$BACKUP_AGE_RECIPIENT" | grep -Eq '^age1[0-9a-z]{58}$' || { echo "::error::BACKUP_AGE_PUBLIC_KEY is not an age public key."; exit 1; }
+          [ "$SUPABASE_PROJECT_REF" = "mutwtdtqohmhsrgrkvwd" ] || { echo "::error::Unexpected project ref."; exit 1; }
+          if [ "$DRY_RUN" != "true" ]; then
+            [ "$CONFIRM_REF" = "$SUPABASE_PROJECT_REF" ] || { echo "::error::A real backup needs confirm_project_ref to equal the project ref."; exit 1; }
+          fi
+
+      - name: Install the PostgreSQL 17 client and age
+        run: |
+          set -euo pipefail
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17 age jq
+          /usr/lib/postgresql/17/bin/pg_dump --version
+          age --version
+
+      - name: Check the connection through the session pooler (read-only)
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          DB_URL="$(bash scripts/supabase-pooler-url.sh)"
+          echo "::add-mask::$DB_URL"
+          /usr/lib/postgresql/17/bin/psql "$DB_URL" -X -At -c "select 'server ' || current_setting('server_version') || ', database ' || current_database()"
+          for t in public.cases public.documents public.workflow_runs auth.users storage.objects; do
+            printf '%s rows: ' "$t"
+            /usr/lib/postgresql/17/bin/psql "$DB_URL" -X -At -c "select count(*) from $t"
+          done
+
+      - name: Dump, check and encrypt (skipped on a dry run)
+        if: ${{ env.DRY_RUN != 'true' }}
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PG_DUMP: /usr/lib/postgresql/17/bin/pg_dump
+          PG_RESTORE: /usr/lib/postgresql/17/bin/pg_restore
+          PSQL: /usr/lib/postgresql/17/bin/psql
+          OUT_DIR: backup-out
+        run: |
+          set -euo pipefail
+          DB_URL="$(bash scripts/supabase-pooler-url.sh)"
+          echo "::add-mask::$DB_URL"
+          export DB_URL
+          bash scripts/db-backup.sh
+          ls -l backup-out
+          # Only the encrypted dump, its manifest and its checksum may leave the runner.
+          test "$(ls backup-out | grep -vcE '^(sevoai-db-[0-9TZ]+\.dump\.age|manifest\.json|SHA256SUMS)$')" = "0"
+
+      - name: Upload the encrypted backup (private workflow artifact)
+        if: ${{ env.DRY_RUN != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sevoai-db-backup-encrypted
+          path: |
+            backup-out/*.dump.age
+            backup-out/manifest.json
+            backup-out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summary
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$JOB_STATUS" != "success" ]; then status="FAILED"
+          elif [ "$DRY_RUN" = "true" ]; then status="DRY RUN complete (no dump written)"
+          else status="ENCRYPTED BACKUP created and uploaded"; fi
+          {
+            echo "## Supabase database backup"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Project ref | \`$SUPABASE_PROJECT_REF\` |"
+            echo "| Status | $status |"
+            echo "| Run | $RUN_URL |"
+            if [ -f backup-out/manifest.json ]; then
+              echo "| Encrypted sha256 | \`$(jq -r .encrypted_sha256 backup-out/manifest.json)\` |"
+              echo "| Encrypted bytes | $(jq -r .encrypted_bytes backup-out/manifest.json) |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

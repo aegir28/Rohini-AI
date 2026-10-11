@@ -47,6 +47,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   getCase: CaseSummarySchema.nullable(),
   getCaseOverview: CaseOverviewSchema.nullable(),
   createCase: CaseSummarySchema,
+  renameCase: CaseSummarySchema,
   safetyCheck: SafetyCheckResultSchema,
   getDocuments: z.array(DocumentItemSchema),
   uploadDocument: DocumentItemSchema,
@@ -64,8 +65,6 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   getSecondOpinion: SecondOpinionStateSchema,
   submitSecondOpinion: SecondOpinionStateSchema,
   getComparison: ComparisonSchema.nullable(),
-  // A file, not JSON: it must be a real Blob (or null while there is no finished report).
-  downloadReportPdf: z.instanceof(Blob).nullable(),
 };
 
 /** Parse a value against a method's schema, or throw a `ContractError`. */

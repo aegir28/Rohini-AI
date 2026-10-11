@@ -1,5 +1,7 @@
 """Build the gateway from settings: where a provider is chosen and where the key is read."""
 
+import logging
+
 from app.ai.budget import (
     BudgetGuard,
     DailyCappedGuard,
@@ -15,11 +17,14 @@ from app.ai.provider import Provider
 from app.ai.providers.fake import FakeProvider
 from app.ai.providers.gemini import GeminiProvider
 from app.ai.providers.openai import OpenAIChatProvider, OpenAIProvider
+from app.ai.reasoning import PURPOSE_FLOOR, TASK_FLOOR
 from app.ai.registry import ModelRegistry
 from app.ai.types import AIConfigError
 from app.ai.usage import UsageSink
 from app.audit.writer import AuditRecorder
 from app.core.config import Settings
+
+logger = logging.getLogger("advisorai.ai")
 
 _MICROS = 1_000_000
 
@@ -74,6 +79,13 @@ def build_gateway(
         settings.ai_provider, registry, data_mode=settings.data_mode, synthetic_opt_in=synthetic_opt_in
     )
     provider = provider or build_provider(settings)
+    logger.info(
+        "reasoning effort: main=%s api=%s interim_reconciliation=%s critical_floor=%s",
+        settings.ai_reasoning_effort,
+        settings.openai_api,
+        PURPOSE_FLOOR["review.interim_assessment"],
+        TASK_FLOOR["specialist"],
+    )
     guard: BudgetGuard | None = None
     if settings.ai_total_budget_inr > 0 and (spend_reader is not None or reservation_store is not None):
         # With a reservation store (Postgres) the reservation is atomic across every backend process; the
@@ -105,6 +117,7 @@ def build_gateway(
             run_budget_micro_usd=int(settings.ai_run_budget_usd * _MICROS),
             data_mode=settings.data_mode,
             synthetic_test_opt_in=synthetic_opt_in,
+            reasoning_effort=settings.ai_reasoning_effort,
         ),
         sink=sink,
         audit=audit,

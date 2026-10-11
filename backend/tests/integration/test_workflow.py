@@ -557,10 +557,9 @@ async def test_the_internal_orchestrator_api_is_never_in_the_public_openapi(api:
     client, _, _ = api
     spec = (await client.get("/api/v1/openapi.json")).json()
     assert "/api/v1/cases/{case_id}/analysis" in spec["paths"]
-    # The public /runs/ routes are the owner-scoped reads of one run's results and its report PDF; every internal
+    # The public /runs/ routes are the owner-scoped reads of one run's results; every internal
     # orchestrator path stays hidden.
     public_runs = {
-        "/api/v1/runs/{run_id}/pdf",
         "/api/v1/runs/{run_id}/perspectives",
         "/api/v1/runs/{run_id}/report",
         "/api/v1/runs/{run_id}/questions",

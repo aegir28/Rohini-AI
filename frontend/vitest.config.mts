@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}"],
     // The mock API simulates network latency, so full-journey tests need headroom.
     testTimeout: 60_000,
   },

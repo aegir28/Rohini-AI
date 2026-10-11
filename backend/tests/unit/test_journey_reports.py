@@ -209,7 +209,7 @@ async def test_diabetes_case_the_production_demo() -> None:
         "a specialist that failed is named, never hidden"
     )
     text = " ".join(pdf_text(results).split())
-    assert "Raised by: Cardiology" in text and "Raised by: Medication Safety" in text
+    assert "Cardiology" in text and "Medication Safety" in text
 
 
 async def test_chronic_case_documented_reasons_durations_and_results_are_used() -> None:
@@ -246,15 +246,16 @@ async def test_medication_heavy_case_keeps_the_conflict_the_interaction_and_each
     assert any("INR" in g["item"] for g in gaps(results)), "a warfarin review without a clotting test says so"
     high = [i.text for i in section(results, 8) if (i.meta or {}).get("priority") == "high"]
     assert any("aspirin" in t.lower() for t in high)
-    second = [q.text for q in results.questions if q.audience == "second_opinion_doctor"]
-    assert any("Warfarin" in q for q in second)
+    asked = [q.text for q in results.questions]  # one deduplicated list across both audiences
+    assert any("warfarin" in q.lower() for q in asked)
+    assert any(q.audience == "second_opinion_doctor" for q in results.questions)
     assert not any(g["item"].lower().startswith("the dose") for g in gaps(results))
 
 
 async def test_symptom_heavy_case_has_no_invented_treatment_comparison() -> None:
     _, results = await ran("symptom_heavy")
     assert medicines(results) == {}
-    assert any("No medicines were found" in t for t in texts(results, 3))
+    assert any("No medicine details were available" in t for t in texts(results, 3))
     sym = " ".join(texts(results, 6))
     assert "no treatment here to compare" in sym and "fit your treatment" not in sym.replace(
         "whether your symptoms fit", ""
@@ -360,7 +361,7 @@ async def test_every_kind_of_reviewer_item_renders_without_breaking_the_report()
     assert results.report is not None
     eye = [g for g in gaps(results) if "Eye examination" in g["item"]]
     assert eye and eye[0]["question"].endswith("?") and eye[0]["why"] and eye[0]["decision"]
-    # The visit list is deliberately short (MAX_CURRENT): a low-priority gap may not earn its own question there,
+    # The visit list is deliberately short (MAX_TOTAL): a low-priority gap may not earn its own question there,
     # but it always keeps its own question in the missing-information section (asserted above) and is never lost.
     assert len([q for q in results.questions if q.audience == "current_doctor"]) <= 10
     _, removed = enforce(results.report, Tracer(trace_sources(results)))

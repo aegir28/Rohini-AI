@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, FlaskConical, LoaderCircle } from "lucide-react";
 import { caseStatusLine, caseTitle } from "@/components/case/case-row";
+import { CaseTitleEditor } from "@/components/case/case-title-editor";
 import { DocumentList, type FileCheck } from "@/components/case/documents";
 import { ErrorState, LoadingState, PartialNotice } from "@/components/medical/states";
 import { RunProgress } from "@/components/medical/run-progress";
@@ -181,7 +182,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       <title>{`${caseTitle(c)} · SevoAI`}</title>
       <div className="flex-1 space-y-8 py-4">
         <header className="space-y-0.5">
-          <h1 className="truncate font-heading text-2xl text-ink sm:text-3xl">{caseTitle(c)}</h1>
+          <CaseTitleEditor c={c} className="font-heading text-2xl text-ink sm:text-3xl" />
           <p className="text-sm text-muted-foreground">Case {c.code} · {caseStatusLine[c.status]}</p>
         </header>
 

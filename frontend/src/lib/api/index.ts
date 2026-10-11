@@ -11,6 +11,7 @@ export { ApiError, ApiNotAvailableError } from "./http";
 
 const MUTATIONS: ReadonlySet<keyof AdvisorApi> = new Set([
   "createCase",
+  "renameCase",
   "deleteCase",
   "uploadDocument",
   "removeDocument",

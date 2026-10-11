@@ -16,7 +16,6 @@ second opinion -> comparison. It is **not** PDF -> generic LLM -> medical advice
 | cross-review (no majority voting, no winner) | `app/orchestration/review.py` | no |
 | clinical review (keeps uncertainty and disagreement), report, questions | prompts in `registry/prompts.yaml` | yes |
 | second opinion comparison (never picks a winner) | `second_opinion` workflow | yes |
-| PDF | `app/reports` (dependency-free writer) | no |
 
 Orchestration is n8n (generic master + fan-out workflows, signed calls); the backend does all the work and persists
 every stage. The AI Gateway (`app/ai`) is the only door to a provider: routing by task and tier from

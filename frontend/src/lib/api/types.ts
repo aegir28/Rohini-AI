@@ -52,6 +52,8 @@ export interface AdvisorApi {
   getCase(caseId: string): Promise<CaseSummary | null>;
   getCaseOverview(caseId: string): Promise<CaseOverview | null>;
   createCase(input: NewCaseInput): Promise<CaseSummary>;
+  /** PATCH /cases/{id}: changes only the visible name; the id, code, links and documents are untouched. */
+  renameCase(caseId: string, title: string): Promise<CaseSummary>;
   deleteCase(caseId: string): Promise<void>;
   safetyCheck(input: SafetyCheckInput): Promise<SafetyCheckResult>;
 
@@ -72,11 +74,6 @@ export interface AdvisorApi {
   getCrossReview(caseId: string): Promise<CrossReviewData | null>;
   getSynthesis(caseId: string): Promise<Synthesis | null>;
   getReport(caseId: string): Promise<PatientReport | null>;
-  /**
-   * The finished report as a PDF (built by the backend from the stored results; no model is called). `null` when there
-   * is no finished report. The mock has no server to build one and answers `null`.
-   */
-  downloadReportPdf(runId: string): Promise<Blob | null>;
   getQuestions(caseId: string): Promise<Question[] | null>;
   updateQuestion(caseId: string, questionId: string, patch: { status?: QuestionStatus; note?: string }): Promise<Question>;
   getTrace(caseId: string, itemId: string): Promise<Trace | null>;

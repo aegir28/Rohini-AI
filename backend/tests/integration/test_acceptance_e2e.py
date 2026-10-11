@@ -4,12 +4,11 @@
 login -> case -> safety screen -> three documents (clinical note, lab report, medication list) -> duplicate refused ->
 analysis started through the orchestrator trigger -> every stage executed by the real service (fake provider, real
 verification, real stores) -> timeline -> perspectives -> evidence -> cross-review -> synthesis -> report -> questions
--> trace -> PDF -> second opinion -> comparison, plus the negatives: another person is refused everywhere, unsafe
+-> trace -> second opinion -> comparison, plus the negatives: another person is refused everywhere, unsafe
 generated text is blocked, an unsupported claim is rejected, an orchestrator failure is surfaced and recoverable,
 a duplicate document is detected and missing information stays visible. No provider is called; nothing is mocked
 inside the pipeline. Every assertion reads what the system stored, not what the test scripted."""
 
-import io
 import json
 import sys
 import uuid
@@ -17,7 +16,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from pypdf import PdfReader
 
 from app.agents.registry import SpecialtyRegistry
 from app.ai.providers.fake import FakeProvider
@@ -25,7 +23,6 @@ from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.service import OrchestrationService
 from app.orchestration.store import PostgresOrchestrationStore
 from app.orchestration.workflows import WorkflowRegistry
-from app.reports.patient_pdf import PRODUCT_STATEMENT
 from app.router.signals import SignalExtractor
 from app.safety.output_lint import lint_text
 from app.schemas.comparison import Comparison
@@ -279,13 +276,9 @@ async def test_the_whole_product_path_end_to_end_with_the_negative_controls(
     trace = Trace.model_validate((await get(s, f"/runs/{run_id}/trace/{item}", "owner")).json())
     assert trace.root
 
-    # 13. the PDF is built from the stored results and carries the product statement
-    pdf = await api.client.post(f"{PREFIX}/runs/{run_id}/pdf", headers=api.h(person))
-    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
-    pdf_text = " ".join(
-        " ".join((p.extract_text() or "").split()) for p in PdfReader(io.BytesIO(pdf.content)).pages
-    )
-    assert " ".join(PRODUCT_STATEMENT.split()) in pdf_text and MARKER not in pdf_text
+    # 13. the report is web-only: the removed PDF export route no longer exists for the owner
+    gone = await api.client.post(f"{PREFIX}/runs/{run_id}/pdf", headers=api.h(person))
+    assert gone.status_code in {404, 405}
 
     # 14-16. the second doctor's document is uploaded apart from the person's records, compared, never ranked
     up = await api.client.post(
@@ -321,11 +314,7 @@ async def test_the_whole_product_path_end_to_end_with_the_negative_controls(
         w in comparison.model_dump_json().casefold() for w in ("winner", "better doctor", "more accurate")
     )
 
-    # 17. the PDF now includes the comparison (a second-opinion run is linked to this analysis)
-    pdf2 = await api.client.post(f"{PREFIX}/runs/{run_id}/pdf", headers=api.h(person))
-    assert pdf2.status_code == 200 and len(pdf2.content) > len(pdf.content)
-
-    # 18. negatives: another person is refused on every read and on the PDF, with the not-found of a missing thing
+    # 17. negatives: another person is refused on every read, with the not-found of a missing thing
     other = "other"
     for path in (
         f"/runs/{run_id}/perspectives",
@@ -339,7 +328,6 @@ async def test_the_whole_product_path_end_to_end_with_the_negative_controls(
     ):
         r = await get(s, path, other)
         assert r.status_code == 404, path
-    assert (await api.client.post(f"{PREFIX}/runs/{run_id}/pdf", headers=api.h(s[other]))).status_code == 404
     assert (await start(s, "e2e-key-other", who=other)).status_code == 404
     del owner  # the fixture's own owner is unused here
 

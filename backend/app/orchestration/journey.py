@@ -14,9 +14,9 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
 
-from app.docintel.normalize import NormalizedFact
+from app.docintel.normalize import MedicationDetail, NormalizedFact
 from app.orchestration import clinical_context as cc
-from app.orchestration import image_crosscheck
+from app.orchestration import image_crosscheck, medication_response
 from app.orchestration.conflict_text import restates
 from app.orchestration.contracts import CaseContext
 from app.orchestration.image_evidence import ImageEvidence, definitive_claim, unsupported_image_statement
@@ -52,7 +52,7 @@ MIN_OTHER_SPECIALIST_FINDINGS = 3  # lower-importance points always shown beside
 MAX_HIGH_SPECIALIST_FINDINGS = 16  # a hard ceiling for high-importance groups; overflow is one traceable line
 # Section 5 (missing information) shows at most this many items. Every perspective may list what it wishes it had
 # seen, and 51 of them together would bury the few gaps that matter; the rest are named in one closing line.
-MAX_MISSING_ITEMS = 10
+MAX_MISSING_ITEMS = 5  # only what changes the assessment or blocks a reliable conclusion
 MAX_GAP_PRIORITIES = (
     3  # missing-information lines shown among the priorities (the full list is its own section)
 )
@@ -340,6 +340,11 @@ def _names_of(text: str) -> list[str]:
     return [x.strip() for x in re.split(r",| and ", text) if x.strip()]
 
 
+def _detail_start(f: NormalizedFact) -> str | None:
+    d = f.detail
+    return d.start.text if isinstance(d, MedicationDetail) and d.start is not None else None
+
+
 def _med_key(name: str) -> str:
     return text_key(name).split(" ")[0] if text_key(name) else name.lower()
 
@@ -600,12 +605,15 @@ class _Builder:
                     absent.append(tid)
                     related.append(f"{cap(info.short)}: not in your records")
             concerns: list[str] = []
+            safety: list[str] = []  # only the serious kinds count toward a "potential safety concern" outcome
             first_word = text_key(m.name).split(" ")[0]
             for r in self.reports:
                 for c in medication_concerns(r):
                     stmt = str(c.get("statement", ""))
                     if stmt and first_word in stmt.lower() and not any(similar(stmt, x) for x in concerns):
                         concerns.append(stmt)
+                        if c.get("kind") in _HIGH_CONCERNS:
+                            safety.append(stmt)
             conflict = any(c.kind == "medication" and f.fact_id in c.fact_ids for c in self.ctx.conflicts)
             card = MedCard(
                 id=f"med_{m.fact_ref}",
@@ -641,6 +649,28 @@ class _Builder:
             }
             if concerns:
                 meta["points_raised"] = " ".join(concerns[:2])
+            injury = any(
+                re.search(r"fractur|injur|sprain|tear|dislocat", plain(f.label), re.I)
+                for f in [*self.conditions, *self.symptoms]
+            ) or any(
+                f.category == "imaging_finding" and re.search(r"fractur", f.label, re.I)
+                for f in self.facts.values()
+            )
+            response = medication_response.assess(
+                start=m.start or _detail_start(f),
+                indication=m.indication,
+                facts=list(self.facts.values()),
+                safety_statements=safety,
+                conflicting=conflict,
+                injury_context=injury,
+            )
+            meta["response"] = response.label
+            meta["response_code"] = response.outcome
+            if response.basis:
+                meta["response_basis"] = " ".join(response.basis)
+            if response.limitation:
+                meta["response_limit"] = response.limitation
+            meta["response_note"] = medication_response.DISCLAIMER
             if source == "records" and own_names:
                 meta["note"] = "You did not mention this medicine in your own description."
             if source == "description":
@@ -655,7 +685,7 @@ class _Builder:
                 _node(
                     "med_unread",
                     S_MEDICINES,
-                    "A prescription was uploaded, but its medicine names, doses and timings could not be read with certainty.",
+                    "A prescription was uploaded, but its medicine names, doses and timings could not be read with certainty, so whether the medicines are safe or helping cannot be assessed yet.",
                     "interpretation",
                     [],
                     flag="uncertain",
@@ -753,23 +783,28 @@ class _Builder:
                     )
                 )
                 sym = [s for s in (info.symptoms if info else []) if s in self.symptom_groups]
+                condition_words = {
+                    w for c in self.conditions for w in text_key(c.label).split() if len(w) > 3
+                }
+                about_condition = bool(condition_words & set(text_key(it.name).split()))
+                # A relation is stated ONLY when the case supports it (a documented medicine, a described symptom or a
+                # documented condition). Never a generic association from a background list.
+                relation = None
                 if linked and info:
                     relation = f"Doctors look at it when they review {join(linked)}. {info.why_for_treatment}"
                 elif sym and info:
                     relation = f"You describe {join([_sym_label(s) for s in sym])}. {info.why_for_treatment}"
-                elif info:
-                    relation = info.why_for_treatment
-                else:
-                    relation = "The records do not show how this result relates to your treatment."
+                relevant = bool(it.flag) or relation is not None or about_condition or kind != "lab"
                 meta = {
                     "test": it.name,
                     "result": result,
                     "date": it.date or self._document_date(fact) or "No date in the records",
                     "why": why,
-                    "relation": relation,
                     "quote": fact.snippet,
                     "kind": kind,
                 }
+                if relation is not None:
+                    meta["relation"] = relation
                 if it.reference_range:
                     meta["reference_range"] = it.reference_range
                 # The value and unit exactly as the document states them, so a chart can plot a number without
@@ -787,6 +822,8 @@ class _Builder:
                         [f"test_{it.fact_ref}"],
                     )
                 self.test_rows.append(TestRow(tid, result, it.name, it.fact_ref))
+                if not relevant:
+                    continue  # an unrelated laboratory result is not shown or explained in the patient's report
                 self.add(
                     _node(
                         f"test_{it.fact_ref}",
@@ -1055,35 +1092,7 @@ class _Builder:
                 self.add(p[1])
                 if p[2] is not None:
                     self.issue(*p[2])
-        dropped = [p for p in ordered if id(p) not in kept_ids]
-        if not dropped:
-            return
-        names = [str(p[1].meta.get("short") or p[1].meta.get("item") or "") for p in dropped]
-        shown = [x for x in names if x][:3]
-        more = len(dropped)
-        derived = list(dict.fromkeys(i for p in dropped for i in p[1].derived_from))
-        self.add(
-            _node(
-                "gap_more",
-                S_MISSING,
-                _sentence(
-                    f"{more} more {'detail is' if more == 1 else 'details are'} also missing from your records"
-                    + (f", such as {join(shown)}" if shown else "")
-                ),
-                "interpretation",
-                derived,
-                flag="missing",
-                priority="low",
-                meta={
-                    "item": "Other details",
-                    "short": "other details",
-                    "why": "Fewer reviews raised them, or they matter less for your next conversation.",
-                    "decision": "How completely your doctor can review your case.",
-                    "question": "Are any other details missing from my records that I should bring?",
-                    "raised_by": "A review of your records",
-                },
-            )
-        )
+        # Anything beyond the cap is not listed: a long list of absent details does not help the person.
 
     # ═══ 6. symptoms and treatment ═══
     def symptoms_and_treatment(self) -> None:

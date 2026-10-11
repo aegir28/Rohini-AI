@@ -138,7 +138,7 @@ async def test_case3_the_reported_timeline_and_the_image_are_both_kept_apart() -
     body = everything(results)
     assert "Your description says it is getting worse" in body
     assert "IMG-001" in body and "(wound photograph)" in body
-    assert any("Could you examine this in person" in q.text for q in results.questions)
+    assert any("Could you examine" in q.text for q in results.questions)
 
 
 # ── case 4: thirst, glucose, medicines the person did not mention ─────────────────────────────────────

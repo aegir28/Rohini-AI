@@ -31,10 +31,10 @@ claim. The scenario column is a test scenario, not a permission level.
 
 1. Each user signs in at `/login` (email form), ticks consent, reaches the chat home, signs out.
 2. Each creates its scenario case. User 01 sees none of 02 to 05's cases in the list.
-3. Isolation: with user 01's session, `GET /v1/cases/<id of a case of user 02>` returns 404 and the PDF/report/documents
+3. Isolation: with user 01's session, `GET /v1/cases/<id of a case of user 02>` returns 404 and the report/documents
    endpoints for it also return 404; a direct Supabase REST read of another user's rows returns zero rows.
 4. Upload a synthetic JPEG, PNG, WEBP, HEIC and PDF as user 03; confirm they are accepted (needs the image MIME migration).
-5. Open the report and the PDF; confirm all 51 specialists are accounted for.
+5. Open the report on the website; confirm all 51 specialists are accounted for.
 
 ## Production migrations still to apply (not applied from the build environment)
 

@@ -13,7 +13,7 @@
 | n8n | inspected read-only | 5 active AdvisorAI workflows (updated 2026-10-07) plus an inactive "HMAC Debug Scratch" (recommend deleting after review). The master workflow is data-driven (stage list comes from the backend, no hard-coded stage ids), verifies an HMAC signature, so it is compatible with the 16-stage graph. 24 smoke tests need a local n8n binary and a test DB: **not run** |
 | Hosting-log review | NOT_TESTED | no log access beyond service metadata |
 | Backup/restore, rollback drill | NOT_TESTED | not allowed against the shared project; no staging |
-| Independent penetration test | EXTERNAL_REVIEW_REQUIRED | scope: auth + RLS isolation (IDOR across cases/documents/reports/PDF), signed-URL storage access, HMAC endpoints, upload parsing (PDF/image), prompt-injection through documents, rate limiting, CSP, secrets in bundles |
+| Independent penetration test | EXTERNAL_REVIEW_REQUIRED | scope: auth + RLS isolation (IDOR across cases/documents/reports), signed-URL storage access, HMAC endpoints, upload parsing (PDF/image), prompt-injection through documents, rate limiting, CSP, secrets in bundles |
 | Consent capture | partial | consent timestamp stored at sign-up (`/me`); draft wording only |
 | Case deletion | implemented | deletes files then rows, audited |
 | Data export / correction / account deletion / withdrawal / complaint workflow | NOT built | needs design with counsel; no fake controls added |

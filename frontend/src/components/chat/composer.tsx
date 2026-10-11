@@ -1,5 +1,6 @@
 "use client";
 
+import { FictionalAckCheckbox, useFictionalAck } from "@/features/privacy/fictional-ack";
 import { useEffect, useId, useRef } from "react";
 import { ArrowUp, Paperclip, X } from "lucide-react";
 import { FileKindIcon } from "@/components/medical/file-kind-icon";
@@ -51,6 +52,7 @@ export function Composer({
   const ids = { hint: useId(), err: useId(), file: useId() };
   const area = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const fictional = useFictionalAck(); // files can be attached only after the fictional-data confirmation
 
   // Grow with the text, up to about eight lines.
   useEffect(() => {
@@ -126,6 +128,7 @@ export function Composer({
           className="block max-h-52 min-h-12 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground disabled:opacity-60 sm:text-lg"
         />
         <p id={ids.hint} className="sr-only">Press Enter to send. Press Shift and Enter for a new line.</p>
+        {onFiles && <FictionalAckCheckbox compact />}
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           {onFiles ? (
             <>
@@ -139,7 +142,7 @@ export function Composer({
                 className="sr-only"
                 onChange={(e) => {
                   const list = e.target.files;
-                  if (list && list.length) {
+                  if (fictional && list && list.length) {
                     const check = validateFiles(Array.from(list));
                     check.valid.forEach(rememberPreview);
                     onFiles(check);
@@ -149,7 +152,7 @@ export function Composer({
               />
               <button
                 type="button"
-                disabled={disabled || busy}
+                disabled={disabled || busy || !fictional}
                 onClick={() => picker.current?.click()}
                 aria-label={`Attach reports or medical photos. ${ACCEPT_HINT}, up to ${MAX_FILE_MB} MB each`}
                 className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"

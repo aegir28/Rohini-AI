@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from pydantic import SecretStr
 
+from app.ai import reasoning
 from app.ai.budget import LedgerBudgetGuard
 from app.ai.gateway import GatewayConfig
 from app.ai.probe import run_probe
@@ -153,9 +154,12 @@ async def test_concurrent_calls_from_four_processes_never_exceed_the_budget(
     from app.ai.budget import estimate_input_tokens
     from app.ai.probe import PROBE_SYSTEM, PROBE_USER
 
-    spec_cost = round(
-        estimate_input_tokens(PROBE_SYSTEM + PROBE_USER) * 1.0 + 200 * 2.0
-    )  # worst case of one call (test-fixture prices)
+    # The worst case the gateway reserves for one call (test-fixture prices): the input estimate plus the output
+    # budget it will actually send, which carries the reasoning headroom of the main medium effort (2 x 200).
+    effort = reasoning.effective_effort("synthetic_probe", "synthetic.probe", None)
+    output_budget = reasoning.output_budget(200, effort, 2048)
+    assert effort == "medium" and output_budget == 400
+    spec_cost = round(estimate_input_tokens(PROBE_SYSTEM + PROBE_USER) * 1.0 + output_budget * 2.0)
     per_call = spec_cost * 2  # the reservation covers the schema re-ask too
     contexts = [await ctx(processes[0], make_user) for _ in range(4)]
     spent = await PostgresSpendReader(processes[0]).total_micro_usd()

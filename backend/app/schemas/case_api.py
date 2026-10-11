@@ -48,6 +48,10 @@ class CaseSummary(WireModel):
     title: str | None = None
 
 
+class RenameCaseInput(WireModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
+
 class NewCaseInput(WireModel):
     intent: Intent | None = None
     concern: Concern

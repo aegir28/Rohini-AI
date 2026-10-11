@@ -11,7 +11,6 @@ from collections.abc import Sequence
 from app.orchestration import clinical_context as cc
 from app.orchestration.journey import MedCard, is_sentence_like
 from app.orchestration.journey_models import (
-    S_ISSUES,
     S_MISSING,
     S_RECORDS,
     S_SPECIALISTS,
@@ -23,9 +22,9 @@ from app.orchestration.journey_models import (
 from app.schemas.common import Rank
 
 # Short on purpose: a patient takes a few questions to the visit, not a long list.
-MAX_CURRENT = 5  # the default list is short: 3-5 questions
-MAX_SECOND_HARD = 5
-MAX_CURRENT_HARD = 8  # more only for what is clinically necessary: a disagreement or differing records
+MAX_QUOTE_WORDS = 12
+MAX_TOTAL = 5  # across the whole patient-facing report, both audiences together
+MAX_TOTAL_HARD = 6  # only for what is clinically necessary: a disagreement or differing records
 MUST_KEEP = frozenset({"specialist", "differing_records"})
 MAX_IMAGE_QUESTIONS = 3
 MANY_MEDICINES = 3  # from this many medicines, a question that would repeat per medicine becomes one
@@ -38,7 +37,6 @@ _IMAGE_ASK = {
     "ultrasound": "Could this image be reviewed formally by a doctor who reads such images, and does the area described matter for my care?",
     "unknown": "Could you review this image with me and tell me whether it matters for my care?",
 }
-MAX_SECOND = 3
 MAX_REVIEW_QUOTES = 2  # "One review raised this" questions: only the top few, never one per finding
 
 
@@ -410,13 +408,15 @@ def build_questions(
             and n.id != "spec_counts"
             and not n.id.startswith("spec_")
             and quoted < MAX_REVIEW_QUOTES
+            and len(n.text.split())
+            <= MAX_QUOTE_WORDS  # a long clinical sentence reads too hard as a question
         ):
             quoted += 1
             add(
                 second,
                 1,
                 "specialist",
-                f"One review of my records raised this: “{n.text.rstrip('.')}.” Does it matter in my case, and why?",
+                f"A review of my records noted: “{n.text.rstrip('.')}.” Does this matter for me?",
                 [n.id],
             )
     for n in nodes:
@@ -446,31 +446,29 @@ def build_questions(
             "records and my description, and tell me which parts matter for my care?",
             [n.id for n in image_nodes][:20],
         )
-    anchor = med_ids or [n.id for n in nodes if n.section == S_ISSUES][:1] or [nodes[0].id] if nodes else []
-    add(
-        second,
-        2,
-        "treatment",
-        "Are there any aspects of my current treatment that you would want to review or verify?",
-        anchor,
-    )
-    more = f", for example {_join([_low(s) for s in shown])}" if shown else ""
-    add(
-        second,
-        2,
-        "records_needed",
-        f"What other records would you need to give me a second opinion{more}?",
-        [g.id for g in gaps] or anchor,
-    )
-    current.sort(key=lambda q: q.priority)
-    second.sort(key=lambda q: q.priority)
     del sym_text
-    kept = current[:MAX_CURRENT]
-    room = MAX_CURRENT_HARD - len(kept)
-    # A disagreement or a difference between records is never dropped to meet the short-list target.
-    kept += [q for q in current[MAX_CURRENT:] if q.category in MUST_KEEP][: max(room, 0)]
-    kept_second = second[:MAX_SECOND]
-    kept_second += [q for q in second[MAX_SECOND:] if q.category in MUST_KEEP][
-        : MAX_SECOND_HARD - len(kept_second)
-    ]
-    return kept + kept_second
+    return _select(current, second)
+
+
+def _select(current: list[JourneyQuestion], second: list[JourneyQuestion]) -> list[JourneyQuestion]:
+    """A few genuinely useful questions for the WHOLE report, not per audience.
+
+    One pool, deduplicated across both audiences (a second-opinion question that restates a current-doctor one is
+    dropped). A disagreement between reviews or a difference between records comes first and is never cut to meet the
+    target; everything else competes by priority. Normally at most MAX_TOTAL questions; MUST_KEEP items may take the
+    list up to MAX_TOTAL_HARD."""
+    pool = sorted(
+        [*current, *second],
+        key=lambda q: (q.category not in MUST_KEEP, q.priority, q.audience != "current_doctor"),
+    )
+    picked: list[JourneyQuestion] = []
+    for q in pool:
+        if any(_same(q.text, k.text) for k in picked):
+            continue
+        picked.append(q)
+    must = [q for q in picked if q.category in MUST_KEEP][:MAX_TOTAL_HARD]
+    rest = [q for q in picked if q.category not in MUST_KEEP]
+    kept = must + rest[: max(MAX_TOTAL - len(must), 0)]
+    order = {id(q): i for i, q in enumerate(kept)}
+    # Present in the order the pool ranked them, current-doctor questions before second-opinion ones at equal rank.
+    return sorted(kept, key=lambda q: (q.audience != "current_doctor", order[id(q)]))
