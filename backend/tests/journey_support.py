@@ -7,22 +7,18 @@ without a network call. The words of the scripted answers are test data: they ex
 they are not medical advice."""
 
 import hashlib
-import io
 import json
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from pypdf import PdfReader
-
 from app.agents.registry import SpecialtyRegistry
 from app.ai.types import ModelRequest
 from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.results import RunResults, parse_results
-from app.reports.patient_pdf import build_patient_pdf
 from tests.docs_support import make_pdf
 from tests.image_support import ImageSpec
-from tests.orch_support import DOC, DOC8, Rig, drive, make_rig
+from tests.orch_support import DOC8, Rig, drive, make_rig
 
 OWN8 = "own_desc"
 
@@ -178,9 +174,34 @@ async def run_case(case: Case, *, policy: OrchestrationPolicy | None = None) -> 
     return rig, results
 
 
+SECTION_TITLES = {
+    1: "Your case summary",
+    2: "What your records actually show",
+    3: "Your medicines: what the records say",
+    4: "Tests already in your records",
+    5: "What is missing, and why it matters",
+    6: "Your symptoms and your current treatment",
+    7: "What the specialist reviews found",
+    8: "Important issues to talk about with a doctor",
+    9: "Questions for your current doctor",
+    10: "Questions for a second-opinion doctor",
+    11: "Where this report comes from",
+    12: "What cannot be determined, and safety",
+}
+
+
 def pdf_text(results: RunResults, titles: dict[str, str] | None = None) -> str:
-    pdf = build_patient_pdf(results, titles or {str(DOC): "Case records.pdf"}, case_code="AC-TEST")
-    return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf)).pages)
+    """The report as plain text, exactly the items the website shows (the product generates no PDF report).
+    Kept under its old name so the many tests that read the whole report keep working."""
+    del titles
+    assert results.report is not None
+    lines = [SECTION_TITLES[s.number] for s in results.report.sections]
+    for s in results.report.sections:
+        for i in s.items:
+            lines.append(i.text)
+            lines += [str(v) for v in (i.meta or {}).values()]
+    lines += [q.text for q in results.questions]
+    return "\n".join(lines)
 
 
 def section(results: RunResults, number: int) -> list[Any]:

@@ -106,6 +106,9 @@ const MedicinesSection: FC<{ section: ReportSection }> = ({ section }) => (
               <Field label="How long" value={m.meta?.duration} />
               <Field label="Documented reason" value={m.meta?.reason} tone={m.meta?.reason_documented === "no" ? "warn" : undefined} />
             </div>
+            <Field label="Response so far" value={m.meta?.response} tone={m.meta?.response_code === "safety_concern" ? "warn" : undefined} />
+            <Field label="What this is based on" value={m.meta?.response_basis} />
+            <Field label="Limit" value={m.meta?.response_limit} tone="warn" />
             <Field label="Related results" value={m.meta?.related_results} />
             <Field label="Missing" value={m.meta?.missing} tone="warn" />
             <Field label="Points raised by the reviews" value={m.meta?.points_raised} />
@@ -212,7 +215,7 @@ const QuestionsSection: FC<{ section: ReportSection }> = ({ section }) => (
           <p className="text-[1.05rem] leading-snug"><ImageText text={q.text} /></p>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>{q.meta?.category}</span>
-            {q.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} label="Why this question" describes={q.text} />)}
+            {q.evidenceIds.slice(0, 1).map((id) => <EvidenceChip key={id} itemId={id} label="Evidence" describes={q.text} />)}
           </div>
         </div>
       </li>

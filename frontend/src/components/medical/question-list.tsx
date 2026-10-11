@@ -88,7 +88,7 @@ export function QuestionItem({ question, onChange, index, startHere }: { questio
         <StatusControl question={question} onChange={onChange} />
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           <button type="button" aria-expanded={why} onClick={() => setWhy((w) => !w)} className="text-primary underline-offset-4 hover:underline">
-            {why ? "Hide why" : "Why this question?"}
+            {why ? "Hide evidence" : "Show evidence"}
           </button>
           <button type="button" aria-expanded={noteOpen} onClick={() => setNoteOpen((o) => !o)} className="text-primary underline-offset-4 hover:underline">
             {noteOpen ? "Hide note" : question.note ? "Your note" : "Add a note"}

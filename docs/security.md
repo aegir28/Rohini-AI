@@ -4,7 +4,7 @@
   real medical information. All data shown is fictional."
 - **Identity and isolation**: Supabase Auth (Google OAuth). Every user-path query runs under Row Level Security as the
   verified user (`app_backend` -> `authenticated`, `set_config`). Another person's case, document, timeline, analysis,
-  report, questions, second opinion, comparison or PDF is the same 404 as one that does not exist; this is tested
+  report, questions, second opinion or comparison is the same 404 as one that does not exist; this is tested
   per read path (`test_results_api.py`, `test_api_aliases.py`, `test_report_pdf_api.py`, `test_acceptance_e2e.py`).
 - **System path**: the n8n-facing backend endpoints use a column-limited role (`app_system`) through SECURITY DEFINER
   functions with an empty `search_path`; the reference-evidence table and the metrics functions follow the same pattern

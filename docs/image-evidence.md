@@ -137,7 +137,7 @@ types. Apply it before enabling the new formats; until then WEBP/HEIC/HEIF uploa
 * `tests/unit/test_image_reports.py`: ten fictional end-to-end cases through the whole pipeline, offline: wound,
   skin, X-ray, text + document + image, several images and formats, poor quality, vision failure, a description that
   differs from the photo, medicines + symptoms + photo, almost no information; plus a time-budget case and a
-  text-only non-regression case. Each asserts all 51 specialists ran, traceability, safety, readability, the PDF, and
+  text-only non-regression case. Each asserts all 51 specialists ran, traceability, safety, readability, and
   that no image data is stored or logged.
 * `frontend/src/__tests__/ui/upload-validation.test.ts`: what the picker accepts and the friendly messages.
 

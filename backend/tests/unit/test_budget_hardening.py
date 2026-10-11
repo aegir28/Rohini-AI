@@ -118,7 +118,7 @@ async def test_a_reservation_covers_the_schema_re_ask_so_two_paid_calls_cannot_e
     request_.segments = [
         __import__("app.ai.gateway", fromlist=["x"]).PromptSegment("synthetic text", "free_text")
     ]
-    request_.task = "specialist"
+    request_.task = "extraction"
     with pytest.raises(GatewayError) as refused:
         await gw.invoke(request_)  # one re-ask is allowed, so TWO calls' worth must be reservable
     assert refused.value.code == "total_budget_exceeded" and alpha.requests == []
@@ -134,7 +134,7 @@ async def test_repeated_ambiguous_failures_stop_at_the_budget_and_never_pass_it(
     alpha = FakeProvider([FakeStep(error=ProviderTimeoutError()) for _ in range(50)], name="alpha")
     gw, guard, sink = gateway(alpha, cap, schema_retries=0)
     request_ = request(tier=2)
-    request_.task = "specialist"
+    request_.task = "extraction"
     codes: list[str] = []
     for _ in range(10):
         with pytest.raises(GatewayError) as failed:
@@ -155,7 +155,7 @@ async def test_concurrent_ambiguous_failures_cannot_overshoot_the_budget() -> No
     )
     gw, guard, sink = gateway(alpha, cap, schema_retries=0)
     request_ = request(tier=2)
-    request_.task = "specialist"
+    request_.task = "extraction"
     results = await asyncio.gather(*(gw.invoke(request_) for _ in range(12)), return_exceptions=True)
     reached = [r for r in results if isinstance(r, GatewayError) and r.code == "provider_timeout"]
     refused = [r for r in results if isinstance(r, GatewayError) and r.code == "total_budget_exceeded"]

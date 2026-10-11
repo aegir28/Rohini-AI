@@ -72,13 +72,9 @@ async def test_section_five_is_capped_and_the_rest_is_one_line() -> None:
     nodes = _section5(results)
     meaningful = [n for n in nodes if n.id not in _NOT_COUNTED and not n.id.startswith("syn_")]
     assert len(meaningful) <= MAX_MISSING_ITEMS
-    more = [n for n in nodes if n.id == "gap_more"]
-    assert len(more) == 1
-    assert "more details are also missing from your records" in more[0].text
-    assert more[0].text.count(".") <= 1  # one short line
-    # 22 distinct topics were raised (20 one-offs, the sleep log, one wound-care gap): the rest are counted, not lost
-    dropped = int(more[0].text.split(" ")[0])
-    assert len(meaningful) + dropped >= 22
+    # 22 distinct topics were raised; only the few that matter are listed and no "N more" filler line is added
+    assert not [n for n in nodes if n.id == "gap_more"]
+    assert not any("more details are also missing" in n.text for n in nodes)
 
 
 async def test_the_topic_several_perspectives_raised_ranks_above_the_one_offs() -> None:

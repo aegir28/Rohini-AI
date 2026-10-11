@@ -9,18 +9,19 @@ import { VisualSummary } from "@/components/visuals/visual-summary";
 import { SectionRenderer } from "./section-renderer";
 
 /**
- * The blueprint's 12 fixed sections follow the patient's journey. People see eight calm
- * groups that open on demand. Group → section numbers:
+ * The report has 12 fixed sections on the wire (the stable contract). People see FIVE short parts in this order, then
+ * one closed "how this report was made" group:
+ *   1 what matters, 2 key evidence-backed findings, 3 medicines and response, 4 important unknowns,
+ *   5 a few questions and next discussion points.
+ * Section numbers each group draws from:
  */
 export const REPORT_GROUPS: { key: string; sections: number[]; open?: boolean }[] = [
-  { key: "reportGroup.1", sections: [1, 2], open: true },
-  { key: "reportGroup.2", sections: [3], open: true },
-  { key: "reportGroup.3", sections: [4] },
-  { key: "reportGroup.4", sections: [5] },
-  { key: "reportGroup.5", sections: [6] },
-  { key: "reportGroup.6", sections: [7, 8] },
-  { key: "reportGroup.7", sections: [9, 10], open: true },
-  { key: "reportGroup.8", sections: [11, 12] },
+  { key: "reportGroup.1", sections: [1], open: true },
+  { key: "reportGroup.2", sections: [2, 4, 7], open: true },
+  { key: "reportGroup.3", sections: [3], open: true },
+  { key: "reportGroup.4", sections: [5], open: true },
+  { key: "reportGroup.5", sections: [8, 9, 10], open: true },
+  { key: "reportGroup.6", sections: [6, 11, 12] },
 ];
 
 export function ReportView({ report, caseId }: { report: PatientReport; caseId: string }) {

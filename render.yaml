@@ -35,7 +35,7 @@ services:
       - {key: ADVISORAI_AI_PROVIDER, value: openai}
       - {key: ADVISORAI_OPENAI_SYNTHETIC_ONLY, value: "true"}    # explicit synthetic-data-only opt-in; real data stays refused
       - {key: ADVISORAI_OPENAI_API, value: chat}                 # Chat Completions: the verified path for the project key
-      - {key: ADVISORAI_AI_REASONING_EFFORT, value: none}        # no reasoning tokens (cost); "minimal" is rejected by the API
+      - {key: ADVISORAI_AI_REASONING_EFFORT, value: none}        # the BASELINE for simple tasks only (extraction, routing, questions). Critical clinical calls are raised to at least medium (Interim Doctor: high) in code: backend/app/ai/reasoning.py; "minimal" is rejected by the API
       # AI gateway limits for the 51-specialist canary (docs/canary-51-specialists.md). The provider's real limit is
       # NOT verified from this repository: 12 requests/minute is a conservative share of the 15 RPM that AI Studio
       # showed on 2026-10-07 for the former Gemini free tier. 60 requests/minute with 4 in flight matches the values the

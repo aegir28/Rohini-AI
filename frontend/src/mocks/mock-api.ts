@@ -363,9 +363,6 @@ export const mockApi: AdvisorApi = {
     return r ? r.sc.synthesis : null;
   },
 
-  async downloadReportPdf() {
-    return null; // the PDF is built by the backend; the in-browser prototype has no server
-  },
 
   async getReport(caseId) {
     await delay(280);

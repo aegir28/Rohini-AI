@@ -40,7 +40,7 @@ DISCLAIMER = (
 _EMPTY: dict[int, str] = {
     1: "There was not enough in your records or your description to write a summary.",
     2: "No other findings were found in your uploaded records.",
-    3: "No medicines were found in your records or your description.",
+    3: "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
     4: "No test results were found in your records.",
     5: "No missing information was identified.",
     6: "Your records and your description do not mention symptoms or a treatment plan to compare.",

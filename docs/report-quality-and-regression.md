@@ -87,3 +87,12 @@ they are **pre-existing, not caused by these changes**: the "sampler saw n8n cal
 step list that predates the `evidence_retrieval`/`comparison` stages, a registry-size expectation, and three checks that
 assume one `fact_extraction` call (it is now called twice, once per source). They need their expectations reviewed;
 they were not weakened here. n8n 2.42.6 cannot start in this sandbox (its `isolated-vm` native module fails).
+
+## Stabilization pass (web-only report, evidence-gated medication response)
+
+- **Web-only report.** There is no report PDF: `app/reports`, `POST /runs/{run_id}/pdf` and the frontend download are removed; `test_report_is_web_only.py` and `report-web-only.test.ts` fail if an export path returns. Reading *uploaded* PDF records is unchanged.
+- **Presentation order** (frontend groups over the unchanged 12-section wire contract): what matters, key findings, medicines and response, important unknowns, questions/next points; supporting detail collapsed.
+- **Medication response** (`orchestration/medication_response.py`, deterministic, no model): outcomes `Evidence suggests improvement`, `No clear improvement documented`, `Potential safety concern requiring clinician review`, `Cannot assess with available information`. A response is assessed only with dated or before/after evidence; pain improvement is never reported as healing; unreadable or missing prescriptions are stated as such and never guessed; no start/stop/change advice.
+- **Questions**: at most 5 (hard cap 6) across Interim Doctor, specialists, current-doctor and second-opinion, deduplicated; missing-information items capped at 5; unrelated labs are filtered.
+- **Reasoning policy** (`app/ai/reasoning.py`): critical calls use at least `medium` (Interim Doctor reconciliation `high`), with an output-token budget and an endpoint-compatibility check. Higher effort is not evidence of accuracy. The `render.yaml` baseline `none` for simple tasks is unchanged; nothing was deployed, and behaviour of the real model on the chat route is unverified offline.
+- Release gates are unchanged; OpenAI ZDR remains an unevidenced owner statement; migration `20261017000001` is not applied.

@@ -72,11 +72,6 @@ export interface AdvisorApi {
   getCrossReview(caseId: string): Promise<CrossReviewData | null>;
   getSynthesis(caseId: string): Promise<Synthesis | null>;
   getReport(caseId: string): Promise<PatientReport | null>;
-  /**
-   * The finished report as a PDF (built by the backend from the stored results; no model is called). `null` when there
-   * is no finished report. The mock has no server to build one and answers `null`.
-   */
-  downloadReportPdf(runId: string): Promise<Blob | null>;
   getQuestions(caseId: string): Promise<Question[] | null>;
   updateQuestion(caseId: string, questionId: string, patch: { status?: QuestionStatus; note?: string }): Promise<Question>;
   getTrace(caseId: string, itemId: string): Promise<Trace | null>;

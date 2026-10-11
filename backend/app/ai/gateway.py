@@ -26,6 +26,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ValidationError
 
+from app.ai import reasoning
 from app.ai.budget import BudgetGuard, estimate_input_tokens
 from app.ai.provider import Provider
 from app.ai.ratelimit import RequestLimiter
@@ -120,6 +121,9 @@ class GatewayConfig:
     # Provider request limiter (0 = off): requests per minute across this process, and requests in flight.
     requests_per_minute: int = 0
     max_concurrent_requests: int = 0
+    # The deployment's configured reasoning effort. Critical clinical tasks are raised to at least their floor
+    # (app/ai/reasoning.py) whatever this says; simple tasks keep it.
+    reasoning_effort: str | None = None
 
     def __post_init__(self) -> None:
         if self.data_mode not in ("synthetic_only", "real_data"):
@@ -156,6 +160,7 @@ class AIGateway:
         self._default_provider = default_provider
         self._registry = registry
         self._config = config or GatewayConfig()
+        self._configured_effort = self._config.reasoning_effort
         self._sink = sink
         self._audit = audit
         self.metrics = metrics or AIMetrics()
@@ -305,7 +310,8 @@ class AIGateway:
         ctx = request.context
         usage = Usage()
         attempts = 0
-        max_output = min(request.max_output_tokens, spec.max_output_tokens)
+        effort = reasoning.effective_effort(request.task, request.context.purpose, self._configured_effort)
+        max_output = reasoning.output_budget(request.max_output_tokens, effort, spec.max_output_tokens)
         model_request = ModelRequest(
             model=spec.id,
             messages=messages,
@@ -314,6 +320,7 @@ class AIGateway:
             max_output_tokens=max_output,
             timeout_s=self._config.request_timeout_s,
             images=request.images,
+            reasoning_effort=effort,
         )
         estimate_for_ambiguous: int | None = None
         try:

@@ -14,7 +14,10 @@ floors:
   question_coverage.disagreements: 1.0
   question_coverage.evidence_gaps: 0.0      # gap: evidence gaps do not yet become questions
   question_coverage.medication_issues: 0.3  # gap: a medicine concern that is not a conflict does not yet become a question
-  question_coverage.missing_information: 1.0
+  # Was 1.0 (every missing item had to reach a question). Product decision 2026-10-11: the patient-facing report carries
+  # at most 5 (hard 6) questions across both audiences, and missing items appear in the report's unknowns section instead
+  # of each becoming a question. Disagreements stay at 1.0: a disagreement is never cut to meet the question limit.
+  question_coverage.missing_information: 0.0
   question_coverage.uncertainties: 0.0
   reading_level_compliance: 0.4             # gap: many reports exceed the grade-8 target
   report_constraints: 1.0

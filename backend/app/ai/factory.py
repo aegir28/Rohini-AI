@@ -105,6 +105,7 @@ def build_gateway(
             run_budget_micro_usd=int(settings.ai_run_budget_usd * _MICROS),
             data_mode=settings.data_mode,
             synthetic_test_opt_in=synthetic_opt_in,
+            reasoning_effort=settings.ai_reasoning_effort,
         ),
         sink=sink,
         audit=audit,
