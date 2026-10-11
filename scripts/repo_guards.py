@@ -230,6 +230,47 @@ def check_db_backup(text: str) -> list[str]:
     return problems
 
 
+KEY_SETUP_WORKFLOW = ".github/workflows/backup-key-setup.yml"
+KEY_SETUP_BRANCH = "ops/backup-key-setup"
+_KEY_SETUP_FORBIDDEN = re.compile(
+    r"(?i)netlify|render_|render\.com|supabase_|supabase\s+(?:link|db|projects)|\bnpm\b|\bnpx\b|\bdocker\b|\bcurl\b|\bwget\b|\bgh\s+(?:secret|variable|api)\b"
+    r"|\bgit\s+push\b|pull_request|workflow_dispatch|schedule:"
+)
+
+
+def check_key_setup(text: str) -> list[str]:
+    """The one-time key setup workflow: runs only for one throwaway branch, deploys nothing, and the private key leaves
+    the runner only encrypted with the owner's passphrase."""
+    problems: list[str] = []
+    triggers = re.search(r"(?m)^on:\s*\n((?:[ \t]+.*\n|\n)+)", text)
+    block = triggers.group(1) if triggers else ""
+    keys = re.findall(r"(?m)^  ([a-z_]+):", block)
+    branches = re.findall(r"(?m)^      - (\S+)\s*$", block)
+    if keys != ["push"] or branches != [KEY_SETUP_BRANCH]:
+        problems.append(f"must run only on push to {KEY_SETUP_BRANCH} (found {keys}, {branches})")
+    if not re.search(r"(?m)^permissions:\s*\n\s+contents: read\s*$", text):
+        problems.append("permissions must be contents: read only")
+    for line in text.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        if _KEY_SETUP_FORBIDDEN.search(line):
+            problems.append(f"forbidden in the key setup: {line.strip()[:80]}")
+    secrets_used = set(re.findall(r"secrets\.([A-Za-z0-9_]+)", text))
+    if secrets_used != {"BACKUP_KEY_WRAP_PASSPHRASE"}:
+        problems.append(f"may use only the BACKUP_KEY_WRAP_PASSPHRASE secret (found {sorted(secrets_used)})")
+    if "bash scripts/backup-key-setup.sh" not in text:
+        problems.append("must generate the key with scripts/backup-key-setup.sh")
+    if re.search(r"(?i)AGE-SECRET-KEY|\bcat\s+\S*identity|\bage\s+-d\b|(?<![.\w-])gpg\s+-", text):
+        problems.append("the workflow must not handle or print the private key itself")
+    if not re.search(r"(?m)^\s+retention-days: 3\s*$", text):
+        problems.append("the artifact must be kept for 3 days")
+    uploads = re.findall(r"(?s)uses: actions/upload-artifact@v4\s+with:.*?path: \|\n((?:\s+key-out/\S+\n)+)", text)
+    paths = sorted(p.strip() for block_ in uploads for p in block_.splitlines() if p.strip())
+    if paths != ["key-out/PUBLIC_KEY.txt", "key-out/sevoai-backup-private-key.gpg"]:
+        problems.append("only the passphrase-encrypted private key and the public key may be uploaded")
+    return problems
+
+
 @dataclass(frozen=True, slots=True)
 class Finding:
     rule: str
@@ -279,6 +320,9 @@ def _jwt_role(payload_b64: str) -> str | None:
 def scan(files: dict[str, str]) -> list[Finding]:
     """`files` maps a repository-relative path to its text."""
     findings: list[Finding] = []
+    key_setup = files.get(KEY_SETUP_WORKFLOW)
+    if key_setup is not None:
+        findings.extend(Finding("key-setup", KEY_SETUP_WORKFLOW, 1, p) for p in check_key_setup(key_setup))
     backup = files.get(DB_BACKUP_WORKFLOW)
     if backup is not None:
         findings.extend(Finding("db-backup", DB_BACKUP_WORKFLOW, 1, p) for p in check_db_backup(backup))
@@ -377,7 +421,7 @@ def main(argv: Iterable[str] = ()) -> int:
     if findings:
         print(f"\n{len(findings)} finding(s).", file=sys.stderr)
         return 1
-    print("repo guards: ok (naming, secrets, ai-boundary, cloud-deploy, db-backup, n8n)")
+    print("repo guards: ok (naming, secrets, ai-boundary, cloud-deploy, db-backup, key-setup, n8n)")
     return 0
 
 

@@ -1,0 +1,77 @@
+name: backup-key-setup
+
+# ONE-TIME. Generates the age key pair that encrypts database backups, entirely inside this job, and hands the owner:
+#   * the age PUBLIC key (printed in the run summary; not secret) for the repository variable BACKUP_AGE_PUBLIC_KEY, and
+#   * the PRIVATE key only as a file encrypted with the owner's passphrase (GnuPG AES-256), as a private artifact kept
+#     for 3 days.
+# The plaintext private key lives only in RAM during the job, is never printed or uploaded, and is never stored as a
+# GitHub secret. This workflow builds, publishes and deploys nothing and has no Netlify, Render or Supabase access.
+#
+# Why `push` and not workflow_dispatch: a workflow file can be started by hand only once it exists on the default
+# branch, which would require merging PR #63. It runs ONLY when the throwaway branch below is pushed, so merging it
+# anywhere (including develop) can never run it. It is removed after the owner has saved the key.
+#
+# Needs one temporary ENVIRONMENT secret in `supabase-cloud`: BACKUP_KEY_WRAP_PASSPHRASE (>= 24 characters), which the
+# owner deletes right after the run. See docs/backup-and-restore.md ("Key custody and recovery").
+
+on:
+  push:
+    branches:
+      - ops/backup-key-setup
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-key-setup
+  cancel-in-progress: false
+
+jobs:
+  keygen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: supabase-cloud
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install age and GnuPG
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age gnupg
+          age --version
+
+      - name: Generate the key pair and wrap the private key
+        env:
+          BACKUP_KEY_WRAP_PASSPHRASE: ${{ secrets.BACKUP_KEY_WRAP_PASSPHRASE }}
+          OUT_DIR: key-out
+        run: |
+          set -euo pipefail
+          [ -n "$BACKUP_KEY_WRAP_PASSPHRASE" ] || { echo "::error::Add the temporary environment secret BACKUP_KEY_WRAP_PASSPHRASE in the supabase-cloud environment, then re-run this job."; exit 1; }
+          bash scripts/backup-key-setup.sh 2> key-setup.log
+          cat key-setup.log
+          # Only the encrypted private key and the public key may leave the runner.
+          test "$(ls key-out | grep -vcE '^(sevoai-backup-private-key\.gpg|PUBLIC_KEY\.txt)$')" = "0"
+          {
+            echo "## Backup key setup"
+            echo ""
+            echo "**Public key** (put this in the repository variable \`BACKUP_AGE_PUBLIC_KEY\`):"
+            echo ""
+            echo '```'
+            cat key-out/PUBLIC_KEY.txt
+            echo '```'
+            echo ""
+            echo "Public key sha256 fingerprint: \`$(tr -d '\n' < key-out/PUBLIC_KEY.txt | sha256sum | cut -d' ' -f1)\`"
+            echo ""
+            echo "Download the artifact \`sevoai-backup-private-key-encrypted\` (kept 3 days). It is encrypted with your passphrase."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the passphrase-encrypted private key (private artifact, 3 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sevoai-backup-private-key-encrypted
+          path: |
+            key-out/sevoai-backup-private-key.gpg
+            key-out/PUBLIC_KEY.txt
+          if-no-files-found: error
+          retention-days: 3
