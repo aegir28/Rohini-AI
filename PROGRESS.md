@@ -68,3 +68,31 @@ questions; irrelevant labs explained. All four were fixed in PR #64 (included in
 5. Eval cases + CI job; full verification; deploy notes.
 
 ## Phase log
+
+### Phase 1: gateway, env models, logging (done)
+* `LLM_MODEL_{FINAL,EXTRACT,VISION,SPECIALIST,ROUTER}` resolve through the one gateway (`app/ai/registry.py with_role_models`); an unknown or disabled id is a startup error. Per-call log: stage, model, tokens, latency, cost, schema pass/fail; never document text.
+* Files: `app/ai/{registry,factory,gateway}.py`, `app/core/config.py`, `render.yaml`, `backend/.env.example`, `tests/unit/test_llm_model_roles.py`.
+* Test: `pytest tests/unit/test_llm_model_roles.py`.
+
+### Phase 2: migrations (done, additive only)
+* `supabase/migrations/20261018000001_eval_runs.sql` (owner-only table, no app role can read or write it), rollback `supabase/rollback/20261018000001_eval_runs.down.sql`, pgTAP `14_eval_runs.test.sql`. The case model itself needs no new data table: run artifacts are stored in the existing `analysis_artifacts` (RLS). No existing table or row is touched.
+
+### Phases 3-4: classifier, case model, rule engine (done)
+* New `backend/app/casemodel/` (entities, docmeta, checklist, classify, build, rules R01-R12, packs, adapter) and `registry/rulepacks/`. Image vision prompt v2 adds printed marks without names.
+* Test: `pytest tests/unit/casemodel`. Fixture SEVO-SYN-ACC-001 fires R01, R02, R03, R06 (and R10/R11), glucose is `not_classifiable`.
+
+### Phases 5-7: second-opinion layer, questions, charts, guard, report JSON (done)
+* `second_opinion.py`, `questions.py` (3*safety + 2*impact + 2*specificity + concern - 2*overlap, 5 per doctor, second list opens "I have the full records of my treatment so far..."), `viz.py` (<= 6 chart specs), `guard.py`, `report.py` (`case_report.v3`), new pipeline stage `case_report` (non-critical, after `final_report`), `GET .../results/case-report`.
+* **Decisions / conflicts**: the owner's 2026-10-11 rule (all enabled specialists on every case) stays the default; `SEVOAI_SPECIALIST_PLAN=routed` gives the brief's lean plan (3 + Medication Safety, cap 5). The interim reviewer already runs on the FINAL role model. The new question engine only feeds the new report; the existing question flow is unchanged.
+* **Limits**: Hindi/Hinglish wording of rule text was written by engineers and has not had a native-speaker medical review; chart titles, usual-practice text and questions are English only (the page says so). Rule packs are `clinically_reviewed: false`.
+
+### Phase 8: frontend (done)
+* `src/components/casereport/*`: Case report / Doctor view tabs, English / Hindi / Hinglish and Detailed / Simple (age 9-10) switches from the same JSON, evidence chips that open the exact quote, "Explain this", 11 SVG chart components (range bullets, trend line, swimlane timeline, medicine gantt, symptom line, body map, image viewer with toggleable observations, compare slider, conflict cards, status checklist, 100% stacked bar), copy buttons, emergency banner (112).
+* **No file export anywhere**: the contract has no download/export key, the Print buttons were removed, `@media print` blanks the page with a notice, light watermark with the viewer's name and case id, `Cache-Control: no-store` from the API. A screenshot or a copy of the text cannot be blocked and the page does not claim it can.
+* The image viewer shows observations in words; it draws boxes only when the report carries a box (none yet) and shows the picture only when a short-lived signed URL is supplied (none yet in this version).
+* Test: `cd frontend && npx vitest run src/__tests__/ui/case-report.test.tsx`.
+
+### Phase 9: evaluation (done)
+* 20 synthetic cases (`evals/casemodel/`: orthopaedics, cardiology, diabetes, thyroid, pregnancy, neurology, kidney, paediatrics, dermatology, general) with 1-2 planted errors each, `expected.json`, scorer `backend/app/casemodel/evaluate.py`, CLI `backend/scripts/casemodel_eval.py`, CI `.github/workflows/eval.yml`.
+* Scores: classifier 1.0, extraction 1.0, uncited claims 0, planted caught 20/20 cases (100%), false alarms 0, banned phrases 0, chart correctness 1.0, question relevance 1.0. **Caveat**: the facts are supplied by hand and the cases were written by the same team as the rules, so this is a regression harness, not clinical validation.
+

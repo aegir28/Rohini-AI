@@ -1,0 +1,68 @@
+name: case-model-eval
+
+# Scores the case-model engine (classifier, case builder, rule engine, chart selector, question engine, safety guard)
+# on the 20 synthetic cases in evals/casemodel/. Pure code: no model call, no network, no secret. The scores are posted
+# on the pull request, and the job fails when a gate in backend/app/casemodel/evaluate.py is not met.
+
+on:
+  pull_request:
+    paths:
+      - "backend/app/casemodel/**"
+      - "backend/app/orchestration/**"
+      - "backend/scripts/casemodel_eval.py"
+      - "evals/casemodel/**"
+      - "registry/rulepacks/**"
+      - ".github/workflows/eval.yml"
+  push:
+    branches: [develop]
+    paths:
+      - "backend/app/casemodel/**"
+      - "evals/casemodel/**"
+      - "registry/rulepacks/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  eval:
+    name: case-model eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.22"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked --extra dev --python 3.12
+      - name: Run the evaluation
+        id: run
+        run: |
+          set +e
+          uv run --no-sync python scripts/casemodel_eval.py --json "$RUNNER_TEMP/eval.json" --md "$RUNNER_TEMP/eval.md"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/eval.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Post the scores on the pull request
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- sevoai-case-model-eval -->';
+            const body = marker + '\n' + fs.readFileSync(process.env.RUNNER_TEMP + '/eval.md', 'utf8') +
+              '\n\n_Synthetic cases only. Facts are supplied by hand, so this measures the case builder, rules, charts, questions and safety guard, not a language model._';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const mine = comments.find((c) => c.body && c.body.startsWith(marker));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - name: Fail when a gate is not met
+        if: steps.run.outputs.code != '0'
+        run: exit 1
