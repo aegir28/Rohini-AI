@@ -246,6 +246,14 @@ class Rig:
     usage: Any
 
 
+def test_policy() -> OrchestrationPolicy:
+    """The shipped policy, except that background specialist recovery does not pause between rounds (tests are fast)."""
+    base = OrchestrationPolicy.from_file()
+    data = base.model_dump()
+    data["specialists"]["background_retry_pause_seconds"] = 0
+    return OrchestrationPolicy.model_validate(data)
+
+
 async def make_rig(
     *,
     responders: dict[str, Responder] | None = None,
@@ -301,7 +309,7 @@ async def make_rig(
         store,
         gateway,
         registry,
-        policy or OrchestrationPolicy.from_file(),
+        policy or test_policy(),
         extractor or SignalExtractor.from_file(),
         workflows,
         storage=FakeStorage(
@@ -395,7 +403,7 @@ async def second_opinion_rig(
         store,
         gateway,
         (registry or SpecialtyRegistry.from_file()).with_enabled(set(enabled)),
-        policy or OrchestrationPolicy.from_file(),
+        policy or test_policy(),
         SignalExtractor.from_file(),
         workflows,
         storage=FakeStorage({DOC_B: pdf if pdf is not None else make_pdf([PAGE_B])}),

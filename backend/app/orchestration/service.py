@@ -1217,6 +1217,7 @@ class OrchestrationService:
                 outcome.status != "ok"
                 and self._is_relevant(selected)
                 and self._policy.specialists.background_retry_rounds
+                and _is_recoverable(outcome.reason_code)
             ):
                 # Not written off yet: the collect stage tries this relevant specialist again before it decides.
                 logger.warning(
@@ -2454,6 +2455,14 @@ class OrchestrationService:
         syn = await self._load(run, "synthesis", SynthesisArtifact)
         known = {i.id for i in syn.synthesis.items}
         return comparison.build_comparison(output, known, label_a=a_label, label_b=b_label)
+
+
+def _is_recoverable(code: str | None) -> bool:
+    """A failure worth trying again later: the provider could not answer. An answer that failed a check (invalid or
+    unsafe output), a disabled specialist or an exhausted budget would only fail the same way again."""
+    return bool(code) and (
+        str(code).startswith("provider_") or code in {"retries_exhausted", "stage_deadline_exceeded"}
+    )
 
 
 def _selection(agent_id: str, priority: str, reason: str) -> Any:
