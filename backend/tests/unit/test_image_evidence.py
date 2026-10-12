@@ -362,3 +362,73 @@ def test_image_quality_and_what_limits_it_are_recorded_exactly_as_rated(
         assert ev.observations == [] and ev.limitations[0].startswith("The image quality is insufficient")
     else:
         assert len(ev.observations) == 1
+
+
+# ── printed marks (case report): a bad or partial mark never fails the stage ─────────────────────────────────────
+def _marks_response(**marks: object) -> dict[str, object]:
+    return {
+        "image_type": "xray",
+        "classification_confidence": "high",
+        "quality": {"rating": "adequate", "limitations": []},
+        "observations": [{"text": "The image appears to show two views of a hand.", "confidence": "high"}],
+        "limitations": [],
+        "marks": marks,
+    }
+
+
+def _validated(payload: dict[str, object]):  # type: ignore[no-untyped-def]
+    from app.orchestration import image_evidence as ie
+
+    out = ie.ImageAnalysisOutput.model_validate(payload)  # the shape a provider returns, nulls included
+    return ie.validate(out, image_id="IMG-001", doc_id="d1", mime_type="image/png")
+
+
+def test_marks_with_null_fields_from_a_strict_json_provider_are_kept_without_the_nulls() -> None:
+    ev = _validated(
+        _marks_response(
+            name_present=False,
+            name_initials=None,
+            date_text="14-Sep-2026",
+            side_marker="right",
+            views_visible=None,
+        )
+    )
+    assert ev.marks is not None
+    assert (
+        ev.marks.date_text == "14-Sep-2026"
+        and ev.marks.name_initials is None
+        and ev.marks.views_visible is None
+    )
+
+
+def test_a_bad_mark_is_dropped_and_the_image_evidence_still_validates() -> None:
+    # an unreadable date, a long "name", and a view count are all cleaned; nothing raises
+    ev = _validated(
+        _marks_response(
+            name_present=True,
+            name_initials="123456",
+            date_text="not a date",
+            side_marker="unclear",
+            views_visible=2,
+        )
+    )
+    assert ev.status == "ok" and ev.marks is not None
+    assert ev.marks.name_initials is None and ev.marks.date_text is None and ev.marks.views_visible == 2
+
+
+def test_marks_that_say_nothing_are_not_stored() -> None:
+    ev = _validated(_marks_response(name_present=False, side_marker="unclear"))
+    assert ev.status == "ok" and ev.marks is None
+
+
+def test_an_invalid_marks_object_is_dropped_by_the_builder_not_the_stage(monkeypatch, caplog) -> None:  # type: ignore[no-untyped-def]
+    from app.orchestration import image_evidence as ie
+
+    def boom(**_: object) -> None:
+        raise ValueError("bad")
+
+    monkeypatch.setattr(ie, "ImageMarks", boom)
+    with caplog.at_level("WARNING"):
+        ev = _validated(_marks_response(name_present=True, name_initials="AB", side_marker="left"))
+    assert ev.status == "ok" and ev.marks is None
+    assert "image_marks_invalid" in caplog.text

@@ -369,24 +369,32 @@ def _marks(m: ImageMarksOut | None) -> ImageMarks | None:
     parses as a date, and nothing at all when nothing was read."""
     if m is None:
         return None
-    from app.docintel.dates import parse_date
+    from app.casemodel.docmeta import find_dates
 
     initials = None
     if m.name_present and m.name_initials:
         letters = "".join(re.findall(r"[A-Za-z]", m.name_initials))[:4]
         initials = letters if _INITIALS.match(letters) else None
     date_text = None
-    if m.date_text and parse_date(m.date_text.strip()).known:
+    if m.date_text and find_dates(m.date_text.strip()):
         date_text = m.date_text.strip()[:24]
     if not (m.name_present or date_text or m.views_visible or m.side_marker in ("right", "left")):
         return None
-    return ImageMarks(
-        name_present=m.name_present,
-        name_initials=initials,
-        date_text=date_text,
-        side_marker=m.side_marker,
-        views_visible=m.views_visible,
-    )
+    # A stored contract (WireModel) means "absent", never null: optional fields are left out, not passed as None.
+    fields: dict[str, Any] = {"name_present": m.name_present, "side_marker": m.side_marker}
+    for key, value in (
+        ("name_initials", initials),
+        ("date_text", date_text),
+        ("views_visible", m.views_visible),
+    ):
+        if value is not None:
+            fields[key] = value
+    try:
+        return ImageMarks(**fields)
+    except ValueError:
+        # One bad mark never fails the stage: it is dropped and only a fixed code is logged (no image content).
+        logger.warning("image marks dropped code=image_marks_invalid")
+        return None
 
 
 def transcript_of(out: ImageAnalysisOutput) -> str:
