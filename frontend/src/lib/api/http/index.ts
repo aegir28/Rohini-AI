@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CaseReport } from "@/domain/case-report";
 import { mayUseConfiguredServices } from "@/lib/environment";
 import type { AdvisorApi } from "../types";
 import { ApiError, createHttpClient, type HttpClient } from "./client";
@@ -56,6 +57,7 @@ export const ADVISOR_API_METHODS = [
   "getCrossReview",
   "getSynthesis",
   "getReport",
+  "getCaseReport",
   "getQuestions",
   "updateQuestion",
   "getTrace",
@@ -159,6 +161,7 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     getCrossReview: (caseId) => readResult(results(caseId, "cross-review"), decodeCrossReview),
     getSynthesis: (caseId) => readResult(results(caseId, "synthesis"), decodeSynthesis),
     getReport: (caseId) => readResult(results(caseId, "report"), decodeReport),
+    getCaseReport: (caseId) => readResult(results(caseId, "case-report"), (wire) => wire as CaseReport),
     getQuestions: (caseId) => readResult(results(caseId, "questions"), decodeQuestions),
     async updateQuestion(caseId, questionId, patch) {
       // Only the person's own status and note; the AI's question is never changed.

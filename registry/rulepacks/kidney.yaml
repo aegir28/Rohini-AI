@@ -1,0 +1,26 @@
+id: kidney
+title: Kidney
+clinically_reviewed: false
+match:
+  any_text: [kidney, renal, creatinine, egfr, dialysis, nephro, proteinuria, urea]
+specialists:
+  - who: Nephrologist
+    why: They interpret kidney function trends and medicine safety.
+followups:
+  - id: kidney_function_trend
+    expect: observation_named
+    names: [creatinine, egfr]
+    within_days: 180
+    text: No recent creatinine or eGFR result was found.
+    why: Kidney function is usually followed over time, not judged from one value.
+usual_practice:
+  - topic: Monitoring
+    usual: Kidney function, urine protein and blood pressure are usually followed on a schedule.
+    question: How has my kidney function changed over time, and which medicines need their dose checked against it?
+bring:
+  - All creatinine or eGFR results with dates
+  - Urine test reports and any kidney ultrasound
+  - A list of medicines including pain killers
+red_flags:
+  - pattern: "no urine|passing very little|swelling of face|blood in urine"
+    text: Passing very little urine, new swelling or blood in the urine needs prompt medical attention.

@@ -1,0 +1,69 @@
+{
+ "case_id": "SEVO-SYN-CAR-004",
+ "specialty": "cardiology",
+ "doc_kinds": {
+  "bp_1": "lab",
+  "bp_2": "lab",
+  "bp_3": "lab",
+  "bp_4": "lab"
+ },
+ "must_fire": [
+  {
+   "rule": "R02",
+   "note": "two different patient names across the records"
+  },
+  {
+   "rule": "R12",
+   "note": "two systolic readings on 01 Sep 2026 differ (138 and 171)"
+  }
+ ],
+ "may_fire": [
+  "R02",
+  "R06",
+  "R10",
+  "R11",
+  "R12"
+ ],
+ "charts_required": [
+  "trend_line"
+ ],
+ "charts_forbidden": [],
+ "question_any_of": [
+  [
+   "name",
+   "same person",
+   "which"
+  ]
+ ],
+ "urgent_banner": false,
+ "labs": [
+  {
+   "doc": "bp_1",
+   "name": "Systolic blood pressure",
+   "value": "152",
+   "unit": "mmHg",
+   "status": "high"
+  },
+  {
+   "doc": "bp_2",
+   "name": "Systolic blood pressure",
+   "value": "146",
+   "unit": "mmHg",
+   "status": "high"
+  },
+  {
+   "doc": "bp_3",
+   "name": "Systolic blood pressure",
+   "value": "138",
+   "unit": "mmHg",
+   "status": "high"
+  },
+  {
+   "doc": "bp_4",
+   "name": "Systolic blood pressure",
+   "value": "171",
+   "unit": "mmHg",
+   "status": "high"
+  }
+ ]
+}

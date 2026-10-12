@@ -1,0 +1,37 @@
+id: ortho_fracture
+title: Fracture (finger, hand, wrist and other limb bones)
+clinically_reviewed: false
+match:
+  any_text: [fracture, fractured, broken bone, phalanx, metacarpal, radius, ulna, tibia, fibula, femur, humerus]
+specialists:
+  - who: Orthopaedic surgeon (a hand surgeon for the fingers, hand and wrist)
+    why: A displaced or angulated fracture is usually looked at by a specialist who treats that part of the body, because alignment affects how the part moves once it heals.
+followups:
+  - id: second_imaging_study
+    expect: second_imaging_study
+    min_days_since_injury: 10
+    text: No second X-ray taken after the first one was found in the records.
+    why: A repeat X-ray is how healing and alignment are usually compared with the first picture.
+  - id: follow_up_plan
+    expect: follow_up_plan
+    min_days_since_injury: 7
+    text: No written treatment or follow-up plan was found.
+    why: The records do not say how the fracture is being managed or when it will be reviewed.
+usual_practice:
+  - topic: Alignment and stability
+    usual: The position of the bone fragments is usually described, and checked again after a few days to weeks, because it can change.
+    question: Has the position of the fracture been checked again since the first X-ray, and what did it show?
+  - topic: Support and movement
+    usual: A splint or cast, and when gentle movement starts, are usually decided by how stable the fracture is.
+    question: How stable is the fracture, and when should the finger start moving?
+  - topic: Function
+    usual: Stiffness and reduced bending are common while healing and are usually reviewed.
+    question: Is the limited bending expected at this stage, and is hand therapy part of the plan?
+bring:
+  - The original X-ray films or the disc from the first visit
+  - The most recent X-ray films and report
+  - The prescription or a list of the medicines you were given
+  - Any discharge papers or splint or cast instructions
+red_flags:
+  - pattern: "numb|cold|blue|pale|cannot move|severe pain|pus|fever"
+    text: A numb, cold, pale or blue finger, pus, fever or pain that is getting much worse needs prompt medical attention.

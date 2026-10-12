@@ -169,43 +169,18 @@
   }
 }
 
-/* ── Print: the patient report is meant to be taken to a doctor ── */
+/* ── Print is switched off: a person's health report is shown on the website only. The page is blank with a
+   notice. This is a courtesy, not a lock: it cannot stop a screenshot or a copy of the text. ── */
 @media print {
-  @page {
-    margin: 16mm;
-  }
-  html,
-  body {
-    background: #fff !important;
-    color: #000 !important;
-    font-size: 11pt;
-  }
-  .no-print,
-  [data-no-print] {
+  body > * {
     display: none !important;
   }
-  .print-only {
-    display: block !important;
-  }
-  .paper {
-    box-shadow: none !important;
-    border-color: #ccc !important;
-    break-inside: avoid;
-  }
-  a {
-    color: inherit !important;
-    text-decoration: none !important;
-  }
-  .report-section {
-    break-inside: avoid-page;
-  }
-  /* Collapsed report groups still print */
-  .report-group-body[hidden] {
-    display: block !important;
-  }
-  main {
-    padding: 0 !important;
-    margin: 0 !important;
+  body::before {
+    content: "Printing is turned off for this report. Please open it on the SevoAI website while signed in.";
+    display: block;
+    padding: 24mm 16mm;
+    font-size: 14pt;
+    color: #000;
   }
 }
 

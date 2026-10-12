@@ -1,51 +1,70 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowRight, Printer } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { CaseReportView } from "@/components/casereport/case-report-view";
 import { ResultsGate } from "@/components/case/results-gate";
 import { PageIntro } from "@/components/layout/page-intro";
 import { Legend } from "@/components/medical/legend";
 import { ReportView } from "@/components/report/report-view";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { BRAND } from "@/config/brand";
-import { useReport } from "@/features/case/hooks";
+import { buttonVariants } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/auth-context";
+import { useCaseReport, useReport } from "@/features/case/hooks";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
+/**
+ * The report is shown on this page only. There is no file to download and printing is switched off (see
+ * globals.css); the page carries a light watermark with the viewer's name and the case id.
+ */
 export default function ReportPage() {
   const { caseId } = useParams<{ caseId: string }>();
+  const { user } = useAuth();
   const report = useReport(caseId);
+  const caseReport = useCaseReport(caseId);
+  const [view, setView] = useState<"case" | "full">("case");
+  const hasCase = !!caseReport.data && !caseReport.data.blocked;
   return (
     <>
-      {/* Print-only masthead */}
-      <div className="print-only mb-4 border-b pb-3">
-        <p className="font-heading text-xl">{BRAND.name} · {t("report.title")}</p>
-        <p className="text-sm">Demo on fictional data. {t("disclaimer.short")}</p>
-      </div>
-
-      <PageIntro
-        title={t("report.title")}
-        action={
-          report.data ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" onClick={() => window.print()}>
-                <Printer aria-hidden data-icon="inline-start" /> {t("common.print")}
-              </Button>
-            </div>
-          ) : undefined
-        }
-      >
+      <PageIntro title={t("report.title")}>
         {report.data ? t("report.generated", { date: formatDate(report.data.generatedAt), run: report.data.runId }) : "A plain-language summary of your case."}
       </PageIntro>
-
 
       <ResultsGate query={report} caseId={caseId}>
         {(r) => (
           <div className="space-y-10">
-            <ReportView report={r} caseId={caseId} />
-            <Legend />
+            {hasCase && (
+              <div role="tablist" aria-label="Report version" className="no-print inline-flex rounded-lg border p-0.5">
+                {(
+                  [
+                    ["case", "Case report"],
+                    ["full", "Full AI review"],
+                  ] as const
+                ).map(([key, name]) => (
+                  <button
+                    key={key}
+                    role="tab"
+                    type="button"
+                    aria-selected={view === key}
+                    onClick={() => setView(key)}
+                    className={cn("min-h-9 rounded-md px-3 text-sm font-medium", view === key ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {hasCase && view === "case" && caseReport.data ? (
+              <CaseReportView report={caseReport.data} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
+            ) : (
+              <>
+                <ReportView report={r} caseId={caseId} />
+                <Legend />
+              </>
+            )}
             <div className="no-print border-t pt-10">
               <Link href={`/cases/${caseId}/questions`} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
                 See what to ask your doctors <ArrowRight aria-hidden data-icon="inline-end" />

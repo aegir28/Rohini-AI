@@ -1,0 +1,25 @@
+id: thyroid
+title: Thyroid
+clinically_reviewed: false
+match:
+  any_text: [thyroid, tsh, levothyroxine, goitre, goiter, hypothyroid, hyperthyroid]
+specialists:
+  - who: Endocrinologist
+    why: They manage thyroid hormone levels and any lumps.
+followups:
+  - id: tsh_recent
+    expect: observation_named
+    names: [tsh, thyroid stimulating]
+    within_days: 365
+    text: No recent TSH result was found.
+    why: TSH is the usual way to check that thyroid treatment is at the right level.
+usual_practice:
+  - topic: Monitoring
+    usual: TSH is usually rechecked some weeks after a change of dose and then at regular intervals.
+    question: When was my TSH last checked, and when is the next check?
+bring:
+  - Recent TSH and thyroid hormone reports
+  - Any neck ultrasound report
+red_flags:
+  - pattern: "difficulty swallowing|difficulty breathing|rapid heart|neck swelling"
+    text: Difficulty swallowing or breathing, or a fast uneven heartbeat, needs prompt medical attention.

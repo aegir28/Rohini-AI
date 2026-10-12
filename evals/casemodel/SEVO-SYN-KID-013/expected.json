@@ -1,0 +1,76 @@
+{
+ "case_id": "SEVO-SYN-KID-013",
+ "specialty": "kidney",
+ "doc_kinds": {
+  "cr_1": "lab",
+  "cr_2": "lab",
+  "cr_3": "lab",
+  "k1": "lab",
+  "k2": "lab"
+ },
+ "must_fire": [
+  {
+   "rule": "R09",
+   "note": "a potassium of 98 mmol/L cannot be right as printed"
+  },
+  {
+   "rule": "R12",
+   "note": "two potassium results on the same day disagree"
+  }
+ ],
+ "may_fire": [
+  "R06",
+  "R09",
+  "R10",
+  "R11",
+  "R12"
+ ],
+ "charts_required": [
+  "trend_line"
+ ],
+ "charts_forbidden": [],
+ "question_any_of": [
+  [
+   "potassium",
+   "creatinine"
+  ]
+ ],
+ "urgent_banner": false,
+ "labs": [
+  {
+   "doc": "cr_1",
+   "name": "Creatinine",
+   "value": "1.6",
+   "unit": "mg/dL",
+   "status": "high"
+  },
+  {
+   "doc": "cr_2",
+   "name": "Creatinine",
+   "value": "1.9",
+   "unit": "mg/dL",
+   "status": "high"
+  },
+  {
+   "doc": "cr_3",
+   "name": "Creatinine",
+   "value": "2.3",
+   "unit": "mg/dL",
+   "status": "high"
+  },
+  {
+   "doc": "k1",
+   "name": "Potassium",
+   "value": "98",
+   "unit": "mmol/L",
+   "status": "high"
+  },
+  {
+   "doc": "k2",
+   "name": "Potassium",
+   "value": "4.9",
+   "unit": "mmol/L",
+   "status": "normal"
+  }
+ ]
+}

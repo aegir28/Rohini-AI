@@ -106,6 +106,36 @@ class Settings(BaseSettings):
     # (a stale "none" or "low") is raised to "medium" at startup with a warning, never silently; critical
     # clinical calls are raised further in code (app/ai/reasoning.py). Reasoning tokens bill as output.
     ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "medium"
+    # Per-role model ids (the one place a deployment names a model). Unset = the registry route for the task.
+    # FINAL: reviewer, report, second-opinion. EXTRACT: extraction, verification, questions. VISION: images.
+    # SPECIALIST: the specialist agents. ROUTER: routing aids. Each must be an enabled registry model of the
+    # active provider.
+    # Feature switches for the case-model report (see PROGRESS.md). Both are read at run time.
+    #   SEVOAI_CASE_REPORT      build the case_report.v3 artifact after the report stage (default on).
+    #   SEVOAI_SPECIALIST_PLAN  "policy" keeps registry/orchestration.yaml (default); "routed" plans at most
+    #                           three routed specialists plus Medication Safety (hard cap five).
+    sevoai_case_report: bool = Field(
+        default=True, validation_alias=AliasChoices("SEVOAI_CASE_REPORT", "ADVISORAI_SEVOAI_CASE_REPORT")
+    )
+    sevoai_specialist_plan: Literal["policy", "routed"] = Field(
+        default="policy",
+        validation_alias=AliasChoices("SEVOAI_SPECIALIST_PLAN", "ADVISORAI_SEVOAI_SPECIALIST_PLAN"),
+    )
+    llm_model_final: str | None = Field(
+        default=None, validation_alias=AliasChoices("LLM_MODEL_FINAL", "ADVISORAI_LLM_MODEL_FINAL")
+    )
+    llm_model_extract: str | None = Field(
+        default=None, validation_alias=AliasChoices("LLM_MODEL_EXTRACT", "ADVISORAI_LLM_MODEL_EXTRACT")
+    )
+    llm_model_vision: str | None = Field(
+        default=None, validation_alias=AliasChoices("LLM_MODEL_VISION", "ADVISORAI_LLM_MODEL_VISION")
+    )
+    llm_model_specialist: str | None = Field(
+        default=None, validation_alias=AliasChoices("LLM_MODEL_SPECIALIST", "ADVISORAI_LLM_MODEL_SPECIALIST")
+    )
+    llm_model_router: str | None = Field(
+        default=None, validation_alias=AliasChoices("LLM_MODEL_ROUTER", "ADVISORAI_LLM_MODEL_ROUTER")
+    )
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend
     # environment only, read from the unprefixed GEMINI_API_KEY / GEMINI_MODEL. The model is NOT chosen here:
     # the registry routes it and prices it; GEMINI_MODEL must equal that registry model or no call is sent.

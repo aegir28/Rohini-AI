@@ -1,0 +1,56 @@
+{
+ "case_id": "SEVO-SYN-CAR-003",
+ "specialty": "cardiology",
+ "doc_kinds": {
+  "note": "note",
+  "lab": "lab"
+ },
+ "must_fire": [
+  {
+   "rule": "R09",
+   "note": "a heart rate of 720 bpm is printed"
+  },
+  {
+   "rule": "R06",
+   "note": "medicines are mentioned but no prescription is provided"
+  }
+ ],
+ "may_fire": [
+  "R06",
+  "R09",
+  "R10",
+  "R11"
+ ],
+ "charts_required": [],
+ "charts_forbidden": [],
+ "question_any_of": [
+  [
+   "prescription",
+   "medicine"
+  ]
+ ],
+ "urgent_banner": true,
+ "labs": [
+  {
+   "doc": "lab",
+   "name": "Troponin I",
+   "value": "0.02",
+   "unit": "ng/mL",
+   "status": "normal"
+  },
+  {
+   "doc": "lab",
+   "name": "Heart rate",
+   "value": "720",
+   "unit": "bpm",
+   "status": "high"
+  },
+  {
+   "doc": "lab",
+   "name": "Total cholesterol",
+   "value": "238",
+   "unit": "mg/dL",
+   "status": "high"
+  }
+ ]
+}

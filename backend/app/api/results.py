@@ -180,6 +180,22 @@ async def get_case_report(
 
 
 @router.get(
+    "/case-report",
+    response_model=dict[str, Any],
+    operation_id="getCaseModelReport",
+    summary="The case-model report (case_report.v3) of the case's newest finished analysis",
+    responses=_RESPONSES,
+)
+async def get_case_model_report(
+    case_id: uuid.UUID, user: CurrentUserDep, database: DatabaseDep, request: Request
+) -> dict[str, Any]:
+    results = await _results(request, user, database, case_id, "case-report")
+    if results.case_report is None:
+        raise _no_results()
+    return results.case_report
+
+
+@router.get(
     "/questions",
     response_model=list[Question],
     response_model_exclude_none=True,

@@ -1,0 +1,108 @@
+# PROGRESS: SevoAI upgrade v2 (branch `upgrade/v2`)
+
+Resume rule: read the brief (`sevoai-upgrade-prompt_1.md`) and this file first, then continue from the first phase that
+is not marked done. Synthetic data only. No secret values are written anywhere in this file.
+
+## Phase 0: Audit (done)
+
+### Repo map
+
+| Area | What exists | Size |
+|---|---|---|
+| `backend/` FastAPI (Python 3.12) | AI gateway (`app/ai`), document intelligence (`app/docintel`), orchestration service with 15 stages (`app/orchestration`), 51-specialist registry (`registry/agents.yaml`), journey/report builder (report.v2, 12 sections), safety lint (`app/safety`), audit, storage, workflow engine | ~28.8k lines, ~3.3k tests |
+| `frontend/` Next.js 15 / React 19 / Tailwind 4 / zod | Chat-first UI, report page (A-E groups), question tracker, evidence drawer, custom-SVG visuals (timeline strip, lab trend, evidence cards, review chart, key-findings board, medication panel) | ~16.5k lines, 488 tests |
+| `supabase/` | 24 migrations, 20 tables, RLS + owner columns + composite FKs, 13 pgTAP files (405 assertions) | |
+| `n8n/`, `workflows/`, `registry/` | n8n master workflow reads stage descriptors from the backend; YAML registries for agents, models, prompts, policy | |
+| `evals/` | Harness with 20 synthetic cases, ground-truth contract, gates (ratchet), `run_eval.py`; no model calls; **not run in CI** | |
+| Deploy | Render (`render.yaml`, Docker, auto-deploy off), Netlify (`develop` = production, publishing locked by the owner), Supabase (cloud project, migrations via the manual `supabase-cloud-deploy` workflow) | |
+
+### Brief vs repo
+
+| Brief item | State | Decision |
+|---|---|---|
+| No PDF / no file export (rule 6) | Report PDF code and endpoints were already removed (PR #63). Remaining `pdf` code is reading *uploaded* PDFs (kept). No export endpoint. | Add `no-store` header, print-hide CSS, watermark, a guard test |
+| Models via env, one gateway | One gateway exists, but model ids come from `registry/models.yaml` by tier, not `LLM_MODEL_*` | Add `LLM_MODEL_{FINAL,EXTRACT,VISION,SPECIALIST,ROUTER}` overrides resolved in the gateway; validated against the registry (unknown or disabled id = startup error). Luna's id stays `gpt-6-luna` as supplied by the owner on 2026-10-10 (not re-verified from provider docs: no access to them from here) |
+| Structured output + validate + retry once | Exists (JSON schema mode, Pydantic, `schema_retries`) | Keep |
+| Per-call log: stage, model, tokens, latency, cost, schema pass/fail | Partly (model, tokens, ms, outcome in ledger) | Add stage, cost and schema result to the log line |
+| Case data model with provenance | Verified `NormalizedFact`s with doc/page/quote/confidence exist; no FHIR-like entity layer | New `app/casemodel` package built from existing verified facts |
+| Classifier + authenticity flags | Upload "type" only; no authenticity detection | New deterministic authenticity scan (watermark, "sample"/"synthetic", missing signature/stamp) |
+| Image checklist | Vision observations exist (`image_evidence`), no per-modality checklist | Checklist spec per modality, parsed into `item/answer/view/bbox/agrees_with_report/confidence` |
+| Rule engine R01-R12 | Only record-vs-record conflicts, cross-checks image vs description. No date-order, identity, views, laterality, impossible-value, authenticity or duplicate-test rules | New pure-Python rule engine with unit tests |
+| Router 1-3 specialists (+ Medication Safety) | `plan: all_enabled` runs all 51 on every case (owner's explicit requirement on 2026-10-11); `plan: routed` exists | Keep all 51 as the default; add env switch `SEVOAI_SPECIALIST_PLAN=routed` with a lean cap (max 3 + Medication Safety, hard max 5). **Conflict noted**: the two briefs disagree; the default stays the safer, already-accepted behaviour |
+| Interim reviewer on `LLM_MODEL_FINAL` | Interim Doctor assessment + chunked reconciliation exist (high effort) | Route its tasks via `LLM_MODEL_FINAL` |
+| Second-opinion layer | Partial (second-opinion summary + questions) | New: usual-practice (rule packs), which specialist, what to bring, doctor view |
+| Question engine, 5 + 5 scored | Deterministic 3-5 total (owner's 2026-10-11 brief) | **Conflict noted**: the newest brief wins: scored engine, 5 per doctor when triggers allow, semantic dedupe kept, behind `SEVOAI_QUESTIONS=v2` |
+| Viz engine + specs | Frontend has several fixed visuals; no spec layer | New spec selector (code) + SVG components: range bullets, trend, swimlane, medication gantt, status checklist, conflict cards, stacked bar, image viewer |
+| Safety guard | Output lint (medication directives, doctor verdicts, certainty, diagnosis) + traceability gate | Add guard for dosing, unknown medicine names, new diagnoses, urgent banner, uncertainty badges |
+| Eval harness, 20 cases, CI | Harness + 20 cases exist (`evals/`); no CI job; no rule-engine metrics | Keep `evals/` (better than a new folder), add rule-engine cases incl. SEVO-SYN-ACC-001, metrics, and a CI job |
+
+### Committed secrets scan (working tree + all 251 commits on all branches)
+
+* **No real secret found.** Patterns checked: provider API keys (OpenAI/Anthropic-style `sk-`, Google `AIza`, AWS `AKIA`,
+  GitHub tokens, Slack tokens), PEM private keys, JWT-shaped tokens, age private keys.
+* Working tree: no match.
+* History: matches only in three unit-test files that use obviously fake canary strings
+  (`backend/tests/unit/test_ai_config.py`, `test_openrouter_provider.py`, `test_n8n_cloud_build.py`). They are test
+  fixtures, not credentials.
+* No `.env` / `.pem` / `.key` file was ever committed (history checked for deleted files). `backend/.env.example` and
+  `frontend/.env.example` hold names with empty values. `frontend/src/lib/auth/credentials.ts` is a client-side
+  validation helper (no credential).
+* Repo guard `scripts/repo_guards.py` (secrets rule) passes. Keys live only in Render/Netlify/Supabase settings.
+* Action for the owner: none required. Rotating the Supabase/OpenAI keys is only needed if they were ever pasted into a
+  chat or log outside those dashboards.
+
+### Known weaknesses behind the "inconsistent quality" complaint (from the 2026-10-11 live run)
+
+Specialist lost to a safety-lint rejection with no re-ask; reconciliation overran its output budget; 17 near-duplicate
+questions; irrelevant labs explained. All four were fixed in PR #64 (included in this branch's base).
+
+### Migration plan
+
+1. Gateway env overrides + log fields (no schema change).
+2. `app/casemodel` (entities, authenticity, doc-meta extractor, rules, builder, viz, questions, second-opinion, guard,
+   report builder), all pure code with unit tests.
+3. Pipeline: one new stage `case_report` after `final_report`, behind `SEVOAI_CASE_REPORT` (default off in production
+   until verified), stored as a run artifact (existing RLS table, so no data migration); one additive migration for
+   `eval_runs`.
+4. API `GET /analysis/{run_id}/case-report` (no-store) and the React report tabs.
+5. Eval cases + CI job; full verification; deploy notes.
+
+## Phase log
+
+### Phase 1: gateway, env models, logging (done)
+* `LLM_MODEL_{FINAL,EXTRACT,VISION,SPECIALIST,ROUTER}` resolve through the one gateway (`app/ai/registry.py with_role_models`); an unknown or disabled id is a startup error. Per-call log: stage, model, tokens, latency, cost, schema pass/fail; never document text.
+* Files: `app/ai/{registry,factory,gateway}.py`, `app/core/config.py`, `render.yaml`, `backend/.env.example`, `tests/unit/test_llm_model_roles.py`.
+* Test: `pytest tests/unit/test_llm_model_roles.py`.
+
+### Phase 2: migrations (done, additive only)
+* `supabase/migrations/20261018000001_eval_runs.sql` (owner-only table, no app role can read or write it), rollback `supabase/rollback/20261018000001_eval_runs.down.sql`, pgTAP `14_eval_runs.test.sql`. The case model itself needs no new data table: run artifacts are stored in the existing `analysis_artifacts` (RLS). No existing table or row is touched.
+
+### Phases 3-4: classifier, case model, rule engine (done)
+* New `backend/app/casemodel/` (entities, docmeta, checklist, classify, build, rules R01-R12, packs, adapter) and `registry/rulepacks/`. Image vision prompt v2 adds printed marks without names.
+* Test: `pytest tests/unit/casemodel`. Fixture SEVO-SYN-ACC-001 fires R01, R02, R03, R06 (and R10/R11), glucose is `not_classifiable`.
+
+### Phases 5-7: second-opinion layer, questions, charts, guard, report JSON (done)
+* `second_opinion.py`, `questions.py` (3*safety + 2*impact + 2*specificity + concern - 2*overlap, 5 per doctor, second list opens "I have the full records of my treatment so far..."), `viz.py` (<= 6 chart specs), `guard.py`, `report.py` (`case_report.v3`), new pipeline stage `case_report` (non-critical, after `final_report`), `GET .../results/case-report`.
+* **Decisions / conflicts**: the owner's 2026-10-11 rule (all enabled specialists on every case) stays the default; `SEVOAI_SPECIALIST_PLAN=routed` gives the brief's lean plan (3 + Medication Safety, cap 5). The interim reviewer already runs on the FINAL role model. The new question engine only feeds the new report; the existing question flow is unchanged.
+* **Limits**: Hindi/Hinglish wording of rule text was written by engineers and has not had a native-speaker medical review; chart titles, usual-practice text and questions are English only (the page says so). Rule packs are `clinically_reviewed: false`.
+
+### Phase 8: frontend (done)
+* `src/components/casereport/*`: Case report / Doctor view tabs, English / Hindi / Hinglish and Detailed / Simple (age 9-10) switches from the same JSON, evidence chips that open the exact quote, "Explain this", 11 SVG chart components (range bullets, trend line, swimlane timeline, medicine gantt, symptom line, body map, image viewer with toggleable observations, compare slider, conflict cards, status checklist, 100% stacked bar), copy buttons, emergency banner (112).
+* **No file export anywhere**: the contract has no download/export key, the Print buttons were removed, `@media print` blanks the page with a notice, light watermark with the viewer's name and case id, `Cache-Control: no-store` from the API. A screenshot or a copy of the text cannot be blocked and the page does not claim it can.
+* The image viewer shows observations in words; it draws boxes only when the report carries a box (none yet) and shows the picture only when a short-lived signed URL is supplied (none yet in this version).
+* Test: `cd frontend && npx vitest run src/__tests__/ui/case-report.test.tsx`.
+
+### Phase 9: evaluation (done)
+* 20 synthetic cases (`evals/casemodel/`: orthopaedics, cardiology, diabetes, thyroid, pregnancy, neurology, kidney, paediatrics, dermatology, general) with 1-2 planted errors each, `expected.json`, scorer `backend/app/casemodel/evaluate.py`, CLI `backend/scripts/casemodel_eval.py`, CI `.github/workflows/eval.yml`.
+* Scores: classifier 1.0, extraction 1.0, uncited claims 0, planted caught 20/20 cases (100%), false alarms 0, banned phrases 0, chart correctness 1.0, question relevance 1.0. **Caveat**: the facts are supplied by hand and the cases were written by the same team as the rules, so this is a regression harness, not clinical validation.
+
+
+### Phase 10: verification and release notes
+* Verified on `upgrade/v2` (commit pushed): backend unit + contract suite all pass (4 failures found on the way were fixed: stage count x2, render.yaml guard wording, a `[:5]` slice guard), integration 226 passed / 2 skipped (need Storage API), pgTAP 413 assertions pass on a fresh Postgres 17 with all 25 migrations, ruff/format/mypy clean, repo guards ok, frontend 510+ vitest tests, tsc, eslint, `next build` all clean, case-model eval 20/20 cases and every gate met, `--record` writes one `eval_runs` row.
+* **Smoke test on the fixture**: SEVO-SYN-ACC-001 through the real scripted pipeline (`tests/unit/test_case_report_stage.py`) and through the eval. A live run with the real model provider was NOT done here (it needs the owner's keys and costs money).
+* **Not merged to `develop`**: the merge was blocked by the environment's permission check, so it is left for the owner. `upgrade/v2` includes PR #64's commits (it was branched from them).
+* Not done by me, owner-controlled: Render deploy (auto-deploy is off; a workspace must be chosen), Netlify publish (locked), applying `20261018000001_eval_runs.sql` to Supabase (use the `supabase-cloud-deploy` workflow, dry run first; it only adds one table and has a rollback).
+
+#### Settings to check
+* Render: nothing is required (`SEVOAI_CASE_REPORT` defaults to on). Optional: `LLM_MODEL_FINAL` etc. `SEVOAI_SPECIALIST_PLAN=routed` is NOT set, so all enabled specialists still run.
+* Netlify / Supabase: no new variables. Supabase: apply the one additive migration only if you want `eval_runs`; the report does not need it.

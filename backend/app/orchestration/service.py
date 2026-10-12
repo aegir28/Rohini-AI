@@ -35,6 +35,11 @@ from app.agents.validate import (
 )
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
+from app.casemodel.adapter import sources as case_sources
+from app.casemodel.build import build_case
+from app.casemodel.report import build_report as build_case_report
+from app.casemodel.rules import run_rules
+from app.core.config import get_settings
 from app.core.logging import exception_summary
 from app.docintel.contracts import (
     DocumentText,
@@ -202,6 +207,8 @@ class StageError(Exception):
 
 
 Outcome = tuple[str, str | None, dict[str, int], dict[str, bool]]
+LEAN_MAX_ROUTED = 3  # SEVOAI_SPECIALIST_PLAN=routed: routed specialists, before Medication Safety is added
+LEAN_HARD_CAP = 5
 SingleFn = Callable[[RunRecord, StageDef], Awaitable[Outcome]]
 PlanFn = Callable[[RunRecord, StageDef], Awaitable[list[FanoutItem]]]
 ItemFn = Callable[[RunRecord, StageDef, str], Awaitable[tuple[str, str | None, bool]]]
@@ -301,6 +308,7 @@ class OrchestrationService:
             "interim_comparison": Handler(single=_plain(self._interim_comparison)),
             "personalized_questions": Handler(single=_plain(self._questions)),
             "final_report": Handler(single=_plain(self._final_report)),
+            "case_report": Handler(single=_plain(self._case_report)),
             "second_opinion_compare": Handler(single=_plain(self._second_opinion_compare)),
             "checkpoint": Handler(single=_plain(self._checkpoint)),
         }
@@ -1006,7 +1014,9 @@ class OrchestrationService:
             max_active_agents=self._policy.limits.max_active_agents,
         )
         decision = await router.route(RouterInput(case=ctx.case))
-        if self._policy.specialists.plan == "all_enabled":
+        if get_settings().sevoai_specialist_plan == "routed":
+            decision = self._plan_lean(decision)
+        elif self._policy.specialists.plan == "all_enabled":
             decision = self._plan_all_enabled(decision)
         if not decision.plan.selected:
             raise StageError("no_specialist_selected")
@@ -1020,6 +1030,24 @@ class OrchestrationService:
             "routing_plan.v1",
         )
         return "ok", None, {"selected": len(decision.plan.selected)}, {}
+
+    def _plan_lean(self, decision: RoutingDecision) -> RoutingDecision:
+        """SEVOAI_SPECIALIST_PLAN=routed: the router's top three, plus Medication Safety, never more than five."""
+        chosen = list(decision.plan.selected[:LEAN_MAX_ROUTED])
+        med = next((s for s in self._reg.specs() if s.enabled and s.extension == "medication_review"), None)
+        if med is not None and all(c.specialist != med.id for c in chosen):
+            chosen.append(
+                RoutingSelection(specialist=med.id, priority="optional", reason="Medication safety review.")
+            )
+        chosen = chosen[:LEAN_HARD_CAP]
+        kept = {c.specialist for c in chosen}
+        plan = decision.plan.model_copy(
+            update={
+                "selected": chosen,
+                "not_selected": [n for n in decision.plan.not_selected if n.name not in kept],
+            }
+        )
+        return RoutingDecision(plan=plan, trace=[*decision.trace, f"plan routed: {len(chosen)} specialists"])
 
     def _plan_all_enabled(self, decision: RoutingDecision) -> RoutingDecision:
         """Every enabled specialist that meets the minimum capability gets its own work item, in registry order.
@@ -2276,6 +2304,33 @@ class OrchestrationService:
         return "ok", None, {}, {}
 
     # ═══ read side (owner API) ═══════════════════════════════════════════════════════════════════════
+    async def _case_report(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
+        """The case-model report (code only, no model call). Optional: its failure never fails the run."""
+        if not get_settings().sevoai_case_report:
+            return "skipped", "disabled", {}, {}
+        ctx = await self._load(run, "case_context", CaseContext)
+        inputs = await self._inputs(run)
+        texts: dict[str, DocumentText] = {}
+        for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
+            texts[art.key] = DocumentText.model_validate(art.payload)
+        types = {str(d.id): str(d.type) for d in inputs.documents}
+        docs, facts, own = case_sources(ctx.facts, texts, types, await self._images(run))
+        case = run_rules(build_case(str(run.case_id), docs, facts, own))
+        source_text = "\n".join([*(d.text for d in docs), own])
+        built = build_case_report(case, source_text=source_text)
+        await self._store.put_artifact(run.id, "case_report", "-", "case_report.v3", "ok", built)
+        guard = built["guard"]
+        return (
+            "ok" if guard["status"] != "blocked" else "unavailable",
+            None if guard["status"] != "blocked" else "case_report_blocked",
+            {
+                "alerts": len(built["alerts"]),
+                "visuals": len(built["visuals"]),
+                "removed": sum(guard["removed"].values()),
+            },
+            {},
+        )
+
     async def final_report(self, run_id: uuid.UUID) -> PatientReport | None:
         art = await self._store.get_artifact(run_id, "report")
         return PatientReport.model_validate(art.payload) if art else None

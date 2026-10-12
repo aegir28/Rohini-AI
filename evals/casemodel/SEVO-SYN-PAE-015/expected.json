@@ -1,0 +1,42 @@
+{
+ "case_id": "SEVO-SYN-PAE-015",
+ "specialty": "paediatrics",
+ "doc_kinds": {
+  "note": "note",
+  "lab": "lab"
+ },
+ "must_fire": [
+  {
+   "rule": "R09",
+   "note": "a temperature of 410 C is printed"
+  },
+  {
+   "rule": "R06",
+   "note": "syrup/medicines mentioned with no prescription"
+  }
+ ],
+ "may_fire": [
+  "R06",
+  "R09",
+  "R10",
+  "R11"
+ ],
+ "charts_required": [],
+ "charts_forbidden": [],
+ "question_any_of": [
+  [
+   "prescription",
+   "medicine"
+  ]
+ ],
+ "urgent_banner": true,
+ "labs": [
+  {
+   "doc": "lab",
+   "name": "Temperature",
+   "value": "410",
+   "unit": "C",
+   "status": "high"
+  }
+ ]
+}

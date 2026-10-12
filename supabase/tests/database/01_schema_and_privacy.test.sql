@@ -8,7 +8,7 @@ select tables_are(
   'public',
   array['profiles', 'patients', 'cases', 'documents', 'document_pages', 'medical_records', 'facts',
         'timeline_events', 'medications', 'lab_results', 'diagnoses', 'procedures',
-        'workflow_runs', 'workflow_steps', 'model_usage', 'analysis_artifacts', 'ai_budget_reservations', 'question_states', 'reference_chunks', 'audit_logs'],
+        'workflow_runs', 'workflow_steps', 'model_usage', 'analysis_artifacts', 'ai_budget_reservations', 'question_states', 'reference_chunks', 'audit_logs', 'eval_runs'],
   'public schema has exactly the expected tables'
 );
 
