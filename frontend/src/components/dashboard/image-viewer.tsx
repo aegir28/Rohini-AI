@@ -23,6 +23,7 @@ export function ImageViewer({ spec }: { spec: VizSpec }) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [boxes, setBoxes] = useState(true);
+  const [retried, setRetried] = useState(false);
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ dist: number; zoom: number } | null>(null);
@@ -86,7 +87,18 @@ export function ImageViewer({ spec }: { spec: VizSpec }) {
           >
             <div className="absolute inset-0" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: "center" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={spec.alt_text} draggable={false} className="size-full object-contain" />
+              <img
+                src={url}
+                alt={spec.alt_text}
+                draggable={false}
+                className="size-full object-contain"
+                onError={() => {
+                  // the short-lived address may have expired: ask for a fresh one once, then fall back to words
+                  if (retried || !docId) return setUrl(null);
+                  setRetried(true);
+                  api.getDocumentViewUrl(caseId, docId).then(setUrl).catch(() => setUrl(null));
+                }}
+              />
               {boxes && (
                 <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
                   {boxed.map((o, i) => (
@@ -104,13 +116,13 @@ export function ImageViewer({ spec }: { spec: VizSpec }) {
           </div>
         </div>
       ) : (
-        <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">The picture is not shown here. What the AI said it appears to show is below.</p>
+        <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">Your picture could not be shown here. What the AI said it appears to show is below.</p>
       )}
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={boxes} onChange={(e) => setBoxes(e.target.checked)} /> Show AI observations
       </label>
       {boxes && (
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <ul className="list-disc space-y-1 pl-5 text-base" data-testid="image-observations">
           {d.observations.map((o, i) => (
             <li key={i}>{o.text}</li>
           ))}

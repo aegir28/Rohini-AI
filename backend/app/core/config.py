@@ -106,6 +106,10 @@ class Settings(BaseSettings):
     # (a stale "none" or "low") is raised to "medium" at startup with a warning, never silently; critical
     # clinical calls are raised further in code (app/ai/reasoning.py). Reasoning tokens bill as output.
     ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "medium"
+    # Speed knobs, both "medium" (today's behaviour) until the owner lowers them. Only these two call groups
+    # may go lower than medium; the Interim Doctor stays "high" (see app/ai/reasoning.py).
+    ai_reasoning_effort_specialist: Literal["low", "medium", "high"] = "medium"
+    ai_reasoning_effort_translate: Literal["low", "medium", "high"] = "medium"
     # Per-role model ids (the one place a deployment names a model). Unset = the registry route for the task.
     # FINAL: reviewer, report, second-opinion. EXTRACT: extraction, verification, questions. VISION: images.
     # SPECIALIST: the specialist agents. ROUTER: routing aids. Each must be an enabled registry model of the

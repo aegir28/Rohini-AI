@@ -57,9 +57,17 @@ def floor_for(task: str, purpose: str = "") -> str:
     return max((TASK_FLOOR.get(task, "none"), PURPOSE_FLOOR.get(purpose, "none")), key=lambda e: RANK[e])
 
 
-def effective_effort(task: str, purpose: str, configured: str | None) -> str | None:
+def effective_effort(
+    task: str, purpose: str, configured: str | None, lowered: dict[str, str] | None = None
+) -> str | None:
     """The effort to send for this call: the highest of the configured value, the task floor and the main
-    default (medium). Never lower than medium, so it is always sent."""
+    default (medium). Never lower than medium, so it is always sent, unless the owner lowered this exact call
+    group on purpose (`lowered`, keyed "specialist" or "translate", values low|medium|high)."""
+    if lowered:
+        # The Interim Doctor's steps are never in these two groups, so they always keep their "high" floor.
+        key = "specialist" if task == "specialist" else "translate" if purpose == "report.translate" else None
+        if key and lowered.get(key) in ("low", "medium", "high"):
+            return lowered[key]
     base = configured if configured in RANK else MAIN_EFFORT
     floor = floor_for(task, purpose)
     best = max((base, floor, MAIN_EFFORT), key=lambda e: RANK[e])

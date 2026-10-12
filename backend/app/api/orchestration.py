@@ -82,11 +82,16 @@ async def get_report(run_id: uuid.UUID, user: CurrentUserDep, request: Request) 
     "/analysis/{run_id}/case-report",
     response_model=dict[str, Any],
     operation_id="getRunCaseReport",
-    summary="The case-model report (case_report.v3) of a run",
+    summary="The case-model report (case_report.v3) of a run; its early preview while the run is still going",
     responses={404: {"description": "No case report for this run (yet)."}},
 )
 async def get_run_case_report(run_id: uuid.UUID, user: CurrentUserDep, request: Request) -> dict[str, Any]:
-    payload = await _starter(request).report(user, run_id, "case_report")
+    starter = _starter(request)
+    payload = await starter.report(user, run_id, "case_report")
+    if payload is None:
+        # While the analysis is still running, the checked report built from the case alone (the cards, short
+        # points, charts and questions) is already there: it is shown early and replaced by the final one.
+        payload = await starter.report(user, run_id, "case_report_preview")
     if payload is None:
         raise AppError(ErrorCode.RUN_NOT_FOUND, "No case report for this run yet.", status_code=404)
     return dict(payload)

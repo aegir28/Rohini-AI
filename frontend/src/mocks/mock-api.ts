@@ -414,6 +414,14 @@ export const mockApi: AdvisorApi = {
     return { ...(sampleCaseReport as unknown as CaseReport), case_id: r.c.id };
   },
 
+  async getRunCaseReport(runId) {
+    await delay(200);
+    // The demo shows the same synthetic dashboard a few seconds in, so the progressive screen can be seen.
+    const rec = store().runs[runId];
+    if (!rec || Date.now() - rec.startedAt < 4000) return null;
+    return { ...(sampleCaseReport as unknown as CaseReport), case_id: rec.caseId };
+  },
+
   async getQuestions(caseId) {
     await delay();
     const r = requireResults(caseId);

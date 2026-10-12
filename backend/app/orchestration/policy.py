@@ -19,7 +19,7 @@ class _Strict(BaseModel):
 
 class Limits(_Strict):
     max_active_agents: Annotated[int, Field(ge=1, le=50)]
-    max_parallel_agents: Annotated[int, Field(ge=1, le=20)]
+    max_parallel_agents: Annotated[int, Field(ge=1, le=51)]
     min_specialists_for_cross_review: Annotated[int, Field(ge=1, le=10)]
     max_documents: Annotated[int, Field(ge=1, le=100)]
 

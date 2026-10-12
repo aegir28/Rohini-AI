@@ -11,6 +11,9 @@ describe("content security policy", () => {
   it("allows connections only to itself, the configured API and the configured auth project", () => {
     expect(directive("connect-src")).toBe("connect-src 'self' https://api.example.test https://proj.supabase.example.test");
   });
+  it("lets pictures load from the storage project (signed X-ray and photo addresses) and nowhere else", () => {
+    expect(directive("img-src")).toBe("img-src 'self' data: blob: https://proj.supabase.example.test");
+  });
   it("forbids eval, plugins, framing, foreign forms and a changed base", () => {
     expect(csp).not.toContain("unsafe-eval");
     expect(directive("object-src")).toBe("object-src 'none'");

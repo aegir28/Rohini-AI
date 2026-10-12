@@ -61,6 +61,7 @@ export const ADVISOR_API_METHODS = [
   "getSynthesis",
   "getReport",
   "getCaseReport",
+  "getRunCaseReport",
   "getQuestions",
   "updateQuestion",
   "getTrace",
@@ -180,6 +181,10 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     getSynthesis: (caseId) => readResult(results(caseId, "synthesis"), decodeSynthesis),
     getReport: (caseId) => readResult(results(caseId, "report"), decodeReport),
     getCaseReport: (caseId) => readResult(results(caseId, "case-report"), (wire) => wire as CaseReport),
+    async getRunCaseReport(runId) {
+      const wire = await orNull(client.request("GET", `/analysis/${enc(runId)}/case-report`), ["RUN_NOT_FOUND"]);
+      return wire === null ? null : (wire as CaseReport);
+    },
     getQuestions: (caseId) => readResult(results(caseId, "questions"), decodeQuestions),
     async updateQuestion(caseId, questionId, patch) {
       // Only the person's own status and note; the AI's question is never changed.

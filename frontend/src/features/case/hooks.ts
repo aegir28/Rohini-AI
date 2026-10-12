@@ -23,6 +23,12 @@ export const useCrossReview = (id: string) => useQuery(`review:${id}`, () => api
 export const useSynthesis = (id: string) => useQuery(`synthesis:${id}`, () => api.getSynthesis(id));
 export const useReport = (id: string) => useQuery(`report:${id}`, () => api.getReport(id));
 export const useCaseReport = (id: string) => useQuery(`case-report:${id}`, () => api.getCaseReport(id));
+/** The report built from the case alone, while the analysis is still running: polled until it appears, then kept. */
+export const useRunCaseReport = (runId: string | undefined, enabled: boolean) =>
+  useQuery(`run-case-report:${runId ?? "none"}`, () => (runId ? api.getRunCaseReport(runId) : Promise.resolve(null)), {
+    enabled: enabled && !!runId,
+    refetchInterval: (report) => (report ? false : 4000),
+  });
 export const useQuestions = (id: string) => useQuery(`questions:${id}`, () => api.getQuestions(id));
 export const useComparison = (id: string) => useQuery(`comparison:${id}`, () => api.getComparison(id));
 

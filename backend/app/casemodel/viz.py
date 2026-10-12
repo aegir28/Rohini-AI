@@ -10,6 +10,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.casemodel.entities import CaseModel, Observation
+from app.casemodel.names import plain_name, short_points
 
 VizType = Literal[
     "range_bullets",
@@ -240,7 +241,7 @@ def _timeline(case: CaseModel, vid: Any) -> list[VizSpec]:
                     "id": d.id,
                     "lane": lane,
                     "date": d.doc_date,
-                    "label": d.title or d.doc_type.replace("_", " "),
+                    "label": plain_name(d).removeprefix("your "),
                     "precision": "day",
                     "tolerance_days": 0,
                     "source": d.source,
@@ -328,6 +329,7 @@ def _conflicts(case: CaseModel, vid: Any) -> list[VizSpec]:
 def _images(case: CaseModel, vid: Any) -> list[VizSpec]:
     out: list[VizSpec] = []
     for img in [s for s in case.imaging if s.is_image][:3]:
+        points = short_points(img.findings)
         out.append(
             VizSpec(
                 viz_id=vid(),
@@ -336,10 +338,10 @@ def _images(case: CaseModel, vid: Any) -> list[VizSpec]:
                 takeaway="AI observation, needs clinician confirmation: it shows how the image appears, not what caused it.",
                 series=[VizSeries(entity_ids=[img.id], label=img.modality)],
                 priority=2,
-                alt_text="; ".join(img.findings) or "No observations were recorded for this image.",
+                alt_text=". ".join(points) or "No observations were recorded for this image.",
                 data={
                     "doc_id": img.doc_id,
-                    "observations": [{"text": t, "bbox": None} for t in img.findings],
+                    "observations": [{"text": t, "bbox": None} for t in points],
                     "checklist": [c.model_dump() for c in img.checklist],
                 },
             )
@@ -573,7 +575,14 @@ def _bars(case: CaseModel, vid: Any) -> list[VizSpec]:
             obs = [o for o in case.observations if o.id in d.related and o.value_num is not None]
             if len(obs) >= 2:
                 bars = [
-                    {"id": o.id, "label": o.doc_id or o.id, "value": o.value_num, "entity_ids": [o.id, d.id]}
+                    {
+                        "id": o.id,
+                        "label": plain_name(doc).removeprefix("your ")
+                        if (doc := case.doc(o.doc_id))
+                        else o.name,
+                        "value": o.value_num,
+                        "entity_ids": [o.id, d.id],
+                    }
                     for o in obs[:4]
                 ]
                 out.append(

@@ -93,7 +93,7 @@ class FanoutPlan(WireModel):
     run_id: Id
     stage: Id
     items: list[FanoutItem]
-    max_parallel: Annotated[int, Field(ge=1, le=20)]
+    max_parallel: Annotated[int, Field(ge=1, le=51)]
 
 
 class ItemResult(WireModel):

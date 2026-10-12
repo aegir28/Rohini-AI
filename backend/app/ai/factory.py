@@ -127,6 +127,10 @@ def build_gateway(
             data_mode=settings.data_mode,
             synthetic_test_opt_in=synthetic_opt_in,
             reasoning_effort=settings.ai_reasoning_effort,
+            lowered_effort=(
+                ("specialist", settings.ai_reasoning_effort_specialist),
+                ("translate", settings.ai_reasoning_effort_translate),
+            ),
         ),
         sink=sink,
         audit=audit,

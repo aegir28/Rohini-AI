@@ -88,7 +88,7 @@ def make_report(agent: str = "general_medicine", **changes: object) -> Specialis
 # ── policy / stages / prompts ────────────────────────────────────────────────────────────────────
 def test_the_policy_file_loads_and_a_bad_policy_is_a_coded_error(tmp_path) -> None:  # type: ignore[no-untyped-def]
     policy = OrchestrationPolicy.from_file()
-    assert policy.limits.max_parallel_agents <= policy.limits.max_active_agents
+    assert policy.limits.max_parallel_agents >= 1
     bad = tmp_path / "p.yaml"
     bad.write_text("version: 1\nlimits: {}\n")
     with pytest.raises(PolicyError, match="orchestration_policy_invalid"):

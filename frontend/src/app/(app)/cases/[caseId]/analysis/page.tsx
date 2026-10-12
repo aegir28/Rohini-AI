@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowRight, ChevronRight, FastForward, RefreshCcw } from "lucide-react";
 import { PageIntro } from "@/components/layout/page-intro";
 import { EmptyState, ErrorState, LoadingState } from "@/components/medical/states";
+import { ProgressiveReport } from "@/components/medical/progressive-report";
 import { RunProgress } from "@/components/medical/run-progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useCase, useCrossReview, useRun } from "@/features/case/hooks";
@@ -76,6 +77,7 @@ export default function AnalysisPage() {
         </PageIntro>
 
         <RunProgress run={r} />
+        {r.status === "running" && <ProgressiveReport runId={c.data?.runId} caseId={caseId} />}
         {r.status === "failed" && (
           <div className="mt-4 flex justify-center">
             <Button size="lg" className="rounded-2xl" onClick={retry} disabled={busy}><RefreshCcw aria-hidden data-icon="inline-start" /> Try again</Button>

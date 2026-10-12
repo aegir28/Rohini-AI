@@ -84,6 +84,8 @@ export interface AdvisorApi {
   getReport(caseId: string): Promise<PatientReport | null>;
   /** GET /cases/{id}/results/case-report: the case-model report (case_report.v3), or null when there is none. */
   getCaseReport(caseId: string): Promise<CaseReport | null>;
+  /** GET /analysis/{run}/case-report: the final case report, or its early preview while the run is going, or null. */
+  getRunCaseReport(runId: string): Promise<CaseReport | null>;
   getQuestions(caseId: string): Promise<Question[] | null>;
   updateQuestion(caseId: string, questionId: string, patch: { status?: QuestionStatus; note?: string }): Promise<Question>;
   getTrace(caseId: string, itemId: string): Promise<Trace | null>;

@@ -72,3 +72,14 @@ async def test_the_fixture_run_shows_every_required_finding_as_a_short_point() -
     assert [c["id"] for c in report["cards"]] == ["problem", "status", "discuss", "tests"]
     assert report["lang"] == "en"
     assert any(v["type"] == "bar_compare" for v in report["visuals"])  # 3 vs 2 views as two bars
+
+
+async def test_the_preview_is_stored_early_and_the_final_report_matches_it() -> None:
+    """The report built from the case alone is stored as a preview (the dashboard shows it while the specialists
+    run); the stage that follows only collects it, so both hold the same checked content."""
+    rig, _ = await run_case(golden_case())
+    arts = {kind: a for (rid, kind, _k), a in rig.store.artifacts.items() if rid == rig.run_id}
+    assert "case_report_preview" in arts and "case_report" in arts
+    preview, final = arts["case_report_preview"].payload, arts["case_report"].payload
+    assert preview["bullets"] == final["bullets"] and preview["cards"] == final["cards"]
+    assert preview["guard"]["status"] == final["guard"]["status"]

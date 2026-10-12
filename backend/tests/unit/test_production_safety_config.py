@@ -60,7 +60,7 @@ def test_the_request_rate_stays_under_the_reported_provider_limit_and_matches_th
     assert POLICY.limits.max_parallel_agents <= concurrent, (
         "n8n never starts more items than requests may fly"
     )
-    assert POLICY.limits.max_parallel_agents == 6
+    assert POLICY.limits.max_parallel_agents == 26  # two batches for the 51 specialists
 
 
 def test_the_canary_environment_is_a_valid_configuration() -> None:

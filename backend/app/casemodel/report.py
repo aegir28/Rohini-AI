@@ -12,6 +12,7 @@ from app.casemodel import docmeta
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
 from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
+from app.casemodel.names import plain_name, scrub_tree, short_points
 from app.casemodel.packs import RulePack
 from app.casemodel.questions import SECOND_OPINION_OPENER, build_questions
 from app.casemodel.second_opinion import build_second_opinion, doctor_view
@@ -89,7 +90,7 @@ def _evidence_map(report: dict[str, Any], case: CaseModel) -> dict[str, Any]:
             "kind": e.kind,
             "source": e.source,
             "doc_id": e.doc_id,
-            "doc_label": (doc.title or doc.doc_type.replace("_", " ")) if doc else None,
+            "doc_label": plain_name(doc) if doc else None,
             "page": e.page,
             "bbox": list(e.bbox) if e.bbox else None,
             "quote": e.quote,
@@ -302,7 +303,7 @@ def build_report(
             t4(f"{img.modality} image" + (f" ({img.body_part})" if img.body_part else "")),
             modality=img.modality,
             checklist=[c.model_dump() for c in img.checklist],
-            observations=list(img.findings[:4]),
+            observations=short_points(img.findings),
             views=img.views,
         )
         for img in case.imaging
@@ -451,7 +452,7 @@ def build_report(
     }
     report = enforce(report, case, source_text)
     report["evidence_map"] = _evidence_map(report, case)
-    return report
+    return scrub_tree(report)  # type: ignore[return-value]
 
 
 _ = re  # re is kept for report text helpers added with new sections

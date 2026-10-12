@@ -90,3 +90,16 @@ async def test_every_model_call_in_a_full_synthetic_run_carries_the_right_effort
     for name in ("AssessmentModelOutput", "ComparisonModelOutput"):
         assert seen.get(name) == {"high"}, seen
     assert seen.get("FactsModelOutput", set()) <= {"medium"}, seen  # extraction runs at the main default
+
+
+def test_only_the_specialists_and_the_translation_can_be_lowered_and_the_interim_doctor_never() -> None:
+    lowered = {"specialist": "low", "translate": "low"}
+    assert reasoning.effective_effort("specialist", "agent.run", "medium", lowered) == "low"
+    assert reasoning.effective_effort("report", "report.translate", "medium", lowered) == "low"
+    assert reasoning.effective_effort("review", "review.interim_assessment", "medium", lowered) == "high"
+    assert reasoning.effective_effort("review", "review.interim_comparison", "medium", lowered) == "high"
+    assert reasoning.effective_effort("verification", "x", "medium", lowered) == "medium"
+    assert (
+        reasoning.effective_effort("specialist", "agent.run", "medium", None) == "medium"
+    )  # default unchanged
+    assert reasoning.effective_effort("specialist", "agent.run", "medium", {"specialist": "none"}) == "medium"

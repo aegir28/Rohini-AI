@@ -8,6 +8,7 @@ import { caseStatusLine, caseTitle } from "@/components/case/case-row";
 import { CaseTitleEditor } from "@/components/case/case-title-editor";
 import { DocumentList, type FileCheck } from "@/components/case/documents";
 import { ErrorState, LoadingState } from "@/components/medical/states";
+import { ProgressiveReport } from "@/components/medical/progressive-report";
 import { RunProgress } from "@/components/medical/run-progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -293,6 +294,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
             <AssistantMessage>
               <p>You can leave this page. I’ll keep going.</p>
               <div className="rounded-2xl border bg-card p-2 sm:p-4"><RunProgress run={run.data ?? { status: "running" }} /></div>
+              <ProgressiveReport runId={c.runId} caseId={caseId} />
             </AssistantMessage>
           )}
 

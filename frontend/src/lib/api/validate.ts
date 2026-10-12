@@ -63,6 +63,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   getSynthesis: SynthesisSchema.nullable(),
   getReport: PatientReportSchema.nullable(),
   getCaseReport: CaseReportSchema.nullable(),
+  getRunCaseReport: CaseReportSchema.nullable(),
   getQuestions: z.array(QuestionSchema).nullable(),
   updateQuestion: QuestionSchema,
   getTrace: TraceSchema.nullable(),

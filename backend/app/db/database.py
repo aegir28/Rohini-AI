@@ -104,6 +104,7 @@ class Database:
     def __init__(self, engine: AsyncEngine, system_engine: AsyncEngine | None = None) -> None:
         self._engine = engine
         self._system_engine = system_engine
+        self._system_role_ok = False
 
     @asynccontextmanager
     async def user_session(self, user: CurrentUser) -> AsyncIterator[AsyncConnection]:
@@ -124,9 +125,13 @@ class Database:
         async with self._system_engine.connect() as connection, connection.begin():
             # Misconfiguration guard: the system URL must really log in as app_system, never as the
             # user-path role or a more powerful one.
-            current = (await connection.execute(text("select current_user"))).scalar()
-            if current != SYSTEM_ROLE:
-                raise SystemPathUnavailableError("the system connection is not logged in as app_system")
+            # The login is fixed by the configured URL, so one successful check holds for every later session
+            # of this engine (a database round-trip saved per system call). A failed check is never cached.
+            if not self._system_role_ok:
+                current = (await connection.execute(text("select current_user"))).scalar()
+                if current != SYSTEM_ROLE:
+                    raise SystemPathUnavailableError("the system connection is not logged in as app_system")
+                self._system_role_ok = True
             yield connection
 
     async def ping(self) -> None:

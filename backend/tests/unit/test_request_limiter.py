@@ -142,3 +142,13 @@ def test_the_factory_passes_the_limits_to_the_gateway_config() -> None:
     )
     assert gateway._config.requests_per_minute == 9 and gateway._config.max_concurrent_requests == 3
     assert gateway._limiter.enabled
+
+
+async def test_a_provider_slow_down_pauses_every_new_request_for_its_own_wait() -> None:
+    lim, vt = limiter(0, 4)
+    lim.cool_down(7.0)
+    lim.cool_down(2.0)  # a shorter hold never shortens an earlier one
+    async with lim.slot():
+        assert vt.now == 7.0, "the new request waited out the provider's hint"
+    async with lim.slot():
+        assert vt.now == 7.0, "the hold is over: nothing waits any more"

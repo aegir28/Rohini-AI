@@ -36,10 +36,22 @@ class RequestLimiter:
         self._lock = asyncio.Lock()
         self._slots = asyncio.Semaphore(max_concurrent) if max_concurrent else None
         self.waited_s = 0.0  # total time callers spent waiting (observability)
+        self._blocked_until = 0.0  # a provider "slow down" (HTTP 429): no new request starts before this time
 
     @property
     def enabled(self) -> bool:
         return bool(self._rpm) or self._slots is not None
+
+    def cool_down(self, seconds: float) -> None:
+        """The provider said to slow down: hold every new request for `seconds` (never shortens an earlier
+        hold). Requests already in flight finish; the callers that wait here would have hit the limit."""
+        if seconds > 0:
+            self._blocked_until = max(self._blocked_until, self._clock() + seconds)
+
+    async def _wait_cooldown(self) -> None:
+        while (wait := self._blocked_until - self._clock()) > 0:
+            self.waited_s += wait
+            await self._sleep(wait)
 
     async def _take_rate_slot(self) -> None:
         if not self._rpm:
@@ -62,6 +74,7 @@ class RequestLimiter:
         if self._slots is not None:
             await self._slots.acquire()
         try:
+            await self._wait_cooldown()
             await self._take_rate_slot()
             yield
         finally:

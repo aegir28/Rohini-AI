@@ -124,6 +124,8 @@ class GatewayConfig:
     # The deployment's configured reasoning effort. Critical clinical tasks are raised to at least their floor
     # (app/ai/reasoning.py) whatever this says; simple tasks keep it.
     reasoning_effort: str | None = None
+    # Owner-lowered effort for two call groups only, e.g. (("specialist", "low"),); see reasoning.py.
+    lowered_effort: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         if self.data_mode not in ("synthetic_only", "real_data"):
@@ -310,7 +312,9 @@ class AIGateway:
         ctx = request.context
         usage = Usage()
         attempts = 0
-        effort = reasoning.effective_effort(request.task, request.context.purpose, self._configured_effort)
+        effort = reasoning.effective_effort(
+            request.task, request.context.purpose, self._configured_effort, dict(self._config.lowered_effort)
+        )
         max_output = reasoning.output_budget(request.max_output_tokens, effort, spec.max_output_tokens)
         model_request = ModelRequest(
             model=spec.id,
@@ -417,6 +421,9 @@ class AIGateway:
                 last = ProviderTimeoutError()
             except ProviderError as exc:
                 last = exc
+                if isinstance(exc, ProviderRateLimitedError):
+                    # Everyone waits out the provider's own hint instead of retrying into the same limit.
+                    self._limiter.cool_down(self._delay(attempt, exc))
             self.metrics.incr("provider_errors")
             if last.ambiguous:
                 # Sent, outcome unknown: it may have been billed. Never retried (that could pay twice).

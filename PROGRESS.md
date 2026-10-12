@@ -124,3 +124,14 @@ Visual change only; no feature, page, flow, data or API changed.
 - Dark is now the default theme; Light / Dark / System still saved per user.
 - Notes: the hero uses a calm CSS gradient because no photograph is bundled; the app has no sidebar, so navigation is unchanged.
 - Checked at desktop and 390px mobile in dark and light; vitest 518 pass, eslint, tsc and build clean.
+
+
+## Round 4 - images, wording and speed
+
+- Images: the X-ray did not load because the Content-Security-Policy `img-src` did not allow the Supabase storage
+  origin the signed address points to (next.config.ts). Fixed, with a test; a failed load asks for one fresh address
+  and then falls back to the written observations.
+- Wording: the small info boxes inside conflict cards are gone; internal ids (IMG-001) and type codes (imaging_report)
+  never reach a person (`casemodel/names.py`: plain names, a final scrub of the whole report); AI observations are 2-4
+  short points.
+- Speed: see docs/performance.md (live timing table, what changed, the env vars to set).

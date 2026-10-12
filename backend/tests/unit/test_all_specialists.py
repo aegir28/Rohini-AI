@@ -188,7 +188,9 @@ async def test_all_51_are_planned_for_a_case_and_each_is_its_own_work_item_withi
     assert [s["specialist"] for s in routing.payload["plan"]["selected"]] == IDS
     plan = await state.rig.service.fanout_plan(state.rig.run_id, "specialist_fanout")
     assert [i.id for i in plan.items] == IDS and len({i.id for i in plan.items}) == 51
-    assert plan.max_parallel == state.rig.service._policy.limits.max_parallel_agents <= 20  # not 51 at once
+    assert (
+        plan.max_parallel == state.rig.service._policy.limits.max_parallel_agents <= 26
+    )  # two batches, not 51 at once
     assert set(state.calls) == set(IDS) and all(n == 1 for n in state.calls.values())
 
 

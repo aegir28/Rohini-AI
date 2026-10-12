@@ -22,7 +22,8 @@ export function contentSecurityPolicy(env: NodeJS.ProcessEnv = process.env): str
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // The signed address of an X-ray or photo points at the Supabase storage origin, so images may load from it too.
+    `img-src ${["'self'", "data:", "blob:", origin(env.NEXT_PUBLIC_SUPABASE_URL)].filter(Boolean).join(" ")}`,
     "font-src 'self' data:",
     `connect-src ${connect.join(" ")}`,
     "object-src 'none'",

@@ -122,16 +122,6 @@ function ConflictList({ spec }: { spec: VizSpec }) {
                 <AlertTriangle aria-hidden className={`mt-0.5 size-4 shrink-0 ${calm ? "text-info" : "text-alert"}`} />
                 <span>{text}</span>
               </span>
-              {c.side_by_side.length > 0 && (
-                <span className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                  {c.side_by_side.map(([where, says]) => (
-                    <span key={where} className="rounded-xl bg-card p-2">
-                      <span className="block font-medium">{where}</span>
-                      <span className="text-muted-foreground">{says}</span>
-                    </span>
-                  ))}
-                </span>
-              )}
             </button>
           </li>
         );

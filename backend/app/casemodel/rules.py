@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from app.casemodel import docmeta
 from app.casemodel.entities import CaseModel, Discrepancy, Entity, Gap, ImagingStudy, Observation, Severity
 from app.casemodel.i18n import Say, say
+from app.casemodel.names import plain_name
 from app.casemodel.packs import RulePack, select
 
 RULES: dict[str, tuple[Severity, str]] = {
@@ -181,7 +182,7 @@ def r01_date_order(case: CaseModel, emit: _Emit) -> None:
     for doc in case.documents:
         d = _d(doc.doc_date)
         if d is not None and d < when - timedelta(days=tol) and doc.doc_type != "other":
-            name = f"image {doc.title}" if doc.title else doc.doc_type.replace("_", " ")
+            name = plain_name(doc)
             emit.discrepancy(
                 "R01",
                 say(
@@ -218,14 +219,14 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
                     say("R02", "conflict", a=a.patient_name or "", b=b.patient_name or ""),
                     [a, b],
                     [
-                        (a.title or a.doc_type, a.patient_name or ""),
-                        (b.title or b.doc_type, b.patient_name or ""),
+                        (plain_name(a), a.patient_name or ""),
+                        (plain_name(b), b.patient_name or ""),
                     ],
                     severity="high",
                 )
     # One document names a person, the others name nobody: nothing links them to the same person
     if named and unnamed:
-        labels = ", ".join(n.title or n.doc_type for n in named)
+        labels = ", ".join(plain_name(n) for n in named)
         emit.discrepancy(
             "R02",
             say(
@@ -236,8 +237,8 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
                 n=str(len(unnamed)),
             ),
             [*named, *unnamed[:3]],
-            [(n.title or n.doc_type, n.patient_name or "") for n in named]
-            + [(u.title or u.doc_type, "no name") for u in unnamed[:3]],
+            [(plain_name(n), n.patient_name or "") for n in named]
+            + [(plain_name(u), "no name") for u in unnamed[:3]],
         )
 
 
