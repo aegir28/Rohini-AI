@@ -1,0 +1,26 @@
+id: cardiac_chest_pain
+title: Chest pain, palpitations and heart rhythm
+clinically_reviewed: false
+match:
+  any_text: [chest pain, chest pressure, palpitation, angina, ecg, heart attack, atrial fibrillation, breathless]
+specialists:
+  - who: Cardiologist
+    why: They interpret the heart tracing and decide which heart tests are needed.
+followups:
+  - id: ecg_present
+    expect: observation_named
+    names: [ecg, ekg, electrocardiogram]
+    within_days: 3650
+    text: No heart tracing (ECG) result was found.
+    why: An ECG is usually the first test when someone has chest pain or palpitations.
+usual_practice:
+  - topic: First tests
+    usual: A heart tracing and blood tests are usually done early; further tests depend on the findings.
+    question: Which heart tests were done, and which, if any, are still planned?
+bring:
+  - The ECG tracing itself, not only the report
+  - Blood test reports and any scan reports
+  - A list of medicines, especially blood thinners
+red_flags:
+  - pattern: "chest pain|chest pressure|crushing|radiat|short of breath|sweating|faint"
+    text: Chest pain or pressure with sweating, breathlessness, fainting or pain spreading to the arm or jaw needs emergency care.

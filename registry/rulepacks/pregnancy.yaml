@@ -1,0 +1,25 @@
+id: pregnancy
+title: Pregnancy
+clinically_reviewed: false
+match:
+  any_text: [pregnan, antenatal, gestation, trimester, edd, fetal, foetal]
+specialists:
+  - who: Obstetrician
+    why: They oversee the pregnancy, the scans and the delivery plan.
+followups:
+  - id: anomaly_scan
+    expect: imaging_named
+    names: [anomaly, level ii, targeted, ultrasound, scan]
+    text: No pregnancy ultrasound report was found.
+    why: Scans at set stages are a normal part of antenatal care.
+usual_practice:
+  - topic: Routine care
+    usual: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.
+    question: Which routine checks and scans are done, and which are still due?
+bring:
+  - All scan reports and images
+  - Blood group and antenatal blood tests
+  - A list of any medicines or supplements
+red_flags:
+  - pattern: "bleeding|reduced movement|severe headache|vision|leaking|severe abdominal"
+    text: Vaginal bleeding, reduced baby movements, severe headache with visual changes or fluid leaking needs urgent care.

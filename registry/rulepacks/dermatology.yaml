@@ -1,0 +1,25 @@
+id: dermatology
+title: Skin and wounds
+clinically_reviewed: false
+match:
+  any_text: [rash, skin, wound, eczema, psoriasis, mole, lesion, biopsy, dermat, ulcer, cellulitis]
+specialists:
+  - who: Dermatologist
+    why: They examine the skin in person and decide whether a biopsy is needed.
+followups:
+  - id: wound_photo_followup
+    expect: imaging_named
+    names: [photo, wound, skin]
+    text: No dated photograph was found to show how the skin has changed.
+    why: Dated photographs help show whether something is spreading or healing.
+usual_practice:
+  - topic: Change over time
+    usual: How a lesion or wound changes over days to weeks is usually recorded, with photographs.
+    question: Has this area changed in size, colour or edges since it was first seen?
+bring:
+  - Dated photographs from the start
+  - Any biopsy or swab report
+  - A list of creams and medicines used
+red_flags:
+  - pattern: "spreading redness|red streak|fever|pus|rapidly|bleeding mole"
+    text: Redness that is spreading fast, red streaks, fever or a mole that bleeds or changes quickly needs prompt medical attention.

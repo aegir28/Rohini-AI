@@ -1,0 +1,26 @@
+id: paediatric_fever
+title: Child with fever or infection
+clinically_reviewed: false
+match:
+  any_text: [child, infant, toddler, paediatric, pediatric, newborn, years old boy, years old girl]
+specialists:
+  - who: Paediatrician
+    why: Children's doses, normal ranges and warning signs differ from adults'.
+followups:
+  - id: weight_recorded
+    expect: observation_named
+    names: [weight]
+    within_days: 3650
+    text: No recent weight was found.
+    why: Children's medicine doses are usually based on weight.
+usual_practice:
+  - topic: Dosing
+    usual: A child's dose is usually calculated from current weight.
+    question: What weight was used to calculate my child's doses?
+bring:
+  - Vaccination record
+  - A list of medicines with the dose and time of each
+  - A temperature log
+red_flags:
+  - pattern: "fever|not feeding|drowsy|rash|fast breathing|stiff neck|fits"
+    text: A baby who is drowsy, not feeding, breathing fast, has a rash that does not fade, a stiff neck or a fit needs urgent care.

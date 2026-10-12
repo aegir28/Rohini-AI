@@ -1,0 +1,32 @@
+id: diabetes
+title: Diabetes and blood sugar
+clinically_reviewed: false
+match:
+  any_text: [diabetes, diabetic, hba1c, metformin, insulin, blood sugar, glucose]
+specialists:
+  - who: Endocrinologist or diabetologist
+    why: They review long-term sugar control, medicines and complication checks together.
+followups:
+  - id: hba1c_recent
+    expect: observation_named
+    names: [hba1c, glycated, glycosylated]
+    within_days: 180
+    text: No recent HbA1c result was found.
+    why: HbA1c is the usual way to judge sugar control over the past three months.
+  - id: kidney_function
+    expect: observation_named
+    names: [creatinine, egfr, urea]
+    within_days: 365
+    text: No recent kidney function result was found.
+    why: Kidney function matters for choosing and dosing diabetes medicines.
+usual_practice:
+  - topic: Monitoring
+    usual: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.
+    question: When were my HbA1c, kidney function, eyes and feet last checked, and when are they due next?
+bring:
+  - Recent HbA1c, kidney function and cholesterol reports
+  - A list of all medicines with doses
+  - Your home sugar readings if you keep them
+red_flags:
+  - pattern: "vomiting|confus|drowsy|fruity|very thirsty|fainting|unconscious"
+    text: Vomiting, confusion, unusual drowsiness or fainting with high sugar needs urgent medical attention.
