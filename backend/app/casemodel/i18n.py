@@ -61,11 +61,17 @@ T: dict[tuple[str, str], Say] = {
         "hi": "दवाइयों का ज़िक्र है{names}, पर पर्ची (प्रिस्क्रिप्शन) नहीं दी गई, इसलिए दवा का नाम, मात्रा और तरीका पक्का नहीं किया जा सकता।",
         "hinglish": "Dawaiyon ka zikr hai{names}, par prescription nahin di gayi, isliye dawa ka naam, matra aur tareeka pakka nahin kiya ja sakta.",
     },
-    ("R07", "x"): {
-        "en": 'The image appears to show something like "{kind}"{vs}. This is an AI observation, not a diagnosis.',
-        "simple": 'The image seems to show something like "{kind}"{vs}. This is an AI guess about how it looks, not a diagnosis.',
-        "hi": 'तस्वीर में "{kind}" जैसा कुछ दिखता है{vs}। यह AI का अवलोकन है, निदान नहीं।',
-        "hinglish": 'Image mein "{kind}" jaisa kuch dikhta hai{vs}. Yeh AI ka observation hai, diagnosis nahin.',
+    ("R07", "denied"): {
+        "en": 'The image appears to show something like "{kind}", while the report says there is none. This is an AI observation, not a diagnosis.',
+        "simple": 'The image seems to show something like "{kind}", but the report says there is none. This is an AI guess about how it looks, not a diagnosis.',
+        "hi": 'तस्वीर में "{kind}" जैसा कुछ दिखता है, जबकि रिपोर्ट कहती है कि ऐसा कुछ नहीं है। यह AI का अवलोकन है, निदान नहीं।',
+        "hinglish": 'Image mein "{kind}" jaisa kuch dikhta hai, jabki report kehti hai ki aisa kuch nahin hai. Yeh AI ka observation hai, diagnosis nahin.',
+    },
+    ("R07", "unmentioned"): {
+        "en": 'The image appears to show something like "{kind}", which the report does not mention. This is an AI observation, not a diagnosis.',
+        "simple": 'The image seems to show something like "{kind}", which the report does not mention. This is an AI guess about how it looks, not a diagnosis.',
+        "hi": 'तस्वीर में "{kind}" जैसा कुछ दिखता है, जिसका रिपोर्ट में ज़िक्र नहीं है। यह AI का अवलोकन है, निदान नहीं।',
+        "hinglish": 'Image mein "{kind}" jaisa kuch dikhta hai, jiska report mein zikr nahin hai. Yeh AI ka observation hai, diagnosis nahin.',
     },
     ("R08", "x"): {
         "en": "The records name both the right and the left {part}: they may describe different sides.",
@@ -114,6 +120,12 @@ T: dict[tuple[str, str], Say] = {
         "simple": "Some documents have no signature, stamp or registration number.",
         "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
         "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+    },
+    ("R11", "missing_stamp"): {
+        "en": "Some documents show no stamp.",
+        "simple": "Some documents have no stamp.",
+        "hi": "कुछ दस्तावेज़ों पर मुहर नहीं है।",
+        "hinglish": "Kuch documents par muhar nahin hai.",
     },
     ("R12", "x"): {
         "en": "{name} appears more than once on {when} with different values ({values}).",

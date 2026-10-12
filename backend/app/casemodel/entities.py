@@ -142,6 +142,7 @@ class Gap(Entity):
     rule_id: str
     severity: Severity = "medium"
     text: str
+    texts: dict[str, str] = Field(default_factory=dict)  # simple | hi | hinglish wordings of `text`
     why_it_matters: str = ""
     related: list[str] = Field(default_factory=list)  # entity ids that triggered it
 
@@ -151,6 +152,7 @@ class Discrepancy(Entity):
     rule_id: str
     severity: Severity = "medium"
     text: str  # plain language, never a verdict about a person
+    texts: dict[str, str] = Field(default_factory=dict)  # simple | hi | hinglish wordings of `text`
     related: list[str] = Field(default_factory=list)
     side_by_side: list[tuple[str, str]] = Field(default_factory=list)  # (where, what it says)
 

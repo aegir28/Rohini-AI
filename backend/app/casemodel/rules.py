@@ -8,6 +8,7 @@ import re
 from datetime import date, timedelta
 
 from app.casemodel import docmeta
+from app.casemodel.i18n import Say, say
 from app.casemodel.entities import CaseModel, Discrepancy, Entity, Gap, ImagingStudy, Severity
 from app.casemodel.packs import RulePack, select
 
@@ -57,6 +58,12 @@ def _d(iso: str | None) -> date | None:
         return None
 
 
+def _split(text: "str | Say") -> tuple[str, dict[str, str]]:
+    if isinstance(text, str):
+        return text, {}
+    return text["en"], {k: v for k, v in text.items() if k != "en"}
+
+
 class _Emit:
     def __init__(self, case: CaseModel) -> None:
         self.case = case
@@ -69,12 +76,13 @@ class _Emit:
     def discrepancy(
         self,
         rule: str,
-        text: str,
+        text: str | Say,
         related: list[Entity],
         side: list[tuple[str, str]] | None = None,
         severity: Severity | None = None,
     ) -> None:
         first = related[0] if related else None
+        en, others = _split(text)
         self.case.discrepancies.append(
             Discrepancy(
                 id=self._id(rule),
@@ -86,7 +94,8 @@ class _Emit:
                 extractor=f"rule_{rule}",
                 rule_id=rule,
                 severity=severity or RULES[rule][0],
-                text=text,
+                text=en,
+                texts=others,
                 related=[e.id for e in related],
                 side_by_side=side or [],
             )
@@ -95,12 +104,13 @@ class _Emit:
     def gap(
         self,
         rule: str,
-        text: str,
+        text: str | Say,
         why: str,
         related: list[Entity] | None = None,
         severity: Severity | None = None,
     ) -> None:
         related = related or []
+        en, others = _split(text)
         self.case.gaps.append(
             Gap(
                 id=self._id(rule),
@@ -110,7 +120,8 @@ class _Emit:
                 extractor=f"rule_{rule}",
                 rule_id=rule,
                 severity=severity or RULES[rule][0],
-                text=text,
+                text=en,
+                texts=others,
                 why_it_matters=why,
                 related=[e.id for e in related],
             )
@@ -171,10 +182,14 @@ def r01_date_order(case: CaseModel, emit: _Emit) -> None:
             name = f"image {doc.title}" if doc.title else doc.doc_type.replace("_", " ")
             emit.discrepancy(
                 "R01",
-                f"The {name} is dated {d.strftime('%d %b %Y')}, which is before the injury or onset the records give "
-                f"({when.strftime('%d %b %Y')}"
-                + (", an estimate" if tol else "")
-                + "). The dates cannot both describe the same event.",
+                say(
+                    "R01",
+                    "x",
+                    doc=name,
+                    when=d.strftime("%d %b %Y"),
+                    inj=when.strftime("%d %b %Y"),
+                    est=", an estimate" if tol else "",
+                ),
                 [doc, ev],
                 [(name, d.isoformat()), ("Injury / onset", when.isoformat())],
             )
@@ -199,7 +214,7 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
             if na != nb and _initials(na)[:1] != _initials(nb)[:1] and na not in nb and nb not in na:
                 emit.discrepancy(
                     "R02",
-                    f'Two documents carry different names: "{a.patient_name}" and "{b.patient_name}".',
+                    say("R02", "conflict", a=a.patient_name or "", b=b.patient_name or ""),
                     [a, b],
                     [
                         (a.title or a.doc_type, a.patient_name or ""),
@@ -214,9 +229,14 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
         extra = f" and a clinician ({clinicians[0].clinician})" if clinicians else ""
         emit.discrepancy(
             "R02",
-            f"{labels} carries a patient name or initial ({', '.join(sorted({n.patient_name or '' for n in named}))})"
-            f"{extra}, but {len(unnamed)} other document(s) carry no name at all. Nothing on the documents shows they "
-            "belong to the same person.",
+            say(
+                "R02",
+                "named",
+                labels=labels,
+                names=", ".join(sorted({n.patient_name or "" for n in named})),
+                clin=extra,
+                n=str(len(unnamed)),
+            ),
             [*named, *unnamed[:3]],
             [(n.title or n.doc_type, n.patient_name or "") for n in named]
             + [(u.title or u.doc_type, "no name") for u in unnamed[:3]],
@@ -240,7 +260,7 @@ def r03_views(case: CaseModel, emit: _Emit) -> None:
         if rep.views_count and img.views_count and rep.views_count != img.views_count:
             emit.discrepancy(
                 "R03",
-                f"The report lists {rep.views_count} views; the image shows {img.views_count}.",
+                say("R03", "x", a=str(rep.views_count), b=str(img.views_count)),
                 [rep, img],
                 [
                     ("Report", f"{rep.views_count} views ({', '.join(rep.views) or 'not named'})"),
@@ -255,8 +275,13 @@ def r04_dates(case: CaseModel, emit: _Emit) -> None:
         if a and b and abs((a - b).days) > 1:
             emit.discrepancy(
                 "R04",
-                f"The report is dated {a.strftime('%d %b %Y')} and the image {b.strftime('%d %b %Y')}: "
-                f"{abs((a - b).days)} days apart, so they may not show the same study.",
+                say(
+                    "R04",
+                    "x",
+                    a=a.strftime("%d %b %Y"),
+                    b=b.strftime("%d %b %Y"),
+                    days=str(abs((a - b).days)),
+                ),
                 [rep, img],
                 [("Report", a.isoformat()), ("Image", b.isoformat())],
             )
@@ -318,7 +343,7 @@ def r05_ordered_not_done(case: CaseModel, emit: _Emit) -> None:
                         seen.add(key)
                         emit.gap(
                             "R05",
-                            f"A {phrase} was advised, but no result for it is in the records.",
+                            say("R05", "x", what=phrase),
                             "Without the result, the assessment cannot take it into account.",
                             [e],
                         )
@@ -341,9 +366,7 @@ def r06_no_prescription(case: CaseModel, emit: _Emit) -> None:
         shown = ", ".join(m.name for m in meds if m.name != "UNREADABLE")[:120]
         emit.gap(
             "R06",
-            "Medicines are mentioned"
-            + (f" ({shown})" if shown else "")
-            + ", but no prescription was provided, so the medicine names, doses and directions cannot be confirmed.",
+            say("R06", "x", names=f" ({shown})" if shown else ""),
             "Medicine safety and effect cannot be reviewed without the prescription.",
             [*meds[:3], *said[:2]],
         )
@@ -376,8 +399,7 @@ def r07_image_vs_report(case: CaseModel, emit: _Emit) -> None:
                 if kind in denied:
                     emit.discrepancy(
                         "R07",
-                        f'The image appears to show something like "{kind}", while the report says there is none. '
-                        "This is an AI observation, not a diagnosis.",
+                        say("R07", "denied", kind=kind),
                         [img, rep],
                         [
                             ("Image (AI observation)", "; ".join(img.findings[:2])),
@@ -387,8 +409,7 @@ def r07_image_vs_report(case: CaseModel, emit: _Emit) -> None:
                 elif reports and not seen_rep:
                     emit.discrepancy(
                         "R07",
-                        f'The image appears to show something like "{kind}", which the report does not mention. '
-                        "This is an AI observation, not a diagnosis.",
+                        say("R07", "unmentioned", kind=kind),
                         [img, rep],
                         severity="medium",
                     )
@@ -411,7 +432,7 @@ def r08_laterality(case: CaseModel, emit: _Emit) -> None:
             ents = [e for v in by_side.values() for e in v]
             emit.discrepancy(
                 "R08",
-                f"The records name both the right and the left {part}: they may describe different sides.",
+                say("R08", "x", part=part),
                 ents[:4],
                 [(side, ", ".join(sorted({e.id for e in v}))) for side, v in by_side.items()],
             )
@@ -436,13 +457,18 @@ def r09_impossible(case: CaseModel, emit: _Emit) -> None:
             )
             emit.discrepancy(
                 "R09",
-                f"{o.name} is printed as {o.value or o.value_num} {o.unit or ''}".strip()
-                + f": {why}. It may be a typing or unit error in the document; it has not been changed.",
+                say("R09", "x", name=o.name, value=f"{o.value or o.value_num} {o.unit or ''}".strip(), why=why),
                 [o],
             )
 
 
 # ── R10 ─────────────────────────────────────────────────────────────────────────────────────────────────
+def _pack_say(text: str, expect: str) -> Say:
+    """The pack's own English wording, with the generic translation of the same check for the other registers."""
+    base = say("R10", expect) if expect in ("second_imaging_study", "follow_up_plan") else say("R10", "observation", text=text)
+    return {**base, "en": text}
+
+
 def r10_followups(case: CaseModel, emit: _Emit, packs: list[RulePack]) -> None:
     found = injury(case)
     latest = max((d for doc in case.documents if (d := _d(doc.doc_date))), default=None)
@@ -462,7 +488,7 @@ def r10_followups(case: CaseModel, emit: _Emit, packs: list[RulePack]) -> None:
                     if (d := _d(s.study_date)) and found and d >= found[0] - timedelta(days=found[1])
                 ]
                 if len(valid) < 2:
-                    emit.gap("R10", fu.text, fu.why, valid[:1])
+                    emit.gap("R10", _pack_say(fu.text, fu.expect), fu.why, valid[:1])
             elif fu.expect == "follow_up_plan":
                 plan = any(
                     e.event_type == "treatment"
@@ -475,7 +501,7 @@ def r10_followups(case: CaseModel, emit: _Emit, packs: list[RulePack]) -> None:
                     for e in case.events
                 )
                 if not plan and (found is not None or pack.id == "generic"):
-                    emit.gap("R10", fu.text, fu.why)
+                    emit.gap("R10", _pack_say(fu.text, fu.expect), fu.why)
             elif fu.expect == "observation_named":
                 hits = [o for o in case.observations if any(n in o.name.lower() for n in fu.names)]
                 recent = [
@@ -501,15 +527,9 @@ def r11_authenticity(case: CaseModel, emit: _Emit) -> None:
     by_flag: dict[str, list[Entity]] = {}
     for a in case.authenticity:
         by_flag.setdefault(a.flag, []).append(a)
-    texts = {
-        "synthetic_label": "Some documents are labelled as synthetic or fictional test material.",
-        "sample_watermark": "Some documents are marked as a sample or specimen.",
-        "missing_signature": "Some documents show no signature, stamp or registration number.",
-        "missing_stamp": "Some documents show no stamp.",
-    }
     for flag, ents in by_flag.items():
         emit.discrepancy(
-            "R11", texts[flag], ents[:4], severity="info" if flag == "synthetic_label" else "low"
+            "R11", say("R11", flag), ents[:4], severity="info" if flag == "synthetic_label" else "low"
         )
 
 
@@ -524,8 +544,13 @@ def r12_duplicates(case: CaseModel, emit: _Emit) -> None:
         if len(obs) > 1 and len(values) > 1:
             emit.discrepancy(
                 "R12",
-                f"{obs[0].name} appears more than once on {when} with different values "
-                f"({'; '.join(f'{o.value} {o.unit or ""}'.strip() for o in obs)}).",
+                say(
+                    "R12",
+                    "x",
+                    name=obs[0].name,
+                    when=when,
+                    values="; ".join(f"{o.value} {o.unit or ''}".strip() for o in obs),
+                ),
                 obs[:4],
                 [(o.doc_id or "", f"{o.value} {o.unit or ''}".strip()) for o in obs],
             )
