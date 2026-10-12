@@ -51,3 +51,9 @@ export const useTrace = (caseId: string, itemId: string | null) =>
   useQuery(`trace:${caseId}:${itemId ?? "none"}`, () => (itemId ? api.getTrace(caseId, itemId) : Promise.resolve(null)), {
     enabled: !!itemId,
   });
+
+export const useReportVersions = (id: string) => useQuery(`versions:${id}`, () => api.listReportVersions(id));
+export const useWhatChanged = (runId: string | undefined) =>
+  useQuery(`changed:${runId ?? "none"}`, () => (runId ? api.getWhatChanged(runId) : Promise.resolve(null)), { enabled: !!runId });
+/** True only for an administrator; everyone else (and any failure) reads false, so admin tools stay hidden. */
+export const useIsAdmin = () => useQuery("admin-status", () => api.getAdminStatus().catch(() => false));

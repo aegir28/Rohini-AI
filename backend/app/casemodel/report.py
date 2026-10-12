@@ -6,13 +6,15 @@ anything else is English in every register and the page says so. No file-export 
 
 import re
 from datetime import date
-from typing import Any
+from typing import Any, cast
 
-from app.casemodel import docmeta
+from app.casemodel import docmeta, explain, quality
+from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
 from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
-from app.casemodel.names import plain_name, scrub_tree, short_points
+from app.casemodel.namematch import same_person
+from app.casemodel.names import join_points, plain_name, scrub_tree, short_points
 from app.casemodel.packs import RulePack
 from app.casemodel.questions import SECOND_OPINION_OPENER, build_questions
 from app.casemodel.second_opinion import build_second_opinion, doctor_view
@@ -105,7 +107,7 @@ def _area(text: str) -> str:
     return next(iter(sorted(parts)), "general") if parts else "general"
 
 
-def _cards(case: CaseModel) -> list[dict[str, Any]]:
+def _cards(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
     """The top row of the dashboard: main problem, status, items to discuss, tests pending."""
     real = [d for d in case.discrepancies if d.rule_id != "R11"]
     issues = [d for d in real if d.severity in ("high", "medium")]
@@ -113,7 +115,23 @@ def _cards(case: CaseModel) -> list[dict[str, Any]]:
         e for g in case.gaps for e in (g.id, *g.related)
     ]
     pending = [g for g in case.gaps if g.rule_id in ("R05", "R10")]
+    tests_raised = [x for x in adv.suggestions if x.kind == "test"]
     problem = case.conditions[0] if case.conditions else None
+    issue_names = list(dict.fromkeys(_RULE_LABEL.get(d.rule_id, "Point to check") for d in issues))
+    discuss_names = list(
+        dict.fromkeys(
+            [_RULE_LABEL.get(d.rule_id, "Point to check") for d in real]
+            + [_RULE_LABEL.get(g.rule_id, "Missing item") for g in case.gaps]
+        )
+    )
+    pending_names = list(
+        dict.fromkeys(
+            [x.name for x in tests_raised] + [_RULE_LABEL.get(g.rule_id, "Follow-up") for g in pending]
+        )
+    )
+    discuss_names = list(
+        dict.fromkeys(discuss_names + [x.name for x in adv.suggestions if x.next_step and x.name])
+    )
     return [
         {
             "id": "problem",
@@ -122,32 +140,40 @@ def _cards(case: CaseModel) -> list[dict[str, Any]]:
             "hint": None,
             "tone": "neutral",
             "entity_ids": [problem.id] if problem else [c.id for c in case.symptoms[:3]],
+            "items": [],
         },
         {
             "id": "status",
             "label": t4(CARDS["status"]["en"], CARDS["status"]),
             "value": t4(CARDS["status_check"]["en"], CARDS["status_check"])
-            if issues
+            if issues or tests_raised
             else t4(CARDS["status_ok"]["en"], CARDS["status_ok"]),
-            "hint": t4(*_pair(short("hint_status", x=str(len(issues))))) if issues else None,
-            "tone": "attention" if issues else "good",
-            "entity_ids": [e for d in issues for e in (d.id, *d.related)],
+            "hint": t4(*_pair(short("hint_status", x=str(len(issues) + len(tests_raised)))))
+            if issues or tests_raised
+            else None,
+            "tone": "attention" if issues or tests_raised else "good",
+            "entity_ids": [e for d in issues for e in (d.id, *d.related)]
+            + [e for x in tests_raised for e in x.evidence],
+            "items": issue_names,
         },
         {
             "id": "discuss",
             "label": t4(CARDS["discuss"]["en"], CARDS["discuss"]),
-            "value": str(len(real) + len(case.gaps)),
+            "value": str(len(discuss_names)),
             "hint": t4(*_pair(CARDS["hint_discuss"])),
-            "tone": "attention" if real or case.gaps else "good",
-            "entity_ids": discuss_ids,
+            "tone": "attention" if discuss_names else "good",
+            "entity_ids": discuss_ids + [e for x in adv.suggestions if x.next_step for e in x.evidence],
+            "items": discuss_names,
         },
         {
             "id": "tests",
             "label": t4(CARDS["tests"]["en"], CARDS["tests"]),
-            "value": str(len(pending)),
+            "value": str(len(pending_names)),
             "hint": t4(*_pair(CARDS["hint_tests"])),
-            "tone": "attention" if pending else "good",
-            "entity_ids": [e for g in pending for e in (g.id, *g.related)],
+            "tone": "attention" if pending_names else "good",
+            "entity_ids": [e for g in pending for e in (g.id, *g.related)]
+            + [e for x in tests_raised for e in x.evidence],
+            "items": pending_names,
         },
     ]
 
@@ -178,9 +204,39 @@ def _words(text: str, n: int = 5) -> str:
     return " ".join(parts[:n]) + ("..." if len(parts) > n else "")
 
 
-def _bullets(case: CaseModel) -> list[dict[str, Any]]:
-    """At most seven one-line points in simple words, most important first, each with the entities it rests on."""
-    cand: dict[str, tuple[Say, list[str]]] = {}
+_DURATION_TAIL = re.compile(r"\s*\b(?:for|since|from|about|around)\b.*$", re.I)
+_RULE_LABEL = {
+    "R01": "Date order",
+    "R02": "Names on documents",
+    "R03": "Number of views",
+    "R04": "Report and picture dates",
+    "R05": "A test result that is not in the records",
+    "R06": "Prescription",
+    "R07": "Picture and report",
+    "R08": "Left or right side",
+    "R09": "A value to repeat",
+    "R10": "Follow-up",
+    "R12": "Two different values",
+}
+
+
+def _symptom_names(case: CaseModel, limit: int = 6) -> list[str]:
+    """The person's main symptoms, each named once ("fever on and off", not "fever on and off for about 2 weeks")."""
+    out: list[str] = []
+    seen: list[set[str]] = []
+    for s in sorted(case.symptoms, key=lambda s: -len(s.name)):
+        name = _DURATION_TAIL.sub("", s.name).strip(" .,;")
+        key = quality.stems(name)
+        if name and not any(key <= k or k <= key for k in seen):
+            seen.append(key)
+            out.append(name[0].lower() + name[1:] if not name[:2].isupper() else name)
+    return out[:limit]
+
+
+def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
+    """At most seven one-line points in simple words, most important first, each with the entities it rests on and
+    the items it counts (a count always names what it counts)."""
+    cand: dict[str, tuple[Say, list[str], list[str]]] = {}
     for d in sorted(case.discrepancies, key=lambda d: d.severity):
         if d.rule_id == "R11" or d.rule_id not in SHORT or d.rule_id in cand:
             continue
@@ -190,13 +246,23 @@ def _bullets(case: CaseModel) -> list[dict[str, Any]]:
             if len(nums) < 2 or not all(nums):
                 continue
             params = {"a": nums[0].group(0), "b": nums[1].group(0)}  # type: ignore[union-attr]
-        cand[d.rule_id] = (short(d.rule_id, **params), [d.id, *d.related])
+        cand[d.rule_id] = (short(d.rule_id, **params), [d.id, *d.related], [])
     for g in case.gaps:
         if g.rule_id in ("R05", "R06") and g.rule_id not in cand:
-            cand[g.rule_id] = (short(g.rule_id), [g.id, *g.related])
+            cand[g.rule_id] = (short(g.rule_id), [g.id, *g.related], [])
     follow = [g for g in case.gaps if g.rule_id == "R10"]
     if follow:
-        cand["FOLLOWUP"] = (short("no_followup"), [follow[0].id, *follow[0].related])
+        g = follow[0]
+        if re.search(r"second|follow-?up (?:x-?ray|scan)", g.text, re.I):
+            say = short("no_followup")
+        elif len(g.text.split()) <= 18:
+            say = cast(
+                Say, {**{k: g.texts.get(k, g.text) for k in ("simple", "hi", "hinglish")}, "en": g.text}
+            )
+        else:
+            say = None
+        if say is not None:
+            cand["FOLLOWUP"] = (say, [g.id, *g.related[:3]], [])
     labs = [o for o in case.observations if o.category == "lab"]
     classified = [o for o in labs if o.status in ("normal", "low", "high")]
     if len(classified) >= 3:
@@ -204,19 +270,152 @@ def _bullets(case: CaseModel) -> list[dict[str, Any]]:
         cand["LABS_OK"] = (
             short("labs_ok", a=str(len(normal)), b=str(len(classified))),
             [o.id for o in classified],
+            [explain._short(o.name) for o in normal],
         )
     unclear = [o for o in labs if o.status == "not_classifiable"]
     if unclear:
-        cand["LABS_UNCLEAR"] = (short("labs_unclear", x=unclear[0].name), [unclear[0].id])
-    out = [_item(ids, t4(*_pair(say))) for key in _BULLET_ORDER if key in cand for say, ids in [cand[key]]]
-    if len(out) < 7 and case.symptoms:
-        syms = case.symptoms[:2]
+        cand["LABS_UNCLEAR"] = (short("labs_unclear", x=unclear[0].name), [unclear[0].id], [unclear[0].name])
+    for o in [o for o in classified if o.status in ("low", "high")][:2]:
+        word = "raised" if o.status == "high" else "low"
+        nm = explain._short(o.name)
+        line = f"{nm} is {word}: {o.value} {o.unit or ''}".strip()
+        cand[f"ODD_{o.id}"] = (
+            {"en": line + ".", "simple": line + ".", "hi": line + ".", "hinglish": line + "."},
+            [o.id],
+            [nm],
+        )
+    if adv.day_of_illness and adv.onset:
+        line = f"Today is day {adv.day_of_illness} of your illness (it started around {adv.onset.strftime('%-d %b')})."
+        cand["DAY"] = ({"en": line, "simple": line, "hi": line, "hinglish": line}, adv.onset_evidence, [])
+    meds = [m for m in case.medications if m.name != "UNREADABLE" and m.has_prescription]
+    if meds:
+        names_m = [m.name for m in meds]
+        line = f"The prescription lists {len(meds)} medicine{'s' if len(meds) != 1 else ''}: {', '.join(names_m)}."
+        cand["RX"] = (
+            {"en": line, "simple": line, "hi": line, "hinglish": line},
+            [m.id for m in meds],
+            names_m,
+        )
+    order = (*_BULLET_ORDER, "RX", "DAY", *[k for k in cand if k.startswith("ODD_")])
+    out = [
+        _item(ids, t4(*_pair(say)), items=items)
+        for key in order
+        if key in cand
+        for say, ids, items in [cand[key]]
+    ]
+    names = _symptom_names(case)
+    if len(out) < 7 and names:
         out.append(
             _item(
-                [s.id for s in syms], t4(*_pair(short("symptoms", x=", ".join(_words(s.name) for s in syms))))
+                [s.id for s in case.symptoms[:6]],
+                t4(*_pair(short("symptoms", x=", ".join(names)))),
+                items=names,
             )
         )
     return out[:7]
+
+
+def _texts_of(item: dict[str, Any]) -> str:
+    t = item.get("text")
+    return str(t.get("en", "")) if isinstance(t, dict) else str(t or "")
+
+
+def _quality(
+    report: dict[str, Any], case: CaseModel, adv: Advice, interim_notes: dict[str, Any]
+) -> tuple[dict[str, Any], list[quality.Fix]]:
+    """The final quality check (see quality.py): what it can correct it corrects, and it says what it did."""
+    docs = case.documents
+    same_name = {
+        d.id
+        for d in docs
+        if d.patient_name
+        and any(o.id != d.id and o.patient_name and same_person(d.patient_name, o.patient_name) for o in docs)
+    }
+    present = {n for o in case.observations for n in {o.name.lower(), explain._short(o.name).lower()}}
+    report, fixes = quality.check_report(
+        report,
+        red_flags_neuro=adv.red_flags_neuro,
+        has_imaging_study=bool(case.imaging),
+        prescription_present=any(d.doc_type in ("prescription", "discharge") for d in docs)
+        or any(m.has_prescription for m in case.medications),
+        present_tests=present,
+        normal_obs_ids={o.id for o in case.observations if o.status == "normal"},
+        same_name_obs_ids=same_name,
+    )
+    for audience in ("current", "second"):
+        keep = []
+        for q in report["questions"][audience]:
+            bad = quality.question_problems(q["text"])
+            if bad:
+                fixes.append(quality.Fix(bad[0], "questions", f"a {audience} question broke a rule"))
+            else:
+                keep.append(q)
+        report["questions"][audience] = keep
+    not_relevant = interim_notes.get("not_relevant") or []
+    if not_relevant:
+        for section in ("gaps", "tests"):
+            kept = [
+                x
+                for x in report.get(section, [])
+                if not any(t and t in _texts_of(x).lower() for t in not_relevant)
+            ]
+            if len(kept) != len(report.get(section, [])):
+                fixes.append(
+                    quality.Fix(
+                        "not_relevant_to_case", section, "the Interim Doctor judged an item not relevant"
+                    )
+                )
+            report[section] = kept
+    return report, fixes
+
+
+def _interim_hints(
+    interim: dict[str, Any] | None, adv: Advice, case: CaseModel | None = None
+) -> dict[str, Any]:
+    """What the Interim Doctor (the independent assessment) added, kept only when the whole case supports it:
+    who to see first (neurology only with a red-flag sign) and the topics it judged not relevant to this case."""
+    out: dict[str, Any] = {"see_first": None, "not_relevant": [], "questions": set()}
+    if not interim:
+        return out
+    who = str(interim.get("see_first") or "").strip()
+    if who and (not quality.NEURO.search(who) or adv.red_flags_neuro):
+        out["see_first"] = who[:80]
+    out["not_relevant"] = [str(t).lower() for t in interim.get("not_relevant", []) if isinstance(t, str)][:12]
+    # Tests the Interim Doctor raised: kept only when the case supports them (neurology or brain imaging needs a
+    # red-flag sign; any other test has to name something this case has) and never one already raised.
+    have = {s.id for s in adv.suggestions} | {s.name.lower() for s in adv.suggestions}
+    words = (
+        quality.stems(
+            " ".join(o.name for o in case.observations)
+            + " "
+            + " ".join(s.name for s in case.symptoms)
+            + " "
+            + " ".join(c.name for c in case.conditions)
+        )
+        if case
+        else set()
+    )
+    for t in interim.get("tests", []):
+        name = str(t.get("name", "")).strip()[:60]
+        if not name or name.lower() in have or (quality.NEURO.search(name) and not adv.red_flags_neuro):
+            continue
+        if case is not None and not (quality.stems(name + " " + str(t.get("reason", ""))) & words):
+            continue
+        sid = "interim_" + re.sub(r"\W+", "_", name.lower())[:30]
+        adv.suggestions.append(
+            Suggestion(
+                sid,
+                "test",
+                f"Ask about {name[0].lower() + name[1:]}.",
+                f"Should I have {('an' if name[0].lower() in 'aeiou' else 'a')} {name[0].lower() + name[1:]}?",
+                None,
+                [x.id for x in (case.symptoms[:2] if case else [])],
+                ["named by the Interim Doctor", "supported by the case"],
+                name,
+            )
+        )
+        have.add(name.lower())
+    return out
 
 
 def build_report(
@@ -224,11 +423,16 @@ def build_report(
     packs: list[RulePack] | None = None,
     source_text: str = "",
     lang: str = "en",
+    today: date | None = None,
+    interim: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The checked report for one case. `case` must already have been through `run_rules`.
     `lang` is the language the person chose for this case (en, hi, hinglish); the report carries it."""
+    today = today or date.today()
     so = build_second_opinion(case, packs)
-    questions = build_questions(case, packs)
+    adv = build_advice(case, today)
+    interim_notes = _interim_hints(interim, adv, case)
+    questions = build_questions(case, packs, adv, today, interim_notes["questions"])
     visuals = select_visuals(case)
     flags = find_red_flags(case)
     synthetic = any(a.flag == "synthetic_label" for a in case.authenticity)
@@ -236,7 +440,7 @@ def build_report(
     summary: list[dict[str, Any]] = []
     for c in case.conditions[:3]:
         summary.append(_item([c.id], t4(f"Records mention: {c.name}.")))
-    for s in case.symptoms[:3]:
+    for s in case.symptoms[:6]:
         summary.append(_item([s.id], t4(f"Reported symptom: {s.name}.")))
     if case.discrepancies or case.gaps:
         ids = [d.id for d in case.discrepancies if d.rule_id != "R11"][:3] + [g.id for g in case.gaps][:3]
@@ -258,7 +462,6 @@ def build_report(
             _texts(d.text, d.texts),
             severity=d.severity,
             rule=d.rule_id,
-            side_by_side=[{"where": w, "says": s} for w, s in d.side_by_side],
         )
         for d in case.discrepancies
         if d.rule_id != "R11"
@@ -300,7 +503,10 @@ def build_report(
     images = [
         _item(
             [img.id],
-            t4(f"{img.modality} image" + (f" ({img.body_part})" if img.body_part else "")),
+            t4(
+                (img.modality if img.modality == "photo" else f"{img.modality} image")
+                + (f" ({img.body_part})" if img.body_part else "")
+            ),
             modality=img.modality,
             checklist=[c.model_dump() for c in img.checklist],
             observations=short_points(img.findings),
@@ -312,7 +518,7 @@ def build_report(
     reports = [
         _item(
             [s.id],
-            t4("; ".join(s.findings[:3]) or f"{s.modality} report"),
+            t4(join_points(s.findings[:3]) or f"{s.modality} report"),
             modality=s.modality,
             date=s.study_date,
         )
@@ -386,11 +592,57 @@ def build_report(
             if q.audience == audience
         ]
 
+    under = [
+        _item(b["evidence"], t4(str(b["text"])), title=b["title"], items=b["items"], block=b["id"])  # type: ignore[arg-type]
+        for b in explain.understanding(case, adv, today)
+    ]
+    anchor_id = (
+        [c.id for c in case.conditions[:1]]
+        or [x.id for x in case.symptoms[:1]]
+        or [d.id for d in case.documents[:1]]
+    )
+    see_first = interim_notes["see_first"] or adv.see_first
+    next_steps: list[dict[str, Any]] = []
+    if see_first:
+        why = adv.see_first_why if see_first == adv.see_first else ""
+        next_steps.append(
+            _item(
+                adv.see_first_evidence or anchor_id,
+                t4(f"Start with your {see_first}. {why}".strip()),
+                kind="see_first",
+            )
+        )
+    for sg in adv.suggestions:
+        if sg.next_step:
+            next_steps.append(_item(sg.evidence or anchor_id, t4(sg.next_step), kind=sg.kind, step=sg.id))
+    for sp in so.specialists:
+        if sp.pack_id != "generic" and not any(sp.who.lower() in _texts_of(x).lower() for x in next_steps):
+            next_steps.append(
+                _item(
+                    anchor_id,
+                    t4(
+                        f"{'An' if sp.who[:1].lower() in 'aeiou' else 'A'} {sp.who[:1].lower() + sp.who[1:]} can help: {sp.why}"
+                    ),
+                    kind="specialist",
+                )
+            )
+    user_notes = [_item(n["evidence"], t4(str(n["text"])), note=n["id"]) for n in explain.notes(case)]  # type: ignore[arg-type]
+    day = (
+        {
+            "day": adv.day_of_illness,
+            "onset": adv.onset.isoformat() if adv.onset else None,
+            "today": today.isoformat(),
+            "evidence": adv.onset_evidence,
+        }
+        if adv.day_of_illness
+        else None
+    )
+
     report: dict[str, Any] = {
         "schema_version": SCHEMA,
         "lang": lang if lang in ("en", "hi", "hinglish") else "en",
-        "cards": _cards(case),
-        "bullets": _bullets(case),
+        "cards": _cards(case, adv),
+        "bullets": _bullets(case, adv),
         "case_id": case.case_id,
         "synthetic": synthetic,
         "banner": "Demo / Prototype - do not upload real medical information",
@@ -400,6 +652,10 @@ def build_report(
             "evidence": flags,
         },
         "authenticity": authenticity,
+        "understanding": under,
+        "next_steps": next_steps,
+        "notes": user_notes,
+        "day_of_illness": day,
         "summary": summary,
         "alerts": alerts,
         "timeline": timeline,
@@ -412,7 +668,12 @@ def build_report(
         "tests": tests,
         "usual_practice": usual,
         "specialist": {
-            "who": [{"who": s.who, "why": s.why, "reviewed": s.reviewed} for s in so.specialists],
+            "who": ([{"who": see_first, "why": adv.see_first_why, "reviewed": False}] if see_first else [])
+            + [
+                {"who": s.who, "why": s.why, "reviewed": s.reviewed}
+                for s in so.specialists
+                if not (see_first and s.pack_id == "generic")
+            ],
             "bring": so.bring,
         },
         "gaps": gaps,
@@ -429,6 +690,9 @@ def build_report(
         "pack_note": so.pack_note,
         "labels": LABELS,
         "section_order": [
+            "understanding",
+            "next_steps",
+            "notes",
             "summary",
             "alerts",
             "timeline",
@@ -450,7 +714,11 @@ def build_report(
             "cache_control": "no-store",
         },
     }
+    report, fixes = _quality(report, case, adv, interim_notes)
     report = enforce(report, case, source_text)
+    report["quality_log"] = [
+        f.as_dict() for f in fixes
+    ]  # for the administrator only: the stage stores it apart
     report["evidence_map"] = _evidence_map(report, case)
     return scrub_tree(report)  # type: ignore[return-value]
 

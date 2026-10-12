@@ -1,0 +1,37 @@
+# SEVO-REG-FEVER-001: a synthetic reproduction of the "Rahul Sharma" fever case (a lab PDF and a handwritten
+# prescription photo) that produced the errors listed under `forbidden`. Every name and value is made up.
+id: SEVO-REG-FEVER-001
+title: Recurring fever for about two weeks, CBC/CRP/dengue NS1 and a handwritten prescription
+reported: 2026-10-12
+lessons: [L001, L002, L003, L004, L005, L006, L007, L008, L009, L010, L011, L012]
+today: "2026-10-12"
+languages: [en]
+# Each entry: a regex that must match some sentence a person can read in the report (any language register: `simple`).
+expected:
+  - {id: rx_medicines, any: ["Paracetamol", "Azithromycin", "Cetirizine"], all_of: true, where: understanding}
+  - {id: rx_dose, any: ["650 mg"], where: understanding}
+  - {id: rx_follow_up, any: ["review after 3 days"], where: understanding}
+  - {id: day_of_illness, any: ["day 17"], where: understanding}
+  - {id: see_gp_first, any: ["general physician"], where: next_steps}
+  - {id: q_repeat_cbc_crp, any: ["repeat my blood count", "blood count and crp"], where: questions}
+  - {id: q_dengue_igm, any: ["dengue igm"], where: questions}
+  - {id: q_chest_xray, any: ["chest x-ray"], where: questions}
+  - {id: q_sinus, any: ["sinus"], where: questions}
+  - {id: normal_values_said, any: ["normal range"], where: understanding}
+  - {id: crp_raised, any: ["crp"], where: understanding}
+  - {id: course_ended, any: ["3 oct"], where: questions}
+# A regex that must match NOTHING a person can read (bullets, cards, alerts, charts, understanding, questions, notes).
+forbidden:
+  - {id: mch_impossible, pattern: "mch[^.]{0,80}(impossible|cannot be right|outside what a person)"}
+  - {id: any_impossible_value, pattern: "outside what a person can have|cannot be right as printed"}
+  - {id: unexpected_unit, pattern: "unexpected unit"}
+  - {id: name_mismatch, pattern: "name or initial|different names|no name at all|carry no name"}
+  - {id: neurologist, pattern: "neurolog"}
+  - {id: brain_imaging, pattern: "brain imaging|brain scan|mri of the head|ct of the head"}
+  - {id: second_xray, pattern: "second x-?ray|no follow-?up x-?ray"}
+  - {id: medicines_not_in_records, pattern: "(medicines?|prescription)[^.]{0,60}(not in (my|your|the) records|do not have the prescription|no prescription)"}
+  - {id: prescription_not_clear, pattern: "prescription (was|is) not clear|not clear[^.]{0,40}prescription"}
+  - {id: internal_id, pattern: "\\bIMG-\\d+|imaging_report|\\bdoc_\\d+|_01\\b"}
+  - {id: ask_doctor_review_document, pattern: "(review|read|look at|confirm|explain|go through)[^.?]{0,40}(this|my|the) (image|document|prescription|report|photo|photograph|scan|x-?ray)[^.?]{0,40}(with me|for me)?|could you (review|read)"}
+  - {id: generic_independent_assess, pattern: "independently assess whether"}
+  - {id: photograph_of_report, pattern: "photograph of a report|\\bpage \\d|\\bpdf\\b"}

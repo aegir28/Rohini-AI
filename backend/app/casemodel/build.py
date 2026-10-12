@@ -6,8 +6,9 @@ states is `explicit`. Every entity keeps its document, page, quote and confidenc
 
 import re
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 
-from app.casemodel import checklist, docmeta
+from app.casemodel import checklist, docmeta, illness, labs
 from app.casemodel.entities import (
     UNREADABLE,
     AuthenticityFlag,
@@ -32,10 +33,6 @@ _EVENT_ONSET = re.compile(
     re.I,
 )
 _APPROX = re.compile(r"\b(approx\w*|about|around|roughly|estimated|nearly|almost|~)\b", re.I)
-_RANGE = re.compile(
-    r"(?:ref(?:erence)?\.?(?:\s*range)?|normal|range)?\s*[:(\[]?\s*(?P<lo>\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(?P<hi>\d+(?:\.\d+)?)",
-    re.I,
-)
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
 _GLUCOSE = re.compile(r"glucose|sugar|\bfbs\b|\brbs\b|\bppbs\b", re.I)
 _GLUCOSE_CONTEXT = re.compile(
@@ -53,6 +50,34 @@ _MODALITY_BY_TYPE = {
     "wound": "photo",
     "skin": "photo",
 }
+
+
+LOW_CONFIDENCE = 0.5  # a reading below this is "unreadable": never guessed
+_FREQ = re.compile(
+    r"\b(?:[0-4]\s*-\s*[0-4]\s*-\s*[0-4](?:\s*-\s*[0-4])?|once daily|twice daily|thrice daily|once a day|twice a day|"
+    r"three times a day|four times a day|od|bd|bid|tds|tid|qid|hs|sos|at night|at bedtime|every \d+ hours?)\b",
+    re.I,
+)
+_DAYS = re.compile(r"\b(?:for\s+)?(\d{1,3})\s*(?:days?|d)\b|\bx\s*(\d{1,3})\s*days?\b", re.I)
+
+
+@dataclass(frozen=True)
+class Regimen:
+    frequency: str | None = None
+    duration: str | None = None
+    days: int | None = None
+
+
+def parse_regimen(text: str) -> Regimen:
+    """How often and for how long a medicine is taken, as written ("1-0-1", "twice daily", "5 days")."""
+    f = _FREQ.search(text)
+    d = _DAYS.search(text)
+    days = int(next(g for g in d.groups() if g)) if d else None
+    return Regimen(
+        frequency=re.sub(r"\s+", "", f.group(0)) if f and "-" in f.group(0) else (f.group(0) if f else None),
+        duration=f"{days} days" if days else None,
+        days=days,
+    )
 
 
 @dataclass
@@ -101,31 +126,18 @@ class _Ids:
         return f"{prefix}_{self.n[prefix]:02d}"
 
 
+def _day(iso: str | None) -> date | None:
+    try:
+        return date.fromisoformat(iso) if iso else None
+    except ValueError:
+        return None
+
+
 def _num(value: str | None) -> float | None:
     if not value:
         return None
     m = _NUM.search(value.replace(",", ""))
     return float(m.group(0)) if m else None
-
-
-def _printed_range(
-    page_text: str, quote: str, value: float | None
-) -> tuple[str | None, float | None, float | None]:
-    """The reference range the document prints on the line that holds the result (never a textbook range)."""
-    line = next((ln for ln in page_text.splitlines() if quote[:25] and quote[:25] in ln), None)
-    if line is None:
-        return None, None, None
-    for m in _RANGE.finditer(line):
-        lo, hi = float(m.group("lo")), float(m.group("hi"))
-        if lo < hi and not (value is not None and lo == value and hi == value):
-            return m.group(0).strip(" :([").strip(), lo, hi
-    return None, None, None
-
-
-def _status(value: float | None, lo: float | None, hi: float | None) -> str:
-    if value is None or lo is None or hi is None:
-        return "no_range"
-    return "low" if value < lo else "high" if value > hi else "normal"
 
 
 def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_text: str = "") -> CaseModel:
@@ -198,6 +210,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 )
             )
 
+    lab_labels = [f.label for f in facts if f.category in ("lab_result", "measurement", "vital_sign")]
     page_text: dict[tuple[str, int], str] = {
         (d.doc_id, i): t for d in docs for i, t in enumerate(d.pages, start=1)
     }
@@ -214,8 +227,9 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
         if cat in ("lab_result", "measurement", "vital_sign"):
             value_num = _num(f.value)
             text = page_text.get((f.doc_id, f.page), "")
-            rng, lo, hi = _printed_range(text, f.quote, value_num)
-            status = _status(value_num, lo, hi)
+            found = labs.printed_range(text, f.quote, f.label, value_num, lab_labels)
+            rng, lo, hi = (found.text, found.low, found.high) if found else (None, None, None)
+            status = labs.status(value_num, found)
             doc_text = next((d.text for d in docs if d.doc_id == f.doc_id), "")
             if _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(f"{f.label} {f.quote} {doc_text}"):
                 status = "not_classifiable"
@@ -259,7 +273,14 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
             )
         elif cat == "medication":
             doc_kind = kinds.get(f.doc_id, "other")
-            unreadable = f.label.strip().upper() == UNREADABLE
+            unreadable = f.label.strip().upper() == UNREADABLE or f.confidence < LOW_CONFIDENCE
+            regimen = parse_regimen(f.quote)
+            if not f.start_iso and doc_kind == "prescription":
+                f.start_iso = (
+                    metas[f.doc_id].doc_date if f.doc_id in metas else None
+                )  # a prescription starts on its date
+            if regimen.days and not f.end_iso and f.start_iso:
+                f.end_iso = (date.fromisoformat(f.start_iso) + timedelta(days=regimen.days - 1)).isoformat()
             case.medications.append(
                 MedicationStatement(
                     id=ids("med"),
@@ -267,6 +288,8 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     extractor="facts_v1",
                     name=UNREADABLE if unreadable else f.label,
                     dose=" ".join(p for p in (f.value, f.unit) if p) or None,
+                    frequency=regimen.frequency,
+                    duration=regimen.duration,
                     read_confidence=0.0 if unreadable else f.confidence,
                     has_prescription=has_rx and doc_kind == "prescription",
                     start_date=f.start_iso,
@@ -342,6 +365,29 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
         meta = metas[d.doc_id]
         if d.kind == "imaging_report" or d.image_type in checklist._BY_TYPE:
             case.imaging.append(_imaging(d, meta, facts, ids, docs))
+
+    # "Fever, day 4" on a report dated 29/09: the illness began on 26/09. A derived date, kept with its quote.
+    seen_onset: set[str] = set()
+    for d in docs:
+        ref = _day(metas[d.doc_id].doc_date)
+        ons = illness.find_onset(d.text, ref) if ref else None
+        if ons is not None and ons.what not in seen_onset:
+            seen_onset.add(ons.what)
+            case.events.append(
+                Event(
+                    id=ids("evt"),
+                    source="derived",
+                    doc_id=d.doc_id,
+                    page=1,
+                    quote=ons.quote,
+                    confidence=0.8,
+                    extractor="illness_v1",
+                    event_type="onset",
+                    label=f"{ons.what.capitalize()} started",
+                    date=ons.onset.isoformat(),
+                    date_precision="day",
+                )
+            )
 
     case.patient_concerns = [
         s.strip() for s in re.split(r"(?<=[.!?])\s+", own_text) if s.strip() and _CONCERN.search(s)

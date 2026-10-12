@@ -1,0 +1,35 @@
+name: regressions
+
+# Every bad output that was ever reported is a case in evals/regressions with what must appear and what must never
+# appear. This runs on EVERY pull request (no path filter) and fails on any regression. No model call, no network, no
+# secret. Mark the check "regressions / regression library" as required in the branch protection rules so a failure
+# blocks the merge.
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  regressions:
+    name: regression library
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.22"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked --extra dev --python 3.12
+      - name: Every regression case
+        run: uv run --no-sync python scripts/run_regressions.py
+      - name: The lessons, the fixed rules and the question-quality tests
+        run: uv run --no-sync pytest tests/unit/test_regressions.py tests/unit/casemodel -q

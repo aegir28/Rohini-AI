@@ -16,11 +16,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { RunOutcome, ScenarioId } from "@/domain/types";
 import { useCaseOverview, useRun } from "@/features/case/hooks";
 import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
-import { routeIntent, SECTION_CHIPS, type CaseSection } from "@/lib/chat/intent";
+import { isReanalyseRequest, routeIntent, SECTION_CHIPS, type CaseSection } from "@/lib/chat/intent";
 import { conversationStage, documentIssues } from "@/lib/chat/stages";
 import { prototype } from "@/lib/prototype";
 import { cn } from "@/lib/utils";
 import { EvidenceCard, QuestionsCard, ReportCard, ReviewerCard, SecondOpinionCard, SpecialistsCard, SummaryCard } from "./cards";
+import { ReanalyseDialog } from "@/components/report/reanalyse";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 
@@ -61,6 +62,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
   const [scenario, setScenario] = useState<ScenarioId | null>(null);
   const [simulate, setSimulate] = useState<RunOutcome | "auto">("auto");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [reanalyseOpen, setReanalyseOpen] = useState(false);
   const nextId = useRef(1);
   const tail = useRef<HTMLDivElement>(null);
 
@@ -84,6 +86,10 @@ export function CaseConversation({ caseId }: { caseId: string }) {
   };
 
   const ask = (text: string) => {
+    if (isReanalyseRequest(text)) {
+      setReanalyseOpen(true);
+      return;
+    }
     setExchanges((prev) => [...prev, { id: nextId.current++, text, section: routeIntent(text) }]);
   };
 
@@ -181,6 +187,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
   return (
     <div className="flex min-h-[calc(100dvh-11rem)] flex-col sm:min-h-[calc(100dvh-13.75rem)]">
       <title>{`${caseTitle(c)} · SevoAI`}</title>
+      <ReanalyseDialog caseId={caseId} open={reanalyseOpen} onOpenChange={setReanalyseOpen} />
       <div className="flex-1 space-y-8 py-4">
         <header className="space-y-0.5">
           <CaseTitleEditor c={c} className="font-heading text-2xl text-ink sm:text-3xl" />

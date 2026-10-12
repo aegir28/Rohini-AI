@@ -35,4 +35,6 @@ not_applicable_ok: [question_coverage.uncertainties]
 # `specialists.plan: all_enabled`): measured 57.6 calls and 148,554 tokens per case, up from 8.2 and 12,412. This is a
 # deliberate architecture change, not a regression; the ceilings still catch any further growth.
 max_model_calls_per_case: 64.0
-max_tokens_per_case: 164000
+# Raised again when the lessons from reported mistakes (registry/lessons.yaml, ~700 tokens) started going into every
+# specialist prompt: measured 190,173 tokens per case, ~28% more. Deliberate; keep the lesson text short.
+max_tokens_per_case: 210000

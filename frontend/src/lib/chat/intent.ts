@@ -32,3 +32,8 @@ export const SECTION_CHIPS: readonly { section: CaseSection; label: string }[] =
   { section: "report", label: "My report" },
   { section: "secondOpinion", label: "Compare with a second opinion" },
 ];
+
+/** Typing "re-analyse", "reanalyze", "re analyse" ... opens the re-analyse dialog instead of showing a section. */
+export function isReanalyseRequest(text: string): boolean {
+  return /\bre[-\s]?analy[sz]e\b/i.test(text.trim());
+}

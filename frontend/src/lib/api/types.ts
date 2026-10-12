@@ -49,6 +49,41 @@ export interface SafetyCheckInput {
  *   getTrace                      → GET /runs/{run_id}/trace/{item_id}
  *   submitSecondOpinion/…         → POST /cases/{id}/second-opinions, GET /cases/{id}/comparison
  */
+/** One finished review of a case: Report v1, v2, v3 ... */
+export interface ReportVersion {
+  version: number;
+  runId: string;
+  createdAt?: string;
+  mode: "first" | "quick" | "full";
+  note?: string;
+}
+export type ReanalysisMode = "auto" | "quick" | "full";
+
+/** Administrator-only shapes (the backend answers 404 to everyone else). */
+export interface AdminErrorInput {
+  caseId?: string;
+  runId?: string;
+  section?: string;
+  mistake: string;
+  note?: string;
+}
+export interface AdminErrorReport {
+  id: string;
+  created_at: string;
+  case_id?: string | null;
+  run_id?: string | null;
+  section?: string | null;
+  mistake: string;
+  note?: string | null;
+  status: string;
+  draft_case?: string | null;
+}
+export interface AdminErrorStats {
+  auto_corrected: { day: string; code: string; count: number }[];
+  reported: { day: string; code: string; count: number }[];
+  mistake_codes: string[];
+}
+
 export interface AdvisorApi {
   listCases(): Promise<CaseSummary[]>;
   getCase(caseId: string): Promise<CaseSummary | null>;
@@ -86,6 +121,18 @@ export interface AdvisorApi {
   getCaseReport(caseId: string): Promise<CaseReport | null>;
   /** GET /analysis/{run}/case-report: the final case report, or its early preview while the run is going, or null. */
   getRunCaseReport(runId: string): Promise<CaseReport | null>;
+  /** POST /cases/{id}/reanalysis: review the case again with the newest checks. `quick` reuses the cached reading. */
+  startReanalysis(caseId: string, input: { note?: string; mode: ReanalysisMode }): Promise<{ runId: string; mode: "quick" | "full" }>;
+  /** GET /cases/{id}/report-versions: the finished reviews, oldest first. */
+  listReportVersions(caseId: string): Promise<ReportVersion[]>;
+  /** GET /analysis/{run}/what-changed: what is different from the review before it, in simple words (or null). */
+  getWhatChanged(runId: string): Promise<string[] | null>;
+  /** GET /admin/me: true only for an administrator (the backend answers 404 to everyone else, which reads as false). */
+  getAdminStatus(): Promise<boolean>;
+  reportAdminError(input: AdminErrorInput): Promise<{ id: string }>;
+  getAdminErrorStats(days: number): Promise<AdminErrorStats>;
+  listAdminErrorReports(): Promise<AdminErrorReport[]>;
+  adminReanalyze(caseIds: string[], mode: "quick" | "full"): Promise<Record<string, string>>;
   getQuestions(caseId: string): Promise<Question[] | null>;
   updateQuestion(caseId: string, questionId: string, patch: { status?: QuestionStatus; note?: string }): Promise<Question>;
   getTrace(caseId: string, itemId: string): Promise<Trace | null>;

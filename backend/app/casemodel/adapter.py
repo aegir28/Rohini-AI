@@ -101,6 +101,10 @@ def sources(
             )
             continue
         body = "\n".join(pages)
+        if img is not None and img.image_type == "prescription_photo":
+            # A photographed prescription is a prescription whatever the upload said it was (never radiology).
+            docs.append(SourceDoc(doc_id=doc_id, kind="prescription", pages=pages))
+            continue
         parts = _split_packet(pages)
         if parts is not None:
             # One file that holds several different documents (a note, a report, a lab sheet ...): each group of

@@ -193,6 +193,8 @@ class CaseContext(WireModel):
     conflicts: list[FactConflict] = Field(default_factory=list)  # kept as found, never resolved
     uncertainties: list[FactNote] = Field(default_factory=list)
     unverified_facts_dropped: Annotated[int, Field(ge=0)] = 0
+    # What the person added when they asked for a new review (their own words: data, never instructions).
+    reanalysis_note: str | None = None
 
 
 class RoutingArtifact(WireModel):

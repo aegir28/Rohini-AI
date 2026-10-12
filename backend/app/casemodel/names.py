@@ -78,3 +78,22 @@ def scrub_tree(node: object) -> object:
 _KEEP = frozenset(
     {"id", "doc_id", "viz_id", "entity_ids", "evidence", "related", "before_doc", "after_doc", "type", "kind"}
 )
+
+
+def plain_list(docs: list[Document]) -> str:
+    """Names for a group of documents, each named once: "your blood test report", "your 2 blood test reports and
+    your prescription". The same name is never repeated in a sentence."""
+    counts: dict[str, int] = {}
+    for d in docs:
+        counts[plain_name(d)] = counts.get(plain_name(d), 0) + 1
+    parts = []
+    for name, n in counts.items():
+        parts.append(
+            name if n == 1 else name.replace("your ", f"your {n} ", 1) + ("" if name.endswith("s") else "s")
+        )
+    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
+def join_points(points: list[str]) -> str:
+    """Findings joined into one line: each one stripped of its own full stop, then joined with "; " (no ".;")."""
+    return "; ".join(x for x in (p.strip().strip(".;, ") for p in points) if x)

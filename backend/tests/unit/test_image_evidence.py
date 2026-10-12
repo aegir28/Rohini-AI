@@ -326,7 +326,8 @@ def test_the_specialist_registry_is_still_exactly_51() -> None:
 
 
 # ── classification and quality, one by one ──────────────────────────────────────────────────────────
-@pytest.mark.parametrize("kind", [k for k in ie.TYPE_LABEL])
+# a photographed prescription is kept only with a readable medicine (see test_prescription_photo.py)
+@pytest.mark.parametrize("kind", [k for k in ie.TYPE_LABEL if k != "prescription_photo"])
 def test_every_image_type_is_kept_with_its_plain_label_and_asks_a_fitting_question(kind: str) -> None:
     from app.orchestration.journey_questions import _IMAGE_ASK
 

@@ -342,6 +342,7 @@ def build_case_context(
         conflicts=conflicts,
         uncertainties=[FactNote(fact_id=f.fact_id, text=n) for f in cleaned for n in f.uncertainty],
         unverified_facts_dropped=len(normalised.rejected),
+        **({"reanalysis_note": inputs.note.strip()[:1000]} if inputs.note and inputs.note.strip() else {}),
     )
 
 

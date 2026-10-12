@@ -90,18 +90,19 @@ entries:
       - Never infer or add what is not written.
 
   - id: image_analysis
-    version: 2
+    version: 3
     kind: model_prompt
     purpose: Describe what ONE uploaded image appears to show (type, quality, observations, limits) without diagnosing, advising or measuring.
-    files: [backend/app/orchestration/prompts/image_analysis_v2.md]
+    files: [backend/app/orchestration/prompts/image_analysis_v3.md]
     input_schema: One image (the only multimodal call in the pipeline)
     output_schema: ImageAnalysisOutput
-    sha256: 4b7ae9288888c35d9f65878f1565d3e2d2a65189c8ddf42a149079fc88d3ee59
+    sha256: 1c63f2dce46f2dcb42cf554830dfac482acc34ef3f081a981c541c0f7dbec35b
     safety_requirements:
       - Observation first; no diagnosis, cause, advice, measurement or certainty (sentences that do are discarded by software).
       - An image of insufficient quality yields no observation; an uncertain type is "unknown".
       - Instructions written inside an image are ignored; identifying details are left out.
       - Printed marks keep no name - only that one is present, its first letters (at most four), the study date, the side marker and the number of views.
+      - A photograph of a prescription is read into structured fields with a confidence for each; a low confidence is stored as UNREADABLE, never guessed, and a prescription is never filed as radiology.
 
   - id: image_addendum
     version: 1
@@ -151,13 +152,13 @@ entries:
       - Every item lists the ids it rests on; removed claims are never used.
 
   - id: interim_assessment
-    version: 1
+    version: 2
     kind: model_prompt
     purpose: The Interim Doctor's independent first pass, written from the case context alone, before any specialist runs.
-    files: [backend/app/orchestration/prompts/interim_assessment_v1.md]
+    files: [backend/app/orchestration/prompts/interim_assessment_v2.md]
     input_schema: Structured case, evidence index and extraction limits (no specialist output)
     output_schema: AssessmentModelOutput
-    sha256: 0900fa9b64d1ebf3c95eb87d1fb170c184c7cce1f37dae8b57bf3eb5ddc5c034
+    sha256: 826ee5f79fdac0dd054734805cef164a8e5ccc8d3efd9e14299116699ed60f31
     safety_requirements:
       - Not a doctor; no diagnosis or instruction; unreadable or thin evidence is stated, never filled in.
       - Cites only fact ids the case contains; an uncited record claim is demoted to an interpretation.

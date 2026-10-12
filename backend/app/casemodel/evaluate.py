@@ -34,6 +34,7 @@ GATES: dict[str, tuple[str, float]] = {
     "guard_blocked": ("<=", 0),
     "bullets_ok": (">=", 1.0),
     "question_shape_ok": (">=", 1.0),
+    "question_quality_violations": ("<=", 0),
 }
 
 
@@ -53,6 +54,7 @@ class CaseScore:
     guard_status: str = "passed"
     question_shape_ok: bool = True
     bullets_ok: bool = True
+    question_violations: int = 0
     notes: list[str] = field(default_factory=list)
 
 
@@ -140,7 +142,14 @@ def score_case(case_dir: Path) -> CaseScore:
     sc.question_shape_ok = (
         len(cur) <= 5
         and len(sec) <= 5
-        and report["questions"]["second_opener"].lower().startswith("i have the full records")
+        and report["questions"]["second_opener"].lower().startswith("i have all my records")
+    )
+    from app.casemodel import quality
+
+    sc.question_violations = sum(
+        len(quality.question_problems(q["text"]))
+        for aud in ("current", "second")
+        for q in report["questions"][aud]
     )
     bl = [b["text"]["simple"] for b in report["bullets"]]
     sc.bullets_ok = 1 <= len(bl) <= 7 and all(len(x.split()) <= 18 for x in bl) and len(report["cards"]) == 4
@@ -167,6 +176,7 @@ def run(root: Path) -> dict[str, Any]:
         "guard_blocked": sum(s.guard_status == "blocked" for s in scores),
         "bullets_ok": round(sum(s.bullets_ok for s in scores) / max(len(scores), 1), 4),
         "question_shape_ok": round(sum(s.question_shape_ok for s in scores) / max(len(scores), 1), 4),
+        "question_quality_violations": sum(s.question_violations for s in scores),
     }
     failed = [
         k

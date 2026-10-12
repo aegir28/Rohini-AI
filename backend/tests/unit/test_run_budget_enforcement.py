@@ -17,9 +17,9 @@ from tests.unit.test_specialist_resilience import Pauses
 
 pytestmark = pytest.mark.anyio
 
-# A scripted specialist call costs about 310 micro-USD (fake-medium, ~2.2k tokens in, ~230 out): this cap lets a handful
+# A scripted specialist call costs about 400 micro-USD (fake-medium, ~2.9k tokens in with the lessons, ~230 out): this cap lets a handful
 # of the 51 finish.
-TINY_BUDGET = GatewayConfig(run_budget_micro_usd=2_000)
+TINY_BUDGET = GatewayConfig(run_budget_micro_usd=3_500)
 
 
 @dataclass

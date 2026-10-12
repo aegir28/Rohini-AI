@@ -135,3 +135,13 @@ Visual change only; no feature, page, flow, data or API changed.
   never reach a person (`casemodel/names.py`: plain names, a final scrub of the whole report); AI observations are 2-4
   short points.
 - Speed: see docs/performance.md (live timing table, what changed, the env vars to set).
+
+
+## Round 5 - mistake learning, question quality, re-analysis
+
+- Part A fixes (prescription photos read as prescriptions with per-field confidence, Indian lab units and ranges, name matching, timeline from "day 4 of fever", who-to-see decided from the whole case, small bugs): see docs/mistake-learning.md.
+- Regression library (`evals/regressions/`, CI-gated), `registry/lessons.yaml` injected into prompts, final quality checker with admin log, admin "Report an error", `/admin/errors` dashboard, feedback-to-regression script.
+- Questions: five per doctor, one short case-specific question each, never about reading a document; summary explains findings first.
+- Re-analyse (quick/full, note, versions, "What changed"), admin batch re-analysis.
+- Prompts changed with new versions: image_analysis v3, interim_assessment v2.
+- **Not done**: no live model run (no key in this sandbox); the fever case is a synthetic reproduction.

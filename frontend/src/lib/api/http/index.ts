@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CaseReport } from "@/domain/case-report";
 import { mayUseConfiguredServices } from "@/lib/environment";
-import type { AdvisorApi } from "../types";
+import type { AdminErrorReport, AdminErrorStats, AdvisorApi } from "../types";
 import { ApiError, createHttpClient, type HttpClient } from "./client";
 import {
   ALLOWED_UPLOAD_TYPES,
@@ -62,6 +62,14 @@ export const ADVISOR_API_METHODS = [
   "getReport",
   "getCaseReport",
   "getRunCaseReport",
+  "startReanalysis",
+  "listReportVersions",
+  "getWhatChanged",
+  "getAdminStatus",
+  "reportAdminError",
+  "getAdminErrorStats",
+  "listAdminErrorReports",
+  "adminReanalyze",
   "getQuestions",
   "updateQuestion",
   "getTrace",
@@ -181,6 +189,50 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     getSynthesis: (caseId) => readResult(results(caseId, "synthesis"), decodeSynthesis),
     getReport: (caseId) => readResult(results(caseId, "report"), decodeReport),
     getCaseReport: (caseId) => readResult(results(caseId, "case-report"), (wire) => wire as CaseReport),
+    async startReanalysis(caseId, input) {
+      const wire = await client.request("POST", `/cases/${enc(caseId)}/reanalysis`, {
+        headers: { "Idempotency-Key": newIdempotencyKey("reanalysis") },
+        body: { note: input.note?.trim() ? input.note.trim() : null, mode: input.mode },
+      });
+      const out = z.object({ run_id: z.string().min(1), mode: z.enum(["quick", "full"]) }).parse(wire);
+      return { runId: out.run_id, mode: out.mode };
+    },
+    async listReportVersions(caseId) {
+      const wire = await client.request("GET", `/cases/${enc(caseId)}/report-versions`);
+      return z
+        .array(z.object({ version: z.number(), run_id: z.string(), created_at: z.string().nullish(), mode: z.enum(["first", "quick", "full"]), note: z.string().nullish() }))
+        .parse(wire)
+        .map((v) => ({ version: v.version, runId: v.run_id, mode: v.mode, ...(v.created_at ? { createdAt: v.created_at } : {}), ...(v.note ? { note: v.note } : {}) }));
+    },
+    async getWhatChanged(runId) {
+      const wire = await orNull(client.request("GET", `/analysis/${enc(runId)}/what-changed`), ["RUN_NOT_FOUND"]);
+      return wire === null ? null : z.object({ lines: z.array(z.string()) }).parse(wire).lines;
+    },
+    async getAdminStatus() {
+      try {
+        await client.request("GET", "/admin/me");
+        return true;
+      } catch (e) {
+        if (e instanceof ApiError) return false; // anyone who is not an administrator gets a plain 404
+        throw e;
+      }
+    },
+    async reportAdminError(input) {
+      const wire = await client.request("POST", "/admin/error-reports", {
+        body: { case_id: input.caseId ?? null, run_id: input.runId ?? null, section: input.section ?? null, mistake: input.mistake, note: input.note ?? null },
+      });
+      return z.object({ id: z.string() }).parse(wire);
+    },
+    async getAdminErrorStats(days) {
+      return (await client.request("GET", `/admin/error-stats?days=${days}`)) as AdminErrorStats;
+    },
+    async listAdminErrorReports() {
+      return (await client.request("GET", "/admin/error-reports")) as AdminErrorReport[];
+    },
+    async adminReanalyze(caseIds, mode) {
+      const wire = await client.request("POST", "/admin/reanalysis", { body: { case_ids: caseIds, mode } });
+      return z.record(z.string(), z.string()).parse(wire);
+    },
     async getRunCaseReport(runId) {
       const wire = await orNull(client.request("GET", `/analysis/${enc(runId)}/case-report`), ["RUN_NOT_FOUND"]);
       return wire === null ? null : (wire as CaseReport);

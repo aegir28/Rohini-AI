@@ -1,0 +1,88 @@
+# Lessons learned from reported mistakes. Each one is a short rule, linked to the regression case that proves it
+# (evals/regressions/<case>/regression.yaml lists the lessons it covers) and to the code that enforces it.
+#
+# The lessons whose `applies_to` includes `specialist` or `interim_doctor` are added, as one short block, to the prompt
+# of every specialist and of both Interim Doctor passes. Rules are in plain words and state what to do, not who erred.
+# Standing rule: when a bad output is reported, add the regression case and the lesson FIRST, then fix, then prove it.
+version: 1
+lessons:
+  - id: L001
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: MCH, MCV and MCHC are three different blood tests with three different ranges. Use the range the laboratory printed for each one (MCH is usually 27-32 pg). Never read one test with another test's range.
+    enforced_by: backend/app/casemodel/labs.py
+  - id: L002
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: Indian count units are normal, valid units - lakh/uL (= x10^5/uL), thousand/uL, cells/cumm and /cmm. Convert them before comparing; never call them an unexpected unit.
+    enforced_by: backend/app/casemodel/labs.py
+  - id: L003
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: A value inside the range the laboratory printed is normal. Never call it impossible, unexpected or abnormal.
+    enforced_by: backend/app/casemodel/rules.py
+  - id: L004
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: The same person's name can be written with different capitals, titles (Mr, Mrs, Ms, Dr, Master, Baby), spacing or a small spelling slip, and handwritten documents carry names too. Do not report a name mismatch unless the names are really different people. Never name the same document twice in one sentence.
+    enforced_by: backend/app/casemodel/namematch.py
+  - id: L005
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: A photograph of a handwritten or printed prescription is a prescription, never a scan. Its medicines (name, strength, how often, how many days), vitals, diagnosis, follow-up advice, patient name and date are part of the case; use them. A part marked UNREADABLE is unreadable - never guess it.
+    enforced_by: backend/app/orchestration/image_evidence.py
+  - id: L006
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: Anything that was read from any document is in the records. Never say a medicine, test or prescription is missing from the records if any document lists it.
+    enforced_by: backend/app/casemodel/quality.py
+  - id: L007
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: Keep only what matters for THIS case. Leave out findings and "missing record" items that do not bear on the person's problem, and name each missing item once.
+    enforced_by: backend/app/casemodel/quality.py
+  - id: L008
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: Decide who the person should see first from the whole case, never from one word. A fever, cough or cold without warning signs starts with a general physician. Suggest a neurologist or brain imaging only when there are red-flag signs (sudden severe headache, weakness on one side, confusion, a fit, a stiff neck, loss of vision).
+    enforced_by: backend/app/casemodel/advice.py
+  - id: L009
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: Never say a second test (a second X-ray, a repeat scan) is missing if the first one was never done.
+    enforced_by: backend/app/casemodel/rules.py
+  - id: L010
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: "\"Day 4 of fever\" on a report dated 29/09 means the fever started on 26/09 (day 1). Work out the start date and today's day of illness. These dates are not conflicts."
+    enforced_by: backend/app/casemodel/illness.py
+  - id: L011
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: A summary names all the main symptoms. A count always says what it counts. No bullet is empty.
+    enforced_by: backend/app/casemodel/report.py
+  - id: L012
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: "Questions are about the person's health, treatment and next steps. Never ask a doctor to read, review, explain or confirm a document or image that SevoAI was given; SevoAI reads them itself. No internal ids or file types. One short question (at most 25 words), specific to this case, using its real findings."
+    enforced_by: backend/app/casemodel/quality.py
+  - id: L013
+    case: SEVO-REG-ACC-001
+    applies_to: [specialist, interim_doctor]
+    rule: A scan picture dated before the accident or illness began is an older picture. Say so once, plainly, and ask about a new scan - do not treat the old one as the current state.
+    enforced_by: backend/app/casemodel/rules.py
+  - id: L014
+    case: SEVO-REG-ACC-001
+    applies_to: [specialist, interim_doctor]
+    rule: Never show an internal id (IMG-001, imaging_report) or a file type. Say "your X-ray picture", "your X-ray report", "your photos".
+    enforced_by: backend/app/casemodel/names.py
+  - id: L015
+    case: SEVO-REG-ACC-001
+    applies_to: [specialist, interim_doctor]
+    rule: What an AI sees in a picture is given as two to four short points in simple words, never as one long joined line.
+    enforced_by: backend/app/casemodel/names.py
+  - id: L016
+    case: SEVO-REG-ACC-001
+    applies_to: []
+    rule: A conflict card shows its main sentence only, without small boxes of document names and dates.
+    enforced_by: frontend/src/components/dashboard/visual.tsx

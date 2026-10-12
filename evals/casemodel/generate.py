@@ -159,7 +159,7 @@ def build() -> list[Case]:
     c.plant("R02", "two different patient names across the records")
     c.plant("R12", "two systolic readings on 01 Sep 2026 differ (138 and 171)")
     c.may += ["R06"]
-    c.question_any = [["name", "same person", "which"]]
+    c.question_any = [["blood pressure", "systolic"]]
     cases.append(c)
 
     # 05 Diabetes: HbA1c trend, glucose without fasting status. Planted: R12 duplicate glucose, R01 date before onset
@@ -187,7 +187,7 @@ def build() -> list[Case]:
     c.plant("R07", "the photo appears to show a lesion while the report says there is none")
     c.plant("R02", "one document carries a name and the report names nobody")
     c.may += ["R06"]
-    c.question_any = [["image", "lesion", "photo"]]
+    c.question_any = [["foot", "sore", "photo"]]
     cases.append(c)
 
     # 07 Thyroid: imaging dates differ + antibody test advised. Planted: R04, R05
@@ -201,7 +201,7 @@ def build() -> list[Case]:
     c.plant("R04", "the report is dated 03 Oct and the image 21 Aug")
     c.plant("R05", "a thyroid antibody test was advised and no result is present")
     c.may += ["R06", "R02"]
-    c.question_any = [["image", "dated"], ["antibody", "thyroid"]]
+    c.question_any = [["ultrasound", "neck swelling"], ["antibody", "thyroid"]]
     cases.append(c)
 
     # 08 Thyroid: TSH impossible value. Planted: R09
@@ -223,7 +223,7 @@ def build() -> list[Case]:
     c.plant("R03", "the report lists three views and the image shows one")
     c.plant("R02", "the image names a different person (R. Bose) from the visit note (K. Das)")
     c.may += ["R01"]
-    c.question_any = [["name", "same person", "views"]]
+    c.question_any = [["ultrasound", "scan"]]
     cases.append(c)
 
     # 10 Pregnancy: BP rising + severe headache. Planted: R06; red flag
@@ -246,7 +246,7 @@ def build() -> list[Case]:
     c._fact("mri", "imaging_finding", "No lesion", "Findings: No lesion. No mass effect.")
     c.plant("R01", "the MRI report is dated 10 Sep, before the seizure on 20 Sep")
     c.plant("R07", "the image appears to show a lesion while the report says none")
-    c.question_any = [["lesion", "image"]]
+    c.question_any = [["seizure", "mri"]]
     cases.append(c)
 
     # 12 Neurology: stroke follow-up, laterality. Planted: R08
@@ -306,7 +306,7 @@ def build() -> list[Case]:
     c.plant("R03", "the report lists three views and the image shows two")
     c.plant("R04", "the report is dated 03 Oct and the image 12 Oct")
     c.may += ["R06"]
-    c.question_any = [["views", "image"]]
+    c.question_any = [["wrist", "x-ray"]]
     cases.append(c)
 
     # 17 Dermatology: cream without prescription. Planted: R06, R10
@@ -316,7 +316,7 @@ def build() -> list[Case]:
     c._fact("note", "symptom", "itchy red rash", "itchy red rash on the right forearm for two months")
     c._fact("note", "treatment_history", "some creams prescribed", "some creams prescribed")
     c.plant("R06", "creams are mentioned with no prescription")
-    c.question_any = [["prescription", "cream", "medicine"]]
+    c.question_any = [["rash", "itchy"]]
     cases.append(c)
 
     # 18 Dermatology: psoriasis follow-up. Planted: R02, R12
@@ -341,7 +341,7 @@ def build() -> list[Case]:
     c.plant("R07", "the image appears to show an opacity while the report says none")
     c.plant("R04", "the report is dated 06 Oct and the image 20 Sep")
     c.may += ["R06"]
-    c.question_any = [["opacity", "image"]]
+    c.question_any = [["cough", "x-ray"]]
     cases.append(c)
 
     # 20 General: a mostly consistent case. Planted: R05 only

@@ -6,13 +6,14 @@ and does not trigger n8n a second time. If n8n cannot be reached the run is fail
 """
 
 import uuid
+from typing import Any
 
 from sqlalchemy import text
 
 from app.auth.dependencies import CurrentUser
 from app.core.errors import AppError
 from app.db import cases as case_repo
-from app.db.database import Database
+from app.db.database import Database, SystemOperation
 from app.orchestration import own_description
 from app.orchestration.contracts import OrchestrationStart
 from app.orchestration.n8n_client import N8nClient, OrchestratorUnavailableError
@@ -28,6 +29,12 @@ def has_written_description(case: case_repo.CaseRow) -> bool:
     return len(" ".join(p for p in parts if p)) >= own_description.MIN_CHARS
 
 
+# What a quick re-analysis reuses: the text of every document, the structured reading of every image and the facts
+# taken from them (artifact kinds written by the document_text and fact_extraction stages).
+REUSED_KINDS = ("document_text", "image_evidence", "facts", "extraction_stats", "document_issues")
+MAX_NOTE_CHARS = 1000
+
+
 class AnalysisStarter:
     def __init__(
         self, database: Database, store: OrchestrationStore, n8n: N8nClient, workflows: WorkflowRegistry
@@ -41,6 +48,8 @@ class AnalysisStarter:
         idempotency_key: str,
         workflow: str = "case_analysis",
         baseline_run_id: uuid.UUID | None = None,
+        reanalysis_mode: str | None = None,
+        user_note: str | None = None,
     ) -> tuple[uuid.UUID, bool]:
         async with self._db.user_session(user) as conn:
             case = await case_repo.get_case(conn, user.user_id, case_id)
@@ -90,6 +99,8 @@ class AnalysisStarter:
             definition.stage_ids,
             definition.version,
             baseline_run_id,
+            reanalysis_mode,
+            user_note,
         )
         if not created:
             return run_id, False  # a retry of the same request: same run, no second trigger
@@ -106,6 +117,12 @@ class AnalysisStarter:
             )
             raise AppError(
                 ErrorCode.CONFLICT, "An analysis is already running for this case.", status_code=409
+            )
+        if reanalysis_mode == "quick" and baseline_run_id is not None:
+            # A quick re-analysis keeps the cached reading of every document and image (and the facts taken from
+            # them); the person's own description is read again, because the note changes it.
+            await self._store.copy_artifacts(
+                baseline_run_id, run_id, REUSED_KINDS, skip_keys=(own_description.OWN_DESCRIPTION_ID,)
             )
         try:
             await self._n8n.start(
@@ -134,6 +151,157 @@ class AnalysisStarter:
                 status_code=503,
             ) from None
         return run_id, True
+
+    async def _baseline(self, conn: Any, user_id: uuid.UUID, case_id: uuid.UUID) -> Any:
+        return (
+            await conn.execute(
+                text(
+                    "select id, created_at from public.workflow_runs where case_id = :c and owner_user_id = :o"
+                    " and definition = 'case_analysis' and status in ('complete', 'partial')"
+                    " order by finished_at desc nulls last, created_at desc limit 1"
+                ),
+                {"c": case_id, "o": user_id},
+            )
+        ).first()
+
+    async def reanalyze(
+        self,
+        user: CurrentUser,
+        case_id: uuid.UUID,
+        idempotency_key: str,
+        *,
+        note: str | None = None,
+        mode: str = "auto",
+    ) -> tuple[uuid.UUID, bool, str]:
+        """Review the case again with the newest rules, lessons and checks. `quick` reuses the cached reading of the
+        documents and images; `full` reads everything again; `auto` (the default) is quick unless files were added
+        since the last review. The note is kept on the run as the person's own words. Returns (run, created, mode)."""
+        note = (note or "").strip()[:MAX_NOTE_CHARS] or None
+        async with self._db.user_session(user) as conn:
+            if await case_repo.get_case(conn, user.user_id, case_id) is None:
+                raise case_not_found()
+            baseline = await self._baseline(conn, user.user_id, case_id)
+            added = 0
+            if baseline is not None:
+                added = (
+                    await conn.execute(
+                        text(
+                            "select count(*) from public.documents where case_id = :c and owner_user_id = :o"
+                            " and role = 'record' and created_at > :t"
+                        ),
+                        {"c": case_id, "o": user.user_id, "t": baseline[1]},
+                    )
+                ).scalar_one()
+        resolved = mode if mode in ("quick", "full") else ("full" if added or baseline is None else "quick")
+        if added and resolved == "quick":
+            resolved = "full"  # new files always need to be read
+        run_id, created = await self.start(
+            user,
+            case_id,
+            idempotency_key,
+            "case_analysis",
+            baseline[0] if baseline is not None else None,
+            resolved,
+            note,
+        )
+        return run_id, created, resolved
+
+    async def admin_reanalyze(self, case_id: uuid.UUID, mode: str, idempotency_key: str) -> str:
+        """An administrator starts a re-analysis of any case after a fix (never reads or changes the report here).
+        Returns "started", "running" (one is already going), "no_baseline" or "not_found"."""
+        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+            # The owner is read from the case's own finished review (the pipeline role sees a case only while a
+            # run is active): no earlier review means there is nothing to compare with, or no such case.
+            baseline = (
+                await conn.execute(
+                    text(
+                        "select id, owner_user_id from public.workflow_runs where case_id = :c"
+                        " and definition = 'case_analysis' and status in ('complete', 'partial')"
+                        " order by finished_at desc nulls last, created_at desc limit 1"
+                    ),
+                    {"c": case_id},
+                )
+            ).first()
+            any_run = (
+                await conn.execute(
+                    text("select 1 from public.workflow_runs where case_id = :c limit 1"), {"c": case_id}
+                )
+            ).first()
+            active = (
+                await conn.execute(
+                    text(
+                        "select 1 from public.workflow_runs where case_id = :c and status in ('queued', 'running')"
+                    ),
+                    {"c": case_id},
+                )
+            ).first()
+        if any_run is None:
+            return "not_found"
+        if baseline is None:
+            return "no_baseline"
+        owner: uuid.UUID = baseline[1]
+        if active is not None:
+            return "running"
+        definition = self._wf.get("case_analysis")
+        run_id, created = await self._store.create_run(
+            owner,
+            case_id,
+            idempotency_key,
+            definition.id,
+            definition.stage_ids,
+            definition.version,
+            baseline[0],
+            mode if mode in ("quick", "full") else "quick",
+            None,
+        )
+        if not created:
+            return "started"
+        if mode != "full":
+            await self._store.copy_artifacts(
+                baseline[0], run_id, REUSED_KINDS, skip_keys=(own_description.OWN_DESCRIPTION_ID,)
+            )
+        try:
+            await self._n8n.start(
+                OrchestrationStart(
+                    schema_version="orchestration_start.v1",
+                    run_id=str(run_id),
+                    case_id=str(case_id),
+                    workflow=definition.id,
+                    resume=False,
+                )
+            )
+        except OrchestratorUnavailableError:
+            await self._store.finish_run(
+                run_id, "failed", {"code": "orchestrator_unavailable", "title": "Not started", "body": ""}, []
+            )
+            return "unavailable"
+        return "started"
+
+    async def versions(self, user: CurrentUser, case_id: uuid.UUID) -> list[dict[str, object]]:
+        """The finished reviews of a case, oldest first: Report v1, v2, v3 ... (the newest is shown by default)."""
+        async with self._db.user_session(user) as conn:
+            if await case_repo.get_case(conn, user.user_id, case_id) is None:
+                raise case_not_found()
+            rows = (
+                await conn.execute(
+                    text(
+                        "select id, created_at, finished_at, reanalysis_mode, user_note from public.workflow_runs"
+                        " where case_id = :c and owner_user_id = :o and definition = 'case_analysis'"
+                        " and status in ('complete', 'partial') order by created_at"
+                    ),
+                    {"c": case_id, "o": user.user_id},
+                )
+            ).all()
+        return [
+            {
+                "version": n,
+                "run_id": str(r[0]),
+                "created_at": r[1].isoformat() if r[1] else None,
+                "mode": r[3] or "first",
+                "note": r[4],
+            }
+            for n, r in enumerate(rows, start=1)
+        ]
 
     async def start_second_opinion(
         self, user: CurrentUser, case_id: uuid.UUID, idempotency_key: str

@@ -92,15 +92,15 @@ def test_questions_are_scored_capped_and_not_accusatory() -> None:
         assert [q.score for q in mine] == sorted((q.score for q in mine), reverse=True)
     low = " ".join(q.text.lower() for q in qs)
     assert "you made a mistake" not in low and "wrong" not in low
-    assert SECOND_OPINION_OPENER.startswith("I have the full records of my treatment so far")
+    assert SECOND_OPINION_OPENER.startswith("I have all my records from my current treatment")
 
 
 def test_report_second_opinion_opener_and_sections() -> None:
     case, src, _ = _load(ROOT / "SEVO-SYN-ACC-001")
     report = build_report(case, source_text=src)
     assert report["schema_version"] == "case_report.v3"
-    assert report["questions"]["second_opener"].startswith("I have the full records of my treatment so far")
-    assert report["section_order"][0] == "summary"
+    assert report["questions"]["second_opener"].startswith("I have all my records from my current treatment")
+    assert report["section_order"][0] == "understanding"
     assert report["section_order"][-1] == "disclaimer"
     assert report["banner"].startswith("Demo / Prototype")
     assert "pack_note" in report and report["guard"]["status"] in ("passed", "passed_with_removals")
@@ -111,7 +111,9 @@ def test_i18n_has_four_registers_and_matching_placeholders() -> None:
 
     for key, tpl in T.items():
         assert set(tpl) == set(LANGS), key
-        names = {k: set(re.findall(r"{(\w+)}", str(v))) for k, v in tpl.items()}
+        names = {
+            k: {x.lower() for x in re.findall(r"{(\w+)}", str(v))} for k, v in tpl.items()
+        }  # {Doc} is {doc} capitalised
         assert len({frozenset(v) for v in names.values()}) == 1, key
     out = say("R03", "x", a="3", b="2")
     assert "3" in out["hi"] and "2" in out["hinglish"]

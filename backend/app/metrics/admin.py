@@ -185,3 +185,54 @@ async def read_run_diagnostics(database: Database, run_id: uuid.UUID) -> dict[st
             await connection.execute(text("select public.admin_run_diagnostics(:r)"), {"r": run_id})
         ).scalar_one()
     return dict(raw)
+
+
+# ── error reports and statistics (administrators only) ──────────────────────────────────────────────
+async def add_error_report(
+    database: Database,
+    reporter: uuid.UUID,
+    *,
+    case_id: uuid.UUID | None,
+    run_id: uuid.UUID | None,
+    section: str | None,
+    mistake: str,
+    note: str | None,
+) -> uuid.UUID:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        new_id = (
+            await connection.execute(
+                text("select public.admin_add_error_report(:u, :c, :r, :s, :m, :n)"),
+                {"u": reporter, "c": case_id, "r": run_id, "s": section, "m": mistake, "n": note},
+            )
+        ).scalar_one()
+    return uuid.UUID(str(new_id))
+
+
+async def list_error_reports(database: Database, limit: int = 50) -> list[dict[str, Any]]:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_list_error_reports(:n)"), {"n": limit})
+        ).scalar_one()
+    return [dict(x) for x in raw]
+
+
+async def read_error_stats(database: Database, days: int = 30) -> dict[str, Any]:
+    """Counts of every mistake type per day: what the quality checker corrected, and what was reported."""
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_error_stats(:d)"), {"d": days})
+        ).scalar_one()
+    return dict(raw)
+
+
+async def mark_error_report(
+    database: Database, report_id: uuid.UUID, status: str, draft_case: str | None
+) -> bool:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        done = (
+            await connection.execute(
+                text("select public.admin_mark_error_report(:i, :s, :d)"),
+                {"i": report_id, "s": status, "d": draft_case},
+            )
+        ).scalar_one()
+    return bool(done)

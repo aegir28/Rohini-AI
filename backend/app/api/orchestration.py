@@ -4,6 +4,7 @@ import uuid
 from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Header, Request, status
+from pydantic import Field
 
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
@@ -18,6 +19,29 @@ router = APIRouter(tags=["analysis"])
 class StartedRun(WireModel):
     run_id: str
     created: bool
+
+
+class ReanalysisIn(WireModel):
+    """A request for a new review. The note is the person's own words (kept as information they reported)."""
+
+    note: str | None = Field(default=None, max_length=1000)
+    mode: str = Field(default="auto", pattern=r"^(auto|quick|full)$")
+
+
+class StartedReanalysis(StartedRun):
+    mode: str  # quick | full: what was chosen (full automatically when files were added)
+
+
+class ReportVersion(WireModel):
+    version: int
+    run_id: str
+    created_at: str | None = None
+    mode: str  # first | quick | full
+    note: str | None = None
+
+
+class WhatChanged(WireModel):
+    lines: list[str]
 
 
 def _starter(request: Request) -> AnalysisStarter:
@@ -42,6 +66,53 @@ async def start_analysis(
 ) -> StartedRun:
     run_id, created = await _starter(request).start(user, case_id, idempotency_key)
     return StartedRun(run_id=str(run_id), created=created)
+
+
+@router.post(
+    "/cases/{case_id}/reanalysis",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=StartedReanalysis,
+    operation_id="startReanalysis",
+    summary="Review the case again with the newest rules (quick reuses the cached reading, full reads all)",
+)
+async def start_reanalysis(
+    case_id: uuid.UUID,
+    body: ReanalysisIn,
+    user: CurrentUserDep,
+    request: Request,
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", pattern=r"^[A-Za-z0-9_.:-]{8,128}$")],
+) -> StartedReanalysis:
+    run_id, created, mode = await _starter(request).reanalyze(
+        user, case_id, idempotency_key, note=body.note, mode=body.mode
+    )
+    return StartedReanalysis(run_id=str(run_id), created=created, mode=mode)
+
+
+@router.get(
+    "/cases/{case_id}/report-versions",
+    response_model=list[ReportVersion],
+    response_model_exclude_none=True,
+    operation_id="listReportVersions",
+    summary="The finished reviews of the case: Report v1, v2, v3 (oldest first)",
+)
+async def list_report_versions(
+    case_id: uuid.UUID, user: CurrentUserDep, request: Request
+) -> list[ReportVersion]:
+    return [ReportVersion.model_validate(v) for v in await _starter(request).versions(user, case_id)]
+
+
+@router.get(
+    "/analysis/{run_id}/what-changed",
+    response_model=WhatChanged,
+    operation_id="getWhatChanged",
+    summary="What is different from the review before this one, in simple words",
+    responses={404: {"description": "This run has no earlier review to compare with."}},
+)
+async def get_what_changed(run_id: uuid.UUID, user: CurrentUserDep, request: Request) -> WhatChanged:
+    payload = await _starter(request).report(user, run_id, "what_changed")
+    if payload is None:
+        raise AppError(ErrorCode.RUN_NOT_FOUND, "Nothing to compare with.", status_code=404)
+    return WhatChanged(lines=[str(x) for x in cast(list[Any], payload.get("lines", []))])
 
 
 @router.post(

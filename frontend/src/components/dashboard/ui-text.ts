@@ -2,6 +2,9 @@ import type { Lang } from "@/domain/case-report";
 
 /** The fixed words of the dashboard, in the three report languages. Wording is written by the SevoAI team. */
 const T = {
+  found: { en: "What we found", hi: "हमें क्या मिला", hinglish: "Humein kya mila" },
+  nextSteps: { en: "Who to see first, and what to ask about", hi: "पहले किसे दिखाएँ और क्या पूछें", hinglish: "Pehle kise dikhayein aur kya poochein" },
+  which: { en: "Which", hi: "कौन-से", hinglish: "Kaun se" },
   points: { en: "In short", hi: "संक्षेप में", hinglish: "Sankshep mein" },
   charts: { en: "The picture", hi: "तस्वीर में", hinglish: "Tasveer mein" },
   details: { en: "Details", hi: "ब्यौरा", hinglish: "Byora" },

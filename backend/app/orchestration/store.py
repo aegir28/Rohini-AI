@@ -13,7 +13,7 @@ import copy
 import json
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
 from sqlalchemy import text
@@ -41,6 +41,10 @@ class RunRecord:
     cancel_requested: bool
     # A second-opinion run's baseline: the finished analysis it is compared with (None for any other run).
     baseline_run_id: uuid.UUID | None = None
+    # A re-analysis: "quick" (the cached reading of documents and images is reused) or "full"; None for a first run.
+    reanalysis_mode: str | None = None
+    # What the person added when they asked for the new review (their own words: data, never instructions).
+    user_note: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +69,7 @@ class CaseInputs:
     sex: str
     documents: list[DocInfo]
     report_language: str = "en"
+    note: str | None = None  # the note added to a re-analysis
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,9 +92,18 @@ class OrchestrationStore(Protocol):
         stage_ids: Sequence[str],
         version: int = 1,
         baseline_run_id: uuid.UUID | None = None,
+        reanalysis_mode: str | None = None,
+        user_note: str | None = None,
     ) -> tuple[uuid.UUID, bool]:
         """(run id, created). One step row per stage id, in order (`n` = position). The same (case, key)
         returns the existing run with created=False."""
+        ...
+
+    async def copy_artifacts(
+        self, from_run: uuid.UUID, to_run: uuid.UUID, kinds: Sequence[str], skip_keys: Sequence[str] = ()
+    ) -> int:
+        """Copy the stored results of `kinds` (not the keys in `skip_keys`) from one run to another, so a quick
+        re-analysis reuses the reading of documents and images. Returns how many were copied."""
         ...
 
     async def get_run(self, run_id: uuid.UUID) -> RunRecord | None: ...
@@ -165,14 +179,37 @@ class InMemoryOrchestrationStore:
         stage_ids: Sequence[str],
         version: int = 1,
         baseline_run_id: uuid.UUID | None = None,
+        reanalysis_mode: str | None = None,
+        user_note: str | None = None,
     ) -> tuple[uuid.UUID, bool]:
         for run_id, run in self.runs.items():
             if run.record.case_id == case_id and run.key == idempotency_key:
                 return run_id, False
         run_id = uuid.uuid4()
-        record = RunRecord(run_id, case_id, owner, "queued", "n8n", workflow, False, baseline_run_id)
+        record = RunRecord(
+            run_id,
+            case_id,
+            owner,
+            "queued",
+            "n8n",
+            workflow,
+            False,
+            baseline_run_id,
+            reanalysis_mode,
+            user_note,
+        )
         self.runs[run_id] = _MemRun(record, idempotency_key, {s: ("pending", None, None) for s in stage_ids})
         return run_id, True
+
+    async def copy_artifacts(
+        self, from_run: uuid.UUID, to_run: uuid.UUID, kinds: Sequence[str], skip_keys: Sequence[str] = ()
+    ) -> int:
+        n = 0
+        for (rid, kind, key), art in list(self.artifacts.items()):
+            if rid == from_run and kind in kinds and key not in skip_keys:
+                self.artifacts[(to_run, kind, key)] = art
+                n += 1
+        return n
 
     async def get_run(self, run_id: uuid.UUID) -> RunRecord | None:
         run = self.runs.get(run_id)
@@ -190,6 +227,8 @@ class InMemoryOrchestrationStore:
             r.definition,
             changes.get("cancel_requested", r.cancel_requested),
             r.baseline_run_id,
+            r.reanalysis_mode,
+            r.user_note,
         )
 
     async def mark_running(self, run_id: uuid.UUID, execution_id: str | None) -> None:
@@ -255,7 +294,8 @@ class InMemoryOrchestrationStore:
             return None  # mirrors the RLS policies: no read once the run is not active
         if run.record.definition == "second_opinion":
             return self.second_opinion_inputs.get(run.record.case_id)
-        return self.inputs.get(run.record.case_id)
+        inputs = self.inputs.get(run.record.case_id)
+        return replace(inputs, note=run.record.user_note) if inputs is not None else None
 
     async def finish_run(
         self, run_id: uuid.UUID, status: str, failure: dict[str, str] | None, warnings: list[str]
@@ -292,13 +332,16 @@ class PostgresOrchestrationStore:
         stage_ids: Sequence[str],
         version: int = 1,
         baseline_run_id: uuid.UUID | None = None,
+        reanalysis_mode: str | None = None,
+        user_note: str | None = None,
     ) -> tuple[uuid.UUID, bool]:
         async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
             run_id = (
                 await conn.execute(
                     text(
                         "insert into public.workflow_runs (owner_user_id, case_id, definition, definition_version,"
-                        " orchestrator, idempotency_key, baseline_run_id) values (:o, :c, :d, :v, 'n8n', :k, :b)"
+                        " orchestrator, idempotency_key, baseline_run_id, reanalysis_mode, user_note)"
+                        " values (:o, :c, :d, :v, 'n8n', :k, :b, :rm, :un)"
                         " on conflict (case_id, idempotency_key) where idempotency_key is not null do nothing"
                         " returning id"
                     ),
@@ -309,6 +352,8 @@ class PostgresOrchestrationStore:
                         "v": str(version),
                         "k": idempotency_key,
                         "b": baseline_run_id,
+                        "rm": reanalysis_mode,
+                        "un": user_note,
                     },
                 )
             ).scalar()
@@ -347,7 +392,8 @@ class PostgresOrchestrationStore:
                     await conn.execute(
                         text(
                             "select id, case_id, owner_user_id, status, orchestrator, definition,"
-                            " cancel_requested_at is not null as cancel, baseline_run_id"
+                            " cancel_requested_at is not null as cancel, baseline_run_id,"
+                            " reanalysis_mode, user_note"
                             " from public.workflow_runs"
                             f" where {where} limit 1"
                         ),
@@ -368,6 +414,8 @@ class PostgresOrchestrationStore:
             row["definition"],
             row["cancel"],
             row["baseline_run_id"],
+            row["reanalysis_mode"],
+            row["user_note"],
         )
 
     async def mark_running(self, run_id: uuid.UUID, execution_id: str | None) -> None:
@@ -521,7 +569,7 @@ class PostgresOrchestrationStore:
                     await conn.execute(
                         text(
                             "select c.id as case_id, c.owner_user_id, c.concern, c.proposed_treatment, c.intent,"
-                            " c.report_language, p.age_years, p.sex from public.workflow_runs r"
+                            " c.report_language, r.user_note, p.age_years, p.sex from public.workflow_runs r"
                             " join public.cases c on c.id = r.case_id and c.owner_user_id = r.owner_user_id"
                             " join public.patients p on p.id = c.patient_id and p.owner_user_id = c.owner_user_id"
                             " where r.id = :r"
@@ -557,7 +605,27 @@ class PostgresOrchestrationStore:
             row["sex"],
             [DocInfo(str(d[0]), d[1], d[2], d[3], d[4], d[5], d[6]) for d in docs],
             row["report_language"],
+            row["user_note"],
         )
+
+    async def copy_artifacts(
+        self, from_run: uuid.UUID, to_run: uuid.UUID, kinds: Sequence[str], skip_keys: Sequence[str] = ()
+    ) -> int:
+        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+            result = await conn.execute(
+                text(
+                    "insert into public.analysis_artifacts (owner_user_id, case_id, run_id, kind, key,"
+                    " schema_version, status, reason_code, payload)"
+                    " select t.owner_user_id, t.case_id, t.id, a.kind, a.key, a.schema_version, a.status,"
+                    " a.reason_code, a.payload from public.analysis_artifacts a"
+                    " join public.workflow_runs t on t.id = :to and t.case_id = a.case_id"
+                    " and t.owner_user_id = a.owner_user_id"
+                    " where a.run_id = :from and a.kind = any(:kinds) and not (a.key = any(:skip))"
+                    " on conflict (run_id, kind, key) do nothing"
+                ),
+                {"from": from_run, "to": to_run, "kinds": list(kinds), "skip": list(skip_keys)},
+            )
+        return int(result.rowcount or 0)
 
     async def finish_run(
         self, run_id: uuid.UUID, status: str, failure: dict[str, str] | None, warnings: list[str]

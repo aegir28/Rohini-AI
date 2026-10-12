@@ -21,6 +21,9 @@ log = logging.getLogger("advisorai.casemodel.guard")
 
 # Sections whose items are claims about the case: each needs at least one source entity.
 CLAIM_SECTIONS = (
+    "understanding",
+    "next_steps",
+    "notes",
     "summary",
     "bullets",
     "alerts",

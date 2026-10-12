@@ -95,6 +95,8 @@ export const CardSchema = z.object({
   hint: Text4Schema.nullable(),
   tone: z.enum(["neutral", "attention", "good"]),
   entity_ids: z.array(z.string()),
+  /** What the number counts: a count always names its items. */
+  items: z.array(z.string()).default([]),
 });
 export type Card = z.infer<typeof CardSchema>;
 
@@ -112,6 +114,16 @@ export const CaseReportSchema = z
     banner: z.string(),
     urgent: z.object({ show: z.boolean(), text: Text4Schema.nullable().optional(), evidence: z.array(z.string()).optional() }),
     authenticity: z.array(CaseItemSchema),
+    /** What SevoAI found, in simple words, before any question: tests, prescription, scans, timeline, what is unknown. */
+    understanding: z.array(CaseItemSchema).default([]),
+    /** Who to see first and which tests are worth raising with a doctor. */
+    next_steps: z.array(CaseItemSchema).default([]),
+    /** Short notes to the person (for example: part of a prescription could not be read). */
+    notes: z.array(CaseItemSchema).default([]),
+    day_of_illness: z
+      .object({ day: z.number(), onset: z.string().nullable(), today: z.string(), evidence: z.array(z.string()) })
+      .nullable()
+      .default(null),
     summary: z.array(CaseItemSchema),
     alerts: z.array(CaseItemSchema),
     timeline: z.array(CaseItemSchema),

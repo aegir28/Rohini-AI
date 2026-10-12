@@ -347,6 +347,49 @@ export const mockApi: AdvisorApi = {
     return { runId };
   },
 
+  async startReanalysis(caseId, input) {
+    await delay(300);
+    const c = findCase(caseId);
+    if (!c) throw new Error("Case not found");
+    const sc = scenarioFor(c);
+    const runId = `r_${Math.random().toString(16).slice(2, 6)}`;
+    store().runs[runId] = { id: runId, caseId, startedAt: Date.now(), outcome: sc.finalStatus };
+    patchCase(caseId, { status: "processing", runId, updatedAt: new Date().toISOString() });
+    return { runId, mode: input.mode === "full" ? ("full" as const) : ("quick" as const) };
+  },
+
+  async listReportVersions(caseId) {
+    await delay(120);
+    const c = findCase(caseId);
+    if (!c?.runId) return [];
+    return [{ version: 1, runId: c.runId, mode: "first" as const }];
+  },
+
+  async getWhatChanged() {
+    await delay(120);
+    return null;
+  },
+
+  async getAdminStatus() {
+    return false;
+  },
+
+  async reportAdminError() {
+    throw new Error("Not available in the demo.");
+  },
+
+  async getAdminErrorStats() {
+    return { auto_corrected: [], reported: [], mistake_codes: [] };
+  },
+
+  async listAdminErrorReports() {
+    return [];
+  },
+
+  async adminReanalyze() {
+    return {};
+  },
+
   async resumeAnalysis(runId) {
     await delay(200);
     const rec = store().runs[runId];

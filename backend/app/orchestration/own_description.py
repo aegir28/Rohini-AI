@@ -24,6 +24,8 @@ def build_text(inputs: CaseInputs) -> DocumentText | None:
     parts = [inputs.concern.strip()]
     if inputs.proposed_treatment and inputs.proposed_treatment.strip():
         parts.append(f"Treatment that was suggested to me: {inputs.proposed_treatment.strip()}")
+    if inputs.note and inputs.note.strip():
+        parts.append(f"Added by me when I asked for a new review: {inputs.note.strip()}")
     text = "\n".join(p for p in parts if p)
     if len(text) < MIN_CHARS:
         return None

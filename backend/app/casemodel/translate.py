@@ -21,6 +21,9 @@ BATCH = 40
 Translator = Callable[[dict[str, str], str], Awaitable[dict[str, str]]]
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 _ITEM_SECTIONS = (
+    "understanding",
+    "next_steps",
+    "notes",
     "bullets",
     "summary",
     "alerts",

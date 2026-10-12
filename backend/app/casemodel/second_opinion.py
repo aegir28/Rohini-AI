@@ -10,6 +10,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.casemodel.entities import CaseModel
+from app.casemodel.names import join_points
 from app.casemodel.packs import RulePack, select
 
 
@@ -143,7 +144,7 @@ def doctor_view(case: CaseModel, so: SecondOpinion) -> dict[str, object]:
             line(
                 i.id,
                 f"{i.modality} {'image (AI observation)' if i.is_image else 'report'}"
-                f"{' ' + i.study_date if i.study_date else ''}: {'; '.join(i.findings[:2])}",
+                f"{' ' + i.study_date if i.study_date else ''}: {join_points(i.findings[:2])}",
             )
             for i in case.imaging
         ],

@@ -28,7 +28,7 @@ _NAME = re.compile(
 )
 # Words that follow "Patient:" in a synthetic or descriptive line and are not a person's name.
 _NOT_A_NAME = re.compile(
-    r"\b(fictional|synthetic|male|female|man|woman|boy|girl|years?|yrs?|sample|unknown|anonymi[sz]ed|n/?a|not stated)\b",
+    r"\b(fictional|synthetic|male|female|man|woman|boy|girl|years?|yrs?|sample|unknown|anonymi[sz]ed|n/?a|not stated|unreadable|not readable|illegible)\b",
     re.I,
 )
 _CLINICIAN = re.compile(r"\b(?:Dr\.?|Doctor)[ ]+(?P<n>[A-Z][A-Za-z.']*(?:[ ]+[A-Z][A-Za-z.']*){0,2})")

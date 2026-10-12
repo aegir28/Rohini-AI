@@ -10,7 +10,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.casemodel.entities import CaseModel, Observation
-from app.casemodel.names import plain_name, short_points
+from app.casemodel.names import join_points, plain_name, short_points
 
 VizType = Literal[
     "range_bullets",
@@ -309,7 +309,7 @@ def _conflicts(case: CaseModel, vid: Any) -> list[VizSpec]:
             takeaway=f"{len(real)} point(s) where documents differ. Each is a question for a clinician, not a conclusion.",
             series=[VizSeries(entity_ids=[d.id for d in real], label="Differences")],
             priority=1,
-            alt_text="; ".join(d.text for d in real),
+            alt_text=join_points([d.text for d in real]),
             data={
                 "cards": [
                     {
@@ -317,7 +317,6 @@ def _conflicts(case: CaseModel, vid: Any) -> list[VizSpec]:
                         "rule_id": d.rule_id,
                         "severity": d.severity,
                         "text": d.text,
-                        "side_by_side": d.side_by_side,
                     }
                     for d in real
                 ]

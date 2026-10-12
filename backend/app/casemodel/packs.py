@@ -50,6 +50,9 @@ class RedFlag(_Strict):
 
 class Match(_Strict):
     any_text: list[str] = Field(default_factory=list)
+    # The words above are not enough on their own (a headache is not a reason to see a neurologist): the pack only
+    # applies when one of its own red-flag patterns is also present in the case.
+    requires_red_flag: bool = False
 
 
 class RulePack(_Strict):
@@ -75,7 +78,11 @@ class RulePack(_Strict):
 
     def matches(self, text: str) -> bool:
         low = text.lower()
-        return any(k.lower() in low for k in self.match.any_text)
+        if not any(k.lower() in low for k in self.match.any_text):
+            return False
+        return not self.match.requires_red_flag or any(
+            re.search(f.pattern, low, re.I) for f in self.red_flags
+        )
 
 
 @lru_cache(maxsize=1)

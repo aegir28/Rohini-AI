@@ -60,8 +60,15 @@ class InfoProblem(WireModel):
     fact_refs: list[Id] = Field(default_factory=list)
 
 
+class SuggestedTest(ModelOutput):
+    name: NonEmpty
+    reason: NonEmpty
+    fact_refs: list[Id] = Field(default_factory=list)
+
+
 class AssessmentModelOutput(ModelOutput):
-    """The ten things the independent assessment must contain (see the module docstring)."""
+    """The ten things the independent assessment must contain (see the module docstring), and three decisions the
+    whole case is read for: who to see first, which tests are worth raising, what does not bear on this case."""
 
     presenting_problem: NonEmpty
     evidence_interpretation: NonEmpty
@@ -73,6 +80,13 @@ class AssessmentModelOutput(ModelOutput):
     can_conclude: list[NonEmpty]
     cannot_conclude: list[NonEmpty]
     key_questions: list[NonEmpty]
+    # Decided from the WHOLE case, never from one keyword. All optional: an older artifact has none of them.
+    see_first: str | None = None  # "general physician", "orthopaedic doctor" ...
+    see_first_reason: str | None = None
+    suggested_tests: list[SuggestedTest] = Field(default_factory=list)
+    not_relevant: list[NonEmpty] = Field(
+        default_factory=list
+    )  # topics, doctors or records that do not bear here
 
 
 class InterimAssessmentArtifact(WireModel):

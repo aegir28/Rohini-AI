@@ -40,7 +40,7 @@ describe("the dashboard", () => {
   it("keeps five questions for each doctor as cards with a copy button, the second list opening with its sentence", () => {
     expect(report.questions.current.length).toBe(5);
     expect(report.questions.second.length).toBe(5);
-    expect(report.questions.second_opener).toContain("I have the full records of my treatment so far");
+    expect(report.questions.second_opener).toContain("I have all my records from my current treatment");
     expect(src("components/dashboard/dashboard.tsx")).toContain("second_opener"); // shown on the second-opinion tab
     expect(html).toContain("question-tabs"); // two tabs: current doctor, second-opinion doctor
     expect((html.match(/Copy<\/button>/g) ?? []).length).toBeGreaterThanOrEqual(1);

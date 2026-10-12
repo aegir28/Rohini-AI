@@ -1,57 +1,36 @@
 """Stage 9 (questions), plain code: five questions for the current doctor and five for the second-opinion doctor.
 
-Triggers: a discrepancy, a gap, a decision point (the pack's usual practice) or a symptom that outlasts its expected
-course. Each candidate is scored
+The questions are about the person's HEALTH, TREATMENT and NEXT STEPS, never about SevoAI's own work: SevoAI reads the
+documents and images itself, so it never asks a doctor to read, review or confirm one, never shows an internal id and
+never dumps a list of symptoms into one question. Every question
 
-    score = 3*safety_relevance + 2*decision_impact + 2*specificity + 1*patient_concern_match - 2*overlap_with_higher_ranked
+* uses the case's own findings (a value, a date, a medicine, a symptom),
+* is one short question (at most 25 words) a doctor can answer in a visit,
+* links to the entities that triggered it,
+* passes `quality.question_problems`, and is not a near-copy of another question.
 
-(every term 0-3, concern match 0-1, overlap 0-3) and the best five per doctor are kept greedily, so a question that
-repeats a higher-ranked one loses points. The current-doctor list is clarifying in tone. The second-opinion list opens
-with "I have the full records of my treatment so far" and asks for an independent review. Every question links to the
-evidence that triggered it and none may be accusatory (the safety guard checks)."""
+Candidates come from what the whole case points to (`advice.py`), from the rule engine's gaps, from the usual practice
+in the rule packs and from the case's own abnormal results and medicines. Each is scored
+
+    score = 3*safety_relevance + 2*decision_impact + 2*specificity - 2*overlap_with_higher_ranked
+
+and the best five per doctor are kept greedily. A question that breaks a rule is dropped and the next supported one
+takes its place. The second-opinion list asks for an independent view."""
 
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
-from app.casemodel.concepts_bridge import stems
+from app.casemodel import quality
+from app.casemodel.advice import Advice, build_advice
 from app.casemodel.entities import CaseModel, Discrepancy, Gap
+from app.casemodel.labs import display_name
 from app.casemodel.packs import RulePack, select
-from app.orchestration.concepts import group_by_meaning
 
 PER_DOCTOR = 5
-MIN_INDEPENDENT = 2
-SECOND_OPINION_OPENER = "I have the full records of my treatment so far."
-_SAFETY = {
-    "R06": 3,
-    "R08": 3,
-    "R09": 3,
-    "R12": 3,
-    "R01": 2,
-    "R02": 2,
-    "R10": 2,
-    "R05": 2,
-    "R03": 1,
-    "R04": 1,
-    "R07": 2,
-    "R11": 0,
-}
-_IMPACT = {
-    "R10": 3,
-    "R06": 3,
-    "R05": 2,
-    "R07": 2,
-    "R01": 2,
-    "R03": 1,
-    "R04": 1,
-    "R02": 1,
-    "R08": 2,
-    "R09": 2,
-    "R12": 2,
-}
+SECOND_OPINION_OPENER = "I have all my records from my current treatment."
 
 
 class Question(BaseModel):
@@ -60,7 +39,7 @@ class Question(BaseModel):
     id: str
     audience: str  # current_doctor | second_opinion_doctor
     text: str
-    trigger: str  # discrepancy | gap | decision | symptom_course | concern | fallback
+    trigger: str  # advice | gap | discrepancy | decision | symptom_course | result | medicine | condition
     rule_id: str | None = None
     evidence_ids: list[str]
     score: float
@@ -75,131 +54,492 @@ class _Cand:
     safety: int
     impact: int
     rule_id: str | None = None
-    concern: int = 0
-    specificity: int = 0
-    audiences: tuple[str, ...] = ("current", "second")
+    audience: str = "current"  # current | second
+    key: str = ""  # one per issue: two candidates with the same key are the same question
+    bonus: int = 0  # a question the whole case points to (advice.py) outranks the generic ones
     scored: dict[str, float] = field(default_factory=dict)
 
 
-def _a(phrase: str) -> str:
-    return "an" if phrase[:1].lower() in "aeiou" else "a"
+def _lc(name: str) -> str:
+    """A name inside a sentence: "Systolic blood pressure" -> "systolic blood pressure"; "CRP" and "HbA1c" stay."""
+    return name if (name[:2].isupper() or any(c.isdigit() for c in name[:4])) else name[:1].lower() + name[1:]
 
 
-def _specificity(text: str) -> int:
-    anchors = len(re.findall(r"\d", text) and re.findall(r"\b\d{1,4}(?:[./-]\d{1,2})*\b", text)) + len(
-        re.findall(r"\b[A-Z][a-z]{3,}\b", text[1:])
-    )
-    return 3 if anchors >= 5 else 2 if anchors >= 3 else 1 if anchors >= 1 else 0
-
-
-def _concern_match(text: str, concerns: list[str]) -> int:
-    t = stems(text)
-    return int(any(len(t & stems(c)) >= 3 for c in concerns))
+def _label(text: str) -> str:
+    """An event label inside a sentence: "One seizure" -> "seizure"."""
+    return re.sub(r"^(?:one|a|an|the)\s+", "", text.strip(), flags=re.I).lower()
 
 
 def _fmt(iso: str | None) -> str:
     try:
-        return date.fromisoformat(iso).strftime("%d %b %Y") if iso else "an unstated date"
+        return date.fromisoformat(iso).strftime("%-d %b %Y") if iso else ""
     except ValueError:
-        return iso or "an unstated date"
+        return iso or ""
 
 
-def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
-    side = dict(d.side_by_side)
-    ev = [d.id, *d.related[:3]]
-    base: dict[str, Any] = {
-        "safety": _SAFETY.get(d.rule_id, 1),
-        "impact": _IMPACT.get(d.rule_id, 1),
-        "rule_id": d.rule_id,
-        "evidence": ev,
-    }
-    t = d.text
-    if d.rule_id == "R01":
-        text = (
-            f"{t.split('. The dates')[0]}. Could you help me understand which study or document this is, and whether "
-            "the first records from the time of the injury can be found?"
-        )
-    elif d.rule_id == "R02":
-        text = (
-            "One of my documents carries a name or initial and a clinician's name, while the others carry no name. "
-            "Could you confirm that all of these documents are mine, and which clinic each came from?"
-        )
-    elif d.rule_id == "R03":
-        text = f"{t} Is the image I have only part of the study, and can the full set of views be obtained?"
-    elif d.rule_id == "R04":
-        text = f"{t} Which study does each one belong to, and is there an image that matches the report?"
-    elif d.rule_id == "R07":
-        text = f"{t} Could this be looked at together with the report?"
-    elif d.rule_id == "R08":
-        text = f"{t} Could you confirm which side each document refers to?"
-    elif d.rule_id == "R09":
-        text = f"{t} Could the laboratory confirm the result?"
-    elif d.rule_id == "R12":
-        text = f"{t} Which of the values is the correct one for me?"
-    else:
-        text = f"{t} Could you help me understand why?"
-    del side
-    audiences = ("current",) if d.rule_id in ("R02", "R03", "R04") else ("current", "second")
-    return [_Cand(text=text, trigger="discrepancy", audiences=audiences, **base)]
+def _anchors(case: CaseModel) -> set[str]:
+    """The case's own words: names of tests, medicines, symptoms, conditions, events and imaging."""
+    terms: set[str] = set()
+    for text in (
+        [o.name for o in case.observations]
+        + [m.name for m in case.medications]
+        + [s.name for s in case.symptoms]
+        + [c.name for c in case.conditions]
+        + [e.label for e in case.events]
+        + [p.name for p in case.procedures]
+        + [i.modality for i in case.imaging]
+        + [i.body_part or "" for i in case.imaging]
+        + [f for i in case.imaging for f in i.findings[:2]]
+    ):
+        terms |= quality.stems(text)
+    return terms
+
+
+def _specificity(text: str, anchors: set[str]) -> int:
+    hits = len(quality.stems(text) & anchors) + len(
+        re.findall(r"\d", text) and re.findall(r"\b\d+(?:\.\d+)?\b", text)
+    )
+    return 3 if hits >= 4 else 2 if hits >= 2 else 1 if hits >= 1 else 0
+
+
+# ── candidates from the rule engine ─────────────────────────────────────────────────────────────────────
+def _modality(case: CaseModel) -> str:
+    img = next((i for i in case.imaging if i.is_image), None) or next(iter(case.imaging), None)
+    return img.modality if img and img.modality != "imaging" else "scan"
+
+
+def _injury(case: CaseModel) -> tuple[str, str] | None:
+    ev = next((e for e in case.events if e.event_type == "injury" and e.date), None)
+    return (ev.label.lower(), _fmt(ev.date)) if ev else None
 
 
 def _from_gap(g: Gap, case: CaseModel) -> list[_Cand]:
     ev = [g.id, *g.related[:3]]
-    base: dict[str, Any] = {
-        "safety": _SAFETY.get(g.rule_id, 1),
-        "impact": _IMPACT.get(g.rule_id, 1),
-        "rule_id": g.rule_id,
-        "evidence": ev,
-    }
     t = g.text
+    out: list[_Cand] = []
     if g.rule_id == "R06":
-        text = (
-            "I was told medicines were prescribed, but I do not have the prescription. Could you confirm each medicine, "
-            "its dose and how long I should take it, and which side effects or interactions I should watch for?"
+        names = ", ".join(
+            sorted({m.name for m in case.medications if m.name != "UNREADABLE"}, key=str.casefold)[:2]
         )
-    elif (g.rule_id == "R10" and "second X-ray" in t) or ("X-ray" in t and "No second" in t):
-        text = "No follow-up X-ray is in my records. Is one planned, and when, to check the position and healing?"
-    elif g.rule_id == "R10" and "treatment or follow-up plan" in t:
-        text = "I cannot find a written treatment and follow-up plan. What is the plan from here, and when will it be reviewed?"
+        text = (
+            f"Which of these medicines should I take now, and for how long: {names}?"
+            if names
+            else "Which medicines should I take now, how much, and for how long?"
+        )
+        out.append(_Cand(text, "gap", ev, 3, 3, g.rule_id, key="medicines"))
     elif g.rule_id == "R05":
-        text = f"{t} Can the result be shared with me, and what did it show?"
-    else:
-        text = f"{t} Is this something that should be arranged, and when?"
-    return [_Cand(text=text, trigger="gap", **base)]
+        m = re.match(r"An? (?P<what>.+?) was advised", t)
+        what = m.group("what") if m else "test"
+        out.append(
+            _Cand(
+                f"I was advised a {what}. When can I get the result, and what should I do until then?",
+                "gap",
+                ev,
+                2,
+                2,
+                g.rule_id,
+                key=f"result:{what}",
+            )
+        )
+    elif g.rule_id == "R10":
+        if re.search(r"second|follow-?up (?:x-?ray|scan)", t, re.I):
+            mod, inj = _modality(case), _injury(case)
+            since = f" since my {_label(inj[0])} on {inj[1]}" if inj else ""
+            out.append(
+                _Cand(
+                    f"I have had no follow-up {mod}{since}. Do I need one to check how I am healing?",
+                    "gap",
+                    ev,
+                    3,
+                    3,
+                    g.rule_id,
+                    key="followup_study",
+                )
+            )
+        elif re.search(r"treatment or follow-up plan|follow-up plan", t, re.I):
+            out.append(
+                _Cand(
+                    "What is my treatment plan from here, and when will I be reviewed?",
+                    "gap",
+                    ev,
+                    2,
+                    3,
+                    g.rule_id,
+                    key="plan",
+                )
+            )
+        else:
+            m = re.match(
+                r"No (?:recent |dated )?(?P<t>.+?)(?: result| report| photograph)? (?:was|were) found",
+                t.strip(),
+                re.I,
+            )
+            if m:
+                what = m.group("t").strip().rstrip(".")
+                out.append(
+                    _Cand(
+                        f"Should I have a {what} test or review now, and how often after that?",
+                        "gap",
+                        ev,
+                        2,
+                        3,
+                        g.rule_id,
+                        key=f"gap:{what.lower()}",
+                    )
+                )
+    return out
+
+
+def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
+    ev = [d.id, *d.related[:3]]
+    if d.rule_id == "R01":
+        mod, inj = _modality(case), _injury(case)
+        if inj:
+            return [
+                _Cand(
+                    f"The only {mod} I have is dated before my {_label(inj[0])} on {inj[1]}. Do I need a new one now?",
+                    "discrepancy",
+                    ev,
+                    3,
+                    3,
+                    d.rule_id,
+                    key="followup_study",
+                )
+            ]
+    if d.rule_id == "R12":
+        obs = [o for o in case.observations if o.id in d.related][:1]
+        if obs:
+            return [
+                _Cand(
+                    f"My {obs[0].name} result from {_fmt(obs[0].date)} appears with two different values. Should the test be repeated?",
+                    "discrepancy",
+                    ev,
+                    3,
+                    2,
+                    d.rule_id,
+                    key=f"dup:{obs[0].name.lower()}",
+                )
+            ]
+    if d.rule_id == "R09":
+        obs = [o for o in case.observations if o.id in d.related][:1]
+        if obs:
+            return [
+                _Cand(
+                    f"My {_lc(obs[0].name)} reads {obs[0].value} {obs[0].unit or ''}. Should this test be repeated?".replace(
+                        "  ", " "
+                    ),
+                    "discrepancy",
+                    ev,
+                    3,
+                    2,
+                    d.rule_id,
+                    key=f"val:{obs[0].name.lower()}",
+                )
+            ]
+    return []  # the other differences between documents are notes for the person, not questions for a doctor
+
+
+# ── candidates from the case itself ─────────────────────────────────────────────────────────────────────
+def _results(case: CaseModel) -> list[_Cand]:
+    out: list[_Cand] = []
+    for o in case.observations:
+        if o.category != "lab" or o.status not in ("low", "high"):
+            continue
+        word = "raised" if o.status == "high" else "low"
+        out.append(
+            _Cand(
+                f"My {o.name} was {o.value} {o.unit or ''} ({word}). Does this need treatment or a repeat test?".replace(
+                    "  ", " "
+                ),
+                "result",
+                [o.id],
+                2,
+                3,
+                key=f"result:{o.name.lower()}",
+            )
+        )
+        out.append(
+            _Cand(
+                f"Could my {word} {o.name} ({o.value}) point to something that needs treatment?".replace(
+                    "  ", " "
+                ),
+                "result",
+                [o.id],
+                2,
+                3,
+                audience="second",
+                key=f"result2:{o.name.lower()}",
+            )
+        )
+    return out
+
+
+def _medicines(case: CaseModel) -> list[_Cand]:
+    out: list[_Cand] = []
+    for m in case.medications:
+        if m.name == "UNREADABLE" or not m.dose:
+            continue
+        out.append(
+            _Cand(
+                f"How long should I take {m.name}, and which side effects should I watch for?",
+                "medicine",
+                [m.id],
+                2,
+                2,
+                key=f"med:{m.name.lower()}",
+            )
+        )
+    return out
+
+
+def _conditions(case: CaseModel) -> list[_Cand]:
+    out: list[_Cand] = []
+    for c in case.conditions[:2]:
+        out.append(
+            _Cand(
+                f"What recovery plan do you advise for my {c.name.lower()}, and what should I avoid?",
+                "condition",
+                [c.id],
+                1,
+                2,
+                key=f"cond:{c.name.lower()}",
+            )
+        )
+        out.append(
+            _Cand(
+                f"Which specialist should review my {c.name.lower()}, and what would they check first?",
+                "condition",
+                [c.id],
+                1,
+                3,
+                audience="second",
+                key=f"spec:{c.name.lower()}",
+            )
+        )
+        out.append(
+            _Cand(
+                f"Would you change the treatment plan for my {c.name.lower()}, and why?",
+                "condition",
+                [c.id],
+                1,
+                3,
+                audience="second",
+                key=f"plan2:{c.name.lower()}",
+            )
+        )
+    return out
+
+
+def _main_problem(case: CaseModel) -> tuple[str, list[str]] | None:
+    if case.conditions:
+        c = case.conditions[0]
+        return c.name.lower(), [c.id]
+    if case.symptoms:
+        names = _names_of_symptoms(case)
+        if names:
+            return names[0], [s.id for s in case.symptoms[:2]]
+    return None
+
+
+def _names_of_symptoms(case: CaseModel) -> list[str]:
+    out = []
+    for s in case.symptoms:
+        n = re.sub(r"\s*\b(?:for|since|from|about|around)\b.*$", "", s.name, flags=re.I).strip(" .,;").lower()
+        if n and n not in out:
+            out.append(n)
+    return out
+
+
+def _second_view(case: CaseModel) -> list[_Cand]:
+    """Independent-view questions anchored on the main problem, for the second-opinion doctor."""
+    mp = _main_problem(case)
+    if mp is None:
+        return []
+    name, ev = mp
+    return [
+        _Cand(
+            f"Do you agree with the treatment so far for my {name}, or would you advise something different?",
+            "condition",
+            ev,
+            2,
+            3,
+            audience="second",
+            key="agree",
+        ),
+        _Cand(
+            f"Which tests would you do next for my {name}, and in what order?",
+            "condition",
+            ev,
+            2,
+            3,
+            audience="second",
+            key="tests2",
+        ),
+        _Cand(
+            f"How long until my {name} settles, and which signs should worry me?",
+            "condition",
+            ev,
+            3,
+            2,
+            audience="second",
+            key="recovery2",
+        ),
+        _Cand(
+            f"Which risks should I watch for with my {name} over the next few weeks?",
+            "condition",
+            ev,
+            3,
+            2,
+            audience="second",
+            key="risks2",
+        ),
+        _Cand(
+            f"Is there anything in my records that makes you doubt the plan for my {name}?",
+            "condition",
+            ev,
+            2,
+            2,
+            audience="second",
+            key="doubt2",
+        ),
+        _Cand(
+            f"What would make you change course on my {name}, and when should I come back to you?",
+            "condition",
+            ev,
+            2,
+            2,
+            audience="second",
+            key="change2",
+        ),
+    ]
+
+
+def _fillers(case: CaseModel) -> list[_Cand]:
+    """Case-specific questions from any entity the case has, so each doctor always gets five when the case can
+    support five. Every one names a finding of this case."""
+    out: list[_Cand] = []
+    for o in [o for o in case.observations if o.category == "lab"][:6]:
+        nm = _lc(display_name(o.name))
+        if o.value is None:
+            continue
+        out.append(
+            _Cand(
+                f"My {nm} was {o.value} {o.unit or ''}. Is that fine, and when should I repeat it?".replace(
+                    "  ", " "
+                ),
+                "result",
+                [o.id],
+                1,
+                2,
+                key=f"fill:{nm.lower()}",
+            )
+        )
+        out.append(
+            _Cand(
+                f"Is my {nm} ({o.value}) reassuring, or would you look into it further?",
+                "result",
+                [o.id],
+                1,
+                2,
+                audience="second",
+                key=f"fill2:{nm.lower()}",
+            )
+        )
+    for st in case.imaging[:2]:
+        mod = st.modality if st.modality != "imaging" else "scan"
+        part = f" of my {st.body_part}" if st.body_part else ""
+        out.append(
+            _Cand(
+                f"Do I need a repeat {mod}{part} to check my progress, and when?",
+                "condition",
+                [st.id],
+                2,
+                2,
+                key=f"fillimg:{mod}",
+            )
+        )
+        out.append(
+            _Cand(
+                f"Would you want a new {mod}{part} before deciding on treatment?",
+                "condition",
+                [st.id],
+                2,
+                3,
+                audience="second",
+                key=f"fillimg2:{mod}",
+            )
+        )
+    for sy in _names_of_symptoms(case)[:3]:
+        ev = [x.id for x in case.symptoms if sy in x.name.lower()][:2]
+        out.append(
+            _Cand(
+                f"What could be causing my {sy}, and which test should I have?",
+                "condition",
+                ev,
+                2,
+                3,
+                key=f"fillsym:{sy}",
+            )
+        )
+        out.append(
+            _Cand(
+                f"Which tests would you do to find the cause of my {sy}?",
+                "condition",
+                ev,
+                2,
+                3,
+                audience="second",
+                key=f"fillsym2:{sy}",
+            )
+        )
+    for m in case.medications[:3]:
+        if m.name == "UNREADABLE":
+            continue
+        out.append(
+            _Cand(
+                f"Should I continue {m.name}, change it, or stop it?",
+                "medicine",
+                [m.id],
+                3,
+                3,
+                key=f"fillmed:{m.name.lower()}",
+            )
+        )
+        out.append(
+            _Cand(
+                f"Would you change {m.name}, or keep it as it is?",
+                "medicine",
+                [m.id],
+                2,
+                3,
+                audience="second",
+                key=f"fillmed2:{m.name.lower()}",
+            )
+        )
+    for e in [e for e in case.events if e.event_type in ("injury", "onset") and e.date][:2]:
+        out.append(
+            _Cand(
+                f"How long should I expect recovery to take after my {_label(e.label)}, and what should I avoid meanwhile?",
+                "condition",
+                [e.id],
+                2,
+                2,
+                key=f"fillevt:{e.label.lower()}",
+            )
+        )
+    return out
 
 
 def _decisions(packs: list[RulePack], case: CaseModel) -> list[_Cand]:
-    doc_ids = [d.id for d in case.documents[:2]]
+    ev = (
+        [c.id for c in case.conditions[:1]]
+        or [s.id for s in case.symptoms[:1]]
+        or [d.id for d in case.documents[:1]]
+    )
     out: list[_Cand] = []
     for pack in packs:
         for up in pack.usual_practice:
-            out.append(
-                _Cand(
-                    text=up.question, trigger="decision", evidence=doc_ids, safety=2, impact=3, specificity=2
-                )
-            )
-            out.append(
-                _Cand(
-                    text=f"Setting the current plan aside, what is your own assessment on this: {up.question[0].lower()}{up.question[1:]}",
-                    trigger="decision",
-                    evidence=doc_ids,
-                    safety=1,
-                    impact=3,
-                    audiences=("second",),
-                )
-            )
-        for sp in pack.specialists[:1]:
-            out.append(
-                _Cand(
-                    text=f"Records like these are usually reviewed by {_a(sp.who)} {sp.who[0].lower()}{sp.who[1:]}. Is that the right kind of clinician for this, "
-                    "and what would you want to examine yourself?",
-                    trigger="decision",
-                    evidence=doc_ids,
-                    safety=0,
-                    impact=3,
-                    audiences=("second",),
-                )
-            )
+            out.append(_Cand(up.question, "decision", ev, 2, 3, key=f"usual:{up.topic.lower()}"))
     return out
 
 
@@ -208,89 +548,84 @@ def _symptom_course(case: CaseModel) -> list[_Cand]:
     inj = next((e for e in case.events if e.event_type == "injury" and e.date), None)
     if not ongoing or inj is None:
         return []
-    groups = group_by_meaning(sorted(ongoing, key=lambda s: s.name), lambda s: s.name)
-    names = [g[0].name for g in groups][:2]
+    names = [s.name.split(" since ")[0].split(" about ")[0].strip() for s in ongoing[:2]]
+    short = " and ".join(dict.fromkeys(n for n in names if n))
+    if not short:
+        return []
     return [
         _Cand(
-            text=f"I still have {' and '.join(names)} since the injury around {_fmt(inj.date)}. Is that expected at this stage, "
-            "and which changes would mean I should be seen sooner?",
-            trigger="symptom_course",
-            evidence=[s.id for s in ongoing[:3]] + [inj.id],
-            safety=2,
-            impact=2,
+            f"I still have {short} since my {inj.label.lower()} on {_fmt(inj.date)}. Is that expected, and what should bring me back sooner?",
+            "symptom_course",
+            [s.id for s in ongoing[:3]] + [inj.id],
+            2,
+            2,
+            key="course",
         )
     ]
 
 
-def _concerns(case: CaseModel) -> list[_Cand]:
-    docs = [d.id for d in case.documents[:1]]
-    return [
-        _Cand(
-            text=f'In my own words: "{c.strip().rstrip(".")}." Could we go through what the records do and do not show about this?',
-            trigger="concern",
-            evidence=docs,
-            safety=1,
-            impact=2,
-            concern=1,
-        )
-        for c in case.patient_concerns[:2]
-    ]
+def _from_advice(adv: Advice, audience: str) -> list[_Cand]:
+    out = []
+    for s in adv.suggestions:
+        text = s.q_current if audience == "current" else s.q_second
+        if text:
+            safety = 3 if s.kind in ("test", "warning") else 2
+            out.append(
+                _Cand(text, "advice", s.evidence, safety, 3, audience=audience, key=f"advice:{s.id}", bonus=8)
+            )
+    return out
 
 
-_FALLBACK_CURRENT = [
-    "What is the most likely next step for me, and what would change it?",
-    "Which signs should make me contact you or go to an emergency department sooner?",
-    "Is there anything in my records you would want to see that is not here?",
-    "What should I expect over the next few weeks, and when will you review me?",
-    "Which alternatives to the current plan, if any, are reasonable to consider, and what are their trade-offs?",
-]
-_FALLBACK_SECOND = [
-    "Looking at the whole file independently, what is your overall view of where things stand?",
-    "Which additional tests or records would you want before giving a firm opinion?",
-    "Which treatment options are reasonable here, and what are the trade-offs of each?",
-    "What would you expect to see over the next weeks if things go as hoped, and what would worry you?",
-    "Is there anything in the records that you would want checked by another specialist?",
-]
-
-
-def _rank(cands: list[_Cand], concerns: list[str], limit: int) -> list[_Cand]:
+# ── choosing ────────────────────────────────────────────────────────────────────────────────────────────
+def _rank(cands: list[_Cand], anchors: set[str], limit: int, exclude: set[str]) -> list[_Cand]:
+    """Drop what breaks a rule, then keep the best `limit` greedily, penalising near-copies of what is kept."""
+    ok: list[_Cand] = []
     for c in cands:
-        c.specificity = max(_specificity(c.text), c.specificity)
-        c.concern = max(c.concern, _concern_match(c.text, concerns))
+        # a question the whole case points to is tied to its findings by its evidence, so it needs no anchor word
+        if c.text in exclude or quality.question_problems(
+            c.text, None if c.trigger in ("advice", "decision") else anchors
+        ):
+            continue
+        c.scored = {"specificity": _specificity(c.text, anchors)}
+        ok.append(c)
     chosen: list[_Cand] = []
-    pool = list(cands)
+    pool = ok
     while pool and len(chosen) < limit:
         best, best_score = None, -1e9
         for c in pool:
+            if any(c.key == k.key or quality.near_duplicate(c.text, k.text) for k in chosen):
+                continue
             overlap = max(
                 (
-                    len(stems(c.text) & stems(k.text)) / max(1, min(len(stems(c.text)), len(stems(k.text))))
+                    len(quality.stems(c.text) & quality.stems(k.text))
+                    / max(1, min(len(quality.stems(c.text)), len(quality.stems(k.text))))
                     for k in chosen
                 ),
                 default=0.0,
             )
-            overlap_pts = round(3 * overlap)
-            score = 3 * c.safety + 2 * c.impact + 2 * c.specificity + 1 * c.concern - 2 * overlap_pts
-            if overlap >= 0.8:
-                continue  # the same question in other words: not kept at all
+            score = (
+                3 * c.safety + 2 * c.impact + 2 * c.scored["specificity"] + c.bonus - 2 * round(3 * overlap)
+            )
             if score > best_score:
                 best, best_score = c, float(score)
-                c.scored = {
-                    "safety": c.safety,
-                    "impact": c.impact,
-                    "specificity": c.specificity,
-                    "concern": c.concern,
-                    "overlap": overlap_pts,
-                }
         if best is None:
             break
         best.scored["score"] = best_score
+        best.scored.update({"safety": best.safety, "impact": best.impact})
         chosen.append(best)
-        pool.remove(best)
+        pool = [c for c in pool if c is not best]
     return chosen
 
 
-def build_questions(case: CaseModel, packs: list[RulePack] | None = None) -> list[Question]:
+def build_questions(
+    case: CaseModel,
+    packs: list[RulePack] | None = None,
+    advice: Advice | None = None,
+    today: date | None = None,
+    exclude: set[str] | None = None,
+) -> list[Question]:
+    exclude = exclude or set()
+    advice = advice or build_advice(case, today)
     packs = (
         packs
         if packs is not None
@@ -304,63 +639,56 @@ def build_questions(case: CaseModel, packs: list[RulePack] | None = None) -> lis
             )
         )
     )
-    cands: list[_Cand] = []
+    anchors = _anchors(case)
+    base: list[_Cand] = []
     for d in case.discrepancies:
         if d.rule_id != "R11":
-            cands += _from_discrepancy(d, case)
+            base += _from_discrepancy(d, case)
     for g in case.gaps:
-        cands += _from_gap(g, case)
-    cands += _decisions(packs, case)
-    cands += _symptom_course(case)
-    cands += _concerns(case)
-
-    doc_ids = [d.id for d in case.documents[:3]]
-    current = _rank([c for c in cands if "current" in c.audiences], case.patient_concerns, PER_DOCTOR)
-    # The same triggers, asked for an independent review: a fresh set of candidates, never the current wording.
-    second_cands = [_second(c) for c in cands if "second" in c.audiences]
-    # An independent review is about judgement, not logistics: at least two of the five are questions only a second
-    # opinion can answer (what is your own assessment, is this the right kind of clinician), when the case has them.
-    only_second = _rank(
-        [c for c in second_cands if c.audiences == ("second",)], case.patient_concerns, MIN_INDEPENDENT
+        base += _from_gap(g, case)
+    base += _symptom_course(case) + _decisions(packs, case)
+    cur_pool = [c for c in base if c.audience == "current"] + _from_advice(advice, "current")
+    cur_pool += _results(case) + _medicines(case) + _conditions(case)
+    fill = _fillers(case)
+    cur_pool += [c for c in fill if c.audience == "current"]
+    sec_pool = [c for c in base if c.audience == "second"] + _from_advice(advice, "second")
+    # the second-opinion doctor is asked for an independent view of the same issues, in their own words
+    sec_pool += [
+        _Cand(
+            _second_wording(c.text),
+            c.trigger,
+            c.evidence,
+            c.safety,
+            c.impact,
+            c.rule_id,
+            "second",
+            c.key + ":2",
+        )
+        for c in base
+        if c.audience == "current" and c.trigger in ("gap", "discrepancy", "symptom_course")
+    ]
+    cur_pool = [c for c in cur_pool if c.audience == "current"]
+    sec_pool += (
+        [c for c in _results(case) + _conditions(case) if c.audience == "second"]
+        + _second_view(case)
+        + [c for c in fill if c.audience == "second"]
     )
-    shared = _rank([c for c in second_cands if c.audiences != ("second",)], case.patient_concerns, PER_DOCTOR)
-    second = only_second + [c for c in shared if all(c.text != k.text for k in only_second)]
-    second = (
-        _rank(second, case.patient_concerns, PER_DOCTOR)
-        if len(only_second) == 0
-        else (only_second + [c for c in shared if c not in only_second][: PER_DOCTOR - len(only_second)])
-    )
-    second.sort(key=lambda c: -c.scored.get("score", 0.0))
-    for pool, texts, sink in ((current, _FALLBACK_CURRENT, "current"), (second, _FALLBACK_SECOND, "second")):
-        for text in texts:
-            if len(pool) >= PER_DOCTOR:
-                break
-            if all(len(stems(text) & stems(k.text)) / max(1, len(stems(text))) < 0.6 for k in pool):
-                c = _Cand(text=text, trigger="fallback", evidence=doc_ids, safety=0, impact=1)
-                c.scored = {
-                    "safety": 0,
-                    "impact": 1,
-                    "specificity": 0,
-                    "concern": 0,
-                    "overlap": 0,
-                    "score": 2.0,
-                }
-                pool.append(c)
-        del sink
+    current = _rank(cur_pool, anchors, PER_DOCTOR, exclude)
+    # the lists never share a question: a second-opinion candidate that repeats a current one is set aside
+    # before ranking, so the next supported one takes its place and the list stays at five
+    sec_pool = [s for s in sec_pool if all(not quality.near_duplicate(s.text, c.text, 0.8) for c in current)]
+    second = _rank(sec_pool, anchors, PER_DOCTOR, exclude)
     out: list[Question] = []
     for audience, picked in (("current_doctor", current), ("second_opinion_doctor", second)):
         for n, c in enumerate(picked[:PER_DOCTOR], start=1):
-            text = c.text
-            if audience == "second_opinion_doctor" and n == 1:
-                text = f"{SECOND_OPINION_OPENER} {text}"
             out.append(
                 Question(
                     id=f"q_{'c' if audience == 'current_doctor' else 's'}{n}",
                     audience=audience,
-                    text=text,
+                    text=c.text,
                     trigger=c.trigger,
                     rule_id=c.rule_id,
-                    evidence_ids=c.evidence or doc_ids,
+                    evidence_ids=c.evidence or [d.id for d in case.documents[:1]],
                     score=c.scored.get("score", 0.0),
                     parts={k: float(v) for k, v in c.scored.items() if k != "score"},
                 )
@@ -368,30 +696,11 @@ def build_questions(case: CaseModel, packs: list[RulePack] | None = None) -> lis
     return out
 
 
-def _second(c: _Cand) -> _Cand:
-    """The same issue as a request for an independent review. The wording differs from the current-doctor one."""
-    text = c.text
-    for old, new in (
-        ("Could you help me understand", "Could you independently assess"),
-        ("Could you confirm", "Could you independently review"),
-        ("Is one planned", "Would you advise one"),
-        ("What is the plan from here", "What plan would you advise from here"),
-    ):
-        text = text.replace(old, new)
-    if text == c.text and "second" in c.audiences and c.audiences == ("second",):
-        pass
-    elif text == c.text:
-        lead = c.text.split(" ", 1)
-        body = c.text if lead[0] == "I" or lead[0].startswith("I'") else f"{c.text[0].lower()}{c.text[1:]}"
-        text = f"Looking at this independently: {body}"
-    return _Cand(
-        text=text,
-        trigger=c.trigger,
-        evidence=c.evidence,
-        safety=c.safety,
-        impact=c.impact,
-        rule_id=c.rule_id,
-        concern=c.concern,
-        specificity=c.specificity,
-        audiences=c.audiences,
+def _second_wording(text: str) -> str:
+    """The same issue asked of a second doctor: their own view, short."""
+    body = text[0].lower() + text[1:] if not text.startswith("I ") else text
+    return (
+        f"In your view, {body}"
+        if not text.startswith("I ")
+        else f"{text.rstrip('.?')}. What would you advise?"
     )

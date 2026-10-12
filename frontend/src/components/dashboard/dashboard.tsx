@@ -65,7 +65,10 @@ function Body({ viewerName }: { viewerName: string }) {
         )}
         <Cards />
         <FilterBar />
+        <Understanding />
+        <Notes />
         <Points />
+        <NextSteps />
         <Charts />
         <Details />
         <Questions />
@@ -106,7 +109,14 @@ function Cards() {
               {label}
             </span>
             <span className={cn("mt-2 block font-heading text-ink", isNumber ? "tabular text-[2rem] font-semibold leading-[1.1]" : "text-xl font-medium leading-tight sm:text-2xl")}>{value ?? "-"}</span>
-            {c.hint && <span className="mt-1 block text-sm text-muted-foreground">{pick(c.hint, lang)}</span>}
+            {c.items.length > 0 ? (
+              <span className="mt-1 block text-sm text-muted-foreground" data-testid={`card-items-${c.id}`}>
+                {c.items.slice(0, 3).join(" · ")}
+                {c.items.length > 3 ? ` · +${c.items.length - 3}` : ""}
+              </span>
+            ) : (
+              c.hint && <span className="mt-1 block text-sm text-muted-foreground">{pick(c.hint, lang)}</span>
+            )}
           </motion.button>
         );
       })}
@@ -137,6 +147,76 @@ function FilterBar() {
   );
 }
 
+/** What SevoAI found, in simple words, before anything is asked: tests, prescription, scans, timeline, unknowns. */
+function Understanding() {
+  const { report, lang, select, selection, matches } = useDashboard();
+  const blocks = report.understanding;
+  if (!blocks.length) return null;
+  return (
+    <section aria-labelledby="found" className="space-y-3 sm:space-y-4">
+      <h2 id="found" className="font-heading text-[1.75rem] font-medium text-ink">{ui(lang, "found")}</h2>
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-2" data-testid="understanding">
+        {blocks.map((b, i) => {
+          const title = typeof b.title === "string" ? b.title : "";
+          const ev = b.evidence as string[];
+          return (
+            <motion.div key={String(b.block ?? i)} {...rise(i)} animate={{ opacity: !selection || matches(ev) ? 1 : 0.4, y: 0 }}>
+              <button type="button" onClick={() => select(title, ev)} className="surface block h-full w-full space-y-1 p-4 text-left transition-colors duration-200 hover:bg-card-raised sm:p-6">
+                <span className="block text-xl font-medium text-ink">{title}</span>
+                <span className="block text-base leading-snug">{pick(b.text, lang)}</span>
+              </button>
+            </motion.div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** A calm note to the person (never a question for a doctor), for example an unreadable part of a prescription. */
+function Notes() {
+  const { report, lang } = useDashboard();
+  if (!report.notes.length) return null;
+  return (
+    <ul className="space-y-2" data-testid="notes">
+      {report.notes.map((n, i) => (
+        <li key={i} role="note" className="surface border-l-[3px] border-l-info bg-card-raised p-4 text-base">
+          {pick(n.text, lang)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Who to see first and which tests are worth raising: decided from the whole case, each one a thing to ask about. */
+function NextSteps() {
+  const { report, lang, select, selection, matches } = useDashboard();
+  const steps = report.next_steps;
+  if (!steps.length) return null;
+  return (
+    <section aria-labelledby="next" className="space-y-3">
+      <h2 id="next" className="font-heading text-[1.75rem] font-medium text-ink">{ui(lang, "nextSteps")}</h2>
+      <ul className="space-y-2" data-testid="next-steps">
+        {steps.map((st, i) => {
+          const text = pick(st.text, lang);
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                onClick={() => select(text.slice(0, 40), st.evidence as string[])}
+                className={cn("surface flex w-full items-start gap-3 border-l-[3px] p-4 text-left text-base transition-colors hover:bg-card-raised", st.kind === "see_first" ? "border-l-primary" : "border-l-info", selection && !matches(st.evidence as string[]) && "opacity-40")}
+              >
+                <span aria-hidden className="tabular grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-primary">{i + 1}</span>
+                <span>{text}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function Points() {
   const { report, lang, select, selection, matches } = useDashboard();
   const points = report.bullets.slice(0, 7);
@@ -151,7 +231,12 @@ function Points() {
             <motion.li key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: !selection || matches(b.evidence as string[]) ? 1 : 0.35, x: 0 }} transition={{ delay: 0.15 + i * 0.04, duration: 0.4, ease: EASE }}>
               <button type="button" onClick={() => select(text.slice(0, 40), b.evidence as string[])} className="flex w-full items-start gap-3 rounded-2xl p-3 text-left text-base leading-snug transition-colors duration-150 hover:bg-card-raised">
                 <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-accent-foreground/0 ring-2 ring-primary" />
-                <span>{text}</span>
+                <span>
+                  {text}
+                  {Array.isArray(b.items) && b.items.length > 0 && (
+                    <span className="mt-0.5 block text-sm text-muted-foreground">{(b.items as string[]).join(", ")}</span>
+                  )}
+                </span>
               </button>
             </motion.li>
           );

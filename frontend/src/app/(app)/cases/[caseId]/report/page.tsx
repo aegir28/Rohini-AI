@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -7,30 +8,41 @@ import { ResultsGate } from "@/components/case/results-gate";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { PageIntro } from "@/components/layout/page-intro";
 import { Legend } from "@/components/medical/legend";
+import { ReanalyseButton } from "@/components/report/reanalyse";
+import { ReportErrorButton } from "@/components/report/report-error-button";
 import { ReportView } from "@/components/report/report-view";
+import { VersionBar } from "@/components/report/version-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-context";
-import { useCaseReport, useReport } from "@/features/case/hooks";
+import { useCaseReport, useReport, useRunCaseReport } from "@/features/case/hooks";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
 /**
  * The report is a dashboard shown on this page only: there is no file to download, printing is switched off (see
  * globals.css) and the page carries a light watermark. Runs made before the dashboard existed have no dashboard data
- * and keep the earlier written report.
+ * and keep the earlier written report. Older versions (v1, v2 ...) are read by run id; the newest is the default.
  */
 export default function ReportPage() {
   const { caseId } = useParams<{ caseId: string }>();
   const { user } = useAuth();
+  const [pickedRun, setPickedRun] = useState<string | null>(null);
   const report = useReport(caseId);
   const caseReport = useCaseReport(caseId);
-  const dashboard = caseReport.data && !caseReport.data.blocked ? caseReport.data : null;
+  const older = useRunCaseReport(pickedRun ?? undefined, pickedRun !== null);
+  const shown = pickedRun ? older.data : caseReport.data;
+  const dashboard = shown && !shown.blocked ? shown : null;
   return (
     <>
       <PageIntro title={t("report.title")}>A short, simple picture of your case.</PageIntro>
       <ResultsGate query={report} caseId={caseId}>
         {(r) => (
           <div className="space-y-10">
+            <div className="no-print flex flex-wrap gap-2">
+              <ReanalyseButton caseId={caseId} />
+              <ReportErrorButton caseId={caseId} runId={pickedRun ?? undefined} />
+            </div>
+            <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
             {dashboard ? (
               <Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
             ) : (

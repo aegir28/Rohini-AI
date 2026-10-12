@@ -20,20 +20,20 @@ LANGS = ("en", "simple", "hi", "hinglish")
 # (rule, variant) -> templates with {placeholders}
 T: dict[tuple[str, str], Say] = {
     ("R01", "x"): {
-        "en": "The {doc} is dated {when}, which is before the injury or onset the records give ({inj}). The dates cannot both describe the same event.",
-        "simple": "The {doc} has the date {when}. That is before the injury date ({inj}). Both dates cannot be right for the same event.",
+        "en": "{Doc} is dated {when}, which is before the injury or onset the records give ({inj}). The dates cannot both describe the same event.",
+        "simple": "{Doc} has the date {when}. That is before the injury date ({inj}). Both dates cannot be right for the same event.",
         "hi": "{doc} पर तारीख {when} है, जो रिकॉर्ड में दी गई चोट/शुरुआत की तारीख ({inj}) से पहले की है। दोनों तारीखें एक ही घटना की नहीं हो सकतीं।",
         "hinglish": "{doc} par date {when} hai, jo record mein di gayi chot ya shuruaat ki date ({inj}) se pehle ki hai. Dono dates ek hi ghatna ki nahin ho sakti.",
     },
     ("R01", "estimated"): {
-        "en": "The {doc} is dated {when}, which is before the injury or onset the records give ({inj}, an estimate). The dates cannot both describe the same event.",
-        "simple": "The {doc} has the date {when}. That is before the injury date ({inj}, a rough guess). Both dates cannot be right for the same event.",
+        "en": "{Doc} is dated {when}, which is before the injury or onset the records give ({inj}, an estimate). The dates cannot both describe the same event.",
+        "simple": "{Doc} has the date {when}. That is before the injury date ({inj}, a rough guess). Both dates cannot be right for the same event.",
         "hi": "{doc} पर तारीख {when} है, जो रिकॉर्ड में दी गई चोट/शुरुआत की तारीख ({inj}, अनुमानित) से पहले की है। दोनों तारीखें एक ही घटना की नहीं हो सकतीं।",
         "hinglish": "{doc} par date {when} hai, jo record mein di gayi chot ya shuruaat ki date ({inj}, anumaanit) se pehle ki hai. Dono dates ek hi ghatna ki nahin ho sakti.",
     },
     ("R02", "named"): {
-        "en": "{labels} carries a patient name or initial ({names}), but {n} other document(s) carry no name at all. Nothing on the documents shows they belong to the same person.",
-        "simple": "{labels} has a name or initial ({names}). {n} other document(s) have no name. Nothing shows they are all for the same person.",
+        "en": "A patient name or initial ({names}) is written on {labels}, but {n} other document(s) carry no name at all. Nothing on the documents shows they belong to the same person.",
+        "simple": "A name or initial ({names}) is on {labels}. {n} other document(s) have no name. Nothing shows they are all for the same person.",
         "hi": "{labels} पर मरीज़ का नाम या अक्षर ({names}) लिखा है, पर {n} अन्य दस्तावेज़ों पर कोई नाम नहीं है। कुछ भी यह नहीं दिखाता कि वे एक ही व्यक्ति के हैं।",
         "hinglish": "{labels} par mareez ka naam ya akshar ({names}) likha hai, par {n} baaki documents par koi naam nahin hai. Kuch nahin dikhata ki ve ek hi vyakti ke hain.",
     },
@@ -215,8 +215,11 @@ EMERGENCY: Say = {
 
 
 def say(rule: str, variant: str, **params: str) -> Say:
-    """The four wordings of one rule message with its parameters inserted."""
+    """The four wordings of one rule message with its parameters inserted. `Doc` is `doc` with a capital first
+    letter, for a sentence that starts with it."""
     tpl = T[(rule, variant)]
+    if "doc" in params:
+        params = {**params, "Doc": params["doc"][:1].upper() + params["doc"][1:]}
     return {k: tpl[k].format(**params) for k in LANGS}  # type: ignore[literal-required, return-value]
 
 

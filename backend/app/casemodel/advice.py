@@ -1,0 +1,346 @@
+"""What the whole case points to: who to see first, which tests are worth raising, and the questions that follow.
+
+Every suggestion needs SEVERAL signals from the case together (a symptom that lasts, a test that was done early, a
+course that has ended ...), never one keyword. Each one names the entities it rests on, so the quality checker can
+verify that it is supported. Nothing here diagnoses: a suggestion is always a question for a doctor.
+
+The Interim Doctor (the independent assessment) may name who to see and which tests to raise; those are only used when
+they pass the same support checks (see `quality.py`)."""
+
+import re
+from dataclasses import dataclass, field
+from datetime import date
+
+from app.casemodel import illness
+from app.casemodel.entities import CaseModel, Entity, MedicationStatement, Observation
+
+_FEVER = re.compile(r"\b(fever|febrile|pyrexia|temperature)\b", re.I)
+_COUGH = re.compile(r"\bcough\b", re.I)
+_NASAL = re.compile(
+    r"blocked nose|nasal (?:block|congest)|congest|stuffy|runny nose|sinus|post-?nasal|nose block", re.I
+)
+_HEADACHE = re.compile(r"head(?:ache|aches)|head pain", re.I)
+_FACE = re.compile(r"facial (?:pain|pressure)|pain (?:around|behind) (?:the )?(?:eyes|cheeks|forehead)", re.I)
+_RECUR = re.compile(r"on and off|came back|comes back|coming back|recurr|again|still|persist|continu", re.I)
+_DUR = re.compile(
+    r"\b(?:for|since|about|around|nearly|almost|over)?\s*(?:about|around|nearly|almost)?\s*(\d+|one|two|three|four|five|six)\s*(day|week|month)s?\b",
+    re.I,
+)
+_NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+_NEURO_RED = re.compile(
+    r"sudden (?:severe|weakness|numbness|loss|confusion)|worst headache|face droop|drooping face|slurred|weakness on one side|"
+    r"one-sided weakness|seizure|\bfits?\b|unconscious|stiff neck|loss of vision|confus",
+    re.I,
+)
+_EMERGENCY = re.compile(
+    r"chest pain|difficulty breathing|short of breath|bleeding that|unconscious|seizure", re.I
+)
+_CHEST = re.compile(r"chest|lung|thorax|thoracic", re.I)
+_INFECTIVE = re.compile(r"fever|cough|cold|sore throat|infection|viral|diarrh|vomit|body ache|headache", re.I)
+
+
+_NAMES = {
+    "repeat_cbc_crp": "Repeat blood count and CRP",
+    "dengue_igm": "Dengue IgM test",
+    "chest_xray": "Chest X-ray",
+    "sinus": "Possible sinus infection",
+    "course_ended": "What to do after the medicine course",
+    "cause": "What could be causing it",
+    "tests_order": "Which tests next",
+    "warning_signs": "Warning signs",
+    "recovery": "Recovery time",
+}
+
+
+@dataclass
+class Suggestion:
+    id: str
+    kind: str  # test | warning | plan | cause | recovery
+    next_step: str | None  # a line for "next steps" in simple words
+    q_current: str | None
+    q_second: str | None
+    evidence: list[str]
+    basis: list[str] = field(
+        default_factory=list
+    )  # the signals it rests on (for the checker and the admin log)
+    name: str = ""  # a short name for a card ("Dengue IgM test")
+
+
+@dataclass
+class Advice:
+    see_first: str | None = None  # "general physician" | "orthopaedic doctor" | ...
+    see_first_why: str = ""
+    see_first_evidence: list[str] = field(default_factory=list)
+    suggestions: list[Suggestion] = field(default_factory=list)
+    onset: date | None = None
+    onset_label: str | None = None
+    onset_evidence: list[str] = field(default_factory=list)
+    day_of_illness: int | None = None
+    red_flags_neuro: bool = False
+    facts: dict[str, object] = field(default_factory=dict)
+
+
+def _d(iso: str | None) -> date | None:
+    try:
+        return date.fromisoformat(iso) if iso else None
+    except ValueError:
+        return None
+
+
+def duration_days(text: str) -> int | None:
+    """ "for about 2 weeks" -> 14. The longest duration written in the text, in days."""
+    best: int | None = None
+    for m in _DUR.finditer(text):
+        raw = m.group(1).lower()
+        n = int(raw) if raw.isdigit() else _NUMW[raw]
+        days = n * {"day": 1, "week": 7, "month": 30}[m.group(2).lower()]
+        best = days if best is None else max(best, days)
+    return best
+
+
+def _phrase(days: int) -> str:
+    """A length of time in the words a person uses: "5 days", "about 2 weeks", "about 3 months"."""
+    if days < 10:
+        return f"{days} days"
+    if days < 60:
+        return f"about {max(2, round(days / 7))} weeks"
+    return f"about {round(days / 30)} months"
+
+
+def _texts(case: CaseModel) -> list[tuple[Entity, str]]:
+    return [
+        *((s, f"{s.name} {s.quote or ''}") for s in case.symptoms),
+        *((c, f"{c.name} {c.quote or ''}") for c in case.conditions),
+        *((e, f"{e.label} {e.quote or ''}") for e in case.events),
+    ]
+
+
+def _first(case: CaseModel, pattern: re.Pattern[str]) -> tuple[Entity, str] | None:
+    return next(((e, t) for e, t in _texts(case) if pattern.search(t)), None)
+
+
+def _lab(case: CaseModel, key: str) -> Observation | None:
+    from app.casemodel.labs import analyte_of
+
+    return next((o for o in case.observations if analyte_of(o.name) == key or key in o.name.lower()), None)
+
+
+def _ns1(case: CaseModel) -> Observation | None:
+    return next((o for o in case.observations if re.search(r"\bns1\b", o.name, re.I)), None)
+
+
+def _negative(o: Observation) -> bool:
+    return bool(
+        re.search(
+            r"\b(negative|non[- ]?reactive|not detected|absent)\b", f"{o.value or ''} {o.quote or ''}", re.I
+        )
+    )
+
+
+def _courses(case: CaseModel) -> list[MedicationStatement]:
+    return [m for m in case.medications if m.end_date and m.name != "UNREADABLE"]
+
+
+def build_advice(case: CaseModel, today: date | None = None) -> Advice:
+    today = today or date.today()
+    adv = Advice()
+    texts = " ".join(t for _, t in _texts(case))
+    fever = _first(case, _FEVER)
+    cough = _first(case, _COUGH)
+    nasal = _first(case, _NASAL)
+    head = _first(case, _HEADACHE)
+    face = _first(case, _FACE)
+    adv.red_flags_neuro = bool(_NEURO_RED.search(texts))
+
+    # ── the onset and today's day of illness ─────────────────────────────────────────────────────────────
+    onset_ev = next((e for e in case.events if e.event_type == "onset" and e.extractor == "illness_v1"), None)
+    onset = _d(onset_ev.date) if onset_ev else None
+    if onset is not None and onset_ev is not None:
+        adv.onset, adv.onset_label, adv.onset_evidence = onset, onset_ev.label, [onset_ev.id]
+        adv.day_of_illness = illness.day_of_illness(onset, today)
+    fever_days = (
+        adv.day_of_illness if (fever and adv.day_of_illness) else (duration_days(fever[1]) if fever else None)
+    )
+    cough_days = duration_days(cough[1]) if cough else None
+    adv.facts = {"fever_days": fever_days, "cough_days": cough_days, "today": today.isoformat()}
+    fever_ids = [fever[0].id] if fever else []
+    persists = bool(fever and fever_days and fever_days >= 7)
+    recurs = any(_RECUR.search(t) for _, t in _texts(case) if _FEVER.search(t))
+
+    # ── who to see first ─────────────────────────────────────────────────────────────────────────────────
+    injury = any(e.event_type == "injury" for e in case.events) or any(i.is_image for i in case.imaging)
+    infective = bool(_INFECTIVE.search(texts)) and not injury
+    if _EMERGENCY.search(texts):
+        pass  # the urgent banner says it; no routine doctor is named here
+    elif injury:
+        adv.see_first, adv.see_first_why = (
+            "orthopaedic doctor",
+            "Your records describe an injury to a bone or joint.",
+        )
+        adv.see_first_evidence = [e.id for e in case.events if e.event_type == "injury"][:2]
+    elif infective:
+        adv.see_first = "general physician (family doctor)"
+        adv.see_first_why = (
+            "A fever and cough without any warning sign are first looked at by a general physician."
+        )
+        adv.see_first_evidence = [x[0].id for x in (fever, cough) if x]
+
+    # ── tests worth raising ──────────────────────────────────────────────────────────────────────────────
+    cbc, crp, ns1 = _lab(case, "hemoglobin") or _lab(case, "wbc"), _lab(case, "crp"), _ns1(case)
+    earlier_labs = [o for o in (cbc, crp) if o is not None]
+    if persists and earlier_labs:
+        lab_date = min((d for o in earlier_labs if (d := _d(o.date))), default=None)
+        if lab_date is None or (today - lab_date).days >= 5:
+            names = "blood count and CRP" if (cbc and crp) else ("blood count" if cbc else "CRP")
+            weeks = _phrase(fever_days or 14)
+            adv.suggestions.append(
+                Suggestion(
+                    "repeat_cbc_crp",
+                    "test",
+                    f"Ask about repeating your {names}.",
+                    f"My fever is still coming back after {weeks}. Should we repeat my {names}?"
+                    if recurs
+                    else f"My fever has lasted {weeks}. Should we repeat my {names}?",
+                    None,
+                    [o.id for o in earlier_labs] + fever_ids,
+                    ["fever lasts a week or more", "blood tests were done earlier"],
+                )
+            )
+    if persists and ns1 is not None and _negative(ns1):
+        nd, ns1_day = _d(ns1.date), None
+        if nd and onset:
+            ns1_day = illness.day_of_illness(onset, nd)
+        if ns1_day is None or ns1_day <= 5:
+            when = f" on day {ns1_day}" if ns1_day else " early in the illness"
+            adv.suggestions.append(
+                Suggestion(
+                    "dengue_igm",
+                    "test",
+                    "Ask about a dengue IgM test.",
+                    f"My dengue NS1 was negative{when}. Should I get a dengue IgM test now?",
+                    None,
+                    [ns1.id, *fever_ids],
+                    ["dengue NS1 negative", "tested early", "fever persists beyond a week"],
+                )
+            )
+    if (
+        cough
+        and cough_days
+        and cough_days >= 14
+        and not any(_CHEST.search(f"{i.body_part or ''} {' '.join(i.findings)}") for i in case.imaging)
+    ):
+        adv.suggestions.append(
+            Suggestion(
+                "chest_xray",
+                "test",
+                f"Ask whether a chest X-ray is needed (cough for {_phrase(cough_days)}).",
+                f"I have had a cough for {_phrase(cough_days)}. Do I need a chest X-ray?",
+                None,
+                [cough[0].id],
+                ["cough for two weeks or more", "no chest imaging"],
+            )
+        )
+    sinus_signals = [x for x in (nasal, head, face) if x]
+    if len(sinus_signals) >= 2 and (fever or nasal):
+        words = " and ".join(
+            w
+            for w in (
+                "blocked nose" if nasal else "",
+                "headaches" if head else "",
+                "facial pressure" if face else "",
+            )
+            if w
+        )
+        adv.suggestions.append(
+            Suggestion(
+                "sinus",
+                "cause",
+                "Ask whether a sinus infection could be part of this.",
+                None,
+                f"Could my {words} be from a sinus infection?",
+                [x[0].id for x in sinus_signals],
+                ["nasal symptoms and headache together"],
+            )
+        )
+
+    # ── the treatment so far ─────────────────────────────────────────────────────────────────────────────
+    courses = _courses(case)
+    ended = [m for m in courses if (e := _d(m.end_date)) and e < today]
+    if ended:
+        last = max(ended, key=lambda m: m.end_date or "")
+        durations = [int(x.group(0)) for m in ended if m.duration and (x := re.search(r"\d+", m.duration))]
+        days = max(durations, default=None)
+        when = (_d(last.end_date) or today).strftime("%-d %b")
+        adv.suggestions.append(
+            Suggestion(
+                "course_ended",
+                "plan",
+                "Ask what to do now that your medicine course has ended.",
+                f"My {days}-day medicine course ended around {when}. Should I start anything new or continue anything?"
+                if days
+                else f"My medicine course ended around {when}. Should I start anything new or continue anything?",
+                f"Was the {days}-day treatment suitable, and should anything be changed now?"
+                if days
+                else "Was the treatment suitable, and should anything be changed now?",
+                [m.id for m in ended][:4],
+                ["a medicine course with an end date that has passed"],
+            )
+        )
+
+    # ── what could be causing it (needs a result that narrows it down) ───────────────────────────────────
+    clues = []
+    if ns1 is not None and _negative(ns1):
+        clues.append("a negative dengue NS1")
+    if crp is not None and crp.status == "high":
+        clues.append("a raised CRP")
+    if persists and clues:
+        weeks = _phrase(fever_days or 14)
+        adv.suggestions.append(
+            Suggestion(
+                "cause",
+                "cause",
+                None,
+                None,
+                f"After {weeks} of {'recurring ' if recurs else ''}fever with {' and '.join(clues)}, what could be causing it?",
+                [o.id for o in (ns1, crp) if o is not None] + fever_ids,
+                ["fever lasts a week or more", *clues],
+            )
+        )
+    if persists or (adv.see_first and adv.see_first.startswith("general")):
+        adv.suggestions.append(
+            Suggestion(
+                "tests_order",
+                "plan",
+                None,
+                None,
+                "Which tests would you do next, and in what order?",
+                fever_ids or [x[0].id for x in (cough,) if x],
+                ["symptoms continue after treatment"],
+            )
+        )
+    if infective:
+        adv.suggestions.append(
+            Suggestion(
+                "warning_signs",
+                "warning",
+                "Ask which warning signs mean you should go back at once.",
+                "Which warning signs mean I should come back immediately?",
+                None,
+                fever_ids or [x[0].id for x in (cough, nasal) if x],
+                ["an infection with fever or cough"],
+            )
+        )
+        adv.suggestions.append(
+            Suggestion(
+                "recovery",
+                "recovery",
+                None,
+                None,
+                "How long should recovery take, and when should I worry?",
+                fever_ids or [x[0].id for x in (cough, nasal) if x],
+                ["an infection with fever or cough"],
+            )
+        )
+    for sg in adv.suggestions:
+        sg.name = _NAMES.get(sg.id, "")
+    return adv

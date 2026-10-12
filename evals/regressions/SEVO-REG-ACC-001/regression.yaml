@@ -1,0 +1,22 @@
+# SEVO-REG-ACC-001: the accident case (the first one reported). Reuses the input of evals/casemodel/SEVO-SYN-ACC-001.
+id: SEVO-REG-ACC-001
+title: Finger fracture after a motorcycle accident, X-ray picture dated before the accident
+reported: 2026-10-11
+input: ../../casemodel/SEVO-SYN-ACC-001/input.json
+lessons: [L013, L014, L015, L016]
+today: "2026-10-12"
+languages: [en]
+expected:
+  - {id: image_dated_before_accident, any: ["dated before the injury", "before the injury"], where: bullets}
+  - {id: name_mismatch_shown, any: ["same person"], where: bullets}
+  - {id: three_vs_two_views, any: ["3 views"], where: bullets}
+  - {id: no_prescription, any: ["no prescription"], where: bullets}
+  - {id: no_followup_xray, any: ["no second x-ray"], where: bullets}
+  - {id: blood_normal, any: ["8 of 8 are in the normal range"], where: bullets}
+  - {id: glucose_not_judged, any: ["glucose cannot be judged"], where: bullets}
+  - {id: q_new_xray, any: ["x-ray"], where: questions}
+forbidden:
+  - {id: internal_id, pattern: "\\bIMG-\\d+|imaging_report"}
+  - {id: joined_observation, pattern: "\\.;|;\\s*;"}
+  - {id: ask_doctor_review_image, pattern: "review (this|my|the) (image|picture|x-?ray)|could this be looked at together"}
+  - {id: photograph_of_report, pattern: "photograph of a report"}

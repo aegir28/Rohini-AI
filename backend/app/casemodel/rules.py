@@ -7,11 +7,13 @@ the question to a clinician."""
 import re
 from collections.abc import Sequence
 from datetime import date, timedelta
+from typing import cast
 
-from app.casemodel import docmeta
+from app.casemodel import docmeta, labs
 from app.casemodel.entities import CaseModel, Discrepancy, Entity, Gap, ImagingStudy, Observation, Severity
 from app.casemodel.i18n import Say, say
-from app.casemodel.names import plain_name
+from app.casemodel.namematch import same_person
+from app.casemodel.names import join_points, plain_list, plain_name
 from app.casemodel.packs import RulePack, select
 
 RULES: dict[str, tuple[Severity, str]] = {
@@ -209,11 +211,10 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
         for d in case.documents
         if not d.patient_name and d.doc_type not in ("other", "symptoms", "timeline")
     ]
-    # Two different names or initials
     for i, a in enumerate(named):
         for b in named[i + 1 :]:
-            na, nb = (a.patient_name or "").lower(), (b.patient_name or "").lower()
-            if na != nb and _initials(na)[:1] != _initials(nb)[:1] and na not in nb and nb not in na:
+            # Case, titles (Mr, Mrs, Dr, Master, Baby), spacing, a small spelling slip and an initial all still match.
+            if not same_person(a.patient_name, b.patient_name):
                 emit.discrepancy(
                     "R02",
                     say("R02", "conflict", a=a.patient_name or "", b=b.patient_name or ""),
@@ -224,25 +225,27 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
                     ],
                     severity="high",
                 )
-    # One document names a person, the others name nobody: nothing links them to the same person
     if named and unnamed:
-        labels = ", ".join(plain_name(n) for n in named)
+        count = len(unnamed)
+        said = say(
+            "R02",
+            "named",
+            labels=plain_list(named),
+            names=", ".join(sorted({n.patient_name or "" for n in named}, key=str.casefold)),
+            n=str(count),
+        )
+        # "1 other document carries no name", "5 other documents carry no name": the plural follows the number
+        plural = f"{count} other document{'s' if count != 1 else ''}"
+        said = cast(Say, {k: str(v).replace(f"{count} other document(s)", plural) for k, v in said.items()})
         emit.discrepancy(
             "R02",
-            say(
-                "R02",
-                "named",
-                labels=labels,
-                names=", ".join(sorted({n.patient_name or "" for n in named})),
-                n=str(len(unnamed)),
-            ),
+            said,
             [*named, *unnamed[:3]],
             [(plain_name(n), n.patient_name or "") for n in named]
             + [(plain_name(u), "no name") for u in unnamed[:3]],
         )
 
 
-# ── R03 / R04 ───────────────────────────────────────────────────────────────────────────────────────────
 def _pairs(case: CaseModel) -> list[tuple[ImagingStudy, ImagingStudy]]:
     reports = [s for s in case.imaging if not s.is_image]
     images = [s for s in case.imaging if s.is_image]
@@ -292,6 +295,11 @@ _ORDER = re.compile(
     r"(?:to get\s+|to have\s+)?(?:an?\s+|the\s+|some\s+)?(?P<t>[^.;\n,]{3,60})",
     re.I,
 )
+# "a thyroid antibody test advised": the test first, the verb after
+_ORDER_AFTER = re.compile(
+    r"(?:^|\b)(?:an?\s+|the\s+|some\s+)?(?P<t>[^.;\n,]{3,60}?)\s+(?:was\s+|were\s+)?(?:advised|requested|ordered|recommended)\b",
+    re.I,
+)
 _TEST_WORDS: dict[str, tuple[str, str]] = {
     "x-ray": ("imaging", r"x-?ray|radiograph"),
     "xray": ("imaging", r"x-?ray|radiograph"),
@@ -323,9 +331,12 @@ def r05_ordered_not_done(case: CaseModel, emit: _Emit) -> None:
     for e in case.events:
         if e.event_type != "treatment":
             continue
-        blob = f"{e.label} {e.quote or ''}"
-        for m in _ORDER.finditer(blob):
-            phrase = m.group("t").strip()
+        blob = e.quote or e.label
+        for m in [*_ORDER.finditer(blob), *_ORDER_AFTER.finditer(blob)]:
+            # "a blood test and rest" names one test: the phrase stops at the next "and", "or" or verb of advice
+            phrase = re.split(
+                r"\s+(?:and|or|advised|requested|ordered|recommended)\s+", m.group("t").strip()
+            )[0].strip()
             for key, (kind, pattern) in _TEST_WORDS.items():
                 if key in phrase.lower() and key not in seen:
                     done = (
@@ -351,7 +362,10 @@ def r05_ordered_not_done(case: CaseModel, emit: _Emit) -> None:
 
 # ── R06 ─────────────────────────────────────────────────────────────────────────────────────────────────
 def r06_no_prescription(case: CaseModel, emit: _Emit) -> None:
-    has_rx = any(d.doc_type == "prescription" for d in case.documents)
+    # A medicine read from ANY document that lists medicines (a prescription, a discharge summary) is in the records.
+    has_rx = any(d.doc_type in ("prescription", "discharge") for d in case.documents) or any(
+        m.has_prescription for m in case.medications
+    )
     if has_rx:
         return
     meds = [m for m in case.medications]
@@ -401,8 +415,8 @@ def r07_image_vs_report(case: CaseModel, emit: _Emit) -> None:
                         say("R07", "denied", kind=kind),
                         [img, rep],
                         [
-                            ("Image (AI observation)", "; ".join(img.findings[:2])),
-                            ("Report", "; ".join(rep.findings[:2])),
+                            ("Image (AI observation)", join_points(img.findings[:2])),
+                            ("Report", join_points(rep.findings[:2])),
                         ],
                     )
                 elif reports and not seen_rep:
@@ -443,29 +457,49 @@ def r08_laterality(case: CaseModel, emit: _Emit) -> None:
 
 
 # ── R09 ─────────────────────────────────────────────────────────────────────────────────────────────────
+_FAHRENHEIT = frozenset({"f", "°f", "degf", "fahrenheit", "ºf"})
+
+
+def _implausible(o: Observation) -> str | None:
+    if o.value_num is None:
+        return None
+    inside = o.status == "normal"  # the laboratory's own printed range says it is normal
+    if re.search(r"\btemp(?:erature)?\b", o.name, re.I):
+        celsius = (
+            (o.value_num - 32) * 5 / 9
+            if labs.clean_unit(o.unit) in _FAHRENHEIT or (not o.unit and o.value_num > 45)
+            else o.value_num
+        )
+        return None if 25 <= celsius <= 45 else "value"
+    if labs.analyte_of(o.name) is not None:
+        return labs.implausible(o.name, o.value_num, o.unit, inside)
+    key = next((k for k in BOUNDS if k in o.name.lower()), None)
+    if key is None or inside:
+        return None
+    lo, hi, units = BOUNDS[key]
+    unit = (o.unit or "").lower().replace(" ", "")
+    bad_unit = bool(unit) and not any(unit == u.replace(" ", "") for u in units)
+    if o.value_num < lo or o.value_num > hi:
+        return "value"
+    return "unit" if bad_unit else None
+
+
 def r09_impossible(case: CaseModel, emit: _Emit) -> None:
     for o in case.observations:
-        if o.value_num is None:
+        why = _implausible(o)
+        if why is None:
             continue
-        key = next((k for k in BOUNDS if k in o.name.lower()), None)
-        if key is None:
-            continue
-        lo, hi, units = BOUNDS[key]
-        unit = (o.unit or "").lower().replace(" ", "")
-        bad_unit = bool(unit) and not any(unit == u.replace(" ", "") for u in units)
-        if o.value_num < lo or o.value_num > hi or bad_unit:
-            why = (
-                "an unexpected unit"
-                if bad_unit and lo <= o.value_num <= hi
-                else "a value outside what a person can have"
-            )
-            emit.discrepancy(
+        emit.discrepancy(
+            "R09",
+            say(
                 "R09",
-                say(
-                    "R09", "x", name=o.name, value=f"{o.value or o.value_num} {o.unit or ''}".strip(), why=why
-                ),
-                [o],
-            )
+                "x",
+                name=o.name,
+                value=f"{o.value or o.value_num} {o.unit or ''}".strip(),
+                why="an unexpected unit" if why == "unit" else "a value outside what a person can have",
+            ),
+            [o],
+        )
 
 
 # ── R10 ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -503,7 +537,8 @@ def r10_followups(case: CaseModel, emit: _Emit, packs: list[RulePack]) -> None:
                     for s in case.imaging
                     if (d := _d(s.study_date)) and found and d >= found[0] - timedelta(days=found[1])
                 ]
-                if len(valid) < 2:
+                # "No second study" is only true when a first one exists: with none at all, nothing is said here.
+                if len(valid) == 1:
                     emit.gap("R10", _pack_say(fu.text, fu.expect), fu.why, valid[:1])
             elif fu.expect == "follow_up_plan":
                 plan = any(
