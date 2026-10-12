@@ -96,3 +96,13 @@ questions; irrelevant labs explained. All four were fixed in PR #64 (included in
 * 20 synthetic cases (`evals/casemodel/`: orthopaedics, cardiology, diabetes, thyroid, pregnancy, neurology, kidney, paediatrics, dermatology, general) with 1-2 planted errors each, `expected.json`, scorer `backend/app/casemodel/evaluate.py`, CLI `backend/scripts/casemodel_eval.py`, CI `.github/workflows/eval.yml`.
 * Scores: classifier 1.0, extraction 1.0, uncited claims 0, planted caught 20/20 cases (100%), false alarms 0, banned phrases 0, chart correctness 1.0, question relevance 1.0. **Caveat**: the facts are supplied by hand and the cases were written by the same team as the rules, so this is a regression harness, not clinical validation.
 
+
+### Phase 10: verification and release notes
+* Verified on `upgrade/v2` (commit pushed): backend unit + contract suite all pass (4 failures found on the way were fixed: stage count x2, render.yaml guard wording, a `[:5]` slice guard), integration 226 passed / 2 skipped (need Storage API), pgTAP 413 assertions pass on a fresh Postgres 17 with all 25 migrations, ruff/format/mypy clean, repo guards ok, frontend 510+ vitest tests, tsc, eslint, `next build` all clean, case-model eval 20/20 cases and every gate met, `--record` writes one `eval_runs` row.
+* **Smoke test on the fixture**: SEVO-SYN-ACC-001 through the real scripted pipeline (`tests/unit/test_case_report_stage.py`) and through the eval. A live run with the real model provider was NOT done here (it needs the owner's keys and costs money).
+* **Not merged to `develop`**: the merge was blocked by the environment's permission check, so it is left for the owner. `upgrade/v2` includes PR #64's commits (it was branched from them).
+* Not done by me, owner-controlled: Render deploy (auto-deploy is off; a workspace must be chosen), Netlify publish (locked), applying `20261018000001_eval_runs.sql` to Supabase (use the `supabase-cloud-deploy` workflow, dry run first; it only adds one table and has a rollback).
+
+#### Settings to check
+* Render: nothing is required (`SEVOAI_CASE_REPORT` defaults to on). Optional: `LLM_MODEL_FINAL` etc. `SEVOAI_SPECIALIST_PLAN=routed` is NOT set, so all enabled specialists still run.
+* Netlify / Supabase: no new variables. Supabase: apply the one additive migration only if you want `eval_runs`; the report does not need it.
