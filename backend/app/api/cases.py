@@ -9,6 +9,7 @@ from app.api.dependencies import CaseServiceDep, client_ip
 from app.auth.dependencies import CurrentUserDep
 from app.safety.red_flags import check
 from app.schemas.case_api import (
+    CaseSettingsInput,
     CaseSummary,
     NewCaseInput,
     RenameCaseInput,
@@ -92,6 +93,20 @@ async def rename_case(
     case_id: uuid.UUID, body: RenameCaseInput, request: Request, user: CurrentUserDep, cases: CaseServiceDep
 ) -> CaseSummary:
     return await cases.rename(user, case_id, body, client_ip=client_ip(request))
+
+
+@router.put(
+    "/{case_id}/report-language",
+    response_model=CaseSummary,
+    response_model_exclude_none=True,
+    summary="Choose the language the case's report is written in",
+    operation_id="setReportLanguage",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def set_report_language(
+    case_id: uuid.UUID, body: CaseSettingsInput, request: Request, user: CurrentUserDep, cases: CaseServiceDep
+) -> CaseSummary:
+    return await cases.set_report_language(user, case_id, body.report_language, client_ip=client_ip(request))
 
 
 @router.delete(

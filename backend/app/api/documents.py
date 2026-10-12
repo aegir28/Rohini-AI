@@ -7,7 +7,10 @@ from fastapi import APIRouter, Request, Response, status
 
 from app.api.dependencies import DocumentServiceDep, client_ip
 from app.auth.dependencies import CurrentUserDep
+from app.core.errors import AppError
 from app.schemas.case_api import DocumentItem, UploadUrlRequest, UploadUrlResponse
+from app.schemas.common import WireModel
+from app.schemas.errors import ErrorCode
 
 router = APIRouter(prefix="/cases/{case_id}/documents", tags=["documents"])
 
@@ -29,6 +32,30 @@ async def list_documents(
     case_id: uuid.UUID, user: CurrentUserDep, documents: DocumentServiceDep
 ) -> list[DocumentItem]:
     return await documents.list(user, case_id)
+
+
+class ViewUrl(WireModel):
+    url: str
+    expires_in: int
+
+
+@router.get(
+    "/{document_id}/view-url",
+    response_model=ViewUrl,
+    summary="A short-lived address to show one of the caller's images in the report",
+    operation_id="getDocumentViewUrl",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def get_view_url(
+    case_id: uuid.UUID, document_id: uuid.UUID, request: Request, user: CurrentUserDep
+) -> ViewUrl:
+    service = request.app.state.document_urls
+    if service is None:
+        raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "Images are not available right now.", status_code=503)
+    signed = await service.issue_download_url(
+        user, document_id, client_ip=client_ip(request), case_id=case_id
+    )
+    return ViewUrl(url=signed.reveal(), expires_in=signed.expires_in)
 
 
 @router.post(

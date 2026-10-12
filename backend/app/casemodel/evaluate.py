@@ -32,6 +32,7 @@ GATES: dict[str, tuple[str, float]] = {
     "question_relevance": (">=", 0.9),
     "urgent_banner_correct": (">=", 1.0),
     "guard_blocked": ("<=", 0),
+    "bullets_ok": (">=", 1.0),
     "question_shape_ok": (">=", 1.0),
 }
 
@@ -51,6 +52,7 @@ class CaseScore:
     urgent_ok: bool = True
     guard_status: str = "passed"
     question_shape_ok: bool = True
+    bullets_ok: bool = True
     notes: list[str] = field(default_factory=list)
 
 
@@ -140,6 +142,8 @@ def score_case(case_dir: Path) -> CaseScore:
         and len(sec) <= 5
         and report["questions"]["second_opener"].lower().startswith("i have the full records")
     )
+    bl = [b["text"]["simple"] for b in report["bullets"]]
+    sc.bullets_ok = 1 <= len(bl) <= 7 and all(len(x.split()) <= 18 for x in bl) and len(report["cards"]) == 4
     return sc
 
 
@@ -161,6 +165,7 @@ def run(root: Path) -> dict[str, Any]:
         "question_relevance": ratio([s.relevance for s in scores]),
         "urgent_banner_correct": round(sum(s.urgent_ok for s in scores) / max(len(scores), 1), 4),
         "guard_blocked": sum(s.guard_status == "blocked" for s in scores),
+        "bullets_ok": round(sum(s.bullets_ok for s in scores) / max(len(scores), 1), 4),
         "question_shape_ok": round(sum(s.question_shape_ok for s in scores) / max(len(scores), 1), 4),
     }
     failed = [

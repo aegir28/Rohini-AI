@@ -33,7 +33,7 @@ class Specialists(_Strict):
     # `all_enabled`: every enabled specialist that meets the minimum capability is planned for every case (the router
     # still explains which ones the case's signals point to, but it never removes one). `routed`: only the
     # router's selection runs. Either way the work items run through the same bounded fan-out.
-    plan: Literal["routed", "all_enabled"] = "routed"
+    plan: Literal["routed", "all_enabled"] = "all_enabled"
     # How many times one specialist may be asked AGAIN when its answer fails validation (same specialist, same
     # context, same allowed ids, plus a correction note). 0 disables it. The validator is never relaxed.
     max_validation_retries: Annotated[int, Field(ge=0, le=2)] = 1
@@ -48,6 +48,12 @@ class Specialists(_Strict):
     max_transient_retries: Annotated[int, Field(ge=0, le=3)] = 2
     transient_backoff_seconds: Annotated[int, Field(ge=1, le=120)] = 15
     min_attempt_window_seconds: Annotated[int, Field(ge=5, le=300)] = 45
+    # A specialist the case's own signals point to ("relevant") that still fails after its item retries is not written
+    # off: the collect stage tries it again in the background, up to this many more rounds, each after a pause and only
+    # while `background_retry_seconds` last. A failure of a specialist nothing points to is recorded and skipped.
+    background_retry_rounds: Annotated[int, Field(ge=0, le=6)] = 3
+    background_retry_pause_seconds: Annotated[int, Field(ge=0, le=120)] = 20
+    background_retry_seconds: Annotated[int, Field(ge=0, le=1800)] = 420
     # How long the collect stage waits for items still running in this process before it declares them not run.
     collect_grace_seconds: Annotated[int, Field(ge=0, le=300)] = 60
     # The whole specialist fan-out gets this long; items that start after it are recorded `unavailable`

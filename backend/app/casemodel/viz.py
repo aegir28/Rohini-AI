@@ -4,6 +4,7 @@ A model never writes chart code or numbers. This module computes every number an
 entities; the frontend renders the spec with tested components. Rules: fewer than 3 dated points is no trend chart; at
 most 6 visuals; every spec carries a text alternative; red is reserved for out-of-range values and conflicts."""
 
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -21,7 +22,8 @@ VizType = Literal[
     "compare_slider",
     "conflict_cards",
     "status_checklist",
-    "stacked_bar",
+    "donut",
+    "bar_compare",
 ]
 MAX_VISUALS = 6
 MIN_TREND_POINTS = 3
@@ -47,6 +49,8 @@ class VizSpec(BaseModel):
     priority: int = 3
     alt_text: str
     data: dict[str, Any] = Field(default_factory=dict)
+    # Title and takeaway in the other registers, filled by the translation step for Hindi / Hinglish reports.
+    i18n: dict[str, dict[str, str]] = Field(default_factory=dict)
 
 
 _BODY_PARTS = {
@@ -94,7 +98,8 @@ def select_visuals(case: CaseModel) -> list[VizSpec]:
     specs += _gantt(case, vid)
     specs += _symptoms(case, vid)
     specs += _compare(case, vid)
-    specs += _stacked(case, vid)
+    specs += _donut(case, vid)
+    specs += _bars(case, vid)
     specs.sort(key=lambda s: s.priority)  # stable: spec order inside a priority is kept
     return specs[:MAX_VISUALS]
 
@@ -322,7 +327,7 @@ def _conflicts(case: CaseModel, vid: Any) -> list[VizSpec]:
 
 def _images(case: CaseModel, vid: Any) -> list[VizSpec]:
     out: list[VizSpec] = []
-    for img in [s for s in case.imaging if s.is_image and s.modality != "photo"][:2]:
+    for img in [s for s in case.imaging if s.is_image][:3]:
         out.append(
             VizSpec(
                 viz_id=vid(),
@@ -497,28 +502,91 @@ def _compare(case: CaseModel, vid: Any) -> list[VizSpec]:
     ]
 
 
-def _stacked(case: CaseModel, vid: Any) -> list[VizSpec]:
+def _donut(case: CaseModel, vid: Any) -> list[VizSpec]:
+    """Parts of a whole: the laboratory results split by status. Only when there are at least four results AND at
+    least two different statuses; a single slice is not a chart."""
     labs = [o for o in case.observations if o.category == "lab"]
     if len(labs) < 4:
         return []
-    counts = {
-        k: sum(o.status == k for o in labs) for k in ("normal", "low", "high", "not_classifiable", "no_range")
-    }
+    groups: dict[str, list[Observation]] = {}
+    for o in labs:
+        groups.setdefault(o.status, []).append(o)
+    if len(groups) < 2:
+        return []
     total = len(labs)
+    order = ("normal", "low", "high", "not_classifiable", "no_range")
     parts = [
-        {"label": k.replace("_", " "), "count": v, "pct": round(100 * v / total, 1)}
-        for k, v in counts.items()
-        if v
+        {
+            "label": k.replace("_", " "),
+            "status": k,
+            "count": len(groups[k]),
+            "pct": round(100 * len(groups[k]) / total, 1),
+            "entity_ids": [o.id for o in groups[k]],
+        }
+        for k in order
+        if k in groups
     ]
+    normal = len(groups.get("normal", []))
     return [
         VizSpec(
             viz_id=vid(),
-            type="stacked_bar",
-            title="Laboratory results by status",
-            takeaway=f"{counts['normal']} of {total} results are within the printed range.",
+            type="donut",
+            title="Blood and other lab results",
+            takeaway=f"{normal} of {total} results are in the normal range.",
             series=[VizSeries(entity_ids=[o.id for o in labs], label="Results")],
             priority=4,
             alt_text="; ".join(f"{p['label']}: {p['count']} ({p['pct']}%)" for p in parts),
             data={"parts": parts, "total": total},
         )
     ]
+
+
+_INT = re.compile(r"\d+")
+
+
+def _bars(case: CaseModel, vid: Any) -> list[VizSpec]:
+    """Compare a few values side by side: view counts a report and an image disagree on (R03), and two results for
+    the same test on the same day (R12). Nothing else is a bar chart."""
+    out: list[VizSpec] = []
+    for d in case.discrepancies:
+        if d.rule_id == "R03" and len(d.side_by_side) >= 2:
+            found = [_INT.search(v) for _, v in d.side_by_side[:2]]
+            nums = [int(m.group(0)) for m in found if m is not None]
+            if len(nums) == 2:
+                bars = [
+                    {"id": f"{d.id}_{i}", "label": where, "value": n, "entity_ids": [d.id, *d.related]}
+                    for i, ((where, _), n) in enumerate(zip(d.side_by_side[:2], nums, strict=True))
+                ]
+                out.append(
+                    VizSpec(
+                        viz_id=vid(),
+                        type="bar_compare",
+                        title="Views: report and picture",
+                        takeaway=f"The report lists {bars[0]['value']} views; the picture shows {bars[1]['value']}.",
+                        series=[VizSeries(entity_ids=[d.id], label="Views")],
+                        priority=2,
+                        alt_text="; ".join(f"{b['label']}: {b['value']} views" for b in bars),
+                        data={"bars": bars, "unit": "views"},
+                    )
+                )
+        if d.rule_id == "R12" and len(d.related) >= 2:
+            obs = [o for o in case.observations if o.id in d.related and o.value_num is not None]
+            if len(obs) >= 2:
+                bars = [
+                    {"id": o.id, "label": o.doc_id or o.id, "value": o.value_num, "entity_ids": [o.id, d.id]}
+                    for o in obs[:4]
+                ]
+                out.append(
+                    VizSpec(
+                        viz_id=vid(),
+                        type="bar_compare",
+                        title=f"{obs[0].name}: two results on one day",
+                        takeaway=f"{obs[0].name} has different numbers on {obs[0].date}.",
+                        series=[VizSeries(entity_ids=[o.id for o in obs], label=obs[0].name)],
+                        unit=obs[0].unit,
+                        priority=2,
+                        alt_text="; ".join(f"{o.value} {o.unit or ''}".strip() for o in obs),
+                        data={"bars": bars, "unit": obs[0].unit or ""},
+                    )
+                )
+    return out[:2]

@@ -5,6 +5,7 @@ Every number is an aggregate counter returned by the database function `admin_me
 20261012000001): no person, case or run id and no text can appear in it. Rates are derived here from those
 counters; a rate with nothing to divide by is `None` (not applicable), never a made-up zero."""
 
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
@@ -175,3 +176,12 @@ class PostgresMetricsReader:
                 )
             ).scalar_one()
         return build_metrics(dict(raw), days)
+
+
+async def read_run_diagnostics(database: Database, run_id: uuid.UUID) -> dict[str, Any]:
+    """Steps, specialist outcomes and model-call counters of one run. Codes and numbers only."""
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_run_diagnostics(:r)"), {"r": run_id})
+        ).scalar_one()
+    return dict(raw)

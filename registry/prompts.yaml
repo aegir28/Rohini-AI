@@ -186,6 +186,19 @@ entries:
       - Keep every fact, number, date and uncertainty; add nothing; remove no caution.
       - Never turn a point for discussion into an instruction.
 
+  - id: report_translator
+    version: 1
+    kind: model_prompt
+    purpose: Translate the short report items into the language the person chose (Hindi or Hinglish), unchanged in meaning.
+    files: [backend/app/orchestration/prompts/report_translate_v1.md]
+    input_schema: Report items with ids and the target language
+    output_schema: SimplifiedModelOutput
+    sha256: a6acca6b023d1acaf5d852531435ad5d541fef9bb22ca12ccf9ca9d129cb110b
+    safety_requirements:
+      - Keep every fact, number, date, unit, name and medicine name exactly as written; add nothing; remove no caution.
+      - Never turn a point for discussion into an instruction; never judge a doctor or a document.
+      - A translated item that changes a number, or fails the output lint, is discarded and the English stays.
+
   - id: question_generator
     version: 1
     kind: model_prompt

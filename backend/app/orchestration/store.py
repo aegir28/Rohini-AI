@@ -64,6 +64,7 @@ class CaseInputs:
     age_years: int
     sex: str
     documents: list[DocInfo]
+    report_language: str = "en"
 
 
 @dataclass(frozen=True, slots=True)
@@ -520,7 +521,7 @@ class PostgresOrchestrationStore:
                     await conn.execute(
                         text(
                             "select c.id as case_id, c.owner_user_id, c.concern, c.proposed_treatment, c.intent,"
-                            " p.age_years, p.sex from public.workflow_runs r"
+                            " c.report_language, p.age_years, p.sex from public.workflow_runs r"
                             " join public.cases c on c.id = r.case_id and c.owner_user_id = r.owner_user_id"
                             " join public.patients p on p.id = c.patient_id and p.owner_user_id = c.owner_user_id"
                             " where r.id = :r"
@@ -555,6 +556,7 @@ class PostgresOrchestrationStore:
             int(row["age_years"]),
             row["sex"],
             [DocInfo(str(d[0]), d[1], d[2], d[3], d[4], d[5], d[6]) for d in docs],
+            row["report_language"],
         )
 
     async def finish_run(

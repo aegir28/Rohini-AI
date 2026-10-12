@@ -43,6 +43,7 @@ def to_summary(row: case_repo.CaseRow) -> CaseSummary:
         "proposed_treatment": row.proposed_treatment,
         "run_id": str(row.run_id) if row.run_id else None,
         "title": row.title,
+        "report_language": row.report_language,
     }
     body.update({k: v for k, v in optional.items() if v is not None})
     return CaseSummary.model_validate(body)
@@ -77,6 +78,7 @@ class CaseService:
                 proposed_treatment=data.proposed_treatment,
                 intent=data.intent,
                 title=None,
+                report_language=data.report_language,
             )
             row = await case_repo.get_case(connection, user.user_id, case_id)
             assert row is not None  # we just created it, as this user, inside RLS
@@ -120,6 +122,24 @@ class CaseService:
                 code=current.code,
             )
             if not await case_repo.update_title(connection, user.user_id, case_id, title):
+                raise case_not_found()
+            row = await case_repo.get_case(connection, user.user_id, case_id)
+        assert row is not None
+        await self._audit.record_completed(
+            AuditAction.CASE_UPDATE,
+            actor=user.user_id,
+            target_type="case",
+            target_id=str(case_id),
+            client_ip=client_ip,
+        )
+        return to_summary(row)
+
+    async def set_report_language(
+        self, user: CurrentUser, case_id: uuid.UUID, language: str, *, client_ip: str | None
+    ) -> CaseSummary:
+        """Change the language the report is written in. It applies to the next analysis."""
+        async with self._database.user_session(user) as connection:
+            if not await case_repo.update_report_language(connection, user.user_id, case_id, language):
                 raise case_not_found()
             row = await case_repo.get_case(connection, user.user_id, case_id)
         assert row is not None

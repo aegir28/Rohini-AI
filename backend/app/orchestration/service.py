@@ -39,6 +39,7 @@ from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import build_case
 from app.casemodel.report import build_report as build_case_report
 from app.casemodel.rules import run_rules
+from app.casemodel.translate import Translator, translate_report
 from app.core.config import get_settings
 from app.core.logging import exception_summary
 from app.docintel.contracts import (
@@ -1212,9 +1213,22 @@ class OrchestrationService:
                     outcome.status,
                 )
                 return outcome.status, outcome.reason_code, False
-            await self._save(
-                run, "specialist", outcome, "specialist_artifact.v1", key=agent_id, status=outcome.status
-            )
+            if (
+                outcome.status != "ok"
+                and self._is_relevant(selected)
+                and self._policy.specialists.background_retry_rounds
+            ):
+                # Not written off yet: the collect stage tries this relevant specialist again before it decides.
+                logger.warning(
+                    "specialist_deferred run=%s agent=%s code=%s",
+                    run.id,
+                    agent_id,
+                    outcome.reason_code or "-",
+                )
+            else:
+                await self._save(
+                    run, "specialist", outcome, "specialist_artifact.v1", key=agent_id, status=outcome.status
+                )
         finally:
             self._inflight.discard(key)
         # One line per specialist: how long its whole item took (model calls, retries, validation, re-asks and the
@@ -1504,6 +1518,72 @@ class OrchestrationService:
             safety_rules=spec.safety_rules,
         ).text
 
+    @staticmethod
+    def _is_relevant(selected: RoutingSelection) -> bool:
+        """A specialist is relevant when the case's own signals point to it (not merely 'everyone reviews everything')."""
+        return selected.reason != REVIEW_ALL_REASON
+
+    async def _recover_specialists(
+        self, run: RunRecord, routing: RoutingArtifact, pending: list[RoutingSelection]
+    ) -> None:
+        """Try the relevant specialists that have no stored result again, in the background of the run.
+
+        Nothing here is shown to the person. Every round and outcome goes to the log (codes and numbers only)."""
+        pol = self._policy.specialists
+        started = time.monotonic()
+        todo = list(pending)
+        last_code: dict[str, str] = {}
+        for round_no in range(1, pol.background_retry_rounds + 1):
+            if not todo or time.monotonic() - started > pol.background_retry_seconds:
+                break
+            if round_no > 1:
+                await self._sleep(pol.background_retry_pause_seconds)
+            logger.info("specialist_recovery run=%s round=%d pending=%d", run.id, round_no, len(todo))
+
+            async def one(
+                sel: RoutingSelection, sem: asyncio.Semaphore
+            ) -> tuple[RoutingSelection, SpecialistArtifact]:
+                async with sem:
+                    out = await self._execute_agent(
+                        run,
+                        sel.specialist,
+                        sel.priority,
+                        sel.reason,
+                        deadline=time.monotonic() + self._item_budget(sel.specialist),
+                    )
+                    return sel, out
+
+            gate = asyncio.Semaphore(self._policy.limits.max_parallel_agents)
+            results = await asyncio.gather(*(one(s, gate) for s in todo), return_exceptions=True)
+            still: list[RoutingSelection] = []
+            for sel, got in zip(todo, results, strict=True):
+                if isinstance(got, BaseException):
+                    last_code[sel.specialist] = "recovery_error"
+                    logger.warning("specialist_recovery_error run=%s agent=%s", run.id, sel.specialist)
+                    still.append(sel)
+                    continue
+                res = got[1]
+                if res.status == "ok":
+                    await self._save(run, "specialist", res, "specialist_artifact.v1", key=sel.specialist)
+                    logger.info(
+                        "specialist_recovered run=%s agent=%s round=%d", run.id, sel.specialist, round_no
+                    )
+                else:
+                    last_code[sel.specialist] = res.reason_code or "unavailable"
+                    still.append(sel)
+            todo = still
+        for sel in todo:
+            code = last_code.get(sel.specialist, "not_run")
+            logger.warning("specialist_given_up run=%s agent=%s code=%s", run.id, sel.specialist, code)
+            await self._save(
+                run,
+                "specialist",
+                self._unavailable(sel.specialist, code),
+                "specialist_artifact.v1",
+                key=sel.specialist,
+                status="unavailable",
+            )
+
     async def _collect(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         routing = await self._load(run, "routing_plan", RoutingArtifact)
         # Items still running in this process get their own bounded time to finish: an item that is slow but alive
@@ -1512,6 +1592,14 @@ class OrchestrationService:
             lambda: not any(r == run.id for r, _ in self._inflight),
             float(self._policy.specialists.collect_grace_seconds),
         )
+        pending = [
+            sel
+            for sel in routing.plan.selected
+            if await self._store.get_artifact(run.id, "specialist", sel.specialist) is None
+            and self._is_relevant(sel)
+        ]
+        if pending and self._policy.specialists.background_retry_rounds:
+            await self._recover_specialists(run, routing, pending)
         ok = unavailable = 0
         for sel in routing.plan.selected:
             art = await self._store.get_artifact(run.id, "specialist", sel.specialist)
@@ -2317,7 +2405,9 @@ class OrchestrationService:
         docs, facts, own = case_sources(ctx.facts, texts, types, await self._images(run))
         case = run_rules(build_case(str(run.case_id), docs, facts, own))
         source_text = "\n".join([*(d.text for d in docs), own])
-        built = build_case_report(case, source_text=source_text)
+        lang = inputs.report_language
+        built = build_case_report(case, source_text=source_text, lang=lang)
+        translated = await translate_report(built, lang, self._report_translator(run))
         await self._store.put_artifact(run.id, "case_report", "-", "case_report.v3", "ok", built)
         guard = built["guard"]
         return (
@@ -2327,9 +2417,32 @@ class OrchestrationService:
                 "alerts": len(built["alerts"]),
                 "visuals": len(built["visuals"]),
                 "removed": sum(guard["removed"].values()),
+                **{f"translate_{k}": v for k, v in translated.items()},
             },
             {},
         )
+
+    def _report_translator(self, run: RunRecord) -> Translator:
+        """One gateway call per batch of report lines. Any failure leaves the English in place (see translate.py)."""
+
+        async def call(batch: dict[str, str], lang: str) -> dict[str, str]:
+            name = "Hindi" if lang == "hi" else "Hinglish"
+            result = await self._gw.invoke(
+                GatewayRequest(
+                    schema=SimplifiedModelOutput,
+                    system=load("report_translate").text,
+                    segments=[
+                        PromptSegment(f"Target language: {name}", "template"),
+                        PromptSegment(json.dumps(batch, ensure_ascii=False), "free_text"),
+                    ],
+                    task="report",
+                    max_output_tokens=6000,
+                    context=self._ctx(run, "case_report", "report.translate"),
+                )
+            )
+            return {i.id: i.text for i in result.output.items if i.id in batch}
+
+        return call
 
     async def final_report(self, run_id: uuid.UUID) -> PatientReport | None:
         art = await self._store.get_artifact(run_id, "report")

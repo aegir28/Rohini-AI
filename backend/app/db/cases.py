@@ -22,7 +22,7 @@ _CODE_ATTEMPTS = 8
 # as they are, and no such run -> the stored case status. A second_opinion run never changes it. `run_id`
 # stays the latest run of any kind. Runs are read on the same user-scoped connection, so RLS still applies.
 _SELECT = """
-select c.id, c.code, c.title, c.created_at, c.concern, c.proposed_treatment,
+select c.id, c.code, c.title, c.created_at, c.concern, c.proposed_treatment, c.report_language,
        coalesce(
          case a.status when 'queued' then 'processing' when 'running' then 'processing' else a.status end,
          c.status) as status,
@@ -55,6 +55,7 @@ class CaseRow:
     document_count: int
     run_id: uuid.UUID | None
     created_at: datetime | None = None
+    report_language: str = "en"
 
 
 def _row(m: Any) -> CaseRow:
@@ -71,6 +72,7 @@ def _row(m: Any) -> CaseRow:
         document_count=int(m["document_count"]),
         run_id=m["run_id"],
         created_at=m["created_at"],
+        report_language=m["report_language"],
     )
 
 
@@ -99,6 +101,7 @@ async def create_case(
     proposed_treatment: str | None,
     intent: str | None,
     title: str | None = None,
+    report_language: str = "en",
 ) -> uuid.UUID:
     """One pseudonymous patient row and one case row. The `awaiting_upload` status is the first state of
     a new case: the next step is adding documents."""
@@ -116,9 +119,9 @@ async def create_case(
                 await connection.execute(
                     text(
                         "insert into public.cases (id, owner_user_id, patient_id, code, title, intent,"
-                        " concern, proposed_treatment, status)"
+                        " concern, proposed_treatment, status, report_language)"
                         " values (:id, :owner, :patient, :code, :title, :intent, :concern, :treatment,"
-                        " 'awaiting_upload')"
+                        " 'awaiting_upload', :lang)"
                     ),
                     {
                         "id": case_id,
@@ -129,6 +132,7 @@ async def create_case(
                         "intent": intent,
                         "concern": concern,
                         "treatment": proposed_treatment or None,
+                        "lang": report_language,
                     },
                 )
             return case_id
@@ -189,5 +193,19 @@ async def update_title(connection: AsyncConnection, owner: uuid.UUID, case_id: u
             " where id = :id and owner_user_id = :owner and deletion_requested_at is null"
         ),
         {"title": title, "id": case_id, "owner": owner},
+    )
+    return bool(result.rowcount)
+
+
+async def update_report_language(
+    connection: AsyncConnection, owner: uuid.UUID, case_id: uuid.UUID, language: str
+) -> bool:
+    """Change the language of the report. False if it is not the caller's case."""
+    result = await connection.execute(
+        text(
+            "update public.cases set report_language = :lang, updated_at = now()"
+            " where id = :id and owner_user_id = :owner and deletion_requested_at is null"
+        ),
+        {"lang": language, "id": case_id, "owner": owner},
     )
     return bool(result.rowcount)

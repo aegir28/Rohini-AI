@@ -11,7 +11,7 @@ from typing import Any
 from app.casemodel import docmeta
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
-from app.casemodel.i18n import DISCLAIMER, EMERGENCY, LABELS, LANGS, Say
+from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
 from app.casemodel.packs import RulePack
 from app.casemodel.questions import SECOND_OPINION_OPENER, build_questions
 from app.casemodel.second_opinion import build_second_opinion, doctor_view
@@ -104,12 +104,128 @@ def _area(text: str) -> str:
     return next(iter(sorted(parts)), "general") if parts else "general"
 
 
+def _cards(case: CaseModel) -> list[dict[str, Any]]:
+    """The top row of the dashboard: main problem, status, items to discuss, tests pending."""
+    real = [d for d in case.discrepancies if d.rule_id != "R11"]
+    issues = [d for d in real if d.severity in ("high", "medium")]
+    discuss_ids = [e for d in real for e in (d.id, *d.related)] + [
+        e for g in case.gaps for e in (g.id, *g.related)
+    ]
+    pending = [g for g in case.gaps if g.rule_id in ("R05", "R10")]
+    problem = case.conditions[0] if case.conditions else None
+    return [
+        {
+            "id": "problem",
+            "label": t4(CARDS["problem"]["en"], CARDS["problem"]),
+            "value": problem.name if problem else None,
+            "hint": None,
+            "tone": "neutral",
+            "entity_ids": [problem.id] if problem else [c.id for c in case.symptoms[:3]],
+        },
+        {
+            "id": "status",
+            "label": t4(CARDS["status"]["en"], CARDS["status"]),
+            "value": t4(CARDS["status_check"]["en"], CARDS["status_check"])
+            if issues
+            else t4(CARDS["status_ok"]["en"], CARDS["status_ok"]),
+            "hint": t4(*_pair(short("hint_status", x=str(len(issues))))) if issues else None,
+            "tone": "attention" if issues else "good",
+            "entity_ids": [e for d in issues for e in (d.id, *d.related)],
+        },
+        {
+            "id": "discuss",
+            "label": t4(CARDS["discuss"]["en"], CARDS["discuss"]),
+            "value": str(len(real) + len(case.gaps)),
+            "hint": t4(*_pair(CARDS["hint_discuss"])),
+            "tone": "attention" if real or case.gaps else "good",
+            "entity_ids": discuss_ids,
+        },
+        {
+            "id": "tests",
+            "label": t4(CARDS["tests"]["en"], CARDS["tests"]),
+            "value": str(len(pending)),
+            "hint": t4(*_pair(CARDS["hint_tests"])),
+            "tone": "attention" if pending else "good",
+            "entity_ids": [e for g in pending for e in (g.id, *g.related)],
+        },
+    ]
+
+
+def _pair(say: Say) -> tuple[str, Say]:
+    return say["en"], say
+
+
+_BULLET_ORDER = (
+    "R01",
+    "R02",
+    "R03",
+    "R06",
+    "FOLLOWUP",
+    "LABS_OK",
+    "LABS_UNCLEAR",
+    "R04",
+    "R05",
+    "R07",
+    "R08",
+    "R09",
+    "R12",
+)
+
+
+def _words(text: str, n: int = 5) -> str:
+    parts = text.split()
+    return " ".join(parts[:n]) + ("..." if len(parts) > n else "")
+
+
+def _bullets(case: CaseModel) -> list[dict[str, Any]]:
+    """At most seven one-line points in simple words, most important first, each with the entities it rests on."""
+    cand: dict[str, tuple[Say, list[str]]] = {}
+    for d in sorted(case.discrepancies, key=lambda d: d.severity):
+        if d.rule_id == "R11" or d.rule_id not in SHORT or d.rule_id in cand:
+            continue
+        params: dict[str, str] = {}
+        if d.rule_id == "R03":
+            nums = [re.search(r"\d+", v) for _, v in d.side_by_side[:2]]
+            if len(nums) < 2 or not all(nums):
+                continue
+            params = {"a": nums[0].group(0), "b": nums[1].group(0)}  # type: ignore[union-attr]
+        cand[d.rule_id] = (short(d.rule_id, **params), [d.id, *d.related])
+    for g in case.gaps:
+        if g.rule_id in ("R05", "R06") and g.rule_id not in cand:
+            cand[g.rule_id] = (short(g.rule_id), [g.id, *g.related])
+    follow = [g for g in case.gaps if g.rule_id == "R10"]
+    if follow:
+        cand["FOLLOWUP"] = (short("no_followup"), [follow[0].id, *follow[0].related])
+    labs = [o for o in case.observations if o.category == "lab"]
+    classified = [o for o in labs if o.status in ("normal", "low", "high")]
+    if len(classified) >= 3:
+        normal = [o for o in classified if o.status == "normal"]
+        cand["LABS_OK"] = (
+            short("labs_ok", a=str(len(normal)), b=str(len(classified))),
+            [o.id for o in classified],
+        )
+    unclear = [o for o in labs if o.status == "not_classifiable"]
+    if unclear:
+        cand["LABS_UNCLEAR"] = (short("labs_unclear", x=unclear[0].name), [unclear[0].id])
+    out = [_item(ids, t4(*_pair(say))) for key in _BULLET_ORDER if key in cand for say, ids in [cand[key]]]
+    if len(out) < 7 and case.symptoms:
+        syms = case.symptoms[:2]
+        out.append(
+            _item(
+                [s.id for s in syms], t4(*_pair(short("symptoms", x=", ".join(_words(s.name) for s in syms))))
+            )
+        )
+    return out[:7]
+
+
 def build_report(
     case: CaseModel,
     packs: list[RulePack] | None = None,
     source_text: str = "",
+    lang: str = "en",
 ) -> dict[str, Any]:
-    """The checked report for one case. `case` must already have been through `run_rules`."""
+    """The checked report for one case. `case` must already have been through `run_rules`.
+    `lang` is the language the person chose for this case (en, hi, hinglish); the report carries it."""
     so = build_second_opinion(case, packs)
     questions = build_questions(case, packs)
     visuals = select_visuals(case)
@@ -263,6 +379,7 @@ def build_report(
                 "trigger": q.trigger,
                 "score": q.score,
                 "badge": None,
+                "i18n": {},
             }
             for q in questions
             if q.audience == audience
@@ -270,6 +387,9 @@ def build_report(
 
     report: dict[str, Any] = {
         "schema_version": SCHEMA,
+        "lang": lang if lang in ("en", "hi", "hinglish") else "en",
+        "cards": _cards(case),
+        "bullets": _bullets(case),
         "case_id": case.case_id,
         "synthetic": synthetic,
         "banner": "Demo / Prototype - do not upload real medical information",
@@ -299,6 +419,7 @@ def build_report(
             "current": qlist("current_doctor"),
             "second": qlist("second_opinion_doctor"),
             "second_opener": SECOND_OPINION_OPENER,
+            "second_opener_i18n": {},
         },
         "seek_help": t4(_SEEK_HELP["en"], _SEEK_HELP),
         "disclaimer": t4(DISCLAIMER["en"], DISCLAIMER),

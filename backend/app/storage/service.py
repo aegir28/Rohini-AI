@@ -1,7 +1,7 @@
 """Issuing a download URL: ownership under RLS, then audit, then sign. The order matters.
 
-This is the foundation a future "view document" endpoint will call. There is no endpoint in this
-phase and nothing here uploads or validates files.
+`GET /cases/{id}/documents/{doc}/view-url` calls it to show an X-ray or photo in the report. The address lives
+for a few minutes, is audited without its value, and the response is never cached.
 """
 
 import uuid
@@ -26,14 +26,19 @@ class DocumentUrlService:
         self._storage = storage
 
     async def issue_download_url(
-        self, user: CurrentUser, document_id: uuid.UUID, *, client_ip: str | None = None
+        self,
+        user: CurrentUser,
+        document_id: uuid.UUID,
+        *,
+        client_ip: str | None = None,
+        case_id: uuid.UUID | None = None,
     ) -> SignedUrl:
         async with self._database.user_session(user) as connection:
             row = (await connection.execute(_FIND, {"document_id": document_id})).mappings().first()
 
         # RLS hides other people's documents, so "not yours" and "does not exist" look identical.
         # An upload that never completed is internal state and is not exposed either.
-        if row is None or row["status"] == "pending_upload":
+        if row is None or row["status"] == "pending_upload" or (case_id and row["case_id"] != case_id):
             raise AppError(ErrorCode.DOCUMENT_NOT_FOUND, "Document could not be found.", status_code=404)
 
         path = StoragePath(row["owner_user_id"], row["case_id"], row["id"])

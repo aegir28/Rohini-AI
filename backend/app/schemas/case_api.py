@@ -34,6 +34,9 @@ Intent = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, m
 Treatment = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 
 
+ReportLanguage = Literal["en", "hi", "hinglish"]
+
+
 class CaseSummary(WireModel):
     id: Id
     code: Id
@@ -46,6 +49,7 @@ class CaseSummary(WireModel):
     updated_at: str
     run_id: Id | None = None
     title: str | None = None
+    report_language: ReportLanguage = "en"
 
 
 class RenameCaseInput(WireModel):
@@ -58,6 +62,11 @@ class NewCaseInput(WireModel):
     proposed_treatment: Treatment | None = None
     age_years: Annotated[int, Field(ge=0, le=120)]
     sex: Sex
+    report_language: ReportLanguage = "en"
+
+
+class CaseSettingsInput(WireModel):
+    report_language: ReportLanguage
 
 
 class DocumentItem(WireModel):

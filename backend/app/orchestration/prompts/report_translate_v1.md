@@ -1,0 +1,3 @@
+Translate each item into the language named in the request. Hindi means Hindi in Devanagari script. Hinglish means Hindi written in the Latin alphabet, the way people text it in India.
+
+Use short, simple words that a 9 to 10 year old can follow. Keep every fact, number, date, unit, name, abbreviation and medicine name exactly as written (do not translate them, do not convert units, do not change a date). Keep every uncertainty and every caution. Do not add anything. Do not remove anything. Never turn a point for discussion into an instruction, and never say that a doctor or a document is right or wrong. Keep one sentence as one sentence. Return the same ids.

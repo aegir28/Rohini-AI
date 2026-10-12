@@ -218,3 +218,104 @@ def say(rule: str, variant: str, **params: str) -> Say:
     """The four wordings of one rule message with its parameters inserted."""
     tpl = T[(rule, variant)]
     return {k: tpl[k].format(**params) for k in LANGS}  # type: ignore[literal-required, return-value]
+
+
+def _say4(en: str, hi: str, hinglish: str) -> Say:
+    """The simple register is the plain English one: these lines are written simply to begin with."""
+    return {"en": en, "simple": en, "hi": hi, "hinglish": hinglish}
+
+
+# One-line points for the dashboard (simple words, about a 9-10 year old reading level). {x} is filled with a value.
+SHORT: dict[str, Say] = {
+    "R01": _say4(
+        "A document is dated before the injury.",
+        "एक दस्तावेज़ की तारीख चोट से पहले की है।",
+        "Ek document ki date chot se pehle ki hai.",
+    ),
+    "R02": _say4(
+        "The papers do not all show the same person's name.",
+        "सभी कागज़ों पर एक ही व्यक्ति का नाम नहीं दिखता।",
+        "Sabhi kaagzon par ek hi vyakti ka naam nahin dikhta.",
+    ),
+    "R03": _say4(
+        "The report says {a} views were taken, but the picture shows {b}.",
+        "रिपोर्ट में {a} व्यू लिखे हैं, पर तस्वीर में {b} दिखते हैं।",
+        "Report mein {a} views likhe hain, par image mein {b} dikhte hain.",
+    ),
+    "R04": _say4(
+        "The report and the picture have different dates.",
+        "रिपोर्ट और तस्वीर की तारीखें अलग हैं।",
+        "Report aur image ki dates alag hain.",
+    ),
+    "R05": _say4(
+        "A test was advised, but its result is missing.",
+        "एक जाँच की सलाह दी गई थी, पर उसका नतीजा नहीं है।",
+        "Ek jaanch ki salah di gayi thi, par uska nateeja nahin hai.",
+    ),
+    "R06": _say4(
+        "Medicines are mentioned, but there is no prescription.",
+        "दवाइयों का ज़िक्र है, पर पर्ची नहीं है।",
+        "Dawaiyon ka zikr hai, par prescription nahin hai.",
+    ),
+    "R07": _say4(
+        "The picture may show something the report does not mention.",
+        "तस्वीर में कुछ ऐसा दिख सकता है जो रिपोर्ट में नहीं है।",
+        "Image mein kuch aisa dikh sakta hai jo report mein nahin hai.",
+    ),
+    "R08": _say4(
+        "Both the right and the left side are named.",
+        "दायां और बायां दोनों तरफ़ का नाम आया है।",
+        "Daayan aur baayan dono taraf ka naam aaya hai.",
+    ),
+    "R09": _say4(
+        "One number looks impossible and may be a typing mistake.",
+        "एक संख्या असंभव लगती है, शायद टाइपिंग की ग़लती है।",
+        "Ek number asambhav lagta hai, shayad typing ki galti hai.",
+    ),
+    "R10": _say4(
+        "A usual follow-up step is not in the records.",
+        "आम तौर पर होने वाला एक अगला कदम रिकॉर्ड में नहीं है।",
+        "Aam taur par hone wala ek agla kadam record mein nahin hai.",
+    ),
+    "R12": _say4(
+        "The same test has two different numbers on one day.",
+        "एक ही दिन एक ही जाँच के दो अलग नंबर हैं।",
+        "Ek hi din ek hi jaanch ke do alag number hain.",
+    ),
+    "problem": _say4("Main problem: {x}.", "मुख्य समस्या: {x}।", "Mukhya samasya: {x}."),
+    "symptoms": _say4("You told us about: {x}.", "आपने बताया: {x}।", "Aapne bataya: {x}."),
+    "labs_ok": _say4(
+        "Blood values: {a} of {b} are in the normal range.",
+        "खून की जाँच: {b} में से {a} सामान्य सीमा में हैं।",
+        "Khoon ki jaanch: {b} mein se {a} normal range mein hain.",
+    ),
+    "labs_unclear": _say4(
+        "{x} cannot be judged because the report does not say if it was fasting.",
+        "{x} को परखा नहीं जा सकता, क्योंकि रिपोर्ट में खाली पेट का ज़िक्र नहीं है।",
+        "{x} ko parkha nahin ja sakta, kyunki report mein khaali pet ka zikr nahin hai.",
+    ),
+    "no_followup": _say4(
+        "No second X-ray or follow-up plan is in the records.",
+        "रिकॉर्ड में दूसरा एक्स-रे या आगे की योजना नहीं है।",
+        "Record mein doosra X-ray ya aage ki yojana nahin hai.",
+    ),
+}
+
+# Card labels and values for the top row of the dashboard.
+CARDS: dict[str, Say] = {
+    "problem": _say4("Main problem", "मुख्य समस्या", "Mukhya samasya"),
+    "status": _say4("Status", "स्थिति", "Sthiti"),
+    "discuss": _say4("Items to discuss", "बात करने के मुद्दे", "Baat karne ke mudde"),
+    "tests": _say4("Tests pending", "बाकी जाँचें", "Baaki jaanchein"),
+    "status_check": _say4("Needs a closer look", "ध्यान से देखने की ज़रूरत", "Dhyan se dekhne ki zaroorat"),
+    "status_ok": _say4("Looks consistent", "सब मेल खाता है", "Sab mel khaata hai"),
+    "none_found": _say4("Not stated", "नहीं बताया गया", "Nahin bataya gaya"),
+    "hint_discuss": _say4("Tap to see them", "देखने के लिए दबाएँ", "Dekhne ke liye dabayein"),
+    "hint_status": _say4("{x} points to check", "{x} बातें जाँचने की हैं", "{x} baatein jaanchne ki hain"),
+    "hint_tests": _say4("Not found in the records", "रिकॉर्ड में नहीं मिलीं", "Record mein nahin mili"),
+}
+
+
+def short(key: str, **params: str) -> Say:
+    tpl = SHORT[key] if key in SHORT else CARDS[key]
+    return {k: tpl[k].format(**params) for k in LANGS}  # type: ignore[literal-required, return-value]
