@@ -236,10 +236,11 @@ def build_report(
         _item([s.id], t4(f"{s.modality} {'image' if s.is_image else 'report'} present"), status="done")
         for s in case.imaging
     ]
+    anchor = case.conditions[0].id if case.conditions else (case.events[0].id if case.events else "")
     usual = [
         _item(
-            [e for e in (case.events[0].id,)] if case.events else [],
-            t4(f"{u.topic}: usual practice is {u.usual}"),
+            [anchor] if anchor else [],
+            t4(f"{u.topic}. Usual practice: {u.usual}"),
             topic=u.topic,
             usual=u.usual,
             records_show=u.records_show,

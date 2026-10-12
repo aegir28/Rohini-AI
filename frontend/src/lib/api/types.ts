@@ -1,3 +1,4 @@
+import type { CaseReport } from "@/domain/case-report";
 import type {
   AnalysisRun,
   CaseOverview,
@@ -74,6 +75,8 @@ export interface AdvisorApi {
   getCrossReview(caseId: string): Promise<CrossReviewData | null>;
   getSynthesis(caseId: string): Promise<Synthesis | null>;
   getReport(caseId: string): Promise<PatientReport | null>;
+  /** GET /cases/{id}/results/case-report: the case-model report (case_report.v3), or null when there is none. */
+  getCaseReport(caseId: string): Promise<CaseReport | null>;
   getQuestions(caseId: string): Promise<Question[] | null>;
   updateQuestion(caseId: string, questionId: string, patch: { status?: QuestionStatus; note?: string }): Promise<Question>;
   getTrace(caseId: string, itemId: string): Promise<Trace | null>;

@@ -17,6 +17,8 @@ import type { PrototypeControls, SampleCase } from "@/lib/prototype-types";
 import { buildCrossReview, buildEvidence, buildPerspectives, buildReport, buildTrace } from "./builders";
 import { scenarioBlurbs, scenarioList, scenarios, seededCaseIds } from "./scenarios";
 import type { ScenarioData } from "./scenarios/types";
+import type { CaseReport } from "@/domain/case-report";
+import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
 /**
  * In-memory, localStorage-backed mock of the SevoAI backend.
@@ -381,6 +383,14 @@ export const mockApi: AdvisorApi = {
     const r = requireResults(caseId);
     if (!r) return null;
     return buildReport(r.sc, r.c.id, r.c.runId ?? "r_demo", r.c.updatedAt);
+  },
+
+  async getCaseReport(caseId) {
+    await delay(200);
+    const r = requireResults(caseId);
+    if (!r) return null;
+    // The same synthetic fixture for every demo case: a case report built by the backend engine, then frozen.
+    return { ...(sampleCaseReport as unknown as CaseReport), case_id: r.c.id };
   },
 
   async getQuestions(caseId) {

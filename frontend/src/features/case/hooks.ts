@@ -22,6 +22,7 @@ export const useEvidence = (id: string) => useQuery(`evidence:${id}`, () => api.
 export const useCrossReview = (id: string) => useQuery(`review:${id}`, () => api.getCrossReview(id));
 export const useSynthesis = (id: string) => useQuery(`synthesis:${id}`, () => api.getSynthesis(id));
 export const useReport = (id: string) => useQuery(`report:${id}`, () => api.getReport(id));
+export const useCaseReport = (id: string) => useQuery(`case-report:${id}`, () => api.getCaseReport(id));
 export const useQuestions = (id: string) => useQuery(`questions:${id}`, () => api.getQuestions(id));
 export const useComparison = (id: string) => useQuery(`comparison:${id}`, () => api.getComparison(id));
 

@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+from app.casemodel.entities import CaseModel
 from app.casemodel.fixture import case_from_input, read_input
 from app.casemodel.guard import _Context, enforce, item_violations
 from app.casemodel.report import build_report
@@ -13,7 +14,7 @@ from app.casemodel.report import build_report
 ROOT = Path(__file__).resolve().parents[4] / "evals" / "casemodel"
 
 
-def _base(case_id: str = "SEVO-SYN-ACC-001"):
+def _base(case_id: str = "SEVO-SYN-ACC-001") -> tuple[CaseModel, str, dict[str, Any]]:
     case, src = case_from_input(read_input(ROOT / case_id / "input.json"))
     return case, src, build_report(case, source_text=src)
 

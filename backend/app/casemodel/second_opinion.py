@@ -94,7 +94,9 @@ def build_second_opinion(case: CaseModel, packs: list[RulePack] | None = None) -
             extra = {
                 "R06": "The prescription, or the medicine packs and strips themselves",
                 "R05": "The result of every test that was advised",
-                "R10": g.text.rstrip("."),
+                "R10": "Any other record that covers this point: "
+                + g.text.rstrip(".")[:1].lower()
+                + g.text.rstrip(".")[1:],
             }[g.rule_id]
             if extra not in bring:
                 bring.append(extra)

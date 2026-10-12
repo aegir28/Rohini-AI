@@ -174,7 +174,12 @@ def test_the_shipped_default_plans_every_enabled_specialist() -> None:
 def test_no_shipped_setting_turns_the_default_selective() -> None:
     blueprint = (ROOT / "render.yaml").read_text(encoding="utf-8")
     envs = {e["key"] for e in yaml.safe_load(blueprint)["services"][0]["envVars"]}
-    assert not {k for k in envs if "SPECIALIST" in k or "ROUTING" in k or "PLAN" in k}
+    # LLM_MODEL_<ROLE> names a model, not a plan; no switch may make the specialist plan selective.
+    assert not {
+        k
+        for k in envs
+        if not k.startswith("LLM_MODEL_") and ("SPECIALIST" in k or "ROUTING" in k or "PLAN" in k)
+    }
     workflows = yaml.safe_load((ROOT / "registry" / "workflows.yaml").read_text(encoding="utf-8"))[
         "workflows"
     ]

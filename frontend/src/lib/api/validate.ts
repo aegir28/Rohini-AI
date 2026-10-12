@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CaseReportSchema } from "@/domain/case-report";
 import {
   AnalysisRunSchema,
   CaseOverviewSchema,
@@ -59,6 +60,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   getCrossReview: CrossReviewDataSchema.nullable(),
   getSynthesis: SynthesisSchema.nullable(),
   getReport: PatientReportSchema.nullable(),
+  getCaseReport: CaseReportSchema.nullable(),
   getQuestions: z.array(QuestionSchema).nullable(),
   updateQuestion: QuestionSchema,
   getTrace: TraceSchema.nullable(),

@@ -2,10 +2,11 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from app.casemodel.entities import UNREADABLE
+from app.casemodel.entities import UNREADABLE, CaseModel
 from app.casemodel.fixture import case_from_input, read_input
 from app.casemodel.i18n import LANGS, T, say
 from app.casemodel.questions import SECOND_OPINION_OPENER, build_questions
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[4] / "evals" / "casemodel"
 CASES = sorted(p for p in ROOT.glob("SEVO-*") if (p / "expected.json").exists())
 
 
-def _load(path: Path):
+def _load(path: Path) -> tuple[CaseModel, str, dict[str, Any]]:
     case, src = case_from_input(read_input(path / "input.json"))
     return case, src, json.loads((path / "expected.json").read_text(encoding="utf-8"))
 
@@ -29,7 +30,7 @@ def test_twenty_cases_exist() -> None:
 @pytest.mark.parametrize("path", CASES, ids=lambda p: p.name)
 def test_every_planted_error_is_caught_and_nothing_else_fires(path: Path) -> None:
     case, _src, exp = _load(path)
-    fired = {x.rule_id for x in [*case.discrepancies, *case.gaps]}
+    fired = {d.rule_id for d in case.discrepancies} | {g.rule_id for g in case.gaps}
     assert {m["rule"] for m in exp["must_fire"]} <= fired
     assert fired <= set(exp["may_fire"])
 
@@ -110,7 +111,7 @@ def test_i18n_has_four_registers_and_matching_placeholders() -> None:
 
     for key, tpl in T.items():
         assert set(tpl) == set(LANGS), key
-        names = {k: set(re.findall(r"{(\w+)}", v)) for k, v in tpl.items()}
+        names = {k: set(re.findall(r"{(\w+)}", str(v))) for k, v in tpl.items()}
         assert len({frozenset(v) for v in names.values()}) == 1, key
     out = say("R03", "x", a="3", b="2")
     assert "3" in out["hi"] and "2" in out["hinglish"]

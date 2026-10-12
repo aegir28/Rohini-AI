@@ -95,7 +95,7 @@ async def test_adding_a_stage_is_config_only() -> None:
     result = await drive(rig)
     assert result["extra_checkpoint"] == "ok" and result["finish"] in {"complete", "partial"}
     steps = await rig.store.step_statuses(rig.run_id)
-    assert len(steps) == 17 and "extra_checkpoint" in steps  # no 14-stage assumption anywhere
+    assert len(steps) == 18 and "extra_checkpoint" in steps  # no 14-stage assumption anywhere
     begin = await rig.service.begin(rig.run_id)
     assert [s.id for s in begin.stages].index("extra_checkpoint") == 15
 

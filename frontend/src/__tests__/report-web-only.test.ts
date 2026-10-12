@@ -26,4 +26,10 @@ describe("the report is shown on the website only", () => {
     const en = readFileSync(join(SRC, "i18n", "en.ts"), "utf8");
     expect(en).not.toMatch(/save as PDF|Download PDF/i);
   });
+
+  it("has no print button or call: printing is switched off", () => {
+    for (const { p, text } of all) {
+      expect(text, p).not.toMatch(/window\.print\(/);
+    }
+  });
 });

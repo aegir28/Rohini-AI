@@ -10,6 +10,4 @@ _EXTRA_STOP = frozenset(
 
 
 def stems(text: str) -> frozenset[str]:
-    return frozenset(s for s in _stems(text) if s not in _EXTRA_STOP) | frozenset(
-        w[:5] for w in re.findall(r"\d{4}", text)
-    )
+    return frozenset(s for s in _stems(text) if s not in _EXTRA_STOP) | frozenset(re.findall(r"\d{4}", text))

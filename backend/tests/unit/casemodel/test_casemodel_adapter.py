@@ -60,7 +60,6 @@ def _pipeline_objects(case_id: str):  # type: ignore[no-untyped-def]
             if d["doc_id"] == "img_xray_01"
             else None
         )
-        extra = {"marks": marks} if marks else {}
         images.append(
             ImageEvidence(
                 image_id=d["label"],
@@ -76,7 +75,7 @@ def _pipeline_objects(case_id: str):  # type: ignore[no-untyped-def]
                 ],
                 limitations=[],
                 dropped={},
-                **extra,
+                **({"marks": marks} if marks else {}),  # type: ignore[arg-type]
             )
         )
     types = {
