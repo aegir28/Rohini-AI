@@ -14,7 +14,7 @@ const STEPS = [
 /** A static miniature of the real report, used as the hero visual. */
 function ReportPreview() {
   return (
-    <div aria-hidden className="paper relative mx-auto w-full max-w-md space-y-5 p-6 shadow-xl">
+    <div aria-hidden className="surface relative mx-auto w-full max-w-md space-y-5 p-6">
       <p className="eyebrow">Your summary</p>
       <div className="space-y-1.5">
         <p className="leading-relaxed">Your angiography report describes about 80 % narrowing in one heart artery.</p>
@@ -40,15 +40,16 @@ function ReportPreview() {
 export default function LandingPage() {
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pb-28 lg:pt-24">
+      <section className="hero-sky relative isolate overflow-hidden">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pb-28 lg:pt-24">
         <div className="space-y-8">
-          <h1 className="text-5xl leading-[1.05] sm:text-6xl">{BRAND.tagline}</h1>
+          <h1 className="text-5xl font-semibold leading-[1.1] sm:text-[3.5rem]">{BRAND.tagline}</h1>
           <p className="max-w-xl text-xl text-muted-foreground">
             {BRAND.name} helps you understand your medical case before your next doctor visit. Add your reports, and we’ll prepare a clear
             summary and the questions worth asking.
           </p>
           <div className="space-y-3">
-            <Link href="/signup" className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
+            <Link href="/signup" className={cn(buttonVariants({ size: "lg" }), "h-14 px-8 text-base")}>
               Get started <ArrowRight aria-hidden data-icon="inline-end" />
             </Link>
             <p className="text-sm text-muted-foreground">
@@ -57,15 +58,16 @@ export default function LandingPage() {
           </div>
         </div>
         <ReportPreview />
+      </div>
       </section>
 
-      <section id="how-it-works" className="border-y bg-card/60">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+      <section id="how-it-works" className="bg-card">
+        <div className="mx-auto max-w-6xl px-5 py-[72px] sm:px-6">
           <h2 className="mb-12 max-w-xl text-3xl sm:text-4xl">Simple on the surface. Careful underneath.</h2>
           <ol className="grid gap-10 sm:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="space-y-2">
-                <p className="font-heading text-4xl text-primary/40">{i + 1}</p>
+                <p className="tabular font-heading text-4xl font-semibold text-primary">{i + 1}</p>
                 <h3 className="text-xl">{s.title}</h3>
                 <p className="text-muted-foreground">{s.body}</p>
               </li>
@@ -74,7 +76,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="safety" className="mx-auto max-w-3xl space-y-6 px-5 py-20 text-center sm:px-6">
+      <section id="safety" className="mx-auto max-w-3xl space-y-6 px-5 py-[72px] text-center sm:px-6">
         <h2 className="text-3xl sm:text-4xl">Here to help you prepare. Not to replace your doctor.</h2>
         <p className="text-lg text-muted-foreground">
           {BRAND.name} doesn’t diagnose, prescribe, or tell you what to do. It shows you where things are clear, where they’re uncertain,

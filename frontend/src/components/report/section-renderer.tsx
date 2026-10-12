@@ -78,7 +78,7 @@ const ListSection: FC<{ section: ReportSection }> = ({ section }) => (
 /** One labelled line of a card. Nothing is shown for a field the report did not fill. */
 const Field: FC<{ label: string; value?: string; tone?: "muted" | "warn" }> = ({ label, value, tone }) =>
   value ? (
-    <p className={cn("text-sm leading-relaxed", tone === "warn" && "text-amber-900")}>
+    <p className={cn("text-sm leading-relaxed", tone === "warn" && "text-watch")}>
       <span className="font-medium">{label}: </span>
       <span className={cn(tone !== "warn" && "text-muted-foreground")}>{value}</span>
     </p>

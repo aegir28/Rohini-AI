@@ -36,8 +36,8 @@ export function UploadDropzone({ onFiles, busy: busyProp, prompt = "Drop files h
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); handle(e.dataTransfer.files); }}
       className={cn(
-        "flex flex-col items-center gap-4 rounded-3xl border-2 border-dashed px-6 py-12 text-center transition-colors",
-        over ? "border-primary bg-accent" : "border-input bg-card/60",
+        "flex flex-col items-center gap-4 rounded-2xl border border-dashed px-6 py-12 text-center transition-colors duration-200",
+        over ? "border-primary bg-accent" : "border-border-strong bg-card-raised",
       )}
     >
       <Upload aria-hidden className="size-7 text-primary" />
@@ -50,7 +50,7 @@ export function UploadDropzone({ onFiles, busy: busyProp, prompt = "Drop files h
         className="sr-only" onChange={(e) => handle(e.target.files)}
       />
       <FictionalAckCheckbox />
-      <Button type="button" size="lg" className="rounded-2xl px-6" disabled={busy} onClick={() => inputRef.current?.click()}>
+      <Button type="button" size="lg" className="px-7" disabled={busy} onClick={() => inputRef.current?.click()}>
         {busyProp ? "Adding…" : "Choose files"}
       </Button>
     </div>

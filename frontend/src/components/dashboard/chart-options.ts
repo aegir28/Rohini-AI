@@ -12,16 +12,17 @@ export const never: Dim = () => false;
 
 const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const base = (p: Palette) => ({
-  textStyle: { color: p.text, fontFamily: "inherit" },
+  textStyle: { color: p.text, fontFamily: "inherit", fontSize: 12 },
   animation: true,
-  animationDuration: 700,
+  animationDuration: 400,
   animationEasing: "cubicOut" as const,
   tooltip: {
     trigger: "item" as const,
     confine: true,
-    backgroundColor: p.surface,
+    backgroundColor: p.raised,
     borderColor: p.grid,
     textStyle: { color: p.text, fontSize: 13 },
+    extraCssText: "border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.25);",
   },
 });
 const fade = (dimmed: boolean) => (dimmed ? 0.22 : 1);
@@ -68,7 +69,7 @@ export function rangeBarsOption(spec: VizSpec, p: Palette, dim: Dim = never): Ra
       min: -0.8,
       max: 1.8,
       interval: 1,
-      axisLabel: { color: p.muted, formatter: (v: number) => (v === 0 ? "low end" : v === 1 ? "high end" : "") },
+      axisLabel: { color: p.faint, formatter: (v: number) => (v === 0 ? "low end" : v === 1 ? "high end" : "") },
       splitLine: { show: false },
       axisLine: { lineStyle: { color: p.grid } },
     },
@@ -78,7 +79,7 @@ export function rangeBarsOption(spec: VizSpec, p: Palette, dim: Dim = never): Ra
         type: "scatter",
         data,
         tooltip: { formatter: (a: { data: { tip: string } }) => a.data.tip },
-        markArea: { silent: true, itemStyle: { color: p.band, opacity: 0.9 }, data: [[{ xAxis: 0 }, { xAxis: 1 }]] },
+        markArea: { silent: true, itemStyle: { color: p.band }, data: [[{ xAxis: 0 }, { xAxis: 1 }]] },
         emphasis: { scale: 1.3 },
       },
     ],
@@ -95,13 +96,13 @@ export function lineOption(spec: VizSpec, p: Palette, dim: Dim = never, yMin?: n
   return {
     ...base(p),
     grid: { left: 8, right: 20, top: 24, bottom: 24, containLabel: true },
-    xAxis: { type: "time", axisLabel: { color: p.muted, hideOverlap: true }, axisLine: { lineStyle: { color: p.grid } }, splitLine: { show: false } },
-    yAxis: { type: "value", min: yMin, max: yMax, scale: yMin === undefined, name: spec.unit ?? "", nameTextStyle: { color: p.muted }, axisLabel: { color: p.muted }, splitLine: { lineStyle: { color: p.grid, opacity: 0.5 } } },
+    xAxis: { type: "time", axisLabel: { color: p.faint, hideOverlap: true }, axisLine: { lineStyle: { color: p.grid } }, splitLine: { show: false } },
+    yAxis: { type: "value", min: yMin, max: yMax, scale: yMin === undefined, name: spec.unit ?? "", nameTextStyle: { color: p.muted }, axisLabel: { color: p.faint }, splitLine: { lineStyle: { color: p.grid, opacity: 0.5 } } },
     series: [
       {
         type: "line",
         smooth: 0.2,
-        lineStyle: { color: p.ok, width: 2.5 },
+        lineStyle: { color: p.accent, width: 2.5 },
         areaStyle: undefined,
         data: pts.map((q) => {
           const out = q.status === "low" || q.status === "high";
@@ -111,12 +112,12 @@ export function lineOption(spec: VizSpec, p: Palette, dim: Dim = never, yMin?: n
             name: q.date,
             symbol: out ? "triangle" : "circle",
             symbolSize: out ? 14 : 10,
-            itemStyle: { color: out ? p.attention : p.ok, opacity: fade(dim([q.id])) },
+            itemStyle: { color: out ? p.attention : p.accent, opacity: fade(dim([q.id])) },
           };
         }),
         label: { show: true, position: "top", color: p.text, fontSize: 12 },
         tooltip: { formatter: (a: { data: { name: string; value: number[] } }) => `${a.data.name}: ${a.data.value[1]} ${spec.unit ?? ""}` },
-        markArea: band ? { silent: true, itemStyle: { color: p.band, opacity: 0.8 }, data: [[{ yAxis: band[0] }, { yAxis: band[1] }]] } : undefined,
+        markArea: band ? { silent: true, itemStyle: { color: p.band }, data: [[{ yAxis: band[0] }, { yAxis: band[1] }]] } : undefined,
       },
     ],
   };
@@ -130,7 +131,7 @@ export function barsOption(spec: VizSpec, p: Palette, dim: Dim = never): ECharts
     ...base(p),
     grid: { left: 8, right: 12, top: 28, bottom: 8, containLabel: true },
     xAxis: { type: "category", data: d.bars.map((b) => b.label), axisLabel: { color: p.text, interval: 0, width: 90, overflow: "break" }, axisLine: { lineStyle: { color: p.grid } }, axisTick: { show: false } },
-    yAxis: { type: "value", minInterval: 1, axisLabel: { color: p.muted }, splitLine: { lineStyle: { color: p.grid, opacity: 0.5 } } },
+    yAxis: { type: "value", minInterval: 1, axisLabel: { color: p.faint }, splitLine: { lineStyle: { color: p.grid, opacity: 0.5 } } },
     series: [
       {
         type: "bar",
@@ -139,7 +140,7 @@ export function barsOption(spec: VizSpec, p: Palette, dim: Dim = never): ECharts
           value: b.value,
           ids: b.entity_ids,
           name: b.label,
-          itemStyle: { color: i === 0 ? p.ok : p.attention, opacity: fade(dim(b.entity_ids)), borderRadius: [6, 6, 0, 0] },
+          itemStyle: { color: i === 0 ? p.accent : p.info, opacity: fade(dim(b.entity_ids)), borderRadius: [6, 6, 0, 0] },
         })),
         label: { show: true, position: "top", color: p.text, fontWeight: 600 },
         tooltip: { formatter: (a: { name: string; value: number }) => `${a.name}: ${a.value}${d.unit ? ` ${d.unit}` : ""}` },
@@ -184,7 +185,7 @@ export function timelineOption(spec: VizSpec, p: Palette, dim: Dim = never): ECh
   return {
     ...base(p),
     grid: { left: 112, right: 24, top: 12, bottom: 28 },
-    xAxis: { type: "time", axisLabel: { color: p.muted, hideOverlap: true }, axisLine: { lineStyle: { color: p.grid } }, splitLine: { show: false } },
+    xAxis: { type: "time", axisLabel: { color: p.faint, hideOverlap: true }, axisLine: { lineStyle: { color: p.grid } }, splitLine: { show: false } },
     yAxis: { type: "category", data: d.lanes, axisLabel: { color: p.text, width: 100, overflow: "truncate" }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: true, lineStyle: { color: p.grid, opacity: 0.5 } } },
     series: [
       {
@@ -195,7 +196,7 @@ export function timelineOption(spec: VizSpec, p: Palette, dim: Dim = never): ECh
           name: i.label,
           symbol: i.conflict ? "diamond" : i.precision === "approx" ? "emptyCircle" : "circle",
           symbolSize: i.conflict ? 18 : 13,
-          itemStyle: { color: i.conflict ? p.attention : p.ok, opacity: fade(dim([i.id])) },
+          itemStyle: { color: i.conflict ? p.attention : p.accent, opacity: fade(dim([i.id])) },
           tip: `${i.date}: ${i.label}${i.precision === "approx" ? " (estimated)" : ""}${i.conflict ? " - this date conflicts with another record" : ""}`,
         })),
         tooltip: { formatter: (a: { data: { tip: string } }) => a.data.tip },
@@ -214,7 +215,7 @@ export function ganttOption(spec: VizSpec, p: Palette, dim: Dim = never): EChart
   return {
     ...base(p),
     grid: { left: 8, right: 16, top: 12, bottom: 28, containLabel: true },
-    xAxis: { type: "time", axisLabel: { color: p.muted, hideOverlap: true }, splitLine: { show: false } },
+    xAxis: { type: "time", axisLabel: { color: p.faint, hideOverlap: true }, splitLine: { show: false } },
     yAxis: { type: "category", data: rows.map((r) => r.name), inverse: true, axisLabel: { color: p.text }, axisLine: { show: false }, axisTick: { show: false } },
     series: [
       {
@@ -228,7 +229,7 @@ export function ganttOption(spec: VizSpec, p: Palette, dim: Dim = never): EChart
           value: [i, day(r.start as string), r.end ? day(r.end) : end],
           ids: [r.id],
           name: r.name,
-          itemStyle: { color: p.ok, opacity: fade(dim([r.id])) },
+          itemStyle: { color: p.accent, opacity: fade(dim([r.id])) },
         })),
         tooltip: { formatter: (a: { name: string }) => a.name },
       },

@@ -11,7 +11,7 @@ export function LanguagePicker({ value, onChange, legend = LANGUAGE_QUESTION }: 
       <legend className="text-sm font-medium">{legend}</legend>
       <RadioGroup value={value} onValueChange={(v) => onChange(v as ReportLanguage)} className="flex flex-wrap gap-2" aria-label={legend}>
         {REPORT_LANGUAGES.map((l) => (
-          <label key={l.value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 has-data-checked:border-primary has-data-checked:bg-accent/50">
+          <label key={l.value} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-border bg-card-raised px-6 py-2 text-base transition-colors duration-200 has-data-checked:border-primary has-data-checked:bg-accent">
             <RadioGroupItem value={l.value} /> <span>{l.label}</span>
           </label>
         ))}

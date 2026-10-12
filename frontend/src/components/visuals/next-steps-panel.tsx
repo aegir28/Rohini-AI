@@ -8,7 +8,7 @@ export function NextStepsPanel({ steps }: { steps: NextSteps }) {
         <div
           key={w.id}
           role={w.urgency === "urgent_review" ? "alert" : "note"}
-          className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950"
+          className="rounded-xl border border-watch/50 bg-uncertain-soft p-4 text-sm text-foreground"
         >
           <p className="font-medium">{w.urgency === "urgent_review" ? "Please speak to a doctor soon about this" : "Worth raising with a doctor soon"}</p>
           <p>{w.text}</p>

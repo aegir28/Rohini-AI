@@ -124,7 +124,7 @@ export function QuestionList({ questions, onChange, secondOpinionBrief }: { ques
 
   return (
     <div className="space-y-8">
-      <div role="tablist" aria-label="Who are these questions for?" data-no-print className="no-print grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1 sm:inline-grid">
+      <div role="tablist" aria-label="Who are these questions for?" data-no-print className="no-print grid grid-cols-2 gap-1 rounded-full bg-card-raised p-1 sm:inline-grid">
         {AUDIENCES.map((a) => {
           const on = a === audience;
           const mine = questions.filter((q) => q.audience === a);
@@ -135,7 +135,7 @@ export function QuestionList({ questions, onChange, secondOpinionBrief }: { ques
               role="tab"
               aria-selected={on}
               onClick={() => setAudience(a)}
-              className={cn("rounded-xl px-4 py-2.5 text-sm font-medium transition-colors sm:px-6", on ? "bg-card text-ink shadow-sm" : "text-muted-foreground hover:text-foreground")}
+              className={cn("min-h-11 rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-200 sm:px-6", on ? "bg-accent text-primary" : "text-muted-foreground hover:text-foreground")}
             >
               {tk(`q.audience.${a}`)}
               <span className="ml-1.5 text-xs text-muted-foreground">{mine.filter((q) => q.status === "answered").length}/{mine.length}</span>

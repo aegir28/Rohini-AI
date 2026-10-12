@@ -22,7 +22,7 @@ export function DisclaimerBar() {
       <div
         role="region"
         aria-label="Medical safety disclaimer"
-        className="no-print fixed inset-x-0 bottom-0 z-40 hidden border-t bg-card/95 py-2 text-xs text-muted-foreground backdrop-blur-sm sm:block"
+        className="no-print fixed inset-x-0 bottom-0 z-40 hidden bg-card/95 py-2 text-xs text-faint backdrop-blur-sm sm:block"
       >
         <div className={cn("mx-auto flex items-center gap-2 px-4", wide ? "max-w-6xl sm:px-6" : "max-w-3xl sm:px-5")}>
           <ShieldCheck aria-hidden className="size-4 shrink-0 text-primary" />

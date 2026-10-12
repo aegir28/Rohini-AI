@@ -79,9 +79,9 @@ export function VisualCard({ spec }: { spec: VizSpec }) {
   if (!body) return null;
   const dimmed = !matches(spec.series.flatMap((s) => s.entity_ids));
   return (
-    <figure className={`rounded-2xl border bg-card p-4 transition-opacity duration-300 ${dimmed ? "opacity-60" : ""}`} data-testid={`viz-${spec.type}`}>
+    <figure className={`surface p-4 transition-opacity duration-300 sm:p-6 ${dimmed ? "opacity-60" : ""}`} data-testid={`viz-${spec.type}`}>
       <figcaption className="mb-2">
-        <span className="block font-medium text-ink">{title}</span>
+        <span className="block text-xl font-medium text-ink">{title}</span>
         <span className="block text-sm text-muted-foreground">{takeaway}</span>
       </figcaption>
       {body}
@@ -116,17 +116,16 @@ function ConflictList({ spec }: { spec: VizSpec }) {
             <button
               type="button"
               onClick={() => select(text.slice(0, 40), [c.id, ...((alert?.evidence as string[]) ?? [])])}
-              className={`w-full rounded-xl border-l-4 bg-muted/40 p-3 text-left transition-opacity hover:bg-muted ${matches([c.id]) ? "" : "opacity-40"}`}
-              style={{ borderLeftColor: calm ? "var(--missing)" : "#D55E00" }}
+              className={`w-full rounded-2xl border-l-[3px] bg-card-raised p-4 text-left transition-opacity duration-200 hover:bg-card-raised/70 ${matches([c.id]) ? "" : "opacity-40"} ${calm ? "border-l-info" : "border-l-alert"}`}
             >
               <span className="flex items-start gap-2 text-sm">
-                <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" style={{ color: calm ? "var(--missing)" : "#D55E00" }} />
+                <AlertTriangle aria-hidden className={`mt-0.5 size-4 shrink-0 ${calm ? "text-info" : "text-alert"}`} />
                 <span>{text}</span>
               </span>
               {c.side_by_side.length > 0 && (
                 <span className="mt-2 grid grid-cols-2 gap-2 text-xs">
                   {c.side_by_side.map(([where, says]) => (
-                    <span key={where} className="rounded-lg border bg-background p-2">
+                    <span key={where} className="rounded-xl bg-card p-2">
                       <span className="block font-medium">{where}</span>
                       <span className="text-muted-foreground">{says}</span>
                     </span>
@@ -146,13 +145,13 @@ function ChecklistList({ spec }: { spec: VizSpec }) {
   const d = parseData(Checklist, spec);
   if (!d) return null;
   return (
-    <ul className="divide-y rounded-xl border" data-testid="viz-status-checklist">
+    <ul className="divide-y divide-border rounded-2xl bg-card-raised" data-testid="viz-status-checklist">
       {d.rows.map((r) => {
         const found = r.status === "in records";
         return (
           <li key={r.id} className={matches([r.id]) ? "" : "opacity-40"}>
             <button type="button" onClick={() => select(r.item.slice(0, 40), [r.id])} className="flex w-full items-start gap-3 p-3 text-left text-sm hover:bg-muted/50">
-              {found ? <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-[var(--fact)]" /> : <CircleSlash aria-hidden className="mt-0.5 size-4 shrink-0 text-[var(--uncertain)]" />}
+              {found ? <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" /> : <CircleSlash aria-hidden className="mt-0.5 size-4 shrink-0 text-watch" />}
               <span className="flex-1">
                 {r.item}
                 {r.why && <span className="block text-xs text-muted-foreground">{r.why}</span>}

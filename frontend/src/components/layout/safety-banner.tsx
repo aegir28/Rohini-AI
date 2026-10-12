@@ -12,7 +12,7 @@ export function SafetyBanner() {
     <div
       role="region"
       aria-label="Demo notice"
-      className="no-print sticky top-0 z-50 border-b border-ink/20 bg-ink px-3 py-1.5 text-center text-xs text-background sm:text-[0.8rem]"
+      className="no-print sticky top-0 z-50 border-b border-border bg-card-raised px-3 py-1.5 text-center text-xs text-muted-foreground sm:text-[0.8rem]"
     >
       <FlaskConical aria-hidden className="mr-1.5 inline size-3.5 -translate-y-px" />
       <span className="hidden sm:inline">{preview ? "Preview build: built-in sample data only. Nothing here is saved to, or read from, the real service. Do not enter real information." : t("banner.demo")}</span>

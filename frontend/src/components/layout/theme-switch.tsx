@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useAuth } from "@/features/auth/auth-context";
-import { applyTheme, readTheme, saveTheme, THEMES, type Theme } from "@/features/settings/theme";
+import { applyTheme, DEFAULT_THEME, readTheme, saveTheme, THEMES, type Theme } from "@/features/settings/theme";
 import { cn } from "@/lib/utils";
 
 const ICON = { light: Sun, dark: Moon, system: Monitor } as const;
@@ -12,7 +12,7 @@ const ICON = { light: Sun, dark: Moon, system: Monitor } as const;
 export function ThemeSwitch() {
   const { user } = useAuth();
   const key = user?.email ?? null;
-  const [theme, setTheme] = useState<Theme>("system");
+  const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
 
   useEffect(() => {
     const t = readTheme(key);

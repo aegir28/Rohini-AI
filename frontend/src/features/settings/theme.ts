@@ -9,6 +9,8 @@ export const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: "System" },
 ];
 
+/** Dark first: a person who has not chosen sees the dark theme. */
+export const DEFAULT_THEME: Theme = "dark";
 export const ACTIVE_KEY = "sevoai.theme.active";
 const userKey = (user: string) => `sevoai.theme.user.${user.toLowerCase()}`;
 
@@ -17,9 +19,9 @@ export const isTheme = (v: unknown): v is Theme => v === "light" || v === "dark"
 export function readTheme(user?: string | null): Theme {
   try {
     const stored = user ? window.localStorage.getItem(userKey(user)) : window.localStorage.getItem(ACTIVE_KEY);
-    return isTheme(stored) ? stored : "system";
+    return isTheme(stored) ? stored : DEFAULT_THEME;
   } catch {
-    return "system";
+    return DEFAULT_THEME;
   }
 }
 
@@ -41,8 +43,8 @@ export function applyTheme(theme: Theme) {
   const root = document.documentElement;
   root.classList.toggle("dark", dark);
   root.style.colorScheme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#13232b" : "#f9f7f2");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#14171c" : "#f6f7f9");
 }
 
 /** Runs before first paint. Kept as a string so the layout can inline it. */
-export const NO_FLASH_SCRIPT = `(function(){try{var t=localStorage.getItem("${ACTIVE_KEY}");var d=t==="dark"||((t==="system"||!t)&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark"}}catch(e){}})();`;
+export const NO_FLASH_SCRIPT = `(function(){try{var t=localStorage.getItem("${ACTIVE_KEY}");var d=t==="dark"||!t||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark"}}catch(e){}})();`;

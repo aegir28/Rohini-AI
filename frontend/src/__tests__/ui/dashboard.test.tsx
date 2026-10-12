@@ -40,8 +40,10 @@ describe("the dashboard", () => {
   it("keeps five questions for each doctor as cards with a copy button, the second list opening with its sentence", () => {
     expect(report.questions.current.length).toBe(5);
     expect(report.questions.second.length).toBe(5);
-    expect(html).toContain("I have the full records of my treatment so far");
-    expect((html.match(/Copy<\/button>/g) ?? []).length).toBe(2);
+    expect(report.questions.second_opener).toContain("I have the full records of my treatment so far");
+    expect(src("components/dashboard/dashboard.tsx")).toContain("second_opener"); // shown on the second-opinion tab
+    expect(html).toContain("question-tabs"); // two tabs: current doctor, second-opinion doctor
+    expect((html.match(/Copy<\/button>/g) ?? []).length).toBeGreaterThanOrEqual(1);
   });
 
   it("removed everything the person asked to remove", () => {
@@ -188,14 +190,14 @@ describe("the theme switch", () => {
     expect(isDark("light", true)).toBe(false);
     expect(isDark("dark", false)).toBe(true);
   });
-  it("saves the choice per user and defaults to system", () => {
+  it("saves the choice per user and defaults to dark (the design is dark first)", () => {
     withStorage(() => {
-      expect(readTheme("a@x.test")).toBe("system");
+      expect(readTheme("a@x.test")).toBe("dark");
       saveTheme("a@x.test", "dark");
       saveTheme("b@x.test", "light");
       expect(readTheme("a@x.test")).toBe("dark");
       expect(readTheme("B@x.test")).toBe("light");
-      expect(readTheme("c@x.test")).toBe("system");
+      expect(readTheme("c@x.test")).toBe("dark");
     });
   });
   it("applies the dark class to the page", () => {

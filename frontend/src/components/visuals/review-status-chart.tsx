@@ -48,8 +48,8 @@ export function ReviewStatusChart({ status }: { status: ReviewStatus }) {
           title={`Specialist reviews: ${outcomes.completed} of ${outcomes.asked} completed`}
           total={outcomes.asked}
           segments={[
-            { label: "raised a serious concern", value: outcomes.materialConcern, pattern: "solid", className: "bg-amber-200" },
-            { label: "raised a point to discuss", value: outcomes.discussionPoint, pattern: "stripe", className: "bg-amber-100" },
+            { label: "raised a serious concern", value: outcomes.materialConcern, pattern: "solid", className: "bg-watch/40" },
+            { label: "raised a point to discuss", value: outcomes.discussionPoint, pattern: "stripe", className: "bg-watch/20" },
             { label: "needed more information", value: outcomes.needsInformation, pattern: "dots", className: "bg-muted" },
             { label: "found nothing to raise", value: outcomes.noMaterialConcern, pattern: "solid", className: "bg-primary/20" },
             { label: "did not complete (no review)", value: outcomes.notCompleted, pattern: "empty", className: "bg-background" },
@@ -63,8 +63,8 @@ export function ReviewStatusChart({ status }: { status: ReviewStatus }) {
           segments={[
             { label: "agreed", value: stances.agrees, pattern: "solid", className: "bg-primary/25" },
             { label: "partly agreed", value: stances.partiallyAgrees, pattern: "stripe", className: "bg-primary/10" },
-            { label: "disagreed", value: stances.disagrees, pattern: "solid", className: "bg-amber-200" },
-            { label: "went beyond the evidence", value: stances.unsupported, pattern: "stripe", className: "bg-amber-100" },
+            { label: "disagreed", value: stances.disagrees, pattern: "solid", className: "bg-watch/40" },
+            { label: "went beyond the evidence", value: stances.unsupported, pattern: "stripe", className: "bg-watch/20" },
             { label: "not enough information", value: stances.insufficient, pattern: "dots", className: "bg-muted" },
           ]}
         />

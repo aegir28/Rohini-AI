@@ -2,19 +2,21 @@
 
 import { useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { AlertOctagon, Copy, X } from "lucide-react";
-import type { Card, CaseItem, CaseReport } from "@/domain/case-report";
+import { AlertOctagon, Check, Copy, X } from "lucide-react";
+import type { Card, CaseItem, CaseReport, VizSpec } from "@/domain/case-report";
 import { pick, trStr } from "@/domain/case-report";
 import { cn } from "@/lib/utils";
 import { DashboardProvider, useDashboard } from "./filter";
 import { ui } from "./ui-text";
 import { VisualCard } from "./visual";
 
-const TONE: Record<Card["tone"], string> = {
-  neutral: "border-border",
-  attention: "border-[#D55E00]/50",
-  good: "border-[#0072B2]/50",
-};
+/** The design's motion: one ease, 40 ms stagger, cards rise 8 px. */
+const EASE = [0.22, 1, 0.36, 1] as const;
+const rise = (i = 0) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { delay: i * 0.04, duration: 0.45, ease: EASE } });
+
+/** Status colours are only a small dot (always with words beside it), never a filled card. */
+const DOT: Record<Card["tone"], string> = { neutral: "bg-info", attention: "bg-watch", good: "bg-ok" };
+const EDGE: Record<string, string> = { discuss: "border-l-watch", tests: "border-l-watch", medicines: "border-l-info", usual: "border-l-info" };
 
 /**
  * The report as a dashboard: a row of summary cards, up to seven short points, charts picked from the data, a details
@@ -24,7 +26,7 @@ const TONE: Record<Card["tone"], string> = {
 export function Dashboard({ report, caseId, viewerName = "Demo viewer", imageUrls = {} }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string> }) {
   if (report.blocked || report.guard.status === "blocked") {
     return (
-      <p role="alert" className="rounded-xl border border-amber-500/40 bg-[var(--uncertain-soft)] p-4 text-sm" data-testid="case-report-blocked">
+      <p role="alert" className="rounded-xl border border-watch/50/40 bg-[var(--uncertain-soft)] p-4 text-sm" data-testid="case-report-blocked">
         This review is taking a little longer than usual. We’ll have it ready shortly.
       </p>
     );
@@ -51,10 +53,10 @@ function Body({ viewerName }: { viewerName: string }) {
           ))}
         </div>
       </div>
-      <div className="relative z-10 space-y-8">
+      <div className="relative z-10 space-y-8 sm:space-y-10">
         {report.urgent.show && report.urgent.text && (
-          <div role="alert" className="flex gap-3 rounded-2xl border-2 border-[var(--urgent)] bg-[var(--urgent-soft)] p-4" data-testid="urgent-banner">
-            <AlertOctagon aria-hidden className="mt-0.5 size-6 shrink-0 text-[var(--urgent)]" />
+          <div role="alert" className="surface flex gap-3 border-l-[3px] border-l-alert p-4 sm:p-6" data-testid="urgent-banner">
+            <AlertOctagon aria-hidden className="mt-0.5 size-6 shrink-0 text-alert" />
             <div>
               <p className="font-semibold">{ui(lang, "urgent")}</p>
               <p className="text-sm">{pick(report.urgent.text, lang)}</p>
@@ -67,12 +69,12 @@ function Body({ viewerName }: { viewerName: string }) {
         <Charts />
         <Details />
         <Questions />
-        <footer className="space-y-2 border-t pt-6 text-sm">
-          <p className="font-medium">{ui(lang, "seekHelp")}</p>
+        <footer className="space-y-2 border-t pt-6 text-sm text-muted-foreground">
+          <p className="font-medium text-foreground">{ui(lang, "seekHelp")}</p>
           <p>{pick(report.seek_help, lang)}</p>
-          <p className="pt-2 font-medium">{ui(lang, "important")}</p>
+          <p className="pt-2 font-medium text-foreground">{ui(lang, "important")}</p>
           <p>{pick(report.disclaimer, lang)}</p>
-          {report.pack_note && <p className="text-xs text-muted-foreground">{report.pack_note}</p>}
+          {report.pack_note && <p className="text-xs text-faint">{report.pack_note}</p>}
         </footer>
       </div>
     </div>
@@ -82,27 +84,29 @@ function Body({ viewerName }: { viewerName: string }) {
 function Cards() {
   const { report, lang, select, selection, matches } = useDashboard();
   return (
-    <section aria-label="Summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="summary-cards">
+    <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-testid="summary-cards">
       {report.cards.map((c, i) => {
         const label = pick(c.label, lang);
         const value = c.value === null ? null : typeof c.value === "string" ? c.value : pick(c.value, lang);
         const active = selection?.label === label;
+        const isNumber = value !== null && /^\d+$/.test(value);
         return (
           <motion.button
             key={c.id}
             type="button"
             aria-pressed={active}
             onClick={() => select(label, c.entity_ids)}
-            initial={{ opacity: 0, y: 10 }}
+            {...rise(i)}
             animate={{ opacity: matches(c.entity_ids) || !selection ? 1 : 0.5, y: 0 }}
-            transition={{ delay: i * 0.06, duration: 0.35, ease: "easeOut" }}
-            whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className={cn("min-h-28 rounded-2xl border bg-card p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-ring", TONE[c.tone], active && "ring-2 ring-primary")}
+            className={cn("surface min-h-32 p-4 text-left transition-colors duration-200 hover:bg-card-raised focus-visible:outline-2 focus-visible:outline-ring sm:p-6", active && "bg-accent ring-2 ring-primary")}
           >
-            <span className="eyebrow block">{label}</span>
-            <span className="mt-1 block font-heading text-xl leading-tight text-ink sm:text-2xl">{value ?? "-"}</span>
-            {c.hint && <span className="mt-1 block text-xs text-muted-foreground">{pick(c.hint, lang)}</span>}
+            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <span aria-hidden className={cn("size-2 rounded-full", DOT[c.tone])} />
+              {label}
+            </span>
+            <span className={cn("mt-2 block font-heading text-ink", isNumber ? "tabular text-[2rem] font-semibold leading-[1.1]" : "text-xl font-medium leading-tight sm:text-2xl")}>{value ?? "-"}</span>
+            {c.hint && <span className="mt-1 block text-sm text-muted-foreground">{pick(c.hint, lang)}</span>}
           </motion.button>
         );
       })}
@@ -118,8 +122,8 @@ function FilterBar() {
         {selection ? (
           <motion.div key="on" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-wrap items-center gap-2 text-sm" data-testid="filter-bar">
             <span className="text-muted-foreground">{ui(lang, "showing")}:</span>
-            <span className="rounded-full bg-accent px-3 py-1 font-medium">{selection.label}</span>
-            <button type="button" onClick={clear} className="inline-flex min-h-9 items-center gap-1 rounded-full border px-3 hover:bg-muted">
+            <span className="rounded-full bg-accent px-3 py-1 font-medium text-primary">{selection.label}</span>
+            <button type="button" onClick={clear} className="inline-flex min-h-11 items-center gap-1 rounded-full border border-foreground/40 px-4 hover:bg-foreground/5">
               <X aria-hidden className="size-3.5" /> {ui(lang, "clear")}
             </button>
           </motion.div>
@@ -139,14 +143,14 @@ function Points() {
   if (!points.length) return null;
   return (
     <section aria-labelledby="pts" className="space-y-3">
-      <h2 id="pts" className="font-heading text-xl text-ink">{ui(lang, "points")}</h2>
+      <h2 id="pts" className="font-heading text-[1.75rem] font-medium text-ink">{ui(lang, "points")}</h2>
       <ul className="space-y-2" data-testid="short-points">
         {points.map((b, i) => {
           const text = pick(b.text, lang);
           return (
-            <motion.li key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: !selection || matches(b.evidence as string[]) ? 1 : 0.35, x: 0 }} transition={{ delay: 0.15 + i * 0.05, duration: 0.3 }}>
-              <button type="button" onClick={() => select(text.slice(0, 40), b.evidence as string[])} className="flex w-full items-start gap-3 rounded-xl p-2 text-left text-base leading-snug hover:bg-muted/60">
-                <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
+            <motion.li key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: !selection || matches(b.evidence as string[]) ? 1 : 0.35, x: 0 }} transition={{ delay: 0.15 + i * 0.04, duration: 0.4, ease: EASE }}>
+              <button type="button" onClick={() => select(text.slice(0, 40), b.evidence as string[])} className="flex w-full items-start gap-3 rounded-2xl p-3 text-left text-base leading-snug transition-colors duration-150 hover:bg-card-raised">
+                <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-accent-foreground/0 ring-2 ring-primary" />
                 <span>{text}</span>
               </button>
             </motion.li>
@@ -157,18 +161,49 @@ function Points() {
   );
 }
 
+const SNAPSHOT = new Set<VizSpec["type"]>(["range_bullets", "donut", "trend_line", "symptom_line", "bar_compare"]);
+const RECORDS = new Set<VizSpec["type"]>(["conflict_cards", "status_checklist"]);
+const WHERE = new Set<VizSpec["type"]>(["body_map"]);
+
+/** The dashboard grid: health snapshot + records check, then the timeline, then body map + documents. */
 function Charts() {
   const { report, lang } = useDashboard();
-  if (!report.visuals.length) return null;
+  const v = report.visuals;
+  if (!v.length) return null;
+  const snapshot = v.filter((x) => SNAPSHOT.has(x.type));
+  const records = v.filter((x) => RECORDS.has(x.type));
+  const timeline = v.filter((x) => x.type === "swimlane_timeline");
+  const where = v.filter((x) => WHERE.has(x.type));
+  const documents = v.filter((x) => !SNAPSHOT.has(x.type) && !RECORDS.has(x.type) && !WHERE.has(x.type) && x.type !== "swimlane_timeline");
+  const pair = (left: VizSpec[], right: VizSpec[], start: number) => {
+    if (!left.length && !right.length) return null;
+    return (
+      <div className={cn("grid gap-4 sm:gap-6", left.length && right.length && "lg:grid-cols-2")}>
+        {[left, right].map((col, c) =>
+          col.length ? (
+            <div key={c} className="space-y-4 sm:space-y-6">
+              {col.map((x, i) => (
+                <motion.div key={x.viz_id} {...rise(start + c * 2 + i)}>
+                  <VisualCard spec={x} />
+                </motion.div>
+              ))}
+            </div>
+          ) : null,
+        )}
+      </div>
+    );
+  };
   return (
-    <section aria-labelledby="charts" className="space-y-3">
-      <h2 id="charts" className="font-heading text-xl text-ink">{ui(lang, "charts")}</h2>
-      <div className="grid gap-4 md:grid-cols-2" data-testid="case-visuals">
-        {report.visuals.map((v, i) => (
-          <motion.div key={v.viz_id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07, duration: 0.4 }} className={v.type === "swimlane_timeline" || v.type === "conflict_cards" || v.type === "image_viewer" ? "md:col-span-2" : undefined}>
-            <VisualCard spec={v} />
+    <section aria-labelledby="charts" className="space-y-4 sm:space-y-6">
+      <h2 id="charts" className="font-heading text-[1.75rem] font-medium text-ink">{ui(lang, "charts")}</h2>
+      <div className="space-y-4 sm:space-y-6" data-testid="case-visuals">
+        {pair(snapshot, records, 0)}
+        {timeline.map((x, i) => (
+          <motion.div key={x.viz_id} {...rise(4 + i)}>
+            <VisualCard spec={x} />
           </motion.div>
         ))}
+        {pair(where, documents, 6)}
       </div>
     </section>
   );
@@ -194,15 +229,15 @@ function Details() {
   const groups = ["discuss", "tests", "medicines", "usual"] as const;
   return (
     <section aria-labelledby="det" className="space-y-3">
-      <h2 id="det" className="font-heading text-xl text-ink">{ui(lang, "details")}</h2>
+      <h2 id="det" className="font-heading text-[1.75rem] font-medium text-ink">{ui(lang, "details")}</h2>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={selection?.label ?? "all"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="space-y-3" data-testid="details">
           {groups.map((g) => {
             const list = shown.filter((r) => r.group === g);
             if (!list.length) return null;
             return (
-              <details key={g} open={!!selection || g === "discuss"} className="group rounded-2xl border bg-card p-4">
-                <summary className="cursor-pointer font-medium">{ui(lang, g === "usual" ? "usual" : g)} <span className="text-muted-foreground">({list.length})</span></summary>
+              <details key={g} open={!!selection || g === "discuss"} className={cn("surface group border-l-[3px] p-4 sm:p-6", EDGE[g])}>
+                <summary className="cursor-pointer text-xl font-medium">{ui(lang, g === "usual" ? "usual" : g)} <span className="text-muted-foreground">({list.length})</span></summary>
                 <ul className="mt-3 space-y-3 text-sm">
                   {list.map((r) => (
                     <li key={r.key}>
@@ -215,8 +250,8 @@ function Details() {
             );
           })}
           {!selection && report.specialist.who.length > 0 && (
-            <details className="rounded-2xl border bg-card p-4">
-              <summary className="cursor-pointer font-medium">{ui(lang, "specialist")}</summary>
+            <details className="surface border-l-[3px] border-l-info p-4 sm:p-6">
+              <summary className="cursor-pointer text-xl font-medium">{ui(lang, "specialist")}</summary>
               <ul className="mt-3 space-y-2 text-sm">
                 {report.specialist.who.map((s) => (
                   <li key={s.who}>
@@ -246,49 +281,70 @@ function Details() {
 
 function QuestionCard({ title, questions, opener }: { title: string; questions: CaseReport["questions"]["current"]; opener?: string }) {
   const { lang } = useDashboard();
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
   if (!questions.length) return null;
-  const lines = questions.map((q, i) => `${i + 1}. ${trStr(q.text, q.i18n, lang)}`);
-  const text = [opener, ...lines].filter(Boolean).join("\n");
+  const lines = questions.map((q) => trStr(q.text, q.i18n, lang));
+  const copy = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied((c) => (c === key ? null : c)), 2000);
+    } catch {
+      setCopied(null);
+    }
+  };
+  const all = [opener, ...lines.map((l, i) => `${i + 1}. ${l}`)].filter(Boolean).join("\n");
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="rounded-2xl border bg-card p-4 shadow-sm">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="font-medium text-ink">{title}</h3>
-        <button
-          type="button"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(text);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            } catch {
-              setCopied(false);
-            }
-          }}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-medium hover:bg-muted"
-        >
-          <Copy aria-hidden className="size-4" /> {copied ? ui(lang, "copied") : ui(lang, "copy")}
+    <div className="space-y-3 sm:space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xl font-medium text-ink">{title}</h3>
+        <button type="button" onClick={() => void copy("all", all)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/40 px-4 text-sm font-medium transition-colors hover:bg-foreground/5">
+          <Copy aria-hidden className="size-4" /> {copied === "all" ? ui(lang, "copied") : ui(lang, "copy")}
         </button>
       </div>
-      {opener && <p className="mb-3 rounded-xl bg-muted/60 p-3 text-sm italic">{opener}</p>}
-      <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed">
-        {questions.map((q) => (
-          <li key={q.id}>{trStr(q.text, q.i18n, lang)}</li>
+      {opener && <p className="surface bg-card-raised p-4 text-base italic">{opener}</p>}
+      <ol className="space-y-3" data-testid="question-list">
+        {questions.map((q, i) => (
+          <motion.li key={q.id} {...rise(i)} className="surface flex items-start gap-4 p-4 sm:p-6">
+            <span aria-hidden className="tabular grid size-8 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-primary">{i + 1}</span>
+            <p className="flex-1 text-lg leading-snug">{lines[i]}</p>
+            <button type="button" aria-label={`${ui(lang, "copy")} ${i + 1}`} onClick={() => void copy(q.id, lines[i])} className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card-raised hover:text-foreground">
+              {copied === q.id ? <Check aria-hidden className="size-4 text-ok" /> : <Copy aria-hidden className="size-4" />}
+            </button>
+          </motion.li>
         ))}
       </ol>
-    </motion.div>
+    </div>
   );
 }
 
 function Questions() {
   const { report, lang } = useDashboard();
   const q = report.questions;
+  const [tab, setTab] = useState<"current" | "second">("current");
   return (
-    <section aria-labelledby="qs" className="space-y-3">
-      <h2 id="qs" className="font-heading text-xl text-ink">{ui(lang, "questions")}</h2>
-      <div className="grid gap-4 md:grid-cols-2" data-testid="question-cards">
-        <QuestionCard title={ui(lang, "current")} questions={q.current} />
-        <QuestionCard title={ui(lang, "second")} questions={q.second} opener={trStr(q.second_opener, q.second_opener_i18n, lang)} />
+    <section aria-labelledby="qs" className="space-y-4 sm:space-y-6">
+      <h2 id="qs" className="font-heading text-[1.75rem] font-medium text-ink">{ui(lang, "questions")}</h2>
+      <div role="tablist" aria-label={ui(lang, "questions")} className="grid grid-cols-2 gap-1 rounded-full bg-card-raised p-1 sm:inline-grid" data-testid="question-tabs">
+        {(["current", "second"] as const).map((t) => (
+          <button
+            key={t}
+            role="tab"
+            type="button"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={cn("min-h-11 rounded-full px-4 text-sm font-medium transition-colors duration-200 sm:px-6", tab === t ? "bg-accent text-primary" : "text-muted-foreground hover:text-foreground")}
+          >
+            {ui(lang, t)}
+          </button>
+        ))}
+      </div>
+      <div data-testid="question-cards">
+        {tab === "current" ? (
+          <QuestionCard title={ui(lang, "current")} questions={q.current} />
+        ) : (
+          <QuestionCard title={ui(lang, "second")} questions={q.second} opener={trStr(q.second_opener, q.second_opener_i18n, lang)} />
+        )}
       </div>
     </section>
   );

@@ -11,7 +11,7 @@ export function Thread({ children, label = "Conversation" }: { children: React.R
 export function UserMessage({ children, files }: { children?: React.ReactNode; files?: string[] }) {
   return (
     <li className="flex justify-end">
-      <div className="max-w-[88%] space-y-2 rounded-3xl rounded-br-lg bg-secondary px-5 py-3.5 text-base leading-relaxed sm:text-lg">
+      <div className="max-w-[88%] space-y-2 rounded-3xl rounded-br-lg bg-card-raised px-5 py-3.5 text-base leading-relaxed sm:text-lg">
         <p className="sr-only">You said:</p>
         {children}
         {files && files.length > 0 && (

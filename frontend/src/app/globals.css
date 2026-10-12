@@ -13,8 +13,8 @@
  */
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --color-background: var(--background);
@@ -53,6 +53,13 @@
   --color-urgent: var(--urgent);
   --color-urgent-soft: var(--urgent-soft);
   --color-ink: var(--ink);
+  --color-card-raised: var(--card-raised);
+  --color-border-strong: var(--border-strong);
+  --color-faint: var(--text-faint);
+  --color-ok: var(--ok);
+  --color-watch: var(--watch);
+  --color-alert: var(--alert);
+  --color-info: var(--info);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -63,106 +70,97 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * SevoAI design system: "Calm clinical confidence at blue hour" (design/sevoai-design.md).
+ * Dark first, an equally polished light theme, one teal accent, status colours only for health status,
+ * flat one-step-lighter cards instead of shadows. The shadcn token names are kept so every component follows.
+ */
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
+  --radius: 1rem;
 
-  --background: oklch(0.982 0.006 90);
-  --foreground: oklch(0.255 0.028 225);
-  --ink: oklch(0.2 0.03 225);
-  --card: oklch(0.996 0.003 90);
-  --card-foreground: oklch(0.255 0.028 225);
-  --popover: oklch(0.996 0.003 90);
-  --popover-foreground: oklch(0.255 0.028 225);
+  --canvas: #f6f7f9;
+  --card: #ffffff;
+  --card-raised: #eef1f4;
+  --border-strong: #aeb6c0;
+  --border: #dde2e8;
+  --text: #14171c;
+  --text-muted: #4f5864;
+  --text-faint: #848d99;
+  --accent-brand: #0e7c72;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(14, 124, 114, 0.1);
 
-  --primary: oklch(0.4 0.075 200);
-  --primary-foreground: oklch(0.985 0.006 90);
-  --secondary: oklch(0.953 0.014 190);
-  --secondary-foreground: oklch(0.3 0.05 205);
-  --muted: oklch(0.962 0.008 90);
-  --muted-foreground: oklch(0.47 0.02 225);
-  --accent: oklch(0.94 0.032 195);
-  --accent-foreground: oklch(0.3 0.06 205);
+  --ok: #1e8a57;
+  --watch: #a86e05;
+  --alert: #c2392f;
+  --info: #2f5db0;
+  --popover-shadow: 0 8px 32px rgba(20, 23, 28, 0.1);
+  --card-edge: var(--border);
 
-  --destructive: oklch(0.52 0.19 27);
-  --border: oklch(0.9 0.01 90);
-  --input: oklch(0.87 0.012 90);
-  --ring: oklch(0.55 0.09 200);
+  --background: var(--canvas);
+  --foreground: var(--text);
+  --ink: var(--text);
+  --card-foreground: var(--text);
+  --popover: var(--card);
+  --popover-foreground: var(--text);
+  --primary: var(--accent-brand);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--card-raised);
+  --secondary-foreground: var(--text);
+  --muted: var(--card-raised);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--accent-soft);
+  --accent-foreground: var(--text);
+  --destructive: var(--alert);
+  --input: var(--border);
+  --ring: var(--accent-brand);
 
-  /* Kinds of content */
-  --fact: oklch(0.43 0.09 250);
-  --fact-soft: oklch(0.957 0.022 250);
-  --interp: oklch(0.44 0.13 295);
-  --interp-soft: oklch(0.957 0.028 295);
-  --evidence: oklch(0.44 0.07 170);
-  --evidence-soft: oklch(0.955 0.025 170);
-
-  /* Things that must stay visible */
-  --uncertain: oklch(0.46 0.1 68);
-  --uncertain-soft: oklch(0.963 0.055 92);
-  --missing: oklch(0.44 0.035 250);
-  --missing-soft: oklch(0.958 0.012 250);
-  --disagree: oklch(0.43 0.14 335);
-  --disagree-soft: oklch(0.957 0.03 335);
-  /* What an uploaded photo or scan appears to show: its own colour, so it is never mistaken for a record or a diagnosis */
-  --photo: oklch(0.44 0.09 42);
-  --photo-soft: oklch(0.962 0.022 55);
-
-  /* Emergency only */
-  --urgent: oklch(0.5 0.2 27);
-  --urgent-soft: oklch(0.962 0.03 27);
+  /* Kinds of content, mapped onto the design's meanings. Colour is always paired with a word or icon. */
+  --fact: var(--info);
+  --fact-soft: color-mix(in srgb, var(--info) 12%, transparent);
+  --interp: #7a4fb5;
+  --interp-soft: color-mix(in srgb, #7a4fb5 12%, transparent);
+  --evidence: var(--ok);
+  --evidence-soft: color-mix(in srgb, var(--ok) 12%, transparent);
+  --uncertain: var(--watch);
+  --uncertain-soft: color-mix(in srgb, var(--watch) 14%, transparent);
+  --missing: var(--text-muted);
+  --missing-soft: color-mix(in srgb, var(--text-muted) 10%, transparent);
+  --disagree: var(--alert);
+  --disagree-soft: color-mix(in srgb, var(--alert) 10%, transparent);
+  --photo: var(--info);
+  --photo-soft: color-mix(in srgb, var(--info) 12%, transparent);
+  --urgent: var(--alert);
+  --urgent-soft: color-mix(in srgb, var(--alert) 12%, transparent);
 }
 
-
-/* Dark theme: the same ink-teal identity on a deep blue-green ground. Every token a screen or chart reads is set here. */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.19 0.022 225);
-  --foreground: oklch(0.93 0.01 90);
-  --ink: oklch(0.96 0.008 90);
-  --card: oklch(0.235 0.026 225);
-  --card-foreground: oklch(0.93 0.01 90);
-  --popover: oklch(0.255 0.028 225);
-  --popover-foreground: oklch(0.93 0.01 90);
+  --canvas: #14171c;
+  --card: #1b2027;
+  --card-raised: #232a33;
+  --border-strong: #5f6875;
+  --border: #2e3640;
+  --text: #eceff3;
+  --text-muted: #b4bcc6;
+  --text-faint: #7f8894;
+  --accent-brand: #2ec4b6;
+  --accent-ink: #06231f;
+  --accent-soft: rgba(46, 196, 182, 0.12);
 
-  --primary: oklch(0.78 0.1 195);
-  --primary-foreground: oklch(0.2 0.03 225);
-  --secondary: oklch(0.3 0.03 215);
-  --secondary-foreground: oklch(0.9 0.02 195);
-  --muted: oklch(0.275 0.022 225);
-  --muted-foreground: oklch(0.72 0.018 225);
-  --accent: oklch(0.32 0.045 205);
-  --accent-foreground: oklch(0.93 0.03 195);
+  --ok: #4cc38a;
+  --watch: #e5b454;
+  --alert: #f07167;
+  --info: #7fa7e8;
+  --popover-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --card-edge: transparent;
 
-  --destructive: oklch(0.7 0.17 27);
-  --border: oklch(0.34 0.02 225);
-  --input: oklch(0.38 0.022 225);
-  --ring: oklch(0.7 0.09 200);
-
-  --fact: oklch(0.78 0.09 250);
-  --fact-soft: oklch(0.29 0.04 250);
-  --interp: oklch(0.78 0.11 295);
-  --interp-soft: oklch(0.29 0.045 295);
-  --evidence: oklch(0.78 0.08 170);
-  --evidence-soft: oklch(0.29 0.035 170);
-
-  --uncertain: oklch(0.82 0.1 80);
-  --uncertain-soft: oklch(0.31 0.05 80);
-  --missing: oklch(0.76 0.03 250);
-  --missing-soft: oklch(0.28 0.02 250);
-  --disagree: oklch(0.78 0.12 335);
-  --disagree-soft: oklch(0.3 0.045 335);
-  --photo: oklch(0.8 0.09 50);
-  --photo-soft: oklch(0.3 0.04 55);
-
-  --urgent: oklch(0.72 0.18 27);
-  --urgent-soft: oklch(0.3 0.06 27);
+  --interp: #c792ea;
+  --interp-soft: color-mix(in srgb, #c792ea 14%, transparent);
 }
 .dark ::selection {
-  background: oklch(0.42 0.08 195);
-}
-.dark .paper {
-  box-shadow: 0 1px 0 oklch(0.3 0.02 225), 0 8px 24px -16px oklch(0 0 0 / 0.5);
+  background: rgba(46, 196, 182, 0.35);
 }
 
 @layer base {
@@ -183,8 +181,25 @@
   h2,
   h3 {
     @apply font-heading text-ink;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    letter-spacing: 0.01em;
     text-wrap: balance;
+  }
+  h1 {
+    line-height: 1.15;
+  }
+  h2 {
+    line-height: 1.2;
+  }
+  h3 {
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  :lang(hi) {
+    font-family: var(--font-devanagari), var(--font-sans);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
   p {
     text-wrap: pretty;
@@ -194,18 +209,27 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: oklch(0.88 0.06 195);
+    background: rgba(14, 124, 114, 0.22);
   }
 }
 
 @layer components {
-  /* Paper-like surface used for report-style content */
-  .paper {
-    @apply rounded-2xl border bg-card;
-    box-shadow: 0 1px 0 oklch(0.9 0.01 90), 0 8px 24px -16px oklch(0.3 0.03 225 / 0.18);
+  /* The flat card: one step lighter than the page, no shadow. A hairline edge in light, none in dark. */
+  .paper,
+  .surface {
+    background: var(--card);
+    border: 1px solid var(--card-edge);
+    border-radius: 1rem;
+  }
+  /* Landing hero: calm, cool dusk light over the canvas. A soft gradient stands in for photography (none is bundled). */
+  .hero-sky {
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--info) 22%, transparent), transparent 70%),
+      radial-gradient(50rem 28rem at 0% 0%, color-mix(in srgb, var(--accent-brand) 16%, transparent), transparent 70%),
+      var(--canvas);
   }
   .eyebrow {
-    @apply text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground;
+    @apply text-xs font-medium tracking-[0.01em] text-muted-foreground;
   }
   /* Dashed edge = "this is a gap", independent of colour */
   .gap-edge {

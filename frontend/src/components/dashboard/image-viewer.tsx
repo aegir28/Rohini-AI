@@ -57,7 +57,7 @@ export function ImageViewer({ spec }: { spec: VizSpec }) {
       {url ? (
         <div className="space-y-2">
           <div
-            className="relative aspect-[4/3] max-w-xl touch-none select-none overflow-hidden rounded-xl border bg-black/80"
+            className="relative aspect-[4/3] max-w-xl touch-none select-none overflow-hidden rounded-xl bg-[#14171c]"
             onWheel={(e) => setZoom((z) => clamp(z - e.deltaY * 0.002))}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -90,17 +90,17 @@ export function ImageViewer({ spec }: { spec: VizSpec }) {
               {boxes && (
                 <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
                   {boxed.map((o, i) => (
-                    <rect key={i} x={o.bbox![0]} y={o.bbox![1]} width={o.bbox![2]} height={o.bbox![3]} fill="none" stroke="#F0A04B" strokeWidth={0.006} vectorEffect="non-scaling-stroke" />
+                    <rect key={i} x={o.bbox![0]} y={o.bbox![1]} width={o.bbox![2]} height={o.bbox![3]} fill="none" stroke="var(--alert)" strokeWidth={0.006} vectorEffect="non-scaling-stroke" />
                   ))}
                 </svg>
               )}
             </div>
           </div>
           <div className="flex max-w-xl items-center gap-2">
-            <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => clamp(z - 0.5))} className="grid size-9 place-items-center rounded-full border hover:bg-muted"><Minus aria-hidden className="size-4" /></button>
+            <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => clamp(z - 0.5))} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><Minus aria-hidden className="size-4" /></button>
             <input type="range" min={MIN} max={MAX} step={0.1} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Zoom" className="flex-1" />
-            <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => clamp(z + 0.5))} className="grid size-9 place-items-center rounded-full border hover:bg-muted"><Plus aria-hidden className="size-4" /></button>
-            <button type="button" aria-label="Reset zoom" onClick={reset} className="grid size-9 place-items-center rounded-full border hover:bg-muted"><RotateCcw aria-hidden className="size-4" /></button>
+            <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => clamp(z + 0.5))} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><Plus aria-hidden className="size-4" /></button>
+            <button type="button" aria-label="Reset zoom" onClick={reset} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><RotateCcw aria-hidden className="size-4" /></button>
           </div>
         </div>
       ) : (

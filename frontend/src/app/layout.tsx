@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
+import { Inter, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 import { BRAND } from "@/config/brand";
 import { AuthProvider } from "@/features/auth/auth-context";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
@@ -8,9 +8,10 @@ import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz"] });
+// Design system fonts: Manrope for headings (500-600 only), Inter for text (400/500), Noto Sans Devanagari for Hindi.
+const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["500", "600"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500"] });
+const devanagari = Noto_Sans_Devanagari({ variable: "--font-devanagari", subsets: ["devanagari"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} — second-opinion preparation`, template: `%s · ${BRAND.name}` },
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f9f7f2",
+  themeColor: "#14171c",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // The font variables must live on <html>: `html { font-family: var(--font-sans) }` (globals.css) reads them there.
     // Declared on <body> they were undefined at <html>, the whole declaration was invalid and body text fell back to
     // the browser default serif.
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${inter.variable} ${devanagari.variable}`}>
       <body className="min-h-dvh">
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
         <a

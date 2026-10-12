@@ -43,7 +43,7 @@ export function KeyFindingsBoard({ model, onRetry, retryBusy }: { model: KeyFind
         <p
           role="status"
           data-testid="review-completion"
-          className={incomplete ? "rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950" : "text-sm text-muted-foreground"}
+          className={incomplete ? "rounded-xl border border-watch/50 bg-uncertain-soft p-3 text-sm text-foreground" : "text-sm text-muted-foreground"}
         >
           {reviews.completed} of {reviews.asked} specialist reviews completed.
           {incomplete && reviews.incomplete.length > 0 ? ` Not completed: ${reviews.incomplete.join(", ")}. They are not counted as reviews.` : ""}
@@ -59,7 +59,7 @@ export function KeyFindingsBoard({ model, onRetry, retryBusy }: { model: KeyFind
       )}
       <div className="grid gap-5 md:grid-cols-3">
         <Group title="Documented" hint="what your records say" icon={<CheckCircle2 aria-hidden className="size-4 text-primary" />} rows={documented} testId="findings-documented" />
-        <Group title="Needs attention" hint="and why" icon={<AlertTriangle aria-hidden className="size-4 text-amber-700" />} rows={attention} testId="findings-attention" />
+        <Group title="Needs attention" hint="and why" icon={<AlertTriangle aria-hidden className="size-4 text-watch" />} rows={attention} testId="findings-attention" />
         <Group title="Still unclear" hint="what could change the picture" icon={<HelpCircle aria-hidden className="size-4 text-muted-foreground" />} rows={unclear} testId="findings-unclear" />
       </div>
     </div>

@@ -115,3 +115,12 @@ Branch: committed on `develop` (authorised). See `docs/sevoai-upgrade-brief.md` 
 * **Tests**: backend unit (chart choice, language, translation fall-backs, specialist failure cases: recovered, never works, irrelevant), frontend unit (chart options, language, theme, dashboard content, animation text), pgTAP, eval harness gets `bullets_ok`.
 * **Live model run NOT done**: this sandbox has no model key (keys live only in Render), so SEVO-SYN-ACC-001 was run through the real pipeline with the scripted (fake) model. The report from that run shows: image dated before the accident, name mismatch, report lists 3 views vs the picture's 2, missing prescription, no follow-up X-ray; glucose cannot be judged. "Normal blood values" is shown by the eval fixture path (its lab sheet prints reference ranges); the golden PDF used by the scripted pipeline test prints none, so there it is correctly not claimed. Please run the fixture once on the deployed site.
 * **Honest limits**: Hindi/Hinglish wording of rules is engineer-written and not reviewed by a native speaker; translated questions come from the model and are checked only for numbers and the safety lint; the older `report.v2` written report (kept only as a fallback for runs made before this change) stays English; the image viewer shows the picture only when storage is configured, and draws boxes only when the report carries one (none yet).
+
+## Round 3 – visual restyle (design/sevoai-design.md)
+
+Visual change only; no feature, page, flow, data or API changed.
+- Tokens (dark default, light) mapped onto the existing shadcn variable names; Manrope / Inter / Noto Sans Devanagari; flat 16px cards, pill buttons and inputs, dashed drop zone, status colours only as dots, badges, chart marks and 3px left borders.
+- Landing (hero, top bar transparent → blurred card on scroll), login/signup, upload, composer, dashboard (KPI cards, themed ECharts, pill question tabs with copy), review animation (teal heartbeat on dark canvas), reduced-motion pulse.
+- Dark is now the default theme; Light / Dark / System still saved per user.
+- Notes: the hero uses a calm CSS gradient because no photograph is bundled; the app has no sidebar, so navigation is unchanged.
+- Checked at desktop and 390px mobile in dark and light; vitest 518 pass, eslint, tsc and build clean.

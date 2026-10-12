@@ -69,7 +69,7 @@ export function BodyMap({ spec }: { spec: VizSpec }) {
   return (
     <div className="flex flex-wrap items-center gap-6" data-testid="viz-body-map">
       <svg viewBox="0 0 100 108" className="h-56 w-auto" role="img" aria-label={spec.alt_text}>
-        <g fill={p.grid} stroke={p.neutral} strokeWidth={0.5} opacity={0.7}>
+        <g fill={p.raised} stroke={p.grid} strokeWidth={0.6}>
           <circle cx={50} cy={9} r={7} />
           <rect x={36} y={21} width={28} height={26} rx={4} />
           <rect x={23} y={24} width={10} height={40} rx={4} />

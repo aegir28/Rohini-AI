@@ -41,7 +41,7 @@ export function JourneyTimelineStrip({ model }: { model: TimelineModel }) {
           return (
             <g key={p.id}>
               {p.conflict ? (
-                <polygon points={`${cx},${H / 2 - 8} ${cx + 8},${H / 2} ${cx},${H / 2 + 8} ${cx - 8},${H / 2}`} className="fill-amber-300 stroke-current" strokeWidth={2} />
+                <polygon points={`${cx},${H / 2 - 8} ${cx + 8},${H / 2} ${cx},${H / 2 + 8} ${cx - 8},${H / 2}`} className="fill-watch stroke-current" strokeWidth={2} />
               ) : (
                 <circle cx={cx} cy={H / 2} r={6} strokeWidth={2} className={p.precision === "day" ? "fill-current stroke-current text-primary" : "fill-background stroke-current text-primary"} />
               )}

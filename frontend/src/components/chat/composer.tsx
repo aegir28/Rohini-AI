@@ -78,7 +78,7 @@ export function Composer({
       )}
       <form
         onSubmit={(e) => { e.preventDefault(); submit(); }}
-        className="rounded-[1.75rem] border bg-card p-2 shadow-sm transition-shadow focus-within:border-primary/50 focus-within:shadow-md"
+        className="rounded-[1.75rem] border border-border bg-card-raised p-2 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary"
       >
         {files.length > 0 && (
           <ul aria-label="Attached reports" className="flex flex-wrap gap-2 px-2 pb-1 pt-1">

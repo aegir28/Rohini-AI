@@ -17,7 +17,7 @@ export default function LoginPage() {
   }, [status, router]);
 
   return (
-    <div className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center gap-8 px-5 py-12 text-center">
+    <div className="surface mx-auto my-10 flex max-w-md flex-col items-center justify-center gap-8 px-6 py-12 text-center sm:my-16 sm:px-10">
       <title>{`Sign in · ${BRAND.name}`}</title>
       <LogoMark className="size-14" />
       <div className="space-y-3">

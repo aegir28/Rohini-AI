@@ -16,7 +16,7 @@ export function MedicationStatus({ model }: { model: MedicationModel }) {
                 <div><dt className="inline text-muted-foreground">How long: </dt><dd className="inline">{m.duration ?? "not written"}</dd></div>
                 <div><dt className="inline text-muted-foreground">Purpose: </dt><dd className="inline">{m.purposeDocumented ? m.purpose : "not written in the records"}</dd></div>
               </dl>
-              <p className={m.concern ? "mt-1 font-medium text-amber-900" : "mt-1"}>
+              <p className={m.concern ? "mt-1 font-medium text-watch" : "mt-1"}>
                 <span className="text-muted-foreground">Review: </span>
                 {m.review}
               </p>
@@ -29,7 +29,7 @@ export function MedicationStatus({ model }: { model: MedicationModel }) {
         </ul>
       ) : null}
       {model.notice && (
-        <div role="note" className="rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
+        <div role="note" className="rounded-xl border border-watch/50 bg-uncertain-soft p-3 text-sm text-foreground">
           <p>{model.notice.text}</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {model.notice.evidenceIds.slice(0, 2).map((id) => <EvidenceChip key={id} itemId={id} describes={model.notice?.text} />)}

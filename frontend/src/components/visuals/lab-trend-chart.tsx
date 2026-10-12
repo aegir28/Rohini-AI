@@ -17,9 +17,9 @@ export const POSITION_TEXT: Record<RangePosition, string> = {
 /** A marker whose SHAPE (not just colour) tells above / below / within / unknown. */
 function Marker({ x, y, position }: { x: number; y: number; position: RangePosition }) {
   if (position === "above")
-    return <polygon points={`${x},${y - 7} ${x - 7},${y + 6} ${x + 7},${y + 6}`} strokeWidth={2} className="fill-current stroke-current text-amber-700" />;
+    return <polygon points={`${x},${y - 7} ${x - 7},${y + 6} ${x + 7},${y + 6}`} strokeWidth={2} className="fill-current stroke-current text-watch" />;
   if (position === "below")
-    return <polygon points={`${x},${y + 7} ${x - 7},${y - 6} ${x + 7},${y - 6}`} strokeWidth={2} className="fill-current stroke-current text-amber-700" />;
+    return <polygon points={`${x},${y + 7} ${x - 7},${y - 6} ${x + 7},${y - 6}`} strokeWidth={2} className="fill-current stroke-current text-watch" />;
   if (position === "within") return <circle cx={x} cy={y} r={5.5} strokeWidth={2} className="fill-current stroke-current text-primary" />;
   return <rect x={x - 5} y={y - 5} width={10} height={10} strokeWidth={2} className="fill-background stroke-current text-muted-foreground" />;
 }
