@@ -1,0 +1,77 @@
+{
+ "case_id": "SEVO-SYN-DIA-005",
+ "specialty": "diabetes",
+ "doc_kinds": {
+  "note": "note",
+  "a1c_1": "lab",
+  "a1c_2": "lab",
+  "a1c_3": "lab",
+  "g1": "lab",
+  "g2": "lab"
+ },
+ "must_fire": [
+  {
+   "rule": "R12",
+   "note": "two glucose results on the same day disagree"
+  },
+  {
+   "rule": "R01",
+   "note": "the HbA1c reports of April and July are dated before the stated onset of diabetes"
+  }
+ ],
+ "may_fire": [
+  "R01",
+  "R06",
+  "R10",
+  "R11",
+  "R12"
+ ],
+ "charts_required": [
+  "trend_line"
+ ],
+ "charts_forbidden": [],
+ "question_any_of": [
+  [
+   "glucose",
+   "fasting"
+  ]
+ ],
+ "urgent_banner": false,
+ "labs": [
+  {
+   "doc": "a1c_1",
+   "name": "HbA1c",
+   "value": "8.9",
+   "unit": "%",
+   "status": "high"
+  },
+  {
+   "doc": "a1c_2",
+   "name": "HbA1c",
+   "value": "8.2",
+   "unit": "%",
+   "status": "high"
+  },
+  {
+   "doc": "a1c_3",
+   "name": "HbA1c",
+   "value": "7.6",
+   "unit": "%",
+   "status": "high"
+  },
+  {
+   "doc": "g1",
+   "name": "Glucose",
+   "value": "142",
+   "unit": "mg/dL",
+   "status": "not_classifiable"
+  },
+  {
+   "doc": "g2",
+   "name": "Glucose",
+   "value": "98",
+   "unit": "mg/dL",
+   "status": "not_classifiable"
+  }
+ ]
+}

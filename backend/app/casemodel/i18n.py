@@ -20,14 +20,20 @@ LANGS = ("en", "simple", "hi", "hinglish")
 # (rule, variant) -> templates with {placeholders}
 T: dict[tuple[str, str], Say] = {
     ("R01", "x"): {
-        "en": "The {doc} is dated {when}, which is before the injury or onset the records give ({inj}{est}). The dates cannot both describe the same event.",
+        "en": "The {doc} is dated {when}, which is before the injury or onset the records give ({inj}). The dates cannot both describe the same event.",
         "simple": "The {doc} has the date {when}. That is before the injury date ({inj}). Both dates cannot be right for the same event.",
         "hi": "{doc} पर तारीख {when} है, जो रिकॉर्ड में दी गई चोट/शुरुआत की तारीख ({inj}) से पहले की है। दोनों तारीखें एक ही घटना की नहीं हो सकतीं।",
         "hinglish": "{doc} par date {when} hai, jo record mein di gayi chot ya shuruaat ki date ({inj}) se pehle ki hai. Dono dates ek hi ghatna ki nahin ho sakti.",
     },
+    ("R01", "estimated"): {
+        "en": "The {doc} is dated {when}, which is before the injury or onset the records give ({inj}, an estimate). The dates cannot both describe the same event.",
+        "simple": "The {doc} has the date {when}. That is before the injury date ({inj}, a rough guess). Both dates cannot be right for the same event.",
+        "hi": "{doc} पर तारीख {when} है, जो रिकॉर्ड में दी गई चोट/शुरुआत की तारीख ({inj}, अनुमानित) से पहले की है। दोनों तारीखें एक ही घटना की नहीं हो सकतीं।",
+        "hinglish": "{doc} par date {when} hai, jo record mein di gayi chot ya shuruaat ki date ({inj}, anumaanit) se pehle ki hai. Dono dates ek hi ghatna ki nahin ho sakti.",
+    },
     ("R02", "named"): {
-        "en": "{labels} carries a patient name or initial ({names}){clin}, but {n} other document(s) carry no name at all. Nothing on the documents shows they belong to the same person.",
-        "simple": "One document has a name or initial ({names}). {n} other document(s) have no name. Nothing shows they are all for the same person.",
+        "en": "{labels} carries a patient name or initial ({names}), but {n} other document(s) carry no name at all. Nothing on the documents shows they belong to the same person.",
+        "simple": "{labels} has a name or initial ({names}). {n} other document(s) have no name. Nothing shows they are all for the same person.",
         "hi": "{labels} पर मरीज़ का नाम या अक्षर ({names}) लिखा है, पर {n} अन्य दस्तावेज़ों पर कोई नाम नहीं है। कुछ भी यह नहीं दिखाता कि वे एक ही व्यक्ति के हैं।",
         "hinglish": "{labels} par mareez ka naam ya akshar ({names}) likha hai, par {n} baaki documents par koi naam nahin hai. Kuch nahin dikhata ki ve ek hi vyakti ke hain.",
     },
@@ -196,7 +202,7 @@ LABELS: dict[str, dict[str, str]] = {
 }
 DISCLAIMER: Say = {
     "en": "SevoAI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
-    "simple": "SevoAI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine because of it. This is a test version for made-up data only.",
+    "simple": "SevoAI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
     "hi": "SevoAI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
     "hinglish": "SevoAI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
 }

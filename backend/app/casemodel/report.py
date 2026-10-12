@@ -20,8 +20,8 @@ from app.casemodel.viz import select_visuals
 SCHEMA = "case_report.v3"
 
 _SEEK_HELP: Say = {
-    "en": "Seek urgent care if you have chest pain, trouble breathing, heavy bleeding that does not stop, fainting, "
-    "sudden weakness or numbness, a very high fever, or the area turns pale, blue or cold. Otherwise, contact your "
+    "en": "Seek urgent care for chest pain, trouble breathing, heavy bleeding that does not stop, fainting, "
+    "sudden weakness or numbness, a very high fever, or if the area turns pale, blue or cold. Otherwise, contact your "
     "doctor if things are getting worse instead of better.",
     "simple": "Get help right away for chest pain, trouble breathing, bleeding that will not stop, fainting, sudden "
     "weakness or numbness, a very high fever, or if the area turns pale, blue or cold. Tell your doctor if things get "

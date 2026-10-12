@@ -27,7 +27,10 @@ _CONF = {"high": 0.9, "moderate": 0.7, "medium": 0.7, "low": 0.4}
 _EVENT_INJURY = re.compile(
     r"accident|injur|fall\b|fell\b|crash|collision|trauma|assault|burn|bite|sprain", re.I
 )
-_EVENT_ONSET = re.compile(r"onset|started|began|since|first noticed|diagnosed", re.I)
+_EVENT_ONSET = re.compile(
+    r"onset|started|began|since|first noticed|diagnosed|seizure|stroke|heart attack|collapse|episode|\bfit\b",
+    re.I,
+)
 _APPROX = re.compile(r"\b(approx\w*|about|around|roughly|estimated|nearly|almost|~)\b", re.I)
 _RANGE = re.compile(
     r"(?:ref(?:erence)?\.?(?:\s*range)?|normal|range)?\s*[:(\[]?\s*(?P<lo>\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(?P<hi>\d+(?:\.\d+)?)",

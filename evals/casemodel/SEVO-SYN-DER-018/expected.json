@@ -1,0 +1,51 @@
+{
+ "case_id": "SEVO-SYN-DER-018",
+ "specialty": "dermatology",
+ "doc_kinds": {
+  "note": "note",
+  "l1": "lab",
+  "l2": "lab"
+ },
+ "must_fire": [
+  {
+   "rule": "R02",
+   "note": "one document carries a name and the lab reports carry none"
+  },
+  {
+   "rule": "R12",
+   "note": "two haemoglobin results on 02 Oct disagree"
+  }
+ ],
+ "may_fire": [
+  "R02",
+  "R06",
+  "R10",
+  "R11",
+  "R12"
+ ],
+ "charts_required": [],
+ "charts_forbidden": [],
+ "question_any_of": [
+  [
+   "haemoglobin",
+   "which"
+  ]
+ ],
+ "urgent_banner": false,
+ "labs": [
+  {
+   "doc": "l1",
+   "name": "Haemoglobin",
+   "value": "12.1",
+   "unit": "g/dL",
+   "status": "normal"
+  },
+  {
+   "doc": "l2",
+   "name": "Haemoglobin",
+   "value": "15.9",
+   "unit": "g/dL",
+   "status": "normal"
+  }
+ ]
+}

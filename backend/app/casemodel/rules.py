@@ -186,11 +186,10 @@ def r01_date_order(case: CaseModel, emit: _Emit) -> None:
                 "R01",
                 say(
                     "R01",
-                    "x",
+                    "estimated" if tol else "x",
                     doc=name,
                     when=d.strftime("%d %b %Y"),
                     inj=when.strftime("%d %b %Y"),
-                    est=", an estimate" if tol else "",
                 ),
                 [doc, ev],
                 [(name, d.isoformat()), ("Injury / onset", when.isoformat())],
@@ -227,8 +226,6 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
     # One document names a person, the others name nobody: nothing links them to the same person
     if named and unnamed:
         labels = ", ".join(n.title or n.doc_type for n in named)
-        clinicians = [d for d in named if d.clinician]
-        extra = f" and a clinician ({clinicians[0].clinician})" if clinicians else ""
         emit.discrepancy(
             "R02",
             say(
@@ -236,7 +233,6 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
                 "named",
                 labels=labels,
                 names=", ".join(sorted({n.patient_name or "" for n in named})),
-                clin=extra,
                 n=str(len(unnamed)),
             ),
             [*named, *unnamed[:3]],
@@ -423,7 +419,12 @@ def r08_laterality(case: CaseModel, emit: _Emit) -> None:
     sources: list[tuple[Entity, str]] = [
         *((c, c.name) for c in case.conditions),
         *((s, s.name) for s in case.symptoms),
-        *((i, " ".join([i.body_part or "", *i.laterality, *i.findings])) for i in case.imaging),
+        *((e, e.label) for e in case.events if e.event_type in ("injury", "onset")),
+        *(
+            (i, " ".join(f"{side} {i.body_part}" for side in i.laterality if i.body_part))
+            for i in case.imaging
+        ),
+        *((i, " ".join(i.findings)) for i in case.imaging),
     ]
     for ent, text in sources:
         for part, found in docmeta.laterality_of_parts(text).items():
