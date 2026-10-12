@@ -5,11 +5,12 @@ expected is not in them. Wording never says a document or a person is wrong; it 
 the question to a clinician."""
 
 import re
+from collections.abc import Sequence
 from datetime import date, timedelta
 
 from app.casemodel import docmeta
+from app.casemodel.entities import CaseModel, Discrepancy, Entity, Gap, ImagingStudy, Observation, Severity
 from app.casemodel.i18n import Say, say
-from app.casemodel.entities import CaseModel, Discrepancy, Entity, Gap, ImagingStudy, Severity
 from app.casemodel.packs import RulePack, select
 
 RULES: dict[str, tuple[Severity, str]] = {
@@ -61,7 +62,8 @@ def _d(iso: str | None) -> date | None:
 def _split(text: "str | Say") -> tuple[str, dict[str, str]]:
     if isinstance(text, str):
         return text, {}
-    return text["en"], {k: v for k, v in text.items() if k != "en"}
+    flat: dict[str, str] = {k: str(v) for k, v in text.items()}
+    return flat["en"], {k: v for k, v in flat.items() if k != "en"}
 
 
 class _Emit:
@@ -77,7 +79,7 @@ class _Emit:
         self,
         rule: str,
         text: str | Say,
-        related: list[Entity],
+        related: Sequence[Entity],
         side: list[tuple[str, str]] | None = None,
         severity: Severity | None = None,
     ) -> None:
@@ -106,7 +108,7 @@ class _Emit:
         rule: str,
         text: str | Say,
         why: str,
-        related: list[Entity] | None = None,
+        related: Sequence[Entity] | None = None,
         severity: Severity | None = None,
     ) -> None:
         related = related or []
@@ -424,7 +426,7 @@ def r08_laterality(case: CaseModel, emit: _Emit) -> None:
         *((i, " ".join([i.body_part or "", *i.laterality, *i.findings])) for i in case.imaging),
     ]
     for ent, text in sources:
-        for part, found in docmeta.laterality_of_parts(text if ent.kind == "ImagingStudy" else text).items():
+        for part, found in docmeta.laterality_of_parts(text).items():
             for side in found:
                 sides.setdefault(part, {}).setdefault(side, []).append(ent)
     for part, by_side in sides.items():
@@ -457,7 +459,9 @@ def r09_impossible(case: CaseModel, emit: _Emit) -> None:
             )
             emit.discrepancy(
                 "R09",
-                say("R09", "x", name=o.name, value=f"{o.value or o.value_num} {o.unit or ''}".strip(), why=why),
+                say(
+                    "R09", "x", name=o.name, value=f"{o.value or o.value_num} {o.unit or ''}".strip(), why=why
+                ),
                 [o],
             )
 
@@ -465,7 +469,11 @@ def r09_impossible(case: CaseModel, emit: _Emit) -> None:
 # ── R10 ─────────────────────────────────────────────────────────────────────────────────────────────────
 def _pack_say(text: str, expect: str) -> Say:
     """The pack's own English wording, with the generic translation of the same check for the other registers."""
-    base = say("R10", expect) if expect in ("second_imaging_study", "follow_up_plan") else say("R10", "observation", text=text)
+    base = (
+        say("R10", expect)
+        if expect in ("second_imaging_study", "follow_up_plan")
+        else say("R10", "observation", text=text)
+    )
     return {**base, "en": text}
 
 
@@ -478,9 +486,15 @@ def r10_followups(case: CaseModel, emit: _Emit, packs: list[RulePack]) -> None:
             if fu.id in done:
                 continue  # the generic pack repeats a check a specific pack already made
             done.add(fu.id)
-            if fu.expect in ("second_imaging_study", "follow_up_plan") and fu.min_days_since_injury:
-                if found is None or latest is None or (latest - found[0]).days < fu.min_days_since_injury:
-                    continue
+            too_early = (
+                found is None or latest is None or (latest - found[0]).days < (fu.min_days_since_injury or 0)
+            )
+            if (
+                fu.expect in ("second_imaging_study", "follow_up_plan")
+                and fu.min_days_since_injury
+                and too_early
+            ):
+                continue
             if fu.expect == "second_imaging_study":
                 valid = [
                     s
@@ -535,11 +549,11 @@ def r11_authenticity(case: CaseModel, emit: _Emit) -> None:
 
 # ── R12 ─────────────────────────────────────────────────────────────────────────────────────────────────
 def r12_duplicates(case: CaseModel, emit: _Emit) -> None:
-    groups: dict[tuple[str, str], list] = {}
+    groups: dict[tuple[str, str], list[Observation]] = {}
     for o in case.observations:
         if o.date and o.value_num is not None:
             groups.setdefault((re.sub(r"\W+", " ", o.name.lower()).strip(), o.date), []).append(o)
-    for (name, when), obs in groups.items():
+    for (_name, when), obs in groups.items():
         values = {(o.value_num, (o.unit or "").lower()) for o in obs}
         if len(obs) > 1 and len(values) > 1:
             emit.discrepancy(

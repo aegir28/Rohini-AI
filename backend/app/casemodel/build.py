@@ -30,7 +30,7 @@ _EVENT_INJURY = re.compile(
 _EVENT_ONSET = re.compile(r"onset|started|began|since|first noticed|diagnosed", re.I)
 _APPROX = re.compile(r"\b(approx\w*|about|around|roughly|estimated|nearly|almost|~)\b", re.I)
 _RANGE = re.compile(
-    r"(?:ref(?:erence)?\.?(?:\s*range)?|normal|range)?\s*[:(\[]?\s*(?P<lo>\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(?P<hi>\d+(?:\.\d+)?)",
+    r"(?:ref(?:erence)?\.?(?:\s*range)?|normal|range)?\s*[:(\[]?\s*(?P<lo>\d+(?:\.\d+)?)\s*(?:-|\u2013|to)\s*(?P<hi>\d+(?:\.\d+)?)",
     re.I,
 )
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
@@ -176,7 +176,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     quote=quote,
                     confidence=0.95,
                     extractor="authenticity_v1",
-                    flag=flag,  # type: ignore[arg-type]
+                    flag=flag,
                     text=f'The document carries the text "{quote}".',
                 )
             )
@@ -219,7 +219,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
             case.observations.append(
                 Observation(
                     id=ids("obs"),
-                    source=src,  # type: ignore[arg-type]
+                    source=src,
                     extractor="facts_v1",
                     name=f.label,
                     value=f.value,
@@ -228,10 +228,10 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     reference_range=rng,
                     range_low=lo,
                     range_high=hi,
-                    status=status,  # type: ignore[arg-type]
+                    status=status,
                     date=f.date_iso,
                     date_precision="day" if f.date_precision == "day" else "unknown",
-                    category={"lab_result": "lab", "vital_sign": "vital"}.get(cat, "measurement"),  # type: ignore[arg-type]
+                    category={"lab_result": "lab", "vital_sign": "vital"}.get(cat, "measurement"),
                     note="Fasting status not stated: this value cannot be classified."
                     if status == "not_classifiable"
                     else None,
@@ -260,7 +260,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
             case.medications.append(
                 MedicationStatement(
                     id=ids("med"),
-                    source=src,  # type: ignore[arg-type]
+                    source=src,
                     extractor="facts_v1",
                     name=UNREADABLE if unreadable else f.label,
                     dose=" ".join(p for p in (f.value, f.unit) if p) or None,
@@ -279,14 +279,14 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     extractor="facts_v1",
                     name=f.label,
                     date=f.date_iso,
-                    **common,  # type: ignore[arg-type]
+                    **common,
                 )
             )
         elif cat == "symptom":
             case.symptoms.append(
                 Symptom(
                     id=ids("sym"),
-                    source=src,  # type: ignore[arg-type]
+                    source=src,
                     extractor="facts_v1",
                     name=f.label,
                     onset=f.date_iso or f.date_text,
@@ -360,7 +360,7 @@ def _event_from_fact(case: CaseModel, ids: _Ids, f: FactIn, src: str) -> None:
         case.events.append(
             Event(
                 id=ids("evt"),
-                source=src,  # type: ignore[arg-type]
+                source=src,
                 event_type="injury",
                 label=f.label,
                 date=f.date_iso,
@@ -376,7 +376,7 @@ def _event_from_fact(case: CaseModel, ids: _Ids, f: FactIn, src: str) -> None:
                 source=src,
                 event_type="encounter",
                 label=f.label,
-                date=f.date_iso,  # type: ignore[arg-type]
+                date=f.date_iso,
                 date_precision="day" if f.date_iso else "unknown",
                 **common,
             )
@@ -388,7 +388,7 @@ def _event_from_fact(case: CaseModel, ids: _Ids, f: FactIn, src: str) -> None:
                 source=src,
                 event_type="treatment",
                 label=f.label,
-                date=f.date_iso,  # type: ignore[arg-type]
+                date=f.date_iso,
                 date_precision="day" if f.date_iso else "unknown",
                 **common,
             )
@@ -400,7 +400,7 @@ def _event_from_fact(case: CaseModel, ids: _Ids, f: FactIn, src: str) -> None:
                 source=src,
                 event_type="onset",
                 label=f.label,
-                date=f.date_iso,  # type: ignore[arg-type]
+                date=f.date_iso,
                 date_precision="approx" if approx else "day",
                 tolerance_days=3 if approx else 0,
                 **common,

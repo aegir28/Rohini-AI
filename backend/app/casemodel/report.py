@@ -76,9 +76,9 @@ def _evidence_map(report: dict[str, Any], case: CaseModel) -> dict[str, Any]:
     ents = case.by_id()
     # a derived entity (rule output) points at its inputs: show those, too
     for i in list(wanted):
-        e = ents.get(i)
-        if e is not None and hasattr(e, "related"):
-            wanted.update(e.related)
+        parent = ents.get(i)
+        if parent is not None and hasattr(parent, "related"):
+            wanted.update(parent.related)
     out: dict[str, Any] = {}
     for i in sorted(wanted):
         e: Entity | None = ents.get(i)
@@ -166,33 +166,39 @@ def build_report(
 
     areas: dict[str, list[dict[str, Any]]] = {}
     for c in case.conditions:
-        areas.setdefault(_area(c.name), []).append(_item([c.id], t4(c.name), certainty=c.certainty, kind="condition"))
+        areas.setdefault(_area(c.name), []).append(
+            _item([c.id], t4(c.name), certainty=c.certainty, kind="condition")
+        )
     for s in case.symptoms:
         areas.setdefault(_area(s.name), []).append(_item([s.id], t4(s.name), kind="symptom"))
     for p in case.procedures:
         areas.setdefault(_area(p.name), []).append(_item([p.id], t4(p.name), kind="procedure"))
     findings = [
-        {"area": area, "items": items} for area, items in sorted(areas.items(), key=lambda kv: kv[0] == "general")
+        {"area": area, "items": items}
+        for area, items in sorted(areas.items(), key=lambda kv: kv[0] == "general")
     ]
     # `findings` is a list of areas for the page; the guard walks flat claim lists, so a flat copy is kept too
     findings_flat = [it for a in findings for it in a["items"]]
 
-    images = []
-    for s in case.imaging:
-        if not s.is_image:
-            continue
-        images.append(
-            _item(
-                [s.id],
-                t4(f"{s.modality} image" + (f" ({s.body_part})" if s.body_part else "")),
-                modality=s.modality,
-                checklist=[c.model_dump() for c in s.checklist],
-                observations=list(s.findings[:4]),
-                views=s.views,
-            )
+    images = [
+        _item(
+            [img.id],
+            t4(f"{img.modality} image" + (f" ({img.body_part})" if img.body_part else "")),
+            modality=img.modality,
+            checklist=[c.model_dump() for c in img.checklist],
+            observations=list(img.findings[:4]),
+            views=img.views,
         )
+        for img in case.imaging
+        if img.is_image
+    ]
     reports = [
-        _item([s.id], t4("; ".join(s.findings[:3]) or f"{s.modality} report"), modality=s.modality, date=s.study_date)
+        _item(
+            [s.id],
+            t4("; ".join(s.findings[:3]) or f"{s.modality} report"),
+            modality=s.modality,
+            date=s.study_date,
+        )
         for s in case.imaging
         if not s.is_image
     ]
@@ -211,7 +217,10 @@ def build_report(
     medicines = [
         _item(
             [m.id],
-            t4(("Medicine name unreadable" if m.name == UNREADABLE else m.name) + (f" {m.dose}" if m.dose else "")),
+            t4(
+                ("Medicine name unreadable" if m.name == UNREADABLE else m.name)
+                + (f" {m.dose}" if m.dose else "")
+            ),
             dose=m.dose,
             frequency=m.frequency,
             has_prescription=m.has_prescription,
@@ -239,7 +248,10 @@ def build_report(
         )
         for u in so.usual_practice
     ]
-    gaps = [_item([g.id, *g.related], _texts(g.text, g.texts), severity=g.severity, why=g.why_it_matters) for g in case.gaps]
+    gaps = [
+        _item([g.id, *g.related], _texts(g.text, g.texts), severity=g.severity, why=g.why_it_matters)
+        for g in case.gaps
+    ]
 
     def qlist(audience: str) -> list[dict[str, Any]]:
         return [
@@ -294,8 +306,20 @@ def build_report(
         "pack_note": so.pack_note,
         "labels": LABELS,
         "section_order": [
-            "summary", "alerts", "timeline", "findings", "images", "labs", "medicines", "tests",
-            "usual_practice", "specialist", "gaps", "questions", "seek_help", "disclaimer",
+            "summary",
+            "alerts",
+            "timeline",
+            "findings",
+            "images",
+            "labs",
+            "medicines",
+            "tests",
+            "usual_practice",
+            "specialist",
+            "gaps",
+            "questions",
+            "seek_help",
+            "disclaimer",
         ],
         "protection": {
             "file_output": "none",

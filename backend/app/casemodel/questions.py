@@ -13,13 +13,14 @@ evidence that triggered it and none may be accusatory (the safety guard checks).
 import re
 from dataclasses import dataclass, field
 from datetime import date
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
 from app.casemodel.concepts_bridge import stems
-from app.orchestration.concepts import group_by_meaning
 from app.casemodel.entities import CaseModel, Discrepancy, Gap
 from app.casemodel.packs import RulePack, select
+from app.orchestration.concepts import group_by_meaning
 
 PER_DOCTOR = 5
 MIN_INDEPENDENT = 2
@@ -106,7 +107,7 @@ def _fmt(iso: str | None) -> str:
 def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
     side = dict(d.side_by_side)
     ev = [d.id, *d.related[:3]]
-    base = {
+    base: dict[str, Any] = {
         "safety": _SAFETY.get(d.rule_id, 1),
         "impact": _IMPACT.get(d.rule_id, 1),
         "rule_id": d.rule_id,
@@ -144,7 +145,7 @@ def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
 
 def _from_gap(g: Gap, case: CaseModel) -> list[_Cand]:
     ev = [g.id, *g.related[:3]]
-    base = {
+    base: dict[str, Any] = {
         "safety": _SAFETY.get(g.rule_id, 1),
         "impact": _IMPACT.get(g.rule_id, 1),
         "rule_id": g.rule_id,
@@ -156,7 +157,7 @@ def _from_gap(g: Gap, case: CaseModel) -> list[_Cand]:
             "I was told medicines were prescribed, but I do not have the prescription. Could you confirm each medicine, "
             "its dose and how long I should take it, and which side effects or interactions I should watch for?"
         )
-    elif g.rule_id == "R10" and "second X-ray" in t or "X-ray" in t and "No second" in t:
+    elif (g.rule_id == "R10" and "second X-ray" in t) or ("X-ray" in t and "No second" in t):
         text = "No follow-up X-ray is in my records. Is one planned, and when, to check the position and healing?"
     elif g.rule_id == "R10" and "treatment or follow-up plan" in t:
         text = "I cannot find a written treatment and follow-up plan. What is the plan from here, and when will it be reviewed?"
