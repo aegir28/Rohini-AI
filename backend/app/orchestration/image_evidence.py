@@ -94,6 +94,16 @@ class ImageObservationOut(ModelOutput):
     confidence: Level
 
 
+class ImageMarksOut(ModelOutput):
+    """What is printed on the image itself. Never a name: only that one is there, and its first letters."""
+
+    name_present: bool = False
+    name_initials: str | None = None
+    date_text: str | None = None
+    side_marker: Literal["right", "left", "none", "unclear"] = "unclear"
+    views_visible: Annotated[int, Field(ge=1, le=8)] | None = None
+
+
 class ImageAnalysisOutput(ModelOutput):
     """The model's reading of ONE image. Observations only: no diagnosis, no advice, no measurement."""
 
@@ -104,6 +114,7 @@ class ImageAnalysisOutput(ModelOutput):
     limitations: Annotated[list[str], Field(max_length=12)]
     # Only for a photograph of a printed or written report: the text that is legible, as written.
     transcribed_text: str | None = None
+    marks: ImageMarksOut | None = None
 
 
 # ═══ What is stored ════════════════════════════════════════════════════════════════════════════════
@@ -120,6 +131,16 @@ class ImageObservation(WireModel):
     kind: Literal["observation"] = "observation"
 
 
+class ImageMarks(WireModel):
+    """Printed marks, kept in a form that holds no name: whether a name is there, its initials, the study date."""
+
+    name_present: bool = False
+    name_initials: str | None = None
+    date_text: str | None = None
+    side_marker: Literal["right", "left", "none", "unclear"] = "unclear"
+    views_visible: int | None = None
+
+
 class ImageEvidence(WireModel):
     schema_version: Literal["image_evidence.v1"] = "image_evidence.v1"
     image_id: Id  # IMG-001, IMG-002, ... in upload order
@@ -134,6 +155,7 @@ class ImageEvidence(WireModel):
     limitations: list[str]
     dropped: dict[str, int]  # observations refused by the checks, by fixed code
     transcribed: bool = False
+    marks: ImageMarks | None = None
     created_at: str | None = None
 
     @property
@@ -320,6 +342,9 @@ def validate(
         and out.transcribed_text.strip()
     )
     extra: dict[str, Any] = {"created_at": created_at} if created_at else {}
+    marks = _marks(out.marks) if out.quality.rating != "insufficient" else None
+    if marks is not None:
+        extra["marks"] = marks
     return ImageEvidence(
         **extra,
         image_id=image_id,
@@ -333,6 +358,34 @@ def validate(
         limitations=limitations,
         dropped=dropped,
         transcribed=transcribed,
+    )
+
+
+_INITIALS = re.compile(r"^[A-Za-z]{1,4}$")
+
+
+def _marks(m: ImageMarksOut | None) -> ImageMarks | None:
+    """The printed marks, cleaned: initials only (a longer string is cut to its first letters), a date only when it
+    parses as a date, and nothing at all when nothing was read."""
+    if m is None:
+        return None
+    from app.docintel.dates import parse_date
+
+    initials = None
+    if m.name_present and m.name_initials:
+        letters = "".join(re.findall(r"[A-Za-z]", m.name_initials))[:4]
+        initials = letters if _INITIALS.match(letters) else None
+    date_text = None
+    if m.date_text and parse_date(m.date_text.strip()).known:
+        date_text = m.date_text.strip()[:24]
+    if not (m.name_present or date_text or m.views_visible or m.side_marker in ("right", "left")):
+        return None
+    return ImageMarks(
+        name_present=m.name_present,
+        name_initials=initials,
+        date_text=date_text,
+        side_marker=m.side_marker,
+        views_visible=m.views_visible,
     )
 
 
@@ -423,7 +476,7 @@ async def analyze(
             code="unsupported_image_type",
             created_at=created_at,
         ), ""
-    prompt = load("image_analysis", 1)
+    prompt = load("image_analysis", 2)
     try:
         result = await gw.invoke(
             GatewayRequest(

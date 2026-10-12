@@ -1,7 +1,7 @@
 """User-facing endpoints for the n8n-orchestrated analysis: start, cancel, read the finished report."""
 
 import uuid
-from typing import Annotated, cast
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Header, Request, status
 
@@ -76,3 +76,17 @@ async def get_report(run_id: uuid.UUID, user: CurrentUserDep, request: Request) 
     if payload is None:
         raise AppError(ErrorCode.RUN_NOT_FOUND, "No report for this run yet.", status_code=404)
     return PatientReport.model_validate(payload)
+
+
+@router.get(
+    "/analysis/{run_id}/case-report",
+    response_model=dict[str, Any],
+    operation_id="getRunCaseReport",
+    summary="The case-model report (case_report.v3) of a run",
+    responses={404: {"description": "No case report for this run (yet)."}},
+)
+async def get_run_case_report(run_id: uuid.UUID, user: CurrentUserDep, request: Request) -> dict[str, Any]:
+    payload = await _starter(request).report(user, run_id, "case_report")
+    if payload is None:
+        raise AppError(ErrorCode.RUN_NOT_FOUND, "No case report for this run yet.", status_code=404)
+    return dict(payload)

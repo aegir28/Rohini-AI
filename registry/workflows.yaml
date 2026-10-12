@@ -47,6 +47,7 @@ workflows:
       - {id: interim_comparison, kind: single, handler: interim_comparison, critical: false, uses_model: true, depends_on: [interim_review, interim_assessment]}  # PASS B: own view vs every specialist's record
       - {id: personalized_questions, kind: single, handler: personalized_questions, critical: false, uses_model: true, depends_on: [interim_comparison]}
       - {id: final_report, kind: single, handler: final_report, critical: true, uses_model: true, timeout_seconds: 420, depends_on: [personalized_questions]}  # own bounded time: section rewrites inside timeouts.report_simplify_seconds
+      - {id: case_report, kind: single, handler: case_report, critical: false, depends_on: [final_report]}  # code only: the case model, rule engine, chart specs, safety guard (SEVOAI_CASE_REPORT)
 
   # The second-opinion run: the second doctor's document goes through the same intake, reading, fact and structuring
   # stages (it reads ONLY documents marked `second_opinion`), the same dynamic routing and specialist fan-out (its own

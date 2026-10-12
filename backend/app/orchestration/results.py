@@ -10,6 +10,7 @@ import logging
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -46,6 +47,7 @@ KINDS_FOR = {
     "synthesis": {"synthesis"},
     "questions": {"questions"},
     "report": {"report", "journey"},
+    "case-report": {"case_report"},
     "comparison": {"comparison"},
     "trace": {
         "case_context",
@@ -75,6 +77,7 @@ class RunResults:
     report: PatientReport | None = None
     journey: JourneyAnalysis | None = None
     comparison: Comparison | None = None
+    case_report: dict[str, Any] | None = None  # case_report.v3: plain JSON, checked by the safety guard
     # question id -> (status, note): the person's own edits, kept apart from the AI artifacts.
     states: dict[str, tuple[str, str | None]] = field(default_factory=dict)
 
@@ -112,6 +115,8 @@ def parse_results(
                     out.journey = JourneyAnalysis.model_validate(payload)
                 case "comparison":
                     out.comparison = Comparison.model_validate(payload)
+                case "case_report":
+                    out.case_report = dict(payload)
         except ValidationError:
             logger.warning("result artifact not readable", extra={"kind": kind, "code": "artifact_invalid"})
     return out

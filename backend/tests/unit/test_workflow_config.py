@@ -45,7 +45,7 @@ def index(stages: list[dict[str, Any]], sid: str) -> int:
 def test_the_committed_definitions_load_and_every_handler_exists_at_service_start() -> None:
     reg = WorkflowRegistry.from_file()
     assert set(reg.ids()) == {"case_analysis", "second_opinion"}
-    assert len(reg.get("case_analysis").stages) == 16  # a property of THIS config, not of the engine
+    assert len(reg.get("case_analysis").stages) == 17  # a property of THIS config, not of the engine
 
 
 def test_the_stage_limit_matches_the_database_and_the_wire_contract() -> None:

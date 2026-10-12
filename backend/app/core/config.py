@@ -110,6 +110,17 @@ class Settings(BaseSettings):
     # FINAL: reviewer, report, second-opinion. EXTRACT: extraction, verification, questions. VISION: images.
     # SPECIALIST: the specialist agents. ROUTER: routing aids. Each must be an enabled registry model of the
     # active provider.
+    # Feature switches for the case-model report (see PROGRESS.md). Both are read at run time.
+    #   SEVOAI_CASE_REPORT      build the case_report.v3 artifact after the report stage (default on).
+    #   SEVOAI_SPECIALIST_PLAN  "policy" keeps registry/orchestration.yaml (default); "routed" plans at most
+    #                           three routed specialists plus Medication Safety (hard cap five).
+    sevoai_case_report: bool = Field(
+        default=True, validation_alias=AliasChoices("SEVOAI_CASE_REPORT", "ADVISORAI_SEVOAI_CASE_REPORT")
+    )
+    sevoai_specialist_plan: Literal["policy", "routed"] = Field(
+        default="policy",
+        validation_alias=AliasChoices("SEVOAI_SPECIALIST_PLAN", "ADVISORAI_SEVOAI_SPECIALIST_PLAN"),
+    )
     llm_model_final: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_FINAL", "ADVISORAI_LLM_MODEL_FINAL")
     )
