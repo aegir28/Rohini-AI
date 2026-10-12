@@ -49,6 +49,24 @@ def _mark_lines(img: ImageEvidence) -> list[str]:
     return lines
 
 
+def _split_packet(pages: Sequence[str]) -> list[tuple[str, list[int]]] | None:
+    """Group the pages of a multi-page file by kind when they are plainly different documents; else None.
+
+    Consecutive pages of the same kind stay together. A page that matches no kind joins the document before it."""
+    if len(pages) < 2:
+        return None
+    kinds = [classify(p) for p in pages]
+    if len({k for k in kinds if k != "other"}) < 2:
+        return None
+    groups: list[tuple[str, list[int]]] = []
+    for i, k in enumerate(kinds):
+        if groups and (k == "other" or groups[-1][0] == k):
+            groups[-1][1].append(i)
+        else:
+            groups.append((k if k != "other" else "note", [i]))
+    return groups
+
+
 def _precision(p: str) -> str:
     return p if p in ("day", "month", "year") else ("approx" if p == "range" else "unknown")
 
@@ -62,6 +80,7 @@ def sources(
     """(documents, facts, the person's own words). Documents with no readable text and no image are left out."""
     by_doc = {i.doc_id: i for i in images if i.status == "ok"}
     docs: list[SourceDoc] = []
+    remap: dict[tuple[str, int], tuple[str, int]] = {}
     own_text = ""
     for doc_id, text in texts.items():
         pages = [p.text for p in sorted(text.pages, key=lambda p: p.page) if p.has_text_layer]
@@ -74,7 +93,7 @@ def sources(
                 SourceDoc(
                     doc_id=doc_id,
                     kind="image",
-                    pages=pages or ["\n".join(_mark_lines(img))],
+                    pages=[*pages, "\n".join(_mark_lines(img))],
                     image_type=img.image_type,
                     label=img.image_id,
                     observations=[(o.text, _CONF.get(o.confidence, 0.4)) for o in img.observations],
@@ -82,6 +101,16 @@ def sources(
             )
             continue
         body = "\n".join(pages)
+        parts = _split_packet(pages)
+        if parts is not None:
+            # One file that holds several different documents (a note, a report, a lab sheet ...): each group of
+            # pages is read as its own document, and a fact follows its page to the new document.
+            for n, (kind, numbers) in enumerate(parts, start=1):
+                sub = f"{doc_id}~{n}"
+                docs.append(SourceDoc(doc_id=sub, kind=kind, pages=[pages[i] for i in numbers]))
+                for pos, i in enumerate(numbers, start=1):
+                    remap[(doc_id, i + 1)] = (sub, pos)
+            continue
         docs.append(
             SourceDoc(doc_id=doc_id, kind=classify(body, _declared_kind(doc_types.get(doc_id))), pages=pages)
         )
@@ -112,11 +141,12 @@ def sources(
             end = d.stop.start if d.stop else None
         elif isinstance(d, LabDetail):
             label, value, unit = d.test, d.value or f.value, d.unit or f.unit
+        doc_id, page = remap.get((f.doc_id, f.page), (f.doc_id, f.page))
         out.append(
             FactIn(
                 fact_id=f.fact_id,
-                doc_id=f.doc_id,
-                page=f.page,
+                doc_id=doc_id,
+                page=page,
                 quote=f.snippet,
                 category=f.category,
                 label=label,

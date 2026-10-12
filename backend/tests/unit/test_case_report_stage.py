@@ -54,3 +54,21 @@ async def test_the_stage_is_skipped_when_the_switch_is_off(monkeypatch: pytest.M
     finally:
         monkeypatch.delenv("SEVOAI_CASE_REPORT")
         get_settings.cache_clear()
+
+
+async def test_the_fixture_run_shows_every_required_finding_as_a_short_point() -> None:
+    """SEVO-SYN-ACC-001 through the real scripted pipeline: the dashboard points the owner asked to still see."""
+    report = await _report()
+    points = " ".join(b["text"]["simple"] for b in report["bullets"]).lower()
+    assert len(report["bullets"]) <= 7
+    for needle in (
+        "dated before the injury",  # X-ray dated before the accident
+        "same person",  # name mismatch
+        "3 views",  # report lists 3 views, the picture shows 2
+        "no prescription",  # missing prescription
+        "no second x-ray",  # no follow-up X-ray
+    ):
+        assert needle in points, needle
+    assert [c["id"] for c in report["cards"]] == ["problem", "status", "discuss", "tests"]
+    assert report["lang"] == "en"
+    assert any(v["type"] == "bar_compare" for v in report["visuals"])  # 3 vs 2 views as two bars

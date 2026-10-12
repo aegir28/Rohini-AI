@@ -112,3 +112,50 @@ def test_only_verified_facts_are_used_and_the_persons_words_stay_theirs() -> Non
     _docs, fin, _own = sources([*facts, unverified], texts, types, images)
     assert "u1" not in {f.fact_id for f in fin}
     assert all(f.is_own for f in fin if f.doc_id == "own_description")
+
+
+def test_one_pdf_holding_several_documents_is_read_as_separate_documents() -> None:
+    """The fixture can be uploaded as a single multi-page PDF: a note, an X-ray report and a lab sheet."""
+    pages = [
+        "Orthopaedic Follow-up Note\nEncounter date: 11 Oct 2026\nCase history: motorcycle accident. Plan: review.",
+        "Radiology Report\nRight index finger radiographs: AP/PA, oblique and lateral views\nFindings: fracture.",
+        "Complete blood count\nHaemoglobin 14.6 g/dL (ref 13-17)\nGlucose 98 mg/dL",
+    ]
+    texts = {
+        "d1": DocumentText(
+            doc_id="d1",
+            pages=[PageText(page=i + 1, text=t, has_text_layer=True) for i, t in enumerate(pages)],
+            extractor="t",
+        )
+    }
+    fact = NormalizedFact(
+        fact_id="f1",
+        doc_id="d1",
+        page=3,
+        snippet="Haemoglobin 14.6 g/dL (ref 13-17)",
+        category="lab_result",
+        label="Haemoglobin",
+        date=parse_date("11 Oct 2026"),
+        extraction=ExtractionRecord(
+            method="static-fixture", extractor="t", provenance="verified", confidence="high"
+        ),
+        value="14.6",
+        unit="g/dL",
+    )
+    docs, facts, _ = sources([fact], texts, {}, [])
+    assert [d.kind for d in docs] == ["note", "imaging_report", "lab"]
+    assert facts[0].doc_id == "d1~3" and facts[0].page == 1  # the fact follows its page
+    case = run_rules(build_case("c", docs, facts, ""))
+    assert case.observations[0].status == "normal"  # its printed range was found on the lab page
+
+
+def test_a_single_kind_file_is_not_split() -> None:
+    texts = {
+        "d1": DocumentText(
+            doc_id="d1",
+            pages=[PageText(page=1, text="Haemoglobin 14.6 g/dL (ref 13-17)", has_text_layer=True)],
+            extractor="t",
+        )
+    }
+    docs, _, _ = sources([], texts, {}, [])
+    assert [d.doc_id for d in docs] == ["d1"]

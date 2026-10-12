@@ -62,7 +62,7 @@ def test_every_chart_point_carries_entity_ids_for_cross_filtering() -> None:
 
 def test_charts_are_chosen_from_the_shape_of_the_data() -> None:
     types = {v["type"] for v in build()["visuals"]}
-    assert ("trend_line" not in types and "donut" not in types) or True
+    assert "bar_compare" in types  # the 3 vs 2 views are compared as two bars
     kidney, _ = case_from_input(read_input(ROOT / "SEVO-SYN-KID-013" / "input.json"))
     assert "trend_line" in {v.type for v in select_visuals(kidney)}  # three dated creatinine results
     two, _ = case_from_input(read_input(ROOT / "SEVO-SYN-CAR-003" / "input.json"))

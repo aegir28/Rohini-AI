@@ -45,6 +45,7 @@ def analysis(
     quality_limits: tuple[str, ...] = (),
     classification: str = "high",
     transcribed_text: str | None = None,
+    marks: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """What the vision model returns for one image (the `ImageAnalysisOutput` shape)."""
     out: dict[str, Any] = {
@@ -56,6 +57,8 @@ def analysis(
     }
     if transcribed_text is not None:
         out["transcribed_text"] = transcribed_text
+    if marks is not None:
+        out["marks"] = marks
     return out
 
 

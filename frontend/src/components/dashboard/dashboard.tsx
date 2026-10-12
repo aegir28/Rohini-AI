@@ -251,7 +251,7 @@ function QuestionCard({ title, questions, opener }: { title: string; questions: 
   const lines = questions.map((q, i) => `${i + 1}. ${trStr(q.text, q.i18n, lang)}`);
   const text = [opener, ...lines].filter(Boolean).join("\n");
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-2xl border bg-card p-4 shadow-sm">
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="rounded-2xl border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="font-medium text-ink">{title}</h3>
         <button

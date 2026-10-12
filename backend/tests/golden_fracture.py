@@ -51,6 +51,13 @@ def golden_case() -> Case:
                 ),
             ),
             limitations=("An X-ray image needs formal reading by a doctor who reads such images.",),
+            # What is printed on the picture itself: an initial, a date before the accident, and two panels.
+            marks={
+                "name_present": True,
+                "name_initials": "M",
+                "date_text": "14-Sep-2026",
+                "views_visible": 2,
+            },
         ),
     )
     c = Case(

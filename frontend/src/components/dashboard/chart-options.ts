@@ -62,17 +62,17 @@ export function rangeBarsOption(spec: VizSpec, p: Palette, dim: Dim = never): Ra
     .reverse();
   const option: EChartsCoreOption = {
     ...base(p),
-    grid: { left: 8, right: 16, top: 12, bottom: 30, containLabel: true },
+    grid: { left: 118, right: 16, top: 12, bottom: 30 },
     xAxis: {
       type: "value",
-      min: -1,
-      max: 2,
+      min: -0.8,
+      max: 1.8,
       interval: 1,
       axisLabel: { color: p.muted, formatter: (v: number) => (v === 0 ? "low end" : v === 1 ? "high end" : "") },
       splitLine: { show: false },
       axisLine: { lineStyle: { color: p.grid } },
     },
-    yAxis: { type: "category", data: names, axisLabel: { color: p.text, width: 110, overflow: "truncate" }, axisLine: { show: false }, axisTick: { show: false } },
+    yAxis: { type: "category", data: names, axisLabel: { color: p.text, width: 104, overflow: "truncate" }, axisLine: { show: false }, axisTick: { show: false } },
     series: [
       {
         type: "scatter",
@@ -183,9 +183,9 @@ export function timelineOption(spec: VizSpec, p: Palette, dim: Dim = never): ECh
   if (!d || d.items.length < 3) return null;
   return {
     ...base(p),
-    grid: { left: 8, right: 24, top: 12, bottom: 28, containLabel: true },
+    grid: { left: 112, right: 24, top: 12, bottom: 28 },
     xAxis: { type: "time", axisLabel: { color: p.muted, hideOverlap: true }, axisLine: { lineStyle: { color: p.grid } }, splitLine: { show: false } },
-    yAxis: { type: "category", data: d.lanes, axisLabel: { color: p.text }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: true, lineStyle: { color: p.grid, opacity: 0.5 } } },
+    yAxis: { type: "category", data: d.lanes, axisLabel: { color: p.text, width: 100, overflow: "truncate" }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: true, lineStyle: { color: p.grid, opacity: 0.5 } } },
     series: [
       {
         type: "scatter",

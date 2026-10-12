@@ -52,12 +52,19 @@ lint), a diagnosis no document states, a dose or medicine name that no confident
 emergency banner (India 112) when a red-flag symptom is recorded, a missing uncertainty badge, an uncited claim, and any
 export / download / print key. Only counts and rule codes are logged, never text.
 
+## Dashboard data and language
+
+`case_report.v3` also carries `lang` (the case's language), `cards` (four summary cards), `bullets` (at most seven one-line
+points) and chart specs including `bar_compare` and `donut`. Every card, point and chart element lists the entity ids behind
+it so the page can cross-filter. `translate.py` fills Hindi / Hinglish for what rules did not already write. A multi-page
+PDF that holds several different documents is split by page kind before the case is built (`adapter.py`).
+
 ## Switches
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `SEVOAI_CASE_REPORT` | `true` | build the `case_report.v3` artifact (non-critical stage; its failure never fails a run) |
-| `SEVOAI_SPECIALIST_PLAN` | `policy` | `policy` keeps `registry/orchestration.yaml` (all enabled specialists); `routed` plans the router's top three plus Medication Safety, never more than five |
+| `SEVOAI_SPECIALIST_PLAN` | `policy` | `policy` keeps `registry/orchestration.yaml` (all 51 specialists, the default); `routed` plans the router's top three plus Medication Safety, never more than five |
 | `LLM_MODEL_FINAL` / `_EXTRACT` / `_VISION` / `_SPECIALIST` / `_ROUTER` | unset | model per role, validated against `registry/models.yaml` |
 
 ## Rule packs
