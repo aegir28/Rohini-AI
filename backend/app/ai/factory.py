@@ -62,7 +62,16 @@ def build_gateway(
     reservation_store: ReservationStore | None = None,
     daily_reader: DailySpendReader | None = None,
 ) -> AIGateway:
-    registry = ModelRegistry.from_file(settings.ai_models_file)
+    registry = ModelRegistry.from_file(settings.ai_models_file).with_role_models(
+        {
+            "FINAL": settings.llm_model_final,
+            "EXTRACT": settings.llm_model_extract,
+            "VISION": settings.llm_model_vision,
+            "SPECIALIST": settings.llm_model_specialist,
+            "ROUTER": settings.llm_model_router,
+        },
+        settings.ai_provider,
+    )
     # Belt to Settings' braces: a gateway for real data is never built unless the privacy gate is open.
     require_open(
         GateInputs(

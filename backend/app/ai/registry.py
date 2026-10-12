@@ -201,6 +201,16 @@ class ChainEntry:
     model: str | None = None
 
 
+# Which gateway tasks each deployment ROLE (`LLM_MODEL_<ROLE>`) decides. FINAL is the reviewer/report model.
+ROLE_TASKS: dict[str, tuple[str, ...]] = {
+    "FINAL": ("review", "report", "second_opinion"),
+    "EXTRACT": ("extraction", "verification", "questions"),
+    "VISION": ("image_analysis",),
+    "SPECIALIST": ("specialist",),
+    "ROUTER": ("routing_assist",),
+}
+
+
 @dataclass(frozen=True, slots=True)
 class Candidate:
     provider: str
@@ -304,6 +314,27 @@ class ModelRegistry:
 
     def get(self, model_id: str) -> ModelSpec | None:
         return self._models.get(model_id)
+
+    def with_role_models(self, roles: dict[str, str | None], default_provider: str) -> "ModelRegistry":
+        """A registry whose tasks use the model ids the deployment names per ROLE (`LLM_MODEL_*`).
+
+        `roles` maps a role (FINAL, EXTRACT, VISION, SPECIALIST, ROUTER) to a model id or None (keep the
+        registry's route). An id must be a model this registry knows, enabled, and served by the active
+        provider; anything else is a configuration error at startup, never a silent fallback."""
+        tasks = dict(self._tasks)
+        for role, model_id in roles.items():
+            if not model_id:
+                continue
+            if role not in ROLE_TASKS:
+                raise AIConfigError("llm_model_role_unknown")
+            spec = self._models.get(model_id)
+            if spec is None or not spec.enabled or spec.id.startswith(PLACEHOLDER_PREFIX):
+                raise AIConfigError(f"llm_model_{role.lower()}_not_available")
+            if spec.provider != default_provider:
+                raise AIConfigError(f"llm_model_{role.lower()}_wrong_provider")
+            for task in ROLE_TASKS[role]:
+                tasks[task] = [ChainEntry(model=model_id)]
+        return ModelRegistry(self._models, self._routes, providers=self._providers, tasks=tasks)
 
     def configured(self, provider: str) -> list[ModelSpec]:
         return [

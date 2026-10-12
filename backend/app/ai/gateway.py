@@ -471,7 +471,8 @@ class AIGateway:
         if cost:
             self.metrics.incr("cost_micro_usd", cost)
         logger.info(
-            "ai call %s model=%s tier=%d attempts=%d in=%d out=%d ms=%d request=%s run=%s node=%s",
+            "ai call %s model=%s tier=%d attempts=%d in=%d out=%d ms=%d cost_micro_usd=%s schema=%s stage=%s "
+            "request=%s run=%s node=%s",
             f"{outcome}:{cause}" if cause else outcome,  # the ledger row keeps the bare outcome
             model,
             request.tier,
@@ -479,6 +480,9 @@ class AIGateway:
             usage.input_tokens,
             usage.output_tokens,
             latency_ms,
+            "unknown" if cost is None else cost,
+            "pass" if outcome == "success" else ("fail" if "schema" in outcome else "n/a"),
+            ctx.purpose or request.task,
             ctx.request_id,
             ctx.run_id,
             ctx.node_id,
