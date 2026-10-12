@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ProfileLanguage } from "@/components/case/profile-language";
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/features/auth/auth-context";
 import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/preferences";
@@ -77,8 +78,9 @@ export default function ProfilePage() {
             </label>
           ))}
         </RadioGroup>
-        <p className="text-sm text-muted-foreground">Language: English. Hindi and Hinglish can be added later without changing the screens.</p>
       </section>
+
+      <ProfileLanguage />
 
       {prototype && (
       <section aria-labelledby="data" className="space-y-3">

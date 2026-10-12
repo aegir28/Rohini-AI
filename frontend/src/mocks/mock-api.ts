@@ -260,13 +260,25 @@ export const mockApi: AdvisorApi = {
     const code = `AC-${id.slice(2).toUpperCase()}`;
     const c: CaseSummary = {
       id, code, ownerLabel: "You (synthetic demo)", title: distinctTitle(suggestTitle(input.concern, input.intent), allCases().map((x) => x.title ?? ""), new Date(), code), ageYears: input.ageYears, sex: input.sex, concern: input.concern,
-      proposedTreatment: input.proposedTreatment || undefined, status: "awaiting_upload", scenario: input.scenario ?? "cardiology",
+      proposedTreatment: input.proposedTreatment || undefined, reportLanguage: input.reportLanguage ?? "en", status: "awaiting_upload", scenario: input.scenario ?? "cardiology",
       documentCount: 0, updatedAt: new Date().toISOString(), specialtyLabel: "New case",
     };
     store().createdCases.unshift(c);
     store().documents[id] = [];
     save();
     return c;
+  },
+
+  async setReportLanguage(caseId, language) {
+    await delay();
+    const found = allCases().find((x) => x.id === caseId);
+    if (!found) throw new Error("CASE_NOT_FOUND");
+    patchCase(caseId, { reportLanguage: language });
+    return { ...found, reportLanguage: language };
+  },
+
+  async getDocumentViewUrl() {
+    return null; // the demo has no stored pictures
   },
 
   async renameCase(caseId, title) {
@@ -333,6 +345,15 @@ export const mockApi: AdvisorApi = {
     delete store().pendingOutcome[caseId];
     patchCase(caseId, { status: "processing", runId, updatedAt: new Date().toISOString() });
     return { runId };
+  },
+
+  async resumeAnalysis(runId) {
+    await delay(200);
+    const rec = store().runs[runId];
+    if (rec) {
+      rec.startedAt = Date.now();
+      rec.outcome = "complete";
+    }
   },
 
   async getRun(runId) {

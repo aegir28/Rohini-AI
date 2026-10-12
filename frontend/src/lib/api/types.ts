@@ -11,6 +11,7 @@ import type {
   PatientReport,
   PerspectivesData,
   Question,
+  ReportLanguage,
   QuestionStatus,
   SafetyCheckResult,
   SecondOpinionState,
@@ -56,6 +57,8 @@ export interface AdvisorApi {
   /** PATCH /cases/{id}: changes only the visible name; the id, code, links and documents are untouched. */
   renameCase(caseId: string, title: string): Promise<CaseSummary>;
   deleteCase(caseId: string): Promise<void>;
+  /** PUT /cases/{id}/report-language: the language of the next report. */
+  setReportLanguage(caseId: string, language: ReportLanguage): Promise<CaseSummary>;
   safetyCheck(input: SafetyCheckInput): Promise<SafetyCheckResult>;
 
   getDocuments(caseId: string): Promise<DocumentItem[]>;
@@ -65,8 +68,12 @@ export interface AdvisorApi {
    */
   uploadDocument(caseId: string, file: { name: string; sizeKb: number; blob?: Blob }): Promise<DocumentItem>;
   removeDocument(caseId: string, docId: string): Promise<void>;
+  /** GET /cases/{id}/documents/{doc}/view-url: a short-lived address to show an X-ray or photo, or null (the demo has none). */
+  getDocumentViewUrl(caseId: string, docId: string): Promise<string | null>;
 
   startAnalysis(caseId: string): Promise<{ runId: string }>;
+  /** POST /analysis/{run}/resume: carry on a run that stopped; the steps already done are not redone. */
+  resumeAnalysis(runId: string): Promise<void>;
   getRun(runId: string): Promise<AnalysisRun | null>;
 
   getTimeline(caseId: string): Promise<TimelineData | null>;

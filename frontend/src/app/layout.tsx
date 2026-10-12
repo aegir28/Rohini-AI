@@ -4,6 +4,7 @@ import { BRAND } from "@/config/brand";
 import { AuthProvider } from "@/features/auth/auth-context";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
 import { SafetyBanner } from "@/components/layout/safety-banner";
+import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
 import "./globals.css";
 
@@ -29,8 +30,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // The font variables must live on <html>: `html { font-family: var(--font-sans) }` (globals.css) reads them there.
     // Declared on <body> they were undefined at <html>, the whole declaration was invalid and body text fell back to
     // the browser default serif.
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable}`}>
       <body className="min-h-dvh">
+        <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"

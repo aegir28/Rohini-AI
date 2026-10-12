@@ -43,7 +43,8 @@ export const VizTypeSchema = z.enum([
   "compare_slider",
   "conflict_cards",
   "status_checklist",
-  "stacked_bar",
+  "donut",
+  "bar_compare",
 ]);
 export type VizType = z.infer<typeof VizTypeSchema>;
 
@@ -58,6 +59,8 @@ export const VizSpecSchema = z.object({
   priority: z.number(),
   alt_text: z.string(),
   data: z.record(z.string(), z.unknown()),
+  /** Title and takeaway in Hindi / Hinglish, when the report was translated. */
+  i18n: z.record(z.string(), z.record(z.string(), z.string())).default({}),
 });
 export type VizSpec = z.infer<typeof VizSpecSchema>;
 
@@ -80,14 +83,30 @@ const QuestionSchema = z.object({
   evidence: z.array(z.string()),
   trigger: z.string(),
   score: z.number(),
+  /** The question in the chosen language, when it was translated. */
+  i18n: z.record(z.string(), z.string()).default({}),
 });
 export type CaseQuestion = z.infer<typeof QuestionSchema>;
+
+export const CardSchema = z.object({
+  id: z.enum(["problem", "status", "discuss", "tests"]),
+  label: Text4Schema,
+  value: z.union([z.string(), Text4Schema]).nullable(),
+  hint: Text4Schema.nullable(),
+  tone: z.enum(["neutral", "attention", "good"]),
+  entity_ids: z.array(z.string()),
+});
+export type Card = z.infer<typeof CardSchema>;
 
 const Line = z.object({ id: z.string(), text: z.string() });
 
 export const CaseReportSchema = z
   .object({
     schema_version: z.literal("case_report.v3"),
+    /** The language this report was written in. */
+    lang: z.enum(["en", "hi", "hinglish"]),
+    cards: z.array(CardSchema),
+    bullets: z.array(CaseItemSchema),
     case_id: z.string(),
     synthetic: z.boolean(),
     banner: z.string(),
@@ -105,14 +124,16 @@ export const CaseReportSchema = z
     tests: z.array(CaseItemSchema),
     usual_practice: z.array(CaseItemSchema),
     specialist: z.object({
-      who: z.array(z.object({ who: z.string(), why: z.string(), reviewed: z.boolean() })),
+      who: z.array(z.object({ who: z.string(), why: z.string(), reviewed: z.boolean(), why_i18n: z.record(z.string(), z.string()).optional() })),
       bring: z.array(z.string()),
+      bring_i18n: z.record(z.string(), z.array(z.string())).optional(),
     }),
     gaps: z.array(CaseItemSchema),
     questions: z.object({
       current: z.array(QuestionSchema),
       second: z.array(QuestionSchema),
       second_opener: z.string(),
+      second_opener_i18n: z.record(z.string(), z.string()).default({}),
     }),
     seek_help: Text4Schema,
     disclaimer: Text4Schema,
@@ -138,10 +159,15 @@ export type CaseReport = z.infer<typeof CaseReportSchema>;
 export const DoctorLineSchema = Line;
 
 /** The text to show for the person's chosen language and reading level. Anything missing falls back to English. */
-export function pick(t: Text4, lang: Lang, level: ReadingLevel): string {
+export function pick(t: Text4, lang: Lang, level: ReadingLevel = "simple"): string {
   if (lang === "hi") return t.hi || t.en;
   if (lang === "hinglish") return t.hinglish || t.en;
   return level === "simple" ? t.simple || t.en : t.en;
+}
+
+/** A plain string with optional translations (`i18n`): the chosen language when there is one, else English. */
+export function trStr(en: string, i18n: Record<string, string> | undefined, lang: Lang): string {
+  return lang === "en" ? en : (i18n?.[lang] ?? en);
 }
 
 /** True when this text was not translated, so the page can say the English is shown. */

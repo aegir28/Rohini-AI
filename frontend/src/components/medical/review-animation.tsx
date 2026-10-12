@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+
+/**
+ * The wait for a review. A soft heartbeat line crosses the screen, turns into chart bars, the bars become dashboard
+ * cards, and the loop begins again. No steps, no percentages, no timer and nothing about errors. With reduced motion
+ * it is a single soft pulse. Colours come from the theme, so it is right in light and dark.
+ */
+type Phase = "ecg" | "bars" | "cards";
+const ORDER: Phase[] = ["ecg", "bars", "cards"];
+const HOLD: Record<Phase, number> = { ecg: 3200, bars: 2300, cards: 2500 };
+
+const ECG = "M0 62 L70 62 L84 62 L94 40 L104 86 L116 14 L130 74 L140 62 L200 62 L214 62 L224 46 L234 78 L246 30 L258 68 L268 62 L400 62";
+const BARS = [34, 58, 44, 76, 52, 88, 64];
+
+export function ReviewAnimation({ ready = false }: { ready?: boolean }) {
+  const reduced = useReducedMotion();
+  const [phase, setPhase] = useState<Phase>("ecg");
+
+  useEffect(() => {
+    if (reduced || ready) return;
+    const t = setTimeout(() => setPhase((p) => ORDER[(ORDER.indexOf(p) + 1) % ORDER.length]), HOLD[phase]);
+    return () => clearTimeout(t);
+  }, [phase, reduced, ready]);
+
+  const shown: Phase = ready ? "cards" : phase;
+
+  return (
+    <div className="flex flex-col items-center gap-5 py-8" data-testid="review-animation">
+      <div aria-hidden className="relative h-40 w-full max-w-md overflow-hidden rounded-3xl border bg-card/60 sm:h-48">
+        {reduced ? (
+          <div className="grid size-full place-items-center">
+            <motion.span className="size-10 rounded-full bg-primary/70" animate={{ scale: [1, 1.25, 1], opacity: [0.6, 1, 0.6] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }} />
+          </div>
+        ) : (
+          <AnimatePresence mode="wait">
+            {shown === "ecg" && (
+              <motion.svg key="ecg" viewBox="0 0 400 124" className="absolute inset-0 size-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }}>
+                <path d="M0 62 L400 62" stroke="var(--border)" strokeWidth={1} strokeDasharray="3 5" fill="none" />
+                <motion.path d={ECG} fill="none" stroke="var(--primary)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.8, ease: "easeInOut" }} />
+                <motion.circle r={5} fill="var(--primary)" initial={{ cx: 0, cy: 62, opacity: 1 }} animate={{ cx: 400, opacity: [1, 1, 0] }} cy={62} transition={{ duration: 2.8, ease: "easeInOut" }} />
+              </motion.svg>
+            )}
+            {shown === "bars" && (
+              <motion.svg key="bars" viewBox="0 0 400 124" className="absolute inset-0 size-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }}>
+                {BARS.map((h, i) => (
+                  <motion.rect key={i} x={48 + i * 44} width={26} rx={7} fill={i % 3 === 1 ? "var(--accent-foreground)" : "var(--primary)"} initial={{ y: 62, height: 2, opacity: 0.4 }} animate={{ y: 110 - h, height: h, opacity: 1 }} transition={{ delay: i * 0.1, duration: 0.7, ease: "easeOut" }} />
+                ))}
+              </motion.svg>
+            )}
+            {shown === "cards" && (
+              <motion.div key="cards" className="absolute inset-0 grid grid-cols-2 gap-3 p-4 sm:grid-cols-4" initial={{ opacity: 0 }} animate={ready ? { opacity: 0, scale: 1.06 } : { opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }} transition={{ duration: ready ? 0.7 : 0.3 }}>
+                {[0, 1, 2, 3].map((i) => (
+                  <motion.div key={i} className="rounded-2xl border bg-background p-3" initial={{ opacity: 0, y: 16, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: i * 0.12, duration: 0.5, ease: "easeOut" }}>
+                    <span className="block h-2 w-8 rounded-full bg-muted-foreground/30" />
+                    <span className="mt-3 block h-4 w-3/4 rounded-full bg-primary/60" />
+                    <span className="mt-2 block h-2 w-1/2 rounded-full bg-muted-foreground/20" />
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        )}
+      </div>
+      <p role="status" className="flex items-center gap-2 text-muted-foreground">
+        <motion.span aria-hidden className="size-2 rounded-full bg-primary" animate={reduced ? undefined : { opacity: [0.35, 1, 0.35], scale: [0.9, 1.15, 0.9] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} />
+        Preparing your review…
+      </p>
+    </div>
+  );
+}

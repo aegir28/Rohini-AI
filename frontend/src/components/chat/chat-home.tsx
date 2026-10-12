@@ -5,13 +5,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { type FileCheck } from "@/components/case/documents";
+import { LanguagePicker } from "@/components/case/language-picker";
 import { UrgentCareScreen } from "@/components/case/urgent-care-screen";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRAND } from "@/config/brand";
-import type { SafetyCheckResult, Sex } from "@/domain/types";
+import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
+import { readDefaultLanguage, saveDefaultLanguage } from "@/features/settings/report-language";
 import { api, ApiError } from "@/lib/api";
 import { concernError, parseAge, RED_FLAGS, STARTERS } from "@/lib/chat/intake";
 import { cn } from "@/lib/utils";
@@ -39,6 +41,7 @@ export function ChatHome() {
   const [fileErrors, setFileErrors] = useState<string[]>([]);
   const [age, setAge] = useState("");
   const [sex, setSex] = useState<Sex | null>(null);
+  const [language, setLanguage] = useState<ReportLanguage>("en");
   const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [urgent, setUrgent] = useState<SafetyCheckResult | null>(null);
@@ -46,6 +49,8 @@ export function ChatHome() {
   const [uploadProblems, setUploadProblems] = useState<string[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const tail = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setLanguage(readDefaultLanguage()), []);
 
   // Keep the newest message in view, like any chat.
   useEffect(() => {
@@ -105,7 +110,8 @@ export function ChatHome() {
         setPhase("urgent");
         return;
       }
-      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears: ageNum, sex });
+      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears: ageNum, sex, reportLanguage: language });
+      saveDefaultLanguage(language);
       setCaseId(created.id);
       const problems: string[] = [];
       setProgress({ done: 0, total: staged.length });
@@ -171,7 +177,7 @@ export function ChatHome() {
               </UserMessage>
 
               <AssistantMessage>
-                <p>Thank you. {staged.length ? "I have your reports. " : ""}Two quick details so I read them correctly:</p>
+                <p>Thank you. {staged.length ? "I have your reports. " : ""}Three quick details so I read them correctly:</p>
                 {phase === "details" ? (
                   <div className="space-y-5 rounded-2xl border bg-card p-4 sm:p-5">
                     <div className="space-y-2">
@@ -192,6 +198,7 @@ export function ChatHome() {
                       />
                     </div>
                     <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={!sex && error === SEX_REQUIRED_MESSAGE} describedBy={error ? ids.err : undefined} />
+                    <LanguagePicker value={language} onChange={setLanguage} />
                     <p className="text-sm text-muted-foreground">
                       I use age and sex only to understand your reports. Your name is never part of an analysis.
                     </p>

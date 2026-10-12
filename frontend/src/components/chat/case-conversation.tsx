@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, FlaskConical, LoaderCircle } from "lucide-react";
+import { ArrowRight, FlaskConical } from "lucide-react";
 import { caseStatusLine, caseTitle } from "@/components/case/case-row";
 import { CaseTitleEditor } from "@/components/case/case-title-editor";
 import { DocumentList, type FileCheck } from "@/components/case/documents";
-import { ErrorState, LoadingState, PartialNotice } from "@/components/medical/states";
+import { ErrorState, LoadingState } from "@/components/medical/states";
 import { RunProgress } from "@/components/medical/run-progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -291,34 +291,21 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
           {stage.reviewing && (
             <AssistantMessage>
-              <p role="status" className="flex items-center gap-2">
-                <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
-                I’m reviewing your case. You can leave this page; I’ll keep going.
-              </p>
-              {run.data && <div className="rounded-2xl border bg-card p-4 sm:p-5"><RunProgress run={run.data} /></div>}
+              <p>You can leave this page. I’ll keep going.</p>
+              <div className="rounded-2xl border bg-card p-2 sm:p-4"><RunProgress run={run.data ?? { status: "running" }} /></div>
             </AssistantMessage>
           )}
 
           {stage.failed && (
             <AssistantMessage>
-              <div role="alert" className="space-y-3 rounded-2xl bg-urgent-soft p-5">
-                <h2 className="font-heading text-xl">I couldn’t finish your review</h2>
-                <p>Something went wrong while preparing your review. Nothing was lost. You can look at what happened and try again{documents.length > 0 ? ". A clearer copy of a report may help" : ""}.</p>
-                <Link href={`/cases/${caseId}/analysis`} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>See what happened</Link>
-              </div>
+              <div className="rounded-2xl border bg-card p-2 sm:p-4"><RunProgress run={{ status: "failed" }} /></div>
+              <Link href={`/cases/${caseId}/analysis`} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>Try again</Link>
             </AssistantMessage>
           )}
 
           {stage.hasResults && (
             <AssistantMessage>
               <p>Your review is ready. Here is what I found.</p>
-              {c.status === "partial" && (
-                <PartialNotice title="Some information was missing, so parts of this summary are less complete.">
-                  {run.data?.warnings.length ? (
-                    <ul className="mt-1 list-disc space-y-1 pl-4">{run.data.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
-                  ) : null}
-                </PartialNotice>
-              )}
               <SummaryCard caseId={caseId} />
               <SpecialistsCard caseId={caseId} />
               <EvidenceCard caseId={caseId} />

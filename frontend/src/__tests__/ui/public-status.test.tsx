@@ -25,11 +25,17 @@ describe("the public review status", () => {
     expect(publicReviewState(run("failed"))).toBe("needs_attention");
   });
 
-  it("shows 'Review in progress' while running and 'Report ready' only when finished", () => {
-    expect(renderToStaticMarkup(<RunProgress run={run("running")} />)).toContain("Review in progress");
+  it("shows one short line while running and 'Report ready' only when finished", () => {
+    expect(renderToStaticMarkup(<RunProgress run={run("running")} />)).toContain("Preparing your review…");
     expect(renderToStaticMarkup(<RunProgress run={run("running")} />)).not.toContain("Report ready");
     expect(renderToStaticMarkup(<RunProgress run={run("complete")} />)).toContain("Report ready");
-    expect(renderToStaticMarkup(<RunProgress run={run("failed")} />)).toContain("couldn’t finish");
+    expect(renderToStaticMarkup(<RunProgress run={run("partial")} />)).toContain("Report ready");
+  });
+
+  it("a run that stopped is never called an error: it is 'taking a little longer'", () => {
+    const html = renderToStaticMarkup(<RunProgress run={run("failed")} />);
+    expect(html).toContain("taking a little longer than usual");
+    for (const word of ["error", "failed", "couldn’t", "retry", "skipped", "specialist", "%"]) expect(html.toLowerCase()).not.toContain(word);
   });
 
   it("never shows the five internal stage labels or step notes, in any state", () => {

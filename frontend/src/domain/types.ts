@@ -94,4 +94,5 @@ export type CaseV1 = z.infer<typeof S.CaseV1Schema>;
 // ── Aggregates and inputs ────────────────────────────────
 export type CaseOverview = z.infer<typeof S.CaseOverviewSchema>;
 export type SafetyCheckResult = z.infer<typeof S.SafetyCheckResultSchema>;
+export type ReportLanguage = z.infer<typeof S.ReportLanguageSchema>;
 export type NewCaseInput = z.infer<typeof S.NewCaseInputSchema>;

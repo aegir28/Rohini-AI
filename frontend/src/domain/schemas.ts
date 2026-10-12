@@ -40,6 +40,8 @@ export const ImportanceSchema = z.enum(["high", "medium", "low"]);
 export const SexSchema = z.enum(["F", "M", "X"]);
 /** Prototype-only sample identifiers. The real backend has no scenarios. */
 export const ScenarioIdSchema = z.enum(["cardiology", "missing_info", "conflicting"]);
+/** The language a report is written in; chosen when the case starts, changeable in the profile. */
+export const ReportLanguageSchema = z.enum(["en", "hi", "hinglish"]);
 export const CaseStatusSchema = z.enum(["draft", "awaiting_upload", "processing", "complete", "partial", "failed"]);
 
 // ── Case and documents ───────────────────────────────────
@@ -63,6 +65,7 @@ export const CaseSummarySchema = z.object({
   specialtyLabel: z.string().optional(),
   /** Short patient-facing name for lists ("Knee pain"). */
   title: z.string().optional(),
+  reportLanguage: ReportLanguageSchema.optional(),
 });
 
 export const DocumentTypeSchema = z.enum(["lab", "ecg", "prescription", "discharge", "imaging", "consult", "other"]);
@@ -554,6 +557,7 @@ export const NewCaseInputSchema = z.object({
   proposedTreatment: z.string().optional(),
   ageYears: z.number().int().min(0).max(120),
   sex: SexSchema,
+  reportLanguage: ReportLanguageSchema.optional(),
   /** Prototype-only. */
   scenario: ScenarioIdSchema.optional(),
 });

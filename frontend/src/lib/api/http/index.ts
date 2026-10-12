@@ -45,11 +45,14 @@ export const ADVISOR_API_METHODS = [
   "createCase",
   "renameCase",
   "deleteCase",
+  "setReportLanguage",
+  "getDocumentViewUrl",
   "safetyCheck",
   "getDocuments",
   "uploadDocument",
   "removeDocument",
   "startAnalysis",
+  "resumeAnalysis",
   "getRun",
   "getTimeline",
   "getPerspectives",
@@ -120,6 +123,18 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     async createCase(input) {
       return decodeCaseSummary(await client.request("POST", "/cases", { body: encodeNewCase(input) }));
     },
+    async setReportLanguage(caseId, language) {
+      return decodeCaseSummary(
+        await client.request("PUT", `/cases/${enc(caseId)}/report-language`, { body: { report_language: language } }),
+      );
+    },
+    async getDocumentViewUrl(caseId, docId) {
+      const wire = await orNull(client.request("GET", `/cases/${enc(caseId)}/documents/${enc(docId)}/view-url`), [
+        "DOCUMENT_NOT_FOUND",
+        "SERVICE_UNAVAILABLE",
+      ]);
+      return wire === null ? null : z.object({ url: z.string().min(1), expires_in: z.number() }).parse(wire).url;
+    },
     async renameCase(caseId, title) {
       return decodeCaseSummary(await client.request("PATCH", `/cases/${enc(caseId)}`, { body: { title } }));
     },
@@ -149,6 +164,9 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
         headers: { "Idempotency-Key": newIdempotencyKey("analysis") },
       });
       return { runId: z.object({ run_id: z.string().min(1) }).parse(wire).run_id };
+    },
+    async resumeAnalysis(runId) {
+      await client.request("POST", `/analysis/${enc(runId)}/resume`);
     },
     async getRun(runId) {
       const wire = await orNull(client.request("GET", `/analysis/${enc(runId)}`), ["RUN_NOT_FOUND"]);

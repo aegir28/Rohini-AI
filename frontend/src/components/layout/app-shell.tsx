@@ -10,6 +10,7 @@ import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
 import { t } from "@/i18n";
 import { HistorySheet } from "./history-sheet";
+import { ThemeSwitch } from "./theme-switch";
 import { Logo } from "./logo";
 
 /** Chat screens carry their own safety line under the message box. */
@@ -47,6 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Logo href="/home" className="ml-1" />
           </div>
           <nav aria-label="Main" className="flex items-center gap-1">
+            <ThemeSwitch />
             <Link
               href="/home"
               className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"

@@ -69,9 +69,13 @@ export const ImageData = z.object({
     }),
   ),
 });
-export const Stacked = z.object({
-  parts: z.array(z.object({ label: z.string(), count: z.number(), pct: z.number() })),
+export const Donut = z.object({
+  parts: z.array(z.object({ label: z.string(), status: z.string(), count: z.number(), pct: z.number(), entity_ids: z.array(z.string()) })),
   total: z.number(),
+});
+export const Bars = z.object({
+  bars: z.array(z.object({ id: z.string(), label: z.string(), value: z.number(), entity_ids: z.array(z.string()) })),
+  unit: z.string().optional(),
 });
 export const Compare = z.object({ before_doc: z.string(), after_doc: z.string() });
 

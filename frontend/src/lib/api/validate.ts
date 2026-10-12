@@ -49,6 +49,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   getCaseOverview: CaseOverviewSchema.nullable(),
   createCase: CaseSummarySchema,
   renameCase: CaseSummarySchema,
+  setReportLanguage: CaseSummarySchema,
+  getDocumentViewUrl: z.string().nullable(),
   safetyCheck: SafetyCheckResultSchema,
   getDocuments: z.array(DocumentItemSchema),
   uploadDocument: DocumentItemSchema,

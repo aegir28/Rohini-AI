@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* The dark theme is the `.dark` class on <html>, set by the theme switch (or by the system setting). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * SevoAI design system — "Quiet Clinic"
  * Warm paper background, deep ink-teal primary, a serif voice for headings.
@@ -108,6 +111,58 @@
   /* Emergency only */
   --urgent: oklch(0.5 0.2 27);
   --urgent-soft: oklch(0.962 0.03 27);
+}
+
+
+/* Dark theme: the same ink-teal identity on a deep blue-green ground. Every token a screen or chart reads is set here. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.19 0.022 225);
+  --foreground: oklch(0.93 0.01 90);
+  --ink: oklch(0.96 0.008 90);
+  --card: oklch(0.235 0.026 225);
+  --card-foreground: oklch(0.93 0.01 90);
+  --popover: oklch(0.255 0.028 225);
+  --popover-foreground: oklch(0.93 0.01 90);
+
+  --primary: oklch(0.78 0.1 195);
+  --primary-foreground: oklch(0.2 0.03 225);
+  --secondary: oklch(0.3 0.03 215);
+  --secondary-foreground: oklch(0.9 0.02 195);
+  --muted: oklch(0.275 0.022 225);
+  --muted-foreground: oklch(0.72 0.018 225);
+  --accent: oklch(0.32 0.045 205);
+  --accent-foreground: oklch(0.93 0.03 195);
+
+  --destructive: oklch(0.7 0.17 27);
+  --border: oklch(0.34 0.02 225);
+  --input: oklch(0.38 0.022 225);
+  --ring: oklch(0.7 0.09 200);
+
+  --fact: oklch(0.78 0.09 250);
+  --fact-soft: oklch(0.29 0.04 250);
+  --interp: oklch(0.78 0.11 295);
+  --interp-soft: oklch(0.29 0.045 295);
+  --evidence: oklch(0.78 0.08 170);
+  --evidence-soft: oklch(0.29 0.035 170);
+
+  --uncertain: oklch(0.82 0.1 80);
+  --uncertain-soft: oklch(0.31 0.05 80);
+  --missing: oklch(0.76 0.03 250);
+  --missing-soft: oklch(0.28 0.02 250);
+  --disagree: oklch(0.78 0.12 335);
+  --disagree-soft: oklch(0.3 0.045 335);
+  --photo: oklch(0.8 0.09 50);
+  --photo-soft: oklch(0.3 0.04 55);
+
+  --urgent: oklch(0.72 0.18 27);
+  --urgent-soft: oklch(0.3 0.06 27);
+}
+.dark ::selection {
+  background: oklch(0.42 0.08 195);
+}
+.dark .paper {
+  box-shadow: 0 1px 0 oklch(0.3 0.02 225), 0 8px 24px -16px oklch(0 0 0 / 0.5);
 }
 
 @layer base {

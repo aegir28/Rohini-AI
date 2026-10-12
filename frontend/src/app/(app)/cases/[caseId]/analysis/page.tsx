@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowRight, ChevronRight, FastForward, RefreshCcw } from "lucide-react";
 import { PageIntro } from "@/components/layout/page-intro";
-import { EmptyState, ErrorState, LoadingState, PartialNotice } from "@/components/medical/states";
+import { EmptyState, ErrorState, LoadingState } from "@/components/medical/states";
 import { RunProgress } from "@/components/medical/run-progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useCase, useCrossReview, useRun } from "@/features/case/hooks";
@@ -57,7 +57,10 @@ export default function AnalysisPage() {
   const retry = async () => {
     setBusy(true);
     prototype?.setNextRunOutcome(caseId, "complete");
-    await api.startAnalysis(caseId);
+    // A stopped run is carried on (what was already done is kept); only a finished one is started again.
+    if (r.status === "failed") await api.resumeAnalysis(r.id);
+    else await api.startAnalysis(caseId);
+    invalidateQueries();
     setBusy(false);
   };
 
@@ -66,26 +69,18 @@ export default function AnalysisPage() {
     return (
       <>
         <PageIntro
-          title={r.status === "failed" ? "We had to stop" : "Reviewing your case"}
+          title="Reviewing your case"
           action={r.status === "running" && prototype ? <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => void prototype?.skipToResults(r.id)}><FastForward aria-hidden className="size-4" /> Skip ahead (prototype)</Button> : undefined}
         >
-          {r.status === "failed"
-            ? "Here is where things stopped, and what would help."
-            : "Usually takes a few minutes. You can leave this page. We’ll keep going."}
+          Usually takes a few minutes. You can leave this page. We’ll keep going.
         </PageIntro>
 
-        {r.status === "failed" && r.failure && (
-          <div role="alert" className="mb-10 space-y-4 rounded-3xl bg-urgent-soft p-6">
-            <h3 className="text-xl">{r.failure.title}</h3>
-            <p>{r.failure.body}</p>
-            <div className="flex flex-wrap gap-3">
-              <Button size="lg" className="rounded-2xl" onClick={retry} disabled={busy}><RefreshCcw aria-hidden data-icon="inline-start" /> Try again</Button>
-              <Link href={`${base}/documents`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-2xl")}>Look at my reports</Link>
-            </div>
+        <RunProgress run={r} />
+        {r.status === "failed" && (
+          <div className="mt-4 flex justify-center">
+            <Button size="lg" className="rounded-2xl" onClick={retry} disabled={busy}><RefreshCcw aria-hidden data-icon="inline-start" /> Try again</Button>
           </div>
         )}
-
-        <RunProgress run={r} />
         {r.status === "running" && prototype && <p className="mt-10 text-sm text-muted-foreground">Prototype: this takes about 20 seconds instead of a few minutes.</p>}
       </>
     );
@@ -95,16 +90,8 @@ export default function AnalysisPage() {
   return (
     <>
       <PageIntro title="Your analysis is ready">
-        {r.status === "partial" ? "A few things couldn’t be completed. We’ve noted them wherever they matter." : "Here’s what we looked at. Open any part when you want more detail."}
+        Here’s what we looked at. Open any part when you want more detail.
       </PageIntro>
-
-      {r.status === "partial" && (
-        <div className="mb-8">
-          <PartialNotice title="Some information was missing">
-            <ul className="mt-1 list-disc space-y-1 pl-4">{r.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
-          </PartialNotice>
-        </div>
-      )}
 
       <Link href={`${base}/report`} className={cn(buttonVariants({ size: "lg" }), bigCta)}>
         Read your report <ArrowRight aria-hidden data-icon="inline-end" />

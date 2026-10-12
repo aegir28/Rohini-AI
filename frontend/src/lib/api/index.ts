@@ -16,6 +16,7 @@ const MUTATIONS: ReadonlySet<keyof AdvisorApi> = new Set([
   "uploadDocument",
   "removeDocument",
   "startAnalysis",
+  "resumeAnalysis",
   "updateQuestion",
   "submitSecondOpinion",
 ]);
