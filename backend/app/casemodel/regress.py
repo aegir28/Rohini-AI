@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[3] / "evals" / "regressions"
 # Keys that hold ids, links or machine values, never words a person reads.
 _HIDDEN = frozenset(
     {
+        "ledger",
         "evidence_map",
         "labels",
         "evidence",

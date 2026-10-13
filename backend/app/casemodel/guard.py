@@ -321,7 +321,10 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
             remaining += item_violations(it, ctx)
     for key in ("summary_note", "pack_note"):
         if isinstance(report.get(key), str):
-            remaining += item_violations({"text": report[key], "no_evidence_needed": True}, ctx)
+            bad = item_violations({"text": report[key], "no_evidence_needed": True}, ctx)
+            if bad:  # a free-text note that cannot be fixed is left out; it never blocks the report
+                del report[key]
+                dropped[f"{key}:{bad[0]}"] = dropped.get(f"{key}:{bad[0]}", 0) + 1
     if flags and not (report["urgent"].get("show") and "112" in str(report["urgent"].get("text"))):
         remaining.append("urgent_banner_missing")
 

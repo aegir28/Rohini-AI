@@ -154,3 +154,22 @@ describe("re-analyse in the chat", () => {
     expect(isReanalyseRequest("Reanalyze please")).toBe(true);
   });
 });
+
+describe("what the review team found", () => {
+  const item = (en: string, specialist: string) => ({ text: { en, simple: en, hi: en, hinglish: en, translated: false }, evidence: ["obs_01"], badge: null, specialist, importance: "high" });
+  const withTeam = CaseReportSchema.parse({
+    ...fever,
+    team_findings: { default: [item("Her CRP is raised and has not come down.", "Infectious disease")], details: [item("The platelet count is a little low.", "Haematology")] },
+  }) as CaseReport;
+  it("puts the verified findings that matter in the simple view and the others in the details", () => {
+    const simpleHtml = renderToStaticMarkup(<Dashboard report={withTeam} caseId="c" />);
+    const detailHtml = renderToStaticMarkup(<Dashboard report={withTeam} caseId="c" checksOpen />);
+    expect(text(simpleHtml)).toContain("Her CRP is raised and has not come down. (Infectious disease)");
+    expect(text(simpleHtml)).not.toContain("platelet count is a little low");
+    expect(text(detailHtml)).toContain("The platelet count is a little low. (Haematology)");
+  });
+  it("shows nothing when the team found nothing verified", () => {
+    expect(simple).not.toContain("team-default");
+    expect(CaseReportSchema.parse(fever).team_findings).toEqual({ default: [], details: [] });
+  });
+});

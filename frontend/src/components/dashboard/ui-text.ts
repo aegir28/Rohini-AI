@@ -32,6 +32,7 @@ const T = {
   inRecords: { en: "In the records", hi: "रिकॉर्ड में है", hinglish: "Record mein hai" },
   notFound: { en: "Not found", hi: "नहीं मिला", hinglish: "Nahin mila" },
   askLabel: { en: "Ask", hi: "पूछें", hinglish: "Poochein" },
+  teamNoted: { en: "Also noticed by the review team", hi: "समीक्षा टीम ने यह भी देखा", hinglish: "Review team ne yeh bhi dekha" },
   inShort: { en: "In short", hi: "संक्षेप में", hinglish: "Sankshep mein" },
   yourSymptoms: { en: "Your symptoms", hi: "आपके लक्षण", hinglish: "Aapke lakshan" },
   doctorsConsider: { en: "What doctors usually consider", hi: "डॉक्टर आम तौर पर क्या सोचते हैं", hinglish: "Doctor aam taur par kya sochte hain" },

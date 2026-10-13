@@ -40,9 +40,11 @@ from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import build_case
 from app.casemodel.changes import what_changed
 from app.casemodel.crosscheck import reconcile
+from app.casemodel.ledger import Ledger
 from app.casemodel.lessons import prompt_block
 from app.casemodel.report import build_report as build_case_report
 from app.casemodel.rules import run_rules
+from app.casemodel.team import merge as team_merge
 from app.casemodel.translate import Translator, translate_report
 from app.core.config import get_settings
 from app.core.logging import exception_summary
@@ -2499,6 +2501,12 @@ class OrchestrationService:
         await self._store.put_artifact(
             run.id, "quality_log", "-", "quality_log.v1", "ok", {"fixes": quality_log}
         )
+        ledger_rows = built.pop(
+            "ledger", []
+        )  # the fact ledger: kept for the team merge and the administrator
+        await self._store.put_artifact(
+            run.id, "fact_ledger", "-", "fact_ledger.v1", "ok", {"entries": ledger_rows}
+        )
         # The checked English-or-chosen-language report is already complete: store it as a preview now (the owner's
         # dashboard shows its cards while the rest of the analysis runs), then translate the remaining lines.
         await self._store.put_artifact(
@@ -2516,6 +2524,7 @@ class OrchestrationService:
             built, translated = await task  # usually finished long ago: it ran while the specialists did
         else:  # this process did not start it (a restart or a resumed run): build it now
             built, translated = await self._build_case_report(run)
+        built = await self._with_team_findings(run, built)
         await self._store.put_artifact(run.id, "case_report", "-", "case_report.v3", "ok", built)
         self._report_tasks.pop(run.id, None)
         await self._name_the_case(run, built)
@@ -2563,6 +2572,27 @@ class OrchestrationService:
             )
         except Exception:  # an optional summary: a problem here is logged, never shown, never fails the run
             logger.warning("what_changed unavailable run=%s", run.id)
+
+    async def _with_team_findings(self, run: RunRecord, built: dict[str, Any]) -> dict[str, Any]:
+        """Adds what the specialists found, but only what is verified against the fact ledger (see casemodel/team.py).
+        Never fails the report: on any problem the report is kept as it is and the problem is logged for the admin."""
+        try:
+            art = await self._store.get_artifact(run.id, "fact_ledger")
+            if art is None:
+                return built
+            led = Ledger.load(list(art.payload.get("entries", [])))
+            specs = [
+                a.payload
+                for a in await self._store.list_artifacts(run.id, "specialist")
+                if a.status == "ok" and isinstance(a.payload, dict)
+            ]
+            fixes = team_merge(built, led, specs)
+            await self._store.put_artifact(
+                run.id, "quality_log", "team", "quality_log.v1", "ok", {"fixes": [f.as_dict() for f in fixes]}
+            )
+        except Exception:
+            logger.warning("team findings unavailable run=%s", run.id)
+        return built
 
     async def _interim_hints(self, run: RunRecord) -> dict[str, Any] | None:
         """What the Interim Doctor decided about this case (see AssessmentModelOutput), or None."""

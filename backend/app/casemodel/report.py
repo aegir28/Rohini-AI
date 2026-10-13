@@ -8,7 +8,20 @@ import re
 from datetime import date
 from typing import Any, cast
 
-from app.casemodel import brief, cards, docmeta, explain, grounding, profiles, quality, registries, sections
+from app.casemodel import (
+    brief,
+    cards,
+    completeness,
+    consistency,
+    docmeta,
+    explain,
+    grounding,
+    ledger,
+    profiles,
+    quality,
+    registries,
+    sections,
+)
 from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
@@ -35,6 +48,34 @@ _SEEK_HELP: Say = {
     "tez bukhar, ya us jagah ke peela, neela ya thanda padne par turant madad lein. Haalat sudharne ke bajay bigde to "
     "doctor ko batayein.",
 }
+
+
+def _verify_whole(report: dict[str, Any], case: CaseModel, source_text: str) -> list[quality.Fix]:
+    """The fact ledger, the consistency check and the completeness check, in that order. A checker that fails is logged
+    and skipped: it never fails the report, and a mismatch it cannot fix removes the line from the default view."""
+    fixes: list[quality.Fix] = []
+    try:
+        led = ledger.build_ledger(case, source_text)
+        report["ledger"] = led.dump()  # taken out by the pipeline stage and stored apart; never shown
+        fixes.append(
+            quality.Fix("ledger", "ledger", ", ".join(f"{k}={v}" for k, v in sorted(led.counts().items())))
+        )
+        fixes += ledger.enforce(report, led)
+        fixes += consistency.repair(report, case, led)
+        fixes += completeness.repair(report, case, led)
+        for v in consistency.contradictions(report, case, led):
+            fixes.append(quality.Fix("contradiction_left", v.section, v.code))
+            if v.section == "in_short":  # a line that still disagrees with the data is not shown
+                report["in_short"] = [
+                    ln
+                    for ln in report.get("in_short") or []
+                    if not re.search(
+                        r"results? (?:needs?|need) attention|has \d+ medicine", ln["text"].get("en", "")
+                    )
+                ]
+    except Exception as exc:
+        fixes.append(quality.Fix("checker_error", "verify", type(exc).__name__))
+    return fixes
 
 
 def seek_help_for(types: list[str]) -> Say:
@@ -741,6 +782,9 @@ def build_report(
     report = enforce(report, case, source_text)
     fixes += brief.enforce(report, case, source_text)  # the short-report rules, for every case
     fixes += grounding.verify(report, case, source_text)  # every shown fact checked against the data
+    fixes += _verify_whole(
+        report, case, source_text
+    )  # ledger, consistency and completeness (never fails the report)
     report["title_suggestion"] = brief.title_for(report, today)
     lead = (report["profile"]["types"] or ["general"])[0]
     if lead in ("infection", "general", "child", "skin", "mental_health") and not report[

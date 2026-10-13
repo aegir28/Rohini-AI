@@ -32,11 +32,35 @@ export function SimpleView() {
             return <PrescriptionShort key={s} />;
           case "test_cards":
             return <TestsShort key={s} />;
+          case "urgent":
+            return <TeamFindings key={s} which="default" />; // after the results, before the urgent note the dashboard places
           default:
             return null; // next steps, questions and the urgent note are placed by the dashboard itself
         }
       })}
     </div>
+  );
+}
+
+/** Verified findings of the review team: the ones that change what to understand, do or ask are in the simple view. */
+export function TeamFindings({ which }: { which: "default" | "details" }) {
+  const { report, lang } = useDashboard();
+  const items = report.team_findings[which];
+  if (!items.length) return null;
+  return (
+    <Section id={`team-${which}`} title={ui(lang, "teamNoted")}>
+      <ul className="surface space-y-3 p-4 text-base leading-snug sm:p-6" data-testid={`team-${which}`}>
+        {items.map((l, i) => (
+          <li key={i} className="flex gap-3">
+            <span aria-hidden className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
+            <span>
+              {pick(l.text, lang)}
+              {l.specialist ? <span className="text-sm text-muted-foreground"> ({l.specialist})</span> : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 

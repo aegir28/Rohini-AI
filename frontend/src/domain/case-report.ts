@@ -224,6 +224,13 @@ export const CaseReportSchema = z
     rx_status: Text4Schema.nullable().default(null),
     tests_short: z.object({ attention: z.array(LineSchema), normal_line: Text4Schema.nullable(), other_reports: z.array(LineSchema) }).default({ attention: [], normal_line: null, other_reports: [] }),
     next_steps_short: z.array(CaseItemSchema).default([]),
+    /** What the review team (specialists, Interim Doctor) found, only when verified against the fact ledger. */
+    team_findings: z
+      .object({
+        default: z.array(CaseItemSchema.extend({ specialist: z.string().optional(), importance: z.string().optional() })).default([]),
+        details: z.array(CaseItemSchema.extend({ specialist: z.string().optional(), importance: z.string().optional() })).default([]),
+      })
+      .default({ default: [], details: [] }),
     title_suggestion: z.string().default(""),
     default_words: z.number().default(0),
     prescription_cards: z.array(MedicineCardSchema).default([]),

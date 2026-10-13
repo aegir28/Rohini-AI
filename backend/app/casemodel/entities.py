@@ -25,6 +25,7 @@ class Entity(BaseModel):
     quote: str | None = None
     confidence: Annotated[float, Field(ge=0, le=1)] = 0.0
     extractor: str = "unknown"
+    fact_id: str | None = None  # the extraction fact this entity was built from (specialists cite these)
 
     @property
     def is_fact(self) -> bool:

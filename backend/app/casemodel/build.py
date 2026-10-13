@@ -245,6 +245,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
             "page": f.page,
             "quote": f.quote,
             "confidence": f.confidence,
+            "fact_id": f.fact_id,
         }
         cat = f.category
         if cat in ("lab_result", "measurement", "vital_sign"):

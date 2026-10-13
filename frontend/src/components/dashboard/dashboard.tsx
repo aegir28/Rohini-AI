@@ -8,7 +8,7 @@ import { pick, trStr } from "@/domain/case-report";
 import { cn } from "@/lib/utils";
 import { DashboardProvider, useDashboard } from "./filter";
 import { ui } from "./ui-text";
-import { NextStepsSimple, PrescriptionDetails, SimpleView, TestsDetails, UrgentHelp } from "./simple-view";
+import { NextStepsSimple, PrescriptionDetails, SimpleView, TeamFindings, TestsDetails, UrgentHelp } from "./simple-view";
 import { VisualCard } from "./visual";
 
 /** The design's motion: one ease, 40 ms stagger, cards rise 8 px. */
@@ -112,6 +112,7 @@ function Checks({ initiallyOpen }: { initiallyOpen?: boolean }) {
       {open ? (
         <div id="checks-body" className="space-y-8 sm:space-y-10" data-testid="checks-body">
           <p className="text-sm text-muted-foreground">{ui(lang, "checksNote")}</p>
+          <TeamFindings which="details" />
           <TestsDetails />
           <PrescriptionDetails />
           <Cards />
