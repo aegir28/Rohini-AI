@@ -248,18 +248,82 @@
   }
 }
 
-/* ── Print is switched off: a person's health report is shown on the website only. The page is blank with a
-   notice. This is a courtesy, not a lock: it cannot stop a screenshot or a copy of the text. ── */
+/* ── Printing: the report page has its own print view (/cases/<id>/print) on the light theme; everything marked
+   `no-print` (menus, buttons, navigation) is left out. Each download is logged by the server. ── */
+.print-light {
+  color-scheme: light;
+
+  --radius: 1rem;
+
+  --canvas: #f6f7f9;
+  --card: #ffffff;
+  --card-raised: #eef1f4;
+  --border-strong: #aeb6c0;
+  --border: #dde2e8;
+  --text: #14171c;
+  --text-muted: #4f5864;
+  --text-faint: #848d99;
+  --accent-brand: #0e7c72;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(14, 124, 114, 0.1);
+
+  --ok: #1e8a57;
+  --watch: #a86e05;
+  --alert: #c2392f;
+  --info: #2f5db0;
+  --popover-shadow: 0 8px 32px rgba(20, 23, 28, 0.1);
+  --card-edge: var(--border);
+
+  --background: var(--canvas);
+  --foreground: var(--text);
+  --ink: var(--text);
+  --card-foreground: var(--text);
+  --popover: var(--card);
+  --popover-foreground: var(--text);
+  --primary: var(--accent-brand);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--card-raised);
+  --secondary-foreground: var(--text);
+  --muted: var(--card-raised);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--accent-soft);
+  --accent-foreground: var(--text);
+  --destructive: var(--alert);
+  --input: var(--border);
+  --ring: var(--accent-brand);
+
+  /* Kinds of content, mapped onto the design's meanings. Colour is always paired with a word or icon. */
+  --fact: var(--info);
+  --fact-soft: color-mix(in srgb, var(--info) 12%, transparent);
+  --interp: #7a4fb5;
+  --interp-soft: color-mix(in srgb, #7a4fb5 12%, transparent);
+  --evidence: var(--ok);
+  --evidence-soft: color-mix(in srgb, var(--ok) 12%, transparent);
+  --uncertain: var(--watch);
+  --uncertain-soft: color-mix(in srgb, var(--watch) 14%, transparent);
+  --missing: var(--text-muted);
+  --missing-soft: color-mix(in srgb, var(--text-muted) 10%, transparent);
+  --disagree: var(--alert);
+  --disagree-soft: color-mix(in srgb, var(--alert) 10%, transparent);
+  --photo: var(--info);
+  --photo-soft: color-mix(in srgb, var(--info) 12%, transparent);
+  --urgent: var(--alert);
+  --urgent-soft: color-mix(in srgb, var(--alert) 12%, transparent);
+  background: var(--background);
+  color: var(--foreground);
+}
+
 @media print {
-  body > * {
+  .no-print,
+  [data-no-print] {
     display: none !important;
   }
-  body::before {
-    content: "Printing is turned off for this report. Please open it on the SevoAI website while signed in.";
-    display: block;
-    padding: 24mm 16mm;
-    font-size: 14pt;
-    color: #000;
+  html,
+  body {
+    background: #fff !important;
+  }
+  .surface {
+    box-shadow: none !important;
   }
 }
 

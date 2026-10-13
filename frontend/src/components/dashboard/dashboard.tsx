@@ -8,6 +8,7 @@ import { pick, trStr } from "@/domain/case-report";
 import { cn } from "@/lib/utils";
 import { DashboardProvider, useDashboard } from "./filter";
 import { ui } from "./ui-text";
+import { NextStepsSimple, SimpleView, UrgentHelp } from "./simple-view";
 import { VisualCard } from "./visual";
 
 /** The design's motion: one ease, 40 ms stagger, cards rise 8 px. */
@@ -23,7 +24,7 @@ const EDGE: Record<string, string> = { discuss: "border-l-watch", tests: "border
  * area, and the questions. Every part reads one `case_report.v3` document and is shown in the language the person chose
  * for this case, in simple words. A click on a card, a point or a chart filters the rest (click again to undo).
  */
-export function Dashboard({ report, caseId, viewerName = "Demo viewer", imageUrls = {} }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string> }) {
+export function Dashboard({ report, caseId, viewerName = "Demo viewer", imageUrls = {}, checksOpen }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string>; checksOpen?: boolean }) {
   if (report.blocked || report.guard.status === "blocked") {
     return (
       <p role="alert" className="rounded-xl border border-watch/50/40 bg-[var(--uncertain-soft)] p-4 text-sm" data-testid="case-report-blocked">
@@ -34,13 +35,13 @@ export function Dashboard({ report, caseId, viewerName = "Demo viewer", imageUrl
   return (
     <DashboardProvider report={report} caseId={caseId} imageUrls={imageUrls}>
       <MotionConfig reducedMotion="user">
-        <Body viewerName={viewerName} />
+        <Body viewerName={viewerName} checksOpen={checksOpen} />
       </MotionConfig>
     </DashboardProvider>
   );
 }
 
-function Body({ viewerName }: { viewerName: string }) {
+function Body({ viewerName, checksOpen }: { viewerName: string; checksOpen?: boolean }) {
   const { report, lang, caseId } = useDashboard();
   const watermark = `${viewerName} · ${caseId.slice(0, 8)}`;
   return (
@@ -63,24 +64,62 @@ function Body({ viewerName }: { viewerName: string }) {
             </div>
           </div>
         )}
-        <Cards />
-        <FilterBar />
-        <Understanding />
-        <Notes />
-        <Points />
-        <NextSteps />
-        <Charts />
-        <Details />
+        {!report.prescription && !report.prescription_cards.length && <Notes />}
+        <SimpleView />
+        <NextStepsSimple />
         <Questions />
+        <UrgentHelp />
+        <Checks initiallyOpen={checksOpen} />
         <footer className="space-y-2 border-t pt-6 text-sm text-muted-foreground">
-          <p className="font-medium text-foreground">{ui(lang, "seekHelp")}</p>
-          <p>{pick(report.seek_help, lang)}</p>
-          <p className="pt-2 font-medium text-foreground">{ui(lang, "important")}</p>
+          <p className="font-medium text-foreground">{ui(lang, "important")}</p>
           <p>{pick(report.disclaimer, lang)}</p>
           {report.pack_note && <p className="text-xs text-faint">{report.pack_note}</p>}
         </footer>
       </div>
     </div>
+  );
+}
+
+const CHECKS_KEY = "sevoai.showChecks";
+
+/** Everything about how SevoAI checked the case, behind one toggle that is closed by default (the choice is remembered). */
+function Checks({ initiallyOpen }: { initiallyOpen?: boolean }) {
+  const { lang } = useDashboard();
+  const [open, setOpen] = useState(() => {
+    if (initiallyOpen !== undefined) return initiallyOpen;
+    try {
+      return typeof window !== "undefined" && window.localStorage.getItem(CHECKS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const flip = () => {
+    setOpen((o) => {
+      try {
+        window.localStorage.setItem(CHECKS_KEY, o ? "0" : "1");
+      } catch {
+        /* the choice is a convenience only */
+      }
+      return !o;
+    });
+  };
+  return (
+    <section aria-label={ui(lang, "showChecks")} className="space-y-6 border-t pt-6" data-testid="checks">
+      <button type="button" onClick={flip} aria-expanded={open} aria-controls="checks-body" className="min-h-11 rounded-full border border-foreground/40 px-5 text-sm font-medium transition-colors hover:bg-foreground/5" data-testid="checks-toggle">
+        {ui(lang, open ? "hideChecks" : "showChecks")}
+      </button>
+      {open ? (
+        <div id="checks-body" className="space-y-8 sm:space-y-10" data-testid="checks-body">
+          <p className="text-sm text-muted-foreground">{ui(lang, "checksNote")}</p>
+          <Cards />
+          <FilterBar />
+          <Understanding />
+          <Points />
+          <Charts />
+          <Details />
+        </div>
+      ) : null}
+    </section>
   );
 }
 
@@ -185,35 +224,6 @@ function Notes() {
         </li>
       ))}
     </ul>
-  );
-}
-
-/** Who to see first and which tests are worth raising: decided from the whole case, each one a thing to ask about. */
-function NextSteps() {
-  const { report, lang, select, selection, matches } = useDashboard();
-  const steps = report.next_steps;
-  if (!steps.length) return null;
-  return (
-    <section aria-labelledby="next" className="space-y-3">
-      <h2 id="next" className="font-heading text-[1.75rem] font-medium text-ink">{ui(lang, "nextSteps")}</h2>
-      <ul className="space-y-2" data-testid="next-steps">
-        {steps.map((st, i) => {
-          const text = pick(st.text, lang);
-          return (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => select(text.slice(0, 40), st.evidence as string[])}
-                className={cn("surface flex w-full items-start gap-3 border-l-[3px] p-4 text-left text-base transition-colors hover:bg-card-raised", st.kind === "see_first" ? "border-l-primary" : "border-l-info", selection && !matches(st.evidence as string[]) && "opacity-40")}
-              >
-                <span aria-hidden className="tabular grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-primary">{i + 1}</span>
-                <span>{text}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 

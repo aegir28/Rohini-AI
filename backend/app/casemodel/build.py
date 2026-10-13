@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app.casemodel import checklist, docmeta, illness, labs
+from app.casemodel import checklist, docmeta, illness, labs, symptoms
 from app.casemodel.entities import (
     UNREADABLE,
     AuthenticityFlag,
@@ -388,6 +388,9 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     date_precision="day",
                 )
             )
+
+    # Symptoms from every source (complaint lines, clinical history, vitals, the person's words), merged into one each.
+    symptoms.enrich(case, docs, {did: _day(m.doc_date) for did, m in metas.items()}, own_text, ids)
 
     case.patient_concerns = [
         s.strip() for s in re.split(r"(?<=[.!?])\s+", own_text) if s.strip() and _CONCERN.search(s)

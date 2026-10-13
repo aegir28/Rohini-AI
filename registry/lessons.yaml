@@ -9,47 +9,47 @@ lessons:
   - id: L001
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: MCH, MCV and MCHC are three different blood tests with three different ranges. Use the range the laboratory printed for each one (MCH is usually 27-32 pg). Never read one test with another test's range.
+    rule: "MCH, MCV and MCHC are three different blood tests with three different ranges. Use the range the laboratory printed for each one (MCH is usually 27-32 pg). Never read one test with another test's range."
     enforced_by: backend/app/casemodel/labs.py
   - id: L002
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: Indian count units are normal, valid units - lakh/uL (= x10^5/uL), thousand/uL, cells/cumm and /cmm. Convert them before comparing; never call them an unexpected unit.
+    rule: "Indian count units are normal, valid units - lakh/uL (= x10^5/uL), thousand/uL, cells/cumm and /cmm. Convert them before comparing; never call them an unexpected unit."
     enforced_by: backend/app/casemodel/labs.py
   - id: L003
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: A value inside the range the laboratory printed is normal. Never call it impossible, unexpected or abnormal.
+    rule: "A value inside the range the laboratory printed is normal. Never call it impossible, unexpected or abnormal."
     enforced_by: backend/app/casemodel/rules.py
   - id: L004
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: The same person's name can be written with different capitals, titles (Mr, Mrs, Ms, Dr, Master, Baby), spacing or a small spelling slip, and handwritten documents carry names too. Do not report a name mismatch unless the names are really different people. Never name the same document twice in one sentence.
+    rule: "The same person's name can be written with different capitals, titles (Mr, Mrs, Ms, Dr, Master, Baby), spacing or a small spelling slip, and handwritten documents carry names too. Do not report a name mismatch unless the names are really different people. Never name the same document twice in one sentence."
     enforced_by: backend/app/casemodel/namematch.py
   - id: L005
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: A photograph of a handwritten or printed prescription is a prescription, never a scan. Its medicines (name, strength, how often, how many days), vitals, diagnosis, follow-up advice, patient name and date are part of the case; use them. A part marked UNREADABLE is unreadable - never guess it.
+    rule: "A photograph of a handwritten or printed prescription is a prescription, never a scan. Its medicines (name, strength, how often, how many days), vitals, diagnosis, follow-up advice, patient name and date are part of the case; use them. A part marked UNREADABLE is unreadable - never guess it."
     enforced_by: backend/app/orchestration/image_evidence.py
   - id: L006
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: Anything that was read from any document is in the records. Never say a medicine, test or prescription is missing from the records if any document lists it.
+    rule: "Anything that was read from any document is in the records. Never say a medicine, test or prescription is missing from the records if any document lists it."
     enforced_by: backend/app/casemodel/quality.py
   - id: L007
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: Keep only what matters for THIS case. Leave out findings and "missing record" items that do not bear on the person's problem, and name each missing item once.
+    rule: "Keep only what matters for THIS case. Leave out findings and \"missing record\" items that do not bear on the person's problem, and name each missing item once."
     enforced_by: backend/app/casemodel/quality.py
   - id: L008
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: Decide who the person should see first from the whole case, never from one word. A fever, cough or cold without warning signs starts with a general physician. Suggest a neurologist or brain imaging only when there are red-flag signs (sudden severe headache, weakness on one side, confusion, a fit, a stiff neck, loss of vision).
+    rule: "Decide who the person should see first from the whole case, never from one word. A fever, cough or cold without warning signs starts with a general physician. Suggest a neurologist or brain imaging only when there are red-flag signs (sudden severe headache, weakness on one side, confusion, a fit, a stiff neck, loss of vision)."
     enforced_by: backend/app/casemodel/advice.py
   - id: L009
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: Never say a second test (a second X-ray, a repeat scan) is missing if the first one was never done.
+    rule: "Never say a second test (a second X-ray, a repeat scan) is missing if the first one was never done."
     enforced_by: backend/app/casemodel/rules.py
   - id: L010
     case: SEVO-REG-FEVER-001
@@ -59,7 +59,7 @@ lessons:
   - id: L011
     case: SEVO-REG-FEVER-001
     applies_to: [specialist, interim_doctor]
-    rule: A summary names all the main symptoms. A count always says what it counts. No bullet is empty.
+    rule: "A summary names all the main symptoms. A count always says what it counts. No bullet is empty."
     enforced_by: backend/app/casemodel/report.py
   - id: L012
     case: SEVO-REG-FEVER-001
@@ -69,20 +69,36 @@ lessons:
   - id: L013
     case: SEVO-REG-ACC-001
     applies_to: [specialist, interim_doctor]
-    rule: A scan picture dated before the accident or illness began is an older picture. Say so once, plainly, and ask about a new scan - do not treat the old one as the current state.
+    rule: "A scan picture dated before the accident or illness began is an older picture. Say so once, plainly, and ask about a new scan - do not treat the old one as the current state."
     enforced_by: backend/app/casemodel/rules.py
   - id: L014
     case: SEVO-REG-ACC-001
     applies_to: [specialist, interim_doctor]
-    rule: Never show an internal id (IMG-001, imaging_report) or a file type. Say "your X-ray picture", "your X-ray report", "your photos".
+    rule: "Never show an internal id (IMG-001, imaging_report) or a file type. Say \"your X-ray picture\", \"your X-ray report\", \"your photos\"."
     enforced_by: backend/app/casemodel/names.py
   - id: L015
     case: SEVO-REG-ACC-001
     applies_to: [specialist, interim_doctor]
-    rule: What an AI sees in a picture is given as two to four short points in simple words, never as one long joined line.
+    rule: "What an AI sees in a picture is given as two to four short points in simple words, never as one long joined line."
     enforced_by: backend/app/casemodel/names.py
   - id: L016
     case: SEVO-REG-ACC-001
     applies_to: []
-    rule: A conflict card shows its main sentence only, without small boxes of document names and dates.
+    rule: "A conflict card shows its main sentence only, without small boxes of document names and dates."
     enforced_by: frontend/src/components/dashboard/visual.tsx
+  # ── Round 6: user feedback (symptoms, simple explanations, profiles) ──
+  - id: L017
+    case: SEVO-REG-FEVER-002
+    applies_to: [specialist, interim_doctor]
+    rule: "Find the symptoms yourself in every document (prescription \"C/O\" or complaints lines, clinical history on a report, doctor's notes, vitals such as a temperature of 101.2 F) and in the person's words. Never ask the person to list symptoms that are already in their documents. The same symptom from several places is one symptom with the longest duration."
+    enforced_by: backend/app/casemodel/symptoms.py
+  - id: L018
+    case: SEVO-REG-FEVER-001
+    applies_to: [interim_doctor]
+    rule: "Name the case type (short-term infection, injury, long-term condition, pregnancy, heart, child, skin, mental health, post-surgery) and 2-4 conditions doctors usually consider, ranked by fit, each with why it fits and what would confirm or rule it out. Decide from the whole case and every specialist, never from one keyword. Never name a rare or frightening condition unless a record points to it, and never a neurological condition without a red-flag sign. Never say \"you have\" a condition."
+    enforced_by: backend/app/casemodel/conditions.py
+  - id: L019
+    case: SEVO-REG-FEVER-001
+    applies_to: [specialist, interim_doctor]
+    rule: "Explain in words a 10 year old understands. Use the same simple line for a test or medicine every time. A prescription and a test report are explained separately. Do not give the same sections, wording or questions to every case: infection, injury and long-term cases look at different things."
+    enforced_by: registry/explanations.yaml

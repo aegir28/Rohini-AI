@@ -78,6 +78,10 @@ export interface AdminErrorReport {
   status: string;
   draft_case?: string | null;
 }
+export interface AdminFullAnalysis {
+  run_id: string;
+  artifacts: { kind: string; key: string; status: string; payload: Record<string, unknown> }[];
+}
 export interface AdminErrorStats {
   auto_corrected: { day: string; code: string; count: number }[];
   reported: { day: string; code: string; count: number }[];
@@ -133,6 +137,10 @@ export interface AdvisorApi {
   getAdminErrorStats(days: number): Promise<AdminErrorStats>;
   listAdminErrorReports(): Promise<AdminErrorReport[]>;
   adminReanalyze(caseIds: string[], mode: "quick" | "full"): Promise<Record<string, string>>;
+  /** POST /cases/{id}/report-downloads: log that the report was downloaded (case, version, person, time). `full` is admin only. */
+  logReportDownload(caseId: string, input: { runId?: string; version?: number; kind: "user" | "full" }): Promise<void>;
+  /** GET /admin/runs/{run}/full-analysis: everything stored for a run (administrators only). */
+  getAdminFullAnalysis(runId: string): Promise<AdminFullAnalysis>;
   getQuestions(caseId: string): Promise<Question[] | null>;
   updateQuestion(caseId: string, questionId: string, patch: { status?: QuestionStatus; note?: string }): Promise<Question>;
   getTrace(caseId: string, itemId: string): Promise<Trace | null>;

@@ -1,0 +1,117 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { Dashboard } from "@/components/dashboard/dashboard";
+import { PrintableReport } from "@/components/report/printable-report";
+import { CaseReportSchema, type CaseReport } from "@/domain/case-report";
+import { isReanalyseRequest } from "@/lib/chat/intent";
+import fever from "@/mocks/scenarios/case-report-fever001.json";
+import acc from "@/mocks/scenarios/case-report-acc001.json";
+
+const src = (p: string) => readFileSync(join(__dirname, "..", "..", p), "utf8");
+const feverReport = CaseReportSchema.parse(fever) as CaseReport;
+const accReport = CaseReportSchema.parse(acc) as CaseReport;
+const simple = renderToStaticMarkup(<Dashboard report={feverReport} caseId="case-fever-1234" />);
+const detailed = renderToStaticMarkup(<Dashboard report={feverReport} caseId="case-fever-1234" checksOpen />);
+const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+describe("the simple default view", () => {
+  it("shows results and outcomes in the agreed order", () => {
+    const order = ["section-in-short", "section-symptoms", "section-conditions", "section-prescription", "section-tests", "section-next", "qs", "section-urgent-help"];
+    const at = order.map((id) => simple.indexOf(id));
+    expect(at.every((n) => n >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  it("has the symptoms with durations, the possible conditions with the 'not a diagnosis' line, and no red flags for this case", () => {
+    const t = text(simple);
+    expect(t).toContain("Fever, coming and going, for about 17 days");
+    expect(t).toContain("A viral infection that is lasting longer than usual");
+    expect(t).toContain("These are possibilities to discuss with your doctor, not a diagnosis.");
+    expect(simple).not.toContain("red-flags");
+  });
+
+  it("explains the prescription and the tests separately, in plain words, with a colour dot and a word", () => {
+    const t = text(simple);
+    expect(t).toContain("An antibiotic that fights germs");
+    expect(t).toContain("It is finished");
+    expect(t).toContain("Like a smoke alarm in your body");
+    expect(simple).toContain("test-cards");
+    expect(simple).toContain("medicine-cards");
+    expect(simple).toMatch(/bg-alert/);
+  });
+
+  it("hides every analysis detail behind one toggle that is closed by default", () => {
+    expect(simple).toContain('data-testid="checks-toggle"');
+    expect(simple).toContain("Show how SevoAI checked this");
+    expect(simple).not.toContain('data-testid="checks-body"');
+    for (const detail of ["Summary", "case-visuals", "Things to discuss", "short-points", "Main problem"]) expect(simple).not.toContain(detail);
+    expect(detailed).toContain('data-testid="checks-body"');
+    expect(detailed).toContain("Hide how SevoAI checked this");
+    expect(detailed).toContain("Main problem");
+  });
+
+  it("shows nothing technical by default: no ids, no 'AI observation', no specialist names, no file words", () => {
+    const t = text(simple);
+    expect(t).not.toMatch(/\bIMG-\d+|imaging_report|\bdoc_\d+|_01\b|AI observation|specialist|\.pdf|page \d/i);
+  });
+
+  it("is short: one main colour, no chart in the default view except the simple results-at-a-glance bar", () => {
+    expect(simple).not.toContain("echarts");
+    expect(simple).toContain("tests-glance");
+  });
+
+  it("leaves a section out when it has nothing to say, and the order follows the case type", () => {
+    expect(feverReport.default_sections).toEqual(["in_short", "symptoms", "possible_conditions", "prescription", "test_cards", "next_steps", "questions", "urgent"]);
+    expect(accReport.default_sections).toContain("images");
+    const injury = renderToStaticMarkup(<Dashboard report={accReport} caseId="c-acc-1234567" />);
+    expect(injury).not.toContain("section-prescription");
+    expect(text(injury)).toContain("A broken bone that is healing");
+    expect(text(injury)).not.toMatch(/dengue|CRP/);
+  });
+
+  it("is mobile first: single column, 16px or larger text, no fixed widths", () => {
+    const view = src("components/dashboard/simple-view.tsx");
+    expect(view).not.toMatch(/text-\[(?:1[0-5]|[0-9])px\]|text-xs/);
+    expect((view.match(/text-sm/g) ?? []).length).toBeLessThanOrEqual(8); // only small labels; results and meanings are 16px or more
+    expect(view).not.toMatch(/w-\[\d+px\]|min-w-\[\d+/);
+  });
+
+  it("remembers the person's choice about the toggle", () => {
+    const code = src("components/dashboard/dashboard.tsx");
+    expect(code).toContain("sevoai.showChecks");
+    expect(code).toMatch(/localStorage\.setItem\(CHECKS_KEY/);
+  });
+});
+
+describe("the printable report", () => {
+  const html = renderToStaticMarkup(<PrintableReport report={feverReport} caseName="Fever case" version={2} generatedOn="13 October 2026" />);
+  it("carries the case name, the version, the date and the whole simple view, on the light theme", () => {
+    const t = text(html);
+    expect(html).toContain("print-light");
+    for (const s of ["Fever case", "Report v2", "13 October 2026", "In short", "Your symptoms", "What doctors usually consider", "Your prescription", "Your test reports", "What to do next", "Questions to ask", "When to get help urgently"]) expect(t).toContain(s);
+    expect(t).toContain("I have all my records from my current treatment.");
+    expect(t).toContain(feverReport.disclaimer.simple.slice(0, 30));
+    expect(html).not.toContain("full-analysis");
+  });
+  it("adds the internal review pages only for the administrator's full analysis", () => {
+    const withFull = renderToStaticMarkup(
+      <PrintableReport report={feverReport} caseName="x" version={1} generatedOn="d" full={{ run_id: "r", artifacts: [{ kind: "specialist", key: "cardiology", status: "ok", payload: { status: "ok", report: { name: "Cardiology", findings: [{ text: "A finding" }] } } }, { kind: "quality_log", key: "-", status: "ok", payload: { fixes: [] } }] }} />,
+    );
+    expect(withFull).toContain("full-analysis");
+    expect(text(withFull)).toContain("Cardiology");
+    expect(text(withFull)).toContain("A finding");
+  });
+  it("is reached from a small menu, logs the download, and is admin-gated for the full analysis", () => {
+    expect(src("components/report/report-menu.tsx")).toMatch(/useIsAdmin[\s\S]*download-full/);
+    expect(src("app/(app)/cases/[caseId]/print/page.tsx")).toContain("logReportDownload");
+    expect(src("app/(app)/cases/[caseId]/report/page.tsx")).toContain("ReportMenu");
+  });
+});
+
+describe("re-analyse in the chat", () => {
+  it("is still recognised", () => {
+    expect(isReanalyseRequest("Reanalyze please")).toBe(true);
+  });
+});

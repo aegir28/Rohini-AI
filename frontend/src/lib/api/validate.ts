@@ -78,6 +78,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   }),
   listAdminErrorReports: z.array(z.object({ id: z.string(), created_at: z.string(), mistake: z.string(), status: z.string() }).passthrough()),
   adminReanalyze: z.record(z.string(), z.string()),
+  getAdminFullAnalysis: z.object({ run_id: z.string(), artifacts: z.array(z.object({ kind: z.string(), key: z.string(), status: z.string(), payload: z.record(z.string(), z.unknown()) })) }),
   getQuestions: z.array(QuestionSchema).nullable(),
   updateQuestion: QuestionSchema,
   getTrace: TraceSchema.nullable(),

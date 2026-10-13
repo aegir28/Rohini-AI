@@ -3,10 +3,12 @@ id: SEVO-REG-ACC-001
 title: Finger fracture after a motorcycle accident, X-ray picture dated before the accident
 reported: 2026-10-11
 input: ../../casemodel/SEVO-SYN-ACC-001/input.json
-lessons: [L013, L014, L015, L016]
+lessons: [L013, L014, L015, L016, L018, L019]
 today: "2026-10-12"
 languages: [en]
 expected:
+  - {id: injury_case_type, any: ["an injury"], where: case_types}
+  - {id: injury_conditions, any: ["broken bone", "injury"], where: conditions}
   - {id: image_dated_before_accident, any: ["dated before the injury", "before the injury"], where: bullets}
   - {id: name_mismatch_shown, any: ["same person"], where: bullets}
   - {id: three_vs_two_views, any: ["3 views"], where: bullets}

@@ -20,9 +20,13 @@ const spec = (type: VizSpec["type"], data: Record<string, unknown>, extra: Parti
 
 describe("the dashboard", () => {
   const html = renderToStaticMarkup(<Dashboard report={report} caseId="case-1234567890" viewerName="Test Viewer" />);
+  const opened = renderToStaticMarkup(<Dashboard report={report} caseId="case-1234567890" viewerName="Test Viewer" checksOpen />);
 
-  it("has a top row of four summary cards: main problem, status, items to discuss, tests pending", () => {
-    for (const label of ["Main problem", "Status", "Items to discuss", "Tests pending"]) expect(html).toContain(label);
+  it("keeps the four summary cards (main problem, status, items to discuss, tests pending) behind the checks toggle", () => {
+    for (const label of ["Main problem", "Status", "Items to discuss", "Tests pending"]) {
+      expect(html).not.toContain(label);
+      expect(opened).toContain(label);
+    }
     expect(report.cards.map((c) => c.id)).toEqual(["problem", "status", "discuss", "tests"]);
   });
 
@@ -51,7 +55,7 @@ describe("the dashboard", () => {
     expect(html).not.toContain("Doctor view");
     for (const word of ["हिन्दी", "Hinglish", "Detailed", "Simple (age", "imaging report ·", "IMG-002 · p."]) expect(html).not.toContain(word);
     expect(html).not.toMatch(/Show the source/);
-    expect(html).not.toMatch(/download|\.pdf|export/i);
+    expect(html).not.toMatch(/\.pdf|export/i);
   });
 
   it("keeps the AI-observation badge text available for image items and the urgent banner for red flags", () => {
@@ -65,9 +69,11 @@ describe("the dashboard", () => {
     expect(out).not.toContain("safety");
   });
 
-  it("has a watermark and no print or export hook", () => {
+  it("has a light watermark, and printing is allowed (the print view is on the light theme)", () => {
     expect(html).toContain("Test Viewer");
-    expect(src("app/globals.css")).toMatch(/@media print[\s\S]*body > \*[\s\S]*display: none/);
+    const css = src("app/globals.css");
+    expect(css).not.toMatch(/@media print[\s\S]*body > \*[\s\S]*display: none/);
+    expect(css).toContain(".print-light");
   });
 });
 
@@ -85,7 +91,8 @@ describe("the report is written in the language chosen for the case", () => {
   it("renders a Hindi report in Hindi", () => {
     const hi = { ...report, lang: "hi" as const };
     const html = renderToStaticMarkup(<Dashboard report={hi} caseId="c" />);
-    expect(html).toContain("मुख्य समस्या");
+    expect(html).toContain("संक्षेप में");
+    expect(html).toContain("आपके लक्षण");
     expect(html).toContain("पूछने के सवाल");
   });
 

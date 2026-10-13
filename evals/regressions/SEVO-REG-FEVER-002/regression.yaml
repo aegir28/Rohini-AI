@@ -1,0 +1,22 @@
+# SEVO-REG-FEVER-002: the same fever case when the person types NOTHING. SevoAI must find the symptoms itself, in the
+# prescription's "C/O" line (cough x 3/7 = 3 days, body ache, cold), the lab report's clinical history ("Fever, day 4") and
+# the temperature of 101.2 F, and read the written diagnosis "URTI" in plain words. Reported 2026-10-13 (user feedback).
+id: SEVO-REG-FEVER-002
+title: Fever case with no typed symptoms - symptoms and the written diagnosis come from the documents
+reported: 2026-10-13
+lessons: [L017, L018, L019]
+today: "2026-10-12"
+languages: [en]
+expected:
+  - {id: symptoms_from_documents, any: ["fever", "cough", "body ache"], all_of: true, where: symptoms}
+  - {id: fever_since_onset, any: ["about 17 days"], where: symptoms}
+  - {id: cough_duration_from_shorthand, any: ["3 days"], where: symptoms}
+  - {id: urti_in_plain_words, any: ["infection of the nose and throat"], where: prescription}
+  - {id: symptoms_still_fit, any: ["still fit this"], where: prescription}
+  - {id: conditions_named, any: ["viral infection"], where: conditions}
+  - {id: temperature_fever_word, any: ["fever"], where: prescription}
+forbidden:
+  - {id: asks_for_symptoms, pattern: "(tell|list|describe|write)[^.?]{0,30}(your )?symptoms|what symptoms"}
+  - {id: neurologist, pattern: "neurolog|brain imaging"}
+  - {id: you_have_diagnosis, pattern: "\\byou (have|are suffering from) [^.]{0,30}(infection|dengue|pneumonia|disease)"}
+  - {id: internal_id, pattern: "\\bIMG-\\d+|imaging_report|\\bdoc_\\d+|_01\\b|own_description"}

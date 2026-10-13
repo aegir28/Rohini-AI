@@ -145,3 +145,14 @@ Visual change only; no feature, page, flow, data or API changed.
 - Re-analyse (quick/full, note, versions, "What changed"), admin batch re-analysis.
 - Prompts changed with new versions: image_analysis v3, interim_assessment v2.
 - **Not done**: no live model run (no key in this sandbox); the fever case is a synthetic reproduction.
+
+
+## Round 6 - user feedback: symptoms, simple explanations, download, simple view, the right analysis
+
+- Symptoms found by SevoAI in every source (symptoms.py + registry/abbreviations.yaml); "What doctors usually consider" (Interim Doctor prompt v3, code baseline, guard blocks "you have X").
+- Separate "Your prescription" and "Your test reports" cards with reviewed plain-language lines (registry/explanations.yaml, EN/HI/Hinglish).
+- Analysis profiles per item and per case type (registry/analysis_profiles.yaml, casemodel/profiles.py); specialists are told the case type.
+- Simple default report view; details behind one remembered toggle; mobile first.
+- Report download via a print view + audit log (`report_downloads`, migration 20261021000001); admin-only full analysis; the old print block is gone.
+- New regression cases FEVER-002 and DM-001, lessons L017-L019, tests on both sides. docs/mistake-learning.md has the Round 6 table.
+- Not done: no live model run (no key in the sandbox).

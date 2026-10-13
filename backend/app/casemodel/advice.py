@@ -341,6 +341,54 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
                 ["an infection with fever or cough"],
             )
         )
+    _long_term(case, adv)
     for sg in adv.suggestions:
         sg.name = _NAMES.get(sg.id, "")
     return adv
+
+
+def _long_term(case: CaseModel, adv: Advice) -> None:
+    """Questions for a long-term sugar problem: the trend of the repeated HbA1c and the yearly complication checks."""
+    from app.casemodel import glossary
+
+    a1c = sorted(
+        (
+            o
+            for o in case.observations
+            if o.value_num is not None and o.date and glossary.match("tests", o.name) == "hba1c"
+        ),
+        key=lambda o: o.date or "",
+    )
+    diabetic = any(re.search(r"diabet", f"{c.name} {c.quote or ''}", re.I) for c in case.conditions) or any(
+        glossary.match("medicines", m.name) in ("metformin", "glimepiride") for m in case.medications
+    )
+    if len(a1c) >= 2:
+        first, last = a1c[0], a1c[-1]
+        unit = last.unit or "%"
+        direction = "come down" if (last.value_num or 0) < (first.value_num or 0) else "gone up"
+        adv.suggestions.append(
+            Suggestion(
+                "hba1c_trend",
+                "test",
+                "Ask whether your HbA1c is going the right way and what your target is.",
+                f"My HbA1c has {direction} from {first.value} to {last.value} {unit}. Is that where it should be, and should my plan change?",
+                f"My HbA1c went from {first.value} to {last.value} {unit}. Is that good enough, or would you change the treatment?",
+                [o.id for o in a1c],
+                ["a repeated HbA1c", "a trend over time"],
+                "Is my HbA1c on track",
+            )
+        )
+    if diabetic and a1c:
+        ev = [o.id for o in a1c[-1:]]
+        adv.suggestions.append(
+            Suggestion(
+                "complication_screening",
+                "plan",
+                "Ask which yearly checks you need for diabetes: eyes, kidneys and feet.",
+                "When should I have my eyes, kidneys and feet checked for diabetes problems?",
+                "Which checks for my eyes, kidneys and feet should I be having, and how often?",
+                ev,
+                ["diabetes treatment", "no screening in the records"],
+                "Yearly diabetes checks",
+            )
+        )

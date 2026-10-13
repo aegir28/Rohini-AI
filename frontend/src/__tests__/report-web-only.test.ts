@@ -13,7 +13,7 @@ function files(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-describe("the report is shown on the website only", () => {
+describe("the report has no server-made file and one logged print view", () => {
   const all = files(SRC).map((p) => ({ p, text: readFileSync(p, "utf8") }));
 
   it("has no PDF download of the report, and no call to a report PDF endpoint", () => {
@@ -27,9 +27,9 @@ describe("the report is shown on the website only", () => {
     expect(en).not.toMatch(/save as PDF|Download PDF/i);
   });
 
-  it("has no print button or call: printing is switched off", () => {
-    for (const { p, text } of all) {
-      expect(text, p).not.toMatch(/window\.print\(/);
-    }
+  it("prints only through its own print view: the one page that calls window.print() also logs the download", () => {
+    const callers = all.filter(({ text }) => /window\.print\(/.test(text));
+    expect(callers.map(({ p }) => p.replace(SRC, ""))).toEqual(["/app/(app)/cases/[caseId]/print/page.tsx"]);
+    expect(callers[0].text).toContain("logReportDownload");
   });
 });

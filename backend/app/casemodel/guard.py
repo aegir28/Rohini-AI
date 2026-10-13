@@ -21,6 +21,12 @@ log = logging.getLogger("advisorai.casemodel.guard")
 
 # Sections whose items are claims about the case: each needs at least one source entity.
 CLAIM_SECTIONS = (
+    "in_short",
+    "symptoms",
+    "red_flags",
+    "conditions",
+    "prescription_cards",
+    "test_cards",
     "understanding",
     "next_steps",
     "notes",
@@ -44,6 +50,14 @@ RED_FLAG = re.compile(
     r"unconscious|seizure|convuls|slurred speech|face droop|one[- ]sided weakness|sudden (?:weakness|numbness)|"
     r"worst headache|suicid|self[- ]harm|coughing (?:up )?blood|vomiting blood|black stools|blue lips|"
     r"not (?:moving|feeding)|stiff neck",
+    re.I,
+)
+# "You have dengue", "this is pneumonia": a diagnosis stated as a fact. "Doctors usually consider ..." is allowed.
+DIAGNOSIS_AS_FACT = re.compile(
+    r"\b(?:you|your child|he|she)\s+(?:have|has|are suffering from|suffer from|are diagnosed with|got|caught)\b[^.?!]{0,40}"
+    r"\b(?:infection|disease|syndrome|disorder|diabetes|diabetic|cancer|anaemia|anemia|pneumonia|dengue|malaria|typhoid|"
+    r"covid|asthma|hypertension|arthritis|fracture|sinusitis|bronchitis|tuberculosis|hepatitis)\b"
+    r"|\b(?:this|it) is (?:a |an )?(?:case of )?(?:dengue|malaria|typhoid|pneumonia|covid|sinusitis|bronchitis|a (?:viral|bacterial) infection)\b",
     re.I,
 )
 # Words that name a diagnosis. One may appear in the report only if a document or the person's own words use it.
@@ -196,6 +210,8 @@ def item_violations(item: Any, ctx: _Context, claim: bool = True) -> list[str]:
     for _key, text, kind in prose_strings(item):
         out += [v.rule for v in lint_text(text, kind)]
         low = text.lower()
+        if DIAGNOSIS_AS_FACT.search(text):
+            out.append("diagnosis_as_fact")
         for term in DIAGNOSES:
             if _word(term, low) and not _word(term, ctx.source):
                 out.append("new_diagnosis")

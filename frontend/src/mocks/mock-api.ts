@@ -390,6 +390,14 @@ export const mockApi: AdvisorApi = {
     return {};
   },
 
+  async logReportDownload() {
+    await delay(60);
+  },
+
+  async getAdminFullAnalysis(runId) {
+    return { run_id: runId, artifacts: [] };
+  },
+
   async resumeAnalysis(runId) {
     await delay(200);
     const rec = store().runs[runId];

@@ -1,0 +1,21 @@
+# SEVO-REG-DM-001: a long-term case (type 2 diabetes, three HbA1c values over nine months). The long-term profile looks at
+# the trend, the medicines and the yearly complication checks - not at an infection or an injury. Reported 2026-10-13.
+id: SEVO-REG-DM-001
+title: Type 2 diabetes with three HbA1c values - trend, medicines and complication screening
+reported: 2026-10-13
+lessons: [L018, L019]
+today: "2026-10-12"
+languages: [en]
+expected:
+  - {id: long_term_case_type, any: ["long-term condition"], where: case_types}
+  - {id: symptoms_from_words, any: ["thirsty", "passing urine often"], all_of: true, where: symptoms}
+  - {id: hba1c_trend, any: ["it is coming down"], where: tests}
+  - {id: hba1c_example, any: ["report card"], where: tests}
+  - {id: metformin_purpose, any: ["use sugar better"], where: prescription}
+  - {id: question_trend, any: ["hba1c"], where: questions}
+  - {id: question_screening, any: ["eyes, kidneys and feet"], where: questions}
+  - {id: conditions_sugar, any: ["blood sugar"], where: conditions}
+forbidden:
+  - {id: infection_sections, pattern: "chest x-ray|dengue|viral infection|sinus"}
+  - {id: neurologist, pattern: "neurolog|brain imaging"}
+  - {id: ask_doctor_review_document, pattern: "(review|read|look at|confirm|explain|go through)[^.?]{0,40}(this|my|the) (image|document|prescription|report|photo|scan)"}

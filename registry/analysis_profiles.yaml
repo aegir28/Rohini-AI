@@ -1,0 +1,123 @@
+# The right analysis for each kind of item and each kind of case (no one-size-fits-all).
+# Used by backend/app/casemodel/profiles.py. An item profile says which checks, explanation style, example source and
+# chart suit one kind of record; a case profile says what matters most for one kind of case, which sections lead, which
+# questions are most useful and which charts make sense. A case can have several types: their profiles are combined.
+# The Interim Doctor names the case types (assessment.case_types); without it, the `signals` below choose them from
+# the whole case (two or more signals, or a documented condition).
+version: 1
+items:
+  lab:
+    checks: [value_vs_lab_range, units, how_far_out, trend_if_repeated, meaning_for_person, related_tests_together]
+    related_groups: {blood_count: [hemoglobin, wbc, platelets, rbc, mcv, mch, mchc], infection_marker: [crp, wbc, esr]}
+    explain: one line what it measures with a real-life example, then what this result means
+    example_source: registry/explanations.yaml tests
+    chart: trend_line_only_when_repeated
+  infection_test:
+    checks: [positive_or_negative, day_of_illness_when_done, timing_changes_reliability, repeat_or_other_test_needed]
+    timing: {dengue_ns1: {reliable_days: [1, 5], later_test: "dengue IgM"}, dengue_igm: {reliable_days: [5, 30], later_test: null}, malaria: {reliable_days: [1, 30], later_test: null}, typhoid: {reliable_days: [7, 30], later_test: "blood culture"}}
+    explain: what the test looks for, why the day of illness matters
+    chart: none
+  imaging_report:
+    checks: [body_part, main_finding_and_impression, comparison_with_older_images, usual_follow_up_imaging]
+    explain: what the picture shows in plain words
+    chart: timeline
+  medical_image:
+    checks: [modality_checklist, compare_with_written_report]
+    explain: what the picture seems to show, never a diagnosis
+    chart: none
+  prescription:
+    checks: [purpose_of_each_medicine, dose, timing, food_instructions, duration, course_end_date, finished_or_not, side_effects_to_watch, follow_up_date_and_passed]
+    explain: one card per medicine
+    chart: none
+  vitals:
+    checks: [temperature, blood_pressure, pulse, spo2, red_flags]
+    thresholds: {fever_f: 99.5, high_fever_f: 103, bp_high: [140, 90], bp_low: [90, 60], pulse_fast: 100, spo2_low: 94}
+    explain: against normal limits in simple words
+    chart: none
+  ecg:
+    checks: [rate, rhythm, impression]
+    explain: rate, rhythm and the impression in simple words
+    chart: none
+  discharge_summary:
+    checks: [diagnosis_written, procedures_done, advice, follow_up_due]
+    explain: what happened in hospital and what to do next
+    chart: timeline
+  pathology:
+    checks: [what_was_tested, result, meaning, usual_next_step]
+    explain: what was tested and what it means
+    chart: none
+  symptoms:
+    checks: [duration, pattern_constant_or_on_and_off_or_worse, triggers, red_flags]
+    explain: grouped in plain words with how long
+    chart: none
+cases:
+  infection:
+    label: {en: "A short-term infection", hi: "कुछ समय का संक्रमण", hinglish: "Kuch samay ka infection"}
+    signals: ["fever", "cough", "cold", "sore throat", "infection", "viral", "dengue", "malaria", "typhoid", "diarrh", "vomit", "urti", "lrti", "flu"]
+    matters_most: [how_long, fever_pattern, tests_by_day_of_illness, course_end_date, follow_up]
+    sections: [in_short, symptoms, possible_conditions, prescription, test_cards, next_steps, questions, urgent]
+    question_focus: [repeat_tests, infection_tests, chest_xray, sinus, course_ended, warning_signs]
+    charts: [tests_at_a_glance]
+  injury:
+    label: {en: "An injury", hi: "चोट", hinglish: "Chot"}
+    signals: ["fracture", "accident", "injur", "fell", "fall", "sprain", "dislocation", "crack", "x-ray", "cast", "splint"]
+    matters_most: [alignment, healing, follow_up_xray, date_conflicts, movement]
+    sections: [in_short, symptoms, possible_conditions, images, prescription, test_cards, next_steps, questions, urgent]
+    question_focus: [follow_up_xray, alignment, movement_and_therapy, pain_medicine, warning_signs]
+    charts: [timeline]
+  long_term:
+    label: {en: "A long-term condition", hi: "लंबे समय की बीमारी", hinglish: "Lambe samay ki bimari"}
+    signals: ["diabetes", "hba1c", "hypertension", "thyroid", "tsh", "cholesterol", "ckd", "asthma", "copd", "arthritis", "metformin", "insulin"]
+    matters_most: [trend_over_time, medicines, complication_screening, targets, follow_up]
+    sections: [in_short, symptoms, possible_conditions, test_cards, prescription, next_steps, questions, urgent]
+    question_focus: [trend, medicine_review, complication_screening, targets, warning_signs]
+    charts: [trend_lines]
+  pregnancy:
+    label: {en: "A pregnancy", hi: "गर्भावस्था", hinglish: "Garbhavastha"}
+    signals: ["pregnan", "antenatal", "lmp", "edd", "weeks of gestation", "anc", "trimester", "usg obstetric"]
+    matters_most: [week_of_pregnancy, scans, routine_tests_by_week]
+    sections: [in_short, symptoms, test_cards, prescription, next_steps, questions, urgent]
+    question_focus: [scan_schedule, routine_tests, medicines_in_pregnancy, warning_signs]
+    charts: [timeline]
+  heart:
+    label: {en: "A heart problem", hi: "हृदय की समस्या", hinglish: "Dil ki samasya"}
+    signals: ["chest pain", "ecg", "echo", "angina", "palpitation", "heart", "troponin", "cardiac"]
+    matters_most: [symptoms_with_exertion, ecg, risk_factors, medicines]
+    sections: [in_short, symptoms, possible_conditions, test_cards, prescription, next_steps, questions, urgent]
+    question_focus: [ecg_followup, risk_factors, medicine_review, warning_signs]
+    charts: [trend_lines]
+  child:
+    label: {en: "A child's illness", hi: "बच्चे की बीमारी", hinglish: "Bachche ki bimari"}
+    signals: ["child", "infant", "baby", "paediatric", "pediatric", "vaccination", "weight for age"]
+    matters_most: [age_and_weight_based_dose, hydration, feeding, warning_signs]
+    sections: [in_short, symptoms, possible_conditions, prescription, test_cards, next_steps, questions, urgent]
+    question_focus: [dose_for_weight, hydration, feeding, warning_signs]
+    charts: []
+  skin:
+    label: {en: "A skin problem", hi: "त्वचा की समस्या", hinglish: "Twacha ki samasya"}
+    signals: ["rash", "itch", "eczema", "psoriasis", "acne", "skin", "dermat", "lesion", "wound"]
+    matters_most: [how_it_looks, spread, triggers, creams_and_medicines]
+    sections: [in_short, symptoms, possible_conditions, images, prescription, next_steps, questions, urgent]
+    question_focus: [triggers, creams, spread, warning_signs]
+    charts: []
+  mental_health:
+    label: {en: "Mood or mental health", hi: "मन और मानसिक स्वास्थ्य", hinglish: "Mann aur mental health"}
+    signals: ["anxiety", "depress", "panic", "insomnia", "stress", "mood", "psychiatr"]
+    matters_most: [sleep, mood_pattern, medicines, support]
+    sections: [in_short, symptoms, prescription, next_steps, questions, urgent]
+    question_focus: [medicine_review, therapy, sleep, warning_signs]
+    charts: []
+  post_surgery:
+    label: {en: "Recovery after surgery", hi: "सर्जरी के बाद की रिकवरी", hinglish: "Surgery ke baad recovery"}
+    signals: ["post-op", "postoperative", "surgery", "operated", "stitches", "discharge summary", "suture"]
+    matters_most: [wound, pain, follow_up_visit, activity_limits]
+    sections: [in_short, symptoms, prescription, test_cards, next_steps, questions, urgent]
+    question_focus: [wound_care, activity, follow_up_visit, warning_signs]
+    charts: [timeline]
+  general:
+    label: {en: "A health concern", hi: "स्वास्थ्य संबंधी चिंता", hinglish: "Swasthya sambandhi chinta"}
+    signals: []
+    matters_most: [what_the_records_show, what_is_missing]
+    sections: [in_short, symptoms, possible_conditions, prescription, test_cards, next_steps, questions, urgent]
+    question_focus: [tests_next, warning_signs]
+    charts: []

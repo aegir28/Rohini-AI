@@ -1,0 +1,80 @@
+# Reviewed list of abbreviations and Indian clinical shorthand that SevoAI expands when it reads a prescription, a doctor's
+# note or a report. Used by backend/app/casemodel/symptoms.py and glossary.py. Nothing here is a diagnosis: it only
+# says what a short form means. Add a line when a document uses a form that is not here (and add a regression case).
+version: 1
+# What a line starting with this means (the line lists the person's problems)
+complaint_markers: ["c/o", "co", "complaints", "complaint", "presenting complaints", "chief complaints", "cc", "hx", "history", "h/o", "clinical history", "clinical notes", "k/c/o", "kco", "symptoms"]
+# Short forms inside a complaint, a diagnosis or an instruction
+terms:
+  urti: {meaning: "infection of the nose and throat", kind: diagnosis}
+  uti: {meaning: "urine infection", kind: diagnosis}
+  lrti: {meaning: "infection of the chest and lungs", kind: diagnosis}
+  uri: {meaning: "infection of the nose and throat", kind: diagnosis}
+  gerd: {meaning: "acid reflux (stomach acid coming up)", kind: diagnosis}
+  gastroenteritis: {meaning: "stomach and gut infection", kind: diagnosis}
+  ge: {meaning: "stomach and gut infection", kind: diagnosis}
+  htn: {meaning: "high blood pressure", kind: diagnosis}
+  dm: {meaning: "diabetes (high blood sugar)", kind: diagnosis}
+  dm2: {meaning: "type 2 diabetes", kind: diagnosis}
+  t2dm: {meaning: "type 2 diabetes", kind: diagnosis}
+  cad: {meaning: "heart artery disease", kind: diagnosis}
+  copd: {meaning: "long-term lung disease", kind: diagnosis}
+  pcos: {meaning: "a hormone condition of the ovaries", kind: diagnosis}
+  ra: {meaning: "joint inflammation (rheumatoid arthritis)", kind: diagnosis}
+  oa: {meaning: "wear and tear of the joints", kind: diagnosis}
+  pyrexia: {meaning: "fever", kind: symptom}
+  puo: {meaning: "fever without a known cause yet", kind: diagnosis}
+  fever: {meaning: "fever", kind: symptom}
+  bodyache: {meaning: "body ache", kind: symptom}
+  myalgia: {meaning: "muscle pain", kind: symptom}
+  arthralgia: {meaning: "joint pain", kind: symptom}
+  sob: {meaning: "shortness of breath", kind: symptom}
+  dyspnea: {meaning: "shortness of breath", kind: symptom}
+  dyspnoea: {meaning: "shortness of breath", kind: symptom}
+  lbm: {meaning: "loose motions", kind: symptom}
+  "n/v": {meaning: "nausea and vomiting", kind: symptom}
+  nv: {meaning: "nausea and vomiting", kind: symptom}
+  abd pain: {meaning: "stomach pain", kind: symptom}
+  rhinorrhea: {meaning: "runny nose", kind: symptom}
+  rhinorrhoea: {meaning: "runny nose", kind: symptom}
+  coryza: {meaning: "cold with a runny nose", kind: symptom}
+  # how and when to take a medicine
+  od: {meaning: "once a day", kind: dose}
+  bd: {meaning: "twice a day", kind: dose}
+  bid: {meaning: "twice a day", kind: dose}
+  tds: {meaning: "three times a day", kind: dose}
+  tid: {meaning: "three times a day", kind: dose}
+  qid: {meaning: "four times a day", kind: dose}
+  qds: {meaning: "four times a day", kind: dose}
+  hs: {meaning: "at bedtime", kind: dose}
+  sos: {meaning: "only if needed", kind: dose}
+  prn: {meaning: "only if needed", kind: dose}
+  stat: {meaning: "right away, once", kind: dose}
+  ac: {meaning: "before food", kind: dose}
+  pc: {meaning: "after food", kind: dose}
+  "a/f": {meaning: "after food", kind: dose}
+  "b/f": {meaning: "before food", kind: dose}
+  empty stomach: {meaning: "on an empty stomach", kind: dose}
+  tab: {meaning: "tablet", kind: form}
+  cap: {meaning: "capsule", kind: form}
+  syp: {meaning: "syrup", kind: form}
+  inj: {meaning: "injection", kind: form}
+  oint: {meaning: "ointment", kind: form}
+  gtt: {meaning: "drops", kind: form}
+  rx: {meaning: "prescription", kind: other}
+  fu: {meaning: "follow-up visit", kind: other}
+  "f/u": {meaning: "follow-up visit", kind: other}
+  "o/e": {meaning: "doctor's examination", kind: other}
+  nad: {meaning: "nothing abnormal found", kind: other}
+  bp: {meaning: "blood pressure", kind: other}
+  spo2: {meaning: "oxygen level in the blood", kind: other}
+  pr: {meaning: "pulse rate", kind: other}
+  rr: {meaning: "breathing rate", kind: other}
+  ns1: {meaning: "an early dengue blood test", kind: other}
+  cbc: {meaning: "complete blood count", kind: other}
+  crp: {meaning: "an infection and inflammation marker", kind: other}
+# "x 3/7" = for 3 days; "x 2/52" = for 2 weeks; "x 1/12" = for 1 month (days/7, weeks/52, months/12 as clinicians write it)
+duration_units:
+  "7": day
+  "52": week
+  "12": month

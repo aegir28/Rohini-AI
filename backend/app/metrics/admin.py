@@ -11,6 +11,7 @@ from typing import Annotated, Any
 
 from pydantic import Field
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 
 from app.db.database import Database, SystemOperation
 from app.schemas.common import WireModel
@@ -236,3 +237,46 @@ async def mark_error_report(
             )
         ).scalar_one()
     return bool(done)
+
+
+# ── report downloads and the full analysis (administrators only) ──────────────────────────────────────
+async def record_report_download(
+    database: Database,
+    user: uuid.UUID,
+    case_id: uuid.UUID,
+    *,
+    run_id: uuid.UUID | None,
+    version: int | None,
+    kind: str,
+) -> uuid.UUID:
+    """One audit row: who downloaded which version of which case's report, and the kind. Raises
+    `LookupError("case_not_found")` when a person logs a download of a case that is not theirs."""
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        try:
+            new_id = (
+                await connection.execute(
+                    text("select public.record_report_download(:u, :c, :r, :v, :k)"),
+                    {"u": user, "c": case_id, "r": run_id, "v": version, "k": kind},
+                )
+            ).scalar_one()
+        except DBAPIError as exc:
+            if "case_not_found" in str(exc):
+                raise LookupError("case_not_found") from exc
+            raise
+    return uuid.UUID(str(new_id))
+
+
+async def list_report_downloads(database: Database, limit: int = 50) -> list[dict[str, Any]]:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_list_report_downloads(:n)"), {"n": limit})
+        ).scalar_one()
+    return [dict(r) for r in raw]
+
+
+async def read_run_artifacts(database: Database, run_id: uuid.UUID) -> list[dict[str, Any]]:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_run_artifacts(:r)"), {"r": run_id})
+        ).scalar_one()
+    return [dict(r) for r in raw]

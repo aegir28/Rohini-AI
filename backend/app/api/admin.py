@@ -17,7 +17,9 @@ from app.metrics.admin import (
     AdminMetrics,
     add_error_report,
     list_error_reports,
+    list_report_downloads,
     read_error_stats,
+    read_run_artifacts,
     read_run_diagnostics,
 )
 from app.schemas.common import WireModel
@@ -197,3 +199,28 @@ async def admin_me(request: Request, user: CurrentUserDep) -> dict[str, bool]:
     if user.user_id not in settings.admin_user_ids:
         raise _hidden()
     return {"admin": True}
+
+
+@router.get(
+    "/runs/{run_id}/full-analysis",
+    response_model=dict[str, Any],
+    operation_id="getAdminFullAnalysis",
+    summary="Everything stored for one run, for the internal review PDF (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_full_analysis(run_id: uuid.UUID, request: Request, user: CurrentUserDep) -> dict[str, Any]:
+    database = _admin(request, user)
+    return {"run_id": str(run_id), "artifacts": await read_run_artifacts(database, run_id)}
+
+
+@router.get(
+    "/report-downloads",
+    response_model=list[dict[str, Any]],
+    operation_id="listAdminReportDownloads",
+    summary="Who downloaded which report and when (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_report_downloads(
+    request: Request, user: CurrentUserDep, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> list[dict[str, Any]]:
+    return await list_report_downloads(_admin(request, user), limit)

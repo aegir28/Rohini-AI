@@ -26,3 +26,22 @@ When a bad output is reported: (1) add a regression case and a lesson, (2) fix i
   list (plain words) is stored with each new version.
 - Every re-analysis uses the current lessons, rules and quality checker. Same animation and language choice as a first run.
 - Database: migration `20261020000001_reanalysis_and_error_reports.sql` (additive; rollback in `supabase/rollback/`).
+
+## Round 6: what SevoAI finds itself, simple explanations, downloads, the right analysis per case
+
+Regression cases added first (standing rule), lessons L017-L019: `SEVO-REG-FEVER-002` (nothing typed: symptoms come from
+the prescription's C/O line, the lab's clinical history and the temperature), `SEVO-REG-DM-001` (a long-term case, three
+HbA1c values) and extra expectations on FEVER-001 and ACC-001. `backend/tests/unit/casemodel/test_feedback_round.py` covers the rest.
+
+| Piece | Where |
+|---|---|
+| Reviewed lists | `registry/abbreviations.yaml` (C/O, H/O, URTI, BD/TDS, x 3/7 ...), `registry/explanations.yaml` (symptoms, tests with real-life examples, medicines, conditions, status words, in English, Hindi and Hinglish), `registry/analysis_profiles.yaml` (item profiles and case profiles) |
+| Symptoms | `casemodel/symptoms.py`: from complaint lines, clinical history, vitals and the person's words; merged into one with the longest duration; negation and left/right respected |
+| What doctors usually consider | `casemodel/conditions.py`: the Interim Doctor's `possible_conditions` (prompt `interim_assessment` v3) when the whole case supports them, else a code baseline needing two separate signals; max 4; no rare or frightening condition unless a record names it; no neurology without a red flag; the guard blocks "you have X" |
+| Prescription and test cards | `casemodel/cards.py`: purpose, how to take, course end and finished, vitals, what the doctor wrote and whether symptoms still fit, follow-up passed; one card per test with a colour and a word, what it measures, what it means, the day-of-illness reasoning for infection tests and the trend of repeated tests |
+| Right analysis | `casemodel/profiles.py`: case types (infection, injury, long-term, pregnancy, heart, child, skin, mental health, post-surgery, general; combined when more than one) choose the sections and their order; every specialist's prompt carries the case type |
+| Simple view | the report page shows only results, in this order: In short, Your symptoms, What doctors usually consider, Your prescription, Your test reports, What to do next, Questions, When to get help urgently. Everything else sits behind "Show how SevoAI checked this" (closed by default, remembered) |
+| Download | a small menu on the report page opens the print view (`/cases/<id>/print`, light theme, the chosen language); the browser's "Save as PDF" makes the file. Administrators also get "Download full analysis". Every download is logged (`report_downloads`, migration `20261021000001`). The earlier "no PDF, printing off" rule is replaced by this |
+
+Not done: no live model run was possible (no key in the sandbox); the Hindi and Hinglish glossary lines have not had a
+native-speaker medical review.

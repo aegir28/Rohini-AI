@@ -13,6 +13,11 @@ person sees and how the specialist stage behaves. Each line says where it lives.
   Rule wording exists in all three languages; the rest (questions, chart titles, pack text) is translated by one gateway
   call per batch, each line kept only if its numbers are unchanged and the safety lint passes, otherwise English stays.
 
+* **Round 6 replaces the earlier "no PDF, printing off" rule**: the report page has a small menu (Download report) that
+  opens a print view on the light theme in the chosen language; the browser's Save as PDF makes the file, and each
+  download is logged. The default view is now the simple one (results and outcomes only); the checks are behind one toggle.
+  See docs/mistake-learning.md, Round 6.
+
 ## 2. The report is a dashboard (`frontend/src/components/dashboard/`)
 * Top row of four cards (main problem, status, items to discuss, tests pending), at most seven one-line points in simple
   words, charts, a details area, and the 5 + 5 questions as cards with a copy button.

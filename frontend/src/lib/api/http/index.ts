@@ -70,6 +70,8 @@ export const ADVISOR_API_METHODS = [
   "getAdminErrorStats",
   "listAdminErrorReports",
   "adminReanalyze",
+  "logReportDownload",
+  "getAdminFullAnalysis",
   "getQuestions",
   "updateQuestion",
   "getTrace",
@@ -232,6 +234,17 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     async adminReanalyze(caseIds, mode) {
       const wire = await client.request("POST", "/admin/reanalysis", { body: { case_ids: caseIds, mode } });
       return z.record(z.string(), z.string()).parse(wire);
+    },
+    async logReportDownload(caseId, input) {
+      await client.request("POST", `/cases/${enc(caseId)}/report-downloads`, {
+        body: { ...(input.runId ? { run_id: input.runId } : {}), ...(input.version ? { version: input.version } : {}), kind: input.kind },
+      });
+    },
+    async getAdminFullAnalysis(runId) {
+      const wire = await client.request("GET", `/admin/runs/${enc(runId)}/full-analysis`);
+      return z
+        .object({ run_id: z.string(), artifacts: z.array(z.object({ kind: z.string(), key: z.string(), status: z.string(), payload: z.record(z.string(), z.unknown()) })) })
+        .parse(wire);
     },
     async getRunCaseReport(runId) {
       const wire = await orNull(client.request("GET", `/analysis/${enc(runId)}/case-report`), ["RUN_NOT_FOUND"]);

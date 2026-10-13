@@ -66,6 +66,12 @@ class SuggestedTest(ModelOutput):
     fact_refs: list[Id] = Field(default_factory=list)
 
 
+class PossibleCondition(ModelOutput):
+    name: NonEmpty
+    why: NonEmpty
+    confirm: str | None = None
+
+
 class AssessmentModelOutput(ModelOutput):
     """The ten things the independent assessment must contain (see the module docstring), and three decisions the
     whole case is read for: who to see first, which tests are worth raising, what does not bear on this case."""
@@ -87,6 +93,9 @@ class AssessmentModelOutput(ModelOutput):
     not_relevant: list[NonEmpty] = Field(
         default_factory=list
     )  # topics, doctors or records that do not bear here
+    # The kind of case (analysis_profiles.yaml) and the conditions doctors usually consider (max 4, never a diagnosis).
+    case_types: list[str] = Field(default_factory=list, max_length=3)
+    possible_conditions: list[PossibleCondition] = Field(default_factory=list, max_length=4)
 
 
 class InterimAssessmentArtifact(WireModel):

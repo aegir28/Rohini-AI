@@ -152,13 +152,13 @@ entries:
       - Every item lists the ids it rests on; removed claims are never used.
 
   - id: interim_assessment
-    version: 2
+    version: 3
     kind: model_prompt
     purpose: The Interim Doctor's independent first pass, written from the case context alone, before any specialist runs.
-    files: [backend/app/orchestration/prompts/interim_assessment_v2.md]
+    files: [backend/app/orchestration/prompts/interim_assessment_v3.md]
     input_schema: Structured case, evidence index and extraction limits (no specialist output)
     output_schema: AssessmentModelOutput
-    sha256: 826ee5f79fdac0dd054734805cef164a8e5ccc8d3efd9e14299116699ed60f31
+    sha256: aef927189bb3c71ad0aeb6bbfaa42ebbe718204b883d06f57d1ebefa650670fd
     safety_requirements:
       - Not a doctor; no diagnosis or instruction; unreadable or thin evidence is stated, never filled in.
       - Cites only fact ids the case contains; an uncited record claim is demoted to an interpretation.

@@ -3,7 +3,7 @@
 id: SEVO-REG-FEVER-001
 title: Recurring fever for about two weeks, CBC/CRP/dengue NS1 and a handwritten prescription
 reported: 2026-10-12
-lessons: [L001, L002, L003, L004, L005, L006, L007, L008, L009, L010, L011, L012]
+lessons: [L001, L002, L003, L004, L005, L006, L007, L008, L009, L010, L011, L012, L018, L019]
 today: "2026-10-12"
 languages: [en]
 # Each entry: a regex that must match some sentence a person can read in the report (any language register: `simple`).
@@ -20,6 +20,21 @@ expected:
   - {id: normal_values_said, any: ["normal range"], where: understanding}
   - {id: crp_raised, any: ["crp"], where: understanding}
   - {id: course_ended, any: ["3 oct"], where: questions}
+  # Round 6 (user feedback): symptoms, possible conditions, separate simple prescription and test sections, case type
+  - {id: symptoms_listed, any: ["fever", "cough", "blocked nose", "headache"], all_of: true, where: symptoms}
+  - {id: symptom_duration, any: ["about 17 days"], where: symptoms}
+  - {id: conditions_viral, any: ["viral infection"], where: conditions}
+  - {id: conditions_sinus, any: ["sinus infection"], where: conditions}
+  - {id: conditions_chest, any: ["chest infection"], where: conditions}
+  - {id: conditions_not_a_diagnosis, any: ["not a diagnosis"], where: conditions}
+  - {id: rx_card_purpose, any: ["fights germs", "brings down fever"], where: prescription}
+  - {id: rx_course_finished, any: ["it is finished"], where: prescription}
+  - {id: rx_follow_up_passed, any: ["that was around 2 oct"], where: prescription}
+  - {id: doctor_wrote, any: ["your doctor wrote: viral fever"], where: prescription}
+  - {id: test_crp_example, any: ["smoke alarm"], where: tests}
+  - {id: test_wbc_example, any: ["soldiers"], where: tests}
+  - {id: test_status_word, any: ["high"], where: tests}
+  - {id: ns1_day_reasoning, any: ["day 4"], where: tests}
 # A regex that must match NOTHING a person can read (bullets, cards, alerts, charts, understanding, questions, notes).
 forbidden:
   - {id: mch_impossible, pattern: "mch[^.]{0,80}(impossible|cannot be right|outside what a person)"}
@@ -35,3 +50,5 @@ forbidden:
   - {id: ask_doctor_review_document, pattern: "(review|read|look at|confirm|explain|go through)[^.?]{0,40}(this|my|the) (image|document|prescription|report|photo|photograph|scan|x-?ray)[^.?]{0,40}(with me|for me)?|could you (review|read)"}
   - {id: generic_independent_assess, pattern: "independently assess whether"}
   - {id: photograph_of_report, pattern: "photograph of a report|\\bpage \\d|\\bpdf\\b"}
+  - {id: you_have_diagnosis, pattern: "\\byou (have|are suffering from) [^.]{0,30}(infection|dengue|pneumonia|disease)"}
+  - {id: rare_condition, pattern: "tuberculosis|cancer|leuk(a)?emia|lymphoma|meningitis|sepsis|typhoid"}

@@ -1,13 +1,15 @@
 """User-facing endpoints for the n8n-orchestrated analysis: start, cancel, read the finished report."""
 
 import uuid
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, Literal, cast
 
 from fastapi import APIRouter, Header, Request, status
 from pydantic import Field
 
 from app.auth.dependencies import CurrentUserDep
+from app.core.config import Settings
 from app.core.errors import AppError
+from app.metrics.admin import record_report_download
 from app.orchestration.starter import AnalysisStarter
 from app.schemas.common import WireModel
 from app.schemas.errors import ErrorCode
@@ -42,6 +44,14 @@ class ReportVersion(WireModel):
 
 class WhatChanged(WireModel):
     lines: list[str]
+
+
+class ReportDownloadIn(WireModel):
+    """A download of the report, logged for audit. `full` is the administrator's full analysis."""
+
+    run_id: uuid.UUID | None = None
+    version: int | None = Field(default=None, ge=1, le=9999)
+    kind: Literal["user", "full"] = "user"
 
 
 def _starter(request: Request) -> AnalysisStarter:
@@ -166,3 +176,29 @@ async def get_run_case_report(run_id: uuid.UUID, user: CurrentUserDep, request: 
     if payload is None:
         raise AppError(ErrorCode.RUN_NOT_FOUND, "No case report for this run yet.", status_code=404)
     return dict(payload)
+
+
+@router.post(
+    "/cases/{case_id}/report-downloads",
+    status_code=status.HTTP_201_CREATED,
+    response_model=dict[str, str],
+    operation_id="logReportDownload",
+    summary="Log that the report was downloaded (case, version, person, time) for audit",
+    responses={404: {"description": "Not your case (or, for the full analysis, not an administrator)."}},
+)
+async def log_report_download(
+    case_id: uuid.UUID, body: ReportDownloadIn, user: CurrentUserDep, request: Request
+) -> dict[str, str]:
+    settings = cast(Settings, request.app.state.settings)
+    if body.kind == "full" and user.user_id not in settings.admin_user_ids:
+        raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+    database = request.app.state.database
+    if database is None:
+        raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
+    try:
+        new_id = await record_report_download(
+            database, user.user_id, case_id, run_id=body.run_id, version=body.version, kind=body.kind
+        )
+    except LookupError:
+        raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404) from None
+    return {"id": str(new_id)}

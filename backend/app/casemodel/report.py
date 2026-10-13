@@ -8,7 +8,7 @@ import re
 from datetime import date
 from typing import Any, cast
 
-from app.casemodel import docmeta, explain, quality
+from app.casemodel import docmeta, explain, quality, sections
 from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
@@ -374,9 +374,17 @@ def _interim_hints(
 ) -> dict[str, Any]:
     """What the Interim Doctor (the independent assessment) added, kept only when the whole case supports it:
     who to see first (neurology only with a red-flag sign) and the topics it judged not relevant to this case."""
-    out: dict[str, Any] = {"see_first": None, "not_relevant": [], "questions": set()}
+    out: dict[str, Any] = {
+        "see_first": None,
+        "not_relevant": [],
+        "questions": set(),
+        "conditions": None,
+        "case_types": None,
+    }
     if not interim:
         return out
+    out["conditions"] = [c for c in interim.get("conditions", []) if isinstance(c, dict)][:8] or None
+    out["case_types"] = [str(t) for t in interim.get("case_types", []) if isinstance(t, str)][:3] or None
     who = str(interim.get("see_first") or "").strip()
     if who and (not quality.NEURO.search(who) or adv.red_flags_neuro):
         out["see_first"] = who[:80]
@@ -638,7 +646,10 @@ def build_report(
         else None
     )
 
+    see_first_name = interim_notes["see_first"] or adv.see_first
+    simple = sections.build(case, adv, today, interim_notes, see_first_name)
     report: dict[str, Any] = {
+        **simple,
         "schema_version": SCHEMA,
         "lang": lang if lang in ("en", "hi", "hinglish") else "en",
         "cards": _cards(case, adv),

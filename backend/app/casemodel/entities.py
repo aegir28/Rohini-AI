@@ -126,6 +126,16 @@ class Symptom(Entity):
     onset: str | None = None
     severity: Annotated[int, Field(ge=0, le=10)] | None = None
     ongoing: bool | None = None
+    # Filled by symptoms.py (merging the same symptom from every source into one):
+    key: str | None = None  # the glossary key ("cough"); None for a symptom the glossary does not know
+    onset_date: str | None = None  # ISO day the symptom began, when it can be worked out
+    asof: str | None = (
+        None  # the day a duration was written for (a document's date, or the person's own words)
+    )
+    duration_days: int | None = None  # how long it had lasted on `asof`
+    pattern: Literal["constant", "on_and_off", "worse", "better"] | None = None
+    current: bool = False  # said by the person today, or marked as continuing
+    sources: list[str] = Field(default_factory=list)  # document ids, and "you" for the person's own words
 
 
 class Event(Entity):

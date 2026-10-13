@@ -10,6 +10,7 @@ import { PageIntro } from "@/components/layout/page-intro";
 import { Legend } from "@/components/medical/legend";
 import { ReanalyseButton } from "@/components/report/reanalyse";
 import { ReportErrorButton } from "@/components/report/report-error-button";
+import { ReportMenu } from "@/components/report/report-menu";
 import { ReportView } from "@/components/report/report-view";
 import { VersionBar } from "@/components/report/version-bar";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,8 +20,8 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
 /**
- * The report is a dashboard shown on this page only: there is no file to download, printing is switched off (see
- * globals.css) and the page carries a light watermark. Runs made before the dashboard existed have no dashboard data
+ * The report is a dashboard. The simple view shows results and outcomes; the checks are behind one toggle. A small menu
+ * downloads the report (the print view, saved as a PDF), and printing works normally. Runs made before the dashboard existed have no dashboard data
  * and keep the earlier written report. Older versions (v1, v2 ...) are read by run id; the newest is the default.
  */
 export default function ReportPage() {
@@ -41,6 +42,7 @@ export default function ReportPage() {
             <div className="no-print flex flex-wrap gap-2">
               <ReanalyseButton caseId={caseId} />
               <ReportErrorButton caseId={caseId} runId={pickedRun ?? undefined} />
+              <ReportMenu caseId={caseId} runId={pickedRun} />
             </div>
             <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
             {dashboard ? (

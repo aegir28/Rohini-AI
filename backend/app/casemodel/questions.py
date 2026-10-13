@@ -20,6 +20,7 @@ takes its place. The second-opinion list asks for an independent view."""
 import re
 from dataclasses import dataclass, field
 from datetime import date
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
@@ -242,8 +243,12 @@ def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
 # ── candidates from the case itself ─────────────────────────────────────────────────────────────────────
 def _results(case: CaseModel) -> list[_Cand]:
     out: list[_Cand] = []
-    for o in case.observations:
-        if o.category != "lab" or o.status not in ("low", "high"):
+    latest: dict[str, Any] = {}
+    for o in sorted(case.observations, key=lambda x: x.date or ""):
+        if o.category == "lab":
+            latest[o.name.lower()] = o  # a test done more than once is asked about by its newest result
+    for o in latest.values():
+        if o.status not in ("low", "high"):
             continue
         word = "raised" if o.status == "high" else "low"
         out.append(

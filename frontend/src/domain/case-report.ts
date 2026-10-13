@@ -5,7 +5,8 @@ import { z } from "zod";
  * the entities it rests on (`evidence`), looked up in `evidence_map`. Text a rule wrote comes in four registers;
  * `translated: false` means the English is repeated and the page says so.
  *
- * There is deliberately no file, download or export field anywhere in this contract.
+ * There is deliberately no file or export field in this contract: the PDF is made by the browser from the same document
+ * (the print page), and every download is logged by the server.
  */
 export const LANGS = ["en", "hi", "hinglish"] as const;
 export type Lang = (typeof LANGS)[number];
@@ -100,6 +101,82 @@ export const CardSchema = z.object({
 });
 export type Card = z.infer<typeof CardSchema>;
 
+/** A symptom SevoAI found in the records or the person's words, merged into one with the longest known duration. */
+export const SymptomItemSchema = z.object({
+  text: Text4Schema,
+  group: z.string(),
+  key: z.string().nullable(),
+  days: z.number().nullable(),
+  evidence: z.array(z.string()),
+  badge: BadgeSchema,
+  from: z.enum(["you", "records", "both"]).default("records"),
+});
+export type SymptomItem = z.infer<typeof SymptomItemSchema>;
+
+export const ConditionItemSchema = z.object({
+  text: Text4Schema,
+  why: Text4Schema,
+  confirm: Text4Schema.nullable(),
+  rank: z.number(),
+  evidence: z.array(z.string()),
+  badge: BadgeSchema,
+});
+export type ConditionItem = z.infer<typeof ConditionItemSchema>;
+
+export const RedFlagSchema = z.object({ text: Text4Schema, action: Text4Schema, evidence: z.array(z.string()), badge: BadgeSchema });
+
+export const MedicineCardSchema = z.object({
+  text: Text4Schema,
+  name: z.string(),
+  dose: z.string().nullable(),
+  form: z.string().nullable(),
+  purpose: Text4Schema,
+  how: Text4Schema.nullable(),
+  ends: Text4Schema.nullable(),
+  end_date: z.string().nullable(),
+  finished: z.boolean().nullable(),
+  side_effects: Text4Schema.nullable(),
+  evidence: z.array(z.string()),
+  known_purpose: z.boolean(),
+  badge: BadgeSchema,
+});
+export type MedicineCard = z.infer<typeof MedicineCardSchema>;
+
+export const PrescriptionSchema = z.object({
+  date: z.string().nullable(),
+  vitals: z.array(z.object({ name: z.string(), value: z.string(), level: z.enum(["ok", "watch", "alert"]), word: Text4Schema.nullable(), evidence: z.array(z.string()) })),
+  doctor_wrote: z.object({ text: Text4Schema, fits: z.boolean().nullable(), fit_line: Text4Schema.nullable(), evidence: z.array(z.string()) }).nullable(),
+  advice: z.array(z.object({ text: Text4Schema, evidence: z.array(z.string()) })),
+  follow_up: z.object({ text: Text4Schema, passed: z.boolean().nullable(), date: z.string().nullable(), evidence: z.array(z.string()) }).nullable(),
+});
+export type Prescription = z.infer<typeof PrescriptionSchema>;
+
+export const TestCardSchema = z.object({
+  name: z.string(),
+  value: z.string(),
+  range: z.string().nullable(),
+  date: z.string().nullable(),
+  status: z.string(),
+  status_word: Text4Schema,
+  colour: z.enum(["green", "amber", "red", "grey"]),
+  measures: Text4Schema.nullable(),
+  meaning: Text4Schema,
+  trend: z.object({ direction: z.enum(["down", "up", "steady"]), points: z.array(z.object({ date: z.string(), value: z.number() })), text: Text4Schema }).nullable().default(null),
+  evidence: z.array(z.string()),
+});
+export type TestCard = z.infer<typeof TestCardSchema>;
+
+export const TestGroupSchema = z.object({
+  group: z.string(),
+  title: Text4Schema,
+  summary: Text4Schema,
+  tests: z.array(TestCardSchema),
+  together: Text4Schema.nullable(),
+  evidence: z.array(z.string()),
+  badge: BadgeSchema,
+});
+export type TestGroup = z.infer<typeof TestGroupSchema>;
+
 const Line = z.object({ id: z.string(), text: z.string() });
 
 export const CaseReportSchema = z
@@ -124,6 +201,21 @@ export const CaseReportSchema = z
       .object({ day: z.number(), onset: z.string().nullable(), today: z.string(), evidence: z.array(z.string()) })
       .nullable()
       .default(null),
+    /** The kind of case (infection, injury, long-term ...): it chooses which sections lead and which are left out. */
+    case_types: z.array(z.object({ type: z.string(), label: Text4Schema.or(z.record(z.string(), z.string())) })).default([]),
+    profile: z.object({ types: z.array(z.string()), matters_most: z.array(z.string()), question_focus: z.array(z.string()), charts: z.array(z.string()) }).partial().default({}),
+    /** The simple view's sections, in order, for this kind of case. */
+    default_sections: z.array(z.string()).default([]),
+    in_short: z.array(CaseItemSchema).default([]),
+    symptoms: z.array(SymptomItemSchema).default([]),
+    symptom_groups: z.array(z.object({ id: z.string(), title: Text4Schema })).default([]),
+    red_flags: z.array(RedFlagSchema).default([]),
+    conditions: z.array(ConditionItemSchema).default([]),
+    conditions_note: Text4Schema.nullable().default(null),
+    prescription: PrescriptionSchema.nullable().default(null),
+    prescription_cards: z.array(MedicineCardSchema).default([]),
+    test_cards: z.array(TestGroupSchema).default([]),
+    tests_glance: z.object({ normal: z.array(z.string()), attention: z.array(z.string()) }).nullable().default(null),
     summary: z.array(CaseItemSchema),
     alerts: z.array(CaseItemSchema),
     timeline: z.array(CaseItemSchema),
