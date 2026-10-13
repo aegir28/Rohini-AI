@@ -1,6 +1,7 @@
 """Reviewed fact registries read by code: medicines (registry/medicines.yaml). Lab ranges, units, red flags and case
 types live in their own loaders below. The model never decides what a medicine is for or what a range is."""
 
+import difflib
 import re
 from functools import lru_cache
 from typing import Any
@@ -31,15 +32,35 @@ def medicines() -> dict[str, Any]:
     return meds
 
 
+@lru_cache(maxsize=1)
+def _single_words() -> dict[str, dict[str, Any]]:
+    """Every one-word generic or brand name (5+ letters) for matching a misspelt word read from a photo."""
+    words: dict[str, dict[str, Any]] = {}
+    for entry in medicines().values():
+        for n in [entry["generic"], *entry["brands"]]:
+            w = n.lower()
+            if w.isalpha() and len(w) >= 5:
+                words.setdefault(w, entry)
+    return words
+
+
 def medicine(name: str) -> dict[str, Any] | None:
-    """The registry entry for a written medicine name (generic or brand): the longest alias that matches wins."""
+    """The registry entry for a written medicine name (generic or brand): the longest alias that matches wins. A
+    word that is one letter off a known name ("Paracetmol", a common photo-reading slip) matches too."""
     best: tuple[int, dict[str, Any]] | None = None
     text = name.lower()
     for entry in medicines().values():
         for rx, size in entry["_rx"]:
             if rx.search(text) and (best is None or size > best[0]):
                 best = (size, entry)
-    return best[1] if best else None
+    if best is not None:
+        return best[1]
+    words = _single_words()
+    for token in re.findall(r"[a-z]{5,}", text):
+        close = difflib.get_close_matches(token, list(words), n=1, cutoff=0.88)
+        if close:
+            return words[close[0]]
+    return None
 
 
 def medicine_purpose(entry: dict[str, Any]) -> Say:
@@ -74,7 +95,8 @@ def case_types() -> dict[str, Any]:
 
 
 def case_type(name: str) -> dict[str, Any]:
-    return case_types().get(name) or case_types()["general"]
+    found: dict[str, Any] = case_types().get(name) or case_types()["general"]
+    return found
 
 
 def urgent_signs(types: list[str]) -> list[str]:

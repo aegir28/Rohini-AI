@@ -214,6 +214,11 @@ def _med_key(name: str) -> str:
     return str(m["generic"]).lower() if m else (_norm(name).split() or [""])[0]
 
 
+def _same_med(a: str, b: str) -> bool:
+    """The same medicine: equal keys, or one is the start of the other ("folic" and "folic acid")."""
+    return a == b or (min(len(a), len(b)) >= 4 and (a.startswith(b) or b.startswith(a)))
+
+
 def _from_rx(r: rxparse.RxLine, doc: SourceDoc, n: int, date_iso: str | None) -> FactIn:
     dose_unit = None
     dose_val = None
@@ -250,7 +255,7 @@ def _rx_doc(doc: SourceDoc, facts: list[FactIn], rep: CrossReport, reread: Rerea
             out.append(base)
             continue
         key = _med_key(r.name)
-        match = next((f for f in model if f.fact_id not in used and _med_key(f.label) == key), None)
+        match = next((f for f in model if f.fact_id not in used and _same_med(_med_key(f.label), key)), None)
         if match is None:
             rep.text_only += 1
             out.append(base)

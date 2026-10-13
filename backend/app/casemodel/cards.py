@@ -176,6 +176,7 @@ def medicine_card(m: MedicationStatement, rx_date: date | None, today: date) -> 
     reg = registries.medicine(m.name)
     key = None if reg else glossary.match("medicines", m.name)
     spec = ex["medicines"].get(key) if key else None
+    side: Say | None
     if reg:
         purpose, side = registries.medicine_purpose(reg), registries.medicine_watch(reg)
     else:

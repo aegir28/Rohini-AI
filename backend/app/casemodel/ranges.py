@@ -8,7 +8,7 @@
 4. Otherwise there is no range and nothing is judged: a value is never called normal without a range."""
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, cast
 
 from app.casemodel import labs, registries
 
@@ -63,8 +63,13 @@ def usual_for(
     return key, lo, hi
 
 
+def _judge(value: float, rng: labs.PrintedRange) -> Literal["normal", "low", "high", "no_range"]:
+    return cast(Literal["normal", "low", "high", "no_range"], labs.status(value, rng))
+
+
 def _fmt(x: float) -> str:
-    return f"{x:g}"
+    """A range limit as a person reads it: 3.89, 4.5, 11000 (no float noise)."""
+    return f"{round(x, 2) if abs(x) < 100 else round(x):g}"
 
 
 def resolve(
@@ -94,7 +99,7 @@ def resolve(
     if value is None:
         return Resolved(None, None, None, "none", "no_range", None)
     if printed is not None and (printed.low is not None or printed.high is not None):
-        return Resolved(printed.text, printed.low, printed.high, "printed", labs.status(value, printed), None)
+        return Resolved(printed.text, printed.low, printed.high, "printed", _judge(value, printed), None)
     key, lo, hi = usual_for(label, value, unit, context, age, sex)
     if key is not None and (lo is not None or hi is not None):
         if lo is not None and hi is not None:
@@ -104,5 +109,5 @@ def resolve(
         else:
             text = f"> {_fmt(lo or 0)}"
         rng = labs.PrintedRange(text, lo, hi)
-        return Resolved(text, lo, hi, "usual", labs.status(value, rng), None)
+        return Resolved(text, lo, hi, "usual", _judge(value, rng), None)
     return Resolved(None, None, None, "none", "no_range", None)

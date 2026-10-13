@@ -265,6 +265,18 @@ def _results(case: CaseModel) -> list[_Cand]:
             continue
         if o.status not in ("low", "high"):
             continue
+        if o.interpretation == "positive":  # a word result: "positive", never "raised"
+            out.append(
+                _Cand(
+                    f"My {o.name} was positive. What does this mean, and what should happen next?",
+                    "result",
+                    [o.id],
+                    2,
+                    3,
+                    key=f"result:{o.name.lower()}",
+                )
+            )
+            continue
         word = "raised" if o.status == "high" else "low"
         out.append(
             _Cand(

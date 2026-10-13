@@ -8,7 +8,7 @@ import re
 from datetime import date
 from typing import Any, cast
 
-from app.casemodel import brief, cards, docmeta, explain, profiles, quality, registries, sections
+from app.casemodel import brief, cards, docmeta, explain, grounding, profiles, quality, registries, sections
 from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
@@ -42,7 +42,7 @@ def seek_help_for(types: list[str]) -> Say:
     signs = registries.urgent_signs(types)[:6]
     listed = "; ".join(signs)
     en = f"Get urgent help right away if you notice: {listed}. Otherwise, tell your doctor if things get worse instead of better."
-    return {"en": en, "simple": en, "hi": en, "hinglish": en}  # type: ignore[typeddict-item]
+    return {"en": en, "simple": en, "hi": en, "hinglish": en}
 
 
 def t4(en: str, translations: Say | None = None) -> dict[str, str]:
@@ -449,7 +449,7 @@ def build_report(
     so = build_second_opinion(case, packs)
     adv = build_advice(case, today)
     interim_notes = _interim_hints(interim, adv, case)
-    kinds = profiles.detect(case, interim_notes.get("case_types"))
+    kinds = profiles.detect(case, interim_notes.get("case_types"), source_text)
     # no gap that does not belong to this kind of case (an ECG is not a gap in a fever case)
     case.gaps = [g for g in case.gaps if g.rule_id != "R10" or registries.gap_is_relevant(kinds, g.text)]
     questions = build_questions(case, packs, adv, today, interim_notes["questions"])
@@ -659,7 +659,7 @@ def build_report(
     )
 
     see_first_name = interim_notes["see_first"] or adv.see_first
-    simple = sections.build(case, adv, today, interim_notes, see_first_name, next_steps)
+    simple = sections.build(case, adv, today, interim_notes, see_first_name, next_steps, source_text)
     report: dict[str, Any] = {
         **simple,
         "schema_version": SCHEMA,
@@ -740,6 +740,7 @@ def build_report(
     report, fixes = _quality(report, case, adv, interim_notes)
     report = enforce(report, case, source_text)
     fixes += brief.enforce(report, case, source_text)  # the short-report rules, for every case
+    fixes += grounding.verify(report, case, source_text)  # every shown fact checked against the data
     report["title_suggestion"] = brief.title_for(report, today)
     lead = (report["profile"]["types"] or ["general"])[0]
     if lead in ("infection", "general", "child", "skin", "mental_health") and not report[

@@ -98,6 +98,9 @@ def _f(x: str) -> float:
 def _tidy(line: str) -> str:
     line = line.replace("\t", "  ").replace("│", "|").replace("μ", "µ")
     line = re.sub(r"\s*/\s*", "/", line)
+    line = re.sub(
+        r"(?<=\s)(H|L|HH|LL)/(?=[A-Za-z\u00b5])", r"\1 /", line
+    )  # "13,750 H /uL": a flag, then the unit
     line = re.sub(r"10\s*\^\s*", "10^", line)
     line = re.sub(r"(?<=\d)\s*[\u2013\u2014]\s*(?=\d)", "-", line)
     return re.sub(r"[ ]{2,}", "  ", line).strip()
@@ -182,9 +185,36 @@ def _parse_rest(
     return unit, flag, ref_text, lo, hi, interp, s
 
 
+_LABEL_ONLY = re.compile(r"^[A-Za-z][A-Za-z ()/.,%&'+\-]{2,60}$")
+_VALUE_LEAD = re.compile(r"^\s*(?:[<>]=?\s*)?\d[\d,]*(?:\.\d+)?\b")
+_PAREN_UNIT = re.compile(r"\s*\((?P<u>[^()]*(?:/|%)[^()]*)\)\s*$")
+
+
+def _join_two_row_layout(lines: list[str]) -> list[str]:
+    """Some reports print the test name on one line and its result on the next ("Haemoglobin" / "13.2 g/dL 13.0-17.0")."""
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        cur = lines[i].strip()
+        nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
+        if (
+            _LABEL_ONLY.match(cur)
+            and _VALUE_LEAD.match(nxt)
+            and not _NOT_A_TEST.search(cur)
+            and not _NOTE_START.match(cur)
+            and len(cur.split()) <= 6
+        ):
+            out.append(f"{cur} {nxt}")
+            i += 2
+            continue
+        out.append(lines[i])
+        i += 1
+    return out
+
+
 def parse_lab_text(text: str) -> LabRead:
     out = LabRead()
-    for n, raw in enumerate(text.splitlines(), start=1):
+    for n, raw in enumerate(_join_two_row_layout(text.splitlines()), start=1):
         line = _tidy(raw)
         if not line or len(line) < 3:
             continue
@@ -245,13 +275,18 @@ def parse_lab_text(text: str) -> LabRead:
                 out.notes.append(line)
             continue
         label = m.group("label").strip(" :-|")
+        label_unit = None
+        pu = _PAREN_UNIT.search(label)
+        if pu:  # "Haemoglobin (g/dL)": the bracket holds the unit, not an abbreviation
+            label_unit, label = pu.group("u").strip(), label[: pu.start()].strip()
         if not label or _NOT_A_TEST.search(label) or _DATE_TAIL.match(m.group("rest")):
             continue
         if _wordy(label):
             out.notes.append(line)
             continue
         value = _f(m.group("val"))
-        unit, flag, ref_text, lo, hi, interp, _s = _parse_rest(m.group("rest"), label, value, None)
+        unit, flag, ref_text, lo, hi, interp, _s = _parse_rest(m.group("rest"), label, value, label_unit)
+        unit = unit or label_unit
         if (
             unit is None
             and ref_text is None

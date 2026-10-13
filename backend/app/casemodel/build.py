@@ -39,7 +39,8 @@ _KIT_CONTROL = re.compile(
 )
 _GLUCOSE = re.compile(r"glucose|sugar|\bfbs\b|\brbs\b|\bppbs\b", re.I)
 _GLUCOSE_CONTEXT = re.compile(
-    r"fasting|random|post-?prandial|post meal|\bpp\b|before (?:food|meal)|ogtt", re.I
+    r"fasting|random|post-?prandial|post meal|\bpp\b|before (?:food|meal)|ogtt|\bfbs\b|\bfbg\b|\brbs\b|\bppbs\b|\bppg\b",
+    re.I,
 )
 _CONCERN = re.compile(
     r"\b(want|worried|concern(?:ed)?|understand|whether|wonder|afraid|anxious|need to know)\b", re.I
@@ -257,12 +258,13 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 printed = labs.PrintedRange(f.ref_text, f.ref_low, f.ref_high)
             elif not f.unreadable:
                 printed = labs.printed_range(text, f.quote, f.label, value_num, lab_labels)
-            context = (
-                f"{f.label} {f.quote} {doc_text}" if _GLUCOSE.search(f.label) else f"{f.label} {f.quote}"
+            own_line = (
+                f"{f.label} {f.quote}"  # which glucose it is comes from its own line, never from another row
             )
+            context = f"{own_line} {doc_text}" if _GLUCOSE.search(f.label) else own_line
             age, sex = demo.get(f.doc_id) or demo.get("*") or (None, None)
-            res = ranges.resolve(f.label, value_num, f.value, f.unit, printed, f.interp, context, age, sex)
-            status = res.status
+            res = ranges.resolve(f.label, value_num, f.value, f.unit, printed, f.interp, own_line, age, sex)
+            status: str = res.status
             if f.unreadable:
                 status = "no_range"
             elif _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(context):
@@ -282,7 +284,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     status=status,
                     range_source=res.source,
                     interpretation=res.interpretation,
-                    read_by=f.read_by if f.read_by in ("text", "model", "both") else "model",  # type: ignore[arg-type]
+                    read_by=f.read_by if f.read_by in ("text", "model", "both") else "model",
                     unreadable=f.unreadable,
                     date=f.date_iso,
                     date_precision="day" if f.date_precision == "day" else "unknown",

@@ -12,17 +12,31 @@ from app.casemodel import glossary
 from app.casemodel.entities import CaseModel
 
 MAX_TYPES = 3
+_INFECTION_SYMPTOMS = frozenset(
+    {
+        "fever",
+        "cough",
+        "sore_throat",
+        "cold",
+        "diarrhoea",
+        "vomiting",
+        "body_ache",
+        "blocked_nose",
+        "burning_urine",
+    }
+)
 
 
 def known_types() -> list[str]:
     return list(glossary.analysis_profiles()["cases"])
 
 
-def _haystack(case: CaseModel) -> tuple[str, str]:
+def _haystack(case: CaseModel, text: str = "") -> tuple[str, str]:
     """(documented text: conditions, medicines, tests, imaging, events; symptom text)."""
     documented = " ".join(
         [
             *(c.name for c in case.conditions),
+            *(p.name for p in case.procedures),
             *(m.name for m in case.medications if m.name != "UNREADABLE"),
             *(o.name for o in case.observations),
             *(f"{s.modality} {s.body_part or ''} {' '.join(s.findings)}" for s in case.imaging),
@@ -32,16 +46,16 @@ def _haystack(case: CaseModel) -> tuple[str, str]:
     ).lower()
     symptoms = " ".join(s.name for s in case.symptoms).lower()
     quotes = " ".join(e.quote or "" for e in case.entities()).lower()
-    return f"{documented} {quotes}", symptoms
+    return f"{documented} {quotes} {text.lower()}", symptoms
 
 
-def detect(case: CaseModel, from_interim: list[str] | None = None) -> list[str]:
+def detect(case: CaseModel, from_interim: list[str] | None = None, text: str = "") -> list[str]:
     """The case types, most important first. Never empty: "general" is the fallback."""
     cases = glossary.analysis_profiles()["cases"]
     named = [t for t in (from_interim or []) if t in cases and t != "general"]
     if named:
         return list(dict.fromkeys(named))[:MAX_TYPES]
-    documented, symptoms = _haystack(case)
+    documented, symptoms = _haystack(case, text)
     both = f"{documented} {symptoms}"
     injury = any(e.event_type == "injury" for e in case.events) or any(i.is_image for i in case.imaging)
     scored: list[tuple[int, int, str]] = []
@@ -66,6 +80,8 @@ def detect(case: CaseModel, from_interim: list[str] | None = None) -> list[str]:
             scored.append((-score, order, name))
     scored.sort()
     types = [n for _, _, n in scored][:MAX_TYPES]
+    if not types and {x.key for x in case.symptoms} & _INFECTION_SYMPTOMS:
+        return ["infection"]  # fever, cough or loose motions on their own are enough to be an infection case
     return types or ["general"]
 
 

@@ -445,9 +445,10 @@ def build(
     interim_notes: dict[str, Any],
     see_first: str | None,
     next_steps: list[dict[str, Any]],
+    source_text: str = "",
 ) -> dict[str, Any]:
     """Everything the short default view shows, plus the case types that chose it."""
-    types = profiles.detect(case, interim_notes.get("case_types"))
+    types = profiles.detect(case, interim_notes.get("case_types"), source_text)
     sym_items, sym_groups = symptoms_section(case, today)
     keys = {s.key for s in case.symptoms if s.key}
     rx = cards.prescription_section(case, {k for k in keys if k}, today)

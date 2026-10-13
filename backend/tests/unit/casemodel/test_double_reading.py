@@ -224,7 +224,7 @@ def test_all_five_medicines_are_read_and_an_unreadable_one_is_counted_once() -> 
             confidence=0.1,
         ),
     ]
-    out, rep = reconcile([rx], model)
+    out, _rep = reconcile([rx], model)
     meds = [f for f in out if f.category == "medication"]
     assert len(meds) == 6
     assert sum(1 for f in meds if f.label == "UNREADABLE") == 1

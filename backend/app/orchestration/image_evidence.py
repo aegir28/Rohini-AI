@@ -34,6 +34,7 @@ from pydantic import Field
 
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError, ImagePart
+from app.casemodel import imagequality
 from app.docintel.contracts import ExtractedFact
 from app.orchestration.contracts import ModelOutput
 from app.orchestration.promptstore import load
@@ -753,6 +754,19 @@ async def analyze(
             code="unsupported_image_type",
             created_at=created_at,
         ), ""
+    precheck = imagequality.assess(data)
+    if (
+        precheck.severe
+    ):  # a photo that cannot be read reliably is not guessed at: ask for a better one up front
+        bad = failed(
+            image_id=image_id,
+            doc_id=doc_id,
+            mime_type=mime_type,
+            code="image_quality_poor",
+            created_at=created_at,
+        )
+        bad.limitations = [precheck.message]
+        return bad, ""
     prompt = load("image_analysis", 3)
     try:
         result = await gw.invoke(
@@ -773,4 +787,6 @@ async def analyze(
             image_id=image_id, doc_id=doc_id, mime_type=mime_type, code=exc.code, created_at=created_at
         ), ""
     ev = validate(result.output, image_id=image_id, doc_id=doc_id, mime_type=mime_type, created_at=created_at)
+    if precheck.issues:  # a milder problem: read it, but say what would help
+        ev.limitations = [*ev.limitations, precheck.message]
     return ev, (transcript_of(result.output) if ev.transcribed else "")

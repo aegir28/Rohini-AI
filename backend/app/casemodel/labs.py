@@ -52,7 +52,7 @@ _COUNT_ANALYTES = frozenset({"wbc", "platelet", "rbc"})
 _PER_UL: tuple[tuple[re.Pattern[str], float], ...] = (
     (re.compile(r"^(?:lakhs?|lacs?)/(?:u?l|µl|μl|cumm|cu\.?\s?mm|cmm|mm3|mm\^3)$"), 1e5),
     (re.compile(r"^(?:x|\*)?10(?:\^|\*\*)?5/(?:u?l|µl|μl|cumm|cmm|mm3)$"), 1e5),
-    (re.compile(r"^(?:thousands?|k)/(?:u?l|µl|μl|cumm|cmm|mm3)$"), 1e3),
+    (re.compile(r"^(?:thousands?|thou|k)/(?:u?l|µl|μl|cumm|cmm|mm3)$"), 1e3),
     (re.compile(r"^(?:x|\*)?10(?:\^|\*\*)?3/(?:u?l|µl|μl|cumm|cmm|mm3)$"), 1e3),
     (re.compile(r"^(?:x|\*)?10(?:\^|\*\*)?9/l$"), 1e3),
     (re.compile(r"^(?:x|\*)?10(?:\^|\*\*)?12/l$"), 1e6),

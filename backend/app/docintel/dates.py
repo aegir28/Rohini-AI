@@ -79,6 +79,8 @@ def _single(text: str) -> tuple[str, str, str] | None:
             return _day(y, b, a)
         if b > 12 and a <= 12:  # only month-first is possible
             return _day(y, a, b)
+        if a == b:  # 10/10/2026 reads the same either way
+            return _day(y, b, a)
     return None  # includes the ambiguous 05/04/2026: never guessed
 
 
