@@ -94,14 +94,23 @@ def test_every_verified_fact_has_a_place_in_the_report(built: tuple[dict[str, An
 
 
 def test_a_missing_result_is_put_back_from_the_ledger(built: tuple[dict[str, Any], Any, str]) -> None:
-    report, case, src = built
-    report = copy.deepcopy(report)
+    full, case, src = built
     led = ledger.build_ledger(case, src)
+    # a report that carries only the sections that show results, with ALT taken out of them
+    report = {
+        k: copy.deepcopy(full[k])
+        for k in (
+            "test_cards",
+            "tests_short",
+            "in_short",
+            "symptoms",
+            "prescription_cards",
+            "urgent",
+            "notes",
+        )
+    }
     report["test_cards"] = [
         {**g, "tests": [t for t in g["tests"] if t["name"] != "ALT"]} for g in report["test_cards"]
-    ]
-    report["tests_short"]["attention"] = [
-        a for a in report["tests_short"]["attention"] if not a["text"]["en"].startswith("ALT")
     ]
     assert [i.label for i in completeness.missing(completeness.build_map(report, case, led))] == ["ALT"]
     fixes = completeness.repair(report, case, led)
