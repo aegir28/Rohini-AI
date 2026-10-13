@@ -165,3 +165,8 @@ Visual change only; no feature, page, flow, data or API changed.
 - Case title after a review ("Fever and cough (13 Oct)") unless the person named the case (`cases.title_source`, migration 20261022000001).
 - Lessons L020-L025; regression cases FEVER-003 (the noisy fever report), PREG-001, HEART-001, KID-001; every regression case checks the limits; limits also hold for the 20 synthetic cases and in Hindi and Hinglish.
 - Prompt `interim_assessment` v4. Not done: no live model run (no key in the sandbox).
+
+## Fix - Re-analyse "request did not match the expected format"
+
+- Cause: the frontend sent `note: null` for an empty note and the backend wire models reject an explicit null. Fixed on both sides: the app leaves an empty note out; `ReanalysisIn` now accepts a null or empty note and the spellings auto / automatic / default / quick / full in any capitals. A friendly message replaces the technical one.
+- Contract test: `backend/tests/fixtures/reanalysis-requests.json` is validated by `tests/contract/test_reanalysis_request.py` and replayed by the frontend `reanalysis-request.test.ts` for all three modes, with and without a note.

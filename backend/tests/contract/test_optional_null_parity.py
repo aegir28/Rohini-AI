@@ -184,7 +184,14 @@ def _all_wire_models() -> list[type[WireModel]]:
     return seen
 
 
-@pytest.mark.parametrize("cls", _all_wire_models(), ids=lambda c: c.__name__)
+# Requests that are deliberately tolerant (an empty or null note means "no note"; the mode defaults to auto):
+# the re-analysis start. Their own contract test is tests/contract/test_reanalysis_request.py.
+TOLERANT_REQUESTS = {"ReanalysisIn"}
+
+
+@pytest.mark.parametrize(
+    "cls", [c for c in _all_wire_models() if c.__name__ not in TOLERANT_REQUESTS], ids=lambda c: c.__name__
+)
 def test_no_wire_model_accepts_an_explicit_null_for_a_declared_field(cls: type[WireModel]) -> None:
     for name in cls.model_fields:
         with pytest.raises(ValidationError) as caught:

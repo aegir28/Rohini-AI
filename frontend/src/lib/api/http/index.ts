@@ -194,7 +194,7 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     async startReanalysis(caseId, input) {
       const wire = await client.request("POST", `/cases/${enc(caseId)}/reanalysis`, {
         headers: { "Idempotency-Key": newIdempotencyKey("reanalysis") },
-        body: { note: input.note?.trim() ? input.note.trim() : null, mode: input.mode },
+        body: { ...(input.note?.trim() ? { note: input.note.trim() } : {}), mode: input.mode },
       });
       const out = z.object({ run_id: z.string().min(1), mode: z.enum(["quick", "full"]) }).parse(wire);
       return { runId: out.run_id, mode: out.mode };

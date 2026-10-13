@@ -10,6 +10,16 @@ import type { ReanalysisMode } from "@/lib/api/types";
 import { invalidateQueries } from "@/lib/use-query";
 
 const MAX_NOTE = 1000;
+const FRIENDLY = "We couldn't start the new review just now. Please try again in a moment.";
+
+/** Plain words for a failed start. A request the server could not read is never shown as a technical message. */
+export function friendlyReanalysisMessage(e: unknown): string {
+  if (e instanceof ApiError) {
+    if (/expected format|validation/i.test(`${e.code ?? ""} ${e.message}`)) return FRIENDLY;
+    if (e.message && e.message.length < 140) return e.message;
+  }
+  return FRIENDLY;
+}
 
 /** The dialog behind "Re-analyse": an optional note, a quick or full choice, then the same review animation as a normal run. */
 export function ReanalyseDialog({ caseId, open, onOpenChange }: { caseId: string; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -29,7 +39,7 @@ export function ReanalyseDialog({ caseId, open, onOpenChange }: { caseId: string
       setNote("");
       router.push(`/cases/${caseId}/analysis`);
     } catch (e) {
-      setProblem(e instanceof ApiError ? e.message : "I couldn't start the new review. Please try again.");
+      setProblem(friendlyReanalysisMessage(e));
     } finally {
       setBusy(false);
     }

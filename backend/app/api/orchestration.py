@@ -4,7 +4,7 @@ import uuid
 from typing import Annotated, Any, Literal, cast
 
 from fastapi import APIRouter, Header, Request, status
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.auth.dependencies import CurrentUserDep
 from app.core.config import Settings
@@ -23,11 +23,53 @@ class StartedRun(WireModel):
     created: bool
 
 
+_MODE_WORDS = {
+    "auto": "auto",
+    "automatic": "auto",
+    "automatically": "auto",
+    "default": "auto",
+    "": "auto",
+    "quick": "quick",
+    "fast": "quick",
+    "reuse": "quick",
+    "full": "full",
+    "complete": "full",
+    "thorough": "full",
+    "everything": "full",
+}
+
+
+def normalise_mode(raw: Any) -> str:
+    """Every spelling a client may send for the three modes: auto (also automatic, default, empty or
+    absent), quick and full, in any capitals. Anything else is refused with the normal validation error."""
+    if raw is None:
+        return "auto"
+    word = str(raw).strip().lower()
+    return _MODE_WORDS.get(word, word)
+
+
 class ReanalysisIn(WireModel):
-    """A request for a new review. The note is the person's own words (kept as information they reported)."""
+    """A request for a new review. The note is the person's own words (kept as information they
+    reported). An empty or null note means "no note"; the mode may be auto (or automatic), quick or
+    full, in any capitals."""
 
     note: str | None = Field(default=None, max_length=1000)
     mode: str = Field(default="auto", pattern=r"^(auto|quick|full)$")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _tolerant(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        out = dict(data)
+        note = out.get("note")
+        if note is None or (isinstance(note, str) and not note.strip()):
+            out.pop("note", None)  # no note
+        elif isinstance(note, str):
+            out["note"] = note.strip()
+        if "mode" in out:
+            out["mode"] = normalise_mode(out["mode"])
+        return out
 
 
 class StartedReanalysis(StartedRun):
