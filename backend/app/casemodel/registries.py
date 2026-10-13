@@ -149,7 +149,7 @@ def lab_ranges() -> dict[str, Any]:
 def lab_analyte(name: str) -> str | None:
     """The registry key of a written test name ("Hb", "Total Leucocyte Count (TLC)"): the longest synonym wins."""
     best: tuple[int, str] | None = None
-    text = name.lower()
+    text = name.lower().replace(".", " ")  # "Abs. Lymphocytes"
     for key, e in lab_ranges()["analytes"].items():
         for rx, size in e["_rx"]:
             if rx.search(text) and (best is None or size > best[0]):

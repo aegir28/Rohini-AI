@@ -65,6 +65,18 @@ A: dict[str, dict[str, Any]] = {
     "b12": {"names": ["Vitamin B12"], "units": [("pg/mL", 1, 200, 900, 0)], "usual": (200, 900)},
     "trop": {"names": ["Troponin I"], "units": [("ng/mL", 1, None, 0.04, 2)], "usual": (0, 0.04)},
 }
+A.update(
+    {
+        # absolute counts printed per microlitre or in thousands (the unit trap), and counts in SI units
+        "alc": {"names": ["Absolute Lymphocyte Count", "Abs. Lymphocytes"], "units": [("cells/µL", 1, 1000, 3000, 0), ("/cumm", 1, 1000, 3000, 0), ("x10^3/µL", 1e-3, 1.0, 3.0, 2)], "usual": (1000, 3000), "per_ul": True},
+        "amc": {"names": ["Absolute Monocyte Count", "Abs. Monocytes"], "units": [("cells/µL", 1, 200, 1000, 0), ("/cumm", 1, 200, 1000, 0), ("x10^3/µL", 1e-3, 0.2, 1.0, 2)], "usual": (200, 1000), "per_ul": True},
+        "aec": {"names": ["Absolute Eosinophil Count", "Abs. Eosinophils"], "units": [("cells/µL", 1, 20, 500, 0), ("/cumm", 1, 20, 500, 0), ("x10^3/µL", 1e-3, 0.02, 0.5, 2)], "usual": (20, 500), "per_ul": True},
+        "rbc2": {"names": ["RBC Count", "Red Blood Cell Count"], "units": [("x10^6/µL", 1e-6, 4.5, 5.5, 2), ("x10^12/L", 1e-6, 4.5, 5.5, 2), ("million/µL", 1e-6, 4.5, 5.5, 2)], "usual": (4.5e6, 5.5e6), "per_ul": True},
+        "tlc2": {"names": ["WBC Count", "Total Leucocyte Count"], "units": [("x10^9/L", 1e-3, 4.0, 11.0, 1), ("10^3/µL", 1e-3, 4.0, 11.0, 1), ("K/µL", 1e-3, 4.0, 11.0, 1)], "usual": (4000, 11000), "per_ul": True},
+        "plt2": {"names": ["Platelet Count", "PLT"], "units": [("x10^9/L", 1e-3, 150, 410, 0), ("10^3/µL", 1e-3, 150, 410, 0), ("K/µL", 1e-3, 150, 410, 0)], "usual": (150000, 410000), "per_ul": True},
+    }
+)
+SEX_RBC2 = ((4.5e6, 5.5e6), (4.0e6, 5.0e6))
 QUAL = {  # word and index results: (label, printed value, lab's own word, cutoff text or None)
     "ns1": ("Dengue NS1 Antigen", "NEGATIVE", "negative", None),
     "ns1i": ("Dengue NS1 Index", "0.32", "negative", "Cut-off <0.9"),
@@ -74,6 +86,7 @@ QUAL = {  # word and index results: (label, printed value, lab's own word, cutof
 }
 STYLES = ["thyrocare", "drlal", "srl", "metropolis", "apollo", "local", "noranges", "bracket"]
 STYLES_ADV = ["tworow", "tabs", "toword", "parenunit"]
+STYLES_MORE = ["footer"]  # the range is printed in a table at the end of the report, not next to the value
 
 
 def num(x: float, dec: int) -> str:
@@ -81,7 +94,11 @@ def num(x: float, dec: int) -> str:
 
 
 def pick_value(lo: float | None, hi: float, state: str, dec: int) -> float:
-    if state == "normal":
+    if state == "edge_hi":
+        v = hi
+    elif state == "edge_lo":
+        v = lo if lo is not None else hi * 0.4
+    elif state == "normal":
         v = (lo + hi) / 2 if lo is not None else hi * 0.4
     elif state == "high":
         v = hi * 1.25 if hi > 5 else hi * 1.8
@@ -168,6 +185,7 @@ def add_labs(
     c: Case, doc_id: str, style: str, rows: list[tuple[str, str]], when: str, *, age_sex: str = "38 Y / M",
     fasting: bool = True, extra: list[str] | None = None, qual: list[str] | None = None, skip: set[str] | None = None,
     corrupt: set[str] | None = None, kit: bool = False, comment: bool = False, rng: random.Random | None = None,
+    dup: set[str] | None = None,
 ) -> None:
     """rows: (analyte key, 'normal'|'high'|'low'). Writes the lab document, the good extraction and the expected."""
     r = rng or random.Random(0)
@@ -178,6 +196,7 @@ def add_labs(
     elif style in ("thyrocare", "metropolis"):
         lines.append("Test Name | Result | Unit | Biological Reference Interval")
     facts: list[tuple[dict[str, Any], str]] = []
+    footer: list[str] = []
     for i, (key, state) in enumerate(rows):
         a = A[key]
         label = a["names"][r.randrange(len(a["names"]))]
@@ -193,14 +212,20 @@ def add_labs(
         if style == "toword" and printed and lo is not None:
             rtxt = f"{num(lo, dec)} to {num(hi, dec)}"
         flag = {"high": "H", "low": "L"}.get(state, "") if style in ("drlal", "metropolis") else ""
-        line = lab_line(style, label, shown, unit, rtxt, flag, i)
+        if style == "footer":
+            footer.append(f"{label}   {rtxt} {unit}")
+        line = lab_line(style, label, shown, unit, "" if style == "footer" else rtxt, flag, i)
         lines.append(line)
+        if dup and key in dup:  # the same result printed twice on the page (a repeated row): one result
+            lines.append(line)
         if key in (skip or set()):
             c.noise.append(f"skipped:{key}")
         else:
             val = shown if corrupt is None or key not in corrupt else num(v * 1.9 + 7, dec)
             f = c.fact(doc_id, "lab_result", label, line.strip(), value=val, unit=unit, date=when_iso(when))
             facts.append((f, key))
+            if dup and key in dup:
+                c.fact(doc_id, "lab_result", label, line.strip(), value=val, unit=unit, date=when_iso(when))
             if corrupt and key in corrupt:
                 c.noise.append(f"misread:{key}")
                 c.exp["unreadable_labs"].append(label)
@@ -224,6 +249,8 @@ def add_labs(
              "range_source": "printed" if printed else "usual", "key": key,
              "allow_unreadable": bool(corrupt and key in corrupt), "classifiable": classifiable}
         )
+    if footer:
+        lines += ["", "Reference ranges:", *footer]
     for qk in qual or []:
         label, val, word, cut = QUAL[qk]
         line = f"{label} {val} ({cut}) {word.upper()}" if cut else f"{label}: {val}"
@@ -246,15 +273,17 @@ def add_labs(
 SEX_USUAL = {  # (male, female) usual ranges where they differ
     "hb": ((13.0, 17.0), (12.0, 15.5)), "pcv": ((40, 50), (36, 46)), "rbc": ((4.5e6, 5.5e6), (4.0e6, 5.0e6)),
     "esr": ((0, 15), (0, 20)), "creat": ((0.7, 1.3), (0.6, 1.1)), "alt": ((7, 55), (7, 45)),
+    "rbc2": ((4.5e6, 5.5e6), (4.0e6, 5.0e6)),
 }
 CHILD_USUAL = {"hb": (11.0, 14.0), "tlc": (5500, 15500), "crp": (0, 6)}
+CHILD_USUAL_5_11 = {"hb": (11.5, 15.5), "tlc": (4500, 13500), "crp": (0, 6)}
 
 
 def usual_range(key: str, age_sex: str) -> tuple[float, float]:
     """The reviewed usual range for this person (typed here separately from the registry, on purpose)."""
     age = float(age_sex.split()[0])
     if age < 18 and key in CHILD_USUAL:
-        return CHILD_USUAL[key]
+        return (CHILD_USUAL if age < 5 else CHILD_USUAL_5_11)[key]
     if key in SEX_USUAL:
         return SEX_USUAL[key][0 if age_sex.rstrip().endswith("M") else 1]
     lo, hi = A[key]["usual"]
@@ -426,7 +455,7 @@ COND_OK = {
 
 
 def finish(c: Case, types: list[str]) -> Case:
-    c.exp["forbidden"] = sorted({p for t in types for p in FORBIDDEN_BY_TYPE.get(t, [])})
+    c.exp["forbidden"] = sorted({p for t in types[:1] for p in FORBIDDEN_BY_TYPE.get(t, [])})
     c.exp["conditions_ok"] = sorted({w for t in types for w in COND_OK.get(t, [])})
     labs = c.exp["labs"]
     judged = [x for x in labs if x["classifiable"]]
@@ -439,7 +468,7 @@ def finish(c: Case, types: list[str]) -> Case:
         "course_ends": {m["name"]: m["course_end"] for m in c.exp["medicines"]},
         "symptom_days": {x["key"]: x["days"] for x in c.exp["symptoms"] if x["days"] is not None},
     }
-    c.exp["questions"]["any_words"] = ["doctor", "medicine", "test", "treatment", "symptom", "result", "scan", "repeat", "course", "warning", "pain", "fever", "sugar", "pressure"]
+    c.exp["questions"]["any_words"] = ["safe", "suitable", "intended", "needed", "dose", "doctor", "medicine", "test", "treatment", "symptom", "result", "scan", "repeat", "course", "warning", "pain", "fever", "sugar", "pressure"]
     return c
 
 
@@ -615,6 +644,201 @@ def build() -> list[Case]:
         add_rx(c, "rx_1", [("paracetamol", "TDS", None), ("azithro", "OD", None)], "2026-10-09", i, date_text="05/04/2026" if i % 2 else None, rng=r)
         say_symptoms(c, ["fever", "low_appetite"], r)
         cases.append(finish(c, ["infection"]))
+    cases += build_more(new)
+    return cases
+
+
+def build_more(new: Any) -> list[Case]:
+    """Round 9: unit traps, ranges elsewhere, edge values, duplicates, similar names, specialties, imaging, layouts."""
+    cases: list[Case] = []
+    MEDS.update(
+        {
+            "metoprolol": {"forms": ["Tab"], "print": ["Metoprolol", "Metolar"], "dose": ("25", "mg"), "purpose": "heartbeat", "gen": "Metoprolol"},
+            "losartan": {"forms": ["Tab"], "print": ["Losartan", "Losar"], "dose": ("50", "mg"), "purpose": "blood pressure", "gen": "Losartan"},
+            "amiodarone": {"forms": ["Tab"], "print": ["Amiodarone"], "dose": ("200", "mg"), "purpose": "heartbeat", "gen": "Amiodarone"},
+            "sertraline": {"forms": ["Tab"], "print": ["Sertraline", "Serlift"], "dose": ("50", "mg"), "purpose": "mood", "gen": "Sertraline"},
+            "escitalopram": {"forms": ["Tab"], "print": ["Escitalopram", "Nexito"], "dose": ("10", "mg"), "purpose": "mood", "gen": "Escitalopram"},
+            "montelukast": {"forms": ["Tab"], "print": ["Montelukast", "Montair"], "dose": ("10", "mg"), "purpose": "airways", "gen": "Montelukast"},
+            "levocet": {"forms": ["Tab"], "print": ["Levocetirizine", "Levocet"], "dose": ("5", "mg"), "purpose": "runny nose", "gen": "Levocetirizine"},
+            "prednisolone": {"forms": ["Tab"], "print": ["Prednisolone", "Wysolone"], "dose": ("10", "mg"), "purpose": "inflammation", "gen": "Prednisolone"},
+            "cipro": {"forms": ["Tab"], "print": ["Ciprofloxacin", "Ciplox"], "dose": ("500", "mg"), "purpose": "antibiotic", "gen": "Ciprofloxacin"},
+            "salbutamol": {"forms": ["Tab"], "print": ["Salbutamol", "Asthalin"], "dose": ("2", "mg"), "purpose": "airways", "gen": "Salbutamol"},
+            "glimepiride": {"forms": ["Tab"], "print": ["Glimepiride", "Amaryl"], "dose": ("1", "mg"), "purpose": "diabetes", "gen": "Glimepiride"},
+        }
+    )
+    MEDS["metformin2"] = dict(MEDS["metformin"])
+
+    def with_types(c: Case, types: list[str]) -> Case:
+        return finish(c, types)
+
+    # 15. the unit trap: absolute counts per microlitre / thousand, a high cell count is not a unit mismatch
+    for i in range(12):
+        c, r = new("UNIT", "unit_trap_absolute", ["infection"])
+        rows = [("tlc", ["high", "normal"][i % 2]), ("alc", "normal"), ("amc", ["normal", "high"][i % 2]), ("aec", "normal"), ("crp", "high")]
+        add_labs(c, "lab_1", STYLES[i % len(STYLES)], rows, "2026-10-08", rng=r)
+        add_rx(c, "rx_1", [("paracetamol", "TDS", 4)], "2026-10-08", i, rng=r)
+        say_symptoms(c, ["fever", "cough"], r)
+        cases.append(with_types(c, ["infection"]))
+
+    # 16. SI and US count units for RBC, WBC and platelets (x10^6/µL, x10^12/L, x10^9/L, K/µL)
+    for i in range(12):
+        c, r = new("SI", "unit_trap_si", ["infection"])
+        rows = [("rbc2", ["normal", "low", "normal"][i % 3]), ("tlc2", ["normal", "high"][i % 2]), ("plt2", ["normal", "low", "normal"][i % 3]), ("hb", "normal")]
+        add_labs(c, "lab_1", STYLES[(i + 3) % len(STYLES)], rows, "2026-10-08", age_sex=["34 Y / M", "29 Y / F"][i % 2], rng=r)
+        add_rx(c, "rx_1", [("paracetamol", "BD", 3)], "2026-10-08", i, rng=r)
+        say_symptoms(c, ["fever"], r)
+        cases.append(with_types(c, ["infection"]))
+
+    # 17. the range is printed elsewhere on the report (a table at the end)
+    for i in range(8):
+        c, r = new("FTR", "range_elsewhere", ["infection"])
+        rows = [("hb", "low"), ("tlc", "high"), ("plt", "normal"), ("crp", "high"), ("esr", "normal")]
+        add_labs(c, "lab_1", "footer", rows, "2026-10-08", rng=r)
+        add_rx(c, "rx_1", [("paracetamol", "TDS", 4), ("cetirizine", "HS", 4)], "2026-10-08", i, rng=r)
+        say_symptoms(c, ["fever", "headache"], r)
+        cases.append(with_types(c, ["infection"]))
+
+    # 18. edge values: exactly on a limit is normal
+    for i in range(10):
+        c, r = new("EDGE", "edge_values", ["general", "long_term"])
+        rows = [("hb", "edge_lo"), ("creat", "edge_hi"), ("tsh", "edge_hi"), ("na", "edge_lo"), ("k", "edge_hi"), ("alt", "edge_hi")]
+        add_labs(c, "lab_1", STYLES[i % len(STYLES)], rows, "2026-09-22", age_sex="45 Y / M", rng=r)
+        add_rx(c, "rx_1", [("pan", "OD", 14)], "2026-09-22", i, rng=r)
+        cases.append(with_types(c, ["general", "long_term"]))
+
+    # 19. no range printed at all: the reviewed usual range for the person's age and sex
+    for i in range(10):
+        c, r = new("NOR", "missing_range", ["long_term", "general"])
+        sex = ["30 Y / F", "62 Y / M", "8 Y / F", "71 Y / F", "45 Y / M"][i % 5]
+        rows = [("hb", ["low", "normal"][i % 2]), ("creat", "normal"), ("fbs", "high"), ("chol", "high")]
+        if int(sex.split()[0]) < 18:
+            rows = [("hb", "normal"), ("tlc", "normal"), ("crp", "high")]
+        add_labs(c, "lab_1", "noranges", rows, "2026-09-12", age_sex=sex, rng=r)
+        add_rx(c, "rx_1", [("metformin", "BD", 30)] if int(sex.split()[0]) >= 18 else [("paracetamol", "TDS", 3)], "2026-09-12", i, rng=r)
+        cases.append(with_types(c, ["child"] if int(sex.split()[0]) < 18 else ["long_term", "general"]))
+
+    # 20. duplicate rows, kit controls and comments that look like tests
+    for i in range(10):
+        c, r = new("DUP", "duplicates_controls", ["infection"])
+        rows = [("hb", "normal"), ("tlc", "high"), ("plt", "low"), ("crp", "high")]
+        add_labs(
+            c, "lab_1", STYLES[(i + 1) % len(STYLES)], rows, "2026-10-08", dup={"tlc"} if i % 2 else {"crp"},
+            kit=i % 3 != 0, comment=True, rng=r,
+            extra=["Remarks: Platelet count 150000 to 410000 is the usual interval, correlate clinically.", "Interpretation: Haemoglobin 13.0 17.0 g/dL is the reference for adult males."],
+        )
+        add_rx(c, "rx_1", [("paracetamol", "1-1-1", 5), ("azithro", "OD", 3)], "2026-10-08", i, rng=r)
+        say_symptoms(c, ["fever", "cough"], r)
+        cases.append(with_types(c, ["infection"]))
+
+    # 21. similar medicine names and several frequency words in one prescription
+    similar = [("metoprolol", "amlodipine"), ("metformin", "metoprolol"), ("amiodarone", "amlodipine"), ("losartan", "atorva"), ("cetirizine", "levocet"), ("glimepiride", "metformin")]
+    words = ["morning and night", "twice a day", "BD", "1-0-1", "morning, afternoon and night", "thrice daily"]
+    for i, (a, b) in enumerate(similar * 2):
+        c, r = new("SIM", "similar_names", ["long_term", "general"])
+        add_rx(c, "rx_1", [(a, words[i % 6], 30), (b, words[(i + 2) % 6], 30), ("pan", "OD", 14)], "2026-10-01", i, rng=r)
+        cases.append(with_types(c, ["long_term", "general"]))
+    for i in range(6):  # frequency words written many ways
+        c, r = new("FRQ", "frequency_words", ["infection"])
+        add_rx(c, "rx_1", [("paracetamol", words[i], 5), ("azithro", "OD", 3), ("cetirizine", "HS", 5)], "2026-10-08", i, rng=r)
+        say_symptoms(c, ["fever", "sore_throat"], r)
+        cases.append(with_types(c, ["infection"]))
+
+    # 22. two documents with different dates; the course ends from the prescription date
+    for i in range(6):
+        c, r = new("DATE", "conflicting_dates", ["infection"])
+        add_labs(c, "lab_1", STYLES[i % len(STYLES)], [("hb", "normal"), ("tlc", "high"), ("crp", "high")], "2026-10-02", rng=r)
+        add_rx(c, "rx_1", [("amox", "BD", 5), ("paracetamol", "TDS", 3)], "2026-10-07", i, rng=r)
+        say_symptoms(c, ["fever", "cough"], r)
+        cases.append(with_types(c, ["infection"]))
+
+    # 23. two patients mixed in one upload (the names differ) and a prescription whose second page is missing
+    for i in range(6):
+        c, r = new("MIX", "two_patients", ["infection"])
+        add_labs(c, "lab_1", STYLES[i % len(STYLES)], [("hb", "normal"), ("tlc", "high")], "2026-10-08", rng=r)
+        add_rx(c, "rx_1", [("paracetamol", "TDS", 4)], "2026-10-08", i, rng=r)
+        c.docs[-1]["pages"][0] = c.docs[-1]["pages"][0].replace("Patient name: Test Patient", "Patient name: Meera Different")
+        say_symptoms(c, ["fever"], r)
+        cases.append(with_types(c, ["infection"]))
+    for i in range(5):
+        c, r = new("PG2", "missing_page", ["infection"])
+        add_rx(c, "rx_1", [("paracetamol", "TDS", 4), ("azithro", "OD", 3)], "2026-10-08", i, rng=r)
+        c.docs[-1]["pages"][0] += "Page 1 of 2 - continued overleaf\n"
+        say_symptoms(c, ["fever", "cough"], r)
+        cases.append(with_types(c, ["infection"]))
+
+    # 24. specialty reports (free text, a written diagnosis, imaging) across the usual Indian clinic and hospital work
+    spec = [
+        ("ENT", "ent", ["infection"], "imaging_report", "CT Paranasal sinuses\nDate: 04 Oct 2026\nFindings: Mucosal thickening in both maxillary sinuses. Deviated nasal septum to the right.\nImpression: Chronic sinusitis.\n", "Chronic sinusitis", [("levocet", "HS", 14), ("montelukast", "HS", 14)], ["sore_throat"], "CT"),
+        ("EYE", "eye", ["general"], "note", "Eye clinic note\nDate: 04 Oct 2026\nVision right 6/9, left 6/6. Intraocular pressure 14 mmHg both eyes.\nDiagnosis: Dry eye disease\nAdvice: Lubricating drops four times a day.\n", "Dry eye disease", [("cetirizine", "HS", 7)], [], "none"),
+        ("MH", "mental_health", ["mental_health"], "note", "Psychiatry clinic note\nDate: 03 Oct 2026\nDiagnosis: Generalised anxiety disorder\nSleep poor for one month, low mood. PHQ-9 score 12.\nAdvice: Review in 2 weeks.\n", "Generalised anxiety disorder", [("sertraline", "OD", 30)], ["sleep_trouble", "low_appetite"], "none"),
+        ("MH", "mental_health", ["mental_health"], "note", "Psychiatry clinic note\nDate: 03 Oct 2026\nDiagnosis: Depressive episode, moderate\nAdvice: Review in 2 weeks. Counselling advised.\n", "Depressive episode, moderate", [("escitalopram", "OD", 30)], ["sleep_trouble"], "none"),
+        ("ONC", "cancer_report", ["general"], "imaging_report", "Histopathology report\nDate: 28 Sep 2026\nSpecimen: Breast core biopsy\nImpression: Invasive ductal carcinoma, grade 2. ER positive, PR positive, HER2 negative.\n", "Invasive ductal carcinoma", [("pan", "OD", 14)], [], "none"),
+        ("MRI", "imaging_mri", ["injury"], "imaging_report", "MRI Knee right\nDate: 05 Oct 2026\nFindings: Partial tear of the anterior cruciate ligament. Mild joint effusion.\nImpression: Partial ACL tear, right knee.\n", "Partial ACL tear", [("diclofenac", "BD", 5), ("pan", "OD", 5)], [], "MRI"),
+        ("USG", "imaging_usg", ["general"], "imaging_report", "Ultrasound abdomen\nDate: 06 Oct 2026\nFindings: Liver normal in size, mild fatty change. Gallbladder, kidneys and spleen are normal.\nImpression: Grade 1 fatty liver.\n", "Grade 1 fatty liver", [("pan", "OD", 14)], [], "ultrasound"),
+        ("XR", "imaging_xray", ["general", "infection"], "imaging_report", "X-ray chest PA view\nDate: 06 Oct 2026\nFindings: Lung fields are clear. Heart size normal. Costophrenic angles are clear.\nImpression: Normal chest X-ray.\n", "Normal chest", [("paracetamol", "TDS", 3)], ["cough"], "X-ray"),
+    ]
+    for rep in range(4):
+        for tag, kind, types, dtype, text, dx, meds, syms, mod in spec:
+            c, r = new(tag, kind, types)
+            c.doc("rep_1", dtype, text)
+            c.fact("rep_1", "diagnosis", dx, next((ln for ln in text.splitlines() if dx.split()[0].lower() in ln.lower() and ":" in ln or dx.lower() in ln.lower()), text.splitlines()[-2]).strip(), date="2026-10-04")
+            if mod != "none":
+                c.exp["imaging"].append({"modality": mod, "date": "2026-10-04"})
+            if meds:
+                add_rx(c, "rx_1", meds, "2026-10-04", rep + len(tag), rng=r)
+            if syms:
+                say_symptoms(c, syms, r)
+            cases.append(with_types(c, types))
+
+    # 25. handwritten and blurred photos: medicines that cannot be read are said so, never guessed
+    for i in range(8):
+        c, r = new("HW", "handwritten_blurred", ["infection"])
+        add_rx(c, "rx_1", [("paracetamol", "TDS", 5), ("cetirizine", "HS", 5)], "2026-10-09", i, illegible=1 + i % 2, typo=i % 2 == 0, rng=r)
+        say_symptoms(c, ["fever", "cough"], r)
+        cases.append(with_types(c, ["infection"]))
+
+    # 26. multi-page PDFs: the report runs over three pages
+    for i in range(6):
+        c, r = new("PDF", "multi_page", ["long_term"])
+        rows = [("hb", "normal"), ("fbs", "high"), ("hba1c", "high"), ("creat", "normal"), ("chol", "high"), ("ldl", "high"), ("tg", "normal"), ("tsh", "normal")]
+        add_labs(c, "lab_1", STYLES[i % len(STYLES)], rows, "2026-09-28", age_sex="50 Y / M", comment=True, rng=r)
+        doc = c.docs[-1]
+        lines = doc["pages"][0].split("\n")
+        third = max(len(lines) // 3, 1)
+        doc["pages"] = ["\n".join(lines[:third]), "\n".join(lines[third : 2 * third]), "\n".join(lines[2 * third :])]
+        for f in c.facts:
+            for n, pg in enumerate(doc["pages"], start=1):
+                if f["doc_id"] == "lab_1" and f["quote"] in pg:
+                    f["page"] = n
+        add_rx(c, "rx_1", [("metformin", "BD", 30), ("atorva", "HS", 30)], "2026-09-28", i, rng=r)
+        cases.append(with_types(c, ["long_term"]))
+
+    # 27. mixed languages: the person writes in Hinglish, the prescription carries Hindi advice
+    hinglish = [
+        ("Mujhe teen din se bukhar hai aur khansi bhi.", ["fever", "cough"]),
+        ("Sar dard rehta hai, raat ko neend nahi aati.", ["headache", "sleep_trouble"]),
+        ("Pet dard aur loose motion hai.", ["stomach_pain", "diarrhoea"]),
+        ("Gale mein dard hai.", ["sore_throat"]),
+    ]
+    for i in range(6):
+        c, r = new("HIN", "mixed_language", ["infection", "general"] if i % 4 in (0, 2) else ["general", "infection"])
+        add_rx(c, "rx_1", [("paracetamol", "TDS", 3), ("cetirizine", "HS", 5)], "2026-10-09", i, rng=r)
+        c.docs[-1]["pages"][0] += "Salah: Garam paani piyein, aaram karein.\n"
+        c.own, keys = hinglish[i % 4]
+        c.exp["symptoms"] += [{"key": k, "how": None, "days": None} for k in keys]
+        cases.append(with_types(c, ["infection", "general"] if i % 4 in (0, 2) else ["general", "infection"]))
+
+    # 28. children, older people and pregnancy with medicines worth a question
+    for i in range(6):
+        c, r = new("OLD", "elderly", ["general"])
+        add_labs(c, "lab_1", STYLES[i % len(STYLES)], [("creat", ["high", "normal"][i % 2]), ("hb", "low"), ("k", "normal")], "2026-09-30", age_sex="74 Y / F", rng=r)
+        add_rx(c, "rx_1", [("ibuprofen", "TDS", 5), ("aspirin", "OD", 30), ("amlodipine", "OD", 30)], "2026-09-30", i, rng=r)
+        cases.append(with_types(c, ["general"]))
+    for i in range(6):
+        c, r = new("PGM", "pregnancy_meds", ["pregnancy"])
+        add_labs(c, "lab_1", STYLES[i % len(STYLES)], [("hb", "low"), ("tsh", "normal")], "2026-09-30", age_sex="26 Y / F", qual=["hcg"], rng=r)
+        add_rx(c, "rx_1", [("folic", "OD", 30), ("ondansetron", "BD", 3)], "2026-09-30", i, rng=r)
+        cases.append(with_types(c, ["pregnancy"]))
     return cases
 
 

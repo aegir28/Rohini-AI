@@ -284,12 +284,30 @@ def _range_elsewhere(
     return None
 
 
+_REF_TABLE = re.compile(
+    r"^(?:biological\s+|normal\s+)?(?:reference|normal)\s+(?:ranges?|values?|intervals?)\s*(?:table)?\s*:?\s*$",
+    re.I,
+)
+_RANGE_CONTINUES = re.compile(r"^\s*(?:-|\u2013|\u2014|to)\s*\d", re.I)
+
+
 def parse_lab_text(text: str) -> LabRead:
     out = LabRead()
     page_text = text
+    in_ref_table = (
+        False  # the rows of a "Reference ranges" table at the end of a report are ranges, not results
+    )
     for n, raw in enumerate(_join_range_lines(_join_two_row_layout(text.splitlines())), start=1):
         line = _tidy(raw)
-        if not line or len(line) < 3:
+        if not line:
+            in_ref_table = False
+            continue
+        if len(line) < 3:
+            continue
+        if _REF_TABLE.match(line):
+            in_ref_table = True
+            continue
+        if in_ref_table:
             continue
         if _HEADER.search(line) and not re.search(r"\d", line):
             continue
@@ -347,6 +365,8 @@ def parse_lab_text(text: str) -> LabRead:
             if len(line.split()) >= 8 or _SENTENCE_WORDS.search(line):
                 out.notes.append(line)
             continue
+        if _RANGE_CONTINUES.match(m.group("rest") or ""):
+            continue  # "Hb 13.0 - 17.0 g/dL": a range printed on its own, not a result
         label = m.group("label").strip(" :-|")
         label_unit = None
         pu = _PAREN_UNIT.search(label)

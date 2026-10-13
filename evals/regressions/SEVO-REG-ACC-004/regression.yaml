@@ -1,0 +1,21 @@
+# SEVO-REG-ACC-004: found while growing the gold set to 300+ cases. A "Reference ranges" table at the end of a report was read as
+# extra results (Hb 13.0, WBC 4, PLT 1.50 ...); "x 3 days" after a frequency lost the duration; "Abs. Lymphocytes" was not
+# recognised as the absolute count; "morning and night" gave no doses per day; Hinglish symptom words (bukhar, khansi, sar dard)
+# were ignored.
+id: SEVO-REG-ACC-004
+title: Range tables are not results; durations after a frequency; abbreviations; morning-and-night; Hinglish symptoms
+reported: 2026-10-13
+lessons: [L035, L036, L037, L038]
+today: "2026-10-13"
+languages: [en]
+limits: true
+expected:
+  - {id: lymphocytes_shown, any: ["lymphocyte"], where: tests}
+  - {id: fever_from_hinglish, any: ["fever"], where: symptoms}
+  - {id: cough_from_hinglish, any: ["cough"], where: symptoms}
+  - {id: headache_from_hinglish, any: ["headache"], where: symptoms}
+  - {id: crp_present, any: ["CRP"], where: tests}
+  - {id: two_medicines, any: ["2 medicines"], where: in_short}
+forbidden:
+  - {id: range_row_as_result, pattern: "Hb[^.]{0,20}13\\.0 g/dL[^.]{0,40}13\\.0"}
+  - {id: abs_lymph_high, pattern: "Abs\\. Lymphocytes[^.]{0,80}(High|Slightly high)"}

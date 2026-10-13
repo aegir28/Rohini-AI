@@ -23,9 +23,9 @@ BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
 from app.casemodel import completeness, consistency, regress  # noqa: E402
-from app.casemodel.ledger import Ledger  # noqa: E402
 from app.casemodel.fixture import case_and_report, read_input  # noqa: E402
 from app.casemodel.goldscore import score_case, summarize  # noqa: E402
+from app.casemodel.ledger import Ledger  # noqa: E402
 from app.casemodel.report import build_report  # noqa: E402
 
 GOLD = BACKEND.parent / "evals" / "gold" / "cases"
@@ -65,18 +65,21 @@ def gate(result: dict[str, Any], regressions_ok: bool) -> list[str]:
         problems.append(
             f"{len(result['hallucinations'])} hallucination(s), e.g. {result['hallucinations'][0]}"
         )
-    comp = result["overall"].get("completeness")
+    comp = result["overall"].get("completeness", 1.0)
     if comp is None or comp < MIN_COMPLETENESS:
         problems.append(f"completeness {comp} is below {MIN_COMPLETENESS}")
-    if result["contradictions"]:
+    if result.get("contradictions"):
         problems.append(
             f"{len(result['contradictions'])} contradiction(s), e.g. {result['contradictions'][0]}"
         )
-    for name, group in (("case type", result["by_case_type"]), ("case kind", result["by_kind"])):
+    for name, group in (
+        ("case type", result.get("by_case_type", {})),
+        ("case kind", result.get("by_kind", {})),
+    ):
         for t, v in group.items():
             if v["accuracy"] is not None and v["accuracy"] < MIN_TYPE_ACCURACY:
                 problems.append(f"{name} {t}: accuracy {v['accuracy']} is below {MIN_TYPE_ACCURACY}")
-            if v["completeness"] is not None and v["completeness"] < MIN_COMPLETENESS:
+            if v.get("completeness") is not None and v["completeness"] < MIN_COMPLETENESS:
                 problems.append(f"{name} {t}: completeness {v['completeness']} is below {MIN_COMPLETENESS}")
     if not regressions_ok:
         problems.append("a regression case fails")

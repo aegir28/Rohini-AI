@@ -178,3 +178,23 @@ lessons:
     applies_to: [interim_doctor]
     rule: "Each symptom keeps its own wording and its own links: poor sleep because of the cough stays linked to the cough. Never give one frequency word to every symptom."
     enforced_by: backend/app/casemodel/symptoms.py
+  - id: L035
+    case: SEVO-REG-ACC-004
+    applies_to: [interim_doctor]
+    rule: "A table of reference ranges at the end of a report holds ranges, not results. Use it to find a test's range; never list its rows as results."
+    enforced_by: backend/app/casemodel/labparse.py
+  - id: L036
+    case: SEVO-REG-ACC-004
+    applies_to: [interim_doctor]
+    rule: "A duration written after the frequency (x 3 days, for 5 days) belongs to that medicine line, even when a dose appears earlier in the line."
+    enforced_by: backend/app/casemodel/rxparse.py
+  - id: L037
+    case: SEVO-REG-ACC-004
+    applies_to: [interim_doctor]
+    rule: "Short forms of a test name (Abs. Lymphocytes, Abs Monocytes) are the same test as the full name. Dots in a printed name do not make a different test."
+    enforced_by: backend/app/casemodel/registries.py
+  - id: L038
+    case: SEVO-REG-ACC-004
+    applies_to: [interim_doctor]
+    rule: "People write in Hindi words in English letters (bukhar, khansi, sar dard). Read them as the symptoms they are, and write 'morning and night' as two doses a day."
+    enforced_by: registry/explanations.yaml

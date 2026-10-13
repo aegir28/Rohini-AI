@@ -191,7 +191,7 @@ def check(case: CaseModel) -> list[MedQuestion]:
                         out.append(
                             MedQuestion(
                                 f"inter:{'+'.join(sorted(pair))}",
-                                f"Is it safe to take {n1} with {n2}? ({str(p['why']).capitalize()}.)",
+                                f"Is it safe to take {n1} with {n2}, as {p['why']}?",
                                 [m1.id, m2.id],
                                 "interaction",
                                 4,

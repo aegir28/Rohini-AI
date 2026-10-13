@@ -28,7 +28,7 @@ def test_the_gold_set_has_at_least_100_cases_with_the_required_coverage() -> Non
         for d in sorted(GOLD.iterdir())
         if (d / "expected.json").exists()
     ]
-    assert len(cases) >= 100
+    assert len(cases) >= 300
     kinds = {c["kind"] for c in cases}
     for needed in (
         "lab_layout",
@@ -41,6 +41,27 @@ def test_the_gold_set_has_at_least_100_cases_with_the_required_coverage() -> Non
         "discharge",
         "poor_quality",
         "missing_info",
+        "unit_trap_absolute",
+        "unit_trap_si",
+        "range_elsewhere",
+        "edge_values",
+        "missing_range",
+        "duplicates_controls",
+        "similar_names",
+        "frequency_words",
+        "conflicting_dates",
+        "two_patients",
+        "missing_page",
+        "handwritten_blurred",
+        "multi_page",
+        "mixed_language",
+        "imaging_mri",
+        "imaging_usg",
+        "imaging_xray",
+        "cancer_report",
+        "ent",
+        "eye",
+        "mental_health",
     ):
         assert needed in kinds, needed
     types = {t for c in cases for t in c["case_type_any"]}
@@ -100,3 +121,22 @@ def test_the_gate_blocks_each_kind_of_failure(gold_eval) -> None:  # type: ignor
     assert any(
         "medicine_purpose" in p for p in gold_eval.gate({**ok, "medicine_purpose_accuracy": 0.98}, True)
     )
+
+
+def test_the_gate_fails_on_a_weak_case_type_a_low_completeness_or_a_contradiction(gold_eval) -> None:  # type: ignore[no-untyped-def]
+    good = {
+        "overall": {"accuracy": 0.99, "completeness": 0.99},
+        "hallucinations": [],
+        "contradictions": [],
+        "lab_range_status_accuracy": 1.0,
+        "medicine_purpose_accuracy": 1.0,
+        "by_case_type": {"infection": {"accuracy": 0.99, "completeness": 0.99}},
+        "by_kind": {"x": {"accuracy": 0.99, "completeness": 0.99}},
+    }
+    assert gold_eval.gate(good, True) == []
+    weak_type = {**good, "by_case_type": {"skin": {"accuracy": 0.9, "completeness": 0.99}}}
+    assert any("skin" in p for p in gold_eval.gate(weak_type, True))
+    weak_comp = {**good, "overall": {"accuracy": 0.99, "completeness": 0.9}}
+    assert any("completeness" in p for p in gold_eval.gate(weak_comp, True))
+    contra = {**good, "contradictions": ["GOLD-1: summary_counts"]}
+    assert any("contradiction" in p for p in gold_eval.gate(contra, True))

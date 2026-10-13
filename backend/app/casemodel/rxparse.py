@@ -23,7 +23,8 @@ _NUMBERED = re.compile(
 )
 _FREQ = re.compile(
     r"\b(?P<f>[0-4]\s*-\s*[0-4]\s*-\s*[0-4](?:\s*-\s*[0-4])?|once daily|twice daily|thrice daily|"
-    r"once a day|twice a day|three times a day|four times a day|od|bd|bid|tds|tid|qid|q\.?i\.?d|hs|sos|prn|"
+    r"once a day|twice a day|three times a day|four times a day|morning\s+and\s+(?:night|evening)|"
+    r"morning,?\s+afternoon\s+and\s+(?:night|evening)|od|bd|bid|tds|tid|qid|q\.?i\.?d|hs|sos|prn|"
     r"at night|at bedtime|every\s*\d+\s*(?:hours?|hrs?)|stat)\b",
     re.I,
 )
@@ -62,7 +63,7 @@ def per_day(freq: str | None) -> int | None:
     """Doses per day from the written frequency: 1-0-1 is 2, BD is 2, TDS is 3. None for SOS/as needed."""
     if not freq:
         return None
-    f = re.sub(r"[\s.]", "", freq.lower())
+    f = re.sub(r"[\s.,]", "", freq.lower())
     if re.fullmatch(r"[0-4]-[0-4]-[0-4](?:-[0-4])?", f):
         return sum(int(x) for x in f.split("-"))
     table = {
@@ -73,6 +74,10 @@ def per_day(freq: str | None) -> int | None:
         "atnight": 1,
         "atbedtime": 1,
         "stat": 1,
+        "morningandnight": 2,
+        "morningandevening": 2,
+        "morningafternoonandnight": 3,
+        "morningafternoonandevening": 3,
         "bd": 2,
         "bid": 2,
         "twicedaily": 2,
@@ -148,7 +153,8 @@ def parse_line(line: str, line_no: int = 0) -> RxLine | None:
     dose_num = float(dose.group("n")) if dose else (float(nm.group("num")) if nm.group("num") else None)
     f = _FREQ.search(body)
     freq = re.sub(r"\s+", "", f.group("f")) if f and "-" in f.group("f") else (f.group("f") if f else None)
-    d = _DUR.search(body[f.end() :] if f else body) or _DUR.search(body)
+    offset = f.end() if f else 0
+    d = _DUR.search(body, offset) or _DUR.search(body)
     days = days_of(int(d.group("n")), d.group("unit7"), d.group("u")) if d else None
     if dose and d and d.start() <= dose.start() < d.end():
         days = None  # "500 mg" is a dose, not 500 days

@@ -58,7 +58,7 @@ def test_findings_are_questions_not_advice() -> None:
     )
     assert qs
     for q in qs:
-        assert q.text.rstrip().endswith("?") or q.text.rstrip().endswith(".)")
+        assert q.text.rstrip().endswith("?")
         assert not any(w in q.text.lower() for w in ("stop taking", "you should", "do not take"))
 
 

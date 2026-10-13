@@ -114,3 +114,33 @@ def test_poor_sleep_because_of_the_cough_is_linked() -> None:
 
 def test_the_effect_of_a_symptom_stays_with_that_symptom() -> None:
     assert finds("My cough is persistent and it affects my sleep.")["cough"] == "persistent, affects sleep"
+
+
+def test_a_reference_range_table_is_not_read_as_results() -> None:
+    from app.casemodel.labparse import parse_lab_text
+
+    text = "Hb   9.1 g/dL\nCRP   8.1 mg/L\n\nReference ranges:\nHb   13.0 - 17.0 g/dL\nCRP   < 6.0 mg/L\n"
+    got = parse_lab_text(text).results
+    assert [p.label for p in got] == ["Hb", "CRP"]
+    assert got[0].ref_text == "13.0 - 17.0" and got[1].ref_text == "< 6.0"
+
+
+def test_a_duration_after_the_frequency_is_kept_when_a_dose_comes_first() -> None:
+    from app.casemodel.rxparse import parse_line
+
+    for line, days, per in (
+        ("Tab Pan 40 mg TDS x 3 days", 3, 3),
+        ("Tab Crocin 650 morning and night for 5 days", 5, 2),
+        ("Tab Pan 40 mg morning, afternoon and night x 3 days", 3, 3),
+    ):
+        got = parse_line(line, 1)
+        assert got is not None and got.days == days and got.per_day == per, line
+
+
+def test_hinglish_symptom_words_and_abbreviated_absolute_counts_are_understood() -> None:
+    from app.casemodel import glossary, registries
+
+    assert registries.lab_analyte("Abs. Lymphocytes") == "abs_lymphocytes"
+    text = "Mujhe bukhar hai, khansi bhi, sar dard rehta hai."
+    keys = set(glossary.all_matches("symptoms", text))
+    assert {"fever", "cough", "headache"} <= keys
