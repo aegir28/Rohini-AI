@@ -13,13 +13,13 @@ import { ui } from "./ui-text";
  * here (no ids, no specialist names, no counts without a meaning): that all sits behind "Show how SevoAI checked this".
  */
 const DOT: Record<string, string> = { green: "bg-ok", amber: "bg-watch", red: "bg-alert", grey: "bg-faint", ok: "bg-ok", watch: "bg-watch", alert: "bg-alert" };
-const H2 = "font-heading text-[1.75rem] font-medium text-ink";
+const H2 = "font-heading text-2xl font-medium text-ink";
 
 export function SimpleView() {
   const { report } = useDashboard();
   const order = report.default_sections.length ? report.default_sections : ["in_short", "symptoms", "possible_conditions", "prescription", "test_cards", "next_steps", "questions", "urgent"];
   return (
-    <div className="space-y-10 text-base" data-testid="simple-view">
+    <div className="space-y-7 text-base" data-testid="simple-view">
       {order.map((s) => {
         switch (s) {
           case "in_short":
@@ -29,9 +29,9 @@ export function SimpleView() {
           case "possible_conditions":
             return <PossibleConditions key={s} />;
           case "prescription":
-            return <Prescription key={s} />;
+            return <PrescriptionShort key={s} />;
           case "test_cards":
-            return <Tests key={s} />;
+            return <TestsShort key={s} />;
           default:
             return null; // next steps, questions and the urgent note are placed by the dashboard itself
         }
@@ -54,7 +54,7 @@ function InShort() {
   if (!report.in_short.length) return null;
   return (
     <Section id="in-short" title={ui(lang, "inShort")}>
-      <ul className="surface space-y-3 p-4 text-lg leading-snug sm:p-6" data-testid="in-short">
+      <ul className="surface space-y-3 p-4 text-base leading-snug sm:p-6" data-testid="in-short">
         {report.in_short.map((l, i) => (
           <li key={i} className="flex gap-3">
             <span aria-hidden className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
@@ -77,11 +77,11 @@ function Symptoms() {
           const items = report.symptoms.filter((s: SymptomItem) => s.group === g.id || (groups.length === 1 && g.id === "other"));
           if (!items.length) return null;
           return (
-            <div key={g.id} className="p-4 sm:p-6">
+            <div key={g.id} className="p-3 sm:p-4">
               <h3 className="text-sm font-medium text-muted-foreground">{pick(g.title, lang)}</h3>
               <ul className="mt-2 space-y-1.5">
                 {items.map((s, i) => (
-                  <li key={i} className="text-lg leading-snug">
+                  <li key={i} className="text-base leading-snug">
                     {pick(s.text, lang)}
                     <span className="ml-2 text-base text-muted-foreground">({ui(lang, s.from === "you" ? "fromYou" : "fromRecords")})</span>
                   </li>
@@ -112,7 +112,7 @@ function PossibleConditions() {
       )}
       <ol className="space-y-3" data-testid="conditions">
         {report.conditions.map((c: ConditionItem) => (
-          <li key={c.rank} className="surface space-y-1.5 p-4 sm:p-6">
+          <li key={c.rank} className="surface space-y-1.5 p-3 sm:p-4">
             <p className="text-xl font-medium text-ink">{pick(c.text, lang)}</p>
             <p><span className="font-medium">{ui(lang, "whyFits")}: </span>{pick(c.why, lang)}</p>
             {c.confirm && <p className="text-muted-foreground"><span className="font-medium">{ui(lang, "toConfirm")}: </span>{pick(c.confirm, lang)}</p>}
@@ -124,23 +124,20 @@ function PossibleConditions() {
   );
 }
 
-function Prescription() {
+export function PrescriptionDetails() {
   const { report, lang } = useDashboard();
   const rx = report.prescription;
   if (!rx && !report.prescription_cards.length) return null;
   return (
-    <Section id="prescription" title={ui(lang, "yourPrescription")}>
-      {report.notes.map((n, i) => (
-        <p key={i} role="note" className="surface border-l-[3px] border-l-info bg-card-raised p-4">{pick(n.text, lang)}</p>
-      ))}
+    <Section id="prescription-details" title={ui(lang, "prescriptionDetails")}>
       {rx?.doctor_wrote && (
-        <div className="surface space-y-1 p-4 sm:p-6" data-testid="doctor-wrote">
+        <div className="surface space-y-1 p-3 sm:p-4" data-testid="doctor-wrote">
           <p className="text-lg">{pick(rx.doctor_wrote.text, lang)}</p>
           {rx.doctor_wrote.fit_line && <p className="text-muted-foreground">{pick(rx.doctor_wrote.fit_line, lang)}</p>}
         </div>
       )}
       {rx && rx.vitals.length > 0 && (
-        <div className="surface p-4 sm:p-6" data-testid="vitals">
+        <div className="surface p-3 sm:p-4" data-testid="vitals">
           <p className="text-sm font-medium text-muted-foreground">{ui(lang, "vitals")}</p>
           <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
             {rx.vitals.map((v, i) => (
@@ -154,7 +151,7 @@ function Prescription() {
       )}
       <ul className="space-y-3" data-testid="medicine-cards">
         {report.prescription_cards.map((m: MedicineCard, i) => (
-          <motion.li key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.4 }} className="surface space-y-1.5 p-4 sm:p-6">
+          <motion.li key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.4 }} className="surface space-y-1.5 p-3 sm:p-4">
             <p className="text-xl font-medium text-ink">{m.name}{m.dose ? ` ${m.dose}` : ""}</p>
             <p>{pick(m.purpose, lang)}</p>
             {m.how && <p><span className="font-medium">{pick(m.how, lang)}</span></p>}
@@ -187,7 +184,7 @@ function Glance({ normal, attention }: { normal: string[]; attention: string[] }
   const total = normal.length + attention.length;
   if (!total) return null;
   return (
-    <div className="surface space-y-2 p-4 sm:p-6" data-testid="tests-glance">
+    <div className="surface space-y-2 p-3 sm:p-4" data-testid="tests-glance">
       <p className="text-sm font-medium text-muted-foreground">{ui(lang, "glance")}</p>
       <div className="flex h-3 overflow-hidden rounded-full bg-card-raised" role="img" aria-label={`${normal.length} ${ui(lang, "normalWord")}, ${attention.length} ${ui(lang, "needsAttention")}`}>
         <div className="bg-ok" style={{ width: `${(normal.length / total) * 100}%` }} />
@@ -205,15 +202,15 @@ function Glance({ normal, attention }: { normal: string[]; attention: string[] }
   );
 }
 
-function Tests() {
+export function TestsDetails() {
   const { report, lang } = useDashboard();
   if (!report.test_cards.length) return null;
   return (
-    <Section id="tests" title={ui(lang, "yourTests")}>
+    <Section id="tests-details" title={ui(lang, "allTests")}>
       {report.tests_glance && <Glance {...report.tests_glance} />}
       <div className="space-y-3" data-testid="test-cards">
         {report.test_cards.map((g: TestGroup) => (
-          <div key={g.group} className="surface space-y-3 p-4 sm:p-6">
+          <div key={g.group} className="surface space-y-3 p-3 sm:p-4">
             <div>
               <h3 className="text-xl font-medium text-ink">{pick(g.title, lang)}</h3>
               <p className="text-muted-foreground">{pick(g.summary, lang)}</p>
@@ -264,14 +261,15 @@ function Tests() {
 /** What to do next: plain numbered steps (who to see first and what to ask about). */
 export function NextStepsSimple() {
   const { report, lang } = useDashboard();
-  if (!report.next_steps.length) return null;
+  const steps = report.next_steps_short.length ? report.next_steps_short : report.next_steps.slice(0, 3);
+  if (!steps.length) return null;
   return (
     <Section id="next" title={ui(lang, "whatToDo")}>
       <ol className="space-y-2" data-testid="next-steps">
-        {report.next_steps.map((st, i) => (
-          <li key={i} className="surface flex items-start gap-3 p-4">
+        {steps.map((st, i) => (
+          <li key={i} className="surface flex items-start gap-3 p-3">
             <span aria-hidden className="tabular grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-primary">{i + 1}</span>
-            <span className="text-lg leading-snug">{pick(st.text, lang)}</span>
+            <span className="text-base leading-snug">{pick(st.text, lang)}</span>
           </li>
         ))}
       </ol>
@@ -283,7 +281,56 @@ export function UrgentHelp() {
   const { report, lang } = useDashboard();
   return (
     <Section id="urgent-help" title={ui(lang, "urgentHelp")}>
-      <p className="surface border-l-[3px] border-l-alert p-4 sm:p-6" data-testid="urgent-help">{pick(report.seek_help, lang)}</p>
+      <p className="surface border-l-[3px] border-l-alert p-3 sm:p-4" data-testid="urgent-help">{pick(report.seek_help, lang)}</p>
+    </Section>
+  );
+}
+
+/** Your prescription: one line per medicine ("Name dose: what it is for; how to take it; until when"), the course status once. */
+function PrescriptionShort() {
+  const { report, lang } = useDashboard();
+  if (!report.rx_lines.length && !report.notes.length) return null;
+  const fu = report.prescription?.follow_up;
+  return (
+    <Section id="prescription" title={ui(lang, "yourPrescription")}>
+      {report.rx_status && <p className="font-medium" data-testid="rx-status">{pick(report.rx_status, lang)}</p>}
+      <ul className="surface divide-y divide-border" data-testid="rx-lines">
+        {report.rx_lines.map((l, i) => (
+          <li key={i} className="p-3 text-base leading-snug">{pick(l.text, lang)}</li>
+        ))}
+      </ul>
+      {report.notes.map((n, i) => (
+        <p key={i} role="note" className="surface border-l-[3px] border-l-info bg-card-raised p-4">{pick(n.text, lang)}</p>
+      ))}
+      {fu && (
+        <p className="flex items-center gap-2 px-1" data-testid="follow-up">
+          <span aria-hidden className={cn("size-2.5 rounded-full", fu.passed ? "bg-watch" : "bg-ok")} />
+          {pick(fu.text, lang)}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+/** Your test reports: only what needs attention, one line each with a simple example, then one line for the rest. */
+function TestsShort() {
+  const { report, lang } = useDashboard();
+  const t = report.tests_short;
+  if (!t.attention.length && !t.normal_line && !t.other_reports.length) return null;
+  return (
+    <Section id="tests" title={ui(lang, "yourTests")}>
+      <ul className="surface divide-y divide-border" data-testid="tests-short">
+        {t.attention.map((l, i) => (
+          <li key={i} className="flex items-start gap-3 p-4 text-base leading-snug">
+            <span aria-hidden className={cn("mt-2 size-3 shrink-0 rounded-full", DOT[l.colour ?? "amber"])} />
+            <span>{pick(l.text, lang)}</span>
+          </li>
+        ))}
+        {t.normal_line && <li className="p-4 text-base leading-snug">{pick(t.normal_line, lang)}</li>}
+        {t.other_reports.map((l, i) => (
+          <li key={`r${i}`} className="p-4 text-base leading-snug">{pick(l.text, lang)}</li>
+        ))}
+      </ul>
     </Section>
   );
 }

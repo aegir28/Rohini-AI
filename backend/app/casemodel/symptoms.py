@@ -87,6 +87,7 @@ class Finding:
     quote: str
     doc_id: str | None  # None = the person's own words
     asof: date | None
+    how: str | None = None
 
 
 def days_in(text: str) -> int | None:
@@ -110,6 +111,39 @@ def days_in(text: str) -> int | None:
     if _LAST_WEEK.search(text):
         keep(7)
     return best
+
+
+# How often or when, in the words a source can use. Only a phrase the source wrote is ever shown (never "all the time" or
+# "daily" added by SevoAI); a variant is mapped to one plain wording of the same meaning.
+_HOW = (
+    (re.compile(r"\bon and off\b", re.I), "on and off"),
+    (
+        re.compile(
+            r"\bon exertion\b|\bexertion\b|\bclimb\w* stairs\b|\bwhile walking\b|\bon exercise\b", re.I
+        ),
+        "on exertion",
+    ),
+    (re.compile(r"\bsometimes\b|\bat times\b|\bnow and then\b|\bfrom time to time\b", re.I), "occasional"),
+    (re.compile(r"\bcomes? and goes?\b|\bcoming and going\b", re.I), "comes and goes"),
+    (re.compile(r"\bintermittent\w*\b", re.I), "comes and goes"),
+    (re.compile(r"\boccasional\w*\b", re.I), "occasional"),
+    (re.compile(r"\bat night\b|\bnight[- ]?time\b|\bnocturnal\b", re.I), "at night"),
+    (re.compile(r"\bin the (?:early )?morning\b", re.I), "in the morning"),
+    (re.compile(r"\bafter (?:meals|eating|food)\b", re.I), "after meals"),
+    (re.compile(r"\bgetting worse\b|\bworsening\b", re.I), "getting worse"),
+    (re.compile(r"\bgetting better\b|\bimproving\b", re.I), "getting better"),
+    (re.compile(r"\ball the time\b", re.I), "all the time"),
+    (re.compile(r"\b(?:every day|daily)\b", re.I), "every day"),
+    (re.compile(r"\bconstant(?:ly)?\b|\bcontinuous(?:ly)?\b|\bpersistent(?:ly)?\b", re.I), "constant"),
+)
+
+
+def how_in(text: str) -> str | None:
+    """The first frequency or timing phrase the source itself wrote, in one plain wording."""
+    for rx, plain in _HOW:
+        if rx.search(text):
+            return plain
+    return None
 
 
 def pattern_in(text: str) -> Any:
@@ -148,6 +182,7 @@ def _from_segment(
                 quote=quote.strip()[:160],
                 doc_id=doc_id,
                 asof=asof,
+                how=how_in(segment),
             )
         )
     return out
@@ -182,6 +217,7 @@ def scan_text(text: str, doc_id: str | None, asof: date | None, *, narrative: bo
                         f.quote,
                         f.doc_id,
                         f.asof,
+                        f.how or how_in(rest),
                     )
                 )
     return found
@@ -240,9 +276,17 @@ def enrich(
     # 1. give every extracted symptom its glossary key and the facts we can read from its own words
     for s in case.symptoms:
         s.key = s.key or glossary.match("symptoms", glossary.expand_terms(s.name))
+        spec = glossary.explanations()["symptoms"].get(s.key) if s.key else None
+        if spec and spec.get("entity_name") and not any(_where(s.name)):
+            s.name = str(
+                spec["entity_name"]
+            )  # "My appetite has decreased" is "low appetite" everywhere in the report
+        elif re.search(r"\b(?:i|i'm|i've|my|me)\b", s.name, re.I) or len(s.name.split()) > 7:
+            s.name = clean_phrase_name(s.name)
         text = f"{s.name} {s.quote or ''}"
         s.duration_days = s.duration_days or days_in(s.name) or days_in(s.quote or "")
         s.pattern = s.pattern or pattern_in(text)
+        s.how = s.how or how_in(text)
         s.current = s.current or s.source == "user_reported" or bool(_ONGOING.search(text))
         s.sources = list(
             dict.fromkeys([*s.sources, "you" if s.doc_id in (None, "own_description") else s.doc_id])
@@ -263,7 +307,9 @@ def enrich(
                 page=1,
                 quote=f.quote,
                 confidence=0.8 if f.doc_id else 0.7,
-                name=f.name,
+                name=(glossary.explanations()["symptoms"][f.key].get("entity_name") or f.name).lower()
+                if f.key and not any(_where(f.name))
+                else f.name,
                 key=f.key,
                 duration_days=f.days,
                 asof=f.asof.isoformat() if f.asof else None,
@@ -279,6 +325,7 @@ def enrich(
             if f.days is not None and (have.duration_days is None or f.days > have.duration_days):
                 have.duration_days, have.asof = f.days, (f.asof.isoformat() if f.asof else have.asof)
             have.pattern = have.pattern or f.pattern  # type: ignore[assignment]
+            have.how = have.how or f.how
             have.current = have.current or f.current
     # 3. merge duplicates (the same key from several sources) into the entity with the best source
     merged: list[Symptom] = []
@@ -300,6 +347,7 @@ def enrich(
         if (s.duration_days or 0) > (keep.duration_days or 0):
             keep.duration_days, keep.asof = s.duration_days, s.asof
         keep.pattern = keep.pattern or s.pattern
+        keep.how = keep.how or s.how
         keep.current = keep.current or s.current
         keep.ongoing = keep.ongoing or s.ongoing
     # keep the original order of first appearance
@@ -363,6 +411,13 @@ def _same_place(a: str, b: str) -> bool:
     return not sides_clash and not parts_clash
 
 
+def clean_phrase_name(raw: str) -> str:
+    from app.casemodel.brief import clean_phrase
+
+    out = clean_phrase(raw, 7)
+    return out[:1].lower() + out[1:]
+
+
 def lasted_days(s: Symptom, today: date) -> int | None:
     """How long the symptom has lasted up to `today`, or None when that cannot be known (a symptom only noted on an old
     document, for a stated number of days, is not assumed to have continued)."""
@@ -372,3 +427,27 @@ def lasted_days(s: Symptom, today: date) -> int | None:
     if s.duration_days and s.current and not s.asof:
         return s.duration_days  # the person's own words are as of today
     return None
+
+
+def duration_say(n: int) -> tuple[str, str, str]:
+    """A length of time in a person's words, always in days or months so two lines never mix weeks and days:
+    "5 days", "about 17 days", "about 3 months"."""
+    if n < 14:
+        return f"{n} days" if n != 1 else "1 day", f"{n} दिन", f"{n} din"
+    if n < 60:
+        return f"about {n} days", f"लगभग {n} दिन", f"lagbhag {n} din"
+    m = round(n / 30)
+    return f"about {m} months", f"लगभग {m} महीने", f"lagbhag {m} mahine"
+
+
+def aligned_days(case: CaseModel, today: date) -> dict[str, int | None]:
+    """One timeline: every current symptom's duration, made to agree with the illness timeline. When the records give the
+    day of the illness, a symptom that lasted about as long (within a week) is the same illness and gets that number."""
+    days = {s.id: lasted_days(s, today) for s in case.symptoms}
+    anchors = [d for s in case.symptoms if s.onset_date and (d := days[s.id])]
+    if anchors:
+        top = max(anchors)
+        for sid, n in days.items():
+            if n and n != top and abs(n - top) <= 7 and n >= 7:
+                days[sid] = top
+    return days

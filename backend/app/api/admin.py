@@ -101,6 +101,14 @@ MISTAKE_CODES = (
     "wrong_classification",
     "prescription_not_read",
     "wrong_date_or_timeline",
+    "report_too_long",
+    "banned_label",
+    "unsupported_frequency_word",
+    "symptom_first_person",
+    "inconsistent_duration",
+    "wrong_attention_count",
+    "medicine_count_mismatch",
+    "title_not_matching",
     "other",
 )
 

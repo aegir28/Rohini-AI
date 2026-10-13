@@ -104,6 +104,8 @@ export type Card = z.infer<typeof CardSchema>;
 /** A symptom SevoAI found in the records or the person's words, merged into one with the longest known duration. */
 export const SymptomItemSchema = z.object({
   text: Text4Schema,
+  /** The symptom's plain name alone (no duration), for the short summary line. */
+  label: Text4Schema.optional(),
   group: z.string(),
   key: z.string().nullable(),
   days: z.number().nullable(),
@@ -115,6 +117,7 @@ export type SymptomItem = z.infer<typeof SymptomItemSchema>;
 
 export const ConditionItemSchema = z.object({
   text: Text4Schema,
+  short: Text4Schema.optional(),
   why: Text4Schema,
   confirm: Text4Schema.nullable(),
   rank: z.number(),
@@ -150,6 +153,9 @@ export const PrescriptionSchema = z.object({
   follow_up: z.object({ text: Text4Schema, passed: z.boolean().nullable(), date: z.string().nullable(), evidence: z.array(z.string()) }).nullable(),
 });
 export type Prescription = z.infer<typeof PrescriptionSchema>;
+
+const LineSchema = z.object({ text: Text4Schema, evidence: z.array(z.string()), badge: BadgeSchema, name: z.string().optional(), colour: z.string().optional() });
+export type Line = z.infer<typeof LineSchema>;
 
 export const TestCardSchema = z.object({
   name: z.string(),
@@ -213,6 +219,13 @@ export const CaseReportSchema = z
     conditions: z.array(ConditionItemSchema).default([]),
     conditions_note: Text4Schema.nullable().default(null),
     prescription: PrescriptionSchema.nullable().default(null),
+    /** The short default view: one line per medicine, the course status once, only the results that need attention. */
+    rx_lines: z.array(LineSchema).default([]),
+    rx_status: Text4Schema.nullable().default(null),
+    tests_short: z.object({ attention: z.array(LineSchema), normal_line: Text4Schema.nullable(), other_reports: z.array(LineSchema) }).default({ attention: [], normal_line: null, other_reports: [] }),
+    next_steps_short: z.array(CaseItemSchema).default([]),
+    title_suggestion: z.string().default(""),
+    default_words: z.number().default(0),
     prescription_cards: z.array(MedicineCardSchema).default([]),
     test_cards: z.array(TestGroupSchema).default([]),
     tests_glance: z.object({ normal: z.array(z.string()), attention: z.array(z.string()) }).nullable().default(null),

@@ -8,6 +8,7 @@ import { CaseReportSchema, type CaseReport } from "@/domain/case-report";
 import { isReanalyseRequest } from "@/lib/chat/intent";
 import fever from "@/mocks/scenarios/case-report-fever001.json";
 import acc from "@/mocks/scenarios/case-report-acc001.json";
+import fever003 from "@/mocks/scenarios/case-report-fever003.json";
 
 const src = (p: string) => readFileSync(join(__dirname, "..", "..", p), "utf8");
 const feverReport = CaseReportSchema.parse(fever) as CaseReport;
@@ -26,7 +27,7 @@ describe("the simple default view", () => {
 
   it("has the symptoms with durations, the possible conditions with the 'not a diagnosis' line, and no red flags for this case", () => {
     const t = text(simple);
-    expect(t).toContain("Fever, coming and going, for about 17 days");
+    expect(t).toContain("Fever, on and off, for about 17 days");
     expect(t).toContain("A viral infection that is lasting longer than usual");
     expect(t).toContain("These are possibilities to discuss with your doctor, not a diagnosis.");
     expect(simple).not.toContain("red-flags");
@@ -34,12 +35,13 @@ describe("the simple default view", () => {
 
   it("explains the prescription and the tests separately, in plain words, with a colour dot and a word", () => {
     const t = text(simple);
-    expect(t).toContain("An antibiotic that fights germs");
-    expect(t).toContain("It is finished");
+    expect(t).toContain("an antibiotic that fights germs");
+    expect(t).toContain("All your courses have ended");
     expect(t).toContain("Like a smoke alarm in your body");
-    expect(simple).toContain("test-cards");
-    expect(simple).toContain("medicine-cards");
-    expect(simple).toMatch(/bg-alert/);
+    expect(simple).toContain("tests-short");
+    expect(simple).toContain("rx-lines");
+    expect(simple).toMatch(/bg-alert|bg-watch/);
+    expect(detailed).toContain("test-cards"); // the full list of results is in the details
   });
 
   it("hides every analysis detail behind one toggle that is closed by default", () => {
@@ -57,9 +59,10 @@ describe("the simple default view", () => {
     expect(t).not.toMatch(/\bIMG-\d+|imaging_report|\bdoc_\d+|_01\b|AI observation|specialist|\.pdf|page \d/i);
   });
 
-  it("is short: one main colour, no chart in the default view except the simple results-at-a-glance bar", () => {
+  it("is short: no chart in the default view, only the results that need attention, one line for the rest", () => {
     expect(simple).not.toContain("echarts");
-    expect(simple).toContain("tests-glance");
+    expect(simple).not.toContain("test-cards");
+    expect(text(simple)).toContain("All your other 7 results are normal.");
   });
 
   it("leaves a section out when it has nothing to say, and the order follows the case type", () => {
@@ -85,12 +88,48 @@ describe("the simple default view", () => {
   });
 });
 
+describe("the short-report limits hold for every case, on screen and in the document", () => {
+  const noisy = CaseReportSchema.parse(fever003) as CaseReport;
+  const cases = { fever: feverReport, injury: accReport, noisy };
+  it.each(Object.entries(cases))("%s: the default view stays within the limits", (_name, r) => {
+    expect(r.in_short.length).toBeLessThanOrEqual(4);
+    expect(r.symptoms.length).toBeLessThanOrEqual(8);
+    expect(r.conditions.length).toBeLessThanOrEqual(3);
+    expect(r.next_steps_short.length).toBeLessThanOrEqual(3);
+    expect(r.questions.current.length).toBeLessThanOrEqual(5);
+    expect(r.questions.second.length).toBeLessThanOrEqual(5);
+    expect(r.default_words).toBeLessThanOrEqual(450);
+    for (const i of r.in_short) expect(i.text.en.split(/\s+/).length).toBeLessThanOrEqual(16);
+    for (const c of r.conditions) {
+      expect(c.why.en.split(/\s+/).length).toBeLessThanOrEqual(16);
+      expect((c.confirm?.en ?? "").split(/\s+/).length).toBeLessThanOrEqual(13);
+    }
+    for (const q of [...r.questions.current, ...r.questions.second]) expect(q.text.split(/\s+/).length).toBeLessThanOrEqual(21);
+  });
+  it.each(Object.entries(cases))("%s: no empty labels and no raw sentences in the default view", (_name, r) => {
+    const html = text(renderToStaticMarkup(<Dashboard report={r} caseId="case-limits-1234" />));
+    expect(html).not.toMatch(/cannot be judged|not classified|not enough information|\bunknown\b|\bN\/A\b/i);
+    expect(r.symptoms.every((s) => s.group !== "other")).toBe(true);
+    expect(html).not.toMatch(/\bmy appetite|difficult for me|i am feeling/i);
+  });
+  it("shows the noisy fever case as a short summary: one line for the normal results, one line per medicine, a matching title", () => {
+    const html = text(renderToStaticMarkup(<Dashboard report={noisy} caseId="case-noisy-12345" />));
+    expect(html).toContain("of your 26 results");
+    expect(html).toContain("All your other");
+    expect(html).toContain("1 medicine could not be read clearly");
+    expect(noisy.title_suggestion).toMatch(/^Fever and cough \(/);
+    expect(noisy.symptoms.map((s) => s.text.en)).toEqual(expect.arrayContaining(["Low appetite", "Poor sleep", "Weak and tired"]));
+    expect(html).not.toMatch(/all the time|every day|daily|severe/i);
+  });
+});
+
 describe("the printable report", () => {
   const html = renderToStaticMarkup(<PrintableReport report={feverReport} caseName="Fever case" version={2} generatedOn="13 October 2026" />);
   it("carries the case name, the version, the date and the whole simple view, on the light theme", () => {
     const t = text(html);
     expect(html).toContain("print-light");
     for (const s of ["Fever case", "Report v2", "13 October 2026", "In short", "Your symptoms", "What doctors usually consider", "Your prescription", "Your test reports", "What to do next", "Questions to ask", "When to get help urgently"]) expect(t).toContain(s);
+    expect(t).toContain("All your other 7 results are normal.");
     expect(t).toContain("I have all my records from my current treatment.");
     expect(t).toContain(feverReport.disclaimer.simple.slice(0, 30));
     expect(html).not.toContain("full-analysis");

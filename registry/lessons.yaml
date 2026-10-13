@@ -102,3 +102,34 @@ lessons:
     applies_to: [specialist, interim_doctor]
     rule: "Explain in words a 10 year old understands. Use the same simple line for a test or medicine every time. A prescription and a test report are explained separately. Do not give the same sections, wording or questions to every case: infection, injury and long-term cases look at different things."
     enforced_by: registry/explanations.yaml
+  # ── Round 7: short, simple reports for ANY case (sevoai-short-report-prompt) ──
+  - id: L020
+    case: SEVO-REG-FEVER-003
+    applies_to: [interim_doctor]
+    rule: "Keep every report short. The default view shows only what helps the person understand, decide or ask: at most 4 summary lines, 8 symptoms, 3 possible conditions, 3 next steps and 5 questions for each doctor. Everything else is detail."
+    enforced_by: backend/app/casemodel/brief.py
+  - id: L021
+    case: SEVO-REG-FEVER-003
+    applies_to: [interim_doctor]
+    rule: "Never write a label that says nothing (cannot be judged, not classified, unknown, not enough information, N/A). If something cannot be judged, leave it out; if it truly matters, make it one question for the doctor."
+    enforced_by: backend/app/casemodel/brief.py
+  - id: L022
+    case: SEVO-REG-FEVER-003
+    applies_to: [interim_doctor]
+    rule: "Never add a frequency or severity word (all the time, daily, severe) that a document or the person did not use. Keep the source's own wording (occasional, comes and goes, at night)."
+    enforced_by: backend/app/casemodel/brief.py
+  - id: L023
+    case: SEVO-REG-FEVER-003
+    applies_to: [interim_doctor]
+    rule: "Write each symptom as one short plain phrase (Low appetite, Poor sleep, Weak and tired), never as a first-person sentence, and merge symptoms that overlap into one line."
+    enforced_by: backend/app/casemodel/symptoms.py
+  - id: L024
+    case: SEVO-REG-FEVER-003
+    applies_to: [interim_doctor]
+    rule: "Use one illness timeline. A symptom that lasted about as long as the illness has the same number of days everywhere; never 19 days in one place and 2 weeks in another. Counts must be right and name what they count (3 of your 26 results need attention: CRP, ESR and TLC)."
+    enforced_by: backend/app/casemodel/brief.py
+  - id: L025
+    case: SEVO-REG-FEVER-003
+    applies_to: [interim_doctor]
+    rule: "Never drop a medicine, test or document silently: the counts must match what was read, and an unreadable item is counted and mentioned once (1 medicine could not be read clearly). Name a case after its main problem and date (Fever and cough, 13 Oct), never an unrelated body part."
+    enforced_by: backend/app/casemodel/brief.py

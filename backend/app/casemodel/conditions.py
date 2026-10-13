@@ -14,9 +14,9 @@ from typing import Any
 from app.casemodel import glossary, quality
 from app.casemodel.cards import from_say, tx
 from app.casemodel.entities import CaseModel, Symptom
-from app.casemodel.symptoms import lasted_days
+from app.casemodel.symptoms import aligned_days, duration_say
 
-MAX_CONDITIONS = 4
+MAX_CONDITIONS = 3
 # Named only when a record already names them.
 FRIGHTENING = re.compile(
     r"cancer|carcinoma|tumou?r|malignan|leuka?emia|lymphoma|stroke|heart attack|myocardial|heart failure|"
@@ -35,6 +35,10 @@ def _name(key: str) -> dict[str, Any]:
     return from_say(glossary.say(glossary.explanations()["conditions"][key]["name"]))
 
 
+def _short(key: str) -> dict[str, Any]:
+    return from_say(glossary.say(glossary.explanations()["conditions"][key]["short"]))
+
+
 def _confirm(key: str) -> dict[str, Any]:
     return from_say(glossary.say(glossary.explanations()["conditions"][key]["confirm"]))
 
@@ -44,13 +48,20 @@ def _sym(case: CaseModel, key: str) -> Symptom | None:
 
 
 def _join(parts: list[str], word: str) -> str:
-    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + word + parts[-1]
+    """Fragments of a "why" line: the last one joins with the word, unless it is an aside ("with ...", "which ...")."""
+    if len(parts) == 1:
+        return parts[0]
+    glue = ", " if parts[-1].startswith(("with ", "which ")) else word
+    return ", ".join(parts[:-1]) + glue + parts[-1]
 
 
 def _days_phrase(n: int) -> str:
-    if n >= 14 and n % 7 == 0:
-        return f"{n // 7} weeks"
-    return f"{n} days"
+    return duration_say(n)[0].replace("about ", "")
+
+
+def _nm(s: Symptom) -> str:
+    spec = glossary.explanations()["symptoms"].get(s.key) if s.key else None
+    return str(spec["name"]["en"]).lower() if spec else s.name.lower()
 
 
 def _obs(case: CaseModel, key: str) -> Any:
@@ -63,8 +74,9 @@ def baseline(case: CaseModel, today: date) -> list[dict[str, Any]]:
     fever, cough, cold = _sym(case, "fever"), _sym(case, "cough"), _sym(case, "cold")
     nose, head, face = _sym(case, "blocked_nose"), _sym(case, "headache"), _sym(case, "facial_pressure")
     sore = _sym(case, "sore_throat")
-    fever_d = lasted_days(fever, today) if fever else None
-    cough_d = lasted_days(cough, today) if cough else None
+    days = aligned_days(case, today)  # one timeline: the same number everywhere
+    fever_d = days.get(fever.id) if fever else None
+    cough_d = days.get(cough.id) if cough else None
     if cough and cough.duration_days and not cough_d:
         cough_d = cough.duration_days
     crp = _obs(case, "crp")
@@ -80,6 +92,7 @@ def baseline(case: CaseModel, today: date) -> list[dict[str, Any]]:
             {
                 "key": key,
                 "name": _name(key),
+                "short": _short(key),
                 "why": tx(f"Because {why_en}.", f"क्योंकि {why_hi}।", f"Kyunki {why_hing}."),
                 "confirm": _confirm(key),
                 "fit": len(signals),
@@ -101,7 +114,7 @@ def baseline(case: CaseModel, today: date) -> list[dict[str, Any]]:
                 fever,
             ),
             sig(
-                f"{cold_like[0].name.lower().split(' for ')[0]} is also there",
+                f"{_nm(cold_like[0])} is also there",
                 "साथ में सर्दी-खाँसी जैसे लक्षण भी हैं",
                 "saath mein sardi-khansi jaise lakshan bhi hain",
                 *cold_like[:1],
@@ -113,18 +126,18 @@ def baseline(case: CaseModel, today: date) -> list[dict[str, Any]]:
     # a sinus infection: two or more of blocked nose, headache, pressure in the face (with a cold or fever)
     nasal = [x for x in (nose, head, face, cold) if x]
     if len(nasal) >= 2 and (fever or nose or cold):
-        names = ", ".join(x.name.lower().split(" for ")[0] for x in nasal[:3])
+        names = _join([_nm(x) for x in nasal[:3]], " and ")
         add(
             "sinus_infection",
             [
                 sig(
-                    f"there are {names}",
+                    f"there is {names}",
                     "नाक बंद/सिरदर्द/चेहरे में दबाव जैसे लक्षण हैं",
                     f"{names} jaise lakshan hain",
                     *nasal[:3],
                 ),
                 sig(
-                    "a blocked nose and headache often go together in sinus problems",
+                    "which often go together in sinus problems",
                     "बंद नाक और सिरदर्द अक्सर साइनस की समस्या में साथ आते हैं",
                     "band naak aur sirdard aksar sinus ki samasya mein saath aate hain",
                     *nasal[:2],
@@ -157,11 +170,28 @@ def baseline(case: CaseModel, today: date) -> list[dict[str, Any]]:
     if cough and fever and crp_high:
         chest_sigs.append(
             sig(
-                "there is a fever and a raised CRP along with the cough",
+                "with fever and a raised CRP",
                 "खाँसी के साथ बुखार और बढ़ा हुआ सीआरपी है",
                 "khansi ke saath bukhar aur badha hua CRP hai",
                 fever,
                 crp,
+            )
+        )
+    wrote_chest = next(
+        (
+            c
+            for c in case.conditions
+            if re.search(r"chest infection|pneumonia|bronchitis|lower respiratory", c.name, re.I)
+        ),
+        None,
+    )
+    if wrote_chest is not None and cough:
+        chest_sigs.append(
+            sig(
+                "your doctor wrote a chest infection",
+                "आपके डॉक्टर ने छाती का संक्रमण लिखा है",
+                "aapke doctor ne seene ka infection likha hai",
+                wrote_chest,
             )
         )
     add("chest_infection", chest_sigs[:3])

@@ -54,6 +54,8 @@ const T = {
   measures: { en: "What it measures", hi: "यह क्या मापता है", hinglish: "Yeh kya maapta hai" },
   forYou: { en: "For you", hi: "आपके लिए", hinglish: "Aapke liye" },
   notDiagnosis: { en: "These are possibilities to discuss with your doctor, not a diagnosis.", hi: "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।", hinglish: "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin." },
+  prescriptionDetails: { en: "Prescription details", hi: "पर्ची का ब्यौरा", hinglish: "Parchi ka byora" },
+  allTests: { en: "All your test results", hi: "आपके सभी जाँच नतीजे", hinglish: "Aapke sabhi jaanch nateeje" },
   moreMenu: { en: "More", hi: "और", hinglish: "Aur" },
   downloadReport: { en: "Download report (PDF)", hi: "रिपोर्ट डाउनलोड करें (PDF)", hinglish: "Report download karein (PDF)" },
   downloadFull: { en: "Download full analysis (admin)", hi: "पूरा विश्लेषण डाउनलोड करें (एडमिन)", hinglish: "Poora analysis download karein (admin)" },

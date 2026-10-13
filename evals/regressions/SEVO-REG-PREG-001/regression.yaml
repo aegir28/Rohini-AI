@@ -1,0 +1,13 @@
+# SEVO-REG-PREG-001: a pregnancy with two scans, an antenatal blood panel, a prescription and a visit note (5 documents).
+id: SEVO-REG-PREG-001
+title: Pregnancy at 20 weeks with two scans, bloods and supplements
+reported: 2026-10-13
+lessons: [L020, L021, L022, L023, L024, L025]
+today: "2026-10-13"
+languages: [en]
+limits: true
+expected:
+  - {id: pregnancy_type, any: ["a pregnancy"], where: case_types}
+  - {id: scan_one_line, any: ["x-ray", "ultrasound", "single live fetus"], where: tests}
+forbidden:
+  - {id: infection_words, pattern: "dengue|viral infection|chest x-ray"}

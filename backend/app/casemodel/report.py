@@ -8,7 +8,7 @@ import re
 from datetime import date
 from typing import Any, cast
 
-from app.casemodel import docmeta, explain, quality, sections
+from app.casemodel import brief, docmeta, explain, quality, sections
 from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
@@ -647,7 +647,7 @@ def build_report(
     )
 
     see_first_name = interim_notes["see_first"] or adv.see_first
-    simple = sections.build(case, adv, today, interim_notes, see_first_name)
+    simple = sections.build(case, adv, today, interim_notes, see_first_name, next_steps)
     report: dict[str, Any] = {
         **simple,
         "schema_version": SCHEMA,
@@ -727,6 +727,9 @@ def build_report(
     }
     report, fixes = _quality(report, case, adv, interim_notes)
     report = enforce(report, case, source_text)
+    fixes += brief.enforce(report, case, source_text)  # the short-report rules, for every case
+    report["title_suggestion"] = brief.title_for(report, today)
+    report["default_words"] = brief.length_words(brief.default_view(report))
     report["quality_log"] = [
         f.as_dict() for f in fixes
     ]  # for the administrator only: the stage stores it apart

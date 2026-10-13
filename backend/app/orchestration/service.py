@@ -1935,7 +1935,7 @@ class OrchestrationService:
             result = await self._gw.invoke(
                 GatewayRequest(
                     schema=interim.AssessmentModelOutput,
-                    system=_with_lessons(load("interim_assessment", 3).text),
+                    system=_with_lessons(load("interim_assessment", 4).text),
                     segments=segments,
                     tier=2,
                     task="review",
@@ -2513,6 +2513,7 @@ class OrchestrationService:
             built, translated = await self._build_case_report(run)
         await self._store.put_artifact(run.id, "case_report", "-", "case_report.v3", "ok", built)
         self._report_tasks.pop(run.id, None)
+        await self._name_the_case(run, built)
         await self._store_what_changed(run, built)
         guard = built["guard"]
         return (
@@ -2526,6 +2527,17 @@ class OrchestrationService:
             },
             {},
         )
+
+    async def _name_the_case(self, run: RunRecord, built: dict[str, Any]) -> None:
+        """Name the case after its main problem and date, unless the person named it. Best effort: never fails the run."""
+        try:
+            title = str(built.get("title_suggestion") or "")
+            base = re.sub(r"\s*\(\d{1,2} [A-Z][a-z]{2}\)$", "", title).strip()
+            setter = getattr(self._store, "set_auto_case_title", None)
+            if base and setter is not None:
+                await setter(run.case_id, base)
+        except Exception:  # the title is a convenience
+            logger.warning("case title not updated run=%s", run.id)
 
     async def _store_what_changed(self, run: RunRecord, built: dict[str, Any]) -> None:
         """A re-analysis says, in simple words, what is different from the review before it. Never fails the run."""

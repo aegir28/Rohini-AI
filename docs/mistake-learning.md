@@ -45,3 +45,28 @@ HbA1c values) and extra expectations on FEVER-001 and ACC-001. `backend/tests/un
 
 Not done: no live model run was possible (no key in the sandbox); the Hindi and Hinglish glossary lines have not had a
 native-speaker medical review.
+
+## Round 7: every report is short, simple and easy to read (for ANY case)
+
+Global rules, not fixes for one case (`backend/app/casemodel/brief.py`; lessons L020-L025; regression cases
+`SEVO-REG-FEVER-003` (the "too long / noisy" fever report, 26 results, four medicines, first-person symptoms),
+`SEVO-REG-PREG-001`, `SEVO-REG-HEART-001`, `SEVO-REG-KID-001`, each with several documents, and `limits: true` on every
+regression case). `backend/scripts/make_brief_cases.py` writes the four new inputs.
+
+| Rule | Limit or behaviour |
+|---|---|
+| In short | at most 4 lines, about 15 words each |
+| Your symptoms | one plain line each, at most 8, grouped by body area, no "Other" group, no first-person sentence, overlapping symptoms merged ("Weak and tired"), a frequency word (all the time, daily) only if a source used it |
+| What doctors usually consider | at most 3: name, one "why" line (15 words), one "how to check" line (12 words) |
+| Your prescription | the course status once, then one line per medicine: "Name dose: what it is for; how to take it; until when" (a medicine on two prescriptions is one line); an unreadable medicine is counted and mentioned once |
+| Your test reports | only results that need attention, one line each with a real-life example, then "All your other N results are normal."; imaging and ECG: one line for the main finding; the full lists are inside "Show how SevoAI checked this" |
+| Never shown by default | "cannot be judged", "not classified", "unknown", "not enough information", "N/A": if it matters it is one question for the doctor |
+| Next steps | at most 3; questions 5 + 5, each at most 20 words |
+| One timeline | the day maths of the illness decides; a symptom of about the same length gets the same number of days, always in days (never "2 weeks" next to "19 days") |
+| Length | about two phone screens for a typical case (median about 300 words), never more than 450 words whatever the number of documents |
+| Title | after a review SevoAI names a case it named itself from the main problem and date ("Fever and cough (13 Oct)"); a title the person chose is kept (`cases.title_source`, migration `20261022000001`) |
+
+The final checker (`brief.violations` / `brief.enforce`, called by the report builder for every report, language and
+re-analysis) shortens, merges or fixes what it finds and writes the codes to the administrator's log only. The same
+document feeds the screen and the PDF, so both are short. `interim_assessment` prompt v4 asks the Interim Doctor for the
+same limits. Not done: no live model run was possible (no key in the sandbox).

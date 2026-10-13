@@ -133,7 +133,7 @@ def _from_gap(g: Gap, case: CaseModel) -> list[_Cand]:
         what = m.group("what") if m else "test"
         out.append(
             _Cand(
-                f"I was advised a {what}. When can I get the result, and what should I do until then?",
+                f"I was advised a {what}. When will I get the result, and what do I do meanwhile?",
                 "gap",
                 ev,
                 2,
@@ -148,7 +148,7 @@ def _from_gap(g: Gap, case: CaseModel) -> list[_Cand]:
             since = f" since my {_label(inj[0])} on {inj[1]}" if inj else ""
             out.append(
                 _Cand(
-                    f"I have had no follow-up {mod}{since}. Do I need one to check how I am healing?",
+                    f"I have had no follow-up {mod}{since}. Do I need one?",
                     "gap",
                     ev,
                     3,
@@ -198,7 +198,7 @@ def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
         if inj:
             return [
                 _Cand(
-                    f"The only {mod} I have is dated before my {_label(inj[0])} on {inj[1]}. Do I need a new one now?",
+                    f"My only {mod} is dated before my {_label(inj[0])} on {inj[1]}. Do I need a new one?",
                     "discrepancy",
                     ev,
                     3,
@@ -248,6 +248,21 @@ def _results(case: CaseModel) -> list[_Cand]:
         if o.category == "lab":
             latest[o.name.lower()] = o  # a test done more than once is asked about by its newest result
     for o in latest.values():
+        if o.status == "not_classifiable" and re.search(r"glucose|sugar", o.name, re.I):
+            # a result that cannot be judged is never a label in the report; if it matters it is one question
+            out.append(
+                _Cand(
+                    f"Was my {o.name} of {o.value} {o.unit or ''} taken fasting, and is that fine?".replace(
+                        "  ", " "
+                    ),
+                    "result",
+                    [o.id],
+                    2,
+                    2,
+                    key=f"unjudged:{o.name.lower()}",
+                )
+            )
+            continue
         if o.status not in ("low", "high"):
             continue
         word = "raised" if o.status == "high" else "low"
@@ -363,7 +378,7 @@ def _second_view(case: CaseModel) -> list[_Cand]:
     name, ev = mp
     return [
         _Cand(
-            f"Do you agree with the treatment so far for my {name}, or would you advise something different?",
+            f"Do you agree with the treatment for my {name}, or advise something different?",
             "condition",
             ev,
             2,
@@ -408,7 +423,7 @@ def _second_view(case: CaseModel) -> list[_Cand]:
             key="doubt2",
         ),
         _Cand(
-            f"What would make you change course on my {name}, and when should I come back to you?",
+            f"What would make you change course on my {name}, and when should I return?",
             "condition",
             ev,
             2,
@@ -524,7 +539,7 @@ def _fillers(case: CaseModel) -> list[_Cand]:
     for e in [e for e in case.events if e.event_type in ("injury", "onset") and e.date][:2]:
         out.append(
             _Cand(
-                f"How long should I expect recovery to take after my {_label(e.label)}, and what should I avoid meanwhile?",
+                f"How long will recovery take after my {_label(e.label)}, and what should I avoid?",
                 "condition",
                 [e.id],
                 2,
@@ -559,7 +574,7 @@ def _symptom_course(case: CaseModel) -> list[_Cand]:
         return []
     return [
         _Cand(
-            f"I still have {short} since my {inj.label.lower()} on {_fmt(inj.date)}. Is that expected, and what should bring me back sooner?",
+            f"I still have {short} since my {inj.label.lower()} on {_fmt(inj.date)}. Is that expected, and when should I return?",
             "symptom_course",
             [s.id for s in ongoing[:3]] + [inj.id],
             2,
@@ -702,10 +717,10 @@ def build_questions(
 
 
 def _second_wording(text: str) -> str:
-    """The same issue asked of a second doctor: their own view, short."""
+    """The same issue asked of a second doctor: their own view, short (never over the word limit)."""
     body = text[0].lower() + text[1:] if not text.startswith("I ") else text
-    return (
-        f"In your view, {body}"
-        if not text.startswith("I ")
-        else f"{text.rstrip('.?')}. What would you advise?"
-    )
+    lead = "In your view, " if len(f"In your view, {body}".split()) <= 20 else ""
+    if text.startswith("I "):
+        wrapped = f"{text.rstrip('.?')}. What would you advise?"
+        return wrapped if len(wrapped.split()) <= 20 else text
+    return f"{lead}{body}" if lead else text

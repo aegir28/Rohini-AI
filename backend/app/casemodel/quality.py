@@ -36,7 +36,7 @@ Q_GENERIC = re.compile(
     r"is there anything (?:else )?in the records|alternatives to the current plan",
     re.I,
 )
-MAX_WORDS = 25
+MAX_WORDS = 20
 _LISTISH = re.compile(r",|;| and | & ", re.I)
 _STOP = frozenset(
     [

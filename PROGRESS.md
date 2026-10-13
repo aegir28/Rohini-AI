@@ -156,3 +156,12 @@ Visual change only; no feature, page, flow, data or API changed.
 - Report download via a print view + audit log (`report_downloads`, migration 20261021000001); admin-only full analysis; the old print block is gone.
 - New regression cases FEVER-002 and DM-001, lessons L017-L019, tests on both sides. docs/mistake-learning.md has the Round 6 table.
 - Not done: no live model run (no key in the sandbox).
+
+
+## Round 7 - short, simple reports for any case
+
+- New `casemodel/brief.py`: the limits of the default view (4 summary lines, 8 symptoms, 3 conditions, 3 next steps, 5 + 5 questions of at most 20 words, about two phone screens), banned labels, no unsupported frequency words, plain symptom phrases, one timeline in days, right counts, nothing dropped silently, title from the main problem; `enforce` fixes hits automatically and logs codes for the admin only.
+- Report builder: compact prescription lines with the course status once, only results that need attention plus one "All your other N results are normal" line, one line per scan/ECG, full lists only in the details toggle; on screen and in the PDF.
+- Case title after a review ("Fever and cough (13 Oct)") unless the person named the case (`cases.title_source`, migration 20261022000001).
+- Lessons L020-L025; regression cases FEVER-003 (the noisy fever report), PREG-001, HEART-001, KID-001; every regression case checks the limits; limits also hold for the 20 synthetic cases and in Hindi and Hinglish.
+- Prompt `interim_assessment` v4. Not done: no live model run (no key in the sandbox).

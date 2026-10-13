@@ -1,0 +1,13 @@
+# SEVO-REG-HEART-001: a heart case with a clinic note, an ECG, an echo, a lipid panel and a three-medicine prescription (5 documents).
+id: SEVO-REG-HEART-001
+title: Chest discomfort on exertion with ECG, echo, lipids and three medicines
+reported: 2026-10-13
+lessons: [L020, L021, L022, L023, L024, L025]
+today: "2026-10-13"
+languages: [en]
+limits: true
+expected:
+  - {id: heart_type, any: ["a heart problem"], where: case_types}
+  - {id: one_line_ecg, any: ["ecg"], where: tests}
+forbidden:
+  - {id: infection_words, pattern: "dengue|viral infection|sinus infection"}

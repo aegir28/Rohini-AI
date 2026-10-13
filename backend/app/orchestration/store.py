@@ -648,6 +648,18 @@ class PostgresOrchestrationStore:
                 {"r": run_id},
             )
 
+    async def set_auto_case_title(self, case_id: uuid.UUID, base: str) -> bool:
+        """Name the case after its main problem ("Fever and cough"; the creation date is added in the database), only when
+        SevoAI named it. A title the person chose is never touched."""
+        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+            return bool(
+                (
+                    await conn.execute(
+                        text("select public.set_auto_case_title(:c, :t)"), {"c": case_id, "t": base}
+                    )
+                ).scalar_one()
+            )
+
 
 def _artifact(row: Any) -> Artifact:
     payload = row["payload"]

@@ -134,6 +134,9 @@ class Symptom(Entity):
     )
     duration_days: int | None = None  # how long it had lasted on `asof`
     pattern: Literal["constant", "on_and_off", "worse", "better"] | None = None
+    how: str | None = (
+        None  # the pattern in the SOURCE's own words ("comes and goes", "at night"); never added by SevoAI
+    )
     current: bool = False  # said by the person today, or marked as continuing
     sources: list[str] = Field(default_factory=list)  # document ids, and "you" for the person's own words
 

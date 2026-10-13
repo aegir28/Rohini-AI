@@ -105,6 +105,10 @@ def _d(iso: str | None) -> date | None:
         return None
 
 
+def _label_short(d: date) -> str:
+    return d.strftime("%-d %b")
+
+
 def _label(d: date) -> str:
     return d.strftime("%-d %b %Y")
 
@@ -198,6 +202,9 @@ def medicine_card(m: MedicationStatement, rx_date: date | None, today: date) -> 
         hi.append(f"{days} दिन तक")
         hing.append(f"{days} din tak")
     how = tx(", ".join(en), ", ".join(hi), ", ".join(hing)) if en else None
+    # the same without the form and the dose (the line already starts with the name and the dose)
+    skip = 1 if first else 0
+    how_short = tx(", ".join(en[skip:]), ", ".join(hi[skip:]), ", ".join(hing[skip:])) if en[skip:] else None
     end = _course_end(m, rx_date)
     finished: bool | None = None
     ends: dict[str, Any] | None = None
@@ -216,9 +223,18 @@ def medicine_card(m: MedicationStatement, rx_date: date | None, today: date) -> 
                 f"कोर्स {_label(end)} को ख़त्म होगा ({left + 1} दिन बाकी)।",
                 f"Course {_label(end)} ko khatam hoga ({left + 1} din baaki).",
             )
+    until = None
+    if end is not None:
+        until = (
+            tx(f"ended {_label_short(end)}", f"{_label_short(end)} को ख़त्म", f"{_label_short(end)} ko khatam")
+            if finished
+            else tx(f"until {_label_short(end)}", f"{_label_short(end)} तक", f"{_label_short(end)} tak")
+        )
     return {
         "name": m.name,
         "dose": m.dose,
+        "how_short": how_short,
+        "until": until,
         "form": form,
         "purpose": from_say(purpose),
         "how": how,
@@ -417,11 +433,24 @@ _WORD_COLOUR = {
 }
 
 
+_PLAIN_RESULT = re.compile(
+    r"^\s*(positive|reactive|detected|present|negative|non[- ]?reactive|not detected|absent|nil)\s*$", re.I
+)
+_CATEGORICAL = re.compile(r"blood group|abo\b|rh factor|rh type", re.I)
+
+
 def test_status(o: Observation) -> str:
     """normal | slightly_high | high | slightly_low | low | negative | positive | not_judged"""
-    text = f"{o.value or ''} {o.quote or ''}"
-    if o.value_num is None and (_NEG.search(text) or _POS.search(text)):
-        return "negative" if _NEG.search(text) else "positive"
+    plain = _PLAIN_RESULT.match(o.value or "")
+    if o.value_num is None and plain and not _CATEGORICAL.search(o.name):
+        return "negative" if _NEG.search(plain.group(1)) else "positive"
+    if (
+        o.value_num is None
+        and not o.range_low
+        and not o.range_high
+        and o.status in ("no_range", "not_classifiable")
+    ):
+        return "not_judged"
     if o.status == "normal":
         return "normal"
     if o.status in ("no_range", "not_classifiable"):
@@ -578,7 +607,8 @@ def test_cards(case: CaseModel, today: date, onset: date | None) -> dict[str, An
             "evidence": [x.id for x in history],
         }
         groups.setdefault(group, []).append(card)
-        (normal if status in ("normal", "negative") else attention).append(name)
+        if status != "not_judged":  # nothing to judge: it is not counted as normal or as needing attention
+            (normal if status in ("normal", "negative") else attention).append(name)
     if not groups:
         return None
     out = []

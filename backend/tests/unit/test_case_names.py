@@ -149,7 +149,9 @@ class Table:
                 if self.owner[i] == owner and i != exclude and r.title is not None
             ]
 
-        async def update_title(_c: Any, owner: uuid.UUID, case_id: uuid.UUID, title: str) -> bool:
+        async def update_title(
+            _c: Any, owner: uuid.UUID, case_id: uuid.UUID, title: str, source: str = "user"
+        ) -> bool:
             if self.owner.get(case_id) != owner:
                 return False
             self.rows[case_id] = replace(self.rows[case_id], title=title)

@@ -8,7 +8,7 @@ import { pick, trStr } from "@/domain/case-report";
 import { cn } from "@/lib/utils";
 import { DashboardProvider, useDashboard } from "./filter";
 import { ui } from "./ui-text";
-import { NextStepsSimple, SimpleView, UrgentHelp } from "./simple-view";
+import { NextStepsSimple, PrescriptionDetails, SimpleView, TestsDetails, UrgentHelp } from "./simple-view";
 import { VisualCard } from "./visual";
 
 /** The design's motion: one ease, 40 ms stagger, cards rise 8 px. */
@@ -54,7 +54,7 @@ function Body({ viewerName, checksOpen }: { viewerName: string; checksOpen?: boo
           ))}
         </div>
       </div>
-      <div className="relative z-10 space-y-8 sm:space-y-10">
+      <div className="relative z-10 space-y-7">
         {report.urgent.show && report.urgent.text && (
           <div role="alert" className="surface flex gap-3 border-l-[3px] border-l-alert p-4 sm:p-6" data-testid="urgent-banner">
             <AlertOctagon aria-hidden className="mt-0.5 size-6 shrink-0 text-alert" />
@@ -64,7 +64,7 @@ function Body({ viewerName, checksOpen }: { viewerName: string; checksOpen?: boo
             </div>
           </div>
         )}
-        {!report.prescription && !report.prescription_cards.length && <Notes />}
+        {!report.default_sections.includes("prescription") && <Notes />}
         <SimpleView />
         <NextStepsSimple />
         <Questions />
@@ -111,6 +111,8 @@ function Checks({ initiallyOpen }: { initiallyOpen?: boolean }) {
       {open ? (
         <div id="checks-body" className="space-y-8 sm:space-y-10" data-testid="checks-body">
           <p className="text-sm text-muted-foreground">{ui(lang, "checksNote")}</p>
+          <TestsDetails />
+          <PrescriptionDetails />
           <Cards />
           <FilterBar />
           <Understanding />
@@ -398,12 +400,12 @@ function QuestionCard({ title, questions, opener }: { title: string; questions: 
         </button>
       </div>
       {opener && <p className="surface bg-card-raised p-4 text-base italic">{opener}</p>}
-      <ol className="space-y-3" data-testid="question-list">
+      <ol className="space-y-2" data-testid="question-list">
         {questions.map((q, i) => (
-          <motion.li key={q.id} {...rise(i)} className="surface flex items-start gap-4 p-4 sm:p-6">
+          <motion.li key={q.id} {...rise(i)} className="surface flex items-start gap-3 p-3 sm:p-4">
             <span aria-hidden className="tabular grid size-8 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-primary">{i + 1}</span>
-            <p className="flex-1 text-lg leading-snug">{lines[i]}</p>
-            <button type="button" aria-label={`${ui(lang, "copy")} ${i + 1}`} onClick={() => void copy(q.id, lines[i])} className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card-raised hover:text-foreground">
+            <p className="flex-1 text-base leading-snug">{lines[i]}</p>
+            <button type="button" aria-label={`${ui(lang, "copy")} ${i + 1}`} onClick={() => void copy(q.id, lines[i])} className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card-raised hover:text-foreground">
               {copied === q.id ? <Check aria-hidden className="size-4 text-ok" /> : <Copy aria-hidden className="size-4" />}
             </button>
           </motion.li>
@@ -419,7 +421,7 @@ function Questions() {
   const [tab, setTab] = useState<"current" | "second">("current");
   return (
     <section aria-labelledby="qs" className="space-y-4 sm:space-y-6">
-      <h2 id="qs" className="font-heading text-[1.75rem] font-medium text-ink">{ui(lang, "questions")}</h2>
+      <h2 id="qs" className="font-heading text-2xl font-medium text-ink">{ui(lang, "questions")}</h2>
       <div role="tablist" aria-label={ui(lang, "questions")} className="grid grid-cols-2 gap-1 rounded-full bg-card-raised p-1 sm:inline-grid" data-testid="question-tabs">
         {(["current", "second"] as const).map((t) => (
           <button

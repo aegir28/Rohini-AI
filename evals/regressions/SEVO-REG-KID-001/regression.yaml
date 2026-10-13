@@ -1,0 +1,13 @@
+# SEVO-REG-KID-001: a six-year-old with fever and cough, a blood count, a urine test, a chest X-ray, a prescription and a vaccination card (6 documents).
+id: SEVO-REG-KID-001
+title: Child with fever and cough, blood count, urine test, chest X-ray and syrups
+reported: 2026-10-13
+lessons: [L020, L021, L022, L023, L024, L025]
+today: "2026-10-13"
+languages: [en]
+limits: true
+expected:
+  - {id: child_or_infection, any: ["a short-term infection", "a child's illness"], where: case_types}
+  - {id: x_ray_one_line, any: ["x-ray"], where: tests}
+forbidden:
+  - {id: neurologist, pattern: "neurolog|brain imaging"}

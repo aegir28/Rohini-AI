@@ -80,7 +80,7 @@ def test_the_same_symptom_from_two_sources_is_one_with_the_longest_duration() ->
     rep = report_of(FEVER)
     fever = [i for i in rep["symptoms"] if i["key"] == "fever"]
     assert len(fever) == 1 and fever[0]["days"] == 17 and fever[0]["from"] == "both"
-    assert "coming and going" in fever[0]["text"]["en"]
+    assert "on and off" in fever[0]["text"]["en"]
 
 
 def test_a_temperature_is_a_fever_and_a_low_oxygen_level_is_trouble_breathing() -> None:
@@ -122,7 +122,7 @@ def test_the_fever_case_names_viral_sinus_and_chest_never_the_brain() -> None:
         and any("chest" in n for n in names)
     )
     assert not any("neuro" in n or "brain" in n for n in names)
-    assert len(rep["conditions"]) <= 4
+    assert len(rep["conditions"]) <= 3
     for c in rep["conditions"]:
         assert c["why"]["en"].startswith("Because") and c["confirm"] and c["evidence"]
     assert (
@@ -151,11 +151,11 @@ def test_the_interim_doctors_conditions_are_filtered_by_the_whole_case() -> None
     assert names == ["A sinus infection"]
 
 
-def test_at_most_four_conditions_even_when_more_are_offered() -> None:
+def test_at_most_three_conditions_even_when_more_are_offered() -> None:
     many = [
         {"name": f"Fever condition {n}", "why": "the fever and cough", "confirm": "a test"} for n in range(8)
     ]
-    assert len(report_of(FEVER, interim={"conditions": many})["conditions"]) == 4
+    assert len(report_of(FEVER, interim={"conditions": many})["conditions"]) == 3
 
 
 def test_red_flag_symptoms_are_shown_first_with_112() -> None:

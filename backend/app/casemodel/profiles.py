@@ -31,7 +31,8 @@ def _haystack(case: CaseModel) -> tuple[str, str]:
         ]
     ).lower()
     symptoms = " ".join(s.name for s in case.symptoms).lower()
-    return documented, symptoms
+    quotes = " ".join(e.quote or "" for e in case.entities()).lower()
+    return f"{documented} {quotes}", symptoms
 
 
 def detect(case: CaseModel, from_interim: list[str] | None = None) -> list[str]:

@@ -184,15 +184,18 @@ async def other_titles(
     return [r[0] for r in result]
 
 
-async def update_title(connection: AsyncConnection, owner: uuid.UUID, case_id: uuid.UUID, title: str) -> bool:
+async def update_title(
+    connection: AsyncConnection, owner: uuid.UUID, case_id: uuid.UUID, title: str, source: str = "user"
+) -> bool:
     """Rename a case. Only the visible name changes: the id, code, documents and runs are untouched.
+    `source` is "auto" for a name SevoAI made, "user" for one the person chose (never overwritten by SevoAI).
     False if it is not the caller's case."""
     result = await connection.execute(
         text(
-            "update public.cases set title = :title, updated_at = now()"
+            "update public.cases set title = :title, title_source = :source, updated_at = now()"
             " where id = :id and owner_user_id = :owner and deletion_requested_at is null"
         ),
-        {"title": title, "id": case_id, "owner": owner},
+        {"title": title, "source": source, "id": case_id, "owner": owner},
     )
     return bool(result.rowcount)
 

@@ -67,44 +67,26 @@ export function PrintableReport({
           <p className="font-medium">{report.conditions_note ? t(report.conditions_note) : ui(lang, "notDiagnosis")}</p>
         </Block>
       )}
-      {(rx || report.prescription_cards.length > 0) && (
+      {(report.rx_lines.length > 0 || report.notes.length > 0) && (
         <Block title={ui(lang, "yourPrescription")}>
-          {rx?.doctor_wrote && <p>{t(rx.doctor_wrote.text)}{rx.doctor_wrote.fit_line ? ` ${t(rx.doctor_wrote.fit_line)}` : ""}</p>}
-          {rx && rx.vitals.length > 0 && <p>{ui(lang, "vitals")}: {rx.vitals.map((v) => `${v.name} ${v.value}${v.word ? ` (${t(v.word)})` : ""}`).join("; ")}</p>}
-          {report.prescription_cards.map((m, i) => (
-            <div key={i} className="break-inside-avoid rounded-xl border p-3">
-              <strong>{m.name}{m.dose ? ` ${m.dose}` : ""}</strong>
-              <div>{t(m.purpose)}</div>
-              {m.how && <div>{t(m.how)}</div>}
-              {m.ends && <div>{t(m.ends)}</div>}
-              {m.side_effects && <div className="text-sm">{ui(lang, "watchFor")}: {t(m.side_effects)}</div>}
-            </div>
-          ))}
+          {report.rx_status && <p className="font-medium">{t(report.rx_status)}</p>}
+          <ul className="space-y-1">{report.rx_lines.map((l, i) => <li key={i}>{t(l.text)}</li>)}</ul>
+          {report.notes.map((n, i) => <p key={i}>{t(n.text)}</p>)}
           {rx?.follow_up && <p>{t(rx.follow_up.text)}</p>}
         </Block>
       )}
-      {report.test_cards.length > 0 && (
+      {(report.tests_short.attention.length > 0 || report.tests_short.normal_line || report.tests_short.other_reports.length > 0) && (
         <Block title={ui(lang, "yourTests")}>
-          {report.test_cards.map((g) => (
-            <div key={g.group} className="break-inside-avoid space-y-1">
-              <h3 className="font-medium">{t(g.title)}</h3>
-              <ul className="space-y-2">
-                {g.tests.map((x, i) => (
-                  <li key={i}>
-                    <strong>{t(x.status_word)}</strong> · {x.name}: {x.value}{x.range ? ` (${x.range})` : ""}
-                    {x.measures && <div className="text-sm">{t(x.measures)}</div>}
-                    <div className="text-sm">{t(x.meaning)}</div>
-                    {x.trend && <div className="text-sm">{t(x.trend.text)}</div>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <ul className="space-y-1">
+            {report.tests_short.attention.map((l, i) => <li key={i}>{t(l.text)}</li>)}
+            {report.tests_short.normal_line && <li>{t(report.tests_short.normal_line)}</li>}
+            {report.tests_short.other_reports.map((l, i) => <li key={`r${i}`}>{t(l.text)}</li>)}
+          </ul>
         </Block>
       )}
-      {report.next_steps.length > 0 && (
+      {(report.next_steps_short.length > 0 || report.next_steps.length > 0) && (
         <Block title={ui(lang, "whatToDo")}>
-          <ol className="list-decimal space-y-1 pl-5">{report.next_steps.map((s, i) => <li key={i}>{t(s.text)}</li>)}</ol>
+          <ol className="list-decimal space-y-1 pl-5">{(report.next_steps_short.length ? report.next_steps_short : report.next_steps.slice(0, 3)).map((s, i) => <li key={i}>{t(s.text)}</li>)}</ol>
         </Block>
       )}
       <Block title={ui(lang, "questions")}>

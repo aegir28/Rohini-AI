@@ -13,6 +13,7 @@ from typing import Any
 
 import yaml
 
+from app.casemodel import brief
 from app.casemodel.fixture import case_from_input, read_input
 from app.casemodel.report import build_report
 
@@ -48,9 +49,10 @@ _SECTIONS = {
     "symptoms": ("symptoms",),
     "conditions": ("conditions", "conditions_note"),
     "prescription": ("prescription", "prescription_cards"),
-    "tests": ("test_cards", "tests_glance"),
+    "tests": ("test_cards", "tests_glance", "tests_short"),
     "red_flags": ("red_flags",),
     "case_types": ("case_types",),
+    "title": ("title_suggestion",),
     "bullets": ("bullets",),
     "cards": ("cards",),
     "alerts": ("alerts",),
@@ -119,6 +121,10 @@ def check(case_dir: Path) -> Result:
             res.failures.append(
                 f"expected '{want['id']}': none of {want['any']} found in {want.get('where', 'report')}"
             )
+    if spec.get("limits"):  # the short-report rules (brief.py) must hold for this case
+        case, source = case_from_input(read_input(case_dir / spec.get("input", "input.json")))
+        for code, section, detail in brief.violations(report, source, case):
+            res.failures.append(f"limit '{code}' in {section} {detail}".strip())
     everything = "\n".join(visible_text(report))
     for bad in spec.get("forbidden", []):
         m = re.search(bad["pattern"], everything, re.I)

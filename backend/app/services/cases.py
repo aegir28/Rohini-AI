@@ -90,7 +90,7 @@ class CaseService:
                 created=(row.created_at or datetime.now(UTC)).date(),
                 code=row.code,
             )
-            await case_repo.update_title(connection, user.user_id, case_id, title)
+            await case_repo.update_title(connection, user.user_id, case_id, title, source="auto")
             row = await case_repo.get_case(connection, user.user_id, case_id)
         assert row is not None
         await self._audit.record_completed(

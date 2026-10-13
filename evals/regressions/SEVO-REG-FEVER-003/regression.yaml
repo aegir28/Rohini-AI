@@ -1,0 +1,30 @@
+# SEVO-REG-FEVER-003: the fever report that came out too long and noisy ("Back Infection (13 Oct)"): 26 results across two
+# lab reports, a four-medicine prescription with one illegible line, a follow-up note and first-person symptom sentences.
+# Known problems it must not show again: a confusing "3 of your 26 results are fine", "all the time" added without a source,
+# first-person symptom sentences, overlapping symptoms, 19 days vs 2 weeks, a title that does not match the main problem, a wrong
+# medicine count and long wordy explanations. Reported 2026-10-13.
+id: SEVO-REG-FEVER-003
+title: Fever with 26 results, four medicines (one unreadable) and first-person symptom sentences
+reported: 2026-10-13
+lessons: [L020, L021, L022, L023, L024, L025]
+today: "2026-10-13"
+languages: [en]
+limits: true
+expected:
+  - {id: count_wording, any: ["of your 26 results"], where: in_short}
+  - {id: low_appetite, any: ["low appetite"], where: symptoms}
+  - {id: poor_sleep, any: ["poor sleep"], where: symptoms}
+  - {id: weak_and_tired_merged, any: ["weak and tired"], where: symptoms}
+  - {id: one_timeline, any: ["about 19 days"], where: symptoms}
+  - {id: source_wording_kept, any: ["on and off"], where: symptoms}
+  - {id: title_matches_problem, any: ["fever and cough ("], where: title}
+  - {id: medicines_counted, any: ["3 medicines"], where: in_short}
+  - {id: unreadable_once, any: ["1 medicine could not be read clearly"], where: notes}
+  - {id: other_results_line, any: ["all your other"], where: tests}
+forbidden:
+  - {id: confusing_count, pattern: "\\d+ of your \\d+ test results are fine"}
+  - {id: invented_frequency, pattern: "all the time|every day|daily|severe"}
+  - {id: first_person, pattern: "\\bmy appetite|difficult for me|i am feeling|i have weakness"}
+  - {id: mixed_units, pattern: "about 2 weeks.*about 19 days|about 19 days.*about 2 weeks"}
+  - {id: unrelated_title, pattern: "back infection"}
+  - {id: neurologist, pattern: "neurolog|brain imaging"}

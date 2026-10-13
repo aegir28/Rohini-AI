@@ -99,12 +99,10 @@ def duration_days(text: str) -> int | None:
 
 
 def _phrase(days: int) -> str:
-    """A length of time in the words a person uses: "5 days", "about 2 weeks", "about 3 months"."""
-    if days < 10:
-        return f"{days} days"
-    if days < 60:
-        return f"about {max(2, round(days / 7))} weeks"
-    return f"about {round(days / 30)} months"
+    """A length of time in the report's one unit (days, or months from 60 days): "5 days", "about 17 days"."""
+    from app.casemodel.symptoms import duration_say
+
+    return duration_say(days)[0]
 
 
 def _texts(case: CaseModel) -> list[tuple[Entity, str]]:
@@ -158,16 +156,40 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
     if onset is not None and onset_ev is not None:
         adv.onset, adv.onset_label, adv.onset_evidence = onset, onset_ev.label, [onset_ev.id]
         adv.day_of_illness = illness.day_of_illness(onset, today)
+    from app.casemodel.symptoms import aligned_days
+
+    timeline = aligned_days(case, today)  # one timeline: the same number of days as the symptom lines
     fever_days = (
-        adv.day_of_illness if (fever and adv.day_of_illness) else (duration_days(fever[1]) if fever else None)
+        adv.day_of_illness
+        if (fever and adv.day_of_illness)
+        else (timeline.get(fever[0].id) or duration_days(fever[1]) if fever else None)
     )
-    cough_days = duration_days(cough[1]) if cough else None
+    cough_days = (timeline.get(cough[0].id) or duration_days(cough[1])) if cough else None
     adv.facts = {"fever_days": fever_days, "cough_days": cough_days, "today": today.isoformat()}
     fever_ids = [fever[0].id] if fever else []
     persists = bool(fever and fever_days and fever_days >= 7)
     recurs = any(_RECUR.search(t) for _, t in _texts(case) if _FEVER.search(t))
 
     # ── who to see first ─────────────────────────────────────────────────────────────────────────────────
+    quotes = " ".join(e.quote or "" for e in case.entities())
+    child = any(re.match(r"\s*(?:master|baby|miss)\b", d.patient_name or "", re.I) for d in case.documents)
+    pregnant = bool(re.search(r"pregnan|antenatal|\bedd\b|obstetric", f"{texts} {quotes}", re.I))
+    chest_sym = next(
+        (
+            (e, t)
+            for e, t in _texts(case)
+            if re.search(r"chest (?:pain|discomfort|tightness)|palpitation|heart beats? fast", t, re.I)
+        ),
+        None,
+    )
+    heart = bool(chest_sym) and (
+        any(re.search(r"\becg\b|echo", f"{i.modality} {i.body_part or ''}", re.I) for i in case.imaging)
+        or any(
+            re.search(r"statin|aspirin|amlodipine|metoprolol|atenolol|clopidogrel", m.name, re.I)
+            for m in case.medications
+        )
+        or bool(re.search(r"\becg\b|echocardio", quotes, re.I))
+    )
     injury = any(e.event_type == "injury" for e in case.events) or any(i.is_image for i in case.imaging)
     infective = bool(_INFECTIVE.search(texts)) and not injury
     if _EMERGENCY.search(texts):
@@ -178,6 +200,22 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
             "Your records describe an injury to a bone or joint.",
         )
         adv.see_first_evidence = [e.id for e in case.events if e.event_type == "injury"][:2]
+    elif pregnant:
+        adv.see_first, adv.see_first_why = (
+            "obstetrician (pregnancy doctor)",
+            "Your records describe a pregnancy.",
+        )
+        adv.see_first_evidence = [d.id for d in case.documents[:1]]
+    elif heart:
+        adv.see_first, adv.see_first_why = (
+            "cardiologist (heart doctor)",
+            "Chest discomfort with heart tests or heart medicines is followed up by a heart doctor.",
+        )
+        adv.see_first_evidence = [x[0].id for x in (chest_sym,) if x]
+    elif infective and child:
+        adv.see_first = "paediatrician (children's doctor)"
+        adv.see_first_why = "A child's fever and cough are first looked at by a children's doctor."
+        adv.see_first_evidence = [x[0].id for x in (fever, cough) if x]
     elif infective:
         adv.see_first = "general physician (family doctor)"
         adv.see_first_why = (
@@ -301,7 +339,7 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
                 "cause",
                 None,
                 None,
-                f"After {weeks} of {'recurring ' if recurs else ''}fever with {' and '.join(clues)}, what could be causing it?",
+                f"After {weeks} of {'recurring ' if recurs else ''}fever, {', '.join(c.replace('a negative', 'negative').replace('a raised', 'raised') for c in clues)}, what could be causing it?",
                 [o.id for o in (ns1, crp) if o is not None] + fever_ids,
                 ["fever lasts a week or more", *clues],
             )

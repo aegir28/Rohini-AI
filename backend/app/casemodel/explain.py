@@ -194,7 +194,8 @@ def notes(case: CaseModel) -> list[dict[str, object]]:
         out.append(
             {
                 "id": "n_unreadable_rx",
-                "text": "Part of your prescription could not be read. Please upload a clearer photo.",
+                "text": f"{len(unreadable)} medicine{'s' if len(unreadable) != 1 else ''} could not be read clearly. "
+                "Please upload a clearer photo.",
                 "evidence": [m.id for m in unreadable],
             }
         )
