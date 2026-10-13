@@ -32,16 +32,14 @@ SECTION_TITLE = {
     "questions": "Useful questions",
 }
 INTERIM = "interim_doctor"
-MAX_PROMPT_ITEMS = 24
+MAX_PROMPT_ITEMS = 6
 _ID = re.compile(r"[a-z0-9_]+")
 
 REASONING = (
-    "HOW TO REASON (every specialist): 1) say whether this case is relevant to your specialty and why; 2) list the "
-    "record items (fact references) you rely on; 3) say what they mean, citing a knowledge item or reference id below for "
-    "anything that comes from general knowledge and not from the record; 4) say what does not fit and any warning sign; "
-    "5) end with questions for the person's own doctor. A statement from general knowledge with no cited id is left out. "
-    "The knowledge items are draft background for checking, never facts about this person and never advice to start, stop "
-    "or change a medicine."
+    "REASON IN STEPS: 1) is this case relevant to your specialty, and why; 2) the record items (fact references) you rely on; "
+    "3) what they mean, citing a knowledge or reference id for anything from general knowledge (uncited general-knowledge "
+    "statements are left out); 4) what does not fit, and any warning sign; 5) questions for the person's own doctor. "
+    "Knowledge items are draft background, never facts about this person and never advice to start, stop or change a medicine."
 )
 
 
@@ -214,7 +212,7 @@ def prompt_block(specialty: str) -> str:
     p = pack(specialty)
     if p is None:
         return REASONING
-    order = ("red_flags", "checklist", "pitfalls", "tests", "conditions", "questions")
+    order = ("red_flags", "checklist", "pitfalls", "tests")
     lines = [f"{i.id}: {i.text}" for s in order for i in p.section(s)][:MAX_PROMPT_ITEMS]
     return f"{REASONING}\nKNOWLEDGE ITEMS for {p.name} (draft; cite the id):\n" + "\n".join(lines)
 
@@ -224,7 +222,9 @@ def interim_block() -> str:
     p = pack(INTERIM)
     assert p is not None
     own = "\n".join(f"{i.id}: {i.text}" for i in p.items[:MAX_PROMPT_ITEMS])
-    summaries = "\n".join(f"- {q.name}: {q.scope}" for k, q in packs().items() if k != INTERIM)
+    summaries = "\n".join(
+        f"- {q.name}: {q.scope.split('. ')[0].rstrip('.')}" for k, q in packs().items() if k != INTERIM
+    )
     return f"{REASONING}\nINTERIM DOCTOR KNOWLEDGE (draft; cite the id):\n{own}\nSPECIALIST PACK SUMMARIES:\n{summaries}"
 
 

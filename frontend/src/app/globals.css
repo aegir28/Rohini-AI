@@ -330,3 +330,33 @@
 .print-only {
   display: none;
 }
+
+/* ── Landing page: the white button, its soft glow, and the reduced-motion switch ── */
+.landing-btn {
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #14171c;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 0 0 0 rgb(255 255 255 / 0);
+  transition: box-shadow 0.5s ease, transform 0.5s ease;
+}
+.landing-btn:hover,
+.landing-btn:focus-visible {
+  box-shadow: 0 0 28px 4px rgb(46 196 182 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.6);
+  transform: translateY(-1px);
+}
+.rm-only {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-only {
+    display: none;
+  }
+  .rm-only {
+    display: block;
+  }
+  .landing-btn {
+    transition: none;
+  }
+}

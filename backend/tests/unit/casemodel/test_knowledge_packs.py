@@ -62,18 +62,18 @@ def test_pack_text_gives_questions_and_signs_never_instructions() -> None:
 
 
 def test_packs_are_part_of_the_evidence_library_and_are_retrievable_by_id() -> None:
-    lib = load_library()
+    lib = load_library(packs=True)
     ids = {p.external.id for p in passages(lib)}
     assert knowledge.all_ids() <= ids
     one = next(p for p in passages(lib) if p.source_id == "kp-cardiology-red-flags")
     assert one.external.licence == "internal-draft" and "pending doctor review" in one.external.publisher
-    assert load_library(packs=False).library_version != lib.library_version
+    assert load_library().library_version != lib.library_version
 
 
 def test_a_specialists_prompt_block_has_the_reasoning_steps_and_only_its_own_items() -> None:
     block = knowledge.prompt_block("cardiology")
-    assert "HOW TO REASON" in block and "kp-cardiology-" in block and "kp-neurology-" not in block
-    assert len(block.split()) < 600  # small: it is added to every specialist's prompt
+    assert "REASON IN STEPS" in block and "kp-cardiology-" in block and "kp-neurology-" not in block
+    assert len(block.split()) < 300  # small: it is added to every specialist's prompt
 
 
 def test_the_interim_doctor_block_summarises_every_specialist_pack() -> None:

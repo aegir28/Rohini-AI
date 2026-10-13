@@ -150,7 +150,7 @@ def create_app(
         from app.evidence.library import load_library
         from app.evidence.vector import PgVectorRetriever, sync_library
 
-        embedder, library, db = HashingEmbedder(), load_library(), database
+        embedder, library, db = HashingEmbedder(), load_library(packs=True), database
         reference_kwargs = {
             "reference_retriever": PgVectorRetriever(db, embedder),
             "embedder": embedder,
