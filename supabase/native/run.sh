@@ -13,7 +13,7 @@ psqlq() { su postgres -c "psql -v ON_ERROR_STOP=1 -q -p $PORT -d ${2:-postgres} 
 
 build() {
   su postgres -c "psql -q -p $PORT -d postgres -c 'drop database if exists advisorai'" >/dev/null
-  su postgres -c "psql -q -p $PORT -d postgres -c 'create database advisorai'" >/dev/null
+  su postgres -c "psql -q -p $PORT -d postgres -c 'create database advisorai encoding \"UTF8\" template template0'" >/dev/null
   su postgres -c "psql -q -p $PORT -d postgres -c 'alter database advisorai set search_path = \"\$user\", public, extensions'" >/dev/null
   psqlq "-f $here/stub_supabase.sql" advisorai
   psqlq "-c 'create extension if not exists pgcrypto with schema extensions'" advisorai || true
