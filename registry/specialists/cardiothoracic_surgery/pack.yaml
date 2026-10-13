@@ -1,0 +1,23 @@
+specialty: cardiothoracic_surgery
+status: draft
+version: 1
+scope: "Heart and chest surgery: bypass, valve surgery, recovery and wound care."
+checklist:
+  - {t: "Note the operation, date and surgeon's discharge instructions as written.", s: [acc_aha]}
+  - {t: "Check wound, breastbone care, activity limits and medicine list at discharge.", s: [acc_aha, nice]}
+  - {t: "Check blood thinner and rhythm medicines after valve surgery.", s: [esc]}
+conditions:
+  - {t: "Coronary artery bypass is used for multi-vessel disease.", s: [esc, acc_aha]}
+  - {t: "Valve replacement or repair follows severe valve disease.", s: [esc]}
+red_flags:
+  - {t: "Fever with wound redness or discharge, a clicking breastbone, or new breathlessness after surgery.", s: [nice, acc_aha]}
+tests:
+  - {l: inr, t: "INR guides warfarin after a mechanical valve.", s: [esc]}
+  - {l: hemoglobin, t: "Anaemia is common after major surgery and slows recovery.", s: [nice]}
+  - {l: crp, t: "CRP is expected to be raised after surgery and falls with recovery.", s: [nice]}
+pitfalls:
+  - {t: "Treating a raised inflammation marker in the first weeks after surgery as a new infection by itself.", s: [nice]}
+questions:
+  - {t: "What activity limits apply and for how long?", s: [acc_aha]}
+  - {t: "How often is my INR checked, and what range is my target?", s: [esc]}
+  - {t: "Which wound changes should I report?", s: [nice]}

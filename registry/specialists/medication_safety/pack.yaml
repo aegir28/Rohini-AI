@@ -1,0 +1,29 @@
+specialty: medication_safety
+status: draft
+version: 1
+scope: "The medicine list as a whole: duplicates, doses, interactions and cautions. Findings are questions for the doctor or pharmacist, never advice to stop or change."
+checklist:
+  - {t: "Group medicines by kind and look for two of the same kind (two pain-relief tablets, two acid reducers).", s: [bnf]}
+  - {t: "Compare each written dose and frequency with the usual adult range for checking.", s: [bnf, who_eml]}
+  - {t: "Look for pairs known to interact (blood thinner with pain tablets, nitrates with erectile medicines).", s: [bnf]}
+  - {t: "Note pregnancy, child, older age, kidney or liver disease where a medicine needs extra care.", s: [bnf, nice]}
+  - {t: "Check antibiotic courses for a stated number of days and a likely reason.", s: [icmr, who]}
+conditions:
+  - {t: "Combination cold and pain tablets often contain paracetamol, so a second paracetamol doubles the dose.", s: [bnf]}
+  - {t: "Long use of pain tablets (NSAIDs) can harm the stomach and kidneys.", s: [bnf]}
+  - {t: "Antibiotics for viral illness are common and not needed.", s: [icmr, who]}
+red_flags:
+  - {t: "Two blood thinners or a blood thinner with a pain tablet and signs of bleeding.", s: [bnf]}
+  - {t: "Allergy history that matches a prescribed medicine.", s: [bnf]}
+tests:
+  - {l: creatinine, t: "Kidney function changes how some medicines are handled.", s: [kdigo, bnf]}
+  - {l: alt, t: "Liver enzymes matter for medicines that are processed by the liver.", s: [aasld, bnf]}
+  - {l: inr, t: "INR guides warfarin dosing.", s: [bnf]}
+pitfalls:
+  - {t: "Treating a brand name as a different medicine from its generic.", s: [nlem]}
+  - {t: "Missing that a combination brand contains more than one medicine.", s: [bnf]}
+  - {t: "Looking only at the new prescription and not at what was already being taken.", s: [bnf]}
+questions:
+  - {t: "Is it intended to take these medicines together?", s: [bnf]}
+  - {t: "Is this dose right for me given my age, weight and kidney function?", s: [bnf]}
+  - {t: "Is the antibiotic needed for my diagnosis, and for how many days?", s: [icmr]}

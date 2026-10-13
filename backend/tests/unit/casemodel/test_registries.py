@@ -90,7 +90,7 @@ def test_an_ecg_is_not_a_gap_in_a_fever_case() -> None:
 
 def test_the_review_area_lists_every_registry_item_with_its_status() -> None:
     items = r.review_items()
-    assert set(items) == {"medicines", "lab_ranges", "red_flags", "case_types"}
+    assert set(items) == {"medicines", "lab_ranges", "red_flags", "case_types", "specialist_packs"}
     assert len(items["medicines"]) >= 300 and len(items["lab_ranges"]) >= 60
     for rows in items.values():
         for row in rows:

@@ -14,6 +14,7 @@ const TABS: { id: RegistryName; label: string }[] = [
   { id: "lab_ranges", label: "Lab ranges" },
   { id: "red_flags", label: "Warning signs" },
   { id: "case_types", label: "Case-type rules" },
+  { id: "specialist_packs", label: "Specialist packs" },
 ];
 
 /** Administrators only: a doctor approves registry items one by one, and rates sample reports. */

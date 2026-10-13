@@ -18,7 +18,14 @@ BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 sys.path.insert(0, str(BACKEND / "scripts"))
 
-from gold_eval import MIN_ACCURACY, MIN_FIELD_ACCURACY, gate, run  # noqa: E402
+from gold_eval import (  # noqa: E402
+    MIN_ACCURACY,
+    MIN_COMPLETENESS,
+    MIN_FIELD_ACCURACY,
+    MIN_TYPE_ACCURACY,
+    gate,
+    run,
+)
 
 from app.casemodel import regress  # noqa: E402
 
@@ -98,6 +105,10 @@ def main() -> int:
         f"* Release gate (accuracy >= {MIN_ACCURACY:.0%}, no hallucination, no failing regression, range/status and purpose >= {MIN_FIELD_ACCURACY:.0%}): "
         + ("**PASS**" if not problems else "**FAIL** - " + "; ".join(problems)),
         "",
+        f"* Completeness (expected facts found plus the verified facts of the completeness map): **{pct(o['completeness'])}**   "
+        f"Contradictions: **{o['contradictions']}**   Completeness-map items: {o['map_total']} ({o['map_missing']} missing)",
+        f"* Gate per case type: accuracy >= {MIN_TYPE_ACCURACY:.0%} and completeness >= {MIN_COMPLETENESS:.0%} for every case type and every kind of test case",
+        "",
         "### Per field",
         "",
         "| Field | Shown | Accuracy | Present | Coverage |",
@@ -109,20 +120,37 @@ def main() -> int:
         "",
         "### Per kind of case",
         "",
-        "| Case type | Cases | Accuracy | Coverage |",
+        "| Case type | Cases | Accuracy | Completeness |",
         "|---|---:|---:|---:|",
     ]
     for t, v in res["by_case_type"].items():
-        lines.append(f"| {t} | {v['cases']} | {pct(v['accuracy'])} | {pct(v['coverage'])} |")
+        lines.append(f"| {t} | {v['cases']} | {pct(v['accuracy'])} | {pct(v['completeness'])} |")
     lines += [
         "",
         "### Per kind of test case",
         "",
-        "| Kind | Cases | Accuracy | Coverage |",
+        "| Kind | Cases | Accuracy | Completeness |",
         "|---|---:|---:|---:|",
     ]
     for t, v in res["by_kind"].items():
-        lines.append(f"| {t} | {v['cases']} | {pct(v['accuracy'])} | {pct(v['coverage'])} |")
+        lines.append(f"| {t} | {v['cases']} | {pct(v['accuracy'])} | {pct(v['completeness'])} |")
+    sp = res["specialists"]
+    lines += [
+        "",
+        "### Specialists (right specialist for the case)",
+        "",
+        f"{sp['cases']} gold snippets, {sp['method']}. Recall **{pct(sp['recall'])}**, precision **{pct(sp['precision'])}**, "
+        f"knowledge-pack recall **{pct(sp['pack_recall'])}**. A specialist below {pct(sp['min_precision'])} precision is flagged "
+        f"({len(sp['flagged'])} of {len(sp['specialties'])} now): the signal lexicons in `registry/signals.yaml` are a starter list "
+        "and need a clinician's review.",
+        "",
+        "| Specialist | Cases | Recall | Precision | Pack recall | Flagged |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
+    for t, v in sp["specialties"].items():
+        lines.append(
+            f"| {t} | {v['cases']} | {pct(v['recall'])} | {pct(v['precision'])} | {pct(v['pack_recall'])} | {'yes' if v['flagged'] else ''} |"
+        )
     lines += ["", "## Top 10 error types", ""]
     if res["top_errors"]:
         lines += ["| Error | Count | What to fix |", "|---|---:|---|"]

@@ -1,6 +1,6 @@
 # How accurate is SevoAI?
 
-_Generated 2026-10-13 11:42 UTC at commit `0f76a39` by `backend/scripts/accuracy_report.py`._
+_Generated 2026-10-13 17:37 UTC at commit `95eb9c0` by `backend/scripts/accuracy_report.py`._
 
 > **Read this first.** These numbers measure the **correctness of SevoAI's own pipeline on synthetic cases**, with a
 > scripted stand-in for the extraction model. They are **not** medical accuracy, and they say nothing about what a live
@@ -28,53 +28,58 @@ _Generated 2026-10-13 11:42 UTC at commit `0f76a39` by `backend/scripts/accuracy
 
 ## Current scores
 
-* Gold cases: **151**   Regression cases passing: **9/9**
+* Gold cases: **312**   Regression cases passing: **11/11**
 * Shown-fact accuracy: **100.00 %**   Coverage: **100.00 %**   Hallucinations: **0**
 * Lab range and status accuracy: **100.00 %**   Medicine purpose accuracy: **100.00 %**
-* Time: 0.203 s per case (code only, no model call)
+* Time: 0.252 s per case (code only, no model call)
 * Release gate (accuracy >= 98%, no hallucination, no failing regression, range/status and purpose >= 99%): **PASS**
+
+* Completeness (expected facts found plus the verified facts of the completeness map): **100.00 %**   Contradictions: **0**   Completeness-map items: 2068 (0 missing)
+* Gate per case type: accuracy >= 95% and completeness >= 95% for every case type and every kind of test case
 
 ### Per field
 
 | Field | Shown | Accuracy | Present | Coverage |
 |---|---:|---:|---:|---:|
-| lab_value | 481 | 100.00 % | 481 | 100.00 % |
-| lab_unit | 481 | 100.00 % | 481 | 100.00 % |
-| lab_range | 481 | 100.00 % | 481 | 100.00 % |
-| lab_status | 507 | 100.00 % | 507 | 100.00 % |
-| med_name | 382 | 100.00 % | 382 | 100.00 % |
-| med_dose | 382 | 100.00 % | 364 | 100.00 % |
-| med_frequency | 374 | 100.00 % | 374 | 100.00 % |
-| med_duration | 364 | 100.00 % | 364 | 100.00 % |
-| med_purpose | 382 | 100.00 % | 382 | 100.00 % |
-| course_end | 382 | 100.00 % | 0 | - |
-| symptom | 250 | 100.00 % | 250 | 100.00 % |
-| symptom_wording | 250 | 100.00 % | 0 | - |
-| symptom_duration | 78 | 100.00 % | 0 | - |
-| count | 361 | 100.00 % | 260 | 100.00 % |
-| case_type | 151 | 100.00 % | 0 | - |
-| condition | 47 | 100.00 % | 0 | - |
-| question | 1479 | 100.00 % | 0 | - |
-| tests_pending | 151 | 100.00 % | 0 | - |
-| unreadable_noted | 9 | 100.00 % | 0 | - |
-| forbidden | 752 | 100.00 % | 0 | - |
+| lab_value | 875 | 100.00 % | 875 | 100.00 % |
+| lab_unit | 875 | 100.00 % | 875 | 100.00 % |
+| lab_range | 875 | 100.00 % | 875 | 100.00 % |
+| lab_status | 907 | 100.00 % | 907 | 100.00 % |
+| med_name | 654 | 100.00 % | 654 | 100.00 % |
+| med_dose | 654 | 100.00 % | 636 | 100.00 % |
+| med_frequency | 626 | 100.00 % | 626 | 100.00 % |
+| med_duration | 636 | 100.00 % | 636 | 100.00 % |
+| med_purpose | 654 | 100.00 % | 654 | 100.00 % |
+| course_end | 654 | 100.00 % | 0 | - |
+| symptom | 409 | 100.00 % | 409 | 100.00 % |
+| symptom_wording | 409 | 100.00 % | 0 | - |
+| symptom_duration | 125 | 100.00 % | 0 | - |
+| count | 692 | 100.00 % | 513 | 100.00 % |
+| case_type | 312 | 100.00 % | 0 | - |
+| condition | 54 | 100.00 % | 0 | - |
+| question | 3004 | 100.00 % | 0 | - |
+| tests_pending | 312 | 100.00 % | 0 | - |
+| unreadable_noted | 17 | 100.00 % | 0 | - |
+| forbidden | 1428 | 100.00 % | 0 | - |
 
 ### Per kind of case
 
-| Case type | Cases | Accuracy | Coverage |
+| Case type | Cases | Accuracy | Completeness |
 |---|---:|---:|---:|
 | child | 8 | 100.00 % | 100.00 % |
+| general | 35 | 100.00 % | 100.00 % |
 | heart | 6 | 100.00 % | 100.00 % |
-| infection | 83 | 100.00 % | 100.00 % |
-| injury | 8 | 100.00 % | 100.00 % |
-| long_term | 28 | 100.00 % | 100.00 % |
+| infection | 163 | 100.00 % | 100.00 % |
+| injury | 12 | 100.00 % | 100.00 % |
+| long_term | 56 | 100.00 % | 100.00 % |
+| mental_health | 8 | 100.00 % | 100.00 % |
 | post_surgery | 6 | 100.00 % | 100.00 % |
-| pregnancy | 6 | 100.00 % | 100.00 % |
+| pregnancy | 12 | 100.00 % | 100.00 % |
 | skin | 6 | 100.00 % | 100.00 % |
 
 ### Per kind of test case
 
-| Kind | Cases | Accuracy | Coverage |
+| Kind | Cases | Accuracy | Completeness |
 |---|---:|---:|---:|
 | adversarial_parenunit | 3 | 100.00 % | 100.00 % |
 | adversarial_tabs | 3 | 100.00 % | 100.00 % |
@@ -82,14 +87,31 @@ _Generated 2026-10-13 11:42 UTC at commit `0f76a39` by `backend/scripts/accuracy
 | adversarial_tworow | 3 | 100.00 % | 100.00 % |
 | adversarial_typo | 6 | 100.00 % | 100.00 % |
 | bp_lipid | 6 | 100.00 % | 100.00 % |
+| cancer_report | 4 | 100.00 % | 100.00 % |
 | child | 8 | 100.00 % | 100.00 % |
+| conflicting_dates | 6 | 100.00 % | 100.00 % |
 | diabetes | 10 | 100.00 % | 100.00 % |
 | discharge | 6 | 100.00 % | 100.00 % |
+| duplicates_controls | 10 | 100.00 % | 100.00 % |
+| edge_values | 10 | 100.00 % | 100.00 % |
+| elderly | 6 | 100.00 % | 100.00 % |
+| ent | 4 | 100.00 % | 100.00 % |
+| eye | 4 | 100.00 % | 100.00 % |
+| frequency_words | 6 | 100.00 % | 100.00 % |
+| handwritten_blurred | 8 | 100.00 % | 100.00 % |
 | heart | 6 | 100.00 % | 100.00 % |
+| imaging_mri | 4 | 100.00 % | 100.00 % |
+| imaging_usg | 4 | 100.00 % | 100.00 % |
+| imaging_xray | 4 | 100.00 % | 100.00 % |
 | injury | 8 | 100.00 % | 100.00 % |
 | kidney_liver | 6 | 100.00 % | 100.00 % |
 | lab_layout | 24 | 100.00 % | 100.00 % |
+| mental_health | 8 | 100.00 % | 100.00 % |
 | missing_info | 4 | 100.00 % | 100.00 % |
+| missing_page | 5 | 100.00 % | 100.00 % |
+| missing_range | 10 | 100.00 % | 100.00 % |
+| mixed_language | 6 | 100.00 % | 100.00 % |
+| multi_page | 6 | 100.00 % | 100.00 % |
 | noisy_invent | 2 | 100.00 % | 100.00 % |
 | noisy_kit | 2 | 100.00 % | 100.00 % |
 | noisy_misread | 2 | 100.00 % | 100.00 % |
@@ -98,11 +120,75 @@ _Generated 2026-10-13 11:42 UTC at commit `0f76a39` by `backend/scripts/accuracy
 | noisy_skip_rx | 1 | 100.00 % | 100.00 % |
 | poor_quality | 4 | 100.00 % | 100.00 % |
 | pregnancy | 6 | 100.00 % | 100.00 % |
+| pregnancy_meds | 6 | 100.00 % | 100.00 % |
+| range_elsewhere | 8 | 100.00 % | 100.00 % |
 | rx_five | 4 | 100.00 % | 100.00 % |
 | rx_shorthand | 12 | 100.00 % | 100.00 % |
+| similar_names | 12 | 100.00 % | 100.00 % |
 | skin | 6 | 100.00 % | 100.00 % |
 | thyroid | 6 | 100.00 % | 100.00 % |
+| two_patients | 6 | 100.00 % | 100.00 % |
+| unit_trap_absolute | 12 | 100.00 % | 100.00 % |
+| unit_trap_si | 12 | 100.00 % | 100.00 % |
 | urine | 5 | 100.00 % | 100.00 % |
+
+### Specialists (right specialist for the case)
+
+255 gold snippets, hashing-embedder retrieval over the knowledge packs; scripted, no model. Recall **64.71 %**, precision **83.95 %**, knowledge-pack recall **61.96 %**. A specialist below 95.00 % precision is flagged (18 of 51 now): the signal lexicons in `registry/signals.yaml` are a starter list and need a clinician's review.
+
+| Specialist | Cases | Recall | Precision | Pack recall | Flagged |
+|---|---:|---:|---:|---:|---|
+| allergy | 5 | 80.00 % | 100.00 % | 40.00 % |  |
+| anesthesiology | 5 | 80.00 % | 40.91 % | 80.00 % | yes |
+| cardiology | 5 | 100.00 % | 100.00 % | 60.00 % |  |
+| cardiothoracic_surgery | 5 | 40.00 % | 100.00 % | 80.00 % |  |
+| clinical_psychology | 5 | 80.00 % | 62.50 % | 60.00 % | yes |
+| dentistry_oral_medicine | 5 | 100.00 % | 100.00 % | 40.00 % |  |
+| dermatology | 5 | 100.00 % | 80.00 % | 60.00 % | yes |
+| diabetology | 5 | 100.00 % | 100.00 % | 60.00 % |  |
+| electrophysiology | 5 | 80.00 % | 66.67 % | 80.00 % | yes |
+| emergency_medicine | 5 | 40.00 % | 100.00 % | 80.00 % |  |
+| endocrinology | 5 | 80.00 % | 85.00 % | 60.00 % | yes |
+| ent | 5 | 60.00 % | 80.00 % | 100.00 % | yes |
+| family_medicine | 5 | 60.00 % | 55.56 % | 40.00 % | yes |
+| gastroenterology | 5 | 60.00 % | 55.56 % | 80.00 % | yes |
+| general_medicine | 5 | 0.00 % | - | 60.00 % |  |
+| geriatrics | 5 | 0.00 % | - | 60.00 % |  |
+| gi_surgery | 5 | 80.00 % | 100.00 % | 20.00 % |  |
+| gynecology | 5 | 40.00 % | 83.33 % | 60.00 % | yes |
+| hematology | 5 | 80.00 % | 100.00 % | 60.00 % |  |
+| hematopathology | 5 | 100.00 % | 100.00 % | 60.00 % |  |
+| hepatology | 5 | 100.00 % | 70.00 % | 80.00 % | yes |
+| immunology | 5 | 60.00 % | 100.00 % | 60.00 % |  |
+| infectious_disease | 5 | 100.00 % | 83.33 % | 80.00 % | yes |
+| interventional_cardiology | 5 | 80.00 % | 66.67 % | 60.00 % | yes |
+| interventional_radiology | 5 | 60.00 % | 100.00 % | 20.00 % |  |
+| medical_oncology | 5 | 100.00 % | 85.71 % | 40.00 % | yes |
+| medication_safety | 5 | 0.00 % | - | 60.00 % |  |
+| nephrology | 5 | 100.00 % | 87.50 % | 80.00 % | yes |
+| neuro_radiology | 5 | 60.00 % | 100.00 % | 60.00 % |  |
+| neurology | 5 | 100.00 % | 81.82 % | 40.00 % | yes |
+| neurosurgery | 5 | 80.00 % | 100.00 % | 40.00 % |  |
+| obstetrics | 5 | 100.00 % | 100.00 % | 60.00 % |  |
+| ophthalmology | 5 | 40.00 % | 100.00 % | 100.00 % |  |
+| orthopedics | 5 | 100.00 % | 77.78 % | 80.00 % | yes |
+| pain_medicine | 5 | 40.00 % | 100.00 % | 100.00 % |  |
+| palliative_care | 5 | 20.00 % | 100.00 % | 40.00 % |  |
+| pathology | 5 | 20.00 % | 100.00 % | 60.00 % |  |
+| pediatric_cardiology | 5 | 0.00 % | - | 80.00 % |  |
+| pediatric_surgery | 5 | 0.00 % | - | 60.00 % |  |
+| pediatrics | 5 | 80.00 % | 100.00 % | 80.00 % |  |
+| psychiatry | 5 | 80.00 % | 100.00 % | 60.00 % |  |
+| pulmonology | 5 | 100.00 % | 93.75 % | 20.00 % | yes |
+| radiation_oncology | 5 | 80.00 % | 100.00 % | 40.00 % |  |
+| radiology | 5 | 60.00 % | 64.00 % | 20.00 % | yes |
+| rehabilitation | 5 | 80.00 % | 100.00 % | 60.00 % |  |
+| reproductive_medicine | 5 | 80.00 % | 100.00 % | 40.00 % |  |
+| rheumatology | 5 | 60.00 % | 100.00 % | 100.00 % |  |
+| spine_surgery | 5 | 20.00 % | 100.00 % | 80.00 % |  |
+| sports_medicine | 5 | 100.00 % | 100.00 % | 60.00 % |  |
+| surgical_oncology | 5 | 0.00 % | - | 80.00 % |  |
+| urology | 5 | 40.00 % | 100.00 % | 80.00 % |  |
 
 ## Top 10 error types
 

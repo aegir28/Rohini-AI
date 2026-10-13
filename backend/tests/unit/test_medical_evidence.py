@@ -611,7 +611,9 @@ async def test_the_whole_pipeline_builds_the_evidence_layer_and_gives_specialist
         "EVIDENCE INDEX",
     ):
         assert heading in blob
-    assert "%PDF" not in blob and "Heart failure" not in blob  # structured blocks, never the raw PDF
+    # structured blocks, never the raw PDF (the draft knowledge-pack lines, ids "kp-...", are background text, not record text)
+    record_only = "\n".join(ln for ln in blob.splitlines() if not ln.startswith("kp-"))
+    assert "%PDF" not in blob and "Heart failure" not in record_only
     # the specialists' findings cite fact ids that resolve to a document page
     stored = await rig.store.list_artifacts(rig.run_id, "specialist")
     ix = StructuredEvidenceIndex(ctx.facts, ctx.conflicts)

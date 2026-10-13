@@ -93,3 +93,13 @@ chest-pain advice in a fever case. The general fixes:
 
 Every report is also measured on the gold set (`evals/gold`, `docs/accuracy.md`); a gold scenario is added for each new kind
 of mistake, and CI blocks a change that lowers accuracy or introduces a hallucination.
+
+## Round 9 lessons
+
+| Lesson | Regression case | What was wrong |
+|---|---|---|
+| L031-L034 | SEVO-REG-ACC-003 | Absolute counts called High because the range was in another unit; RBC called Low; CRP missing; "8 of 26" naming two; every symptom "occasional"; a lost fifth medicine |
+| L035 | SEVO-REG-ACC-004 | A "Reference ranges" table at the end of a report was read as extra results |
+| L036 | SEVO-REG-ACC-004 | "TDS x 3 days" lost its duration when a dose came first in the line |
+| L037 | SEVO-REG-ACC-004 | "Abs. Lymphocytes" was not recognised as the absolute count |
+| L038 | SEVO-REG-ACC-004 | Hinglish symptom words and "morning and night" were ignored |

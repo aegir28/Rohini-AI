@@ -51,6 +51,9 @@ def run(cases_dir: Path = GOLD) -> dict[str, Any]:
         scores.append(sc)
         del cross
     out = summarize(scores)
+    from app.casemodel import specialist_gold
+
+    out["specialists"] = specialist_gold.summary(specialist_gold.score())
     out["seconds"] = round(time.perf_counter() - started, 1)
     out["seconds_per_case"] = round(out["seconds"] / max(len(scores), 1), 3)
     return out
@@ -109,6 +112,11 @@ def main() -> int:
         print(
             f"  {f:<18} shown {v['shown']:>5}  accuracy {v['accuracy']}   present {v['present']:>5}  coverage {v['coverage']}"
         )
+    sp = result["specialists"]
+    print(
+        f"specialists: {sp['cases']} cases   recall {sp['recall']}   precision {sp['precision']}   "
+        f"pack recall {sp['pack_recall']}   flagged below {sp['min_precision']}: {len(sp['flagged'])}"
+    )
     print("by case type:", {t: v["accuracy"] for t, v in result["by_case_type"].items()})
     print("top errors:", result["top_errors"])
     print(f"regressions: {result['regressions']['passed']}/{result['regressions']['cases']}")

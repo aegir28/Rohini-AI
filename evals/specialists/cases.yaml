@@ -1,0 +1,312 @@
+# Specialist gold cases: for each specialty, five short record snippets (what the retrieval step sees for one record item) and
+# the specialty that must be activated by them. `also` lists neighbouring specialties that may legitimately be activated too
+# (so activating them is not counted against precision). Synthetic text, written by hand, independent of the pack text.
+# Scripted scoring (no model): backend/scripts/specialist_eval.py. A live-model run would score real findings the same way.
+version: 1
+cases:
+  general_medicine:
+    - {q: "Fever and body ache for three days with fatigue, blood tests sent", also: [infectious_disease, family_medicine]}
+    - {q: "Several abnormal results and a long medicine list with no clear diagnosis written", also: [family_medicine, medication_safety]}
+    - {q: "Tiredness, poor appetite and weight change for two months", also: [family_medicine, endocrinology, hematology]}
+    - {q: "Review of overall health, results and medicines before the next visit", also: [family_medicine]}
+    - {q: "Cough, cold, mild fever and sore throat for four days", also: [infectious_disease, pulmonology, ent, family_medicine]}
+  family_medicine:
+    - {q: "Annual health check, blood pressure and sugar follow-up, vaccines due", also: [general_medicine, diabetology]}
+    - {q: "Long-term hypertension and diabetes follow-up with routine review", also: [general_medicine, cardiology, diabetology]}
+    - {q: "Preventive screening and lifestyle advice for diet and exercise", also: [general_medicine]}
+    - {q: "Continuity of care for a patient with several chronic conditions and regular repeat prescriptions", also: [general_medicine, geriatrics, medication_safety]}
+    - {q: "Weight gain, borderline cholesterol and a family history of heart disease", also: [general_medicine, cardiology, endocrinology]}
+  emergency_medicine:
+    - {q: "Sudden severe chest pain with sweating brought to the emergency department", also: [cardiology, general_medicine, interventional_cardiology]}
+    - {q: "Road accident with head injury and vomiting, CT scan done in casualty", also: [neurosurgery, orthopedics, neuro_radiology]}
+    - {q: "Snake bite with swelling of the leg, anti-venom given in the emergency room", also: [general_medicine, hematology]}
+    - {q: "Sudden weakness of one side of the body and slurred speech since one hour", also: [neurology, neuro_radiology]}
+    - {q: "Severe breathlessness and low oxygen level on arrival, nebulisation given", also: [pulmonology, general_medicine, cardiology]}
+  medication_safety:
+    - {q: "Tablets: ibuprofen 400 mg three times a day with aspirin 75 mg and diclofenac 50 mg", also: [general_medicine, orthopedics, pain_medicine, geriatrics]}
+    - {q: "Eight regular medicines for blood pressure, sugar, cholesterol and pain in a 72 year old", also: [geriatrics, family_medicine, general_medicine]}
+    - {q: "Two paracetamol-containing products prescribed together for fever", also: [general_medicine, pediatrics]}
+    - {q: "Antibiotic prescribed for viral fever without a stated reason or duration", also: [infectious_disease, general_medicine]}
+    - {q: "Warfarin with a new antibiotic and a pain tablet, INR not recorded", also: [cardiology, hematology, general_medicine]}
+  cardiology:
+    - {q: "Chest pain on climbing stairs, ECG with ST-T changes, LDL cholesterol high", also: [emergency_medicine, interventional_cardiology, general_medicine]}
+    - {q: "Echocardiogram shows reduced ejection fraction with ankle swelling and breathlessness", also: [general_medicine, pulmonology]}
+    - {q: "Hypertension on amlodipine, left ventricular hypertrophy on echo", also: [family_medicine, general_medicine]}
+    - {q: "Troponin raised with chest pressure radiating to the left arm", also: [emergency_medicine, interventional_cardiology]}
+    - {q: "Statin and aspirin started after a heart attack six months ago, lipid profile repeated", also: [interventional_cardiology, family_medicine]}
+  electrophysiology:
+    - {q: "Palpitations and an irregular pulse, ECG shows atrial fibrillation", also: [cardiology, general_medicine]}
+    - {q: "Fainting episodes with a slow heart rate, ECG shows second degree heart block", also: [cardiology, geriatrics, emergency_medicine]}
+    - {q: "Holter monitor shows runs of supraventricular tachycardia", also: [cardiology]}
+    - {q: "Pacemaker implanted last year, device check due", also: [cardiology]}
+    - {q: "Sudden rapid heartbeat with dizziness, potassium and thyroid tests ordered", also: [cardiology, endocrinology, emergency_medicine]}
+  interventional_cardiology:
+    - {q: "Coronary angiography shows 90 percent narrowing of the LAD, stent placed", also: [cardiology]}
+    - {q: "Dual antiplatelet therapy after drug eluting stent, follow up in three months", also: [cardiology, medication_safety]}
+    - {q: "Angioplasty to the right coronary artery done yesterday, groin site clean", also: [cardiology, cardiothoracic_surgery]}
+    - {q: "In-stent restenosis suspected, repeat angiography planned", also: [cardiology]}
+    - {q: "Primary angioplasty for acute myocardial infarction, cath lab report attached", also: [cardiology, emergency_medicine]}
+  cardiothoracic_surgery:
+    - {q: "Coronary artery bypass grafting done with three grafts, discharge summary", also: [cardiology, interventional_cardiology]}
+    - {q: "Mitral valve replacement with mechanical valve, warfarin and INR monitoring", also: [cardiology, hematology]}
+    - {q: "Sternal wound redness after bypass surgery, antibiotics given", also: [infectious_disease, cardiology]}
+    - {q: "Aortic valve stenosis severe, surgery advised after echocardiography", also: [cardiology]}
+    - {q: "Lung lobectomy for a nodule, chest drain removed", also: [pulmonology, surgical_oncology, medical_oncology]}
+  neurology:
+    - {q: "Recurrent headache with nausea and sensitivity to light, MRI brain normal", also: [neuro_radiology, general_medicine]}
+    - {q: "Two seizures in the last month, EEG advised, tablets for epilepsy started", also: [emergency_medicine]}
+    - {q: "Numbness and tingling in both feet, vitamin B12 low", also: [general_medicine, diabetology, hematology]}
+    - {q: "Left sided weakness and facial droop, CT brain shows an infarct", also: [emergency_medicine, neuro_radiology]}
+    - {q: "Memory loss and confusion in an older person for six months", also: [geriatrics, psychiatry, general_medicine]}
+  neurosurgery:
+    - {q: "MRI brain shows a meningioma of 3 cm with mild mass effect", also: [neurology, neuro_radiology, medical_oncology]}
+    - {q: "Head injury with subdural haematoma, burr hole surgery advised", also: [emergency_medicine, neuro_radiology]}
+    - {q: "Lumbar disc prolapse L4-L5 with sciatica and foot weakness", also: [spine_surgery, orthopedics, neuro_radiology]}
+    - {q: "Hydrocephalus in a child, shunt surgery discussed", also: [pediatrics, neurology, pediatric_surgery]}
+    - {q: "Post craniotomy day 5, wound dry, steroids tapering", also: [neurology, medical_oncology]}
+  neuro_radiology:
+    - {q: "MRI brain with contrast report: small white matter hyperintensities, no mass", also: [neurology, radiology]}
+    - {q: "CT head plain: no bleed, no midline shift", also: [radiology, emergency_medicine, neurology]}
+    - {q: "MRI cervical spine: disc bulge at C5-C6 with canal narrowing", also: [spine_surgery, orthopedics, radiology, neurosurgery]}
+    - {q: "MRA brain shows a small aneurysm of the anterior communicating artery", also: [neurosurgery, neurology, radiology]}
+    - {q: "MRI lumbar spine: multilevel degenerative changes, L4-L5 disc protrusion", also: [spine_surgery, orthopedics, radiology, neurosurgery]}
+  orthopedics:
+    - {q: "X-ray right wrist shows an undisplaced fracture of the distal radius, plaster applied", also: [emergency_medicine, radiology, rehabilitation]}
+    - {q: "Knee pain for a year, X-ray shows joint space narrowing, osteoarthritis", also: [rheumatology, rehabilitation, pain_medicine]}
+    - {q: "Fracture of the left ankle after a fall, cast for six weeks", also: [emergency_medicine, radiology, rehabilitation, sports_medicine]}
+    - {q: "Hip fracture in an elderly woman, surgery planned, vitamin D low", also: [geriatrics, anesthesiology, endocrinology]}
+    - {q: "Finger fracture splinted, X-ray follow-up in two weeks", also: [emergency_medicine, radiology]}
+  spine_surgery:
+    - {q: "Low back pain radiating to the left leg with numbness, MRI shows L5-S1 disc herniation", also: [neurosurgery, orthopedics, neuro_radiology, pain_medicine]}
+    - {q: "Neck pain with arm weakness, cervical spondylosis with cord compression", also: [neurosurgery, neuro_radiology, orthopedics]}
+    - {q: "Lumbar canal stenosis causing pain on walking, decompression discussed", also: [neurosurgery, orthopedics, pain_medicine]}
+    - {q: "Spinal fusion done last month, wound clean, physiotherapy started", also: [orthopedics, neurosurgery, rehabilitation]}
+    - {q: "Vertebral compression fracture in an older person with osteoporosis", also: [orthopedics, geriatrics, endocrinology]}
+  sports_medicine:
+    - {q: "Anterior cruciate ligament partial tear on MRI after a football injury", also: [orthopedics, radiology]}
+    - {q: "Ankle sprain grade 2 in a runner, return to sport plan", also: [orthopedics, rehabilitation]}
+    - {q: "Tennis elbow with pain on gripping, steroid injection considered", also: [orthopedics, pain_medicine, rheumatology]}
+    - {q: "Hamstring strain during sprinting, rest and physiotherapy advised", also: [orthopedics, rehabilitation]}
+    - {q: "Achilles tendon pain after increased training, ultrasound shows tendinopathy", also: [orthopedics, radiology, rehabilitation]}
+  rheumatology:
+    - {q: "Morning stiffness for two hours with swelling of small joints, RF and anti-CCP positive", also: [orthopedics, immunology]}
+    - {q: "Sudden painful swollen big toe with uric acid 9.2 mg/dL", also: [orthopedics, general_medicine, nephrology]}
+    - {q: "Butterfly rash, joint pain and positive ANA with low platelets", also: [immunology, dermatology, hematology]}
+    - {q: "Methotrexate for arthritis, liver tests and blood counts monitored", also: [immunology, medication_safety]}
+    - {q: "Persistent back pain and stiffness in a young man, HLA-B27 positive", also: [orthopedics, spine_surgery, immunology]}
+  medical_oncology:
+    - {q: "Invasive ductal carcinoma grade 2, ER positive HER2 negative, chemotherapy planned", also: [surgical_oncology, pathology, radiation_oncology]}
+    - {q: "Chemotherapy cycle 3, neutrophil count low, injection to boost white cells given", also: [hematology, infectious_disease]}
+    - {q: "Lung adenocarcinoma on biopsy, EGFR mutation positive, targeted tablet started", also: [pulmonology, pathology]}
+    - {q: "Colon cancer stage III after surgery, adjuvant chemotherapy advised", also: [surgical_oncology, gi_surgery, gastroenterology]}
+    - {q: "Tumour marker CA 125 raised, CT shows ovarian mass", also: [gynecology, radiology, surgical_oncology]}
+  surgical_oncology:
+    - {q: "Histopathology after mastectomy: margins negative, 2 of 14 lymph nodes positive", also: [medical_oncology, pathology]}
+    - {q: "Oral cavity cancer, wide excision with neck dissection planned", also: [ent, radiation_oncology, dentistry_oral_medicine, medical_oncology]}
+    - {q: "Gastric cancer, subtotal gastrectomy performed, recovery in ward", also: [gi_surgery, medical_oncology]}
+    - {q: "Thyroid nodule biopsy suspicious for malignancy, thyroidectomy advised", also: [endocrinology, ent, pathology]}
+    - {q: "Soft tissue sarcoma of the thigh, surgical excision with margins", also: [orthopedics, medical_oncology, pathology]}
+  radiation_oncology:
+    - {q: "Radiotherapy 30 sessions for carcinoma of the cervix, skin reaction grade 1", also: [medical_oncology, gynecology]}
+    - {q: "Head and neck cancer, concurrent chemoradiation, mouth sores and trouble swallowing", also: [medical_oncology, ent, dentistry_oral_medicine]}
+    - {q: "Whole brain radiotherapy for brain metastases", also: [medical_oncology, neurosurgery]}
+    - {q: "Adjuvant radiotherapy after breast conserving surgery, 15 fractions", also: [medical_oncology, surgical_oncology]}
+    - {q: "Palliative radiotherapy for bone metastasis with pain", also: [palliative_care, medical_oncology, pain_medicine]}
+  hematology:
+    - {q: "Haemoglobin 8.2 g/dL with low MCV and low ferritin, iron deficiency anaemia", also: [general_medicine, gynecology, gastroenterology]}
+    - {q: "Platelet count 45,000 per cumm with fever, dengue positive", also: [infectious_disease, general_medicine]}
+    - {q: "Thalassaemia trait suspected, HbA2 raised, small red cells", also: [pediatrics, pathology, hematopathology]}
+    - {q: "Deep vein thrombosis in the left leg, D-dimer raised, anticoagulant started", also: [cardiology, interventional_radiology, medication_safety]}
+    - {q: "High white cell count with blasts on blood film, bone marrow advised", also: [hematopathology, medical_oncology, pathology]}
+  gastroenterology:
+    - {q: "Burning upper abdominal pain after meals, endoscopy shows gastritis, H pylori positive", also: [general_medicine, medication_safety]}
+    - {q: "Loose motions for five days with dehydration, stool test sent", also: [infectious_disease, pediatrics, general_medicine]}
+    - {q: "Chronic constipation and bloating, colonoscopy advised", also: [general_medicine, gi_surgery]}
+    - {q: "Black stools and low haemoglobin, upper endoscopy planned", also: [hematology, emergency_medicine]}
+    - {q: "Pain in the upper abdomen with raised lipase and amylase, pancreatitis", also: [gi_surgery, emergency_medicine, radiology]}
+  hepatology:
+    - {q: "Ultrasound shows grade 2 fatty liver, ALT 85 U/L, triglycerides high", also: [gastroenterology, diabetology, radiology, family_medicine]}
+    - {q: "Hepatitis B surface antigen positive, HBV DNA ordered", also: [infectious_disease, gastroenterology]}
+    - {q: "Yellow eyes and dark urine, bilirubin 6.2 mg/dL, ALT very high", also: [gastroenterology, infectious_disease, emergency_medicine]}
+    - {q: "Cirrhosis with ascites and low albumin", also: [gastroenterology, nephrology]}
+    - {q: "Raised liver enzymes on a cholesterol tablet, repeat liver function test", also: [medication_safety, gastroenterology, family_medicine]}
+  gi_surgery:
+    - {q: "Laparoscopic appendectomy done for acute appendicitis, discharge summary", also: [gastroenterology, anesthesiology, general_medicine]}
+    - {q: "Gallstones with repeated pain, laparoscopic cholecystectomy advised", also: [gastroenterology, radiology]}
+    - {q: "Inguinal hernia repair with mesh, wound care advice", also: [urology, anesthesiology]}
+    - {q: "Bowel obstruction, operated, stoma care instructions", also: [gastroenterology, surgical_oncology]}
+    - {q: "Perianal abscess drained, dressing and sitz bath advised", also: [gastroenterology, infectious_disease]}
+  endocrinology:
+    - {q: "TSH 12 mIU/L with low free T4, hypothyroidism, levothyroxine started", also: [family_medicine, general_medicine, obstetrics, gynecology]}
+    - {q: "Vitamin D 9 ng/mL with bone pain, calcium normal", also: [orthopedics, family_medicine, rheumatology]}
+    - {q: "Irregular periods, acne and weight gain, PCOS on ultrasound", also: [gynecology, reproductive_medicine]}
+    - {q: "Weight loss, palpitations and heat intolerance with suppressed TSH", also: [cardiology, general_medicine]}
+    - {q: "High calcium and raised parathyroid hormone", also: [nephrology, orthopedics]}
+  diabetology:
+    - {q: "HbA1c 9.1 percent, fasting glucose 190 mg/dL on metformin and glimepiride", also: [family_medicine, endocrinology, general_medicine]}
+    - {q: "Type 2 diabetes with raised creatinine and protein in urine", also: [nephrology, endocrinology]}
+    - {q: "Diabetic foot ulcer not healing for three weeks", also: [infectious_disease, orthopedics, dermatology]}
+    - {q: "Insulin glargine dose adjustment, episodes of low sugar at night", also: [endocrinology, family_medicine]}
+    - {q: "Diabetes with blurred vision, retinopathy screening advised", also: [ophthalmology, endocrinology]}
+  nephrology:
+    - {q: "Creatinine 2.4 mg/dL with eGFR 28, chronic kidney disease stage 4", also: [diabetology, family_medicine, geriatrics]}
+    - {q: "Swelling of face and feet, urine protein 3+, nephrotic syndrome", also: [pediatrics, general_medicine]}
+    - {q: "Dialysis three times a week, potassium 6.1 mmol/L", also: [cardiology, emergency_medicine]}
+    - {q: "Kidney stone 8 mm in the ureter with blood in urine", also: [urology, radiology]}
+    - {q: "Creatinine rising after pain tablets and an antibiotic", also: [medication_safety, geriatrics, general_medicine]}
+  urology:
+    - {q: "Burning urine and frequency, urine culture grows E coli", also: [infectious_disease, nephrology, gynecology, general_medicine]}
+    - {q: "Weak urine stream at night, prostate enlarged, PSA 5.2 ng/mL", also: [geriatrics, family_medicine, medical_oncology]}
+    - {q: "Colicky pain in the flank, ultrasound shows a ureteric stone", also: [nephrology, radiology, emergency_medicine]}
+    - {q: "Blood in urine without pain, cystoscopy advised", also: [nephrology, medical_oncology, radiology]}
+    - {q: "Circumcision advised for tight foreskin in a child", also: [pediatric_surgery, pediatrics]}
+  pulmonology:
+    - {q: "Wheeze and breathlessness at night, asthma, inhaler prescribed, peak flow low", also: [allergy, general_medicine, pediatrics]}
+    - {q: "Cough for three weeks with night sweats, sputum for AFB sent", also: [infectious_disease, general_medicine]}
+    - {q: "COPD in a long-term smoker with breathlessness on walking", also: [geriatrics, family_medicine, cardiology]}
+    - {q: "Chest X-ray shows right lower zone consolidation with fever", also: [infectious_disease, radiology, general_medicine]}
+    - {q: "Pleural effusion on ultrasound, fluid tapping planned", also: [cardiology, infectious_disease, medical_oncology]}
+  obstetrics:
+    - {q: "Pregnant at 24 weeks, haemoglobin 9.8 g/dL, iron and folic acid prescribed", also: [gynecology, hematology, family_medicine]}
+    - {q: "Obstetric ultrasound at 12 weeks, EDD calculated, nuchal translucency normal", also: [radiology, gynecology]}
+    - {q: "Gestational diabetes on oral glucose tolerance test at 28 weeks", also: [diabetology, endocrinology, gynecology]}
+    - {q: "Blood pressure 150/100 at 34 weeks with swelling, pre-eclampsia suspected", also: [cardiology, nephrology, gynecology, emergency_medicine]}
+    - {q: "Urine pregnancy test positive, first antenatal visit", also: [gynecology, family_medicine]}
+  gynecology:
+    - {q: "Heavy periods for six months, haemoglobin low, fibroid on ultrasound", also: [hematology, obstetrics, radiology]}
+    - {q: "Irregular cycles and acne, polycystic ovaries on ultrasound", also: [endocrinology, reproductive_medicine, dermatology]}
+    - {q: "White discharge with itching, vaginal swab sent", also: [infectious_disease, dermatology]}
+    - {q: "Postmenopausal bleeding, endometrial thickness increased on scan", also: [medical_oncology, radiology, obstetrics]}
+    - {q: "Pap smear and HPV screening due, age 35", also: [family_medicine, medical_oncology]}
+  reproductive_medicine:
+    - {q: "Trying to conceive for 18 months, semen analysis and AMH ordered", also: [gynecology, urology, endocrinology]}
+    - {q: "Ovulation induction with letrozole, follicle monitoring scan", also: [gynecology, radiology, endocrinology]}
+    - {q: "Recurrent pregnancy loss, thyroid and clotting tests advised", also: [obstetrics, hematology, endocrinology]}
+    - {q: "IVF cycle planned, hormone levels on day 3", also: [gynecology, endocrinology]}
+    - {q: "Low sperm count on semen analysis, repeat after three months", also: [urology]}
+  pediatrics:
+    - {q: "4 year old with fever for three days and cough, paracetamol syrup by weight", also: [infectious_disease, general_medicine, pulmonology]}
+    - {q: "Child with loose motions and vomiting, ORS and zinc advised", also: [gastroenterology, infectious_disease, general_medicine]}
+    - {q: "Infant weight below the third centile, growth chart reviewed", also: [endocrinology, family_medicine]}
+    - {q: "Vaccination schedule review for an 18 month old", also: [family_medicine]}
+    - {q: "Child with recurrent wheeze and eczema", also: [allergy, pulmonology, dermatology]}
+  pediatric_surgery:
+    - {q: "Child with a right inguinal hernia, repair advised", also: [pediatrics, gi_surgery, anesthesiology, urology]}
+    - {q: "Acute appendicitis in a 9 year old, appendectomy done", also: [gi_surgery, pediatrics]}
+    - {q: "Undescended testis in a 2 year old, orchidopexy planned", also: [urology, pediatrics]}
+    - {q: "Tongue tie in an infant with feeding difficulty", also: [pediatrics, ent, dentistry_oral_medicine]}
+    - {q: "Child fell from a height, fracture of the forearm, plaster applied", also: [orthopedics, emergency_medicine, pediatrics]}
+  pediatric_cardiology:
+    - {q: "Heart murmur in a 3 year old, echocardiography shows a small ventricular septal defect", also: [pediatrics, cardiology]}
+    - {q: "Cyanosis since birth, echocardiogram shows tetralogy of Fallot", also: [pediatrics, cardiothoracic_surgery, cardiology]}
+    - {q: "Rheumatic fever after sore throat in a child, ASO titre raised", also: [pediatrics, rheumatology, cardiology]}
+    - {q: "Kawasaki disease suspected, fever for six days with rash and red eyes", also: [pediatrics, infectious_disease, immunology]}
+    - {q: "Fast breathing and poor feeding in an infant with a large PDA", also: [pediatrics, cardiology]}
+  radiology:
+    - {q: "Ultrasound abdomen: gallbladder stones, liver normal", also: [gastroenterology, gi_surgery, hepatology]}
+    - {q: "Chest X-ray PA view: lung fields clear, heart size normal", also: [pulmonology, general_medicine, cardiology]}
+    - {q: "CT abdomen with contrast: 3 cm renal lesion", also: [nephrology, urology, medical_oncology, interventional_radiology]}
+    - {q: "Doppler ultrasound of the leg veins: thrombus in the femoral vein", also: [hematology, cardiology, interventional_radiology]}
+    - {q: "Mammography BI-RADS 4 lesion, biopsy advised", also: [medical_oncology, surgical_oncology, pathology, interventional_radiology]}
+  interventional_radiology:
+    - {q: "Ultrasound guided biopsy of a liver lesion performed", also: [radiology, hepatology, pathology, medical_oncology]}
+    - {q: "Percutaneous drainage of a liver abscess under CT guidance", also: [infectious_disease, gi_surgery, radiology]}
+    - {q: "Embolisation of uterine fibroids planned", also: [gynecology, radiology]}
+    - {q: "Inferior vena cava filter placed in a patient with pulmonary embolism", also: [hematology, cardiology, pulmonology]}
+    - {q: "Image guided nerve block for chronic pain", also: [pain_medicine, anesthesiology, spine_surgery]}
+  pathology:
+    - {q: "Complete blood count with differential, ranges printed beside each result", also: [hematology, general_medicine, hematopathology]}
+    - {q: "Biopsy report: chronic gastritis with intestinal metaplasia", also: [gastroenterology, hematopathology]}
+    - {q: "Absolute eosinophil count 560 cells per microlitre, reference 20 to 500", also: [hematology, allergy, immunology]}
+    - {q: "Urine routine and microscopy: pus cells 10 to 15 per high power field", also: [urology, nephrology, infectious_disease]}
+    - {q: "Lipid profile and thyroid profile reported in mg/dL and mIU/L", also: [family_medicine, cardiology, endocrinology]}
+  hematopathology:
+    - {q: "Peripheral blood film shows microcytic hypochromic cells with pencil cells", also: [hematology, pathology]}
+    - {q: "Bone marrow aspirate: hypercellular marrow with 28 percent blasts", also: [hematology, medical_oncology, pathology]}
+    - {q: "Flow cytometry panel suggests B cell lymphoproliferative disorder", also: [hematology, medical_oncology, pathology]}
+    - {q: "Blood film shows platelet clumping, count repeated in citrate tube", also: [hematology, pathology]}
+    - {q: "Lymph node biopsy: reactive follicular hyperplasia", also: [pathology, infectious_disease, hematology]}
+  ent:
+    - {q: "Blocked nose and facial pressure for three months, CT paranasal sinuses shows mucosal thickening", also: [allergy, infectious_disease, radiology]}
+    - {q: "Sore throat with enlarged tonsils and fever, throat swab sent", also: [infectious_disease, general_medicine, pediatrics]}
+    - {q: "Ear pain and discharge, tympanic membrane perforation", also: [infectious_disease, pediatrics]}
+    - {q: "Hearing loss in the right ear, audiometry shows sensorineural loss", also: [neurology, geriatrics]}
+    - {q: "Sneezing and watery eyes every morning, allergic rhinitis", also: [allergy, pulmonology, general_medicine]}
+  ophthalmology:
+    - {q: "Blurred vision in the right eye, cataract on slit lamp examination", also: [geriatrics, diabetology]}
+    - {q: "Red painful eye with discharge, conjunctivitis, drops prescribed", also: [infectious_disease, allergy]}
+    - {q: "Eye pressure 28 mmHg, glaucoma suspected, visual field test advised", also: [neurology]}
+    - {q: "Diabetic retinopathy on fundus examination, laser advised", also: [diabetology, endocrinology]}
+    - {q: "Dry gritty eyes after long screen use, lubricating drops", also: [allergy, dermatology]}
+  dermatology:
+    - {q: "Itchy ring-shaped rash on the thigh, fungal infection, antifungal cream", also: [infectious_disease, allergy]}
+    - {q: "Acne with scarring on the face, isotretinoin considered", also: [endocrinology, gynecology]}
+    - {q: "Patches of dry scaly skin on elbows, psoriasis", also: [rheumatology, immunology]}
+    - {q: "Hives and swelling of the lips after a new tablet", also: [allergy, emergency_medicine, medication_safety]}
+    - {q: "Night itching in the whole family, scabies, permethrin lotion", also: [infectious_disease, pediatrics]}
+  psychiatry:
+    - {q: "Low mood, loss of interest and poor sleep for two months, PHQ-9 score 14", also: [clinical_psychology, general_medicine, family_medicine]}
+    - {q: "Panic attacks with palpitations and fear, anxiety disorder, escitalopram started", also: [clinical_psychology, cardiology, medication_safety]}
+    - {q: "Hearing voices and suspiciousness for six months", also: [clinical_psychology, neurology]}
+    - {q: "Insomnia on alprazolam for two years, wants to stop", also: [medication_safety, clinical_psychology, general_medicine]}
+    - {q: "Alcohol use with tremors and anxiety on stopping", also: [gastroenterology, hepatology, clinical_psychology]}
+  clinical_psychology:
+    - {q: "Exam stress and worry in a student, counselling sessions advised", also: [psychiatry, pediatrics]}
+    - {q: "Cognitive behavioural therapy for anxiety, GAD-7 score 12", also: [psychiatry]}
+    - {q: "Grief after a family loss with disturbed sleep", also: [psychiatry, palliative_care]}
+    - {q: "Child with attention and learning difficulties, assessment requested", also: [pediatrics, psychiatry]}
+    - {q: "Relationship stress and anger, therapy plan of eight sessions", also: [psychiatry]}
+  infectious_disease:
+    - {q: "Fever for five days with platelets falling, dengue NS1 positive", also: [general_medicine, hematology, emergency_medicine]}
+    - {q: "Fever with chills and rigors, malaria parasite seen on smear", also: [general_medicine, hematology]}
+    - {q: "Step-ladder fever for a week, Widal test positive, typhoid", also: [general_medicine, gastroenterology]}
+    - {q: "Cough more than two weeks with weight loss, sputum AFB positive, tuberculosis", also: [pulmonology, general_medicine]}
+    - {q: "Urine culture grows resistant E coli, antibiotic choice reviewed", also: [urology, nephrology, medication_safety]}
+  immunology:
+    - {q: "ANA positive with anti-dsDNA, low complement, lupus suspected", also: [rheumatology, nephrology, dermatology]}
+    - {q: "Recurrent serious infections and low immunoglobulins", also: [infectious_disease, pediatrics, hematology]}
+    - {q: "Autoimmune thyroiditis with raised anti-TPO antibodies", also: [endocrinology, family_medicine]}
+    - {q: "On long-term steroids and azathioprine, infection risk review", also: [rheumatology, medication_safety, infectious_disease]}
+    - {q: "Low lymphocyte count in a child with frequent chest infections", also: [pediatrics, infectious_disease, hematology]}
+  allergy:
+    - {q: "Sneezing and itchy eyes in spring, skin prick test positive for pollen", also: [ent, pulmonology, dermatology]}
+    - {q: "Swelling of the lips and wheeze after eating peanuts", also: [emergency_medicine, pediatrics, pulmonology]}
+    - {q: "Rash after penicillin, recorded as drug allergy", also: [dermatology, medication_safety, infectious_disease]}
+    - {q: "Chronic hives for eight weeks, antihistamine daily", also: [dermatology, immunology]}
+    - {q: "Allergic asthma with raised eosinophils and IgE", also: [pulmonology, immunology]}
+  geriatrics:
+    - {q: "78 year old with falls, nine regular medicines and low sodium", also: [medication_safety, family_medicine, neurology, general_medicine]}
+    - {q: "Memory problems in an 80 year old, dementia screening", also: [neurology, psychiatry, clinical_psychology]}
+    - {q: "Frailty, weight loss and low appetite in an older woman", also: [general_medicine, palliative_care, family_medicine]}
+    - {q: "Osteoporosis on bone density test with a previous hip fracture", also: [orthopedics, endocrinology, rehabilitation]}
+    - {q: "Urinary incontinence and constipation in an elderly man on sedating tablets", also: [urology, medication_safety, gastroenterology]}
+  pain_medicine:
+    - {q: "Chronic low back pain for two years, pain tablets daily, MRI shows degenerative change", also: [spine_surgery, orthopedics, neuro_radiology, rheumatology]}
+    - {q: "Burning pain after shingles, nerve pain medicine started", also: [neurology, dermatology, infectious_disease]}
+    - {q: "Neuropathic pain in the feet with diabetes", also: [diabetology, neurology]}
+    - {q: "Cancer pain on morphine, constipation, breakthrough pain", also: [palliative_care, medical_oncology]}
+    - {q: "Migraine-like headaches daily with overuse of pain tablets", also: [neurology, medication_safety, general_medicine]}
+  anesthesiology:
+    - {q: "Pre-anaesthetic check-up before knee replacement, fitness opinion", also: [orthopedics, cardiology, geriatrics]}
+    - {q: "Fasting instructions and which tablets to hold on the day of surgery", also: [medication_safety, general_medicine, diabetology]}
+    - {q: "Spinal anaesthesia for caesarean section, platelet count and INR checked", also: [obstetrics, hematology]}
+    - {q: "Previous difficulty with anaesthesia recorded, allergy to a drug", also: [allergy, medication_safety]}
+    - {q: "Post-operative pain control with epidural catheter", also: [pain_medicine, gi_surgery, orthopedics]}
+  rehabilitation:
+    - {q: "Physiotherapy after fracture cast removal, stiffness of the wrist", also: [orthopedics, sports_medicine]}
+    - {q: "Stroke recovery with weakness of the right arm, therapy plan", also: [neurology, geriatrics]}
+    - {q: "Knee replacement day 3, walking exercises with a walker", also: [orthopedics, anesthesiology, geriatrics]}
+    - {q: "Cardiac rehabilitation programme after bypass surgery", also: [cardiology, cardiothoracic_surgery]}
+    - {q: "Cerebral palsy in a child, speech and occupational therapy", also: [pediatrics, neurology]}
+  palliative_care:
+    - {q: "Advanced cancer with pain and loss of appetite, comfort-focused care", also: [medical_oncology, pain_medicine]}
+    - {q: "End stage heart failure, breathlessness at rest, family meeting", also: [cardiology, geriatrics]}
+    - {q: "Morphine dose adjusted for cancer pain with constipation", also: [pain_medicine, medical_oncology, medication_safety]}
+    - {q: "Home care and nursing support for a bedridden patient", also: [geriatrics, rehabilitation, family_medicine]}
+    - {q: "Anxiety and breathlessness in the last weeks of life", also: [psychiatry, pulmonology, medical_oncology]}
+  dentistry_oral_medicine:
+    - {q: "Severe toothache with facial swelling, dental abscess, antibiotics and root canal", also: [ent, infectious_disease, medication_safety]}
+    - {q: "Non-healing mouth ulcer for four weeks in a tobacco chewer", also: [surgical_oncology, medical_oncology, ent]}
+    - {q: "Bleeding gums and loose teeth, periodontitis, scaling advised", also: [diabetology, hematology]}
+    - {q: "Wisdom tooth extraction planned, on aspirin", also: [medication_safety, anesthesiology, hematology]}
+    - {q: "Dental decay in a child, fluoride varnish advised", also: [pediatrics]}

@@ -37,9 +37,10 @@ export default function AdminAccuracyPage() {
         <p className="text-sm text-muted-foreground">No gold-set run has been published yet. Run <code>accuracy_report.py --publish</code>.</p>
       ) : (
         <>
-          <section className="grid gap-3 sm:grid-cols-4" aria-label="Latest run">
+          <section className="grid gap-3 sm:grid-cols-5" aria-label="Latest run">
             <Stat label="Accuracy" value={pct(latest.scores.overall?.accuracy)} />
-            <Stat label="Coverage" value={pct(latest.scores.overall?.coverage)} />
+            <Stat label="Completeness" value={pct(latest.scores.overall?.completeness ?? latest.scores.overall?.coverage)} />
+            <Stat label="Contradictions" value={String(latest.scores.overall?.contradictions ?? 0)} />
             <Stat label="Hallucinations" value={String(latest.scores.hallucinations?.length ?? 0)} />
             <Stat label="Gate" value={latest.passed ? "Passed" : "Failed"} />
           </section>
@@ -57,14 +58,32 @@ export default function AdminAccuracyPage() {
           <section>
             <h2 className="mb-2 text-base font-medium">By kind of case</h2>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-muted-foreground"><th>Kind</th><th>Cases</th><th>Accuracy</th><th>Coverage</th></tr></thead>
+              <thead><tr className="text-left text-muted-foreground"><th>Kind</th><th>Cases</th><th>Accuracy</th><th>Completeness</th></tr></thead>
               <tbody>
                 {types.map(([name, v]) => (
-                  <tr key={name} className="border-t"><td className="py-1.5">{name}</td><td>{v.cases}</td><td>{pct(v.accuracy)}</td><td>{pct(v.coverage)}</td></tr>
+                  <tr key={name} className="border-t"><td className="py-1.5">{name}</td><td>{v.cases}</td><td>{pct(v.accuracy)}</td><td>{pct(v.completeness ?? v.coverage)}</td></tr>
                 ))}
               </tbody>
             </table>
           </section>
+          {latest.scores.specialists && (
+            <section data-testid="specialist-accuracy">
+              <h2 className="mb-2 text-base font-medium">Specialists</h2>
+              <p className="mb-2 text-sm text-muted-foreground">
+                Right specialist for the case: recall {pct(latest.scores.specialists.recall)}, precision {pct(latest.scores.specialists.precision)} over {latest.scores.specialists.cases} gold cases.
+                A specialist below {pct(latest.scores.specialists.min_precision)} precision is flagged.
+              </p>
+              {latest.scores.specialists.flagged.length === 0 ? (
+                <p className="text-sm">No specialist is flagged.</p>
+              ) : (
+                <ul className="grid gap-x-6 text-sm sm:grid-cols-2">
+                  {latest.scores.specialists.flagged.map((s) => (
+                    <li key={s}>{s.replaceAll("_", " ")}: precision {pct(latest.scores.specialists?.specialties[s]?.precision)}, recall {pct(latest.scores.specialists?.specialties[s]?.recall)}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
           <section>
             <h2 className="mb-2 text-base font-medium">Over time</h2>
             <div className="flex h-24 items-end gap-1" aria-label="Accuracy per run">

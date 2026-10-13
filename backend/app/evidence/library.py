@@ -21,6 +21,10 @@ class LibrarySource(WireModel):
     passages: Annotated[
         list[Annotated[str, StringConstraints(min_length=1, max_length=4000)]], Field(min_length=1)
     ]
+    # Set for sources that do not come from the synthetic library itself (the specialist knowledge packs).
+    publisher: Annotated[str, StringConstraints(min_length=1, max_length=200)] | None = None
+    licence: str | None = None
+    year: Annotated[int, Field(ge=1900, le=2100)] | None = None
 
 
 class Library(WireModel):
@@ -45,8 +49,18 @@ def chunk_id(source_id: str, chunk_index: int) -> str:
     return f"{source_id}#{chunk_index}"
 
 
-def load_library(path: Path = LIBRARY_PATH) -> Library:
+def load_library(path: Path = LIBRARY_PATH, *, packs: bool | None = None) -> Library:
+    """The library file plus, by default, the specialist knowledge packs (registry/specialists) as
+    `specialist_pack` sources, so they are embedded, retrieved and cited like any reference. `packs=False`
+    is the file alone."""
     lib = Library.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    if packs is None:
+        packs = path == LIBRARY_PATH
+    if packs:
+        from app.casemodel import knowledge
+
+        lib.sources.extend(LibrarySource.model_validate(s) for s in knowledge.library_sources())
+        lib.library_version = f"{lib.library_version}+packs"
     ids = [s.id for s in lib.sources]
     if len(set(ids)) != len(ids):
         raise ValueError("evidence_library: duplicate source id")
@@ -62,9 +76,9 @@ def passages(lib: Library) -> list[Passage]:
             external=ExternalSource(
                 id=chunk_id(s.id, i),
                 title=s.title,
-                publisher=lib.publisher,
-                year=lib.year,
-                licence=lib.licence,
+                publisher=s.publisher or lib.publisher,
+                year=s.year or lib.year,
+                licence=s.licence or lib.licence,
                 section=s.section,
                 snippet=text,
             ),

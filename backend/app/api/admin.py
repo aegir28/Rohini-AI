@@ -294,7 +294,9 @@ class RegistryReviewIn(WireModel):
     responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
 )
 async def review_registry_item(
-    registry: Annotated[str, Path(pattern=r"^(medicines|lab_ranges|red_flags|case_types|conditions)$")],
+    registry: Annotated[
+        str, Path(pattern=r"^(medicines|lab_ranges|red_flags|case_types|conditions|specialist_packs)$")
+    ],
     item: Annotated[str, Path(pattern=r"^[A-Za-z0-9_.+ -]{1,120}$")],
     body: RegistryReviewIn,
     request: Request,

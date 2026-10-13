@@ -14,6 +14,15 @@ const data: Record<string, unknown> = {
           by_case_type: { infection: { cases: 60, accuracy: 1, coverage: 1 } },
           hallucinations: [],
           top_errors: [["question", 2]],
+          specialists: {
+            cases: 255,
+            recall: 0.65,
+            precision: 0.84,
+            pack_recall: 0.62,
+            min_precision: 0.95,
+            flagged: ["anesthesiology"],
+            specialties: { anesthesiology: { cases: 5, recall: 0.8, precision: 0.41, pack_recall: 0.8, flagged: true } },
+          },
         },
       },
     ],
@@ -27,6 +36,7 @@ const data: Record<string, unknown> = {
     lab_ranges: [],
     red_flags: [],
     case_types: [],
+    specialist_packs: [],
   },
   "admin-sample-queue": [{ run_id: "r1", created_at: "2026-10-12", title: "Fever and cough", in_short: ["Your prescription has 5 medicines."] }],
 };
@@ -49,6 +59,10 @@ describe("the accuracy page", () => {
   });
   it("shows each field, each kind of case, the top errors and the doctors' ratings", () => {
     for (const s of ["lab_value", "99.79 %", "infection", "question: 2", "4 rated: 3 correct, 0 minor error, 1 major error"]) expect(t).toContain(s);
+  });
+  it("flags a specialist whose precision is below the floor", () => {
+    expect(t).toContain("anesthesiology: precision 41.00 %");
+    expect(t).toContain("is flagged");
   });
   it("says plainly that these are not medical accuracy", () => {
     expect(t).toContain("not medical accuracy");

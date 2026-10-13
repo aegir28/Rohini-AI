@@ -103,8 +103,23 @@ export interface AdminAccuracyRun {
   cases: number;
   passed: boolean;
   scores: {
-    overall?: { accuracy: number | null; coverage: number | null; fields: Record<string, AccuracyField> };
-    by_case_type?: Record<string, { cases: number; accuracy: number | null; coverage: number | null }>;
+    overall?: {
+      accuracy: number | null;
+      coverage: number | null;
+      completeness?: number | null;
+      contradictions?: number;
+      fields: Record<string, AccuracyField>;
+    };
+    by_case_type?: Record<string, { cases: number; accuracy: number | null; coverage: number | null; completeness?: number | null }>;
+    specialists?: {
+      cases: number;
+      recall: number | null;
+      precision: number | null;
+      pack_recall: number | null;
+      flagged: string[];
+      min_precision: number;
+      specialties: Record<string, { cases: number; recall: number | null; precision: number | null; pack_recall: number | null; flagged: boolean }>;
+    };
     hallucinations?: string[];
     lab_range_status_accuracy?: number | null;
     medicine_purpose_accuracy?: number | null;
@@ -115,7 +130,7 @@ export interface AdminAccuracy {
   runs: AdminAccuracyRun[];
   ratings: { day: string; rating: "correct" | "minor_error" | "major_error"; count: number }[];
 }
-export type RegistryName = "medicines" | "lab_ranges" | "red_flags" | "case_types";
+export type RegistryName = "medicines" | "lab_ranges" | "red_flags" | "case_types" | "specialist_packs";
 export interface RegistryItem {
   key: string;
   name: string;

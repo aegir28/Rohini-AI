@@ -227,7 +227,11 @@ def review_items() -> dict[str, list[dict[str, Any]]]:
         "lab_ranges": [],
         "red_flags": [],
         "case_types": [],
+        "specialist_packs": [],
     }
+    from app.casemodel import knowledge  # imports this module, so only here
+
+    out["specialist_packs"] = knowledge.review_items()
     for k, e in lab_ranges()["analytes"].items():
         adult = ", ".join(f"{who}: {r[0]}-{r[1]}" for who, r in e["adult"].items())
         out["lab_ranges"].append(

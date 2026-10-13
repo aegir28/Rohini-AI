@@ -1,0 +1,24 @@
+specialty: pathology
+status: draft
+version: 1
+scope: "Laboratory reports: units, ranges, methods, flags and what the printed range means."
+checklist:
+  - {t: "Read each result with its own unit and its own printed range.", s: [ncbi_pathology]}
+  - {t: "Convert units before comparing (per µL, per cumm, x10^3/µL, x10^9/L, lakh).", s: [ncbi_pathology]}
+  - {t: "Treat kit control lines and method notes as laboratory notes, not as results.", s: [ncbi_pathology]}
+  - {t: "Check that the same test on the same date is counted once.", s: [ncbi_pathology]}
+conditions:
+  - {t: "Different laboratories print different ranges for the same test.", s: [ncbi_pathology]}
+  - {t: "Haemolysed or wrongly timed samples give false values.", s: [ncbi_pathology]}
+red_flags:
+  - {t: "A critical value stamped by the laboratory (very low platelets, very high potassium, very low sugar) needs the doctor at once.", s: [ncbi_pathology]}
+tests:
+  - {l: platelet, t: "Platelet counts are printed in different units; 1.5 lakh equals 150,000 per µL.", s: [ncbi_pathology]}
+  - {l: wbc, t: "Absolute counts are printed per µL, per cumm or in thousands; the number differs but not the count.", s: [ncbi_pathology]}
+  - {l: glucose_fasting, t: "A fasting range does not apply to a random sample.", s: [ada]}
+pitfalls:
+  - {t: "Calling a normal absolute count high because the range was printed in another unit.", s: [ncbi_pathology]}
+  - {t: "Using an adult range on a child's report.", s: [iap]}
+questions:
+  - {t: "Which of my results are outside the range printed on my own report?", s: [ncbi_pathology]}
+  - {t: "Should any test be repeated because of how the sample was taken?", s: [ncbi_pathology]}

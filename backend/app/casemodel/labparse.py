@@ -40,7 +40,8 @@ _SENTENCE_WORDS = re.compile(
 _FLAG = re.compile(r"^(?:H|L|HH|LL|High|Low|\*|↑|↓|Abnormal|Critical)(?=\s|$)")
 _UNIT = re.compile(
     r"^(?:%|/[A-Za-zµ]+(?:\.[A-Za-z]+)?|(?:x\s?)?10\^?\d+/[A-Za-zµμ0-9.]+|[A-Za-zµμ][A-Za-zµμ0-9.^*]*(?:/[A-Za-zµμ0-9.^*]+)+|"
-    r"fL|fl|pg|sec|secs|seconds|mg|g|ml|meq|iu|ratio|index|titre|titer|lakhs?|lacs?)(?=\s|$|\))",
+    r"fL|fl|pg|sec|secs|seconds|mg|g|ml|meq|iu|ratio|index|titre|titer|lakhs?|lacs?|"
+    r"bpm|mm\s?hg|kg|cm|°\s?[CF]|deg(?:rees?)?\s?[CF]|[CF])(?=\s|$|\))",
     re.I,
 )
 _INTERP = re.compile(

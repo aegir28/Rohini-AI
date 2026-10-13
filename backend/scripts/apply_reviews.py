@@ -24,6 +24,22 @@ FILES = {
 }
 
 
+def set_pack_status(path: Path, status: str) -> bool:
+    """A knowledge pack carries one top-level `status:`; approving it also records the date and bumps nothing else."""
+    text_ = path.read_text(encoding="utf-8")
+    today = date.today().isoformat()
+    new = re.sub(
+        r"(?m)^status: (?:draft|approved)(?:\nreviewed_on: [0-9-]+)?$",
+        f"status: {status}" + (f"\nreviewed_on: {today}" if status == "approved" else ""),
+        text_,
+        count=1,
+    )
+    if new == text_:
+        return False
+    path.write_text(new, encoding="utf-8")
+    return True
+
+
 def set_status(path: Path, key: str, status: str) -> bool:
     """Flip `status:` on the entry `key` without reformatting the file (the files are hand-reviewed)."""
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
@@ -73,13 +89,14 @@ def main() -> int:
         return 1
     changed = 0
     for r in asyncio.run(fetch(url)):
-        path = ROOT / FILES.get(r["registry"], "")
+        pack = r["registry"] == "specialist_packs"
+        path = ROOT / "specialists" / r["item"] / "pack.yaml" if pack else ROOT / FILES.get(r["registry"], "")
         if not path.is_file():
             continue
         if args.dry_run:
             print("would set", r["registry"], r["item"], r["status"])
             continue
-        changed += set_status(path, r["item"], r["status"])
+        changed += set_pack_status(path, r["status"]) if pack else set_status(path, r["item"], r["status"])
     print(f"{changed} item(s) updated")
     return 0
 

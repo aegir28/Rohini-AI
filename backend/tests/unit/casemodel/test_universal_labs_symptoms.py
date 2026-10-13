@@ -144,3 +144,15 @@ def test_hinglish_symptom_words_and_abbreviated_absolute_counts_are_understood()
     text = "Mujhe bukhar hai, khansi bhi, sar dard rehta hai."
     keys = set(glossary.all_matches("symptoms", text))
     assert {"fever", "cough", "headache"} <= keys
+
+
+def test_vital_sign_units_are_kept() -> None:
+    from app.casemodel.labparse import parse_lab_text
+
+    got = {
+        p.label: p.unit
+        for p in parse_lab_text(
+            "Heart rate 82 bpm\nSystolic blood pressure 148 mmHg\nTemperature 38.4 C\n"
+        ).results
+    }
+    assert got == {"Heart rate": "bpm", "Systolic blood pressure": "mmHg", "Temperature": "C"}
