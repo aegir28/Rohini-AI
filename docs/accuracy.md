@@ -1,6 +1,6 @@
 # How accurate is SevoAI?
 
-_Generated 2026-10-13 10:54 UTC at commit `53bc078` by `backend/scripts/accuracy_report.py`._
+_Generated 2026-10-13 11:42 UTC at commit `0f76a39` by `backend/scripts/accuracy_report.py`._
 
 > **Read this first.** These numbers measure the **correctness of SevoAI's own pipeline on synthetic cases**, with a
 > scripted stand-in for the extraction model. They are **not** medical accuracy, and they say nothing about what a live
@@ -31,7 +31,7 @@ _Generated 2026-10-13 10:54 UTC at commit `53bc078` by `backend/scripts/accuracy
 * Gold cases: **151**   Regression cases passing: **9/9**
 * Shown-fact accuracy: **100.00 %**   Coverage: **100.00 %**   Hallucinations: **0**
 * Lab range and status accuracy: **100.00 %**   Medicine purpose accuracy: **100.00 %**
-* Time: 0.195 s per case (code only, no model call)
+* Time: 0.203 s per case (code only, no model call)
 * Release gate (accuracy >= 98%, no hallucination, no failing regression, range/status and purpose >= 99%): **PASS**
 
 ### Per field

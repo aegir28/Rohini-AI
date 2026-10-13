@@ -23,6 +23,7 @@ from app.casemodel.labparse import LabRead, Parsed, parse_lab_text
 
 LAB_CATEGORIES = ("lab_result", "measurement", "vital_sign")
 TOLERANCE = 0.005  # two readings of one number agree within 0.5 %
+_PREFIX = 5  # letters of a medicine name that must appear in the document text
 Reread = Callable[
     [str, str, str], str | None
 ]  # (doc_id, label, what is being asked) -> the new value or None
@@ -307,7 +308,7 @@ def _rx_doc(doc: SourceDoc, facts: list[FactIn], rep: CrossReport, reread: Rerea
             else:
                 out.append(f)
         elif (
-            registries.medicine(f.label) is not None and _squash(f.label)[:5] in _squash(doc.text)
+            registries.medicine(f.label) is not None and _squash(f.label)[:_PREFIX] in _squash(doc.text)
         ) or _grounded(f, doc.text):
             rep.vision_only_grounded += 1
             out.append(f)
