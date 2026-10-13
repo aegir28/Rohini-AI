@@ -158,3 +158,23 @@ lessons:
     applies_to: [interim_doctor]
     rule: "Tests pending are only tests a document says were ordered. A suggestion goes under things to ask about. Urgent-help text, gaps and body maps must fit the kind of case (no ECG gap or chest-pain advice in a fever case)."
     enforced_by: backend/app/casemodel/registries.py
+  - id: L031
+    case: SEVO-REG-ACC-003
+    applies_to: [interim_doctor]
+    rule: "Compare every value with its range in ONE unit. A count in cells/uL against a range printed in thousands (x10^3/uL) is the same scale after conversion; never call it high because the numbers look different. If a printed range is a power of ten away from the usual range, re-read the unit before showing a status."
+    enforced_by: backend/app/casemodel/ranges.py
+  - id: L032
+    case: SEVO-REG-ACC-003
+    applies_to: [interim_doctor]
+    rule: "The ranges for a test may be on the next line or in a table elsewhere on the report: look there before saying no range was printed. Duplicates of one test on one date are one result."
+    enforced_by: backend/app/casemodel/labparse.py
+  - id: L033
+    case: SEVO-REG-ACC-003
+    applies_to: [interim_doctor]
+    rule: "Counts must add up everywhere: flagged plus normal equals the total, and the summary names every flagged result (or the first three and how many more)."
+    enforced_by: backend/app/casemodel/consistency.py
+  - id: L034
+    case: SEVO-REG-ACC-003
+    applies_to: [interim_doctor]
+    rule: "Each symptom keeps its own wording and its own links: poor sleep because of the cough stays linked to the cough. Never give one frequency word to every symptom."
+    enforced_by: backend/app/casemodel/symptoms.py

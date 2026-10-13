@@ -35,13 +35,28 @@ _HOW_WORDS: dict[str, tuple[str, str]] = {
 }
 
 
+def _cause_words(phrase: str) -> tuple[str, str] | None:
+    """ "because of the cough" in Hindi and Hinglish, from the reviewed symptom names."""
+    m = re.fullmatch(r"because of the (.+)", phrase)
+    if not m:
+        return None
+    for spec in glossary.explanations()["symptoms"].values():
+        if str(spec["name"]["en"]).lower() == m.group(1):
+            return f"{spec['name']['hi']} के कारण", f"{spec['name']['hinglish'].lower()} ke kaaran"
+    return None
+
+
 def _how_words(how: str | None) -> tuple[str, str]:
     """The Hindi and Hinglish of a (possibly comma-joined) frequency phrase."""
     parts = [p.strip() for p in (how or "").split(",") if p.strip()]
-    return (
-        ", ".join(_HOW_WORDS.get(p, ("", ""))[0] for p in parts if p in _HOW_WORDS),
-        ", ".join(_HOW_WORDS.get(p, ("", ""))[1] for p in parts if p in _HOW_WORDS),
-    )
+    hi: list[str] = []
+    hing: list[str] = []
+    for p in parts:
+        pair = _HOW_WORDS.get(p) or _cause_words(p)
+        if pair:
+            hi.append(pair[0])
+            hing.append(pair[1])
+    return ", ".join(hi), ", ".join(hing)
 
 
 _SEE_URGENT = tx(
@@ -225,7 +240,7 @@ def rx_section(
             )
         else:
             status = tx(
-                f"{done} of your {len(cs)} courses have ended.",
+                f"{done} of your {len(cs)} courses {'has' if done == 1 else 'have'} ended.",
                 f"आपके {len(cs)} में से {done} कोर्स ख़त्म हो चुके हैं।",
                 f"Aapke {len(cs)} mein se {done} course khatam ho chuke hain.",
             )
@@ -372,7 +387,10 @@ def in_short(
         if n_bad:
             names = g["attention"][:3]
             more = n_bad - len(names)
-            listed = ", ".join(names) + (f" and {more} more" if more else "")
+            if more:
+                listed = ", ".join(names) + f" and {more} more"
+            else:
+                listed = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
             lines.append(
                 {
                     "text": tx(

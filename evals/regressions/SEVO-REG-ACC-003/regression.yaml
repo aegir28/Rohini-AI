@@ -1,0 +1,25 @@
+# SEVO-REG-ACC-003: the re-analysed fever case, second report (reported 2026-10-13). Unit traps and counts: absolute lymphocytes
+# 2,071, monocytes 545 and eosinophils 218 cells/µL called High because the range is printed in x10^3/µL; RBC 4.92 x10^6/µL
+# called Low for an adult male; CRP 18.4 mg/L missing; "8 of 26 need attention" naming only two; a list of 6 flagged + 18 normal
+# that did not add up to the total; every symptom called "occasional"; "poor sleep because of cough" missing; a lost 5th medicine.
+id: SEVO-REG-ACC-003
+title: Unit traps on absolute counts, RBC, CRP recovered, counts that add up, per-symptom wording, five medicines
+reported: 2026-10-13
+lessons: [L031, L032, L033, L034]
+today: "2026-10-13"
+languages: [en]
+limits: true
+expected:
+  - {id: crp_present, any: ["CRP"], where: tests}
+  - {id: five_medicines, any: ["5 medicines"], where: in_short}
+  - {id: persistent_cough, any: ["persistent"], where: symptoms}
+  - {id: fever_comes_and_goes, any: ["comes and goes"], where: symptoms}
+  - {id: headache_occasional, any: ["occasional"], where: symptoms}
+  - {id: sleep_linked_to_cough, any: ["because of the cough", "because of cough"], where: symptoms}
+  - {id: count_names_all, any: ["2 of your 26 results need attention: ESR and CRP"], where: in_short}
+forbidden:
+  - {id: lymphocytes_high, pattern: "Absolute Lymphocyte Count[^.]{0,80}(High|Slightly high)"}
+  - {id: monocytes_high, pattern: "Absolute Monocyte Count[^.]{0,80}(High|Slightly high)"}
+  - {id: eosinophils_high, pattern: "Absolute Eosinophil Count[^.]{0,80}(High|Slightly high)"}
+  - {id: rbc_low, pattern: "RBC Count[^.]{0,80}(Low|Slightly low)"}
+  - {id: kit_line, pattern: "internal control"}

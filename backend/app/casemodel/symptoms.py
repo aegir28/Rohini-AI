@@ -179,29 +179,77 @@ def _negated(segment: str, start: int) -> bool:
     return bool(_NEG.search(segment[:start]))
 
 
+_CAUSE = re.compile(r"\b(?:because of|due to|caused by|owing to)\b", re.I)
+_KEEP_TOGETHER = re.compile(
+    r"\b(?:on and off|comes? and goes?|coming and going|ups? and downs?|back and forth|cough and cold)\b",
+    re.I,
+)
+_CLAUSE = re.compile(r"\s*(?:,|;|\band\b|\bbut\b|\bwhile\b)\s*", re.I)
+
+
+def merge_how(a: str | None, b: str | None) -> str | None:
+    """Two readings of how a symptom behaves, as one comma-separated phrase without repeats."""
+    parts = [p.strip() for x in (a, b) if x for p in x.split(",") if p.strip()]
+    return ", ".join(dict.fromkeys(parts)) or None
+
+
+def _groups(text: str) -> list[str]:
+    """The clauses of a sentence, each holding one symptom and what is said about it. A clause that names no symptom
+    ("it affects my sleep") belongs to the clause before it."""
+    groups: list[str] = []
+    keep = _KEEP_TOGETHER.sub(
+        lambda m: m.group(0).replace(" ", "_"), text
+    )  # "comes and goes" is not two clauses
+    for clause in (c.replace("_", " ") for c in _CLAUSE.split(keep)):
+        if not clause.strip():
+            continue
+        if glossary.all_matches("symptoms", clause) or not groups:
+            groups.append(clause)
+        else:
+            groups[-1] = f"{groups[-1]} {clause}"
+    return groups
+
+
 def _from_segment(
     segment: str, quote: str, doc_id: str | None, asof: date | None, own: bool
 ) -> list[Finding]:
+    """Findings of one sentence. Each symptom takes its pattern and frequency word only from ITS clause (never one word
+    for all), and "X because of the Y" links X to Y."""
     text = glossary.expand_terms(segment)
+    cause_name: str | None = None
+    parts = [text]
+    cm = _CAUSE.search(text)
+    if cm:
+        effect, cause = text[: cm.start()], text[cm.end() :]
+        keys = glossary.all_matches("symptoms", cause)
+        if keys:
+            cause_name = str(glossary.explanations()["symptoms"][keys[0]]["name"]["en"]).lower()
+            parts = [effect, cause]
+    sentence_days = days_in(segment)
     out: list[Finding] = []
-    for key in glossary.all_matches("symptoms", text):
-        entry = glossary.explanations()["symptoms"][key]
-        hit = next((m for rx in entry["_rx"] if (m := rx.search(text))), None)
-        if hit is None or _negated(text, hit.start()):
-            continue
-        out.append(
-            Finding(
-                key=key,
-                name=str(entry["name"]["en"]),
-                days=days_in(segment),
-                pattern=pattern_in(segment),
-                current=own or bool(_ONGOING.search(segment)),
-                quote=quote.strip()[:160],
-                doc_id=doc_id,
-                asof=asof,
-                how=how_in(segment, effects=key != "sleep_trouble"),
-            )
-        )
+    for part_no, part in enumerate(parts):
+        for group in _groups(part):
+            for key in glossary.all_matches("symptoms", group):
+                entry = glossary.explanations()["symptoms"][key]
+                hit = next((m for rx in entry["_rx"] if (m := rx.search(group))), None)
+                if hit is None or _negated(group, hit.start()):
+                    continue
+                how = how_in(group, effects=key != "sleep_trouble")
+                if cause_name and part_no == 0 and cause_name != str(entry["name"]["en"]).lower():
+                    how = merge_how(how, f"because of the {cause_name}")
+                out.append(
+                    Finding(
+                        key=key,
+                        name=str(entry["name"]["en"]),
+                        days=days_in(group) if days_in(group) is not None else sentence_days,
+                        pattern=pattern_in(group),
+                        current=own or bool(_ONGOING.search(group)),
+                        quote=quote.strip()[:160],
+                        doc_id=doc_id,
+                        asof=asof,
+                        how=how,
+                    )
+                )
     return out
 
 
@@ -343,7 +391,7 @@ def enrich(
             if f.days is not None and (have.duration_days is None or f.days > have.duration_days):
                 have.duration_days, have.asof = f.days, (f.asof.isoformat() if f.asof else have.asof)
             have.pattern = have.pattern or f.pattern  # type: ignore[assignment]
-            have.how = have.how or f.how
+            have.how = merge_how(have.how, f.how)
             have.current = have.current or f.current
     # 3. merge duplicates (the same key from several sources) into the entity with the best source
     merged: list[Symptom] = []
@@ -365,7 +413,7 @@ def enrich(
         if (s.duration_days or 0) > (keep.duration_days or 0):
             keep.duration_days, keep.asof = s.duration_days, s.asof
         keep.pattern = keep.pattern or s.pattern
-        keep.how = keep.how or s.how
+        keep.how = merge_how(keep.how, s.how)
         keep.current = keep.current or s.current
         keep.ongoing = keep.ongoing or s.ongoing
     # keep the original order of first appearance

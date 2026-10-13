@@ -49,6 +49,7 @@ _STATUS = {
     "slightly_low": "low",
     "low": "low",
     "negative": "normal",
+    "critical": "critical",
     "positive": "high",
 }
 _HEALTH_WORDS = (
@@ -177,7 +178,11 @@ def _score_labs(sc: Score, exp: dict[str, Any], report: dict[str, Any]) -> None:
             )
         want = x["status"]
         got = _STATUS.get(t["status"], "unjudged")
-        sc.shown_fact("lab_status", got == want, f"{t['name']}: {t['status']} vs {want}")
+        sc.shown_fact(
+            "lab_status",
+            got == want or (got == "critical" and want in ("high", "low")),
+            f"{t['name']}: {t['status']} vs {want}",
+        )
     for key, x in exp_labs.items():
         shown = key in cards
         if x.get("allow_unreadable"):

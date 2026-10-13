@@ -262,3 +262,10 @@ def review_items() -> dict[str, list[dict[str, Any]]]:
             }
         )
     return out
+
+
+def critical_limits(key: str) -> tuple[float | None, float | None] | None:
+    """(low, high) beyond which a result is critical, in the registry's unit; None when none is recorded."""
+    e = lab_ranges()["analytes"].get(key)
+    c = e.get("critical") if e else None
+    return (c[0], c[1]) if c else None

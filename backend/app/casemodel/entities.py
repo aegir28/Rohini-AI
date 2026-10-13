@@ -70,6 +70,7 @@ class Observation(Entity):
     )
     read_by: Literal["text", "model", "both"] = "model"  # how many independent readings agree on this result
     unreadable: bool = False  # the two readings disagree: never shown as a fact
+    critical: bool = False  # far beyond the reviewed critical limits (see registry/lab_ranges.yaml)
     date: str | None = None
     date_precision: DatePrecisionKind = "unknown"
     category: Literal["lab", "vital", "measurement", "imaging_finding"] = "lab"

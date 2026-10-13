@@ -119,21 +119,30 @@ def _scale_range_to_unit(
     range_unit: str | None,
 ) -> tuple[float | None, float | None]:
     """The printed range in the unit of the VALUE. A count range may be printed in another unit than the value
-    ("11,800 cells/cumm" against "1.5-4.0 lakh"); the registry's usual range settles an unlabelled one."""
+    ("11,800 cells/cumm" against "1.5-4.0 lakh", "2,071 cells/uL" against "1.0-3.0"): a unit written next to the range is
+    used; without one the scale is the one that puts the range on the same magnitude as the reviewed usual range for
+    that test, or, for a test we do not know, as the value itself."""
     value_ul = labs.per_ul(value, unit)
-    if value_ul is None or analyte is None:
+    if value_ul is None or (lo is None and hi is None):
         return lo, hi
     f_value = labs.per_ul(1.0, unit) or 1.0
     f_range = labs.per_ul(1.0, range_unit) if range_unit else None
     if f_range is None:
-        usual = registries.usual_range(analyte)
         top = (hi if hi is not None else lo) or 0.0
+        mid = ((lo + hi) / 2) if (lo is not None and hi is not None) else top
         f_range = f_value
+        usual = registries.usual_range(analyte) if analyte else None
         if usual and usual[1] and top:
             for guess in (f_value, 1.0, 1e3, 1e5, 1e6):
                 if usual[1] / 12 <= top * guess <= usual[1] * 12:
                     f_range = guess
                     break
+        elif mid > 0 and value_ul > 0:
+            import math
+
+            best = min((1.0, 1e3, 1e5, 1e6), key=lambda g: abs(math.log10(mid * g / value_ul)))
+            if abs(math.log10(mid * best / value_ul)) < abs(math.log10(mid * f_value / value_ul)) - 0.5:
+                f_range = best
     k = f_range / f_value
     return (round(lo * k, 6) if lo is not None else None, round(hi * k, 6) if hi is not None else None)
 
@@ -212,9 +221,73 @@ def _join_two_row_layout(lines: list[str]) -> list[str]:
     return out
 
 
+_RANGE_WORDS = re.compile(
+    r"(?i)biological reference interval|reference range|reference interval|ref\.? ?range|ref\.?|normal range|normal values?|"
+    r"normal|range|interval|expected|bio\.? ?ref\.?"
+)
+
+
+def _is_range_only(line: str) -> bool:
+    """A line that carries only a reference range ("(13.0 - 17.0)", "Ref: 4000-11000 /cumm")."""
+    rng = labs.parse_range(line.replace("\u2013", "-"))
+    if rng is None:
+        return False
+    rest = _RANGE_WORDS.sub(" ", line.replace(rng.text, " "))
+    rest = re.sub(r"[\s()\[\]:;|\-]+", " ", rest).strip()
+    return rest == "" or (_UNIT.match(rest) is not None and len(rest.split()) <= 2)
+
+
+def _join_range_lines(lines: list[str]) -> list[str]:
+    """Some reports print the range on the line after the result; it is joined to the result it belongs to."""
+    out: list[str] = []
+    for line in lines:
+        prev = out[-1] if out else ""
+        if (
+            prev
+            and _is_range_only(_tidy(line))
+            and re.match(r"^\s*[A-Za-z]", prev)
+            and re.search(r"\d", prev)
+            and labs.parse_range(prev.split(":", 1)[-1]) is None
+        ):
+            out[-1] = f"{prev} {line.strip()}"
+            continue
+        out.append(line)
+    return out
+
+
+def _range_elsewhere(
+    text: str, label: str, value: float, unit: str | None, skip: str
+) -> tuple[str, float | None, float | None] | None:
+    """The range the report prints for this test somewhere else (a footer table: "Hb 13.0-17.0 g/dL; WBC 4000-11000")."""
+    key = registries.lab_analyte(label) or labs.analyte_of(label)
+    if key is None:
+        return None
+    for line in text.splitlines():
+        t = _tidy(line)
+        if not t or t == skip:
+            continue
+        for seg in re.split(r"[;|]|\s{3,}", t):
+            head = re.split(r"[\d<>]", seg, maxsplit=1)[0]
+            head = _RANGE_WORDS.sub(" ", head).strip(" :-()")
+            if not head or len(head.split()) > 5:
+                continue
+            if (registries.lab_analyte(head) or labs.analyte_of(head)) != key:
+                continue
+            rng = labs.parse_range(seg[len(head) :] if seg.startswith(head) else seg)
+            if rng is None:
+                continue
+            tail = seg[seg.find(rng.text) + len(rng.text) :].strip(" )|]")
+            tm = _UNIT.match(tail)
+            ru = tm.group(0) if tm else None
+            lo, hi = _scale_range_to_unit(rng.low, rng.high, key, value, unit, ru)
+            return rng.text, lo, hi
+    return None
+
+
 def parse_lab_text(text: str) -> LabRead:
     out = LabRead()
-    for n, raw in enumerate(_join_two_row_layout(text.splitlines()), start=1):
+    page_text = text
+    for n, raw in enumerate(_join_range_lines(_join_two_row_layout(text.splitlines())), start=1):
         line = _tidy(raw)
         if not line or len(line) < 3:
             continue
@@ -296,6 +369,10 @@ def parse_lab_text(text: str) -> LabRead:
         ):
             continue
         shown = (m.group("lt") or "") + m.group("val")
+        if ref_text is None and interp is None:
+            found = _range_elsewhere(page_text, label, value, unit or label_unit, line)
+            if found:
+                ref_text, lo, hi = found
         out.results.append(
             Parsed(
                 label=label,

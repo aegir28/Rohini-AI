@@ -22,6 +22,7 @@ from app.casemodel.entities import (
     Procedure,
     Symptom,
 )
+from app.casemodel.labs import display_name
 
 _SIGNABLE = {"lab", "imaging_report", "prescription", "discharge", "note"}
 _CONF = {"high": 0.9, "moderate": 0.7, "medium": 0.7, "low": 0.4}
@@ -230,6 +231,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
         (d.doc_id, i): t for d in docs for i, t in enumerate(d.pages, start=1)
     }
 
+    seen_results: set[tuple[str, str | None, float | None, str]] = set()
     demo = {d.doc_id: docmeta.demographics(d.text) for d in docs}
     demo = {k: v for k, v in demo.items() if v != (None, None)}
     if demo:
@@ -272,6 +274,10 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 status = "no_range"
             elif _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(context):
                 status = "not_classifiable"
+            twin = (display_name(f.label).lower(), f.date_iso, value_num, (f.unit or "").lower())
+            if value_num is not None and twin in seen_results:
+                continue  # the same test, date and value read twice (two pages, two documents): one result
+            seen_results.add(twin)
             case.observations.append(
                 Observation(
                     id=ids("obs"),
@@ -289,6 +295,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     interpretation=res.interpretation,
                     read_by=f.read_by if f.read_by in ("text", "model", "both") else "model",
                     unreadable=low_read,
+                    critical=res.critical and not low_read,
                     date=f.date_iso,
                     date_precision="day" if f.date_precision == "day" else "unknown",
                     category={"lab_result": "lab", "vital_sign": "vital"}.get(cat, "measurement"),

@@ -434,6 +434,7 @@ _WORD_COLOUR = {
     "high": "red",
     "low": "red",
     "positive": "red",
+    "critical": "red",
     "not_judged": "grey",
 }
 
@@ -457,6 +458,8 @@ def test_status(o: Observation) -> str:
     """normal | slightly_high | high | slightly_low | low | negative | positive | not_judged"""
     if o.interpretation:
         return "negative" if o.interpretation == "negative" else "positive"
+    if o.critical and o.status in ("high", "low"):
+        return "critical"
     plain = _PLAIN_RESULT.match(o.value or "")
     if o.value_num is None and plain and not _CATEGORICAL.search(o.name):
         return "negative" if _NEG.search(plain.group(1)) else "positive"
@@ -541,6 +544,14 @@ def _meaning(
             f"नतीजा {v} है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
             f"Nateeja {v} hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
         )
+    if status == "critical":
+        above = o.status == "high"
+        return tx(
+            f"Your result ({v}) is far {'above' if above else 'below'} {('the usual range' if usual else 'the lab range') + (f' ({rng})' if rng else '')}. "
+            "Please contact your doctor soon.",
+            f"आपका नतीजा ({v}) सीमा से बहुत {'ऊपर' if above else 'नीचे'} है। कृपया जल्द डॉक्टर से संपर्क करें।",
+            f"Aapka nateeja ({v}) seema se bahut {'upar' if above else 'neeche'} hai. Kripya jaldi doctor se sampark karein.",
+        )
     word = {
         "slightly_high": ("a little above", "थोड़ा ऊपर", "thoda upar"),
         "high": ("above", "ऊपर", "upar"),
@@ -614,7 +625,7 @@ def test_cards(case: CaseModel, today: date, onset: date | None) -> dict[str, An
         name = display_name(o.name)
         trend = _trend(history)
         meaning = _meaning(o, status, key, spec, day)
-        if trend and trend["direction"] == "down" and status in ("high", "slightly_high"):
+        if trend and trend["direction"] == "down" and status in ("high", "slightly_high", "critical"):
             more = tx(
                 " It is still above the range, but coming down.",
                 " यह अब भी सीमा से ऊपर है, पर घट रहा है।",
