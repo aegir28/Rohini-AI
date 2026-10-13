@@ -90,9 +90,9 @@ def build_map(report: dict[str, Any], case: CaseModel, led: Ledger) -> list[MapI
         flagged = cards.test_status(o) not in ("normal", "negative", "not_judged")
         where = (
             "default"
-            if n in short_names or (flagged and n in default_text)
+            if n in short_names or (flagged and has(n, default_text))
             else "details"
-            if n in card_names
+            if n in card_names or has(n, text)
             else "missing"
         )
         add(o.id, "lab", display_name(o.name), where)
