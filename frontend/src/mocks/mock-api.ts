@@ -390,6 +390,34 @@ export const mockApi: AdvisorApi = {
     return {};
   },
 
+  async getAdminAccuracy() {
+    return { runs: [], ratings: [] };
+  },
+
+  async listAdminRegistries() {
+    return { medicines: [], lab_ranges: [], red_flags: [], case_types: [] };
+  },
+
+  async reviewAdminRegistryItem() {
+    throw new Error("Not available in the demo.");
+  },
+
+  async getAdminSampleQueue() {
+    return [];
+  },
+
+  async rateAdminSample() {
+    throw new Error("Not available in the demo.");
+  },
+
+  async listAdminSampleRatings() {
+    return [];
+  },
+
+  async markAdminSampleRating() {
+    throw new Error("Not available in the demo.");
+  },
+
   async logReportDownload() {
     await delay(60);
   },

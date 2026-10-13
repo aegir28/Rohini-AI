@@ -86,3 +86,12 @@ def test_an_ecg_is_not_a_gap_in_a_fever_case() -> None:
     assert not r.gap_is_relevant(["infection"], "An ECG was not done")
     assert r.gap_is_relevant(["heart"], "An ECG was not done")
     assert r.gap_is_relevant(["infection"], "A repeat blood count")
+
+
+def test_the_review_area_lists_every_registry_item_with_its_status() -> None:
+    items = r.review_items()
+    assert set(items) == {"medicines", "lab_ranges", "red_flags", "case_types"}
+    assert len(items["medicines"]) >= 300 and len(items["lab_ranges"]) >= 60
+    for rows in items.values():
+        for row in rows:
+            assert row["status"] in ("draft", "approved") and row["key"] and row["name"]

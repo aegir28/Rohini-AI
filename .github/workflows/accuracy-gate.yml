@@ -1,0 +1,48 @@
+name: accuracy-gate
+
+# The release gate for what SevoAI shows. Runs the gold set (evals/gold, synthetic cases in many Indian lab and
+# prescription layouts) through the real code pipeline and FAILS the check when, on the gold set:
+#   - shown-fact accuracy is below 98 %,
+#   - any hallucination occurs (a shown fact that is not in the documents),
+#   - any regression case fails,
+#   - lab range/status accuracy or medicine purpose accuracy is below 99 %.
+# No model call, no network, no secret. Mark "accuracy-gate / gold set" as a required check in the branch protection
+# rules so a failure blocks the merge. Runs on every pull request (no path filter).
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  gold:
+    name: gold set
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.22"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked --extra dev --python 3.12
+      - name: The gold set files are up to date with the generator
+        run: |
+          uv run --no-sync python ../evals/gold/generate.py
+          git diff --exit-code -- ../evals/gold
+      - name: Gold set and release gate
+        run: uv run --no-sync python scripts/gold_eval.py --gate --fail-list --out /tmp/gold.json
+      - name: Scorer, registry and double-reading tests
+        run: uv run --no-sync pytest tests/unit/casemodel -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gold-scores
+          path: /tmp/gold.json

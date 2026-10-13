@@ -228,3 +228,14 @@ def test_all_five_medicines_are_read_and_an_unreadable_one_is_counted_once() -> 
     meds = [f for f in out if f.category == "medication"]
     assert len(meds) == 6
     assert sum(1 for f in meds if f.label == "UNREADABLE") == 1
+
+
+def test_a_result_read_with_low_confidence_is_never_shown_as_a_fact() -> None:
+    from app.casemodel.build import build_case
+
+    doc = SourceDoc("lab", "lab", ["Haemoglobin 13.9 g/dL 13-17\n"])
+    shaky = fact(1, "Haemoglobin 13.9 g/dL 13-17", "Haemoglobin", "13.9", "g/dL")
+    shaky.confidence = 0.4
+    case = build_case("c", [doc], [shaky])
+    o = case.observations[0]
+    assert o.unreadable and o.value == "UNREADABLE" and o.value_num is None and o.status == "no_range"

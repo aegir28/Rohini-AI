@@ -41,3 +41,11 @@ evidence list.
 only with `source`, `checked_on` and `approval_reference`; without all three the registry will not load. Real data
 (`ADVISORAI_DATA_MODE=real_data`) is refused unless the privacy gate (`backend/app/ai/privacy_gate.py`) finds every
 condition satisfied; no provider in this repository is verified.
+
+
+## Reviewed fact registries (Round 8)
+
+`medicines.yaml`, `lab_ranges.yaml`, `units.yaml`, `red_flags.yaml` and `case_types.yaml` hold the facts that code (never the
+model) states: what a medicine is for, the usual range of a test, unit conversions, warning signs and case-type rules. Each
+item is `draft` until a doctor approves it in the admin Clinical review area (see `docs/clinical-review.md`).
+`registry/_src/medicines.txt` is the editable source of `medicines.yaml` (`backend/scripts/build_medicines_registry.py`).

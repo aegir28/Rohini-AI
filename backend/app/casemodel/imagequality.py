@@ -54,8 +54,8 @@ def _tilt_degrees(gray: Image.Image) -> float:
     best, best_angle = -1.0, 0.0
     for tenth in range(-120, 121, 10):  # -12 .. +12 degrees
         angle = tenth / 10
-        rows = small.rotate(angle, resample=Image.BILINEAR, fillcolor=255).resize(
-            (1, small.height), Image.BOX
+        rows = small.rotate(angle, resample=Image.Resampling.BILINEAR, fillcolor=255).resize(
+            (1, small.height), Image.Resampling.BOX
         )
         var = float(ImageStat.Stat(rows).var[0])
         if var > best:

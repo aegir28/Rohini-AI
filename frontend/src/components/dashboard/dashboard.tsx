@@ -70,11 +70,12 @@ function Body({ viewerName, checksOpen }: { viewerName: string; checksOpen?: boo
         <Questions />
         <UrgentHelp />
         <Checks initiallyOpen={checksOpen} />
-        <footer className="space-y-2 border-t pt-6 text-sm text-muted-foreground">
-          <p className="font-medium text-foreground">{ui(lang, "important")}</p>
-          <p>{pick(report.disclaimer, lang)}</p>
-          {report.pack_note && <p className="text-xs text-faint">{report.pack_note}</p>}
-        </footer>
+        {/* The safety disclaimer is shown once, in the page's persistent bar; the printed copy carries its own. */}
+        {report.pack_note && (
+          <footer className="border-t pt-6 text-xs text-faint">
+            <p>{report.pack_note}</p>
+          </footer>
+        )}
       </div>
     </div>
   );

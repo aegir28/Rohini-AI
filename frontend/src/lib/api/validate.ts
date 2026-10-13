@@ -78,6 +78,17 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   }),
   listAdminErrorReports: z.array(z.object({ id: z.string(), created_at: z.string(), mistake: z.string(), status: z.string() }).passthrough()),
   adminReanalyze: z.record(z.string(), z.string()),
+  getAdminAccuracy: z.object({
+    runs: z.array(z.object({ created_at: z.string(), git_sha: z.string(), cases: z.number(), passed: z.boolean(), scores: z.record(z.string(), z.unknown()) })),
+    ratings: z.array(z.object({ day: z.string(), rating: z.enum(["correct", "minor_error", "major_error"]), count: z.number() })),
+  }),
+  listAdminRegistries: z.record(
+    z.string(),
+    z.array(z.object({ key: z.string(), name: z.string(), group: z.string(), status: z.enum(["draft", "approved"]), text: z.string(), watch: z.string() }).passthrough()),
+  ),
+  getAdminSampleQueue: z.array(z.object({ run_id: z.string(), created_at: z.string(), in_short: z.array(z.string()) }).passthrough()),
+  rateAdminSample: z.object({ id: z.string() }),
+  listAdminSampleRatings: z.array(z.object({ id: z.string(), created_at: z.string(), run_id: z.string(), rating: z.string(), status: z.string() }).passthrough()),
   getAdminFullAnalysis: z.object({ run_id: z.string(), artifacts: z.array(z.object({ kind: z.string(), key: z.string(), status: z.string(), payload: z.record(z.string(), z.unknown()) })) }),
   getQuestions: z.array(QuestionSchema).nullable(),
   updateQuestion: QuestionSchema,

@@ -2,25 +2,20 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { MessageSquarePlus, UserRound } from "lucide-react";
 import { LoadingState } from "@/components/medical/states";
 import { useAuth } from "@/features/auth/auth-context";
 import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
-import { t } from "@/i18n";
 import { HistorySheet } from "./history-sheet";
 import { ThemeSwitch } from "./theme-switch";
 import { Logo } from "./logo";
-
-/** Chat screens carry their own safety line under the message box. */
-const isChatScreen = (path: string) => path === "/home" || /^\/cases\/(?!new$)[^/]+$/.test(path);
 
 /** Authenticated frame: one slim top bar (history, new conversation, profile) and the page. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { status, user } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
     const to = guardRedirect(status, user);
@@ -71,9 +66,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main id="main" className="mx-auto max-w-3xl px-5 pb-6 pt-4 sm:pb-24 sm:pt-6">
         {children}
-        {!isChatScreen(pathname) && (
-          <p className="mt-16 text-center text-xs text-muted-foreground sm:hidden">{t("disclaimer.short")}</p>
-        )}
       </main>
     </>
   );

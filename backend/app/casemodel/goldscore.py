@@ -403,7 +403,10 @@ def score_case(exp: dict[str, Any], report: dict[str, Any]) -> Score:
 
 def summarize(scores: list[Score]) -> dict[str, Any]:
     def agg(items: list[Score]) -> dict[str, Any]:
-        shown, correct, present, found = Counter(), Counter(), Counter(), Counter()
+        shown: Counter[str] = Counter()
+        correct: Counter[str] = Counter()
+        present: Counter[str] = Counter()
+        found: Counter[str] = Counter()
         for s in items:
             shown.update(s.shown)
             correct.update(s.correct)

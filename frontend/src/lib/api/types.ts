@@ -88,6 +88,62 @@ export interface AdminErrorStats {
   mistake_codes: string[];
 }
 
+/** Gold-set accuracy per field: shown facts, how many were right, and how many of the facts in the documents were shown. */
+export interface AccuracyField {
+  shown: number;
+  correct: number;
+  present: number;
+  found: number;
+  accuracy: number | null;
+  coverage: number | null;
+}
+export interface AdminAccuracyRun {
+  created_at: string;
+  git_sha: string;
+  cases: number;
+  passed: boolean;
+  scores: {
+    overall?: { accuracy: number | null; coverage: number | null; fields: Record<string, AccuracyField> };
+    by_case_type?: Record<string, { cases: number; accuracy: number | null; coverage: number | null }>;
+    hallucinations?: string[];
+    lab_range_status_accuracy?: number | null;
+    medicine_purpose_accuracy?: number | null;
+    top_errors?: [string, number][];
+  };
+}
+export interface AdminAccuracy {
+  runs: AdminAccuracyRun[];
+  ratings: { day: string; rating: "correct" | "minor_error" | "major_error"; count: number }[];
+}
+export type RegistryName = "medicines" | "lab_ranges" | "red_flags" | "case_types";
+export interface RegistryItem {
+  key: string;
+  name: string;
+  group: string;
+  status: "draft" | "approved";
+  text: string;
+  watch: string;
+  note?: string | null;
+}
+export type AdminRegistries = Record<RegistryName, RegistryItem[]>;
+export interface SampleQueueItem {
+  run_id: string;
+  case_id?: string | null;
+  created_at: string;
+  title?: string | null;
+  in_short: string[];
+}
+export type SampleRating = "correct" | "minor_error" | "major_error";
+export interface SampleRatingRow {
+  id: string;
+  created_at: string;
+  run_id: string;
+  rating: SampleRating;
+  comment?: string | null;
+  status: string;
+  draft_case?: string | null;
+}
+
 export interface AdvisorApi {
   listCases(): Promise<CaseSummary[]>;
   getCase(caseId: string): Promise<CaseSummary | null>;
@@ -137,6 +193,20 @@ export interface AdvisorApi {
   getAdminErrorStats(days: number): Promise<AdminErrorStats>;
   listAdminErrorReports(): Promise<AdminErrorReport[]>;
   adminReanalyze(caseIds: string[], mode: "quick" | "full"): Promise<Record<string, string>>;
+  /** GET /admin/accuracy: gold-set accuracy and coverage over time, and the doctors' ratings (administrators only). */
+  getAdminAccuracy(days: number): Promise<AdminAccuracy>;
+  /** GET /admin/registries: every reviewable registry item with its status (administrators only). */
+  listAdminRegistries(): Promise<AdminRegistries>;
+  /** PUT /admin/registries/{registry}/{item}: approve an item or put it back to draft (administrators only). */
+  reviewAdminRegistryItem(registry: RegistryName, item: string, status: "draft" | "approved", note?: string): Promise<void>;
+  /** GET /admin/sample-queue: random synthetic reports waiting for a doctor's rating (administrators only). */
+  getAdminSampleQueue(limit?: number): Promise<SampleQueueItem[]>;
+  /** POST /admin/sample-ratings: a doctor rates a report (administrators only). */
+  rateAdminSample(input: { runId: string; caseId?: string; rating: SampleRating; comment?: string }): Promise<{ id: string }>;
+  /** GET /admin/sample-ratings: the doctors' ratings, newest first (administrators only). */
+  listAdminSampleRatings(): Promise<SampleRatingRow[]>;
+  /** POST /admin/sample-ratings/{id}/mark: note that a rating became a regression case (administrators only). */
+  markAdminSampleRating(id: string, status: "new" | "regression_drafted" | "closed", draftCase?: string): Promise<void>;
   /** POST /cases/{id}/report-downloads: log that the report was downloaded (case, version, person, time). `full` is admin only. */
   logReportDownload(caseId: string, input: { runId?: string; version?: number; kind: "user" | "full" }): Promise<void>;
   /** GET /admin/runs/{run}/full-analysis: everything stored for a run (administrators only). */

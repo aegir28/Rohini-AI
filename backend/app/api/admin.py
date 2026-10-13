@@ -7,20 +7,28 @@ are aggregate counters: never a person's data, never any medical text."""
 import uuid
 from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Path, Query, Request
 from pydantic import Field
 
 from app.auth.dependencies import CurrentUserDep
+from app.casemodel import registries
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.metrics.admin import (
     AdminMetrics,
     add_error_report,
+    add_sample_rating,
     list_error_reports,
+    list_registry_reviews,
     list_report_downloads,
+    list_sample_ratings,
+    mark_sample_rating,
+    read_accuracy_dashboard,
     read_error_stats,
     read_run_artifacts,
     read_run_diagnostics,
+    read_sample_queue,
+    set_registry_review,
 )
 from app.schemas.common import WireModel
 from app.schemas.errors import ErrorCode
@@ -232,3 +240,136 @@ async def get_report_downloads(
     request: Request, user: CurrentUserDep, limit: Annotated[int, Query(ge=1, le=200)] = 50
 ) -> list[dict[str, Any]]:
     return await list_report_downloads(_admin(request, user), limit)
+
+
+# ── accuracy dashboard and the clinicians' review area ──────────────────────────────────────────────────
+@router.get(
+    "/accuracy",
+    response_model=dict[str, Any],
+    operation_id="getAdminAccuracy",
+    summary="Gold-set accuracy and coverage over time, and the doctors' ratings (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_accuracy(
+    request: Request, user: CurrentUserDep, days: Annotated[int, Query(ge=1, le=366)] = 90
+) -> dict[str, Any]:
+    return await read_accuracy_dashboard(_admin(request, user), days)
+
+
+@router.get(
+    "/registries",
+    response_model=dict[str, Any],
+    operation_id="listAdminRegistries",
+    summary="Every reviewable registry item with its status, draft or approved (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_registries(request: Request, user: CurrentUserDep) -> dict[str, Any]:
+    database = _admin(request, user)
+    decided = {(r["registry"], r["item"]): r for r in await list_registry_reviews(database)}
+    out: dict[str, Any] = {}
+    for registry, items in registries.review_items().items():
+        out[registry] = [
+            {
+                **it,
+                "status": decided[(registry, it["key"])]["status"]
+                if (registry, it["key"]) in decided
+                else it["status"],
+                "note": decided[(registry, it["key"])]["note"] if (registry, it["key"]) in decided else None,
+            }
+            for it in items
+        ]
+    return out
+
+
+class RegistryReviewIn(WireModel):
+    status: str = Field(pattern=r"^(draft|approved)$")
+    note: str | None = Field(default=None, max_length=1000)
+
+
+@router.put(
+    "/registries/{registry}/{item}",
+    status_code=204,
+    operation_id="reviewAdminRegistryItem",
+    summary="Approve a registry item, or put it back to draft (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def review_registry_item(
+    registry: Annotated[str, Path(pattern=r"^(medicines|lab_ranges|red_flags|case_types|conditions)$")],
+    item: Annotated[str, Path(pattern=r"^[A-Za-z0-9_.+ -]{1,120}$")],
+    body: RegistryReviewIn,
+    request: Request,
+    user: CurrentUserDep,
+) -> None:
+    await set_registry_review(_admin(request, user), registry, item, body.status, user.user_id, body.note)
+
+
+@router.get(
+    "/sample-queue",
+    response_model=list[dict[str, Any]],
+    operation_id="getAdminSampleQueue",
+    summary="Random synthetic reports waiting for a doctor's rating (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_sample_queue(
+    request: Request, user: CurrentUserDep, limit: Annotated[int, Query(ge=1, le=20)] = 5
+) -> list[dict[str, Any]]:
+    return await read_sample_queue(_admin(request, user), limit)
+
+
+class SampleRatingIn(WireModel):
+    run_id: uuid.UUID
+    case_id: uuid.UUID | None = None
+    rating: str = Field(pattern=r"^(correct|minor_error|major_error)$")
+    comment: str | None = Field(default=None, max_length=2000)
+
+
+@router.post(
+    "/sample-ratings",
+    status_code=201,
+    response_model=dict[str, str],
+    operation_id="rateAdminSample",
+    summary="A doctor rates a report: correct, minor error or major error (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def rate_sample(body: SampleRatingIn, request: Request, user: CurrentUserDep) -> dict[str, str]:
+    new_id = await add_sample_rating(
+        _admin(request, user),
+        user.user_id,
+        run_id=body.run_id,
+        case_id=body.case_id,
+        rating=body.rating,
+        comment=body.comment,
+    )
+    return {"id": str(new_id)}
+
+
+@router.get(
+    "/sample-ratings",
+    response_model=list[dict[str, Any]],
+    operation_id="listAdminSampleRatings",
+    summary="The doctors' ratings, newest first (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_sample_ratings(
+    request: Request, user: CurrentUserDep, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> list[dict[str, Any]]:
+    return await list_sample_ratings(_admin(request, user), limit)
+
+
+class SampleMarkIn(WireModel):
+    status: str = Field(pattern=r"^(new|regression_drafted|closed)$")
+    draft_case: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.-]{1,80}$")
+
+
+@router.post(
+    "/sample-ratings/{rating_id}/mark",
+    status_code=204,
+    operation_id="markAdminSampleRating",
+    summary="Mark a rating as turned into a regression case (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def mark_rating(
+    rating_id: uuid.UUID, body: SampleMarkIn, request: Request, user: CurrentUserDep
+) -> None:
+    if not await mark_sample_rating(_admin(request, user), rating_id, body.status, body.draft_case):
+        raise _hidden()

@@ -70,3 +70,26 @@ The final checker (`brief.violations` / `brief.enforce`, called by the report bu
 re-analysis) shortens, merges or fixes what it finds and writes the codes to the administrator's log only. The same
 document feeds the screen and the PDF, so both are short. `interim_assessment` prompt v4 asks the Interim Doctor for the
 same limits. Not done: no live model run was possible (no key in the sandbox).
+
+## Round 8: facts by code, read twice, verified, measured
+
+The fever case that was re-analysed (`SEVO-REG-ACC-002`, lessons L026-L030) showed errors a rule for that case would not
+stop: a CRP missing from the results, a kit "Internal control line" counted as a test, "cannot be judged" for results with no
+printed range, dextromethorphan described as loosening phlegm, a lost medicine, changed symptom wording, an ECG gap and
+chest-pain advice in a fever case. The general fixes:
+
+| Mistake | General fix |
+|---|---|
+| A result the model skipped | `crosscheck.py`: the code's reading of the text (`labparse.py`) is compared with the model's facts; a parser-only result is kept |
+| A comment or kit line counted as a test | `labparse.py`: comments are notes, kit control lines are hidden (also if the model returned them) |
+| "Cannot be judged" | `ranges.py`: the printed range in any layout, else the reviewed usual range ("compared with usual ranges"), else no label |
+| A word or index result | the lab's own word (NEGATIVE) decides |
+| Wrong medicine purpose | `registry/medicines.yaml` (311 medicines and brands); `grounding.py` overwrites a purpose from the list |
+| Two readings disagree | the field is `unreadable`, never shown as a fact, counted and said once |
+| A shown number the records do not contain | `grounding.py` removes the sentence and logs it for the administrator |
+| Counts that differ between sections | one list (`cards.latest_labs`) feeds the summary, the details and the cards; `grounding.py` rewrites a wrong count |
+| Gaps, urgent text and body maps for the wrong kind of case | `registry/case_types.yaml`, `registry/red_flags.yaml` |
+| Tests "pending" that were only suggestions | pending = tests a document says were ordered; suggestions are things to ask about |
+
+Every report is also measured on the gold set (`evals/gold`, `docs/accuracy.md`); a gold scenario is added for each new kind
+of mistake, and CI blocks a change that lowers accuracy or introduces a hallucination.

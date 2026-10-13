@@ -1,7 +1,15 @@
 import { z } from "zod";
 import type { CaseReport } from "@/domain/case-report";
 import { mayUseConfiguredServices } from "@/lib/environment";
-import type { AdminErrorReport, AdminErrorStats, AdvisorApi } from "../types";
+import type {
+  AdminAccuracy,
+  AdminErrorReport,
+  AdminErrorStats,
+  AdminRegistries,
+  AdvisorApi,
+  SampleQueueItem,
+  SampleRatingRow,
+} from "../types";
 import { ApiError, createHttpClient, type HttpClient } from "./client";
 import {
   ALLOWED_UPLOAD_TYPES,
@@ -70,6 +78,13 @@ export const ADVISOR_API_METHODS = [
   "getAdminErrorStats",
   "listAdminErrorReports",
   "adminReanalyze",
+  "getAdminAccuracy",
+  "listAdminRegistries",
+  "reviewAdminRegistryItem",
+  "getAdminSampleQueue",
+  "rateAdminSample",
+  "listAdminSampleRatings",
+  "markAdminSampleRating",
   "logReportDownload",
   "getAdminFullAnalysis",
   "getQuestions",
@@ -234,6 +249,30 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     async adminReanalyze(caseIds, mode) {
       const wire = await client.request("POST", "/admin/reanalysis", { body: { case_ids: caseIds, mode } });
       return z.record(z.string(), z.string()).parse(wire);
+    },
+    async getAdminAccuracy(days) {
+      return (await client.request("GET", `/admin/accuracy?days=${days}`)) as AdminAccuracy;
+    },
+    async listAdminRegistries() {
+      return (await client.request("GET", "/admin/registries")) as AdminRegistries;
+    },
+    async reviewAdminRegistryItem(registry, item, status, note) {
+      await client.request("PUT", `/admin/registries/${enc(registry)}/${enc(item)}`, { body: { status, note: note ?? null } });
+    },
+    async getAdminSampleQueue(limit = 5) {
+      return (await client.request("GET", `/admin/sample-queue?limit=${limit}`)) as SampleQueueItem[];
+    },
+    async rateAdminSample(input) {
+      const wire = await client.request("POST", "/admin/sample-ratings", {
+        body: { run_id: input.runId, case_id: input.caseId ?? null, rating: input.rating, comment: input.comment ?? null },
+      });
+      return z.object({ id: z.string() }).parse(wire);
+    },
+    async listAdminSampleRatings() {
+      return (await client.request("GET", "/admin/sample-ratings")) as SampleRatingRow[];
+    },
+    async markAdminSampleRating(id, status, draftCase) {
+      await client.request("POST", `/admin/sample-ratings/${enc(id)}/mark`, { body: { status, draft_case: draftCase ?? null } });
     },
     async logReportDownload(caseId, input) {
       await client.request("POST", `/cases/${enc(caseId)}/report-downloads`, {

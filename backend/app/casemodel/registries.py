@@ -204,3 +204,61 @@ def convert(analyte: str, value: float, unit: str | None) -> float | None:
         return value
     factor = (units()["conversions"].get(analyte) or {}).get(u)
     return value * float(factor) if factor else None
+
+
+# ── the review area: every reviewable item and the status written in the repository ───────────────────────
+def review_items() -> dict[str, list[dict[str, Any]]]:
+    """Registry -> its items as {key, name, status, group, text}. `status` is what the committed YAML says; a doctor's
+    decision made in the admin area overlays it until `apply_reviews.py` writes it back into the file."""
+    out: dict[str, list[dict[str, Any]]] = {
+        "medicines": [
+            {
+                "key": k,
+                "name": e["generic"],
+                "group": e.get("group", ""),
+                "status": e.get("status", "draft"),
+                "text": e["purpose"]["en"],
+                "watch": e["watch"]["en"],
+            }
+            for k, e in medicines().items()
+        ],
+        "lab_ranges": [],
+        "red_flags": [],
+        "case_types": [],
+    }
+    for k, e in lab_ranges()["analytes"].items():
+        adult = ", ".join(f"{who}: {r[0]}-{r[1]}" for who, r in e["adult"].items())
+        out["lab_ranges"].append(
+            {
+                "key": k,
+                "name": e["name"],
+                "group": e["unit"],
+                "status": e.get("status", "draft"),
+                "text": adult,
+                "watch": "",
+            }
+        )
+    flags = red_flags()
+    for k, e in {"default": flags["default"], **flags["types"]}.items():
+        out["red_flags"].append(
+            {
+                "key": k,
+                "name": k,
+                "group": "",
+                "status": e.get("status", "draft"),
+                "text": "; ".join(e["signs"]),
+                "watch": "",
+            }
+        )
+    for k, e in case_types().items():
+        out["case_types"].append(
+            {
+                "key": k,
+                "name": k,
+                "group": "",
+                "status": e.get("status", "draft"),
+                "text": f"urgent: {e['urgent']}; never raised as a gap: {', '.join(e['never_gap']) or 'nothing'}",
+                "watch": "",
+            }
+        )
+    return out

@@ -435,6 +435,10 @@ def finish(c: Case, types: list[str]) -> Case:
         "results": len([x for x in judged if not x["allow_unreadable"]]) or None,
         "results_attention": len([x for x in judged if x["status"] != "normal" and not x["allow_unreadable"]]),
     }
+    c.exp["timeline"] = {
+        "course_ends": {m["name"]: m["course_end"] for m in c.exp["medicines"]},
+        "symptom_days": {x["key"]: x["days"] for x in c.exp["symptoms"] if x["days"] is not None},
+    }
     c.exp["questions"]["any_words"] = ["doctor", "medicine", "test", "treatment", "symptom", "result", "scan", "repeat", "course", "warning", "pain", "fever", "sugar", "pressure"]
     return c
 
@@ -618,6 +622,9 @@ def main() -> None:
     if ROOT.exists():
         for p in ROOT.glob("*/*.json"):
             p.unlink()
+        for d in ROOT.iterdir():
+            if d.is_dir() and not any(d.iterdir()):
+                d.rmdir()
     cases = build()
     for c in cases:
         c.write()

@@ -265,7 +265,10 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
             age, sex = demo.get(f.doc_id) or demo.get("*") or (None, None)
             res = ranges.resolve(f.label, value_num, f.value, f.unit, printed, f.interp, own_line, age, sex)
             status: str = res.status
-            if f.unreadable:
+            low_read = (
+                f.unreadable or f.confidence < LOW_CONFIDENCE
+            )  # a reading below the threshold is never a fact
+            if low_read:
                 status = "no_range"
             elif _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(context):
                 status = "not_classifiable"
@@ -275,8 +278,8 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     source=src,
                     extractor="facts_v1",
                     name=f.label,
-                    value=UNREADABLE if f.unreadable else f.value,
-                    value_num=None if f.unreadable else value_num,
+                    value=UNREADABLE if low_read else f.value,
+                    value_num=None if low_read else value_num,
                     unit=f.unit,
                     reference_range=res.text,
                     range_low=res.low,
@@ -285,7 +288,7 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     range_source=res.source,
                     interpretation=res.interpretation,
                     read_by=f.read_by if f.read_by in ("text", "model", "both") else "model",
-                    unreadable=f.unreadable,
+                    unreadable=low_read,
                     date=f.date_iso,
                     date_precision="day" if f.date_precision == "day" else "unknown",
                     category={"lab_result": "lab", "vital_sign": "vital"}.get(cat, "measurement"),

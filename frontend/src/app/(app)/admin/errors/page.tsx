@@ -5,6 +5,7 @@ import { useQuery } from "@/lib/use-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { PageIntro } from "@/components/layout/page-intro";
+import { AdminNav } from "@/components/layout/admin-nav";
 import { useIsAdmin } from "@/features/case/hooks";
 
 const DAYS = 30;
@@ -50,6 +51,7 @@ export default function AdminErrorsPage() {
 
   return (
     <div className="space-y-10" data-testid="admin-errors">
+      <AdminNav current="/admin/errors" />
       <PageIntro title="Error dashboard">Mistakes found in the last {DAYS} days.</PageIntro>
       <section>
         <h2 className="mb-2 text-base font-medium">By kind</h2>

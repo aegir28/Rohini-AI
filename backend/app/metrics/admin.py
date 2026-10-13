@@ -280,3 +280,78 @@ async def read_run_artifacts(database: Database, run_id: uuid.UUID) -> list[dict
             await connection.execute(text("select public.admin_run_artifacts(:r)"), {"r": run_id})
         ).scalar_one()
     return [dict(r) for r in raw]
+
+
+# ── accuracy and clinical review (administrators only) ────────────────────────────────────────────────
+async def set_registry_review(
+    database: Database, registry: str, item: str, status: str, reviewer: uuid.UUID, note: str | None
+) -> None:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        await connection.execute(
+            text("select public.admin_set_registry_review(:g, :i, :s, :u, :n)"),
+            {"g": registry, "i": item, "s": status, "u": reviewer, "n": note},
+        )
+
+
+async def list_registry_reviews(database: Database, registry: str | None = None) -> list[dict[str, Any]]:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_list_registry_reviews(:g)"), {"g": registry})
+        ).scalar_one()
+    return [dict(x) for x in raw]
+
+
+async def add_sample_rating(
+    database: Database,
+    rater: uuid.UUID,
+    *,
+    run_id: uuid.UUID,
+    case_id: uuid.UUID | None,
+    rating: str,
+    comment: str | None,
+) -> uuid.UUID:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        new_id = (
+            await connection.execute(
+                text("select public.admin_add_sample_rating(:u, :r, :c, :g, :m)"),
+                {"u": rater, "r": run_id, "c": case_id, "g": rating, "m": comment},
+            )
+        ).scalar_one()
+    return uuid.UUID(str(new_id))
+
+
+async def list_sample_ratings(database: Database, limit: int = 50) -> list[dict[str, Any]]:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_list_sample_ratings(:n)"), {"n": limit})
+        ).scalar_one()
+    return [dict(x) for x in raw]
+
+
+async def mark_sample_rating(
+    database: Database, rating_id: uuid.UUID, status: str, draft_case: str | None
+) -> bool:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        done = (
+            await connection.execute(
+                text("select public.admin_mark_sample_rating(:i, :s, :d)"),
+                {"i": rating_id, "s": status, "d": draft_case},
+            )
+        ).scalar_one()
+    return bool(done)
+
+
+async def read_sample_queue(database: Database, limit: int = 5) -> list[dict[str, Any]]:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_sample_queue(:n)"), {"n": limit})
+        ).scalar_one()
+    return [dict(x) for x in raw]
+
+
+async def read_accuracy_dashboard(database: Database, days: int = 90) -> dict[str, Any]:
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_accuracy_dashboard(:d)"), {"d": days})
+        ).scalar_one()
+    return dict(raw)
