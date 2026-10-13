@@ -169,5 +169,5 @@ def summary(scores: dict[str, SpecialtyScore]) -> dict[str, Any]:
         "pack_recall": round(sum(v.pack_hits for v in scores.values()) / cases, 4) if cases else None,
         "flagged": sorted(s for s, r in rows.items() if r["flagged"]),
         "min_precision": MIN_PRECISION,
-        "method": "hashing-embedder retrieval over the knowledge packs; scripted, no model",
+        "method": "the production signal router (registry/signals.yaml and the agent triggers); pack recall is hashing-embedder retrieval over the knowledge packs; scripted, no model",
     }

@@ -104,7 +104,6 @@ def main() -> int:
         f"* Time: {res['seconds_per_case']} s per case (code only, no model call)",
         f"* Release gate (accuracy >= {MIN_ACCURACY:.0%}, no hallucination, no failing regression, range/status and purpose >= {MIN_FIELD_ACCURACY:.0%}): "
         + ("**PASS**" if not problems else "**FAIL** - " + "; ".join(problems)),
-        "",
         f"* Completeness (expected facts found plus the verified facts of the completeness map): **{pct(o['completeness'])}**   "
         f"Contradictions: **{o['contradictions']}**   Completeness-map items: {o['map_total']} ({o['map_missing']} missing)",
         f"* Gate per case type: accuracy >= {MIN_TYPE_ACCURACY:.0%} and completeness >= {MIN_COMPLETENESS:.0%} for every case type and every kind of test case",
