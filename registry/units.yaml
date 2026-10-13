@@ -1,0 +1,66 @@
+# Unit names and conversions, including Indian units. Conversions are multiplied to reach the first unit listed
+# (the canonical one). Code converts; the model never does. Blood counts: everything goes to per microlitre
+# (1 cumm = 1 cmm = 1 mm3 = 1 µL; 1 lakh = 100,000).
+version: 1
+aliases:  # written form (lower case, no spaces) -> canonical spelling
+  gm/dl: g/dL
+  g/dl: g/dL
+  gms/dl: g/dL
+  g%: g/dL
+  gm%: g/dL
+  mg/dl: mg/dL
+  mg%: mg/dL
+  mgs%: mg/dL
+  mmol/l: mmol/L
+  meq/l: mmol/L
+  u/l: U/L
+  iu/l: U/L
+  miu/l: mIU/L
+  uiu/ml: mIU/L
+  µiu/ml: mIU/L
+  ng/ml: ng/mL
+  pg/ml: pg/mL
+  mm/hr: mm/hr
+  mm/h: mm/hr
+  mm/1sthour: mm/hr
+  fl: fL
+  pg: pg
+  "%": "%"
+count_units:  # per microlitre
+  lakh/cumm: 100000
+  lakhs/cumm: 100000
+  lakh/µl: 100000
+  lac/cumm: 100000
+  x10^5/µl: 100000
+  thousand/µl: 1000
+  thousand/cumm: 1000
+  x10^3/µl: 1000
+  10^3/µl: 1000
+  k/µl: 1000
+  x10^9/l: 1000
+  cells/cumm: 1
+  cells/µl: 1
+  /cumm: 1
+  /cmm: 1
+  /µl: 1
+  /mm3: 1
+  million/cumm: 1000000
+  million/µl: 1000000
+  mill/cumm: 1000000
+  x10^6/µl: 1000000
+  x10^12/l: 1000000
+conversions:  # analyte -> {unit: factor to reach the canonical unit of lab_ranges.yaml}
+  hemoglobin: {g/L: 0.1}
+  glucose_fasting: {mmol/L: 18.016}
+  glucose_pp: {mmol/L: 18.016}
+  creatinine: {µmol/L: 0.0113}
+  urea: {mmol/L: 6.006}
+  cholesterol: {mmol/L: 38.67}
+  ldl: {mmol/L: 38.67}
+  hdl: {mmol/L: 38.67}
+  triglycerides: {mmol/L: 88.57}
+  calcium: {mmol/L: 4.008}
+  uric_acid: {µmol/L: 0.0168}
+  bilirubin_total: {µmol/L: 0.0585}
+  vitamin_d: {nmol/L: 0.4006}
+  hba1c: {mmol/mol: 0.0915}

@@ -1,0 +1,32 @@
+# Warning signs by case type: when to get urgent help. The text must match the case type (a fever case never shows
+# chest-pain advice and a heart case never shows only a fever warning). `default` is used when no case type matches.
+# status: draft until a doctor approves it. Used by backend/app/casemodel/registries.py.
+version: 1
+default:
+  signs: ["trouble breathing", "chest pain", "fainting or confusion", "a seizure"]
+  status: draft
+types:
+  infection:
+    signs: ["fever that does not come down for 3 days or goes above 103 F", "trouble breathing or fast breathing", "stiff neck or a bad headache with vomiting", "not passing urine, or very sleepy and hard to wake", "bleeding from the gums or nose, or black stools", "a rash with high fever"]
+    status: draft
+  injury:
+    signs: ["numbness, a cold or blue hand or foot", "bone sticking out or a very bent limb", "pain that gets much worse or cannot be controlled", "a wound that bleeds a lot, or becomes red, hot or full of pus", "fever after the injury", "a head injury with vomiting, confusion or drowsiness"]
+    status: draft
+  long_term:
+    signs: ["blood sugar very high with vomiting or confusion", "blood sugar very low with sweating or shaking", "blood pressure very high with a bad headache or chest pain", "chest pain or trouble breathing", "weakness of the face, arm or leg"]
+    status: draft
+  heart:
+    signs: ["chest pain or pressure lasting more than a few minutes", "pain moving to the arm, jaw or back", "sudden breathlessness", "fainting or a very fast heartbeat", "cold sweat with sickness"]
+    status: draft
+  pregnancy:
+    signs: ["bleeding from the vagina", "strong pain in the belly", "baby moving much less", "severe headache with blurred vision", "swelling of the face and hands", "fever or leaking of water"]
+    status: draft
+  child:
+    signs: ["trouble breathing or fast breathing", "not drinking or feeding, or very sleepy", "fever in a baby under 3 months", "a fit (seizure)", "fever that lasts more than 3 days", "no urine for 8 hours", "a rash that does not fade when pressed"]
+    status: draft
+  skin:
+    signs: ["swelling of the lips or face with the rash", "trouble breathing with the rash", "blisters in the mouth or eyes", "fever with a spreading rash", "skin that becomes very red, hot and painful"]
+    status: draft
+  post_surgery:
+    signs: ["fever after the operation", "the wound opens, bleeds or leaks pus", "increasing pain or redness around the wound", "swelling and pain in one leg", "chest pain or trouble breathing", "not able to pass urine or stools"]
+    status: draft

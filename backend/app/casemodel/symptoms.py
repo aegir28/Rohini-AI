@@ -125,7 +125,7 @@ _HOW = (
     ),
     (re.compile(r"\bsometimes\b|\bat times\b|\bnow and then\b|\bfrom time to time\b", re.I), "occasional"),
     (re.compile(r"\bcomes? and goes?\b|\bcoming and going\b", re.I), "comes and goes"),
-    (re.compile(r"\bintermittent\w*\b", re.I), "comes and goes"),
+    (re.compile(r"\bintermittent\w*\b", re.I), "intermittent (comes and goes)"),
     (re.compile(r"\boccasional\w*\b", re.I), "occasional"),
     (re.compile(r"\bat night\b|\bnight[- ]?time\b|\bnocturnal\b", re.I), "at night"),
     (re.compile(r"\bin the (?:early )?morning\b", re.I), "in the morning"),
@@ -134,16 +134,33 @@ _HOW = (
     (re.compile(r"\bgetting better\b|\bimproving\b", re.I), "getting better"),
     (re.compile(r"\ball the time\b", re.I), "all the time"),
     (re.compile(r"\b(?:every day|daily)\b", re.I), "every day"),
-    (re.compile(r"\bconstant(?:ly)?\b|\bcontinuous(?:ly)?\b|\bpersistent(?:ly)?\b", re.I), "constant"),
+    (re.compile(r"\bpersistent(?:ly)?\b", re.I), "persistent"),
+    (re.compile(r"\bconstant(?:ly)?\b|\bcontinuous(?:ly)?\b", re.I), "constant"),
 )
 
 
-def how_in(text: str) -> str | None:
-    """The first frequency or timing phrase the source itself wrote, in one plain wording."""
+_AFFECTS_SLEEP = re.compile(
+    r"\b(?:affect\w*|disturb\w*|interrupt\w*|spoil\w*|ruin\w*|disrupt\w*)\b[^.,;]{0,15}\bsleep\b|"
+    r"\bsleep\b[^.,;]{0,15}\b(?:disturbed|affected|interrupted|disrupted)\b|\b(?:wakes?|waking) (?:me )?up (?:at night|in the night)\b",
+    re.I,
+)
+
+
+def how_in(text: str, effects: bool = False) -> str | None:
+    """The first frequency or timing phrase the source itself wrote, in one plain wording (plus "affects sleep" when
+    the source says the symptom disturbs sleep)."""
+    found: list[str] = []
     for rx, plain in _HOW:
         if rx.search(text):
-            return plain
-    return None
+            found.append(plain)
+            break
+    if (
+        effects
+        and _AFFECTS_SLEEP.search(text)
+        and not re.search(r"\bpoor sleep|trouble sleeping|insomnia", text, re.I)
+    ):
+        found.append("affects sleep")
+    return ", ".join(found) if found else None
 
 
 def pattern_in(text: str) -> Any:
@@ -182,7 +199,7 @@ def _from_segment(
                 quote=quote.strip()[:160],
                 doc_id=doc_id,
                 asof=asof,
-                how=how_in(segment),
+                how=how_in(segment, effects=key != "sleep_trouble"),
             )
         )
     return out
@@ -314,6 +331,7 @@ def enrich(
                 duration_days=f.days,
                 asof=f.asof.isoformat() if f.asof else None,
                 pattern=f.pattern,
+                how=f.how,
                 current=f.current,
                 sources=[f.doc_id or "you"],
                 ongoing=True if f.current else None,

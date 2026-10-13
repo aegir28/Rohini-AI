@@ -382,6 +382,18 @@ def _checklist(case: CaseModel, vid: Any) -> list[VizSpec]:
     ]
 
 
+_CENTRE = {"head", "chest", "neck", "back"}  # one body part: it has no left or right
+
+
+def _where(p: dict[str, Any]) -> str:
+    """ "right hand", "head" or "hand (side not stated)": never "both head"."""
+    if p["region"] in _CENTRE:
+        return str(p["region"])
+    if p["side"] == "both":
+        return f"{p['region']} (side not stated)"
+    return f"{p['side']} {p['region']}"
+
+
 def _body_map(case: CaseModel, vid: Any) -> list[VizSpec]:
     parts: dict[str, dict[str, Any]] = {}
     for ent_id, text, laterality in [
@@ -414,24 +426,24 @@ def _body_map(case: CaseModel, vid: Any) -> list[VizSpec]:
                 parts[key]["entity_ids"]
             )
             del parts[key]
-    if not parts:
+    # a body picture only helps when a document or an injury points to the place; a headache or a cough in a
+    # fever case is a symptom, not a place
+    symptom_ids = {s.id for s in case.symptoms}
+    if not parts or all(set(p["entity_ids"]) <= symptom_ids for p in parts.values()):
         return []
     return [
         VizSpec(
             viz_id=vid(),
             type="body_map",
             title="Where on the body the records point",
-            takeaway=f"{len(parts)} area(s) mentioned: "
-            + ", ".join(f"{p['side']} {p['region']}" for p in parts.values())
-            + ".",
+            takeaway=f"{len(parts)} area(s) mentioned: " + ", ".join(_where(p) for p in parts.values()) + ".",
             series=[
                 VizSeries(
                     entity_ids=sorted({e for p in parts.values() for e in p["entity_ids"]}), label="Areas"
                 )
             ],
             priority=3,
-            alt_text="Areas named in the records: "
-            + ", ".join(f"{p['side']} {p['region']}" for p in parts.values()),
+            alt_text="Areas named in the records: " + ", ".join(_where(p) for p in parts.values()),
             data={"areas": list(parts.values())},
         )
     ]

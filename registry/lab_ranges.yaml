@@ -1,0 +1,83 @@
+# Usual reference ranges, used ONLY when a report prints no range of its own (always said as "compared with usual
+# ranges"). A range the laboratory printed always wins. Values are in `unit`; blood counts are per microlitre.
+# adult: {all: [lo, hi]} or {male: [..], female: [..]}. When the sex is not known, the widest of the two is used so a
+# value is never called abnormal only because the wrong sex was assumed. child: age bands in years (lo inclusive, hi
+# exclusive). null = no limit on that side. status: draft until a doctor approves the line in Clinical review.
+# Used by backend/app/casemodel/registries.py.
+version: 1
+analytes:
+  hemoglobin: {name: Haemoglobin, synonyms: [haemoglobin, hemoglobin, hb, hgb], unit: g/dL, adult: {male: [13.0, 17.0], female: [12.0, 15.5]}, child: [{age: [0, 1], range: [10.0, 14.0]}, {age: [1, 6], range: [11.0, 14.0]}, {age: [6, 12], range: [11.5, 15.5]}, {age: [12, 18], range: [12.0, 16.0]}], status: draft}
+  hematocrit: {name: PCV (haematocrit), synonyms: [pcv, hct, haematocrit, hematocrit, packed cell volume], unit: "%", adult: {male: [40, 50], female: [36, 46]}, child: [{age: [0, 6], range: [33, 42]}, {age: [6, 18], range: [35, 47]}], status: draft}
+  rbc: {name: RBC count, synonyms: [rbc, rbc count, total rbc count, red blood cell count, red blood cells, erythrocyte count], unit: per µL, adult: {male: [4500000, 5500000], female: [4000000, 5000000]}, child: [{age: [0, 12], range: [3900000, 5300000]}], status: draft}
+  wbc: {name: White cell count, synonyms: [wbc, tlc, total leucocyte count, total leukocyte count, total wbc count, wbc count, white blood cell count, leucocyte count, leukocyte count], unit: per µL, adult: {all: [4000, 11000]}, child: [{age: [0, 1], range: [6000, 17500]}, {age: [1, 6], range: [5500, 15500]}, {age: [6, 12], range: [4500, 13500]}, {age: [12, 18], range: [4500, 11000]}], status: draft}
+  platelet: {name: Platelet count, synonyms: [platelet count, platelets, plt, platelet], unit: per µL, adult: {all: [150000, 410000]}, child: [{age: [0, 18], range: [150000, 450000]}], status: draft}
+  mcv: {name: MCV, synonyms: [mcv, mean corpuscular volume], unit: fL, adult: {all: [80, 100]}, child: [{age: [0, 12], range: [73, 95]}], status: draft}
+  mch: {name: MCH, synonyms: [mch, mean corpuscular haemoglobin, mean corpuscular hemoglobin], unit: pg, adult: {all: [27, 32]}, status: draft}
+  mchc: {name: MCHC, synonyms: [mchc, mean corpuscular haemoglobin concentration], unit: g/dL, adult: {all: [32, 36]}, status: draft}
+  rdw: {name: RDW, synonyms: [rdw, rdw-cv, red cell distribution width], unit: "%", adult: {all: [11.5, 14.5]}, status: draft}
+  neutrophils: {name: Neutrophils, synonyms: [neutrophils, neutrophil, polymorphs, neutrophils %], unit: "%", adult: {all: [40, 75]}, child: [{age: [0, 12], range: [30, 60]}], status: draft}
+  lymphocytes: {name: Lymphocytes, synonyms: [lymphocytes, lymphocyte, lymphocytes %], unit: "%", adult: {all: [20, 45]}, child: [{age: [0, 12], range: [30, 65]}], status: draft}
+  monocytes: {name: Monocytes, synonyms: [monocytes, monocyte], unit: "%", adult: {all: [2, 10]}, status: draft}
+  eosinophils: {name: Eosinophils, synonyms: [eosinophils, eosinophil], unit: "%", adult: {all: [1, 6]}, status: draft}
+  basophils: {name: Basophils, synonyms: [basophils, basophil], unit: "%", adult: {all: [0, 1]}, status: draft}
+  esr: {name: ESR, synonyms: [esr, erythrocyte sedimentation rate], unit: mm/hr, adult: {male: [0, 15], female: [0, 20]}, child: [{age: [0, 18], range: [0, 10]}], status: draft}
+  crp: {name: CRP, synonyms: [crp, c-reactive protein, c reactive protein], unit: mg/L, adult: {all: [0, 6]}, status: draft}
+  procalcitonin: {name: Procalcitonin, synonyms: [procalcitonin, pct], unit: ng/mL, adult: {all: [0, 0.5]}, status: draft}
+  glucose_fasting: {name: Fasting blood sugar, synonyms: [fasting glucose, fasting blood sugar, fasting plasma glucose, fbs, fbg, glucose fasting], unit: mg/dL, adult: {all: [70, 100]}, status: draft}
+  glucose_pp: {name: Blood sugar after food, synonyms: [post prandial glucose, post-prandial glucose, postprandial blood sugar, pp blood sugar, ppbs, glucose pp, 2 hr glucose, random glucose, random blood sugar, rbs], unit: mg/dL, adult: {all: [70, 140]}, status: draft}
+  hba1c: {name: HbA1c, synonyms: [hba1c, glycated haemoglobin, glycosylated haemoglobin, glycated hemoglobin, a1c], unit: "%", adult: {all: [4.0, 5.6]}, status: draft}
+  urea: {name: Urea, synonyms: [urea, blood urea], unit: mg/dL, adult: {all: [15, 45]}, status: draft}
+  bun: {name: Blood urea nitrogen, synonyms: [bun, blood urea nitrogen], unit: mg/dL, adult: {all: [7, 21]}, status: draft}
+  creatinine: {name: Creatinine, synonyms: [creatinine, serum creatinine], unit: mg/dL, adult: {male: [0.7, 1.3], female: [0.6, 1.1]}, child: [{age: [0, 1], range: [0.2, 0.4]}, {age: [1, 12], range: [0.3, 0.7]}, {age: [12, 18], range: [0.5, 1.0]}], status: draft}
+  uric_acid: {name: Uric acid, synonyms: [uric acid, serum uric acid], unit: mg/dL, adult: {male: [3.5, 7.2], female: [2.6, 6.0]}, status: draft}
+  sodium: {name: Sodium, synonyms: [sodium, serum sodium, na+], unit: mmol/L, adult: {all: [135, 145]}, status: draft}
+  potassium: {name: Potassium, synonyms: [potassium, serum potassium, k+], unit: mmol/L, adult: {all: [3.5, 5.1]}, status: draft}
+  chloride: {name: Chloride, synonyms: [chloride, serum chloride], unit: mmol/L, adult: {all: [98, 107]}, status: draft}
+  calcium: {name: Calcium, synonyms: [calcium, serum calcium, total calcium], unit: mg/dL, adult: {all: [8.6, 10.2]}, status: draft}
+  phosphorus: {name: Phosphorus, synonyms: [phosphorus, phosphate, inorganic phosphorus], unit: mg/dL, adult: {all: [2.5, 4.5]}, status: draft}
+  magnesium: {name: Magnesium, synonyms: [magnesium, serum magnesium], unit: mg/dL, adult: {all: [1.7, 2.2]}, status: draft}
+  alt: {name: SGPT (ALT), synonyms: [sgpt, alt, alanine aminotransferase, alanine transaminase], unit: U/L, adult: {male: [7, 55], female: [7, 45]}, status: draft}
+  ast: {name: SGOT (AST), synonyms: [sgot, ast, aspartate aminotransferase, aspartate transaminase], unit: U/L, adult: {all: [8, 48]}, status: draft}
+  alp: {name: Alkaline phosphatase, synonyms: [alkaline phosphatase, alp, alk phos], unit: U/L, adult: {all: [40, 129]}, child: [{age: [0, 18], range: [100, 450]}], status: draft}
+  ggt: {name: GGT, synonyms: [ggt, gamma gt, gamma glutamyl transferase], unit: U/L, adult: {male: [10, 71], female: [6, 42]}, status: draft}
+  bilirubin_total: {name: Total bilirubin, synonyms: [total bilirubin, bilirubin total, bilirubin, s. bilirubin], unit: mg/dL, adult: {all: [0.1, 1.2]}, status: draft}
+  bilirubin_direct: {name: Direct bilirubin, synonyms: [direct bilirubin, bilirubin direct, conjugated bilirubin], unit: mg/dL, adult: {all: [0.0, 0.3]}, status: draft}
+  protein_total: {name: Total protein, synonyms: [total protein, serum protein, protein total], unit: g/dL, adult: {all: [6.0, 8.3]}, status: draft}
+  albumin: {name: Albumin, synonyms: [albumin, serum albumin], unit: g/dL, adult: {all: [3.5, 5.2]}, status: draft}
+  globulin: {name: Globulin, synonyms: [globulin, serum globulin], unit: g/dL, adult: {all: [2.0, 3.5]}, status: draft}
+  cholesterol: {name: Total cholesterol, synonyms: [total cholesterol, cholesterol total, cholesterol, serum cholesterol], unit: mg/dL, adult: {all: [0, 200]}, status: draft}
+  ldl: {name: LDL cholesterol, synonyms: [ldl, ldl cholesterol, ldl-c], unit: mg/dL, adult: {all: [0, 100]}, status: draft}
+  hdl: {name: HDL cholesterol, synonyms: [hdl, hdl cholesterol, hdl-c], unit: mg/dL, adult: {male: [40, null], female: [50, null]}, status: draft}
+  triglycerides: {name: Triglycerides, synonyms: [triglycerides, triglyceride, tg], unit: mg/dL, adult: {all: [0, 150]}, status: draft}
+  vldl: {name: VLDL cholesterol, synonyms: [vldl, vldl cholesterol], unit: mg/dL, adult: {all: [5, 40]}, status: draft}
+  tsh: {name: TSH, synonyms: [tsh, thyroid stimulating hormone, thyrotropin], unit: mIU/L, adult: {all: [0.4, 4.5]}, child: [{age: [0, 18], range: [0.7, 6.0]}], status: draft}
+  ft4: {name: Free T4, synonyms: [free t4, ft4, free thyroxine], unit: ng/dL, adult: {all: [0.8, 1.8]}, status: draft}
+  ft3: {name: Free T3, synonyms: [free t3, ft3, free triiodothyronine], unit: pg/mL, adult: {all: [2.3, 4.2]}, status: draft}
+  t3: {name: Total T3, synonyms: [total t3, t3, triiodothyronine], unit: ng/dL, adult: {all: [80, 200]}, status: draft}
+  t4: {name: Total T4, synonyms: [total t4, t4, thyroxine], unit: µg/dL, adult: {all: [5.1, 14.1]}, status: draft}
+  vitamin_d: {name: Vitamin D, synonyms: [vitamin d, 25-oh vitamin d, 25 hydroxy vitamin d, vit d], unit: ng/mL, adult: {all: [30, 100]}, status: draft}
+  vitamin_b12: {name: Vitamin B12, synonyms: [vitamin b12, vit b12, cyanocobalamin, b12], unit: pg/mL, adult: {all: [200, 900]}, status: draft}
+  ferritin: {name: Ferritin, synonyms: [ferritin, serum ferritin], unit: ng/mL, adult: {male: [24, 336], female: [11, 307]}, status: draft}
+  iron: {name: Serum iron, synonyms: [serum iron, iron], unit: µg/dL, adult: {male: [65, 175], female: [50, 170]}, status: draft}
+  tibc: {name: TIBC, synonyms: [tibc, total iron binding capacity], unit: µg/dL, adult: {all: [250, 450]}, status: draft}
+  amylase: {name: Amylase, synonyms: [amylase, serum amylase], unit: U/L, adult: {all: [30, 110]}, status: draft}
+  lipase: {name: Lipase, synonyms: [lipase, serum lipase], unit: U/L, adult: {all: [0, 160]}, status: draft}
+  psa: {name: PSA, synonyms: [psa, total psa, prostate specific antigen], unit: ng/mL, adult: {male: [0, 4.0]}, status: draft}
+  troponin: {name: Troponin I, synonyms: [troponin i, troponin, trop i, trop-i], unit: ng/mL, adult: {all: [0, 0.04]}, status: draft}
+  ckmb: {name: CK-MB, synonyms: [ck-mb, ckmb, ck mb], unit: U/L, adult: {all: [0, 25]}, status: draft}
+  ldh: {name: LDH, synonyms: [ldh, lactate dehydrogenase], unit: U/L, adult: {all: [140, 280]}, status: draft}
+  d_dimer: {name: D-dimer, synonyms: [d-dimer, d dimer], unit: µg/mL FEU, adult: {all: [0, 0.5]}, status: draft}
+  pt: {name: Prothrombin time, synonyms: [prothrombin time, pt], unit: sec, adult: {all: [11, 13.5]}, status: draft}
+  inr: {name: INR, synonyms: [inr], unit: ratio, adult: {all: [0.8, 1.2]}, status: draft}
+  aptt: {name: APTT, synonyms: [aptt, activated partial thromboplastin time, ptt], unit: sec, adult: {all: [25, 35]}, status: draft}
+  homocysteine: {name: Homocysteine, synonyms: [homocysteine], unit: µmol/L, adult: {all: [5, 15]}, status: draft}
+  urine_pus_cells: {name: Urine pus cells, synonyms: [pus cells, urine pus cells, leucocytes urine, wbc urine], unit: /hpf, adult: {all: [0, 5]}, status: draft}
+  urine_rbc: {name: Urine red cells, synonyms: [urine rbc, red blood cells urine, rbc urine], unit: /hpf, adult: {all: [0, 2]}, status: draft}
+  urine_sg: {name: Urine specific gravity, synonyms: [specific gravity, urine specific gravity], unit: ratio, adult: {all: [1.005, 1.030]}, status: draft}
+  urine_ph: {name: Urine pH, synonyms: [urine ph], unit: pH, adult: {all: [4.5, 8.0]}, status: draft}
+# Tests answered by a word, not a number. The report's own printed result decides; these words only say which way a
+# printed word points. `normal` words mean nothing was found.
+qualitative:
+  normal_words: [negative, non reactive, non-reactive, nonreactive, not detected, absent, not seen, nil, normal, none seen, no growth, sterile, valid]
+  abnormal_words: [positive, reactive, detected, present, seen, growth, trace, "1+", "2+", "3+", "4+"]
+  tests: [ns1, dengue, igm, igg, malaria, parasite, widal, typhidot, hiv, hbsag, hcv, covid, rat, rapid, urine protein, albumin urine, urine sugar, ketone, hcg, pregnancy, rheumatoid, ra factor, culture, occult blood, mp card]

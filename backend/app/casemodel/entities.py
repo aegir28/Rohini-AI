@@ -62,6 +62,14 @@ class Observation(Entity):
     range_low: float | None = None
     range_high: float | None = None
     status: Literal["normal", "low", "high", "no_range", "not_classifiable"] = "no_range"
+    range_source: Literal["printed", "usual", "none"] = (
+        "none"  # the lab's own range, a reviewed usual one, or none
+    )
+    interpretation: Literal["negative", "positive"] | None = (
+        None  # the lab's own word for a qualitative result
+    )
+    read_by: Literal["text", "model", "both"] = "model"  # how many independent readings agree on this result
+    unreadable: bool = False  # the two readings disagree: never shown as a fact
     date: str | None = None
     date_precision: DatePrecisionKind = "unknown"
     category: Literal["lab", "vital", "measurement", "imaging_finding"] = "lab"

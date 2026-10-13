@@ -34,7 +34,7 @@ def test_the_fixture_shows_every_required_finding_in_at_most_seven_short_points(
         "2",
         "no prescription",  # missing prescription
         "no second x-ray",  # no follow-up X-ray
-        "8 of 8 are in the normal range",  # normal blood values
+        "9 of 9 are in the normal range",  # normal blood values
         "glucose cannot be judged",  # glucose cannot be judged
     ):
         assert needle in joined, needle
@@ -46,8 +46,9 @@ def test_the_top_cards_are_main_problem_status_items_and_tests() -> None:
     assert set(cards) == {"problem", "status", "discuss", "tests"}
     assert "fracture" in cards["problem"]["value"]
     assert cards["status"]["tone"] == "attention"
-    assert int(cards["discuss"]["value"]) >= 5 and int(cards["tests"]["value"]) >= 1
-    assert all(c["entity_ids"] for c in cards.values())
+    assert int(cards["discuss"]["value"]) >= 5  # suggestions are things to ask about
+    assert int(cards["tests"]["value"]) == 0  # no test in the records was ordered and is missing
+    assert all(c["entity_ids"] for c in cards.values() if c["id"] != "tests")
 
 
 def test_every_chart_point_carries_entity_ids_for_cross_filtering() -> None:

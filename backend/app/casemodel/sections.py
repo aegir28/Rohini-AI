@@ -29,7 +29,21 @@ _HOW_WORDS: dict[str, tuple[str, str]] = {
     "all the time": ("हर समय", "har samay"),
     "every day": ("हर दिन", "har din"),
     "constant": ("लगातार", "lagatar"),
+    "persistent": ("लगातार बना रहने वाला", "lagatar bana rehne wala"),
+    "intermittent (comes and goes)": ("आता-जाता (रुक-रुक कर)", "aata-jaata (ruk-ruk kar)"),
+    "affects sleep": ("नींद पर असर", "neend par asar"),
 }
+
+
+def _how_words(how: str | None) -> tuple[str, str]:
+    """The Hindi and Hinglish of a (possibly comma-joined) frequency phrase."""
+    parts = [p.strip() for p in (how or "").split(",") if p.strip()]
+    return (
+        ", ".join(_HOW_WORDS.get(p, ("", ""))[0] for p in parts if p in _HOW_WORDS),
+        ", ".join(_HOW_WORDS.get(p, ("", ""))[1] for p in parts if p in _HOW_WORDS),
+    )
+
+
 _SEE_URGENT = tx(
     "See a doctor urgently. If this is an emergency, call 112 now.",
     "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
@@ -64,7 +78,7 @@ def symptom_text(s: Symptom, today: date, days: int | None = None) -> dict[str, 
     known = s.key is not None
     n = days if days is not None else lasted_days(s, today)
     how = s.how
-    how_hi, how_hing = _HOW_WORDS.get(how or "", ("", ""))
+    how_hi, how_hing = _how_words(how)
     if n is not None:
         d = duration_say(n)
         mid = f", {how}" if how else ""

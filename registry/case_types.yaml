@@ -1,0 +1,16 @@
+# Rules that depend on the kind of case (names match registry/analysis_profiles.yaml `cases`). `urgent` points to the
+# warning signs in registry/red_flags.yaml; `never_gap` lists follow-up checks that must not be raised as gaps for this
+# kind of case (an ECG is not a gap in a fever case); `body_map` says whether a body picture makes sense.
+# status: draft until a doctor approves it. Used by backend/app/casemodel/registries.py.
+version: 1
+types:
+  infection: {urgent: infection, never_gap: ["\\becg\\b|\\bekg\\b|\\becho\\b|angiograph|stress test|mammogra|bone density|\\bmri\\b|spine|\\bhba1c\\b|thyroid|lipid"], body_map: false, status: draft}
+  injury: {urgent: injury, never_gap: ["\\becg\\b|\\bekg\\b|\\becho\\b|lipid|\\bhba1c\\b|thyroid|pregnan"], body_map: true, status: draft}
+  long_term: {urgent: long_term, never_gap: ["fracture|x-?ray of the (?:hand|wrist|arm|leg)"], body_map: false, status: draft}
+  pregnancy: {urgent: pregnancy, never_gap: ["\\becg\\b|\\bekg\\b|fracture|lipid"], body_map: false, status: draft}
+  heart: {urgent: heart, never_gap: ["fracture|pregnan"], body_map: false, status: draft}
+  child: {urgent: child, never_gap: ["\\becg\\b|\\bekg\\b|lipid|\\bhba1c\\b|mammogra|bone density"], body_map: false, status: draft}
+  skin: {urgent: skin, never_gap: ["\\becg\\b|\\bekg\\b|\\becho\\b|lipid|fracture|\\bhba1c\\b"], body_map: true, status: draft}
+  mental_health: {urgent: default, never_gap: ["fracture|\\becg\\b|\\bekg\\b|x-?ray"], body_map: false, status: draft}
+  post_surgery: {urgent: post_surgery, never_gap: ["\\becg\\b|\\bekg\\b|lipid|\\bhba1c\\b|thyroid"], body_map: true, status: draft}
+  general: {urgent: default, never_gap: [], body_map: false, status: draft}

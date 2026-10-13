@@ -1,0 +1,34 @@
+# SEVO-REG-ACC-002: the re-analysed fever case (reported 2026-10-13). Problems it must not show again: a CRP of 18.4 mg/L
+# missing from the results (the model skipped it), a kit "Internal control line" counted as a test, results with no
+# printed range called "cannot be judged", a NS1 index of 0.32 that the lab calls NEGATIVE shown as unjudged, a lab comment
+# counted as a result, dextromethorphan described as loosening phlegm, a povidone-iodine gargle with no purpose, one of five
+# medicines lost, symptom wording changed (persistent / intermittent / occasional), poor sleep missing, an ECG gap and
+# chest-pain advice in a fever case, a "both head" body map and pending tests that were only suggestions.
+id: SEVO-REG-ACC-002
+title: Re-analysed fever case - CRP recovered, kit line hidden, usual ranges, five medicines, source wording
+reported: 2026-10-13
+lessons: [L026, L027, L028, L029, L030]
+today: "2026-10-13"
+languages: [en]
+limits: true
+expected:
+  - {id: crp_present, any: ["CRP"], where: tests}
+  - {id: crp_raised, any: ["Your result (18.4 mg/L) is above the lab's range"], where: tests}
+  - {id: usual_ranges, any: ["usual range"], where: tests}
+  - {id: ns1_negative_normal, any: ["Negative (not found)"], where: tests}
+  - {id: count_identical, any: ["3 of your 7 results"], where: in_short}
+  - {id: five_medicines, any: ["5 medicines"], where: in_short}
+  - {id: dextro_suppressant, any: ["cough suppressant"], where: prescription}
+  - {id: povidone_antiseptic, any: ["antiseptic"], where: prescription}
+  - {id: persistent_kept, any: ["persistent"], where: symptoms}
+  - {id: source_wording_kept, any: ["comes and goes", "on and off"], where: symptoms}
+  - {id: occasional_kept, any: ["occasional"], where: symptoms}
+  - {id: poor_sleep, any: ["poor sleep"], where: symptoms}
+forbidden:
+  - {id: kit_line, pattern: "internal control|control line"}
+  - {id: cannot_be_judged, pattern: "cannot be judged"}
+  - {id: loosens_phlegm, pattern: "(?<!not )loosens? phlegm"}
+  - {id: ecg_gap, pattern: "\\becg\\b"}
+  - {id: chest_pain_advice, pattern: "chest pain"}
+  - {id: both_head, pattern: "both head"}
+  - {id: comment_as_test, pattern: "may point to infection"}

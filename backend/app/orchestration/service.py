@@ -39,6 +39,7 @@ from app.casemodel import profiles as case_profiles
 from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import build_case
 from app.casemodel.changes import what_changed
+from app.casemodel.crosscheck import reconcile
 from app.casemodel.lessons import prompt_block
 from app.casemodel.report import build_report as build_case_report
 from app.casemodel.rules import run_rules
@@ -2478,6 +2479,9 @@ class OrchestrationService:
             texts[art.key] = DocumentText.model_validate(art.payload)
         types = {str(d.id): str(d.type) for d in inputs.documents}
         docs, facts, own = case_sources(ctx.facts, texts, types, await self._images(run))
+        facts, cross = reconcile(
+            docs, facts
+        )  # the second, independent reading (code over the text) compared field by field
         case = run_rules(build_case(str(run.case_id), docs, facts, own))
         source_text = "\n".join([*(d.text for d in docs), own])
         lang = inputs.report_language
@@ -2488,9 +2492,10 @@ class OrchestrationService:
             today=datetime.now(UTC).date(),
             interim=await self._interim_hints(run),
         )
-        quality_log = built.pop(
-            "quality_log", []
-        )  # for the administrator only: stored apart, never in the report
+        quality_log = [
+            *cross.as_log(),
+            *built.pop("quality_log", []),
+        ]  # for the administrator only: stored apart, never in the report
         await self._store.put_artifact(
             run.id, "quality_log", "-", "quality_log.v1", "ok", {"fixes": quality_log}
         )

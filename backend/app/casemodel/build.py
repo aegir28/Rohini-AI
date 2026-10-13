@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app.casemodel import checklist, docmeta, illness, labs, symptoms
+from app.casemodel import checklist, docmeta, illness, labs, ranges, symptoms
 from app.casemodel.entities import (
     UNREADABLE,
     AuthenticityFlag,
@@ -34,6 +34,9 @@ _EVENT_ONSET = re.compile(
 )
 _APPROX = re.compile(r"\b(approx\w*|about|around|roughly|estimated|nearly|almost|~)\b", re.I)
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
+_KIT_CONTROL = re.compile(
+    r"internal control|control line|quality control|kit control|test validity|control band", re.I
+)
 _GLUCOSE = re.compile(r"glucose|sugar|\bfbs\b|\brbs\b|\bppbs\b", re.I)
 _GLUCOSE_CONTEXT = re.compile(
     r"fasting|random|post-?prandial|post meal|\bpp\b|before (?:food|meal)|ogtt", re.I
@@ -73,6 +76,11 @@ def parse_regimen(text: str) -> Regimen:
     f = _FREQ.search(text)
     d = _DAYS.search(text)
     days = int(next(g for g in d.groups() if g)) if d else None
+    if days is None:  # "x 5/7", "x 2/52", "1 week", "1 month"
+        from app.casemodel import rxparse
+
+        w = rxparse._DUR.search(text)
+        days = rxparse.days_of(int(w.group("n")), w.group("unit7"), w.group("u")) if w else None
     return Regimen(
         frequency=re.sub(r"\s+", "", f.group(0)) if f and "-" in f.group(0) else (f.group(0) if f else None),
         duration=f"{days} days" if days else None,
@@ -115,6 +123,12 @@ class FactIn:
     is_own: bool = False
     start_iso: str | None = None  # medicine start, when the record states it
     end_iso: str | None = None
+    ref_text: str | None = None  # the printed reference range read by the text parser ("4000-11000")
+    ref_low: float | None = None
+    ref_high: float | None = None
+    interp: str | None = None  # the lab's own word for a qualitative or index result: negative | positive
+    read_by: str = "model"  # model | text | both: how many independent readings agree on this fact
+    unreadable: bool = False  # the two readings disagree and a focused re-read did not settle it
 
 
 class _Ids:
@@ -215,6 +229,12 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
         (d.doc_id, i): t for d in docs for i, t in enumerate(d.pages, start=1)
     }
 
+    demo = {d.doc_id: docmeta.demographics(d.text) for d in docs}
+    demo = {k: v for k, v in demo.items() if v != (None, None)}
+    if demo:
+        demo["*"] = next(
+            iter(demo.values())
+        )  # one person per case: the first document that states age or sex
     for f in facts:
         src = "user_reported" if f.is_own else "explicit"
         common = {
@@ -225,13 +245,27 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
         }
         cat = f.category
         if cat in ("lab_result", "measurement", "vital_sign"):
+            if _KIT_CONTROL.search(f"{f.label} {f.quote}") or (
+                len(f.label.split()) > 6 and cat == "lab_result"
+            ):
+                continue  # a kit quality line or a lab comment sentence: not a test
             value_num = _num(f.value)
             text = page_text.get((f.doc_id, f.page), "")
-            found = labs.printed_range(text, f.quote, f.label, value_num, lab_labels)
-            rng, lo, hi = (found.text, found.low, found.high) if found else (None, None, None)
-            status = labs.status(value_num, found)
             doc_text = next((d.text for d in docs if d.doc_id == f.doc_id), "")
-            if _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(f"{f.label} {f.quote} {doc_text}"):
+            printed: labs.PrintedRange | None = None
+            if f.ref_text and (f.ref_low is not None or f.ref_high is not None):
+                printed = labs.PrintedRange(f.ref_text, f.ref_low, f.ref_high)
+            elif not f.unreadable:
+                printed = labs.printed_range(text, f.quote, f.label, value_num, lab_labels)
+            context = (
+                f"{f.label} {f.quote} {doc_text}" if _GLUCOSE.search(f.label) else f"{f.label} {f.quote}"
+            )
+            age, sex = demo.get(f.doc_id) or demo.get("*") or (None, None)
+            res = ranges.resolve(f.label, value_num, f.value, f.unit, printed, f.interp, context, age, sex)
+            status = res.status
+            if f.unreadable:
+                status = "no_range"
+            elif _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(context):
                 status = "not_classifiable"
             case.observations.append(
                 Observation(
@@ -239,13 +273,17 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     source=src,
                     extractor="facts_v1",
                     name=f.label,
-                    value=f.value,
-                    value_num=value_num,
+                    value=UNREADABLE if f.unreadable else f.value,
+                    value_num=None if f.unreadable else value_num,
                     unit=f.unit,
-                    reference_range=rng,
-                    range_low=lo,
-                    range_high=hi,
+                    reference_range=res.text,
+                    range_low=res.low,
+                    range_high=res.high,
                     status=status,
+                    range_source=res.source,
+                    interpretation=res.interpretation,
+                    read_by=f.read_by if f.read_by in ("text", "model", "both") else "model",  # type: ignore[arg-type]
+                    unreadable=f.unreadable,
                     date=f.date_iso,
                     date_precision="day" if f.date_precision == "day" else "unknown",
                     category={"lab_result": "lab", "vital_sign": "vital"}.get(cat, "measurement"),

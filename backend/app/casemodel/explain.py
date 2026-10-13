@@ -6,6 +6,7 @@ unknown. Plain code over the case model; every block carries the entity ids it r
 
 from datetime import date
 
+from app.casemodel import cards
 from app.casemodel.advice import Advice
 from app.casemodel.entities import UNREADABLE, CaseModel, Observation
 from app.casemodel.labs import display_name
@@ -34,22 +35,30 @@ def _value(o: Observation) -> str:
 
 
 def tests_block(case: CaseModel) -> dict[str, object] | None:
-    obs = [o for o in case.observations if o.category == "lab"]
+    obs = cards.latest_labs(case)  # the same list the summary and the cards count
     if not obs:
         return None
-    normal = [o for o in obs if o.status == "normal"]
-    odd = [o for o in obs if o.status in ("low", "high")]
-    unjudged = [o for o in obs if o.status in ("no_range", "not_classifiable")]
+    normal = [o for o in obs if cards.test_status(o) in ("normal", "negative")]
+    odd = [o for o in obs if cards.test_status(o) not in ("normal", "negative", "not_judged")]
+    unjudged = [o for o in obs if cards.test_status(o) == "not_judged"]
+    judged = len(normal) + len(odd)
     dates = sorted({o.date for o in obs if o.date})
     when = f" ({_d(dates[-1])})" if dates else ""
     parts: list[str] = []
     if normal:
         parts.append(
-            f"{len(normal)} of {len(obs)} results are in the lab's normal range: {_join([_short(o.name) for o in normal])}."
+            f"{len(normal)} of {judged} results are in the normal range"
+            + (
+                " (compared with usual ranges for some)"
+                if any(o.range_source == "usual" for o in normal)
+                else ""
+            )
+            + f": {_join([_short(o.name) for o in normal])}."
         )
     for o in odd:
-        word = "raised" if o.status == "high" else "low"
-        rng = f" (the lab's range is {o.reference_range})" if o.reference_range else ""
+        word = "raised" if "high" in cards.test_status(o) or cards.test_status(o) == "positive" else "low"
+        whose = "the usual range" if o.range_source == "usual" else "the lab's range"
+        rng = f" ({whose} is {o.reference_range})" if o.reference_range else ""
         parts.append(f"{_short(o.name)} is {word}: {_value(o)}{rng}.")
     for o in unjudged:
         if o.status == "not_classifiable":
@@ -197,6 +206,16 @@ def notes(case: CaseModel) -> list[dict[str, object]]:
                 "text": f"{len(unreadable)} medicine{'s' if len(unreadable) != 1 else ''} could not be read clearly. "
                 "Please upload a clearer photo.",
                 "evidence": [m.id for m in unreadable],
+            }
+        )
+    bad_labs = [o for o in case.observations if o.unreadable]
+    if bad_labs:
+        out.append(
+            {
+                "id": "n_unreadable_lab",
+                "text": f"{len(bad_labs)} test result{'s' if len(bad_labs) != 1 else ''} could not be read clearly. "
+                "Please upload a clearer photo.",
+                "evidence": [o.id for o in bad_labs],
             }
         )
     return out

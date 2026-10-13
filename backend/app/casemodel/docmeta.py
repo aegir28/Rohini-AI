@@ -167,3 +167,32 @@ def laterality_of_parts(text: str) -> dict[str, set[str]]:
         if m.group("side"):
             out.setdefault(part, set()).add(m.group("side").lower())
     return out
+
+
+_AGE_SEX = re.compile(
+    r"(?:age|age/sex|age\s*/\s*gender)\s*[:\-]?\s*(?P<n>\d{1,3})\s*(?P<u>years?|yrs?|y|months?|mths?|m|days?|d)?\b"
+    r"(?:\s*[/,]?\s*(?P<s1>male|female|m|f)\b)?",
+    re.I,
+)
+_SEX = re.compile(r"\b(?:sex|gender)\s*[:\-]?\s*(?P<s>male|female|m|f)\b", re.I)
+_AGE_SLASH = re.compile(r"\b(?P<n>\d{1,3})\s*(?P<u>y|yrs?|years?)\s*/\s*(?P<s>m|f|male|female)\b", re.I)
+
+
+def demographics(text: str) -> tuple[float | None, str | None]:
+    """(age in years, "male" | "female") when the document states them ("Age/Sex: 45 Y / M"); None when it does not."""
+    age: float | None = None
+    sex: str | None = None
+    m = _AGE_SLASH.search(text) or _AGE_SEX.search(text)
+    if m:
+        n = float(m.group("n"))
+        unit = (m.groupdict().get("u") or "y").lower()
+        age = n / 12 if unit.startswith("m") else (n / 365 if unit.startswith("d") else n)
+        raw = (m.groupdict().get("s") or m.groupdict().get("s1") or "").lower()
+        sex = {"m": "male", "f": "female", "male": "male", "female": "female"}.get(raw)
+    if sex is None:
+        sm = _SEX.search(text)
+        if sm:
+            sex = {"m": "male", "f": "female"}.get(sm.group("s").lower(), sm.group("s").lower())
+    if age is not None and not (0 <= age <= 120):
+        age = None
+    return age, sex

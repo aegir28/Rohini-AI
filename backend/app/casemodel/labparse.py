@@ -1,0 +1,285 @@
+"""Reading lab results straight from a document's text layer (or OCR text): the first of the two independent readings.
+
+One result per line, in the layouts Indian laboratories print: "Hb 13.2 g/dL (13.0-17.0)", "Hemoglobin | 13.2 | g/dL |
+13.0 - 17.0", "Platelet Count   1.42   L   lakh/cumm   1.5-4.0", "CRP 18.4 mg/L  Ref: <6", "NS1 Antigen: NEGATIVE" and
+"Dengue NS1 Index 0.32 (Cut-off <0.9) NEGATIVE". Lab comments are notes, not tests. Kit quality lines ("Internal
+control line: Valid") are hidden. Pure code: nothing is guessed, and a line that is not clearly a result is skipped."""
+
+import re
+from dataclasses import dataclass, field
+
+from app.casemodel import labs, registries
+
+_NUM = r"\d[\d,]*(?:\.\d+)?"
+# header and identity lines: never results
+_NOT_A_TEST = re.compile(
+    r"\b(patient|name|age|sex|gender|date|sample|collected|reported|registered|referred|ref\.? by|phone|mobile|"
+    r"address|lab no|sr\.? no|barcode|accession|bill|invoice|doctor|dr\.|pin|page|clinical|history|report|"
+    r"specimen|received|printed|authori[sz]ed|email|website|nabl|license|reg\.? no|cin|uhid|visit|time|"
+    r"collection|contact|customer|client|synthetic|fictional|fixture|prescription|medicine|follow-?up)\b",
+    re.I,
+)
+_HEADER = re.compile(
+    r"\b(?:test name|investigation|parameter|test)\b.*\b(?:result|value|unit|reference)\b", re.I
+)
+_KIT_CONTROL = re.compile(
+    r"internal control|control line|quality control|\bqc\b|kit control|test validity|validity|\bc line\b|"
+    r"control band|procedural control|invalid test",
+    re.I,
+)
+_NOTE_START = re.compile(
+    r"^\s*(?:note|notes|comment|comments|remarks?|interpretation|advice|method|disclaimer|kindly|please|"
+    r"\*+|#|\(|test done|results? (?:are|may)|this (?:test|report))\b",
+    re.I,
+)
+_SENTENCE_WORDS = re.compile(
+    r"\b(suggests?|indicates?|may|should|could|is|are|was|were|above|below|consult|advised|correlate|"
+    r"depends?|useful|cannot|can|will|please|kindly)\b",
+    re.I,
+)
+_FLAG = re.compile(r"^(?:H|L|HH|LL|High|Low|\*|↑|↓|Abnormal|Critical)(?=\s|$)")
+_UNIT = re.compile(
+    r"^(?:%|/[A-Za-zµ]+(?:\.[A-Za-z]+)?|(?:x\s?)?10\^?\d+/[A-Za-zµμ0-9.]+|[A-Za-zµμ][A-Za-zµμ0-9.^*]*(?:/[A-Za-zµμ0-9.^*]+)+|"
+    r"fL|fl|pg|sec|secs|seconds|mg|g|ml|meq|iu|ratio|index|titre|titer|lakhs?|lacs?)(?=\s|$|\))",
+    re.I,
+)
+_INTERP = re.compile(
+    r"\b(non[- ]?reactive|reactive|not detected|detected|negative|positive|absent|present|not seen|nil|"
+    r"normal|abnormal|borderline|equivocal|indeterminate)\b",
+    re.I,
+)
+_NEG_WORDS = re.compile(
+    r"^(?:negative|non[- ]?reactive|not detected|absent|not seen|nil|normal|no growth)$", re.I
+)
+_POS_WORDS = re.compile(r"^(?:positive|reactive|detected|present|seen|trace|[1-4]\+)$", re.I)
+_QUAL = re.compile(
+    r"^\s*(?:\d+[.)]\s+)?(?P<label>[A-Za-z][A-Za-z0-9 ()/.,%&'+\-]{1,60}?)\s*[:|]\s*"
+    r"(?P<word>non[- ]?reactive|reactive|not detected|detected|negative|positive|absent|present|not seen|"
+    r"seen|nil|trace|[1-4]\+)\b(?P<tail>.*)$",
+    re.I,
+)
+_TITRE = re.compile(
+    r"^\s*(?P<label>[A-Za-z][A-Za-z0-9 ()/.,%&'+\-]{1,40}?)\s*[:|]?\s+(?P<v>\d{1,2}\s?:\s?\d{1,4})\b"
+)
+_ROW = re.compile(
+    rf"^\s*(?:\d+[.)]\s+)?(?P<label>[A-Za-z][A-Za-z0-9 ()/.,%&'+\-]*?)\s*(?:[:|]|\s)\s*"
+    rf"(?P<lt>[<>]=?)?\s*(?P<val>{_NUM})(?![\d/:\-]\d)(?P<rest>.*)$"
+)
+_DATE_TAIL = re.compile(r"^\s*(?:/\d|-\d{2}|\.\d{2}\.\d)")
+
+
+@dataclass
+class Parsed:
+    label: str
+    value: str  # exactly as printed ("11,800", "NEGATIVE", "1:80")
+    value_num: float | None
+    unit: str | None
+    ref_text: str | None
+    ref_low: float | None  # in the unit of the value
+    ref_high: float | None
+    flag: str | None  # H / L as printed
+    interpretation: str | None  # negative | positive | None (the lab's own word)
+    quote: str
+    line_no: int
+    qualitative: bool = False
+
+
+@dataclass
+class LabRead:
+    results: list[Parsed] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)  # lab comments: shown as notes, never counted as tests
+    hidden: list[str] = field(default_factory=list)  # kit quality checks: never shown, never counted
+
+
+def _f(x: str) -> float:
+    return float(x.replace(",", ""))
+
+
+def _tidy(line: str) -> str:
+    line = line.replace("\t", "  ").replace("│", "|").replace("μ", "µ")
+    line = re.sub(r"\s*/\s*", "/", line)
+    line = re.sub(r"10\s*\^\s*", "10^", line)
+    line = re.sub(r"(?<=\d)\s*[\u2013\u2014]\s*(?=\d)", "-", line)
+    return re.sub(r"[ ]{2,}", "  ", line).strip()
+
+
+def _wordy(label: str) -> bool:
+    return len(label.split()) > 6 or bool(_SENTENCE_WORDS.search(label))
+
+
+def _scale_range_to_unit(
+    lo: float | None,
+    hi: float | None,
+    analyte: str | None,
+    value: float,
+    unit: str | None,
+    range_unit: str | None,
+) -> tuple[float | None, float | None]:
+    """The printed range in the unit of the VALUE. A count range may be printed in another unit than the value
+    ("11,800 cells/cumm" against "1.5-4.0 lakh"); the registry's usual range settles an unlabelled one."""
+    value_ul = labs.per_ul(value, unit)
+    if value_ul is None or analyte is None:
+        return lo, hi
+    f_value = labs.per_ul(1.0, unit) or 1.0
+    f_range = labs.per_ul(1.0, range_unit) if range_unit else None
+    if f_range is None:
+        usual = registries.usual_range(analyte)
+        top = (hi if hi is not None else lo) or 0.0
+        f_range = f_value
+        if usual and usual[1] and top:
+            for guess in (f_value, 1.0, 1e3, 1e5, 1e6):
+                if usual[1] / 12 <= top * guess <= usual[1] * 12:
+                    f_range = guess
+                    break
+    k = f_range / f_value
+    return (round(lo * k, 6) if lo is not None else None, round(hi * k, 6) if hi is not None else None)
+
+
+def _parse_rest(
+    rest: str, label: str, value: float, unit_hint: str | None
+) -> tuple[str | None, str | None, str | None, float | None, float | None, str | None, str | None]:
+    """(unit, flag, ref_text, low, high, interpretation, raw rest) from what follows the value."""
+    s = rest.strip()
+    flag = None
+    unit = None
+    m = _FLAG.match(s)
+    if m:
+        flag, s = m.group(0), s[m.end() :].strip()
+    s = s.lstrip("|:").strip()
+    mu = _UNIT.match(s)
+    if mu:
+        unit, s = mu.group(0), s[mu.end() :].strip()
+    m = _FLAG.match(s)
+    if m and flag is None:
+        flag, s = m.group(0), s[m.end() :].strip()
+    interp = None
+    # the lab's own word ("NEGATIVE"), not the words of a range label ("Normal Range")
+    words = re.sub(r"(?i)\b(?:normal|abnormal|reference|biological)\b\s*(?:range|values?|interval)?", " ", s)
+    mi = _INTERP.search(words)
+    if mi and mi.group(1).lower() not in ("normal", "abnormal", "borderline", "equivocal", "indeterminate"):
+        interp = mi.group(1).lower()
+    # reference range: after "ref", "range", "interval", "normal", "cut-off" or in brackets
+    seg = re.sub(
+        r"(?i)biological reference interval|reference range|ref\.? ?range|ref\.?|normal range|"
+        r"normal values?|cut[- ]?off|range|interval|expected",
+        " ",
+        s,
+    )
+    rng = labs.parse_range(seg, value)
+    ref_text = rng.text if rng else None
+    lo = rng.low if rng else None
+    hi = rng.high if rng else None
+    range_unit = None
+    if rng:
+        tail = seg[seg.find(rng.text) + len(rng.text) :].strip(" )|]") if rng.text in seg else ""
+        tm = _UNIT.match(tail)
+        range_unit = tm.group(0) if tm else None
+        if range_unit and re.fullmatch(r"(?i)lakhs?|lacs?", range_unit):
+            range_unit = f"{range_unit}/cumm"
+    analyte = labs.analyte_of(label)
+    key = registries.lab_analyte(label) or analyte
+    lo, hi = _scale_range_to_unit(lo, hi, key if key else None, value, unit or unit_hint, range_unit)
+    return unit, flag, ref_text, lo, hi, interp, s
+
+
+def parse_lab_text(text: str) -> LabRead:
+    out = LabRead()
+    for n, raw in enumerate(text.splitlines(), start=1):
+        line = _tidy(raw)
+        if not line or len(line) < 3:
+            continue
+        if _HEADER.search(line) and not re.search(r"\d", line):
+            continue
+        if _KIT_CONTROL.search(line):
+            out.hidden.append(line)
+            continue
+        if _NOTE_START.match(line):
+            out.notes.append(line)
+            continue
+        q = _QUAL.match(line)
+        if q and not _NOT_A_TEST.search(q.group("label")) and not _wordy(q.group("label")):
+            word = q.group("word")
+            out.results.append(
+                Parsed(
+                    label=q.group("label").strip(" :-"),
+                    value=word.upper() if word.isupper() else word,
+                    value_num=None,
+                    unit=None,
+                    ref_text=None,
+                    ref_low=None,
+                    ref_high=None,
+                    flag=None,
+                    interpretation="negative" if _NEG_WORDS.match(word) else "positive",
+                    quote=line,
+                    line_no=n,
+                    qualitative=True,
+                )
+            )
+            continue
+        t = _TITRE.match(line)
+        if (
+            t
+            and not _NOT_A_TEST.search(t.group("label"))
+            and re.search(r"widal|titre|titer|\bto\b|\bth\b|\bao\b|\bbo\b", t.group("label"), re.I)
+        ):
+            out.results.append(
+                Parsed(
+                    t.group("label").strip(" :-"),
+                    re.sub(r"\s", "", t.group("v")),
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    line,
+                    n,
+                    True,
+                )
+            )
+            continue
+        m = _ROW.match(line)
+        if not m:
+            if len(line.split()) >= 8 or _SENTENCE_WORDS.search(line):
+                out.notes.append(line)
+            continue
+        label = m.group("label").strip(" :-|")
+        if not label or _NOT_A_TEST.search(label) or _DATE_TAIL.match(m.group("rest")):
+            continue
+        if _wordy(label):
+            out.notes.append(line)
+            continue
+        value = _f(m.group("val"))
+        unit, flag, ref_text, lo, hi, interp, _s = _parse_rest(m.group("rest"), label, value, None)
+        if (
+            unit is None
+            and ref_text is None
+            and interp is None
+            and flag is None
+            and not re.search(r"[A-Za-z]", label)
+        ):
+            continue
+        shown = (m.group("lt") or "") + m.group("val")
+        out.results.append(
+            Parsed(
+                label=label,
+                value=shown,
+                value_num=value,
+                unit=unit,
+                ref_text=ref_text,
+                ref_low=lo,
+                ref_high=hi,
+                flag=flag,
+                interpretation=(
+                    "negative"
+                    if _NEG_WORDS.match(interp or "")
+                    else "positive"
+                    if _POS_WORDS.match(interp or "")
+                    else interp
+                ),
+                quote=line,
+                line_no=n,
+            )
+        )
+    return out

@@ -133,3 +133,28 @@ lessons:
     applies_to: [interim_doctor]
     rule: "Never drop a medicine, test or document silently: the counts must match what was read, and an unreadable item is counted and mentioned once (1 medicine could not be read clearly). Name a case after its main problem and date (Fever and cough, 13 Oct), never an unrelated body part."
     enforced_by: backend/app/casemodel/brief.py
+  - id: L026
+    case: SEVO-REG-ACC-002
+    applies_to: [interim_doctor]
+    rule: "Every result printed on a lab report is one result and is counted. A lab comment sentence is a note, not a test; a kit quality line (internal control line) is hidden. Never leave a result out because it is hard to read: say once that it could not be read clearly."
+    enforced_by: backend/app/casemodel/crosscheck.py
+  - id: L027
+    case: SEVO-REG-ACC-002
+    applies_to: [interim_doctor]
+    rule: "A range is the lab's printed range in any layout; when none is printed the reviewed usual range is used and said as compared with usual ranges. A word or index result follows the lab's own word (NEGATIVE)."
+    enforced_by: backend/app/casemodel/ranges.py
+  - id: L028
+    case: SEVO-REG-ACC-002
+    applies_to: [interim_doctor]
+    rule: "What a medicine is for comes from the reviewed medicine list, never from memory. Dextromethorphan calms a dry cough and does not loosen phlegm; a povidone-iodine gargle is an antiseptic for the throat."
+    enforced_by: backend/app/casemodel/registries.py
+  - id: L029
+    case: SEVO-REG-ACC-002
+    applies_to: [interim_doctor]
+    rule: "Keep the word the source used for how a symptom behaves (persistent, intermittent, occasional) and what it affects (affects sleep). Poor sleep is a symptom of its own."
+    enforced_by: backend/app/casemodel/symptoms.py
+  - id: L030
+    case: SEVO-REG-ACC-002
+    applies_to: [interim_doctor]
+    rule: "Tests pending are only tests a document says were ordered. A suggestion goes under things to ask about. Urgent-help text, gaps and body maps must fit the kind of case (no ECG gap or chest-pain advice in a fever case)."
+    enforced_by: backend/app/casemodel/registries.py

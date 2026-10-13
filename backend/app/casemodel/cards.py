@@ -13,7 +13,7 @@ import re
 from datetime import date, timedelta
 from typing import Any
 
-from app.casemodel import glossary, illness
+from app.casemodel import glossary, illness, registries
 from app.casemodel.entities import UNREADABLE, CaseModel, MedicationStatement, Observation
 from app.casemodel.i18n import Say
 from app.casemodel.labs import display_name
@@ -173,10 +173,14 @@ def medicine_card(m: MedicationStatement, rx_date: date | None, today: date) -> 
     if m.name == UNREADABLE:
         return None
     ex = glossary.explanations()
-    key = glossary.match("medicines", m.name)
+    reg = registries.medicine(m.name)
+    key = None if reg else glossary.match("medicines", m.name)
     spec = ex["medicines"].get(key) if key else None
-    purpose = glossary.say(spec["purpose"] if spec else ex["unknown_medicine"]["purpose"])
-    side = glossary.say(spec["side_effects"]) if spec else None
+    if reg:
+        purpose, side = registries.medicine_purpose(reg), registries.medicine_watch(reg)
+    else:
+        purpose = glossary.say(spec["purpose"] if spec else ex["unknown_medicine"]["purpose"])
+        side = glossary.say(spec["side_effects"]) if spec else None
     quote = m.quote or ""
     form_m = _FORM.search(quote)
     form = _FORM_WORD.get(form_m.group(1).lower()) if form_m else None
@@ -243,7 +247,7 @@ def medicine_card(m: MedicationStatement, rx_date: date | None, today: date) -> 
         "finished": finished,
         "side_effects": from_say(side) if side else None,
         "evidence": [m.id],
-        "known_purpose": spec is not None,
+        "known_purpose": spec is not None or reg is not None,
     }
 
 
@@ -439,8 +443,19 @@ _PLAIN_RESULT = re.compile(
 _CATEGORICAL = re.compile(r"blood group|abo\b|rh factor|rh type", re.I)
 
 
+def latest_labs(case: CaseModel) -> list[Observation]:
+    """The newest readable result of each test: the one list every count and every card is made from."""
+    by_test: dict[str, list[Observation]] = {}
+    for o in case.observations:
+        if o.category == "lab" and not o.unreadable:
+            by_test.setdefault(display_name(o.name).lower(), []).append(o)
+    return [sorted(h, key=lambda o: o.date or "")[-1] for h in by_test.values()]
+
+
 def test_status(o: Observation) -> str:
     """normal | slightly_high | high | slightly_low | low | negative | positive | not_judged"""
+    if o.interpretation:
+        return "negative" if o.interpretation == "negative" else "positive"
     plain = _PLAIN_RESULT.match(o.value or "")
     if o.value_num is None and plain and not _CATEGORICAL.search(o.name):
         return "negative" if _NEG.search(plain.group(1)) else "positive"
@@ -472,7 +487,16 @@ def _meaning(
 ) -> dict[str, Any]:
     v = f"{o.value or ''} {o.unit or ''}".strip()
     rng = o.reference_range
+    usual = o.range_source == "usual"
     if status == "normal":
+        if usual:
+            return tx(
+                f"Your result ({v}) is normal when compared with usual ranges"
+                + (f" ({rng})." if rng else "."),
+                f"आपका नतीजा ({v}) सामान्य सीमाओं से तुलना करने पर सामान्य है" + (f" ({rng})।" if rng else "।"),
+                f"Aapka nateeja ({v}) usual ranges se tulna karne par normal hai"
+                + (f" ({rng})." if rng else "."),
+            )
         return tx(
             f"Your result ({v}) is inside the lab's normal range" + (f" ({rng})." if rng else "."),
             f"आपका नतीजा ({v}) लैब की सामान्य सीमा में है" + (f" ({rng})।" if rng else "।"),
@@ -512,9 +536,9 @@ def _meaning(
         )
     if status == "not_judged":
         return tx(
-            f"The result is {v}. The lab printed no range, so it cannot be called normal or not.",
-            f"नतीजा {v} है। लैब ने कोई सीमा नहीं छापी, इसलिए इसे सामान्य या असामान्य नहीं कहा जा सकता।",
-            f"Nateeja {v} hai. Lab ne koi seema nahin chhapi, isliye ise normal ya abnormal nahin kaha ja sakta.",
+            f"The result is {v}. The report printed no range for it, so ask your doctor what it means for you.",
+            f"नतीजा {v} है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+            f"Nateeja {v} hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
         )
     word = {
         "slightly_high": ("a little above", "थोड़ा ऊपर", "thoda upar"),
@@ -524,10 +548,15 @@ def _meaning(
     }[status]
     line = spec.get("high" if "high" in status else "low") if spec else None
     extra = glossary.say(line) if line else None
+    whose = (
+        ("the usual range", "सामान्य सीमा", "usual seema")
+        if usual
+        else ("the lab's range", "लैब की सीमा", "lab ki seema")
+    )
     base = tx(
-        f"Your result ({v}) is {word[0]} the lab's range" + (f" ({rng})." if rng else "."),
-        f"आपका नतीजा ({v}) लैब की सीमा" + (f" ({rng})" if rng else "") + f" से {word[1]} है।",
-        f"Aapka nateeja ({v}) lab ki seema" + (f" ({rng})" if rng else "") + f" se {word[2]} hai.",
+        f"Your result ({v}) is {word[0]} {whose[0]}" + (f" ({rng})." if rng else "."),
+        f"आपका नतीजा ({v}) {whose[1]}" + (f" ({rng})" if rng else "") + f" से {word[1]} है।",
+        f"Aapka nateeja ({v}) {whose[2]}" + (f" ({rng})" if rng else "") + f" se {word[2]} hai.",
     )
     if extra:
         return {
@@ -568,7 +597,7 @@ def test_cards(case: CaseModel, today: date, onset: date | None) -> dict[str, An
     ex = glossary.explanations()
     by_test: dict[str, list[Observation]] = {}
     for o in case.observations:
-        if o.category == "lab":
+        if o.category == "lab" and not o.unreadable:
             by_test.setdefault(display_name(o.name).lower(), []).append(o)
     groups: dict[str, list[dict[str, Any]]] = {}
     attention: list[str] = []
@@ -613,7 +642,8 @@ def test_cards(case: CaseModel, today: date, onset: date | None) -> dict[str, An
         return None
     out = []
     for gid, tests in groups.items():
-        bad = [t for t in tests if t["status"] not in ("normal", "negative")]
+        tests = [t for t in tests if t["status"] != "not_judged"] or tests
+        bad = [t for t in tests if t["status"] not in ("normal", "negative", "not_judged")]
         title = from_say(
             glossary.say(ex["test_group_titles"].get(gid, ex["test_group_titles"]["other_tests"]))
         )

@@ -8,7 +8,7 @@ import re
 from datetime import date
 from typing import Any, cast
 
-from app.casemodel import brief, docmeta, explain, quality, sections
+from app.casemodel import brief, cards, docmeta, explain, profiles, quality, registries, sections
 from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
@@ -35,6 +35,14 @@ _SEEK_HELP: Say = {
     "tez bukhar, ya us jagah ke peela, neela ya thanda padne par turant madad lein. Haalat sudharne ke bajay bigde to "
     "doctor ko batayein.",
 }
+
+
+def seek_help_for(types: list[str]) -> Say:
+    """The urgent-help text for THIS kind of case (registry/red_flags.yaml): a fever case never shows chest-pain advice."""
+    signs = registries.urgent_signs(types)[:6]
+    listed = "; ".join(signs)
+    en = f"Get urgent help right away if you notice: {listed}. Otherwise, tell your doctor if things get worse instead of better."
+    return {"en": en, "simple": en, "hi": en, "hinglish": en}  # type: ignore[typeddict-item]
 
 
 def t4(en: str, translations: Say | None = None) -> dict[str, str]:
@@ -114,7 +122,7 @@ def _cards(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
     discuss_ids = [e for d in real for e in (d.id, *d.related)] + [
         e for g in case.gaps for e in (g.id, *g.related)
     ]
-    pending = [g for g in case.gaps if g.rule_id in ("R05", "R10")]
+    pending = [g for g in case.gaps if g.rule_id == "R05"]
     tests_raised = [x for x in adv.suggestions if x.kind == "test"]
     problem = case.conditions[0] if case.conditions else None
     issue_names = list(dict.fromkeys(_RULE_LABEL.get(d.rule_id, "Point to check") for d in issues))
@@ -124,13 +132,15 @@ def _cards(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             + [_RULE_LABEL.get(g.rule_id, "Missing item") for g in case.gaps]
         )
     )
-    pending_names = list(
-        dict.fromkeys(
-            [x.name for x in tests_raised] + [_RULE_LABEL.get(g.rule_id, "Follow-up") for g in pending]
-        )
-    )
+    # "Tests pending" are only tests a document says were ordered; a suggestion is a thing to ask about instead
+    pending_names = list(dict.fromkeys(_RULE_LABEL.get(g.rule_id, "Test") for g in pending))
     discuss_names = list(
-        dict.fromkeys(discuss_names + [x.name for x in adv.suggestions if x.next_step and x.name])
+        dict.fromkeys(
+            discuss_names
+            + [x.name for x in adv.suggestions if x.next_step and x.name]
+            + [x.name for x in tests_raised if x.name]
+            + [_RULE_LABEL.get(g.rule_id, "Follow-up") for g in case.gaps if g.rule_id == "R10"]
+        )
     )
     return [
         {
@@ -171,8 +181,7 @@ def _cards(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             "value": str(len(pending_names)),
             "hint": t4(*_pair(CARDS["hint_tests"])),
             "tone": "attention" if pending_names else "good",
-            "entity_ids": [e for g in pending for e in (g.id, *g.related)]
-            + [e for x in tests_raised for e in x.evidence],
+            "entity_ids": [e for g in pending for e in (g.id, *g.related)],
             "items": pending_names,
         },
     ]
@@ -263,10 +272,10 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             say = None
         if say is not None:
             cand["FOLLOWUP"] = (say, [g.id, *g.related[:3]], [])
-    labs = [o for o in case.observations if o.category == "lab"]
-    classified = [o for o in labs if o.status in ("normal", "low", "high")]
+    labs = cards.latest_labs(case)  # the one list the summary, the details and the cards all count
+    classified = [o for o in labs if cards.test_status(o) != "not_judged" and o.status != "not_classifiable"]
     if len(classified) >= 3:
-        normal = [o for o in classified if o.status == "normal"]
+        normal = [o for o in classified if cards.test_status(o) in ("normal", "negative")]
         cand["LABS_OK"] = (
             short("labs_ok", a=str(len(normal)), b=str(len(classified))),
             [o.id for o in classified],
@@ -275,8 +284,8 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
     unclear = [o for o in labs if o.status == "not_classifiable"]
     if unclear:
         cand["LABS_UNCLEAR"] = (short("labs_unclear", x=unclear[0].name), [unclear[0].id], [unclear[0].name])
-    for o in [o for o in classified if o.status in ("low", "high")][:2]:
-        word = "raised" if o.status == "high" else "low"
+    for o in [o for o in classified if cards.test_status(o) not in ("normal", "negative")][:2]:
+        word = "raised" if o.status == "high" or cards.test_status(o) == "positive" else "low"
         nm = explain._short(o.name)
         line = f"{nm} is {word}: {o.value} {o.unit or ''}".strip()
         cand[f"ODD_{o.id}"] = (
@@ -440,6 +449,9 @@ def build_report(
     so = build_second_opinion(case, packs)
     adv = build_advice(case, today)
     interim_notes = _interim_hints(interim, adv, case)
+    kinds = profiles.detect(case, interim_notes.get("case_types"))
+    # no gap that does not belong to this kind of case (an ECG is not a gap in a fever case)
+    case.gaps = [g for g in case.gaps if g.rule_id != "R10" or registries.gap_is_relevant(kinds, g.text)]
     questions = build_questions(case, packs, adv, today, interim_notes["questions"])
     visuals = select_visuals(case)
     flags = find_red_flags(case)
@@ -694,7 +706,7 @@ def build_report(
             "second_opener": SECOND_OPINION_OPENER,
             "second_opener_i18n": {},
         },
-        "seek_help": t4(_SEEK_HELP["en"], _SEEK_HELP),
+        "seek_help": t4(seek_help_for(simple["profile"]["types"])["en"]),
         "disclaimer": t4(DISCLAIMER["en"], DISCLAIMER),
         "visuals": [v.model_dump(mode="json") for v in visuals],
         "doctor_view": doctor_view(case, so),
@@ -729,6 +741,11 @@ def build_report(
     report = enforce(report, case, source_text)
     fixes += brief.enforce(report, case, source_text)  # the short-report rules, for every case
     report["title_suggestion"] = brief.title_for(report, today)
+    lead = (report["profile"]["types"] or ["general"])[0]
+    if lead in ("infection", "general", "child", "skin", "mental_health") and not report[
+        "title_suggestion"
+    ].startswith("Health review"):  # the main problem is the current situation, not an older diagnosis
+        report["cards"][0]["value"] = re.sub(r"\s*\([^)]*\)\s*$", "", report["title_suggestion"])
     report["default_words"] = brief.length_words(brief.default_view(report))
     report["quality_log"] = [
         f.as_dict() for f in fixes
