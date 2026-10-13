@@ -11,6 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "registry" / "_src" / "medicines.txt"
+CLINICAL = ROOT / "registry" / "_src" / "medicines_clinical.yaml"
 OUT = ROOT / "registry" / "medicines.yaml"
 
 
@@ -39,10 +40,24 @@ def main() -> int:
             "watch": w,
             "status": "draft",
         }
+    clin = yaml.safe_load(CLINICAL.read_text(encoding="utf-8"))
+    sources = yaml.safe_load((ROOT / "registry" / "sources.yaml").read_text(encoding="utf-8"))["sources"]
+    for key, facts in clin["medicines"].items():
+        if key not in entries:
+            raise SystemExit(f"clinical entry {key!r} is not a medicine of the registry")
+        bad = [s for s in facts.get("src", []) if s not in sources]
+        if bad:
+            raise SystemExit(f"clinical entry {key!r} cites unknown sources {bad}")
+        entries[key]["clinical"] = facts
+    for key, members in clin.get("brand_contains", {}).items():
+        missing = [m for m in members if m not in entries]
+        if missing:
+            raise SystemExit(f"brand {key!r} names unknown medicines {missing}")
     doc = {
         "version": 1,
         "note": "Reviewed plain-language medicine facts. Generated from registry/_src/medicines.txt by "
         "backend/scripts/build_medicines_registry.py. status: draft until a doctor approves it.",
+        "brand_contains": clin.get("brand_contains", {}),
         "medicines": entries,
     }
     OUT.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")

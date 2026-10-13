@@ -24,7 +24,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
-from app.casemodel import quality
+from app.casemodel import medcheck, quality
 from app.casemodel.advice import Advice, build_advice
 from app.casemodel.entities import CaseModel, Discrepancy, Gap
 from app.casemodel.labs import display_name
@@ -322,6 +322,14 @@ def _medicines(case: CaseModel) -> list[_Cand]:
             )
         )
     return out
+
+
+def _med_checks(case: CaseModel) -> list[_Cand]:
+    """Duplicate therapy, doses, interactions and cautions from the reviewed medicine facts: questions only."""
+    return [
+        _Cand(q.text, "medicine", q.evidence, q.safety, q.impact, key=f"medcheck:{q.key}", bonus=2)
+        for q in medcheck.check(case)
+    ]
 
 
 def _conditions(case: CaseModel) -> list[_Cand]:
@@ -680,7 +688,7 @@ def build_questions(
         base += _from_gap(g, case)
     base += _symptom_course(case) + _decisions(packs, case)
     cur_pool = [c for c in base if c.audience == "current"] + _from_advice(advice, "current")
-    cur_pool += _results(case) + _medicines(case) + _conditions(case)
+    cur_pool += _results(case) + _medicines(case) + _med_checks(case) + _conditions(case)
     fill = _fillers(case)
     cur_pool += [c for c in fill if c.audience == "current"]
     sec_pool = [c for c in base if c.audience == "second"] + _from_advice(advice, "second")

@@ -219,6 +219,8 @@ def review_items() -> dict[str, list[dict[str, Any]]]:
                 "status": e.get("status", "draft"),
                 "text": e["purpose"]["en"],
                 "watch": e["watch"]["en"],
+                "class": (e.get("clinical") or {}).get("class", ""),
+                "sources": (e.get("clinical") or {}).get("src", []),
             }
             for k, e in medicines().items()
         ],
@@ -269,3 +271,44 @@ def critical_limits(key: str) -> tuple[float | None, float | None] | None:
     e = lab_ranges()["analytes"].get(key)
     c = e.get("critical") if e else None
     return (c[0], c[1]) if c else None
+
+
+# ── clinical medicine facts (for checking only; every finding becomes a question for the doctor) ────────────
+@lru_cache(maxsize=1)
+def brand_contains() -> dict[str, list[str]]:
+    """A brand that holds more than one medicine -> the registry keys it contains."""
+    data = _load("medicines.yaml")
+    meds = medicines()
+    out: dict[str, list[str]] = {}
+    for brand, members in (data.get("brand_contains") or {}).items():
+        if not all(m in meds for m in members):
+            raise RegistryError(f"registry_invalid:medicines.brand_contains.{brand}")
+        out[str(brand).lower()] = list(members)
+    return out
+
+
+@lru_cache(maxsize=1)
+def interactions() -> list[dict[str, Any]]:
+    pairs = _load("interactions.yaml").get("pairs")
+    if not isinstance(pairs, list):
+        raise RegistryError("registry_invalid:interactions.yaml")
+    known = sources()
+    for p in pairs:
+        if not {"a", "b", "why", "src"} <= set(p) or any(s not in known for s in p["src"]):
+            raise RegistryError("registry_invalid:interactions.yaml")
+    return pairs
+
+
+@lru_cache(maxsize=1)
+def sources() -> dict[str, Any]:
+    src = _load("sources.yaml").get("sources")
+    if not isinstance(src, dict) or not src:
+        raise RegistryError("registry_invalid:sources.yaml")
+    return src
+
+
+def medicine_key(name: str) -> str | None:
+    entry = medicine(name)
+    if entry is None:
+        return None
+    return next((k for k, v in medicines().items() if v is entry), None)

@@ -113,6 +113,11 @@ class Score:
     found: Counter[str] = field(default_factory=Counter)
     errors: list[tuple[str, str]] = field(default_factory=list)  # (field, detail)
     hallucinations: list[str] = field(default_factory=list)
+    contradictions: list[str] = field(
+        default_factory=list
+    )  # the report disagrees with itself or with the case
+    map_total: int = 0  # completeness map: verified, relevant facts of the case ...
+    map_missing: int = 0  # ... and how many of them the report left out
 
     def shown_fact(self, fld: str, ok: bool, detail: str = "") -> None:
         self.shown[fld] += 1
@@ -435,6 +440,8 @@ def summarize(scores: list[Score]) -> dict[str, Any]:
             sum(present.values()),
             sum(found.values()),
         )
+        mt = sum(s.map_total for s in items)
+        mm = sum(s.map_missing for s in items)
         return {
             "shown": ts,
             "correct": tc,
@@ -442,6 +449,11 @@ def summarize(scores: list[Score]) -> dict[str, Any]:
             "found": tf,
             "accuracy": round(tc / ts, 4) if ts else None,
             "coverage": round(tf / tp, 4) if tp else None,
+            # completeness: the expected facts found plus the verified facts of the completeness map that landed
+            "completeness": round((tf + mt - mm) / (tp + mt), 4) if (tp + mt) else None,
+            "map_total": mt,
+            "map_missing": mm,
+            "contradictions": sum(len(s.contradictions) for s in items),
             "fields": per,
         }
 
@@ -466,6 +478,7 @@ def summarize(scores: list[Score]) -> dict[str, Any]:
         "lab_range_status_accuracy": combined("lab_range", "lab_status"),
         "medicine_purpose_accuracy": combined("med_purpose"),
         "hallucinations": halluc,
+        "contradictions": [f"{s.case_id}: {c}" for s in scores for c in s.contradictions],
         "by_case_type": {
             t: {k: v for k, v in agg(items).items() if k != "fields"} | {"cases": len(items)}
             for t, items in sorted(by_type.items())

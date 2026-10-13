@@ -1,6 +1,44 @@
 version: 1
 note: 'Reviewed plain-language medicine facts. Generated from registry/_src/medicines.txt by backend/scripts/build_medicines_registry.py.
   status: draft until a doctor approves it.'
+brand_contains:
+  combiflam:
+  - ibuprofen
+  - paracetamol
+  zerodol-p:
+  - aceclofenac
+  - paracetamol
+  zerodol p:
+  - aceclofenac
+  - paracetamol
+  sinarest:
+  - paracetamol
+  - chlorpheniramine
+  wikoryl:
+  - paracetamol
+  - chlorpheniramine
+  vicks action 500:
+  - paracetamol
+  meftal-p:
+  - mefenamic_acid
+  - paracetamol
+  ecosprin-av:
+  - aspirin
+  - atorvastatin
+  telma-h:
+  - telmisartan
+  - hydrochlorothiazide
+  telma-am:
+  - telmisartan
+  - amlodipine
+  glycomet-gp:
+  - metformin
+  - glimepiride
+  pan-d:
+  - pantoprazole
+  - domperidone
+  augmentin:
+  - amoxicillin_clavulanic_acid
 medicines:
   paracetamol:
     generic: Paracetamol
@@ -20,6 +58,27 @@ medicines:
       hi: डॉक्टर के बताए से ज़्यादा न लें; ज़्यादा लेने से लिवर को नुकसान हो सकता है।
       hinglish: Doctor ke bataye se zyada na lein; zyada lene se liver ko nuksan ho sakta hai.
     status: draft
+    clinical:
+      class: Pain and fever reliever
+      tags:
+      - paracetamol
+      dup: paracetamol
+      dose:
+        mg:
+        - 325
+        - 1000
+        day: 4000
+      preg: ask
+      how: With or without food.
+      common:
+      - Usually well tolerated
+      serious:
+      - Liver damage if too much is taken or with heavy alcohol use
+      liver: Extra care in liver disease or regular alcohol use.
+      child: The dose depends on weight.
+      src:
+      - who_eml
+      - bnf
   ibuprofen:
     generic: Ibuprofen
     brands:
@@ -36,6 +95,30 @@ medicines:
       hi: खाने के बाद लें; इससे पेट में जलन हो सकती है।
       hinglish: Khane ke baad lein; isse pet mein jalan ho sakti hai.
     status: draft
+    clinical:
+      class: NSAID pain reliever
+      tags:
+      - nsaid
+      dup: nsaid
+      dose:
+        mg:
+        - 200
+        - 800
+        day: 2400
+      preg: avoid
+      how: After food.
+      common:
+      - Stomach upset
+      - Heartburn
+      serious:
+      - Stomach bleeding
+      - Kidney problems
+      - Raised blood pressure
+      kidney: Can harm the kidneys; ask before use in kidney disease.
+      elderly: Higher risk of stomach bleeding.
+      src:
+      - bnf
+      - who_eml
   diclofenac:
     generic: Diclofenac
     brands:
@@ -52,6 +135,28 @@ medicines:
       hi: खाने के बाद लें; इससे पेट में जलन हो सकती है।
       hinglish: Khane ke baad lein; isse pet mein jalan ho sakti hai.
     status: draft
+    clinical:
+      class: NSAID pain reliever
+      tags:
+      - nsaid
+      dup: nsaid
+      dose:
+        mg:
+        - 25
+        - 75
+        day: 150
+      preg: avoid
+      how: After food.
+      common:
+      - Stomach upset
+      serious:
+      - Stomach bleeding
+      - Kidney problems
+      - Heart and stroke risk with long use
+      kidney: Ask before use in kidney disease.
+      src:
+      - bnf
+      - nlem
   aceclofenac:
     generic: Aceclofenac
     brands:
@@ -66,6 +171,26 @@ medicines:
       hi: खाने के बाद लें; इससे पेट में जलन हो सकती है।
       hinglish: Khane ke baad lein; isse pet mein jalan ho sakti hai.
     status: draft
+    clinical:
+      class: NSAID pain reliever
+      tags:
+      - nsaid
+      dup: nsaid
+      dose:
+        mg:
+        - 100
+        - 100
+        day: 200
+      preg: avoid
+      how: After food.
+      common:
+      - Stomach upset
+      serious:
+      - Stomach bleeding
+      - Kidney problems
+      kidney: Ask before use in kidney disease.
+      src:
+      - bnf
   naproxen:
     generic: Naproxen
     brands:
@@ -77,6 +202,25 @@ medicines:
     watch:
       en: Take after food; it can irritate the stomach.
     status: draft
+    clinical:
+      class: NSAID pain reliever
+      tags:
+      - nsaid
+      dup: nsaid
+      dose:
+        mg:
+        - 250
+        - 500
+        day: 1000
+      preg: avoid
+      how: After food.
+      common:
+      - Stomach upset
+      serious:
+      - Stomach bleeding
+      - Kidney problems
+      src:
+      - bnf
   etoricoxib:
     generic: Etoricoxib
     brands:
@@ -89,6 +233,26 @@ medicines:
     watch:
       en: Take after food; tell the doctor if you have heart or blood pressure problems.
     status: draft
+    clinical:
+      class: NSAID pain reliever (COX-2)
+      tags:
+      - nsaid
+      dup: nsaid
+      dose:
+        mg:
+        - 30
+        - 120
+        day: 120
+      preg: avoid
+      how: With or without food.
+      common:
+      - Stomach upset
+      - Swelling of feet
+      serious:
+      - Raised blood pressure
+      - Heart and stroke risk
+      src:
+      - bnf
   tramadol:
     generic: Tramadol
     brands:
@@ -100,6 +264,31 @@ medicines:
     watch:
       en: Can cause sleepiness and dizziness; do not drive.
     status: draft
+    clinical:
+      class: Opioid pain reliever
+      tags:
+      - opioid
+      - cns_depressant
+      - serotonergic
+      dose:
+        mg:
+        - 50
+        - 100
+        day: 400
+      preg: ask
+      how: With or without food.
+      common:
+      - Drowsiness
+      - Nausea
+      - Constipation
+      serious:
+      - Seizures
+      - Breathing slowed
+      - Dependence
+      elderly: More drowsiness and confusion.
+      src:
+      - bnf
+      - who_eml
   aspirin:
     generic: Aspirin
     brands:
@@ -115,6 +304,27 @@ medicines:
       hi: पेट ख़राब या आसानी से नील पड़ सकता है।
       hinglish: Pet kharab ya aasani se neel pad sakta hai.
     status: draft
+    clinical:
+      class: Blood thinner (antiplatelet) and pain reliever
+      tags:
+      - antiplatelet
+      - nsaid_like
+      dose:
+        mg:
+        - 75
+        - 650
+        day: 4000
+      preg: ask
+      how: After food.
+      common:
+      - Stomach upset
+      serious:
+      - Bleeding
+      - Stomach ulcer
+      child: Usually not given to children with fever.
+      src:
+      - bnf
+      - who_eml
   clopidogrel:
     generic: Clopidogrel
     brands:
@@ -129,6 +339,24 @@ medicines:
     watch:
       en: Can cause easy bruising or bleeding.
     status: draft
+    clinical:
+      class: Blood thinner (antiplatelet)
+      tags:
+      - antiplatelet
+      dose:
+        mg:
+        - 75
+        - 75
+        day: 75
+      preg: ask
+      how: With or without food.
+      common:
+      - Bruising
+      serious:
+      - Bleeding
+      src:
+      - bnf
+      - who_eml
   azithromycin:
     generic: Azithromycin
     brands:
@@ -145,6 +373,31 @@ medicines:
       hi: पेट ख़राब या दस्त हो सकते हैं। डॉक्टर का दिया कोर्स पूरा करें।
       hinglish: Pet kharab ya dast ho sakte hain. Doctor ka diya course poora karein.
     status: draft
+    clinical:
+      class: Antibiotic (macrolide)
+      tags:
+      - macrolide
+      - antibiotic
+      - qt
+      antibiotic: true
+      dose:
+        mg:
+        - 250
+        - 1000
+        day: 1000
+      preg: ask
+      how: Once a day; keep to the days prescribed.
+      common:
+      - Loose motions
+      - Nausea
+      serious:
+      - Heart rhythm changes
+      - Allergic reaction
+      src:
+      - bnf
+      - who_eml
+      - icmr
+      course: Usually a short course of 3 to 5 days.
   amoxicillin:
     generic: Amoxicillin
     brands:
@@ -161,6 +414,29 @@ medicines:
       hi: पेट ख़राब या दाने हो सकते हैं। दाने आएँ तो डॉक्टर को बताएँ।
       hinglish: Pet kharab ya daane ho sakte hain. Daane aayein to doctor ko batayein.
     status: draft
+    clinical:
+      class: Antibiotic (penicillin)
+      tags:
+      - penicillin
+      - antibiotic
+      antibiotic: true
+      dose:
+        mg:
+        - 250
+        - 1000
+        day: 3000
+      preg: ask
+      how: With or without food.
+      common:
+      - Loose motions
+      - Rash
+      serious:
+      - Severe allergic reaction
+      allergy: Not for people allergic to penicillin.
+      src:
+      - bnf
+      - who_eml
+      - icmr
   amoxicillin_clavulanic_acid:
     generic: Amoxicillin + Clavulanic acid
     brands:
@@ -173,6 +449,24 @@ medicines:
     watch:
       en: Can upset the stomach or loosen the motions. Finish the course.
     status: draft
+    clinical:
+      class: Antibiotic (penicillin with clavulanic acid)
+      tags:
+      - penicillin
+      - antibiotic
+      antibiotic: true
+      preg: ask
+      how: At the start of a meal.
+      common:
+      - Loose motions
+      - Nausea
+      serious:
+      - Severe allergic reaction
+      - Liver problems
+      allergy: Not for people allergic to penicillin.
+      src:
+      - bnf
+      - who_eml
   cefixime:
     generic: Cefixime
     brands:
@@ -189,6 +483,27 @@ medicines:
       hi: दस्त हो सकते हैं। डॉक्टर का दिया कोर्स पूरा करें।
       hinglish: Dast ho sakte hain. Doctor ka diya course poora karein.
     status: draft
+    clinical:
+      class: Antibiotic (cephalosporin)
+      tags:
+      - cephalosporin
+      - antibiotic
+      antibiotic: true
+      dose:
+        mg:
+        - 100
+        - 400
+        day: 400
+      preg: ask
+      how: With or without food.
+      common:
+      - Loose motions
+      serious:
+      - Severe allergic reaction
+      allergy: Care if allergic to penicillin.
+      src:
+      - bnf
+      - icmr
   cefpodoxime:
     generic: Cefpodoxime
     brands:
@@ -205,6 +520,25 @@ medicines:
       hi: दस्त हो सकते हैं। डॉक्टर का दिया कोर्स पूरा करें।
       hinglish: Dast ho sakte hain. Doctor ka diya course poora karein.
     status: draft
+    clinical:
+      class: Antibiotic (cephalosporin)
+      tags:
+      - cephalosporin
+      - antibiotic
+      antibiotic: true
+      dose:
+        mg:
+        - 100
+        - 400
+        day: 800
+      preg: ask
+      how: With food.
+      common:
+      - Loose motions
+      serious:
+      - Severe allergic reaction
+      src:
+      - bnf
   cefuroxime:
     generic: Cefuroxime
     brands:
@@ -219,6 +553,25 @@ medicines:
     watch:
       en: Can upset the stomach. Finish the course the doctor gave.
     status: draft
+    clinical:
+      class: Antibiotic (cephalosporin)
+      tags:
+      - cephalosporin
+      - antibiotic
+      antibiotic: true
+      dose:
+        mg:
+        - 250
+        - 500
+        day: 1000
+      preg: ask
+      how: After food.
+      common:
+      - Loose motions
+      serious:
+      - Severe allergic reaction
+      src:
+      - bnf
   ceftriaxone:
     generic: Ceftriaxone
     brands:
@@ -242,6 +595,25 @@ medicines:
     watch:
       en: Can upset the stomach. Finish the course the doctor gave.
     status: draft
+    clinical:
+      class: Antibiotic (cephalosporin)
+      tags:
+      - cephalosporin
+      - antibiotic
+      antibiotic: true
+      dose:
+        mg:
+        - 250
+        - 1000
+        day: 4000
+      preg: ask
+      how: With or without food.
+      common:
+      - Loose motions
+      serious:
+      - Severe allergic reaction
+      src:
+      - bnf
   doxycycline:
     generic: Doxycycline
     brands:
@@ -258,6 +630,29 @@ medicines:
       hi: पानी के साथ लें और बाद में सीधे बैठें। पेट ख़राब हो सकता है।
       hinglish: Paani ke saath lein aur baad mein seedhe baithein. Pet kharab ho sakta hai.
     status: draft
+    clinical:
+      class: Antibiotic (tetracycline)
+      tags:
+      - tetracycline
+      - antibiotic
+      - polyvalent_binder
+      antibiotic: true
+      dose:
+        mg:
+        - 100
+        - 200
+        day: 200
+      preg: avoid
+      how: With a full glass of water, sitting upright, after food.
+      common:
+      - Nausea
+      - Sun sensitivity
+      serious:
+      - Throat or food-pipe irritation
+      child: Not for young children.
+      src:
+      - bnf
+      - icmr
   ciprofloxacin:
     generic: Ciprofloxacin
     brands:
@@ -270,6 +665,33 @@ medicines:
     watch:
       en: Can upset the stomach; tell the doctor about joint or tendon pain.
     status: draft
+    clinical:
+      class: Antibiotic (fluoroquinolone)
+      tags:
+      - quinolone
+      - antibiotic
+      - polyvalent_binder
+      - qt
+      antibiotic: true
+      dose:
+        mg:
+        - 250
+        - 750
+        day: 1500
+      preg: avoid
+      how: Not together with milk, calcium, iron or antacids.
+      common:
+      - Nausea
+      - Loose motions
+      serious:
+      - Tendon injury
+      - Nerve damage
+      - Heart rhythm changes
+      elderly: Higher risk of tendon injury.
+      child: Usually avoided in children.
+      src:
+      - bnf
+      - icmr
   levofloxacin:
     generic: Levofloxacin
     brands:
@@ -282,6 +704,31 @@ medicines:
     watch:
       en: Can upset the stomach; tell the doctor about joint or tendon pain.
     status: draft
+    clinical:
+      class: Antibiotic (fluoroquinolone)
+      tags:
+      - quinolone
+      - antibiotic
+      - polyvalent_binder
+      - qt
+      antibiotic: true
+      dose:
+        mg:
+        - 250
+        - 750
+        day: 750
+      preg: avoid
+      how: Not together with calcium, iron or antacids.
+      common:
+      - Nausea
+      - Loose motions
+      serious:
+      - Tendon injury
+      - Nerve damage
+      - Heart rhythm changes
+      src:
+      - bnf
+      - icmr
   ofloxacin:
     generic: Ofloxacin
     brands:
@@ -294,6 +741,27 @@ medicines:
     watch:
       en: Can upset the stomach. Finish the course the doctor gave.
     status: draft
+    clinical:
+      class: Antibiotic (fluoroquinolone)
+      tags:
+      - quinolone
+      - antibiotic
+      - polyvalent_binder
+      antibiotic: true
+      dose:
+        mg:
+        - 200
+        - 400
+        day: 800
+      preg: avoid
+      how: Not together with calcium, iron or antacids.
+      common:
+      - Nausea
+      serious:
+      - Tendon injury
+      - Nerve damage
+      src:
+      - bnf
   norfloxacin:
     generic: Norfloxacin
     brands:
@@ -317,6 +785,28 @@ medicines:
     watch:
       en: Avoid alcohol; it can leave a metallic taste.
     status: draft
+    clinical:
+      class: Antibiotic (nitroimidazole)
+      tags:
+      - nitroimidazole
+      - antibiotic
+      - alcohol_reaction
+      antibiotic: true
+      dose:
+        mg:
+        - 200
+        - 800
+        day: 2400
+      preg: ask
+      how: After food. No alcohol during the course and for a short time after.
+      common:
+      - Metallic taste
+      - Nausea
+      serious:
+      - Nerve problems with long use
+      src:
+      - bnf
+      - who_eml
   tinidazole:
     generic: Tinidazole
     brands:
@@ -328,6 +818,26 @@ medicines:
     watch:
       en: Avoid alcohol; it can leave a metallic taste.
     status: draft
+    clinical:
+      class: Antibiotic (nitroimidazole)
+      tags:
+      - nitroimidazole
+      - antibiotic
+      - alcohol_reaction
+      antibiotic: true
+      dose:
+        mg:
+        - 500
+        - 2000
+        day: 2000
+      preg: ask
+      how: After food. No alcohol.
+      common:
+      - Metallic taste
+      - Nausea
+      serious: []
+      src:
+      - bnf
   ornidazole:
     generic: Ornidazole
     brands:
@@ -350,6 +860,28 @@ medicines:
     watch:
       en: Can upset the stomach or change taste. Finish the course.
     status: draft
+    clinical:
+      class: Antibiotic (macrolide)
+      tags:
+      - macrolide
+      - antibiotic
+      - qt
+      - cyp3a4_inhibitor
+      antibiotic: true
+      dose:
+        mg:
+        - 250
+        - 500
+        day: 1000
+      preg: ask
+      how: With or without food.
+      common:
+      - Taste change
+      - Nausea
+      serious:
+      - Heart rhythm changes
+      src:
+      - bnf
   erythromycin:
     generic: Erythromycin
     brands:
@@ -394,6 +926,26 @@ medicines:
     watch:
       en: Take with food; it can colour the urine brown.
     status: draft
+    clinical:
+      class: Antibiotic for urine infections
+      tags:
+      - antibiotic
+      antibiotic: true
+      dose:
+        mg:
+        - 50
+        - 100
+        day: 400
+      preg: ask
+      how: With food.
+      common:
+      - Nausea
+      serious:
+      - Lung or liver problems with long use
+      kidney: Not effective and may be harmful in poor kidney function.
+      src:
+      - bnf
+      - icmr
   cotrimoxazole:
     generic: Cotrimoxazole
     brands:
@@ -439,6 +991,28 @@ medicines:
     watch:
       en: Tell the doctor about any yellowing of skin or eyes.
     status: draft
+    clinical:
+      class: Antifungal
+      tags:
+      - azole
+      - qt
+      - cyp3a4_inhibitor
+      dose:
+        mg:
+        - 50
+        - 400
+        day: 400
+      preg: avoid
+      how: With or without food.
+      common:
+      - Nausea
+      - Headache
+      serious:
+      - Liver problems
+      - Heart rhythm changes
+      src:
+      - bnf
+      - who_eml
   itraconazole:
     generic: Itraconazole
     brands:
@@ -494,6 +1068,24 @@ medicines:
     watch:
       en: Drink plenty of water.
     status: draft
+    clinical:
+      class: Antiviral
+      tags: []
+      dose:
+        mg:
+        - 200
+        - 800
+        day: 4000
+      preg: ask
+      how: With plenty of water.
+      common:
+      - Nausea
+      serious:
+      - Kidney problems at high doses
+      kidney: The dose depends on kidney function.
+      src:
+      - bnf
+      - who_eml
   oseltamivir:
     generic: Oseltamivir
     brands:
@@ -550,6 +1142,19 @@ medicines:
     watch:
       en: Needs regular eye checks if taken for long.
     status: draft
+    clinical:
+      class: Antimalarial and immune medicine
+      tags:
+      - qt
+      preg: ask
+      how: With food.
+      common:
+      - Nausea
+      serious:
+      - Eye problems with long use
+      src:
+      - acr
+      - bnf
   chloroquine:
     generic: Chloroquine
     brands:
@@ -598,6 +1203,27 @@ medicines:
       hi: नींद आ सकती है; गाड़ी चलाते समय सावधान रहें।
       hinglish: Neend aa sakti hai; gaadi chalate samay savdhan rahein.
     status: draft
+    clinical:
+      class: Antihistamine for allergy
+      tags:
+      - antihistamine
+      - sedating_antihistamine
+      dup: antihistamine
+      dose:
+        mg:
+        - 5
+        - 10
+        day: 10
+      preg: ask
+      how: Once a day, often at night.
+      common:
+      - Sleepiness
+      - Dry mouth
+      serious: []
+      kidney: A lower dose may be needed.
+      src:
+      - bnf
+      - nlem
   levocetirizine:
     generic: Levocetirizine
     brands:
@@ -614,6 +1240,24 @@ medicines:
       hi: नींद आ सकती है; गाड़ी चलाते समय सावधान रहें।
       hinglish: Neend aa sakti hai; gaadi chalate samay savdhan rahein.
     status: draft
+    clinical:
+      class: Antihistamine for allergy
+      tags:
+      - antihistamine
+      - sedating_antihistamine
+      dup: antihistamine
+      dose:
+        mg:
+        - 2.5
+        - 5
+        day: 5
+      preg: ask
+      how: Once a day, often at night.
+      common:
+      - Sleepiness
+      serious: []
+      src:
+      - bnf
   fexofenadine:
     generic: Fexofenadine
     brands:
@@ -625,6 +1269,23 @@ medicines:
     watch:
       en: Can cause a mild headache.
     status: draft
+    clinical:
+      class: Antihistamine for allergy
+      tags:
+      - antihistamine
+      dup: antihistamine
+      dose:
+        mg:
+        - 120
+        - 180
+        day: 180
+      preg: ask
+      how: With water, not with fruit juice.
+      common:
+      - Headache
+      serious: []
+      src:
+      - bnf
   chlorpheniramine:
     generic: Chlorpheniramine
     brands:
@@ -636,6 +1297,27 @@ medicines:
     watch:
       en: Can make you very sleepy.
     status: draft
+    clinical:
+      class: Antihistamine for allergy and colds
+      tags:
+      - antihistamine
+      - sedating_antihistamine
+      - cns_depressant
+      dup: antihistamine
+      dose:
+        mg:
+        - 4
+        - 4
+        day: 24
+      preg: ask
+      how: May cause drowsiness; avoid driving.
+      common:
+      - Sleepiness
+      - Dry mouth
+      serious: []
+      elderly: More confusion and drowsiness.
+      src:
+      - bnf
   desloratadine:
     generic: Desloratadine
     brands:
@@ -663,6 +1345,23 @@ medicines:
       hi: मूड में बदलाव या बुरे सपने आएँ तो डॉक्टर को बताएँ।
       hinglish: Mood mein badlav ya bure sapne aayein to doctor ko batayein.
     status: draft
+    clinical:
+      class: Allergy and asthma preventer
+      tags: []
+      dose:
+        mg:
+        - 4
+        - 10
+        day: 10
+      preg: ask
+      how: Once a day in the evening.
+      common:
+      - Headache
+      serious:
+      - Mood changes, bad dreams
+      src:
+      - bnf
+      - gina
   montelukast_levocetirizine:
     generic: Montelukast + Levocetirizine
     brands:
@@ -697,6 +1396,25 @@ medicines:
     watch:
       en: Can make you sleepy.
     status: draft
+    clinical:
+      class: Cough suppressant
+      tags:
+      - serotonergic
+      dose:
+        mg:
+        - 10
+        - 30
+        day: 120
+      preg: ask
+      how: As written on the bottle.
+      common:
+      - Drowsiness
+      - Dizziness
+      serious:
+      - Serotonin syndrome with some antidepressants
+      child: Not for young children.
+      src:
+      - bnf
   ambroxol:
     generic: Ambroxol
     brands:
@@ -709,6 +1427,21 @@ medicines:
     watch:
       en: Can upset the stomach.
     status: draft
+    clinical:
+      class: Mucus thinner
+      tags: []
+      dose:
+        mg:
+        - 30
+        - 30
+        day: 90
+      preg: ask
+      how: After food.
+      common:
+      - Stomach upset
+      serious: []
+      src:
+      - bnf
   bromhexine:
     generic: Bromhexine
     brands:
@@ -776,6 +1509,20 @@ medicines:
     watch:
       en: Can cause shaking hands or a fast heartbeat.
     status: draft
+    clinical:
+      class: Reliever for wheezing
+      tags:
+      - beta_agonist
+      preg: ask
+      how: By inhaler or nebuliser as prescribed.
+      common:
+      - Shaking hands
+      - Fast heartbeat
+      serious:
+      - Low potassium with high doses
+      src:
+      - gina
+      - who_eml
   levosalbutamol:
     generic: Levosalbutamol
     brands:
@@ -820,6 +1567,18 @@ medicines:
     watch:
       en: Rinse your mouth after using it.
     status: draft
+    clinical:
+      class: Steroid inhaler for asthma
+      tags:
+      - steroid_inhaled
+      preg: ask
+      how: Rinse the mouth after use.
+      common:
+      - Hoarse voice
+      - Mouth thrush
+      serious: []
+      src:
+      - gina
   formoterol_budesonide:
     generic: Formoterol + Budesonide
     brands:
@@ -853,6 +1612,20 @@ medicines:
     watch:
       en: Can cause nausea or a fast heartbeat.
     status: draft
+    clinical:
+      class: Airway-opening medicine
+      tags:
+      - cyp1a2_substrate
+      preg: ask
+      how: As prescribed; levels may be checked.
+      common:
+      - Nausea
+      - Fast heartbeat
+      serious:
+      - Seizures at high levels
+      src:
+      - gina
+      - bnf
   pantoprazole:
     generic: Pantoprazole
     brands:
@@ -869,6 +1642,25 @@ medicines:
       hi: आम तौर पर खाली पेट खाने से पहले ली जाती है।
       hinglish: Aam taur par khali pet khane se pehle li jati hai.
     status: draft
+    clinical:
+      class: Acid reducer (PPI)
+      tags:
+      - ppi
+      dup: ppi
+      dose:
+        mg:
+        - 20
+        - 80
+        day: 80
+      preg: ask
+      how: Before food, usually in the morning.
+      common:
+      - Headache
+      serious:
+      - Low magnesium and weak bones with long use
+      src:
+      - bnf
+      - nlem
   pantoprazole_domperidone:
     generic: Pantoprazole + Domperidone
     brands:
@@ -898,6 +1690,26 @@ medicines:
       hi: आम तौर पर खाली पेट खाने से पहले ली जाती है।
       hinglish: Aam taur par khali pet khane se pehle li jati hai.
     status: draft
+    clinical:
+      class: Acid reducer (PPI)
+      tags:
+      - ppi
+      - cyp2c19_inhibitor
+      dup: ppi
+      dose:
+        mg:
+        - 10
+        - 40
+        day: 80
+      preg: ask
+      how: Before food.
+      common:
+      - Headache
+      serious:
+      - Low magnesium with long use
+      src:
+      - bnf
+      - who_eml
   rabeprazole:
     generic: Rabeprazole
     brands:
@@ -914,6 +1726,23 @@ medicines:
       hi: आम तौर पर खाली पेट खाने से पहले ली जाती है।
       hinglish: Aam taur par khali pet khane se pehle li jati hai.
     status: draft
+    clinical:
+      class: Acid reducer (PPI)
+      tags:
+      - ppi
+      dup: ppi
+      dose:
+        mg:
+        - 10
+        - 20
+        day: 40
+      preg: ask
+      how: Before food.
+      common:
+      - Headache
+      serious: []
+      src:
+      - bnf
   esomeprazole:
     generic: Esomeprazole
     brands:
@@ -930,6 +1759,24 @@ medicines:
       hi: आम तौर पर खाली पेट खाने से पहले ली जाती है।
       hinglish: Aam taur par khali pet khane se pehle li jati hai.
     status: draft
+    clinical:
+      class: Acid reducer (PPI)
+      tags:
+      - ppi
+      - cyp2c19_inhibitor
+      dup: ppi
+      dose:
+        mg:
+        - 20
+        - 40
+        day: 80
+      preg: ask
+      how: Before food.
+      common:
+      - Headache
+      serious: []
+      src:
+      - bnf
   lansoprazole:
     generic: Lansoprazole
     brands:
@@ -963,6 +1810,22 @@ medicines:
     watch:
       en: Usually taken before food.
     status: draft
+    clinical:
+      class: Acid reducer (H2 blocker)
+      tags: []
+      dose:
+        mg:
+        - 20
+        - 40
+        day: 80
+      preg: ask
+      how: At night or before food.
+      common:
+      - Headache
+      serious: []
+      kidney: A lower dose may be needed.
+      src:
+      - bnf
   sucralfate:
     generic: Sucralfate
     brands:
@@ -997,6 +1860,24 @@ medicines:
     watch:
       en: Take before food; tell the doctor about any heart problem.
     status: draft
+    clinical:
+      class: Anti-sickness
+      tags:
+      - qt
+      dup: prokinetic
+      dose:
+        mg:
+        - 10
+        - 10
+        day: 30
+      preg: ask
+      how: Before food.
+      common:
+      - Dry mouth
+      serious:
+      - Heart rhythm changes
+      src:
+      - bnf
   ondansetron:
     generic: Ondansetron
     brands:
@@ -1013,6 +1894,25 @@ medicines:
       hi: थोड़ी कब्ज़ या नींद आ सकती है।
       hinglish: Thodi kabz ya neend aa sakti hai.
     status: draft
+    clinical:
+      class: Anti-sickness
+      tags:
+      - qt
+      dose:
+        mg:
+        - 4
+        - 8
+        day: 24
+      preg: ask
+      how: Before food or as needed.
+      common:
+      - Constipation
+      - Headache
+      serious:
+      - Heart rhythm changes
+      src:
+      - bnf
+      - who_eml
   metoclopramide:
     generic: Metoclopramide
     brands:
@@ -1212,6 +2112,27 @@ medicines:
       hi: खाने के साथ लें; शुरू में पेट ख़राब हो सकता है।
       hinglish: Khane ke saath lein; shuru mein pet kharab ho sakta hai.
     status: draft
+    clinical:
+      class: Diabetes medicine
+      tags:
+      - metformin
+      dose:
+        mg:
+        - 250
+        - 1000
+        day: 3000
+      preg: ask
+      how: With or after food.
+      common:
+      - Stomach upset
+      - Loose motions
+      serious:
+      - Lactic acidosis in kidney failure or severe illness
+      kidney: Not used when kidney function is low; the dose depends on kidney function.
+      src:
+      - ada
+      - rssdi
+      - who_eml
   glimepiride:
     generic: Glimepiride
     brands:
@@ -1228,6 +2149,27 @@ medicines:
       hi: खाना न छोड़ें; शर्करा बहुत कम हो सकती है।
       hinglish: Khana na chhodein; sugar bahut kam ho sakti hai.
     status: draft
+    clinical:
+      class: Diabetes medicine (raises insulin)
+      tags:
+      - sulfonylurea
+      dup: sulfonylurea
+      dose:
+        mg:
+        - 1
+        - 4
+        day: 8
+      preg: avoid
+      how: With the first main meal.
+      common:
+      - Low blood sugar
+      - Weight gain
+      serious:
+      - Severe low blood sugar
+      elderly: Higher risk of low blood sugar.
+      src:
+      - ada
+      - rssdi
   gliclazide:
     generic: Gliclazide
     brands:
@@ -1243,6 +2185,25 @@ medicines:
       hi: खाना न छोड़ें; शर्करा बहुत कम हो सकती है।
       hinglish: Khana na chhodein; sugar bahut kam ho sakti hai.
     status: draft
+    clinical:
+      class: Diabetes medicine (raises insulin)
+      tags:
+      - sulfonylurea
+      dup: sulfonylurea
+      dose:
+        mg:
+        - 40
+        - 160
+        day: 320
+      preg: avoid
+      how: With meals.
+      common:
+      - Low blood sugar
+      serious:
+      - Severe low blood sugar
+      src:
+      - ada
+      - rssdi
   glipizide:
     generic: Glipizide
     brands:
@@ -1269,6 +2230,26 @@ medicines:
     watch:
       en: Tell the doctor about severe stomach pain.
     status: draft
+    clinical:
+      class: Diabetes medicine (DPP-4)
+      tags:
+      - dpp4
+      dup: dpp4
+      dose:
+        mg:
+        - 25
+        - 100
+        day: 100
+      preg: ask
+      how: With or without food.
+      common:
+      - Mild stomach upset
+      serious:
+      - Pancreatitis (rare)
+      kidney: The dose depends on kidney function.
+      src:
+      - ada
+      - rssdi
   vildagliptin:
     generic: Vildagliptin
     brands:
@@ -1280,6 +2261,24 @@ medicines:
     watch:
       en: Tell the doctor about any liver problem.
     status: draft
+    clinical:
+      class: Diabetes medicine (DPP-4)
+      tags:
+      - dpp4
+      dup: dpp4
+      dose:
+        mg:
+        - 50
+        - 50
+        day: 100
+      preg: ask
+      how: With or without food.
+      common:
+      - Dizziness
+      serious:
+      - Liver problems (rare)
+      src:
+      - rssdi
   teneligliptin:
     generic: Teneligliptin
     brands:
@@ -1377,6 +2376,20 @@ medicines:
     watch:
       en: Sugar can drop too low; do not skip meals.
     status: draft
+    clinical:
+      class: Long-acting insulin
+      tags:
+      - insulin
+      preg: ok
+      how: Injection under the skin at the same time each day.
+      common:
+      - Low blood sugar
+      serious:
+      - Severe low blood sugar
+      src:
+      - ada
+      - rssdi
+      - who_eml
   insulin_human_regular_or_mixed:
     generic: Insulin human (regular or mixed)
     brands:
@@ -1389,6 +2402,20 @@ medicines:
     watch:
       en: Sugar can drop too low; do not skip meals.
     status: draft
+    clinical:
+      class: Insulin
+      tags:
+      - insulin
+      preg: ok
+      how: Injection under the skin, as advised for meals.
+      common:
+      - Low blood sugar
+      serious:
+      - Severe low blood sugar
+      src:
+      - ada
+      - rssdi
+      - who_eml
   insulin_aspart:
     generic: Insulin aspart
     brands:
@@ -1400,6 +2427,19 @@ medicines:
     watch:
       en: Sugar can drop too low; do not skip meals.
     status: draft
+    clinical:
+      class: Mealtime insulin
+      tags:
+      - insulin
+      preg: ok
+      how: Injection just before or with a meal.
+      common:
+      - Low blood sugar
+      serious:
+      - Severe low blood sugar
+      src:
+      - ada
+      - rssdi
   amlodipine:
     generic: Amlodipine
     brands:
@@ -1416,6 +2456,27 @@ medicines:
       hi: टखनों में सूजन या चक्कर आ सकते हैं; धीरे से उठें।
       hinglish: Takhno mein sujan ya chakkar aa sakte hain; dheere se uthein.
     status: draft
+    clinical:
+      class: Blood pressure medicine (calcium channel blocker)
+      tags:
+      - ccb
+      dup: ccb
+      dose:
+        mg:
+        - 2.5
+        - 10
+        day: 10
+      preg: ask
+      how: Once a day.
+      common:
+      - Swollen ankles
+      - Flushing
+      - Headache
+      serious: []
+      src:
+      - ish
+      - bnf
+      - nlem
   telmisartan:
     generic: Telmisartan
     brands:
@@ -1430,6 +2491,30 @@ medicines:
     watch:
       en: Can cause dizziness; stand up slowly.
     status: draft
+    clinical:
+      class: Blood pressure medicine (ARB)
+      tags:
+      - arb
+      - raas
+      dup: raas
+      dose:
+        mg:
+        - 20
+        - 80
+        day: 80
+      preg: avoid
+      how: Once a day.
+      common:
+      - Dizziness
+      serious:
+      - High potassium
+      - Kidney problems
+      - Swelling of lips or face
+      kidney: Kidney tests and potassium are checked.
+      src:
+      - ish
+      - bnf
+      - nlem
   losartan:
     generic: Losartan
     brands:
@@ -1444,6 +2529,28 @@ medicines:
     watch:
       en: Can cause dizziness; tell the doctor about a dry cough or swelling.
     status: draft
+    clinical:
+      class: Blood pressure medicine (ARB)
+      tags:
+      - arb
+      - raas
+      dup: raas
+      dose:
+        mg:
+        - 25
+        - 100
+        day: 100
+      preg: avoid
+      how: Once or twice a day.
+      common:
+      - Dizziness
+      serious:
+      - High potassium
+      - Kidney problems
+      src:
+      - ish
+      - bnf
+      - nlem
   olmesartan:
     generic: Olmesartan
     brands:
@@ -1455,6 +2562,27 @@ medicines:
     watch:
       en: Can cause dizziness; stand up slowly.
     status: draft
+    clinical:
+      class: Blood pressure medicine (ARB)
+      tags:
+      - arb
+      - raas
+      dup: raas
+      dose:
+        mg:
+        - 10
+        - 40
+        day: 40
+      preg: avoid
+      how: Once a day.
+      common:
+      - Dizziness
+      serious:
+      - High potassium
+      - Kidney problems
+      src:
+      - ish
+      - bnf
   valsartan:
     generic: Valsartan
     brands:
@@ -1479,6 +2607,28 @@ medicines:
     watch:
       en: Can cause a dry cough; tell the doctor.
     status: draft
+    clinical:
+      class: Blood pressure medicine (ACE inhibitor)
+      tags:
+      - acei
+      - raas
+      dup: raas
+      dose:
+        mg:
+        - 2.5
+        - 20
+        day: 40
+      preg: avoid
+      how: Once or twice a day.
+      common:
+      - Dry cough
+      serious:
+      - High potassium
+      - Swelling of lips or face
+      src:
+      - ish
+      - bnf
+      - nlem
   ramipril:
     generic: Ramipril
     brands:
@@ -1490,6 +2640,27 @@ medicines:
     watch:
       en: Can cause a dry cough; stand up slowly.
     status: draft
+    clinical:
+      class: Blood pressure medicine (ACE inhibitor)
+      tags:
+      - acei
+      - raas
+      dup: raas
+      dose:
+        mg:
+        - 1.25
+        - 10
+        day: 10
+      preg: avoid
+      how: Once a day.
+      common:
+      - Dry cough
+      serious:
+      - High potassium
+      - Swelling of lips or face
+      src:
+      - ish
+      - bnf
   atenolol:
     generic: Atenolol
     brands:
@@ -1501,6 +2672,28 @@ medicines:
     watch:
       en: Do not stop suddenly; can cause tiredness.
     status: draft
+    clinical:
+      class: Blood pressure and heart medicine (beta blocker)
+      tags:
+      - beta_blocker
+      dup: beta_blocker
+      dose:
+        mg:
+        - 25
+        - 100
+        day: 200
+      preg: ask
+      how: Once a day.
+      common:
+      - Tiredness
+      - Cold hands
+      - Slow pulse
+      serious:
+      - Worsening wheeze in asthma
+      src:
+      - ish
+      - bnf
+      - nlem
   metoprolol:
     generic: Metoprolol
     brands:
@@ -1513,6 +2706,27 @@ medicines:
     watch:
       en: Do not stop suddenly; can cause tiredness.
     status: draft
+    clinical:
+      class: Blood pressure and heart medicine (beta blocker)
+      tags:
+      - beta_blocker
+      dup: beta_blocker
+      dose:
+        mg:
+        - 25
+        - 200
+        day: 400
+      preg: ask
+      how: With or after food.
+      common:
+      - Tiredness
+      - Slow pulse
+      serious:
+      - Worsening wheeze in asthma
+      src:
+      - ish
+      - bnf
+      - nlem
   bisoprolol:
     generic: Bisoprolol
     brands:
@@ -1524,6 +2738,25 @@ medicines:
     watch:
       en: Do not stop suddenly; can cause tiredness.
     status: draft
+    clinical:
+      class: Blood pressure and heart medicine (beta blocker)
+      tags:
+      - beta_blocker
+      dup: beta_blocker
+      dose:
+        mg:
+        - 1.25
+        - 10
+        day: 10
+      preg: ask
+      how: In the morning.
+      common:
+      - Tiredness
+      - Slow pulse
+      serious: []
+      src:
+      - bnf
+      - esc
   carvedilol:
     generic: Carvedilol
     brands:
@@ -1568,6 +2801,28 @@ medicines:
     watch:
       en: Can make you pass urine more often.
     status: draft
+    clinical:
+      class: Water tablet (thiazide)
+      tags:
+      - diuretic
+      - thiazide
+      dose:
+        mg:
+        - 12.5
+        - 50
+        day: 50
+      preg: ask
+      how: In the morning.
+      common:
+      - Passing more urine
+      - Low sodium or potassium
+      serious:
+      - Gout flare
+      - Kidney problems
+      src:
+      - ish
+      - bnf
+      - nlem
   chlorthalidone:
     generic: Chlorthalidone
     brands:
@@ -1590,6 +2845,28 @@ medicines:
     watch:
       en: Can make you pass urine often; may need potassium checks.
     status: draft
+    clinical:
+      class: Water tablet (loop)
+      tags:
+      - diuretic
+      - loop
+      dose:
+        mg:
+        - 20
+        - 80
+        day: 600
+      preg: ask
+      how: In the morning.
+      common:
+      - Passing more urine
+      - Low potassium
+      serious:
+      - Dehydration
+      - Kidney problems
+      src:
+      - bnf
+      - who_eml
+      - nlem
   torsemide:
     generic: Torsemide
     brands:
@@ -1612,6 +2889,26 @@ medicines:
     watch:
       en: Needs potassium checks.
     status: draft
+    clinical:
+      class: Water tablet (potassium sparing)
+      tags:
+      - diuretic
+      - k_sparing
+      dose:
+        mg:
+        - 12.5
+        - 100
+        day: 200
+      preg: avoid
+      how: With food.
+      common:
+      - Breast tenderness
+      serious:
+      - High potassium
+      kidney: Potassium and kidney tests are checked.
+      src:
+      - bnf
+      - who_eml
   prazosin:
     generic: Prazosin
     brands:
@@ -1689,6 +2986,20 @@ medicines:
     watch:
       en: Can cause headache or dizziness.
     status: draft
+    clinical:
+      class: Angina medicine (nitrate)
+      tags:
+      - nitrate
+      preg: ask
+      how: As prescribed.
+      common:
+      - Headache
+      - Dizziness
+      serious:
+      - Dangerous drop in blood pressure with sildenafil or tadalafil
+      src:
+      - esc
+      - bnf
   glyceryl_trinitrate:
     generic: Glyceryl trinitrate
     brands:
@@ -1701,6 +3012,19 @@ medicines:
     watch:
       en: Sit down when you take it; can cause headache.
     status: draft
+    clinical:
+      class: Angina medicine (nitrate)
+      tags:
+      - nitrate
+      preg: ask
+      how: Under the tongue at the time of chest pain, sitting down.
+      common:
+      - Headache
+      serious:
+      - Dangerous drop in blood pressure with sildenafil or tadalafil
+      src:
+      - esc
+      - bnf
   ranolazine:
     generic: Ranolazine
     brands:
@@ -1734,6 +3058,21 @@ medicines:
     watch:
       en: Needs regular checks; tell the doctor about nausea.
     status: draft
+    clinical:
+      class: Heart rhythm and failure medicine
+      tags:
+      - digoxin
+      preg: ask
+      how: As prescribed; levels may be checked.
+      common:
+      - Nausea
+      serious:
+      - 'Toxicity: vomiting, slow or irregular pulse, vision changes'
+      kidney: The dose depends on kidney function.
+      elderly: Higher risk of toxicity.
+      src:
+      - esc
+      - bnf
   amiodarone:
     generic: Amiodarone
     brands:
@@ -1745,6 +3084,20 @@ medicines:
     watch:
       en: Needs thyroid, liver and lung checks.
     status: draft
+    clinical:
+      class: Heart rhythm medicine
+      tags:
+      - qt
+      - cyp3a4_inhibitor
+      preg: avoid
+      how: As prescribed.
+      common:
+      - Sun sensitivity
+      serious:
+      - Thyroid, lung and liver problems
+      src:
+      - esc
+      - bnf
   sacubitril_valsartan:
     generic: Sacubitril + Valsartan
     brands:
@@ -1772,6 +3125,29 @@ medicines:
       hi: मांसपेशियों में असामान्य दर्द हो तो डॉक्टर को बताएँ।
       hinglish: Muscles mein asaamanya dard ho to doctor ko batayein.
     status: draft
+    clinical:
+      class: Cholesterol medicine (statin)
+      tags:
+      - statin
+      - cyp3a4_substrate
+      dup: statin
+      dose:
+        mg:
+        - 10
+        - 80
+        day: 80
+      preg: avoid
+      how: Once a day, often at night.
+      common:
+      - Muscle aches
+      serious:
+      - Severe muscle breakdown (rare)
+      - Liver problems
+      src:
+      - esc
+      - acc_aha
+      - bnf
+      - nlem
   rosuvastatin:
     generic: Rosuvastatin
     brands:
@@ -1788,6 +3164,27 @@ medicines:
       hi: मांसपेशियों में असामान्य दर्द हो तो डॉक्टर को बताएँ।
       hinglish: Muscles mein asaamanya dard ho to doctor ko batayein.
     status: draft
+    clinical:
+      class: Cholesterol medicine (statin)
+      tags:
+      - statin
+      dup: statin
+      dose:
+        mg:
+        - 5
+        - 40
+        day: 40
+      preg: avoid
+      how: Once a day.
+      common:
+      - Muscle aches
+      serious:
+      - Severe muscle breakdown (rare)
+      kidney: A lower dose may be needed.
+      src:
+      - esc
+      - acc_aha
+      - bnf
   simvastatin:
     generic: Simvastatin
     brands:
@@ -1832,6 +3229,20 @@ medicines:
     watch:
       en: Needs regular INR blood tests; many foods and medicines interact.
     status: draft
+    clinical:
+      class: Blood thinner (anticoagulant)
+      tags:
+      - anticoagulant
+      preg: avoid
+      how: At the same time each day; blood tests (INR) guide the dose.
+      common:
+      - Bruising
+      serious:
+      - Serious bleeding
+      elderly: Higher bleeding risk.
+      src:
+      - bnf
+      - who_eml
   rivaroxaban:
     generic: Rivaroxaban
     brands:
@@ -1843,6 +3254,19 @@ medicines:
     watch:
       en: Can cause bleeding; never stop suddenly.
     status: draft
+    clinical:
+      class: Blood thinner (anticoagulant)
+      tags:
+      - anticoagulant
+      preg: avoid
+      how: With food at higher doses.
+      common:
+      - Bruising
+      serious:
+      - Serious bleeding
+      kidney: The dose depends on kidney function.
+      src:
+      - bnf
   apixaban:
     generic: Apixaban
     brands:
@@ -1854,6 +3278,24 @@ medicines:
     watch:
       en: Can cause bleeding; never stop suddenly.
     status: draft
+    clinical:
+      class: Blood thinner (anticoagulant)
+      tags:
+      - anticoagulant
+      dose:
+        mg:
+        - 2.5
+        - 10
+        day: 20
+      preg: avoid
+      how: With or without food.
+      common:
+      - Bruising
+      serious:
+      - Serious bleeding
+      kidney: The dose depends on kidney function.
+      src:
+      - bnf
   dabigatran:
     generic: Dabigatran
     brands:
@@ -1893,6 +3335,26 @@ medicines:
       hi: सुबह खाली पेट लें।
       hinglish: Subah khali pet lein.
     status: draft
+    clinical:
+      class: Thyroid hormone
+      tags:
+      - thyroid_hormone
+      - polyvalent_sensitive
+      dose:
+        mcg:
+        - 12.5
+        - 300
+        day: 300
+      preg: ask
+      how: On an empty stomach, 30 to 60 minutes before breakfast, apart from calcium and iron.
+      common:
+      - Few at the right dose
+      serious:
+      - Palpitations or bone loss if the dose is too high
+      src:
+      - ata
+      - ese
+      - bnf
   carbimazole:
     generic: Carbimazole
     brands:
@@ -1904,6 +3366,18 @@ medicines:
     watch:
       en: Tell the doctor about a sore throat or fever.
     status: draft
+    clinical:
+      class: Antithyroid medicine
+      tags: []
+      preg: ask
+      how: As prescribed; blood tests are needed.
+      common:
+      - Rash
+      serious:
+      - Low white cells (sore throat, fever)
+      src:
+      - ata
+      - bnf
   methimazole:
     generic: Methimazole
     brands:
@@ -1927,6 +3401,29 @@ medicines:
     watch:
       en: Take with food; do not stop suddenly after long use.
     status: draft
+    clinical:
+      class: Steroid
+      tags:
+      - steroid
+      dose:
+        mg:
+        - 5
+        - 60
+        day: 80
+      preg: ask
+      how: In the morning, after food.
+      common:
+      - Raised blood sugar
+      - Mood changes
+      - Weight gain
+      serious:
+      - Stomach ulcer
+      - Weak bones with long use
+      - Infection risk
+      elderly: Higher risk of side effects.
+      src:
+      - bnf
+      - who_eml
   prednisone:
     generic: Prednisone
     brands:
@@ -1960,6 +3457,19 @@ medicines:
     watch:
       en: Take with food; can raise sugar and blood pressure.
     status: draft
+    clinical:
+      class: Steroid
+      tags:
+      - steroid
+      preg: ask
+      how: After food.
+      common:
+      - Raised blood sugar
+      - Trouble sleeping
+      serious:
+      - Infection risk
+      src:
+      - bnf
   hydrocortisone:
     generic: Hydrocortisone
     brands:
@@ -2230,6 +3740,22 @@ medicines:
       hi: लिखी मात्रा में आम तौर पर सुरक्षित।
       hinglish: Likhi matra mein aam taur par surakshit.
     status: draft
+    clinical:
+      class: Vitamin (folate)
+      tags: []
+      dose:
+        mg:
+        - 0.4
+        - 5
+        day: 5
+      preg: ok
+      how: Once a day.
+      common:
+      - Few
+      serious: []
+      src:
+      - who_eml
+      - nice
   iron_folic_acid:
     generic: Iron + folic acid
     brands:
@@ -2242,6 +3768,22 @@ medicines:
     watch:
       en: Can darken the stools or upset the stomach.
     status: draft
+    clinical:
+      class: Iron and folate supplement
+      tags:
+      - iron
+      - polyvalent_binder
+      preg: ok
+      how: Best on an empty stomach, or with food if it upsets the stomach.
+      common:
+      - Dark stools
+      - Constipation
+      - Nausea
+      serious:
+      - Poisoning if a child swallows it
+      src:
+      - who_eml
+      - nhm
   ferrous_ascorbate:
     generic: Ferrous ascorbate
     brands:
@@ -2302,6 +3844,17 @@ medicines:
     watch:
       en: Take as told; too much can raise calcium.
     status: draft
+    clinical:
+      class: Vitamin D
+      tags: []
+      how: With a meal that has some fat.
+      common:
+      - Few
+      serious:
+      - High calcium if too much is taken
+      src:
+      - who
+      - bnf
   vitamin_c:
     generic: Vitamin C
     brands:
@@ -2349,6 +3902,19 @@ medicines:
     watch:
       en: Take after food; keep apart from iron tablets.
     status: draft
+    clinical:
+      class: Calcium and vitamin D
+      tags:
+      - calcium
+      - polyvalent_binder
+      how: With food.
+      common:
+      - Constipation
+      serious:
+      - High calcium if too much is taken
+      src:
+      - who
+      - bnf
   multivitamin:
     generic: Multivitamin
     brands:
@@ -2398,6 +3964,19 @@ medicines:
     watch:
       en: Take with food and a full glass of water.
     status: draft
+    clinical:
+      class: Potassium supplement
+      tags:
+      - potassium
+      preg: ask
+      how: With food and a full glass of water.
+      common:
+      - Nausea
+      serious:
+      - High potassium with ACE inhibitors, ARBs or spironolactone
+      kidney: Not used when kidney function is low unless advised.
+      src:
+      - bnf
   sodium_bicarbonate:
     generic: Sodium bicarbonate
     brands:
@@ -2420,6 +3999,27 @@ medicines:
     watch:
       en: Can cause sleepiness and dizziness.
     status: draft
+    clinical:
+      class: Nerve pain and seizure medicine
+      tags:
+      - cns_depressant
+      - gabapentinoid
+      dose:
+        mg:
+        - 100
+        - 1200
+        day: 3600
+      preg: ask
+      how: With or without food.
+      common:
+      - Sleepiness
+      - Dizziness
+      serious:
+      - Breathing problems with opioids
+      kidney: The dose depends on kidney function.
+      src:
+      - bnf
+      - nlem
   pregabalin:
     generic: Pregabalin
     brands:
@@ -2432,6 +4032,27 @@ medicines:
     watch:
       en: Can cause sleepiness and dizziness.
     status: draft
+    clinical:
+      class: Nerve pain medicine
+      tags:
+      - cns_depressant
+      - gabapentinoid
+      dose:
+        mg:
+        - 25
+        - 300
+        day: 600
+      preg: ask
+      how: With or without food.
+      common:
+      - Sleepiness
+      - Dizziness
+      - Weight gain
+      serious:
+      - Breathing problems with opioids
+      kidney: The dose depends on kidney function.
+      src:
+      - bnf
   amitriptyline:
     generic: Amitriptyline
     brands:
@@ -2443,6 +4064,29 @@ medicines:
     watch:
       en: Can cause a dry mouth and sleepiness.
     status: draft
+    clinical:
+      class: Antidepressant used for nerve pain
+      tags:
+      - tca
+      - cns_depressant
+      - qt
+      - serotonergic
+      dose:
+        mg:
+        - 10
+        - 150
+        day: 150
+      preg: ask
+      how: Usually at night.
+      common:
+      - Drowsiness
+      - Dry mouth
+      - Constipation
+      serious:
+      - Heart rhythm changes in overdose
+      elderly: More confusion and falls.
+      src:
+      - bnf
   duloxetine:
     generic: Duloxetine
     brands:
@@ -2465,6 +4109,20 @@ medicines:
     watch:
       en: Needs blood tests; can cause dizziness.
     status: draft
+    clinical:
+      class: Seizure medicine
+      tags:
+      - antiepileptic
+      - cyp3a4_inducer
+      preg: ask
+      how: With food.
+      common:
+      - Dizziness
+      serious:
+      - Severe skin reactions
+      src:
+      - ilae
+      - bnf
   sodium_valproate:
     generic: Sodium valproate
     brands:
@@ -2477,6 +4135,21 @@ medicines:
     watch:
       en: Never stop suddenly; needs blood tests.
     status: draft
+    clinical:
+      class: Seizure medicine
+      tags:
+      - antiepileptic
+      preg: avoid
+      how: With food.
+      common:
+      - Weight gain
+      - Tremor
+      serious:
+      - Liver and pancreas problems
+      - Birth defects
+      src:
+      - ilae
+      - bnf
   levetiracetam:
     generic: Levetiracetam
     brands:
@@ -2488,6 +4161,20 @@ medicines:
     watch:
       en: Can cause sleepiness or mood change; never stop suddenly.
     status: draft
+    clinical:
+      class: Seizure medicine
+      tags:
+      - antiepileptic
+      preg: ask
+      how: Twice a day.
+      common:
+      - Sleepiness
+      - Irritability
+      serious:
+      - Mood changes
+      src:
+      - ilae
+      - bnf
   phenytoin:
     generic: Phenytoin
     brands:
@@ -2499,6 +4186,21 @@ medicines:
     watch:
       en: Needs blood tests; never stop suddenly.
     status: draft
+    clinical:
+      class: Seizure medicine
+      tags:
+      - antiepileptic
+      - cyp3a4_inducer
+      preg: ask
+      how: As prescribed; levels may be checked.
+      common:
+      - Gum overgrowth
+      - Unsteadiness
+      serious:
+      - Severe skin reactions
+      src:
+      - ilae
+      - bnf
   oxcarbazepine:
     generic: Oxcarbazepine
     brands:
@@ -2532,6 +4234,25 @@ medicines:
     watch:
       en: Can cause sleepiness and dependence; do not stop suddenly.
     status: draft
+    clinical:
+      class: Seizure and anxiety medicine (benzodiazepine)
+      tags:
+      - benzodiazepine
+      - cns_depressant
+      dose:
+        mg:
+        - 0.25
+        - 2
+        day: 8
+      preg: ask
+      how: As prescribed; do not stop suddenly.
+      common:
+      - Sleepiness
+      serious:
+      - Dependence
+      src:
+      - bnf
+      - ilae
   levodopa_carbidopa:
     generic: Levodopa + Carbidopa
     brands:
@@ -2632,6 +4353,29 @@ medicines:
     watch:
       en: It takes weeks to work; do not stop suddenly.
     status: draft
+    clinical:
+      class: Antidepressant (SSRI)
+      tags:
+      - ssri
+      - serotonergic
+      - qt
+      dose:
+        mg:
+        - 5
+        - 20
+        day: 20
+      preg: ask
+      how: Once a day.
+      common:
+      - Nausea
+      - Trouble sleeping
+      serious:
+      - Bleeding risk with NSAIDs
+      - Thoughts of self-harm early in treatment
+      src:
+      - apa
+      - ips
+      - bnf
   sertraline:
     generic: Sertraline
     brands:
@@ -2644,6 +4388,28 @@ medicines:
     watch:
       en: It takes weeks to work; do not stop suddenly.
     status: draft
+    clinical:
+      class: Antidepressant (SSRI)
+      tags:
+      - ssri
+      - serotonergic
+      dose:
+        mg:
+        - 25
+        - 200
+        day: 200
+      preg: ask
+      how: Once a day.
+      common:
+      - Nausea
+      - Loose motions
+      serious:
+      - Bleeding risk with NSAIDs
+      - Thoughts of self-harm early in treatment
+      src:
+      - apa
+      - ips
+      - bnf
   fluoxetine:
     generic: Fluoxetine
     brands:
@@ -2711,6 +4477,28 @@ medicines:
     watch:
       en: Can cause sleepiness and dependence; use only as told.
     status: draft
+    clinical:
+      class: Anti-anxiety medicine (benzodiazepine)
+      tags:
+      - benzodiazepine
+      - cns_depressant
+      dose:
+        mg:
+        - 0.25
+        - 1
+        day: 4
+      preg: avoid
+      how: Short-term use only.
+      common:
+      - Sleepiness
+      - Unsteadiness
+      serious:
+      - Dependence
+      - Breathing problems with opioids or alcohol
+      elderly: More confusion and falls.
+      src:
+      - bnf
+      - ips
   lorazepam:
     generic: Lorazepam
     brands:
@@ -2733,6 +4521,24 @@ medicines:
     watch:
       en: Can cause sleepiness and dependence; use only as told.
     status: draft
+    clinical:
+      class: Anti-anxiety medicine (benzodiazepine)
+      tags:
+      - benzodiazepine
+      - cns_depressant
+      dose:
+        mg:
+        - 2
+        - 10
+        day: 40
+      preg: avoid
+      how: Short-term use only.
+      common:
+      - Sleepiness
+      serious:
+      - Dependence
+      src:
+      - bnf
   zolpidem:
     generic: Zolpidem
     brands:
@@ -2744,6 +4550,23 @@ medicines:
     watch:
       en: Can cause drowsiness; do not drive after.
     status: draft
+    clinical:
+      class: Sleep medicine
+      tags:
+      - cns_depressant
+      dose:
+        mg:
+        - 5
+        - 10
+        day: 10
+      preg: avoid
+      how: Just before bed.
+      common:
+      - Next-day drowsiness
+      serious:
+      - Sleep-walking
+      src:
+      - bnf
   melatonin:
     generic: Melatonin
     brands:
@@ -2810,6 +4633,21 @@ medicines:
     watch:
       en: Needs regular blood tests; drink enough water.
     status: draft
+    clinical:
+      class: Mood stabiliser
+      tags:
+      - lithium
+      preg: avoid
+      how: As prescribed; blood levels are checked.
+      common:
+      - Thirst
+      - Tremor
+      serious:
+      - Toxicity if dehydrated or with some medicines
+      kidney: Kidney function is checked.
+      src:
+      - apa
+      - bnf
   haloperidol:
     generic: Haloperidol
     brands:
@@ -2887,6 +4725,24 @@ medicines:
     watch:
       en: Drink plenty of water; tell the doctor about a rash.
     status: draft
+    clinical:
+      class: Uric acid lowering medicine
+      tags: []
+      dose:
+        mg:
+        - 100
+        - 600
+        day: 900
+      preg: ask
+      how: After food.
+      common:
+      - Rash
+      serious:
+      - Severe skin reactions
+      kidney: The dose depends on kidney function.
+      src:
+      - acr
+      - bnf
   febuxostat:
     generic: Febuxostat
     brands:
@@ -2909,6 +4765,19 @@ medicines:
     watch:
       en: Can cause loose motions; stop and call the doctor if severe.
     status: draft
+    clinical:
+      class: Gout medicine
+      tags:
+      - cyp3a4_substrate
+      preg: ask
+      how: As prescribed.
+      common:
+      - Loose motions
+      serious:
+      - Toxicity in kidney disease or with some antibiotics
+      src:
+      - acr
+      - bnf
   methotrexate:
     generic: Methotrexate
     brands:
@@ -2920,6 +4789,21 @@ medicines:
     watch:
       en: Taken once a WEEK only as told; needs blood tests.
     status: draft
+    clinical:
+      class: Immune-suppressing medicine
+      tags:
+      - methotrexate
+      preg: avoid
+      how: Usually once a WEEK, not every day.
+      common:
+      - Nausea
+      - Mouth ulcers
+      serious:
+      - Liver and blood count problems
+      src:
+      - acr
+      - eular
+      - bnf
   sulfasalazine:
     generic: Sulfasalazine
     brands:
@@ -2998,6 +4882,24 @@ medicines:
     watch:
       en: Can cause dizziness; stand up slowly.
     status: draft
+    clinical:
+      class: Prostate medicine (alpha blocker)
+      tags:
+      - alpha_blocker
+      dose:
+        mg:
+        - 0.2
+        - 0.4
+        day: 0.4
+      how: After the same meal each day.
+      common:
+      - Dizziness on standing
+      serious:
+      - Fainting
+      src:
+      - aua
+      - eau
+      - bnf
   finasteride:
     generic: Finasteride
     brands:
@@ -3097,6 +4999,19 @@ medicines:
     watch:
       en: Do not take with nitrate medicines.
     status: draft
+    clinical:
+      class: Erectile dysfunction medicine
+      tags:
+      - pde5
+      how: As prescribed.
+      common:
+      - Headache
+      - Flushing
+      serious:
+      - Dangerous drop in blood pressure with nitrates
+      src:
+      - bnf
+      - aua
   tadalafil:
     generic: Tadalafil
     brands:
@@ -3108,6 +5023,19 @@ medicines:
     watch:
       en: Do not take with nitrate medicines.
     status: draft
+    clinical:
+      class: Erectile dysfunction and prostate medicine
+      tags:
+      - pde5
+      how: As prescribed.
+      common:
+      - Headache
+      - Back ache
+      serious:
+      - Dangerous drop in blood pressure with nitrates
+      src:
+      - bnf
+      - aua
   progesterone:
     generic: Progesterone
     brands:
@@ -3153,6 +5081,23 @@ medicines:
     watch:
       en: Tell the doctor about any leg swelling or pain.
     status: draft
+    clinical:
+      class: Reduces bleeding
+      tags: []
+      dose:
+        mg:
+        - 500
+        - 1000
+        day: 3000
+      preg: ask
+      how: As prescribed.
+      common:
+      - Nausea
+      serious:
+      - Blood clots
+      src:
+      - bnf
+      - nice
   mefenamic_acid:
     generic: Mefenamic acid
     brands:
@@ -3164,6 +5109,26 @@ medicines:
     watch:
       en: Take after food; can irritate the stomach.
     status: draft
+    clinical:
+      class: NSAID pain reliever
+      tags:
+      - nsaid
+      dup: nsaid
+      dose:
+        mg:
+        - 250
+        - 500
+        day: 1500
+      preg: avoid
+      how: After food.
+      common:
+      - Stomach upset
+      - Loose motions
+      serious:
+      - Stomach bleeding
+      - Kidney problems
+      src:
+      - bnf
   letrozole:
     generic: Letrozole
     brands:
@@ -3197,6 +5162,19 @@ medicines:
     watch:
       en: Used only under a doctor's care.
     status: draft
+    clinical:
+      class: Prostaglandin medicine
+      tags: []
+      preg: avoid
+      how: As prescribed by an obstetrician or gastroenterologist.
+      common:
+      - Loose motions
+      - Cramps
+      serious:
+      - Heavy bleeding, miscarriage
+      src:
+      - who_eml
+      - figo
   oral_contraceptive_pill:
     generic: Oral contraceptive pill
     brands:
@@ -3243,6 +5221,22 @@ medicines:
     watch:
       en: Can cause sleepiness; avoid with high blood pressure unless told.
     status: draft
+    clinical:
+      class: Cold combination
+      tags:
+      - antihistamine
+      - sedating_antihistamine
+      - cns_depressant
+      - decongestant
+      dup: antihistamine
+      preg: ask
+      how: As written on the pack.
+      common:
+      - Sleepiness
+      serious:
+      - Raised blood pressure (decongestant)
+      src:
+      - bnf
   paracetamol_phenylephrine_chlorpheniramine:
     generic: Paracetamol + Phenylephrine + Chlorpheniramine
     brands:
@@ -3255,6 +5249,24 @@ medicines:
     watch:
       en: Can cause sleepiness; do not use extra paracetamol.
     status: draft
+    clinical:
+      class: Cold and flu combination
+      tags:
+      - paracetamol
+      - antihistamine
+      - sedating_antihistamine
+      - cns_depressant
+      - decongestant
+      dup: paracetamol
+      preg: ask
+      how: As written on the pack.
+      common:
+      - Sleepiness
+      - Dry mouth
+      serious:
+      - Raised blood pressure (decongestant)
+      src:
+      - bnf
   xylometazoline_nasal_drops:
     generic: Xylometazoline nasal drops
     brands:

@@ -22,7 +22,8 @@ from typing import Any
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
-from app.casemodel import regress  # noqa: E402
+from app.casemodel import completeness, consistency, regress  # noqa: E402
+from app.casemodel.ledger import Ledger  # noqa: E402
 from app.casemodel.fixture import case_and_report, read_input  # noqa: E402
 from app.casemodel.goldscore import score_case, summarize  # noqa: E402
 from app.casemodel.report import build_report  # noqa: E402
@@ -30,6 +31,8 @@ from app.casemodel.report import build_report  # noqa: E402
 GOLD = BACKEND.parent / "evals" / "gold" / "cases"
 MIN_ACCURACY = 0.98
 MIN_FIELD_ACCURACY = 0.99
+MIN_TYPE_ACCURACY = 0.95
+MIN_COMPLETENESS = 0.95
 
 
 def run(cases_dir: Path = GOLD) -> dict[str, Any]:
@@ -41,6 +44,10 @@ def run(cases_dir: Path = GOLD) -> dict[str, Any]:
         case, source, cross = case_and_report(data)
         report = build_report(case, source_text=source, lang="en", today=date.fromisoformat(data["today"]))
         sc = score_case(exp, report)
+        led = Ledger.load(report.get("ledger") or [])
+        sc.contradictions = [f"{v.code}:{v.detail}" for v in consistency.contradictions(report, case, led)]
+        items = completeness.build_map(report, case, led)
+        sc.map_total, sc.map_missing = len(items), len(completeness.missing(items))
         scores.append(sc)
         del cross
     out = summarize(scores)
@@ -58,6 +65,19 @@ def gate(result: dict[str, Any], regressions_ok: bool) -> list[str]:
         problems.append(
             f"{len(result['hallucinations'])} hallucination(s), e.g. {result['hallucinations'][0]}"
         )
+    comp = result["overall"].get("completeness")
+    if comp is None or comp < MIN_COMPLETENESS:
+        problems.append(f"completeness {comp} is below {MIN_COMPLETENESS}")
+    if result["contradictions"]:
+        problems.append(
+            f"{len(result['contradictions'])} contradiction(s), e.g. {result['contradictions'][0]}"
+        )
+    for name, group in (("case type", result["by_case_type"]), ("case kind", result["by_kind"])):
+        for t, v in group.items():
+            if v["accuracy"] is not None and v["accuracy"] < MIN_TYPE_ACCURACY:
+                problems.append(f"{name} {t}: accuracy {v['accuracy']} is below {MIN_TYPE_ACCURACY}")
+            if v["completeness"] is not None and v["completeness"] < MIN_COMPLETENESS:
+                problems.append(f"{name} {t}: completeness {v['completeness']} is below {MIN_COMPLETENESS}")
     if not regressions_ok:
         problems.append("a regression case fails")
     for key in ("lab_range_status_accuracy", "medicine_purpose_accuracy"):
@@ -78,7 +98,8 @@ def main() -> int:
     result["regressions"] = {"cases": len(regs), "passed": sum(1 for r in regs if r.ok)}
     o = result["overall"]
     print(
-        f"{result['cases']} gold cases   accuracy {o['accuracy']}   coverage {o['coverage']}   "
+        f"{result['cases']} gold cases   accuracy {o['accuracy']}   completeness {o['completeness']}   "
+        f"contradictions {o['contradictions']}   "
         f"hallucinations {len(result['hallucinations'])}   {result['seconds_per_case']}s/case"
     )
     for f, v in o["fields"].items():
