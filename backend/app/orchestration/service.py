@@ -1029,7 +1029,7 @@ class OrchestrationService:
             _dump(evidence),
         )
         if evidence.status != "ok":
-            if evidence.reason_code not in PHOTO_FAULT_CODES and not any(p.has_text_layer for p in ocr.pages):
+            if evidence.reason_code not in PHOTO_FAULT_CODES and ocr.unreadable_reason == "unreadable":
                 # The READING failed (time, provider, bad model answer), not the photo: it must never be called unclear.
                 return ocr.model_copy(update={"extractor": f"{ocr.extractor}{READ_FAILED_MARK}"})
             if evidence.reason_code == "image_quality_poor" and not any(p.has_text_layer for p in ocr.pages):
