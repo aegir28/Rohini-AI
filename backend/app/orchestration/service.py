@@ -167,7 +167,7 @@ def image_repair_enabled() -> bool:
 
 
 COLLECT_CLOSE_MARGIN_SECONDS = (
-    10.0  # the collect stage keeps this much of its own timeout to close the roster
+    25.0  # the collect stage keeps this much of its own timeout to close the roster (slow database on the free plan)
 )
 MAX_SIMPLIFY_SECTIONS = 6  # sections rewritten per report: bounds the extra model calls
 SIMPLIFY_BATCH_ITEMS = 25  # items per rewrite request, so one answer never exceeds the output limit
@@ -1920,12 +1920,10 @@ class OrchestrationService:
                 ),
             ),
         )
-        pending = [
-            sel
-            for sel in routing.plan.selected
-            if await self._store.get_artifact(run.id, "specialist", sel.specialist) is None
-            and self._is_relevant(sel)
-        ]
+        # One query for all stored results (not one round-trip per specialist: on a slow database, 51 sequential reads
+        # alone could push this stage past its timeout).
+        stored = {a.key for a in await self._store.list_artifacts(run.id, "specialist")}
+        pending = [sel for sel in routing.plan.selected if sel.specialist not in stored and self._is_relevant(sel)]
         if pending and self._policy.specialists.background_retry_rounds:
             try:
                 async with asyncio.timeout(max(0.0, window_end - time.monotonic())):
@@ -1935,8 +1933,9 @@ class OrchestrationService:
             ):  # hard stop at the window: what is still missing is recorded below, never invented
                 logger.warning("specialist_recovery_window_closed run=%s pending=%d", run.id, len(pending))
         ok = unavailable = 0
+        latest = {a.key: a for a in await self._store.list_artifacts(run.id, "specialist")}
         for sel in routing.plan.selected:
-            art = await self._store.get_artifact(run.id, "specialist", sel.specialist)
+            art = latest.get(sel.specialist)
             if art is None:  # never ran (cancelled, n8n lost it): recorded as unavailable, not invented
                 await self._save(
                     run,

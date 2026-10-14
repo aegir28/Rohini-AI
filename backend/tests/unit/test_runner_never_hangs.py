@@ -284,3 +284,32 @@ async def test_slow_specialists_are_cut_first_and_step_b_verification_and_questi
     steps = await rig.store.step_statuses(rig.run_id)
     for stage in ("evidence_verification", "interim_review", "interim_comparison", "personalized_questions"):
         assert steps[stage][0] in ("done", "warning"), (stage, steps[stage])
+
+
+async def test_collect_survives_a_slow_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    """SEVO-REG-STUCK-004 (live, case AC-J4XT): on the free plan's slow database, reading the 51 specialist results one
+    round-trip at a time pushed specialist_collect past its timeout and the run stopped before step B and the questions.
+    The stage must read them in one query."""
+    from app.orchestration import service as service_module
+
+    real = service_module.resolved
+
+    def short_collect(stage, policy):  # type: ignore[no-untyped-def]
+        retries, backoff, timeout = real(stage, policy)
+        return (retries, backoff, 30) if stage.id == "specialist_collect" else (retries, backoff, timeout)
+
+    monkeypatch.setattr(service_module, "resolved", short_collect)
+    rig = await _rig()
+    real_get = rig.store.get_artifact
+
+    async def slow_get(run_id: uuid.UUID, kind: str, key: str = "-") -> object:
+        if kind == "specialist":
+            await asyncio.sleep(1.0)  # 51 of these one after another would take far longer than the stage may
+        return await real_get(run_id, kind, key)
+
+    monkeypatch.setattr(rig.store, "get_artifact", slow_get)
+    status, _ = await _drive(rig, deadline=240.0)
+    steps = await rig.store.step_statuses(rig.run_id)
+    assert steps["specialist_collect"][0] in ("done", "warning"), steps["specialist_collect"]
+    assert steps["personalized_questions"][0] in ("done", "warning", "skipped"), steps["personalized_questions"]
+    assert status in ("complete", "partial") and await _has_report(rig)
