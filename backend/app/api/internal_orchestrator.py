@@ -12,6 +12,7 @@ import uuid
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
 
 from app.core.config import Settings
 from app.core.errors import AppError
@@ -138,12 +139,17 @@ async def begin(run_id: uuid.UUID, body: BeginRequest, service: ServiceDep) -> B
         raise _raise(exc) from None
 
 
-@router.post("/runs/{run_id}/stages/{stage_id}")
-async def run_stage(run_id: uuid.UUID, stage_id: str, service: ServiceDep) -> StageResult:
+@router.post("/runs/{run_id}/stages/{stage_id}", response_model=StageResult)
+async def run_stage(run_id: uuid.UUID, stage_id: str, service: ServiceDep) -> StageResult | JSONResponse:
+    """A stage that FAILED is not a 200 (n8n showed "Success" for failed stages and no report ever came).
+    The body is still the stage result. 422 = final (never retried by n8n), 503 = retryable."""
     try:
-        return await service.run_stage(run_id, stage_id)
+        result = await service.run_stage(run_id, stage_id)
     except StageError as exc:
         raise _raise(exc) from None
+    if result.status == "failed":
+        return JSONResponse(result.model_dump(mode="json"), status_code=503 if result.retryable else 422)
+    return result
 
 
 @router.post("/runs/{run_id}/stages/{stage_id}/skip")

@@ -152,6 +152,42 @@ class AnalysisStarter:
             ) from None
         return run_id, True
 
+    async def recover_failed_runs(self, max_age_hours: int = 72) -> int:
+        """Give every person whose first review FAILED (and who has had nothing since) a fresh review. One per failed run
+        (the idempotency key names it), so it is never repeated. Returns how many were started."""
+        started = 0
+        definition = self._wf.get("case_analysis")
+        for failed_id, case_id, owner in await self._store.failed_runs_to_recover(max_age_hours):
+            run_id, created = await self._store.create_run(
+                owner,
+                case_id,
+                f"auto-recover-{failed_id}",
+                definition.id,
+                definition.stage_ids,
+                definition.version,
+            )
+            if not created:
+                continue
+            try:
+                await self._n8n.start(
+                    OrchestrationStart(
+                        schema_version="orchestration_start.v1",
+                        run_id=str(run_id),
+                        case_id=str(case_id),
+                        workflow=definition.id,
+                        resume=False,
+                    )
+                )
+                started += 1
+            except OrchestratorUnavailableError:
+                await self._store.finish_run(
+                    run_id,
+                    "failed",
+                    {"code": "orchestrator_unavailable", "title": "Not started", "body": ""},
+                    [],
+                )
+        return started
+
     async def _baseline(self, conn: Any, user_id: uuid.UUID, case_id: uuid.UUID) -> Any:
         return (
             await conn.execute(
@@ -292,13 +328,15 @@ class AnalysisStarter:
                     {"c": case_id, "o": user.user_id},
                 )
             ).all()
+        # An absent value is left OUT, never null: the wire models reject an explicit null (this answered 500 for every
+        # case whose review had no note, in the live logs).
         return [
             {
                 "version": n,
                 "run_id": str(r[0]),
-                "created_at": r[1].isoformat() if r[1] else None,
+                **({"created_at": r[1].isoformat()} if r[1] else {}),
                 "mode": r[3] or "first",
-                "note": r[4],
+                **({"note": r[4]} if r[4] else {}),
             }
             for n, r in enumerate(rows, start=1)
         ]

@@ -160,11 +160,14 @@ def create_app(
         async def reference_sync() -> int:
             return await sync_library(db, embedder, library)
 
-    if settings.n8n_enabled and database is not None and settings.n8n_hmac_secret is not None:
+    runner: Any = None
+    local = settings.orchestrator == "local"
+    if database is not None and (local or (settings.n8n_enabled and settings.n8n_hmac_secret is not None)):
         from app.agents.registry import SpecialtyRegistry
         from app.docintel.ocr import build_text_extractor
         from app.orchestration.n8n_client import HttpN8nClient
-        from app.orchestration.policy import OrchestrationPolicy
+        from app.orchestration.policy import OrchestrationPolicy, with_overrides
+        from app.orchestration.runner import LocalRunner, RunnerConfig, RunnerStarter
         from app.orchestration.service import OrchestrationService
         from app.orchestration.starter import AnalysisStarter
         from app.orchestration.store import PostgresOrchestrationStore
@@ -178,14 +181,32 @@ def create_app(
             store,
             ai_gateway,
             registry,
-            OrchestrationPolicy.from_file(),
+            with_overrides(
+                OrchestrationPolicy.from_file(),
+                item_timeout=settings.specialist_item_timeout_seconds,
+                stage_budget=settings.specialist_stage_budget_seconds,
+                interim_review=settings.interim_review_budget_seconds,
+                report_simplify=settings.report_simplify_budget_seconds,
+            ),
             SignalExtractor.from_file(),
             workflow_defs,
             storage=storage,
             text_extractor=build_text_extractor(settings.ocr_engine, settings.ocr_min_confidence),
             **reference_kwargs,
         )
-        if settings.n8n_webhook_url is not None:
+        if local:
+            runner = LocalRunner(
+                orchestration,
+                store,
+                RunnerConfig(
+                    hard_deadline_seconds=float(settings.run_hard_deadline_seconds),
+                    watchdog_stall_seconds=float(settings.watchdog_stall_seconds),
+                    watchdog_interval_seconds=float(settings.watchdog_interval_seconds),
+                ),
+            )
+            analysis_starter = AnalysisStarter(database, store, RunnerStarter(runner), workflow_defs)
+            runner.set_recovery(analysis_starter.recover_failed_runs)
+        elif settings.n8n_webhook_url is not None and settings.n8n_hmac_secret is not None:
             analysis_starter = AnalysisStarter(
                 database,
                 store,
@@ -204,7 +225,11 @@ def create_app(
         if reference_sync is not None:
             await reference_sync()  # idempotent; a failure stops startup rather than serving without evidence
         task = asyncio.create_task(worker.run_forever(stop)) if worker is not None else None
+        if runner is not None:
+            runner.start_watchdog()  # also resumes or finalises runs a restart left behind
         yield
+        if runner is not None:
+            await runner.stop_watchdog()
         if task is not None:
             stop.set()
             task.cancel()  # a run in progress is handed back by the worker's cancellation path

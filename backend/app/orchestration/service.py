@@ -193,7 +193,9 @@ MAX_DOC_BYTES = 15 * 1024 * 1024
 QUESTIONS_MAX_OUTPUT_TOKENS = 3000
 MAX_PAGE_CHARS = 6000
 MAX_DOC_CHARS = 24000
-MAX_PARALLEL_IMAGES = 3
+MAX_PARALLEL_IMAGES = 8
+MAX_PARALLEL_FILES = 4  # documents with no model call (text layer, OCR) are read at the same time too
+FINALIZE_REPORT_SECONDS = 30  # the case report built at the deadline gets this long, no more
 MIN_QUESTIONS = 3  # fewer journey questions than this and the question model tops the set up
 MAX_PARALLEL_EXTRACTIONS = 3  # documents read for facts at the same time (independent calls)
 PARTIAL_READ = (
@@ -294,6 +296,8 @@ class OrchestrationService:
         ] = []  # (run, stage, status, ms): numbers and codes only
         self._stage_locks: dict[tuple[uuid.UUID, str], list[Any]] = {}  # (lock, callers) per running stage
         self._fanout_started: dict[tuple[uuid.UUID, str], float] = {}
+        # run id -> the monotonic time by which the run must be finished (set by the runner; None = no deadline)
+        self._deadlines: dict[uuid.UUID, float] = {}
         self._extractor, self._storage, self._prompts = extractor, storage, prompts or PromptStore()
         if unknown := registry.unknown_signals(extractor.signal_names):
             # A trigger on a signal nobody produces would silently never select its specialist.
@@ -331,6 +335,58 @@ class OrchestrationService:
             return self._wf.get(run.definition)
         except WorkflowConfigError:
             raise StageError("workflow_unknown") from None
+
+    # ═══ the hard deadline of a run ═════════════════════════════════════════════════════════════════
+    def set_deadline(self, run_id: uuid.UUID, at: float | None) -> None:
+        if at is None:
+            self._deadlines.pop(run_id, None)
+        else:
+            self._deadlines[run_id] = at
+
+    def time_left(self, run_id: uuid.UUID) -> float | None:
+        """Seconds until the run's hard deadline (never negative), or None when it has none."""
+        at = self._deadlines.get(run_id)
+        return None if at is None else max(0.0, at - time.monotonic())
+
+    async def record_stage_timeout(self, run_id: uuid.UUID, stage_id: str) -> StageResult:
+        """A stage that ran out of its time: failed (or a warning when it is not critical), never left "running"."""
+        run = await self._run(run_id)
+        spec = (await self._definition(run)).stage(stage_id)
+        logger.error("stage_timeout run=%s stage=%s", run_id, stage_id)
+        return await self._failed(run_id, stage_id, spec.critical, "stage_timeout", False)
+
+    async def finalize(self, run_id: uuid.UUID, reason: str) -> FinishResult:
+        """End a run NO MATTER WHAT it was doing: stages still marked running are closed, the case report is built from
+        what is complete and verified when none exists yet, and the run is finished (`partial` when a report exists).
+        Used at the hard deadline, by the watchdog, and after a stage that cannot go on."""
+        run = await self._run(run_id)
+        wf = await self._definition(run)
+        steps = await self._store.step_statuses(run_id)
+        for stage in wf.stages:
+            if steps.get(stage.id, ("pending", None, None))[0] == "running":
+                await self._store.set_step(
+                    run_id,
+                    stage.id,
+                    "failed" if stage.critical else "warning",
+                    note=reason,
+                    error_code=reason,
+                )
+        have = await self._store.get_artifact(run_id, "case_report")
+        context = await self._store.get_artifact(run_id, "case_context")
+        if have is None and context is not None and run.definition == "case_analysis":
+            self.set_deadline(run_id, None)  # the report itself still gets its own short, bounded time
+            try:
+                async with asyncio.timeout(FINALIZE_REPORT_SECONDS):
+                    status, code, counts, set_flags = await self._case_report(run)
+                del status, counts, set_flags
+                await self._store.set_step(run_id, "case_report", "done", note=code)
+            except (
+                Exception
+            ) as exc:  # a report that cannot be built is the only thing that can fail a run now
+                logger.error("finalize report failed run=%s error=%s", run_id, type(exc).__name__)
+        logger.warning("run_finalized run=%s reason=%s", run_id, reason)
+        self._deadlines.pop(run_id, None)
+        return await self.finish(run_id)
 
     async def begin(self, run_id: uuid.UUID, execution_id: str | None = None) -> BeginResult:
         run = await self._run(run_id)
@@ -526,6 +582,11 @@ class OrchestrationService:
                 "title": "The analysis was stopped",
                 "body": "You stopped this analysis. Nothing further was processed.",
             }
+        elif (failed_critical or unfinished) and await self._store.get_artifact(
+            run_id, "case_report"
+        ) is not None:
+            # A stage could not go on, but the report of what is complete and verified exists and is shown.
+            status, failure = "partial", None
         elif failed_critical or unfinished:
             status, failure = (
                 "failed",
@@ -722,13 +783,25 @@ class OrchestrationService:
         share one time budget, so several photos cannot make this stage run past its timeout."""
         out: dict[str, ReadOutcome] = {}
         images: list[DocInfo] = []
+        files: list[DocInfo] = []
         for doc in inputs.documents:
             if await self._store.get_artifact(run.id, TEXT_ARTIFACT, doc.id) is not None:
-                out[doc.id] = "stored"  # idempotent retry
+                out[doc.id] = (
+                    "stored"  # idempotent retry (also what makes a re-analysis reuse the cached reading)
+                )
             elif doc.id in labels:
                 images.append(doc)
             else:
-                out[doc.id] = await self._read_document(run, inputs, doc, extractor, None)
+                files.append(doc)
+        if files:
+            file_gate = asyncio.Semaphore(MAX_PARALLEL_FILES)
+
+            async def read_file(doc: DocInfo) -> tuple[str, ReadOutcome]:
+                async with file_gate:
+                    return doc.id, await self._read_document(run, inputs, doc, extractor, None)
+
+            for doc_id, result in await asyncio.gather(*(read_file(d) for d in files)):
+                out[doc_id] = result
         if images:
             budget = self._policy.timeouts.image_analysis_seconds or None
             gate = asyncio.Semaphore(MAX_PARALLEL_IMAGES)
@@ -778,6 +851,24 @@ class OrchestrationService:
         extractor: TextExtractor,
         image_label: str | None,
     ) -> ReadOutcome:
+        """One document. A bug or bad data in reading ONE document makes that document "read_failed"; it never fails
+        the stage and so never stops the whole review (the other documents and the person's own words still count)."""
+        try:
+            return await self._read_document_inner(run, inputs, doc, extractor, image_label)
+        except (StageError, GatewayError):
+            raise
+        except (ValidationError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+            logger.error("document read failed doc=%s error=%s", doc.id, exception_summary(exc))
+            return ("read_failed", None)
+
+    async def _read_document_inner(
+        self,
+        run: RunRecord,
+        inputs: CaseInputs,
+        doc: DocInfo,
+        extractor: TextExtractor,
+        image_label: str | None,
+    ) -> ReadOutcome:
         try:
             data = await self._storage.read_object(  # type: ignore[union-attr]
                 StoragePath(inputs.owner_user_id, inputs.case_id, uuid.UUID(doc.id)),
@@ -815,15 +906,23 @@ class OrchestrationService:
         text OCR or a transcription found. The structured record is stored as an `image_evidence` artifact. A
         failure is recorded, never raised: the rest of the analysis goes on."""
         stamp = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-        evidence, transcript = await image_evidence.analyze(
-            self._gw,
-            data=data,
-            mime_type=mime,
-            image_id=label,
-            doc_id=doc.id,
-            context=self._ctx(run, "document_text", "image.analysis"),
-            created_at=stamp,
-        )
+        try:
+            evidence, transcript = await image_evidence.analyze(
+                self._gw,
+                data=data,
+                mime_type=mime,
+                image_id=label,
+                doc_id=doc.id,
+                context=self._ctx(run, "document_text", "image.analysis"),
+                created_at=stamp,
+            )
+        except (ValidationError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            # A reading the code could not make safe is a failed reading of that one image, never a failed stage.
+            logger.error("image evidence failed image=%s error=%s", label, exception_summary(exc))
+            evidence = image_evidence.failed(
+                image_id=label, doc_id=doc.id, mime_type=mime, code="image_reading_invalid"
+            )
+            transcript = ""
         await self._store.put_artifact(
             run.id,
             image_evidence.ARTIFACT_KIND,
@@ -1182,15 +1281,21 @@ class OrchestrationService:
             return []
         routing = RoutingArtifact.model_validate(art.payload)
         want = str(spec.params.get("priority", "all"))
-        return [
-            FanoutItem(id=s.specialist, timeout_s=self._item_timeout(s.specialist))
-            for s in routing.plan.selected
-            if want in {"all", s.priority}
-        ]
+        chosen = [s for s in routing.plan.selected if want in {"all", s.priority}]
+        # The specialists the case's own signals point to start FIRST (mandatory before the rest); a deadline can only
+        # ever cut the ones nothing points to.
+        rank = {"mandatory": 0, "recommended": 1, "optional": 2}
+        chosen.sort(key=lambda s: (not self._is_relevant(s), rank.get(str(s.priority), 3)))
+        return [FanoutItem(id=s.specialist, timeout_s=self._item_timeout(s.specialist)) for s in chosen]
 
     def _item_timeout(self, agent_id: str) -> int:
         """What n8n waits for one specialist item: the policy's value, or the agent's own `timeout_s`."""
         return self._policy.specialists.item_timeout_seconds or self._reg.spec(agent_id).timeout_s
+
+    def _bounded(self, run_id: uuid.UUID, seconds: float) -> float:
+        """`seconds`, but never past the run's hard deadline."""
+        left = self.time_left(run_id)
+        return seconds if left is None else max(1.0, min(seconds, left - 2.0))
 
     def _item_budget(self, agent_id: str) -> float:
         """How long the backend itself works on one item: always shorter than what n8n waits, so the item answers
@@ -1225,7 +1330,7 @@ class OrchestrationService:
         # the collect stage waits on this set, so it can never find the artifact missing while the save is pending.
         self._inflight.add(key)
         try:
-            if budget and started - fanout_started > budget:
+            if budget and started - fanout_started > budget and not self._is_relevant(selected):
                 # The fan-out has used its whole time budget: say so, honestly, without a model call.
                 outcome = self._unavailable(agent_id, "stage_time_budget_exceeded")
             else:
@@ -1234,7 +1339,7 @@ class OrchestrationService:
                     selected.specialist,
                     selected.priority,
                     selected.reason,
-                    deadline=started + self._item_budget(agent_id),
+                    deadline=started + self._bounded(run.id, self._item_budget(agent_id)),
                 )
             if await self._store.get_artifact(run.id, "specialist_roster", "-") is not None:
                 # The collect stage already closed the roster (this item outlived its time); the result is dropped
@@ -1589,6 +1694,12 @@ class OrchestrationService:
         for round_no in range(1, pol.background_retry_rounds + 1):
             if not todo or time.monotonic() - started > pol.background_retry_seconds:
                 break
+            left = self.time_left(run.id)
+            if (
+                left is not None
+                and left < pol.background_retry_pause_seconds + pol.min_attempt_window_seconds
+            ):
+                break  # no time for another whole attempt before the run's hard deadline
             if round_no > 1:
                 await self._sleep(pol.background_retry_pause_seconds)
             logger.info("specialist_recovery run=%s round=%d pending=%d", run.id, round_no, len(todo))
@@ -1602,7 +1713,7 @@ class OrchestrationService:
                         sel.specialist,
                         sel.priority,
                         sel.reason,
-                        deadline=time.monotonic() + self._item_budget(sel.specialist),
+                        deadline=time.monotonic() + self._bounded(run.id, self._item_budget(sel.specialist)),
                     )
                     return sel, out
 
@@ -1643,7 +1754,7 @@ class OrchestrationService:
         # is never written off as "not run" while its answer is about to arrive.
         await self._wait_until(
             lambda: not any(r == run.id for r, _ in self._inflight),
-            float(self._policy.specialists.collect_grace_seconds),
+            self._bounded(run.id, float(self._policy.specialists.collect_grace_seconds)),
         )
         pending = [
             sel

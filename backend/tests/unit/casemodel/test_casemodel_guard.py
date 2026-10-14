@@ -85,12 +85,15 @@ def test_missing_ai_badge_is_restored_from_the_entity() -> None:
     assert all(it["badge"] == "ai_observation" for it in out["images"])
 
 
-def test_export_or_print_key_blocks_the_report() -> None:
+def test_export_or_print_key_is_removed_and_never_holds_the_report() -> None:
+    """Speed and stability round: a failed check costs the offending item (logged), not the whole report."""
     case, src, report = _base()
     report["download_url"] = "x"
     out = enforce(report, case, src)
-    assert out["guard"]["status"] == "blocked"
-    assert out["blocked"] is True
+    assert "download_url" not in out
+    assert out["guard"]["status"] == "passed_with_removals"
+    assert out["guard"]["removed"].get("export_key:download_url") == 1
+    assert not out.get("blocked")
 
 
 def test_confident_medicine_name_is_allowed() -> None:

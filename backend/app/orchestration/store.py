@@ -11,6 +11,7 @@ Idempotency lives here: `put_artifact` for an existing (run, kind, key) returns 
 
 import copy
 import json
+import time
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
@@ -148,6 +149,18 @@ class OrchestrationStore(Protocol):
         """The active run n8n execution `execution_id` is driving (error recovery looks it up by this)."""
         ...
 
+    async def failed_runs_to_recover(
+        self, max_age_hours: int
+    ) -> list[tuple[uuid.UUID, uuid.UUID, uuid.UUID]]:
+        """Recent first analyses that FAILED (not cancelled, not refused) with no later run for the case: the person is
+        still waiting for a report. (run id, case id, owner id)."""
+        ...
+
+    async def active_runs(self) -> list[tuple[uuid.UUID, float, float]]:
+        """Every queued or running run as (run id, seconds since anything last happened in it, seconds since it was
+        created). Anything = the run, a step or an artifact changing. The watchdog's only question."""
+        ...
+
 
 # ═══ in-memory (tests, demos) ════════════════════════════════════════════════════════════════════════
 @dataclass(slots=True)
@@ -160,9 +173,16 @@ class _MemRun:
     execution_id: str | None = None
 
 
+_NOT_RECOVERABLE = frozenset({"run_cancelled", "already_running", "orchestrator_unavailable"})
+
+
 class InMemoryOrchestrationStore:
     def __init__(self) -> None:
         self.runs: dict[uuid.UUID, _MemRun] = {}
+        self.touched: dict[
+            uuid.UUID, float
+        ] = {}  # run id -> when anything last happened in it (the watchdog)
+        self.created: dict[uuid.UUID, float] = {}
         self.artifacts: dict[tuple[uuid.UUID, str, str], Artifact] = {}
         self.inputs: dict[uuid.UUID, CaseInputs] = {}  # case id -> inputs (seeded by tests)
         # document id -> (reason, ocr confidence): what the run reported as unreadable
@@ -199,6 +219,7 @@ class InMemoryOrchestrationStore:
             user_note,
         )
         self.runs[run_id] = _MemRun(record, idempotency_key, {s: ("pending", None, None) for s in stage_ids})
+        self.created[run_id] = self.touched[run_id] = time.time()
         return run_id, True
 
     async def copy_artifacts(
@@ -247,6 +268,7 @@ class InMemoryOrchestrationStore:
         error_code: str | None = None,
     ) -> None:
         self.runs[run_id].steps[stage_id] = (status, note, error_code)
+        self.touched[run_id] = time.time()
 
     async def step_statuses(self, run_id: uuid.UUID) -> dict[str, tuple[str, str | None, str | None]]:
         return dict(self.runs[run_id].steps)
@@ -268,6 +290,7 @@ class InMemoryOrchestrationStore:
             raise PermissionError("run_not_active")  # mirrors the RLS policy
         artifact = Artifact(kind, key, schema_version, status, reason_code, copy.deepcopy(payload))
         self.artifacts[(run_id, kind, key)] = artifact
+        self.touched[run_id] = time.time()
         return artifact, True
 
     async def get_artifact(self, run_id: uuid.UUID, kind: str, key: str = "-") -> Artifact | None:
@@ -306,6 +329,31 @@ class InMemoryOrchestrationStore:
 
     async def request_cancel(self, run_id: uuid.UUID) -> None:
         self._set(run_id, cancel_requested=True)
+
+    async def failed_runs_to_recover(
+        self, max_age_hours: int
+    ) -> list[tuple[uuid.UUID, uuid.UUID, uuid.UUID]]:
+        later = {r.record.case_id for r in self.runs.values() if r.record.status != "failed"}
+        return [
+            (rid, r.record.case_id, r.record.owner_user_id)
+            for rid, r in self.runs.items()
+            if r.record.status == "failed"
+            and r.record.definition == "case_analysis"
+            and (r.failure or {}).get("code") not in _NOT_RECOVERABLE
+            and r.record.case_id not in later
+            and not r.key.startswith(
+                "auto-recover-"
+            )  # one fresh review per failed first review, never a loop
+            and time.time() - self.created.get(rid, time.time()) < max_age_hours * 3600
+        ]
+
+    async def active_runs(self) -> list[tuple[uuid.UUID, float, float]]:
+        now = time.time()
+        return [
+            (rid, now - self.touched.get(rid, now), now - self.created.get(rid, now))
+            for rid, r in self.runs.items()
+            if r.record.status in ("queued", "running")
+        ]
 
     async def run_by_execution(self, execution_id: str) -> RunRecord | None:
         return next(
@@ -638,6 +686,44 @@ class PostgresOrchestrationStore:
                 ),
                 {"r": run_id, "s": status, "f": json.dumps(failure) if failure else None, "w": warnings},
             )
+
+    async def failed_runs_to_recover(
+        self, max_age_hours: int
+    ) -> list[tuple[uuid.UUID, uuid.UUID, uuid.UUID]]:
+        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+            rows = (
+                await conn.execute(
+                    text(
+                        "select r.id, r.case_id, r.owner_user_id from public.workflow_runs r"
+                        " where r.status = 'failed' and r.definition = 'case_analysis'"
+                        " and r.created_at > now() - make_interval(hours => :h)"
+                        " and coalesce(r.failure->>'code', '') not in"
+                        "   ('run_cancelled', 'already_running', 'orchestrator_unavailable')"
+                        " and r.idempotency_key not like 'auto-recover-%'"
+                        " and not exists (select 1 from public.workflow_runs x"
+                        "   where x.case_id = r.case_id and x.created_at > r.created_at)"
+                        " order by r.created_at limit 20"
+                    ),
+                    {"h": max_age_hours},
+                )
+            ).all()
+        return [(row[0], row[1], row[2]) for row in rows]
+
+    async def active_runs(self) -> list[tuple[uuid.UUID, float, float]]:
+        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+            rows = (
+                await conn.execute(
+                    text(
+                        "select r.id,"
+                        " extract(epoch from (now() - greatest(r.updated_at,"
+                        "   coalesce((select max(s.updated_at) from public.workflow_steps s where s.run_id = r.id), r.updated_at),"
+                        "   coalesce((select max(a.created_at) from public.analysis_artifacts a where a.run_id = r.id), r.updated_at)))),"
+                        " extract(epoch from (now() - r.created_at))"
+                        " from public.workflow_runs r where r.status in ('queued', 'running')"
+                    )
+                )
+            ).all()
+        return [(row[0], float(row[1]), float(row[2])) for row in rows]
 
     async def request_cancel(self, run_id: uuid.UUID) -> None:
         async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:

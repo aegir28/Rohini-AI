@@ -6,6 +6,8 @@
 # retry/timeout overrides also live there; the values below are the defaults. Nothing here names a specialty.
 version: 1
 
+# Speed and stability round: the whole run has a hard deadline of 4 min 30 s (ADVISORAI_RUN_HARD_DEADLINE_SECONDS) after which it is
+# finalised from what is complete and verified; the budgets below add up to well inside it.
 reading:
   # Reading level of the patient report (Flesch-Kincaid grade of its prose; about 5th-6th class is the aim, a little
   # above it is allowed because necessary medical words add syllables). If the report is still above this after
@@ -45,13 +47,18 @@ specialists:
   # 15 s, 30 s (at most 2 more rounds) and only while a whole 45 s attempt still fits; it is stored only when the
   # retries are used up. The fan-out as a whole gets 900 s (51 items in waves of max_parallel_agents; shortened from 1200 s to make room for the Interim Doctor's two stages inside n8n's execution limit): items that would start later are recorded
   # `stage_time_budget_exceeded` (no model call) so the run ends well inside n8n's 3600 s execution limit.
-  item_timeout_seconds: 300
-  item_deadline_margin_seconds: 20
+  item_timeout_seconds: 60
+  item_deadline_margin_seconds: 10
   max_transient_retries: 2
-  transient_backoff_seconds: 15
-  min_attempt_window_seconds: 45
-  collect_grace_seconds: 60
-  stage_time_budget_seconds: 900
+  transient_backoff_seconds: 8
+  min_attempt_window_seconds: 25
+  collect_grace_seconds: 10
+  # A relevant specialist that still failed is tried once more, briefly, and only while the run's own deadline leaves room for
+  # a whole attempt (it used to retry for up to 7 minutes: longer than the run is allowed to last).
+  background_retry_rounds: 1
+  background_retry_pause_seconds: 5
+  background_retry_seconds: 20
+  stage_time_budget_seconds: 90
 
 conditions:
   # Run a second, deeper verification pass when verification found at least this many contradicted claims.
@@ -69,13 +76,13 @@ retry:
   backoff_seconds: 5
 
 timeouts:
-  stage_seconds: 180
+  stage_seconds: 90
   agent_seconds: 120
   # Time budgets inside the two stages that make several model calls (each stage's own timeout is set in
   # registry/workflows.yaml and must be larger). When a budget is used up the stage stops launching model calls and
   # finishes with what it has: the review carries unreviewed claims by its deterministic fallback; the report keeps
   # its original wording for sections not yet rewritten.
-  interim_review_seconds: 360
-  report_simplify_seconds: 240
+  interim_review_seconds: 40
+  report_simplify_seconds: 25
   # Reading uploaded images (concurrently, inside document_text). Must be shorter than that stage's timeout.
-  image_analysis_seconds: 120
+  image_analysis_seconds: 80

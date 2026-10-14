@@ -108,8 +108,14 @@ class Settings(BaseSettings):
     ai_reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "medium"
     # Speed knobs, both "medium" (today's behaviour) until the owner lowers them. Only these two call groups
     # may go lower than medium; the Interim Doctor stays "high" (see app/ai/reasoning.py).
-    ai_reasoning_effort_specialist: Literal["low", "medium", "high"] = "medium"
-    ai_reasoning_effort_translate: Literal["low", "medium", "high"] = "medium"
+    # Owner-lowered effort for three call groups (see app/ai/reasoning.py): the 51 specialists, the report
+    # translation and
+    # the reading/extraction steps run at LOW by default (speed and stability round); the Interim Doctor's
+    # comparison
+    # stays HIGH and its independent analysis MEDIUM. Set any of them to "medium" to put it back.
+    ai_reasoning_effort_specialist: Literal["low", "medium", "high"] = "low"
+    ai_reasoning_effort_translate: Literal["low", "medium", "high"] = "low"
+    ai_reasoning_effort_extract: Literal["low", "medium", "high"] = "low"
     # Per-role model ids (the one place a deployment names a model). Unset = the registry route for the task.
     # FINAL: reviewer, report, second-opinion. EXTRACT: extraction, verification, questions. VISION: images.
     # SPECIALIST: the specialist agents. ROUTER: routing aids. Each must be an enabled registry model of the
@@ -140,6 +146,26 @@ class Settings(BaseSettings):
     llm_model_router: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_ROUTER", "ADVISORAI_LLM_MODEL_ROUTER")
     )
+    # How an analysis run is driven. `local`: by this backend (parallel stages, hard deadline, watchdog; no
+    # n8n call per
+    # stage). `n8n`: by the n8n master workflow, as before. The stage graph and every handler are the same.
+    orchestrator: Literal["local", "n8n"] = Field(
+        default="local", validation_alias=AliasChoices("ORCHESTRATOR", "ADVISORAI_ORCHESTRATOR")
+    )
+    # The whole run, from start to the finalised report: nothing runs longer (4 min 30 s). A run with no
+    # progress for
+    # `watchdog_stall_seconds` is resumed once or finalised by the watchdog, which looks every
+    # `watchdog_interval_seconds`.
+    run_hard_deadline_seconds: int = Field(default=270, ge=60, le=900)
+    watchdog_stall_seconds: int = Field(default=120, ge=30, le=900)
+    watchdog_interval_seconds: int = Field(default=20, ge=5, le=120)
+    # Time budgets (seconds) that override registry/orchestration.yaml when set: the one specialist item,
+    # the whole
+    # fan-out, the Interim Doctor's batched review and the report rewrites.
+    specialist_item_timeout_seconds: int | None = Field(default=None, ge=30, le=300)
+    specialist_stage_budget_seconds: int | None = Field(default=None, ge=30, le=600)
+    interim_review_budget_seconds: int | None = Field(default=None, ge=10, le=300)
+    report_simplify_budget_seconds: int | None = Field(default=None, ge=10, le=300)
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend
     # environment only, read from the unprefixed GEMINI_API_KEY / GEMINI_MODEL. The model is NOT chosen here:
     # the registry routes it and prices it; GEMINI_MODEL must equal that registry model or no call is sent.

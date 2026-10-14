@@ -95,3 +95,89 @@ removes. Expected for the same case: specialists 415 s to about 120 s (two waves
 and every other stage lose database time, `case_report` 29 s to about 0 s. Together roughly 23 min to roughly 14 to 16 min
 with the models unchanged; lowering the specialist effort and using a smaller specialist model reduce it further. Run
 SEVO-SYN-ACC-001 once after deploying and compare `stage_timing` with the table above.
+
+---
+
+# Round 10: stuck reviews and the 5-minute target
+
+## Why reports never appeared (root causes, found in the Render logs and reproduced in tests)
+
+1. **Prescription photos crashed the stage.** `image_evidence._prescription` passed `None` for unread optional fields
+   (strength, frequency, days, patient name, date) to strict wire models, which reject explicit nulls. The
+   `ValidationError` failed `document_text` after 100+ s of work. n8n still showed green because the backend answered
+   200 with `status=failed`. Fixed (`_present()` helper) and contained: one unreadable image can no longer fail the stage
+   (`image_reading_invalid`, logged for the admin). Tests: `test_stuck_run_root_cause.py`.
+2. **`report-versions` returned 500** for the same reason (`None` `created_at` / `note`). Fixed.
+3. **A held report was never released.** The safety guard blocked the entire report for a leftover export key, and
+   `finish` returned `failed` if any critical stage failed even when a report existed. Now the key is removed and logged,
+   and a run with a report is `partial`, never `failed`.
+4. **Nothing bounded the run.** Background retries, waits and stage timeouts were each bounded but their sum was not;
+   a run could sit at one stage for ever.
+
+## What now makes hanging impossible (`orchestration/runner.py`)
+
+- The orchestration runs **inside the backend** (`ADVISORAI_ORCHESTRATOR=local`, default). A run has a **hard deadline of
+  270 s** (`ADVISORAI_RUN_HARD_DEADLINE_SECONDS`); at that point `finalize` builds the case report from the verified
+  facts (30 s cap) and finishes. Every retry loop is bounded by count and by the time left. A checker that fails removes
+  the item (logged), it does not hold the report.
+- **Watchdog**: a run with no progress for 120 s (`ADVISORAI_WATCHDOG_STALL_SECONDS`) is resumed once, then finalised;
+  logged as `watchdog_resumed` / `watchdog_finalised` in the admin quality log. Failed first reviews of the last 72 h
+  with no newer run are re-run once automatically after the deploy (this covers case AC-XRGU and the others).
+- The internal stage API answers **422/503** when a stage fails (visible in n8n if `ORCHESTRATOR=n8n` is used).
+- Tests: `test_runner_never_hangs.py` (normal run, a hanging stage, all 51 specialists failing, budget exhausted, checker
+  failing, watchdog, failed stage not 200, all features still present).
+
+## Budgets (defaults, all env vars)
+
+| Step | Budget | Setting |
+| --- | ---: | --- |
+| each specialist | 60 s | `ADVISORAI_SPECIALIST_ITEM_TIMEOUT_SECONDS` (registry `item_timeout`) |
+| 51 specialists, all at once (26 at a time) | 90 s; only clearly unrelated ones can be skipped, relevant ones are started first | `..._SPECIALIST_STAGE_BUDGET_SECONDS` |
+| Interim Doctor A | parallel with the specialists (no longer waits) | workflow graph |
+| Interim Doctor B | 40-60 s | `..._INTERIM_REVIEW_BUDGET_SECONDS` |
+| report build, checks, translation | 25-30 s | `..._REPORT_SIMPLIFY_BUDGET_SECONDS` |
+| whole run | 270 s | `ADVISORAI_RUN_HARD_DEADLINE_SECONDS` |
+
+## Speed changes
+
+- No n8n hop and no per-stage database floor: stages run in one process, the 22 s code-only stages are gone, stages run
+  as a dependency graph (Interim A, evidence and the 51 specialists run together).
+- Documents: non-image files are read in parallel (4 at a time), images 8 at a time.
+- Reasoning effort: `low` for specialists, extraction and translation (`ADVISORAI_AI_REASONING_EFFORT_SPECIALIST/_TRANSLATE/_EXTRACT`),
+  `high` for Interim Doctor B only; Interim A is `medium`.
+- Re-analysis reuses the stored document readings and facts (quick re-analysis), so it does not read the files again.
+- Progressive results: the case report (symptoms, prescription, tests, possible conditions, questions) is built from the
+  case itself right after the interim assessment and is served by `GET /analysis/{run}/case-report` while the
+  specialists are still running.
+
+## Honest accuracy statement
+
+- Offline (scripted model): gold set, regressions and case-model checks are unchanged (see PROGRESS.md for the figures).
+- **Live accuracy for `low` effort has not been measured**: there is no API key in the build environment. Run the gold set
+  with the live model once (`backend/scripts/gold_eval.py --gate` with a key), and if any score drops set
+  `ADVISORAI_AI_REASONING_EFFORT_SPECIALIST=medium`. Nothing was lowered silently.
+- Models: `registry/models.yaml` has only `gpt-6-luna`. No faster model is registered, so `LLM_MODEL_EXTRACT` and
+  `LLM_MODEL_SPECIALIST` stay `gpt-6-luna`. Options to add if you want a faster tier: a smaller "mini" model of the same
+  OpenAI family, or a fast Gemini Flash-class model; add it to `models.yaml` with the prices from the provider's own
+  price page (none are invented here), point the two env vars at it, and run the gold set before keeping it.
+
+## Timed scripted end-to-end run
+
+Scripted model, all 51 specialists + Interim Doctor + case report, `LocalRunner` end to end on the test rig case: **3.8 s,
+status `complete`**. (The rig uses one fixed synthetic case, not SEVO-SYN-ACC-001 or the fever case separately; the report
+builder for those two is covered by the case-model tests.) Scripted models answer instantly, so this is platform overhead
+only; the live total depends on the model and needs a key to measure.
+
+## Infrastructure answers
+
+- **Render**: the free instance (0.1 CPU share, 512 MB, sleeps after 15 min, 30-60 s cold start) cannot reliably hold 26
+  parallel calls plus the case-building code and a watchdog; a cold start alone eats a fifth of the budget. For the
+  5-minute target use at least **Starter** (always on, 0.5 CPU, 512 MB); **Standard** (1 CPU, 2 GB) is the comfortable
+  choice. The work is waiting on the provider, so CPU matters mostly for case building and PDF.
+- **n8n cloud trial**: when the trial ends the account is downgraded/locked and workflow executions stop, so with n8n in
+  the loop **no review would start**. That is why the backend now runs the orchestration itself: **recommended: leave
+  `ADVISORAI_ORCHESTRATOR=local`; n8n is not needed**. `ORCHESTRATOR=n8n` stays available (paid n8n or self-hosted on
+  Render) but is not required and adds the per-stage hop delay.
+- **OpenAI 429s**: the Render logs of the last runs contain no 429 / rate-limit lines; the account limits were not what
+  slowed the runs. The gateway still pauses on 429 using the provider's Retry-After. With 26 parallel calls a low usage
+  tier may start to throttle; check the OpenAI usage tier if `rate_limited` ever appears in the admin log.

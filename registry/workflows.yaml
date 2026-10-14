@@ -32,21 +32,21 @@ workflows:
     description: "Prepare a person's case for a second-opinion visit: documents, facts, specialist perspectives, evidence, review, report."
     stages:
       - {id: intake_safety, kind: single, handler: intake_safety, critical: true}
-      - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 240}
+      - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 100}
       - {id: vision_ocr, kind: single, handler: vision_ocr, critical: false, when: needs_ocr, depends_on: [document_text]}
       - {id: fact_extraction, kind: single, handler: fact_extraction, critical: true, uses_model: true, depends_on: [document_text]}
       - {id: case_structuring, kind: single, handler: case_structuring, critical: true, flags: [missing_info_branch], depends_on: [fact_extraction]}
       - {id: evidence_retrieval, kind: single, handler: evidence_retrieval, critical: false, depends_on: [case_structuring]}
       - {id: interim_assessment, kind: single, handler: interim_assessment, critical: false, uses_model: true, depends_on: [case_structuring]}  # PASS A: the Interim Doctor's own view, from the case alone, BEFORE any specialist runs
       - {id: routing, kind: single, handler: routing, critical: true, depends_on: [case_structuring]}
-      - {id: specialist_fanout, kind: fanout, handler: specialist_fanout, critical: true, uses_model: true, depends_on: [routing, evidence_retrieval, interim_assessment], params: {priority: all}}
-      - {id: specialist_collect, kind: single, handler: specialist_collect, critical: true, flags: [enough_specialists], timeout_seconds: 900, depends_on: [specialist_fanout]}
+      - {id: specialist_fanout, kind: fanout, handler: specialist_fanout, critical: true, uses_model: true, depends_on: [routing, evidence_retrieval], params: {priority: all}}  # the Interim Doctor's independent analysis (interim_assessment) runs AT THE SAME TIME as the specialists: it needs none of their output
+      - {id: specialist_collect, kind: single, handler: specialist_collect, critical: true, flags: [enough_specialists], timeout_seconds: 75, depends_on: [specialist_fanout]}
       - {id: evidence_verification, kind: single, handler: evidence_verification, critical: true, uses_model: true, flags: [extra_verification], depends_on: [specialist_collect]}
       - {id: cross_review, kind: single, handler: cross_review, critical: false, when: enough_specialists, flags: [escalate_review], depends_on: [evidence_verification]}
-      - {id: interim_review, kind: single, handler: interim_review, critical: false, uses_model: true, timeout_seconds: 420, depends_on: [evidence_verification]}  # own bounded time: batched review inside timeouts.interim_review_seconds
+      - {id: interim_review, kind: single, handler: interim_review, critical: false, uses_model: true, timeout_seconds: 60, depends_on: [evidence_verification]}  # own bounded time: batched review inside timeouts.interim_review_seconds
       - {id: interim_comparison, kind: single, handler: interim_comparison, critical: false, uses_model: true, depends_on: [interim_review, interim_assessment]}  # PASS B: own view vs every specialist's record
       - {id: personalized_questions, kind: single, handler: personalized_questions, critical: false, uses_model: true, depends_on: [interim_comparison]}
-      - {id: final_report, kind: single, handler: final_report, critical: true, uses_model: true, timeout_seconds: 420, depends_on: [personalized_questions]}  # own bounded time: section rewrites inside timeouts.report_simplify_seconds
+      - {id: final_report, kind: single, handler: final_report, critical: true, uses_model: true, timeout_seconds: 45, depends_on: [personalized_questions]}  # own bounded time: section rewrites inside timeouts.report_simplify_seconds
       - {id: case_report, kind: single, handler: case_report, critical: false, depends_on: [final_report]}  # code only: the case model, rule engine, chart specs, safety guard (SEVOAI_CASE_REPORT)
 
   # The second-opinion run: the second doctor's document goes through the same intake, reading, fact and structuring
@@ -60,7 +60,7 @@ workflows:
     description: "Compare a second doctor's document with the first analysis: agreement, difference, new information, change, open items. No winner."
     stages:
       - {id: intake_safety, kind: single, handler: intake_safety, critical: true}
-      - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 240}
+      - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 100}
       - {id: vision_ocr, kind: single, handler: vision_ocr, critical: false, when: needs_ocr, depends_on: [document_text]}
       - {id: fact_extraction, kind: single, handler: fact_extraction, critical: true, uses_model: true, depends_on: [document_text]}
       - {id: case_structuring, kind: single, handler: case_structuring, critical: true, depends_on: [fact_extraction]}

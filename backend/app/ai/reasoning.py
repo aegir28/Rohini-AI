@@ -41,7 +41,8 @@ TASK_FLOOR: dict[str, str] = {
 # A narrower rule for one call purpose wins when it is higher: the Interim Doctor's reconciliation
 # is the hardest step.
 PURPOSE_FLOOR: dict[str, str] = {
-    "review.interim_assessment": "high",
+    # the independent analysis (pass A) is "medium"; only the comparison (pass B) is "high"
+    "review.interim_assessment": "medium",
     "review.interim_comparison": "high",
 }
 # Reasoning tokens are billed and counted against the output budget, so a critical call gets
@@ -65,7 +66,15 @@ def effective_effort(
     group on purpose (`lowered`, keyed "specialist" or "translate", values low|medium|high)."""
     if lowered:
         # The Interim Doctor's steps are never in these two groups, so they always keep their "high" floor.
-        key = "specialist" if task == "specialist" else "translate" if purpose == "report.translate" else None
+        key = (
+            "specialist"
+            if task == "specialist"
+            else "translate"
+            if purpose == "report.translate"
+            else "extract"
+            if task in ("extraction", "questions")
+            else None
+        )
         if key and lowered.get(key) in ("low", "medium", "high"):
             return lowered[key]
     base = configured if configured in RANK else MAIN_EFFORT

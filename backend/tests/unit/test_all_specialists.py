@@ -24,6 +24,7 @@ from app.agents.validate import (
 from app.ai.types import ModelRequest, ProviderUnavailableError
 from app.orchestration.contracts import CaseContext, RunSummary, SpecialistArtifact
 from app.orchestration.policy import Specialists
+from app.orchestration.service import REVIEW_ALL_REASON
 from app.schemas.cross_review import CrossReviewData
 from app.schemas.report import PatientReport
 from tests.orch_support import F_LAB, F_MED, Rig, drive, make_rig, specialist_json
@@ -187,7 +188,13 @@ async def test_all_51_are_planned_for_a_case_and_each_is_its_own_work_item_withi
     assert routing is not None
     assert [s["specialist"] for s in routing.payload["plan"]["selected"]] == IDS
     plan = await state.rig.service.fanout_plan(state.rig.run_id, "specialist_fanout")
-    assert [i.id for i in plan.items] == IDS and len({i.id for i in plan.items}) == 51
+    # every one of the 51 is its own item; the specialists the case points to start first (a deadline cuts only the rest)
+    assert sorted(i.id for i in plan.items) == sorted(IDS) and len({i.id for i in plan.items}) == 51
+    relevant = {
+        s["specialist"] for s in routing.payload["plan"]["selected"] if s["reason"] != REVIEW_ALL_REASON
+    }
+    leading = [i.id for i in plan.items][: len(relevant)]
+    assert set(leading) == relevant
     assert (
         plan.max_parallel == state.rig.service._policy.limits.max_parallel_agents <= 26
     )  # two batches, not 51 at once

@@ -126,3 +126,33 @@ class OrchestrationPolicy(_Strict):
             return cls.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
         except (OSError, yaml.YAMLError, ValidationError, TypeError) as exc:
             raise PolicyError("orchestration_policy_invalid") from exc
+
+
+def with_overrides(
+    policy: OrchestrationPolicy,
+    *,
+    item_timeout: int | None = None,
+    stage_budget: int | None = None,
+    interim_review: int | None = None,
+    report_simplify: int | None = None,
+) -> OrchestrationPolicy:
+    """The policy with the deployment's time budgets (environment) applied over registry/orchestration.yaml."""
+    spec: dict[str, int] = {}
+    if item_timeout is not None:
+        spec["item_timeout_seconds"] = item_timeout
+    if stage_budget is not None:
+        spec["stage_time_budget_seconds"] = stage_budget
+    timeouts: dict[str, int] = {}
+    if interim_review is not None:
+        timeouts["interim_review_seconds"] = interim_review
+    if report_simplify is not None:
+        timeouts["report_simplify_seconds"] = report_simplify
+    try:
+        return policy.model_copy(
+            update={
+                "specialists": Specialists.model_validate({**policy.specialists.model_dump(), **spec}),
+                "timeouts": Timeouts.model_validate({**policy.timeouts.model_dump(), **timeouts}),
+            }
+        )
+    except ValidationError as exc:
+        raise PolicyError("orchestration_policy_invalid") from exc

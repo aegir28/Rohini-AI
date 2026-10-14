@@ -392,6 +392,12 @@ def _date_text(r: ReadOut | None) -> RxField | None:
     return f
 
 
+def _present(**kw: Any) -> dict[str, Any]:
+    """Only the parts that were read: the wire models reject an explicit null, an absent part is simply left out.
+    (Passing None here failed the whole document_text stage for any medicine with no strength, frequency or days.)"""
+    return {k: v for k, v in kw.items() if v is not None}
+
+
 def _prescription(p: PrescriptionOut | None) -> PrescriptionRead | None:
     if p is None:
         return None
@@ -410,7 +416,8 @@ def _prescription(p: PrescriptionOut | None) -> PrescriptionRead | None:
             continue
         medicines.append(
             RxMedicine(
-                name=name, strength=_field(m.strength), frequency=_field(m.frequency), days=_field(m.days)
+                name=name,
+                **_present(strength=_field(m.strength), frequency=_field(m.frequency), days=_field(m.days)),
             )
         )
     vitals = []
@@ -419,8 +426,7 @@ def _prescription(p: PrescriptionOut | None) -> PrescriptionRead | None:
         if n and val and n.text != UNREADABLE and val.text != UNREADABLE:
             vitals.append(RxVital(name=n, value=val))
     read = PrescriptionRead(
-        patient_name=_field(p.patient_name),
-        date_text=_date_text(p.date_text),
+        **_present(patient_name=_field(p.patient_name), date_text=_date_text(p.date_text)),
         diagnosis=[f for f in (_field(x) for x in p.diagnosis) if f and f.text != UNREADABLE],
         vitals=vitals,
         medicines=medicines,

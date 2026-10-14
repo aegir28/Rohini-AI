@@ -328,6 +328,16 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
     if flags and not (report["urgent"].get("show") and "112" in str(report["urgent"].get("text"))):
         remaining.append("urgent_banner_missing")
 
+    # What cannot be repaired is removed, never held: a failed check costs the offending item (logged for the
+    # administrator), not the whole report. Only keys that are not words a person reads can be left over here.
+    if remaining:
+        for key in sorted({r.split(":", 1)[1] for r in remaining if r.startswith("export_key:")}):
+            _drop_key(report, key)
+            dropped[f"export_key:{key}"] = dropped.get(f"export_key:{key}", 0) + 1
+        if "urgent_banner_missing" in remaining:
+            urgent.update({"show": True, "text": dict(EMERGENCY), "evidence": flags})
+            fixed.append("urgent_banner")
+        remaining = [r for r in remaining if not r.startswith("export_key:") and r != "urgent_banner_missing"]
     status = "blocked" if remaining else ("passed_with_removals" if dropped else "passed")
     report["guard"] = {
         "status": status,
@@ -346,6 +356,16 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
     if status == "blocked":
         report["blocked"] = True
     return report
+
+
+def _drop_key(value: Any, key: str) -> None:
+    if isinstance(value, dict):
+        value.pop(key, None)
+        for v in value.values():
+            _drop_key(v, key)
+    elif isinstance(value, list):
+        for v in value:
+            _drop_key(v, key)
 
 
 def _bad_keys(value: Any) -> Iterable[str]:
