@@ -34,12 +34,45 @@ export function contentSecurityPolicy(env: NodeJS.ProcessEnv = process.env): str
   ].join("; ");
 }
 
+/**
+ * Which kind of deploy this build is. Netlify sets CONTEXT (production | deploy-preview | branch-deploy | dev); Vercel sets
+ * VERCEL_ENV (production | preview | development). Both map to the names src/lib/environment.ts already understands, so
+ * a preview on either host never touches the shared services. Neither set -> "local".
+ */
+export function deployContext(env: NodeJS.ProcessEnv = process.env): string {
+  if (env.CONTEXT) return env.CONTEXT;
+  switch (env.VERCEL_ENV) {
+    case "production":
+      return "production";
+    case "preview":
+      return "deploy-preview";
+    default:
+      return "local";
+  }
+}
+
+/** Headers every page gets (formerly netlify.toml [[headers]]); host independent, so Netlify and Vercel behave alike. */
+export const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
+/** The landing-page frames and stills are static files: let browsers and the CDN keep them for a week. */
+export const landingCache = "public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400";
+
 const nextConfig: NextConfig = {
-  // Netlify sets CONTEXT (production | deploy-preview | branch-deploy | dev) while building. It is exposed so the app can
-  // refuse to use the shared services from a preview (see src/lib/environment.ts). Unset -> "local".
-  env: { NEXT_PUBLIC_DEPLOY_CONTEXT: process.env.CONTEXT ?? "local" },
+  // Exposed so the app can refuse to use the shared services from a preview (see src/lib/environment.ts).
+  env: { NEXT_PUBLIC_DEPLOY_CONTEXT: deployContext() },
   async headers() {
-    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy() }] }];
+    return [
+      {
+        source: "/:path*",
+        headers: [...securityHeaders, { key: "Content-Security-Policy", value: contentSecurityPolicy() }],
+      },
+      { source: "/landing/:path*", headers: [{ key: "Cache-Control", value: landingCache }] },
+    ];
   },
 };
 
