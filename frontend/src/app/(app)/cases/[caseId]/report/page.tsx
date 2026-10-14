@@ -8,6 +8,7 @@ import { ResultsGate } from "@/components/case/results-gate";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { PageIntro } from "@/components/layout/page-intro";
 import { Legend } from "@/components/medical/legend";
+import { LoadingState } from "@/components/medical/states";
 import { ReanalyseButton } from "@/components/report/reanalyse";
 import { ReportErrorButton } from "@/components/report/report-error-button";
 import { ReportMenu } from "@/components/report/report-menu";
@@ -33,34 +34,44 @@ export default function ReportPage() {
   const older = useRunCaseReport(pickedRun ?? undefined, pickedRun !== null);
   const shown = pickedRun ? older.data : caseReport.data;
   const dashboard = shown && !shown.blocked ? shown : null;
+  const body = (r: NonNullable<typeof report.data> | null) => (
+    <div className="space-y-10">
+      <div className="no-print flex flex-wrap gap-2">
+        <ReanalyseButton caseId={caseId} />
+        <ReportErrorButton caseId={caseId} runId={pickedRun ?? undefined} />
+        <ReportMenu caseId={caseId} runId={pickedRun} />
+      </div>
+      <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
+      {dashboard ? (
+        <Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
+      ) : r ? (
+        <>
+          <ReportView report={r} caseId={caseId} />
+          <Legend />
+        </>
+      ) : null}
+      <div className="no-print border-t pt-10">
+        <Link href={`/cases/${caseId}/questions`} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
+          See what to ask your doctors <ArrowRight aria-hidden data-icon="inline-end" />
+        </Link>
+      </div>
+    </div>
+  );
   return (
     <>
       <PageIntro title={t("report.title")}>A short, simple picture of your case.</PageIntro>
-      <ResultsGate query={report} caseId={caseId}>
-        {(r) => (
-          <div className="space-y-10">
-            <div className="no-print flex flex-wrap gap-2">
-              <ReanalyseButton caseId={caseId} />
-              <ReportErrorButton caseId={caseId} runId={pickedRun ?? undefined} />
-              <ReportMenu caseId={caseId} runId={pickedRun} />
-            </div>
-            <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
-            {dashboard ? (
-              <Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
-            ) : (
-              <>
-                <ReportView report={r} caseId={caseId} />
-                <Legend />
-              </>
-            )}
-            <div className="no-print border-t pt-10">
-              <Link href={`/cases/${caseId}/questions`} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
-                See what to ask your doctors <ArrowRight aria-hidden data-icon="inline-end" />
-              </Link>
-            </div>
-          </div>
-        )}
-      </ResultsGate>
+      {/* The dashboard (case_report) is the report. A run that ended at its deadline can have it without the older
+          written report, so the dashboard alone is enough to show the page; the written report is only the fallback
+          for runs made before the dashboard existed. */}
+      {dashboard ? (
+        body(report.data ?? null)
+      ) : caseReport.status === "loading" && !pickedRun ? (
+        <LoadingState rows={3} />
+      ) : (
+        <ResultsGate query={report} caseId={caseId}>
+          {(r) => body(r)}
+        </ResultsGate>
+      )}
     </>
   );
 }

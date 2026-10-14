@@ -206,3 +206,9 @@ Visual change only; no feature, page, flow, data or API changed.
 - **Fix**: `orchestration/runner.py` runs the stage graph inside the backend (default `ADVISORAI_ORCHESTRATOR=local`; n8n optional): hard deadline 270 s then `finalize` (report from verified facts), bounded retries, watchdog (120 s stall: resume once, then finalise, logged), automatic re-run of failed first reviews of the last 72 h, relevant specialists first, Interim A in parallel with the specialists, parallel document reading, 422/503 for failed stages, low reasoning effort for specialists / extraction / translation.
 - Tests: `test_stuck_run_root_cause.py`, `test_runner_never_hangs.py` (13).
 - **Not measured**: live accuracy at low effort and live total time (no API key here). No faster model exists in `models.yaml`.
+
+## 2026-10-14 · Live fix: reviews cut short at the collect stage (SEVO-REG-STUCK-003)
+- Live cases AC-JZS6 and AC-7TGG: the background retry of a relevant specialist ran past `specialist_collect`'s own 75 s timeout; the critical stage was written off and the run stopped before evidence verification, the Interim Doctor's step B, the 5 + 5 questions and the full report (only the deadline-built dashboard existed).
+- Fix: the collect stage now bounds its grace wait and the background recovery by its own window (timeout minus a 10 s closing margin); anything still missing is recorded unavailable, never invented. Regression test `test_specialist_recovery_never_overruns_the_collect_stage` (fails before, passes after).
+- Report tab: shows the dashboard report whenever it exists, even if the older written report is missing.
+- Setting: `ADVISORAI_RUN_HARD_DEADLINE_SECONDS=600` on Render, so the whole pipeline (incl. step B and questions) fits; 270 s cut those steps on the free instance. Accuracy over the 5-minute target, as required.

@@ -218,3 +218,46 @@ async def test_a_failed_first_review_gets_one_fresh_review_and_never_a_loop() ->
         uuid.UUID(new), "failed", {"code": "no_readable_documents", "title": "", "body": ""}, []
     )
     assert await starter.recover_failed_runs() == 0  # a recovered run that fails again is not recovered again
+
+
+async def test_specialist_recovery_never_overruns_the_collect_stage(monkeypatch: pytest.MonkeyPatch) -> None:
+    """SEVO-REG-STUCK-003 (live, case AC-7TGG): a relevant specialist kept failing, the background recovery in the
+    collect stage ran past the stage's own timeout, the critical collect stage was written off and the run stopped
+    BEFORE the fact check, the Interim Doctor's step B, the questions and the full report. The collect stage must close
+    inside its own window, so every later stage still runs."""
+    from app.orchestration import service as service_module
+
+    real = service_module.resolved
+
+    def short_collect(stage, policy):  # type: ignore[no-untyped-def]
+        retries, backoff, timeout = real(stage, policy)
+        return (retries, backoff, 15) if stage.id == "specialist_collect" else (retries, backoff, timeout)
+
+    monkeypatch.setattr(service_module, "resolved", short_collect)
+
+    rig = await _rig()
+    real_item = rig.service.run_item
+
+    async def lose_one(run_id: uuid.UUID, stage_id: str, item_id: str) -> object:
+        if item_id == "general_medicine":
+            return None  # its answer never arrives: no stored result, so collect must try it again
+        return await real_item(run_id, stage_id, item_id)
+
+    recovered: list[int] = []
+
+    async def endless(*_a: object, **_k: object) -> None:
+        recovered.append(1)
+        await asyncio.sleep(3600)  # a recovery that would never come back on its own
+
+    monkeypatch.setattr(rig.service, "run_item", lose_one)
+    monkeypatch.setattr(rig.service, "_is_relevant", lambda _sel: True)
+    monkeypatch.setattr(rig.service, "_recover_specialists", endless)
+    status, seconds = await _drive(rig, deadline=240.0)
+    steps = await rig.store.step_statuses(rig.run_id)
+    assert steps["specialist_collect"][0] in ("done", "warning"), steps["specialist_collect"]
+    for later in ("evidence_verification", "interim_comparison", "personalized_questions", "final_report"):
+        assert steps[later][0] in ("done", "warning", "skipped"), (later, steps[later])
+    assert status in ("complete", "partial") and await _has_report(rig)
+    assert await rig.store.get_artifact(rig.run_id, "report") is not None
+    assert recovered, "the recovery path was not exercised"
+    assert seconds < 120, seconds

@@ -156,6 +156,7 @@ COMPARISON_CHUNK_ITEMS = 12  # synthesis items reconciled per Interim Doctor cal
 MAX_PARALLEL_COMPARISON_CHUNKS = 3
 REVIEW_MAX_OUTPUT_TOKENS = 3000  # per batch of review.REVIEW_BATCH_CLAIMS claims (see review.py)
 COLLECT_POLL_SECONDS = 0.25  # how often an in-process wait looks again
+COLLECT_CLOSE_MARGIN_SECONDS = 10.0  # the collect stage keeps this much of its own timeout to close the roster
 MAX_SIMPLIFY_SECTIONS = 6  # sections rewritten per report: bounds the extra model calls
 SIMPLIFY_BATCH_ITEMS = 25  # items per rewrite request, so one answer never exceeds the output limit
 REVIEW_ALL_REASON = "Every perspective reviews every case; no signal specific to this one was found."
@@ -1682,11 +1683,16 @@ class OrchestrationService:
         return selected.reason != REVIEW_ALL_REASON
 
     async def _recover_specialists(
-        self, run: RunRecord, routing: RoutingArtifact, pending: list[RoutingSelection]
+        self,
+        run: RunRecord,
+        routing: RoutingArtifact,
+        pending: list[RoutingSelection],
+        until: float | None = None,
     ) -> None:
         """Try the relevant specialists that have no stored result again, in the background of the run.
 
-        Nothing here is shown to the person. Every round and outcome goes to the log (codes and numbers only)."""
+        `until` (a monotonic time) is the end of the calling stage's own window: no round starts, and no attempt runs,
+        past it. Nothing here is shown to the person. Every round and outcome goes to the log (codes and numbers only)."""
         pol = self._policy.specialists
         started = time.monotonic()
         todo = list(pending)
@@ -1695,6 +1701,9 @@ class OrchestrationService:
             if not todo or time.monotonic() - started > pol.background_retry_seconds:
                 break
             left = self.time_left(run.id)
+            if until is not None:
+                window = until - time.monotonic()
+                left = window if left is None else min(left, window)
             if (
                 left is not None
                 and left < pol.background_retry_pause_seconds + pol.min_attempt_window_seconds
@@ -1713,7 +1722,10 @@ class OrchestrationService:
                         sel.specialist,
                         sel.priority,
                         sel.reason,
-                        deadline=time.monotonic() + self._bounded(run.id, self._item_budget(sel.specialist)),
+                        deadline=min(
+                            time.monotonic() + self._bounded(run.id, self._item_budget(sel.specialist)),
+                            until if until is not None else float("inf"),
+                        ),
                     )
                     return sel, out
 
@@ -1750,11 +1762,19 @@ class OrchestrationService:
 
     async def _collect(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         routing = await self._load(run, "routing_plan", RoutingArtifact)
+        # The whole stage (grace + background recovery + closing the roster) must end inside its OWN timeout: a collect
+        # stage that overruns is a critical failure that stops the run before the Interim Doctor's step B, the
+        # questions and the report. So every wait below is bounded by this window, which keeps a margin for closing.
+        _, _, stage_timeout = resolved((await self._definition(run)).stage("specialist_collect"), self._policy)
+        window_end = time.monotonic() + max(5.0, float(stage_timeout) - COLLECT_CLOSE_MARGIN_SECONDS)
         # Items still running in this process get their own bounded time to finish: an item that is slow but alive
         # is never written off as "not run" while its answer is about to arrive.
         await self._wait_until(
             lambda: not any(r == run.id for r, _ in self._inflight),
-            self._bounded(run.id, float(self._policy.specialists.collect_grace_seconds)),
+            max(0.0, min(
+                self._bounded(run.id, float(self._policy.specialists.collect_grace_seconds)),
+                window_end - time.monotonic(),
+            )),
         )
         pending = [
             sel
@@ -1763,7 +1783,11 @@ class OrchestrationService:
             and self._is_relevant(sel)
         ]
         if pending and self._policy.specialists.background_retry_rounds:
-            await self._recover_specialists(run, routing, pending)
+            try:
+                async with asyncio.timeout(max(0.0, window_end - time.monotonic())):
+                    await self._recover_specialists(run, routing, pending, until=window_end)
+            except TimeoutError:  # hard stop at the window: what is still missing is recorded below, never invented
+                logger.warning("specialist_recovery_window_closed run=%s pending=%d", run.id, len(pending))
         ok = unavailable = 0
         for sel in routing.plan.selected:
             art = await self._store.get_artifact(run.id, "specialist", sel.specialist)
