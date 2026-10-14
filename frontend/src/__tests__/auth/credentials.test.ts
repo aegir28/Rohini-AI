@@ -31,15 +31,15 @@ describe("sign-in validation", () => {
 
 describe("failure wording", () => {
   it.each([
-    [{ code: "invalid_credentials", status: 400 }, /don’t match/],
-    [{ status: 400 }, /don’t match/],
-    [{ code: "email_not_confirmed", status: 400 }, /hasn’t been confirmed/],
+    [{ code: "invalid_credentials", status: 400 }, /incorrect/],
+    [{ status: 400 }, /incorrect/],
+    [{ code: "email_not_confirmed", status: 400 }, /confirm your email first/],
     [{ code: "over_request_rate_limit", status: 429 }, /Too many attempts/],
     [{ status: 429 }, /Too many attempts/],
     [{ code: "email_provider_disabled", status: 422 }, /Continue with Google/],
     [{ code: "user_banned" }, /isn’t available/],
-    [{ name: "AuthRetryableFetchError", status: 0 }, /couldn’t reach/],
-    [{ status: 503 }, /couldn’t reach/],
+    [{ name: "AuthRetryableFetchError", status: 0 }, /Starting SevoAI/],
+    [{ status: 503 }, /Starting SevoAI/],
   ])("%j", (failure, expected) => {
     expect(friendlyAuthError(failure)).toMatch(expected);
   });

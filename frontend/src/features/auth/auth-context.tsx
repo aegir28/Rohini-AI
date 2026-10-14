@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { defaultHttpClient, setAccessTokenGetter } from "@/lib/api/http";
-import { fetchMe, postConsent } from "@/lib/api/http/me";
+import { postConsent } from "@/lib/api/http/me";
+import { isDefinite, loadMe } from "./load-me";
 import { CONSENT_VERSION, PENDING_CONSENT_KEY } from "./consent";
 import {
   signInWithEmailPassword,
@@ -28,6 +29,8 @@ export interface SessionUser {
 }
 
 type AuthStatus = "loading" | "authed" | "anon";
+/** While "loading": "starting" = the backend is waking up (show the calm message), "failed" = it did not answer in time. */
+export type Wakeup = "idle" | "starting" | "failed";
 
 interface AuthContextValue {
   status: AuthStatus;
@@ -48,6 +51,9 @@ interface AuthContextValue {
   signUpWithPassword: (email: string, password: string, consent: boolean) => Promise<SignUpResult>;
   acceptConsent: () => void;
   signOut: () => void;
+  wakeup: Wakeup;
+  /** Try loading the profile again after a "failed" wake-up. */
+  retry: () => void;
   mode: AuthMode;
 }
 
@@ -80,16 +86,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
+  const [wakeup, setWakeup] = useState<Wakeup>("idle");
+  const lastSession = useRef<Parameters<typeof refresh>[0]>(null);
 
   const refresh = useCallback(async (session: { user: { email?: string; user_metadata?: Record<string, unknown> } } | null) => {
+    lastSession.current = session;
     if (!session) {
       setUser(null);
+      setWakeup("idle");
       setStatus("anon");
       return;
     }
     try {
       const client = defaultHttpClient();
-      let me = await fetchMe(client);
+      let me = await loadMe(client, () => setWakeup("starting"));
+      setWakeup("idle");
       // Consent ticked on the sign-up screen before the redirect is recorded now, once, with the user's token.
       if (!me.consentedAt && window.sessionStorage.getItem(PENDING_CONSENT_KEY) === "1") {
         me = await postConsent(client, CONSENT_VERSION);
@@ -99,12 +110,23 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
       const fallbackName = typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "";
       setUser({ email: session.user.email ?? "", displayName: me.displayName ?? fallbackName, consentedAt: me.consentedAt });
       setStatus("authed");
-    } catch {
-      // The backend could not be reached or refused the token: treat as signed out rather than half signed in.
-      setUser(null);
-      setStatus("anon");
+    } catch (error) {
+      if (isDefinite(error)) {
+        // The backend refused the token: treat as signed out rather than half signed in.
+        setUser(null);
+        setWakeup("idle");
+        setStatus("anon");
+      } else {
+        // Asleep or slow beyond the wait: stay on the calm screen with a "Try again" button (never an endless skeleton).
+        setWakeup("failed");
+      }
     }
   }, []);
+
+  const retry = useCallback(() => {
+    setWakeup("starting");
+    void refresh(lastSession.current);
+  }, [refresh]);
 
   useEffect(() => {
     const sb = supabase();
@@ -155,8 +177,8 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut, mode: "supabase" as const }),
-    [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut],
+    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut, wakeup, retry, mode: "supabase" as const }),
+    [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut, wakeup, retry],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -213,7 +235,7 @@ function MockAuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut, mode: "mock" as const }),
+    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut, wakeup: "idle" as const, retry: () => {}, mode: "mock" as const }),
     [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

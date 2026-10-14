@@ -45,6 +45,8 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** Extra request headers (for example `Idempotency-Key`). Never used for credentials. */
   headers?: Record<string, string>;
+  /** Give up after this many milliseconds (ApiError status 0, code TIMEOUT). Default: wait as long as the browser does. */
+  timeoutMs?: number;
 }
 
 export interface HttpClient {
@@ -65,7 +67,7 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
     method: string,
     path: string,
     accept: string,
-    { body, signal, headers: extra }: RequestOptions,
+    { body, signal, headers: extra, timeoutMs }: RequestOptions,
   ): Promise<{ response: Response; requestId: string }> {
     const sentRequestId = newRequestId();
     const doFetch = fetchImpl ?? fetch;
@@ -73,10 +75,13 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
     const token = getAccessToken ? await getAccessToken().catch(() => null) : null;
 
     let response: Response;
+    const timer = timeoutMs ? new AbortController() : undefined;
+    const clock = timer ? setTimeout(() => timer.abort(), timeoutMs) : undefined;
+    const abort = timer && signal ? AbortSignal.any([timer.signal, signal]) : (timer?.signal ?? signal);
     try {
       response = await doFetch(`${root}${API_PREFIX}${path}`, {
         method,
-        signal,
+        signal: abort,
         headers: {
           Accept: accept,
           [REQUEST_ID_HEADER]: sentRequestId,
@@ -87,7 +92,10 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
+      if (timer?.signal.aborted) throw new ApiError(0, "TIMEOUT", "The service did not answer in time.", sentRequestId);
       throw new ApiError(0, "NETWORK_ERROR", "The service could not be reached.", sentRequestId);
+    } finally {
+      if (clock) clearTimeout(clock);
     }
 
     // Prefer the ID the server used; fall back to the one we sent.

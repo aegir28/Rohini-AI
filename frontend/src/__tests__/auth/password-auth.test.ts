@@ -48,7 +48,7 @@ describe("email and password sign-in", () => {
   it("rejects wrong credentials with the same calm sentence", async () => {
     const { client } = fakeClient({ error: { code: "invalid_credentials", status: 400 } });
     const result = await signInWithEmailPassword(client, EMAIL, PASSWORD);
-    expect(result).toEqual({ ok: false, message: expect.stringMatching(/don’t match/) });
+    expect(result).toEqual({ ok: false, message: expect.stringMatching(/incorrect/) });
   });
 
   it("does not call the service at all when the form is invalid", async () => {

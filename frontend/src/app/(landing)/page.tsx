@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ScrollScenes } from "@/components/landing/scroll-scenes";
 import { CTA_HREF, CTA_LABEL } from "@/components/landing/content";
+import { WakeBackend } from "@/components/layout/wake-backend";
 import { BRAND } from "@/config/brand";
 
 const STEPS = [
@@ -12,6 +13,7 @@ const STEPS = [
 export default function LandingPage() {
   return (
     <>
+      <WakeBackend />
       <ScrollScenes />
 
       <section id="how-it-works" className="bg-[#14171c]">

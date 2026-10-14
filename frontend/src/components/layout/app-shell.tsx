@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MessageSquarePlus, UserRound } from "lucide-react";
 import { LoadingState } from "@/components/medical/states";
 import { useAuth } from "@/features/auth/auth-context";
+import { STARTING_MESSAGE } from "@/features/auth/load-me";
 import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
 import { HistorySheet } from "./history-sheet";
@@ -14,7 +15,7 @@ import { Logo } from "./logo";
 
 /** Authenticated frame: one slim top bar (history, new conversation, profile) and the page. */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { status, user } = useAuth();
+  const { status, user, wakeup, retry } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -29,6 +30,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (status !== "authed" || !user?.consentedAt) {
     return (
       <main id="main" className="mx-auto max-w-2xl p-6">
+        {wakeup !== "idle" && (
+          <div role="status" className="mb-4 space-y-3 text-center">
+            <p className="text-base text-muted-foreground">{STARTING_MESSAGE}</p>
+            {wakeup === "failed" && (
+              <button type="button" onClick={retry} className="rounded-full border px-5 py-2 text-sm font-medium hover:bg-secondary">
+                Try again
+              </button>
+            )}
+          </div>
+        )}
         <LoadingState rows={2} />
       </main>
     );

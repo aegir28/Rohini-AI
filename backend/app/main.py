@@ -263,6 +263,7 @@ def create_app(
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", REQUEST_ID_HEADER, "Idempotency-Key"],
         expose_headers=[REQUEST_ID_HEADER],
+        max_age=600,  # the browser remembers the preflight for 10 min instead of repeating it for every call
     )
     app.add_middleware(RequestIdMiddleware)
 

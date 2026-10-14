@@ -30,8 +30,8 @@ export function decodeMe(wire: unknown): Me {
   };
 }
 
-export async function fetchMe(client: HttpClient): Promise<Me> {
-  return decodeMe(await client.request("GET", "/me"));
+export async function fetchMe(client: HttpClient, timeoutMs?: number): Promise<Me> {
+  return decodeMe(await client.request("GET", "/me", timeoutMs ? { timeoutMs } : {}));
 }
 
 export async function postConsent(client: HttpClient, version: string): Promise<Me> {

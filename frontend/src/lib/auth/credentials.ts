@@ -36,11 +36,13 @@ export const GENERIC_SIGN_IN_ERROR = "We couldn’t sign you in. Please try agai
  * One calm sentence for each failure. The wording never repeats what the provider said (it can echo the email
  * address) and never says which of the two fields was wrong, so an address cannot be probed.
  */
+export const WRONG_CREDENTIALS = "Email or password is incorrect.";
+
 export function friendlyAuthError(failure: AuthFailure | null | undefined): string {
   if (!failure) return GENERIC_SIGN_IN_ERROR;
   const { code, status, name } = failure;
-  if (code === "invalid_credentials") return "That email and password don’t match. Check them and try again.";
-  if (code === "email_not_confirmed") return "This account hasn’t been confirmed yet. Ask the person who set it up to confirm it.";
+  if (code === "invalid_credentials") return WRONG_CREDENTIALS;
+  if (code === "email_not_confirmed") return "Please confirm your email first (check your inbox).";
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || status === 429) {
     return "Too many attempts. Please wait a minute and try again.";
   }
@@ -49,10 +51,10 @@ export function friendlyAuthError(failure: AuthFailure | null | undefined): stri
   }
   if (code === "user_banned") return "This account isn’t available.";
   if (name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
-    return "We couldn’t reach the sign-in service. Please try again.";
+    return "Starting SevoAI… this can take up to a minute the first time. Please try again in a moment.";
   }
   if (code === "validation_failed" || status === 400 || status === 401 || status === 422) {
-    return "That email and password don’t match. Check them and try again.";
+    return WRONG_CREDENTIALS;
   }
   return GENERIC_SIGN_IN_ERROR;
 }
@@ -89,7 +91,7 @@ export function friendlySignUpError(failure: AuthFailure | null | undefined): st
     return "Too many attempts. Please wait a minute and try again.";
   }
   if (failure?.name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
-    return "We couldn’t reach the sign-in service. Please try again.";
+    return "Starting SevoAI… this can take up to a minute the first time. Please try again in a moment.";
   }
   return "We couldn’t create that account. If you already have one, sign in instead.";
 }
