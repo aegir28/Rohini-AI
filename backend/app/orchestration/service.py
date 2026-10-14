@@ -209,6 +209,10 @@ MAX_DOC_CHARS = 24000
 MAX_PARALLEL_IMAGES = 8
 MAX_PARALLEL_FILES = 4  # documents with no model call (text layer, OCR) are read at the same time too
 FINALIZE_REPORT_SECONDS = 30  # the case report built at the deadline gets this long, no more
+PHOTO_FAULT_CODES = frozenset(
+    {"image_quality_poor", "unsupported_image_type"}
+)  # the photo itself, not the reading
+READ_FAILED_MARK = "+read-failed"
 MIN_QUESTIONS = 3  # fewer journey questions than this and the question model tops the set up
 MAX_PARALLEL_EXTRACTIONS = 3  # documents read for facts at the same time (independent calls)
 PARTIAL_READ = (
@@ -916,6 +920,11 @@ class OrchestrationService:
             text = DocumentText(doc_id=doc.id, pages=[], extractor="image-unreadable")
         if image_label is not None:
             text = await self._with_image_evidence(run, doc, data, mime, text, image_label)
+        if text.text_layer == "none" and text.extractor.endswith(READ_FAILED_MARK):
+            return (
+                "read_failed",
+                None,
+            )  # the reading failed (time or provider): said so, never blamed on the photo
         if text.text_layer == "none":
             # Never an empty success: an unreadable document is counted, reasoned and shown on the document.
             confidences = [p.ocr_confidence for p in text.pages if p.ocr_confidence is not None]
@@ -927,6 +936,40 @@ class OrchestrationService:
             confidences = [p.ocr_confidence for p in text.pages if p.ocr_confidence is not None]
             return (PARTIAL_READ, max(confidences) if confidences else None)
         return "stored"
+
+    async def _analyze_image_once_more(
+        self,
+        run: RunRecord,
+        doc: DocInfo,
+        data: bytes,
+        mime: str,
+        label: str,
+        stamp: str,
+        repaired: bytes | None,
+    ) -> tuple[image_evidence.ImageEvidence, str]:
+        """Read the image; when the READING failed (not the photo), read it once more before giving up."""
+        for attempt in (1, 2):
+            evidence, transcript = await image_evidence.analyze(
+                self._gw,
+                data=data,
+                mime_type=mime,
+                image_id=label,
+                doc_id=doc.id,
+                context=self._ctx(run, "document_text", "image.analysis"),
+                created_at=stamp,
+                # Only a copy that was actually repaired is read instead of the original (a clean photo is not re-saved).
+                repaired=repaired,
+            )
+            if (
+                evidence.status == "ok"
+                or evidence.reason_code in PHOTO_FAULT_CODES
+                or self.time_left_hard(run.id) in (0.0,)
+            ):
+                break
+            logger.warning(
+                "image read retried image=%s code=%s attempt=%d", label, evidence.reason_code, attempt
+            )
+        return evidence, transcript
 
     async def _with_image_evidence(
         self, run: RunRecord, doc: DocInfo, data: bytes, mime: str, ocr: DocumentText, label: str
@@ -958,16 +1001,14 @@ class OrchestrationService:
                     "image repaired image=%s run=%s repairs=%s", label, run.id, ",".join(fixed.repairs)
                 )
         try:
-            evidence, transcript = await image_evidence.analyze(
-                self._gw,
-                data=data,
-                mime_type=mime,
-                image_id=label,
-                doc_id=doc.id,
-                context=self._ctx(run, "document_text", "image.analysis"),
-                created_at=stamp,
-                # Only a copy that was actually repaired is read instead of the original (a clean photo is not re-saved).
-                repaired=fixed.data if fixed is not None and fixed.repairs else None,
+            evidence, transcript = await self._analyze_image_once_more(
+                run,
+                doc,
+                data,
+                mime,
+                label,
+                stamp,
+                fixed.data if fixed is not None and fixed.repairs else None,
             )
         except (ValidationError, ValueError, KeyError, TypeError, AttributeError) as exc:
             # A reading the code could not make safe is a failed reading of that one image, never a failed stage.
@@ -985,6 +1026,9 @@ class OrchestrationService:
             _dump(evidence),
         )
         if evidence.status != "ok":
+            if evidence.reason_code not in PHOTO_FAULT_CODES and not any(p.has_text_layer for p in ocr.pages):
+                # The READING failed (time, provider, bad model answer), not the photo: it must never be called unclear.
+                return ocr.model_copy(update={"extractor": f"{ocr.extractor}{READ_FAILED_MARK}"})
             return ocr  # OCR text alone, if it found any; otherwise the document is unreadable, as before
         pages = [PageText(page=1, text=image_evidence.render_page(evidence), has_text_layer=True)]
         if evidence.prescription is not None:

@@ -592,3 +592,13 @@ async def test_the_gate_flags_a_generic_or_unlinked_question_and_false_reassuran
         update={"counts": {**results2.journey.counts, "no_material_concern": 3}}
     )
     assert "false_reassurance" in (await _gate(rig2, results2, case2, journey=falsely)).findings
+
+
+async def test_a_failed_photo_reading_is_retried_once_and_never_blamed_on_the_photo() -> None:
+    """SEVO-REG-IMG-RETRY: a reading that failed for a provider/answer reason is tried once more, and if it still fails the
+    document says the reading failed (add it again), never "unclear photo, add a clearer copy"."""
+    rig, _, _ = await ran("image_failure")
+    calls = [r for r in rig.provider.requests if r.schema_name == "ImageAnalysisOutput"]
+    assert len(calls) == 4, "two readings (the automatic retry), each with the gateway's own re-ask"
+    marks = rig.store.document_marks
+    assert marks and all(reason == "read_failed" for reason, _ in marks.values()), marks

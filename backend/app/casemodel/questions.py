@@ -617,6 +617,61 @@ def _from_advice(adv: Advice, audience: str) -> list[_Cand]:
 
 
 # ── choosing ────────────────────────────────────────────────────────────────────────────────────────────
+_KIND_WORDS = {
+    "lab": "blood test results",
+    "imaging_report": "scan report",
+    "image": "scan image",
+    "prescription": "prescription",
+    "discharge": "discharge summary",
+    "note": "doctor's note",
+    "ecg": "ECG",
+    "photo": "photo",
+    "symptoms": "symptom notes",
+    "timeline": "timeline",
+}
+
+_CURRENT_TOPUPS = (
+    "For my {d}, what should I watch for before my next visit?",
+    "After my {d}, which follow-up do you advise, and when?",
+    "Does my {d} mean I need to change my daily routine?",
+    "Should anything in my {d} be repeated or checked again?",
+    "Is there anything in my {d} that needs action soon?",
+)
+_SECOND_TOPUPS = (
+    "Looking at my {d} afresh, do you think I need further tests?",
+    "From my {d}, which risk would you check first?",
+    "Would my {d} change your advice on my follow-up?",
+    "Is there a risk in my {d} that I should watch?",
+    "Do I need more tests beyond my {d} for a clear plan?",
+)
+
+
+def _document_topups(case: CaseModel) -> list[_Cand]:
+    """Last resort so that every case still gets five questions for each doctor (a global rule): questions that name one
+    of the person's own documents, with its date (or its place in the set) so they are specific. Low priority: only used
+    when the case's own findings did not give five."""
+    out: list[_Cand] = []
+    for i, doc in enumerate(case.documents[:6], start=1):
+        kind = _KIND_WORDS.get(doc.doc_type, "report")
+        when = doc.doc_date_text or doc.doc_date
+        label = f"{kind} dated {when}" if when else f"{kind} (document {i})"
+        for n, text in enumerate(_CURRENT_TOPUPS):
+            out.append(_Cand(text.format(d=label), "result", [doc.id], 1, 1, key=f"topup:{doc.id}:{n}"))
+        for n, text in enumerate(_SECOND_TOPUPS):
+            out.append(
+                _Cand(
+                    text.format(d=label),
+                    "result",
+                    [doc.id],
+                    1,
+                    1,
+                    audience="second",
+                    key=f"topup2:{doc.id}:{n}",
+                )
+            )
+    return out
+
+
 def _rank(cands: list[_Cand], anchors: set[str], limit: int, exclude: set[str]) -> list[_Cand]:
     """Drop what breaks a rule, then keep the best `limit` greedily, penalising near-copies of what is kept."""
     ok: list[_Cand] = []
@@ -718,6 +773,15 @@ def build_questions(
     # before ranking, so the next supported one takes its place and the list stays at five
     sec_pool = [s for s in sec_pool if all(not quality.near_duplicate(s.text, c.text, 0.8) for c in current)]
     second = _rank(sec_pool, anchors, PER_DOCTOR, exclude)
+    if len(current) < PER_DOCTOR or len(second) < PER_DOCTOR:
+        topups = _document_topups(case)
+        if len(current) < PER_DOCTOR:
+            have = [*cur_pool, *(t for t in topups if t.audience == "current")]
+            current = _rank(have, anchors, PER_DOCTOR, exclude)
+        if len(second) < PER_DOCTOR:
+            have = [*sec_pool, *(t for t in topups if t.audience == "second")]
+            have = [s for s in have if all(not quality.near_duplicate(s.text, c.text, 0.8) for c in current)]
+            second = _rank(have, anchors, PER_DOCTOR, exclude)
     out: list[Question] = []
     for audience, picked in (("current_doctor", current), ("second_opinion_doctor", second)):
         for n, c in enumerate(picked[:PER_DOCTOR], start=1):
