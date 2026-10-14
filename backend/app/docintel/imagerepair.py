@@ -14,7 +14,7 @@ import io
 import logging
 from dataclasses import dataclass, field
 
-from PIL import Image, ImageFilter, ImageOps, ImageStat
+from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat
 
 from app.casemodel import imagequality
 
@@ -63,6 +63,17 @@ def _signed_tilt(gray: Image.Image) -> float:
     return best_angle if best_var > flat * 1.08 else 0.0
 
 
+def _even_out_light(img: Image.Image) -> Image.Image:
+    """Lift the shaded part of a page toward the paper's own brightness (a shadow, a lamp on one side).
+
+    The paper level is estimated at low resolution (a wide max filter ignores the writing); only the MISSING brightness
+    is added back, so the paper becomes even and the writing keeps its darkness. Nothing is drawn or removed."""
+    small = img.resize((max(8, img.width // 8), max(8, img.height // 8)), Image.Resampling.BOX)
+    paper = small.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4))
+    paper = paper.resize(img.size, Image.Resampling.BICUBIC)
+    return ImageChops.add(img, ImageChops.invert(paper))
+
+
 def _flatten(img: Image.Image) -> Image.Image:
     if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
         rgba = img.convert("RGBA")
@@ -109,6 +120,11 @@ def repair(data: bytes) -> Repaired | None:
         if abs(angle) >= DESKEW_MIN_DEGREES:
             img = img.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=(255, 255, 255))
             repairs.append("deskewed")
+            gray = img.convert("L")
+
+        if "shadow" in imagequality.assess(data).issues:
+            img = _even_out_light(img)
+            repairs.append("light_evened")
             gray = img.convert("L")
 
         stat = ImageStat.Stat(gray)

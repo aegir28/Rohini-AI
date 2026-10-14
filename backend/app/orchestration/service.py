@@ -35,7 +35,7 @@ from app.agents.validate import (
 )
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
-from app.casemodel import knowledge
+from app.casemodel import imagequality, knowledge
 from app.casemodel import profiles as case_profiles
 from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import build_case
@@ -213,6 +213,7 @@ PHOTO_FAULT_CODES = frozenset(
     {"image_quality_poor", "unsupported_image_type"}
 )  # the photo itself, not the reading
 READ_FAILED_MARK = "+read-failed"
+PHOTO_REASON_MARK = "+photo:"
 MIN_QUESTIONS = 3  # fewer journey questions than this and the question model tops the set up
 MAX_PARALLEL_EXTRACTIONS = 3  # documents read for facts at the same time (independent calls)
 PARTIAL_READ = (
@@ -920,6 +921,8 @@ class OrchestrationService:
             text = DocumentText(doc_id=doc.id, pages=[], extractor="image-unreadable")
         if image_label is not None:
             text = await self._with_image_evidence(run, doc, data, mime, text, image_label)
+        if text.text_layer == "none" and PHOTO_REASON_MARK in text.extractor:
+            return (text.extractor.split(PHOTO_REASON_MARK)[-1], None)
         if text.text_layer == "none" and text.extractor.endswith(READ_FAILED_MARK):
             return (
                 "read_failed",
@@ -1029,6 +1032,11 @@ class OrchestrationService:
             if evidence.reason_code not in PHOTO_FAULT_CODES and not any(p.has_text_layer for p in ocr.pages):
                 # The READING failed (time, provider, bad model answer), not the photo: it must never be called unclear.
                 return ocr.model_copy(update={"extractor": f"{ocr.extractor}{READ_FAILED_MARK}"})
+            if evidence.reason_code == "image_quality_poor" and not any(p.has_text_layer for p in ocr.pages):
+                # The photo itself is the problem: say which fault (too dark / blurry), so the note names the fix.
+                reason = imagequality.photo_reason(fixed.data if fixed is not None else data)
+                if reason:
+                    return ocr.model_copy(update={"extractor": f"{ocr.extractor}{PHOTO_REASON_MARK}{reason}"})
             return ocr  # OCR text alone, if it found any; otherwise the document is unreadable, as before
         pages = [PageText(page=1, text=image_evidence.render_page(evidence), has_text_layer=True)]
         if evidence.prescription is not None:
@@ -1051,7 +1059,14 @@ class OrchestrationService:
         self, run: RunRecord, doc_id: str, reason: str, confidence: float | None
     ) -> None:
         """Show the person which document could not be read (status `needs_attention`, fixed note)."""
-        await self._store.mark_document_unreadable(run.id, uuid.UUID(doc_id), reason, confidence)
+        try:
+            await self._store.mark_document_unreadable(run.id, uuid.UUID(doc_id), reason, confidence)
+        except Exception as exc:
+            if not reason.startswith("image_"):
+                raise
+            # The database does not know the specific photo reasons yet (migration not applied): say it generally.
+            logger.warning("specific photo note unavailable reason=%s error=%s", reason, type(exc).__name__)
+            await self._store.mark_document_unreadable(run.id, uuid.UUID(doc_id), "unreadable", confidence)
 
     async def _vision_ocr(self, run: RunRecord) -> Outcome:
         # Runs only when the workflow's `when: needs_ocr` is true, i.e. some document could not be read. OCR itself

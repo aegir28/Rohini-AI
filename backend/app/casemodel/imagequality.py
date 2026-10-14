@@ -15,6 +15,7 @@ DARK_SEVERE = 35.0  # mean brightness 0-255
 DARK_MILD = 70.0
 GLARE_MILD = 0.18  # share of nearly white pixels in a photo that is mostly paper is normal; this is for blown-out areas
 TILT_MILD = 6.0  # degrees
+SHADOW_MILD = 70.0  # paper brightness difference (0-255) between the lightest and darkest part of the page
 
 
 @dataclass
@@ -35,6 +36,7 @@ class Quality:
             "tilt": "hold the phone straight above the page",
             "cut_off": "keep all four edges of the page in the picture",
             "glare": "avoid shiny glare on the paper",
+            "shadow": "avoid shadows falling on the page",
         }
         asks = ", ".join(tips[i] for i in self.issues if i in tips)
         return f"This photo is hard to read clearly. Please take another one: {asks}."
@@ -61,6 +63,25 @@ def _tilt_degrees(gray: Image.Image) -> float:
         if var > best:
             best, best_angle = var, angle
     return abs(best_angle)
+
+
+def paper_unevenness(gray: Image.Image) -> float:
+    """How different the lightest and darkest parts of the page are, judged on the paper (the bright 90th percentile of
+    each block, so the writing does not count). A shadow across a page, or a lamp on one side, gives a big number."""
+    small = gray.resize((120, max(36, int(120 * gray.height / gray.width) or 1)))
+    cols = rows = 6
+    bw, bh = small.width // cols, small.height // rows
+    levels: list[int] = []
+    for r in range(rows):
+        for c in range(cols):
+            hist = small.crop((c * bw, r * bh, (c + 1) * bw, (r + 1) * bh)).histogram()
+            total, seen = sum(hist), 0
+            for value, count in enumerate(hist):
+                seen += count
+                if seen >= 0.9 * total:
+                    levels.append(value)
+                    break
+    return float(max(levels) - min(levels)) if levels else 0.0
 
 
 def _cut_off(gray: Image.Image) -> bool:
@@ -114,6 +135,19 @@ def assess(data: bytes) -> Quality:
         q.issues.append("tilt")
     if _cut_off(work):
         q.issues.append("cut_off")
+    uneven = paper_unevenness(work)
+    q.metrics["uneven_light"] = round(uneven, 0)
+    if uneven > SHADOW_MILD and bright >= DARK_MILD:
+        q.issues.append("shadow")
     white = sum(gray.histogram()[250:]) / max(gray.width * gray.height, 1)
     q.metrics["glare"] = round(white, 2)
     return q
+
+
+PHOTO_REASONS = {"dark": "image_dark", "blur": "image_blurry"}
+
+
+def photo_reason(data: bytes) -> str | None:
+    """The fixed reason code for the photo's worst fault (it names the fix in the person's note), or None."""
+    severe = assess(data).severe
+    return PHOTO_REASONS.get(severe[0]) if severe else None

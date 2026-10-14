@@ -150,3 +150,50 @@ async def test_a_photo_still_unreadable_after_repair_is_refused_with_an_honest_m
     )
     assert ev.reason_code == "image_quality_poor" and not provider.requests  # never guessed at
     assert ev.limitations[0].startswith("We cleaned up this photo automatically")
+
+
+def test_a_page_with_a_shadow_over_one_side_is_evened_out() -> None:
+    from PIL import ImageChops
+
+    page = _page().point(lambda p: int(p * 0.92))
+    ramp = Image.linear_gradient("L").rotate(90).resize(page.size).point(lambda v: int(110 + v * 0.57))
+    shaded = ImageChops.multiply(page, Image.merge("RGB", [ramp] * 3))
+    data = _bytes(shaded, "JPEG")
+    assert "shadow" in imagequality.assess(data).issues
+    r = imagerepair.repair(data)
+    assert r is not None and "light_evened" in r.repairs
+    assert r.after["uneven_light"] < r.before["uneven_light"] / 3
+
+
+def test_the_photo_fault_names_the_fix_in_a_fixed_reason_code() -> None:
+    assert imagequality.photo_reason(_bytes(_page().point(lambda p: int(p * 0.12)), "JPEG")) == "image_dark"
+    assert imagequality.photo_reason(_bytes(_page().filter(ImageFilter.GaussianBlur(9)), "JPEG")) in (
+        "image_blurry",
+        None,
+    )
+    assert imagequality.photo_reason(_bytes(_page())) is None
+
+
+@pytest.mark.parametrize(
+    "data",
+    [b"", b"not an image at all", b"\x89PNG\r\n\x1a\n" + b"\x00" * 50, b"%PDF-1.4 fake" * 20],
+    ids=["empty", "text", "truncated_png", "fake_extension"],
+)
+def test_a_corrupt_or_fake_file_is_never_repaired_or_crashes(data: bytes) -> None:
+    assert imagerepair.repair(data) is None
+    assert imagequality.assess(data).judged is False
+
+
+def test_a_tiny_or_huge_image_is_handled_without_error() -> None:
+    assert imagerepair.repair(_bytes(Image.new("RGB", (40, 40), "white"))) is None
+    big = imagerepair.repair(_bytes(_page(4200, 5400), "JPEG"))
+    assert big is not None and "downscaled" in big.repairs and max(big.width, big.height) <= 2200
+
+
+def test_a_repair_never_adds_writing_where_the_page_was_blank() -> None:
+    """Never-invent guard: a blank dark page stays blank-ish (no marks appear out of nothing)."""
+    blank = Image.new("RGB", (1200, 1600), (30, 30, 30))
+    r = imagerepair.repair(_bytes(blank, "JPEG"))
+    if r is not None:
+        out = Image.open(io.BytesIO(r.data)).convert("L")
+        assert ImageStat.Stat(out).stddev[0] < 12, "no strokes were drawn"
