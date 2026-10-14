@@ -96,8 +96,8 @@ def registry() -> SpecialtyRegistry:
 
 
 def agent_of(reg: SpecialtyRegistry, request: ModelRequest) -> str:
-    system = request.messages[0].content
-    return next(s.id for s in reg.specs() if f"Your perspective: {s.focus.strip()}" in system)
+    text = "\n".join(m.content for m in request.messages)
+    return next(s.id for s in reg.specs() if f"Your perspective: {s.focus.strip()}" in text)
 
 
 def no_concern_json() -> str:

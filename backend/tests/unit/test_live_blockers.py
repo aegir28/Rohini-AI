@@ -157,7 +157,9 @@ async def test_an_unrepairable_review_gets_one_correction_and_can_then_complete(
     art = await rig.store.get_artifact(rig.run_id, "specialist", "medication_safety")
     assert art is not None and art.payload["status"] == "ok"
     assert calls["n"] == 2
-    sent = [r for r in rig.provider.requests if "medicine perspective" in r.messages[0].content]
+    sent = [
+        r for r in rig.provider.requests if "medicine perspective" in "\n".join(m.content for m in r.messages)
+    ]
     second = " ".join(m.content for m in sent[-1].messages)
     assert "CORRECTION" in second and "medication_review_invalid" in second
     assert "12345" not in second  # the correction names the rule, not the rejected content
@@ -167,18 +169,23 @@ async def test_the_correction_is_bounded_and_the_reason_stays_specific() -> None
     bad = _with(_entry(dose=12345))
     payload, rig = await _run(bad)
     assert payload["status"] == "unavailable" and payload["reason_code"] == "invalid_medication_review"
-    sent = [r for r in rig.provider.requests if "medicine perspective" in r.messages[0].content]
+    sent = [
+        r for r in rig.provider.requests if "medicine perspective" in "\n".join(m.content for m in r.messages)
+    ]
     assert len(sent) == 2  # the first answer and exactly one re-ask
 
 
 async def test_the_model_is_shown_the_real_nested_schema_for_this_specialist_only() -> None:
     rig = await make_rig(enabled=("general_medicine", "medication_safety"))
     await drive(rig)
-    med = next(r for r in rig.provider.requests if "medicine perspective" in r.messages[0].content)
+    med = next(
+        r for r in rig.provider.requests if "medicine perspective" in "\n".join(m.content for m in r.messages)
+    )
     other = next(
         r
         for r in rig.provider.requests
-        if r.schema_name == "SpecialistModelOutput" and "medicine perspective" not in r.messages[0].content
+        if r.schema_name == "SpecialistModelOutput"
+        and "medicine perspective" not in "\n".join(m.content for m in r.messages)
     )
     schema = json.dumps(med.response_schema)
     for needle in (

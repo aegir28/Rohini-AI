@@ -261,3 +261,26 @@ async def test_specialist_recovery_never_overruns_the_collect_stage(monkeypatch:
     assert await rig.store.get_artifact(rig.run_id, "report") is not None
     assert recovered, "the recovery path was not exercised"
     assert seconds < 120, seconds
+
+
+async def test_slow_specialists_are_cut_first_and_step_b_verification_and_questions_still_finish() -> None:
+    """Speed round: at the specialists' cutoff the slow ones are dropped (logged); the Interim Doctor's step B, the
+    verification and the questions are never what gets cut."""
+    rig = await _rig()
+
+    real = rig.service.run_item
+    seen: list[str] = []
+
+    async def mostly_never(run_id: object, stage: object, item_id: str) -> object:
+        seen.append(item_id)
+        if len(seen) > 5:  # the first five (the relevant ones) answer, the rest are too slow
+            await asyncio.sleep(3600)
+        return await real(run_id, stage, item_id)  # type: ignore[arg-type]
+
+    rig.service.run_item = mostly_never  # type: ignore[method-assign]
+    status, seconds = await _drive(rig, deadline=25.0)
+    assert seconds < 25.0 + 5, seconds
+    assert status == "partial" and await _has_report(rig)
+    steps = await rig.store.step_statuses(rig.run_id)
+    for stage in ("evidence_verification", "interim_review", "interim_comparison", "personalized_questions"):
+        assert steps[stage][0] in ("done", "warning"), (stage, steps[stage])

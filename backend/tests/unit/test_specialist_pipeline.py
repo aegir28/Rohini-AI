@@ -139,7 +139,7 @@ def synthetic_registry(n: int) -> SpecialtyRegistry:
 
 def varied_responder(request: object) -> str:
     """spec_002 reports a contradiction in the record; spec_003 raises its own missing item; the rest are plain."""
-    system = request.messages[0].content  # type: ignore[attr-defined]
+    system = "\n".join(m.content for m in request.messages)  # type: ignore[attr-defined]
     body = json.loads(specialist_json())
     if "synthetic area 002" in system:
         body["contradictions"] = [
@@ -227,7 +227,7 @@ async def test_a_failed_specialist_does_not_stop_the_others_and_the_run_is_parti
     n = 6
 
     def respond(request: object) -> str:
-        system = request.messages[0].content  # type: ignore[attr-defined]
+        system = "\n".join(m.content for m in request.messages)  # type: ignore[attr-defined]
         return "{not json" if "synthetic area 002" in system else specialist_json()
 
     rig = await make_rig(
@@ -340,7 +340,9 @@ async def test_a_new_specialist_needs_only_a_registry_entry_a_prompt_and_signals
     assert "test_sleep_medicine" in {i.id for i in plan.items}
     assert stages["specialist_collect"] == "ok" and "test_sleep_medicine" in await ok_ids(rig)
     system = next(
-        r.messages[0].content for r in rig.provider.requests if "Test Sleep Medicine" in r.messages[0].content
+        "\n".join(m.content for m in r.messages)
+        for r in rig.provider.requests
+        if "Test Sleep Medicine" in "\n".join(m.content for m in r.messages)
     )
     assert "You are an AI, not a doctor" in system and "A made-up perspective" in system
     # 4. cross-review accepts its report; 5. it reaches review and the report

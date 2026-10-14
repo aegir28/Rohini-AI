@@ -62,3 +62,38 @@ def specialist_prompt(
     if safety_rules:
         text = f"{text}\n\nLimits specific to your perspective:\n" + "\n".join(f"- {r}" for r in safety_rules)
     return OrchPrompt("specialist", base.version, text, hashlib.sha256(text.encode()).hexdigest())
+
+
+SHARED_FOCUS = "the specialty named under <<YOUR SPECIALTY AND LIMITS>> at the end of this message"
+
+
+def specialist_prompt_parts(
+    focus: str,
+    *,
+    medication: bool,
+    specialty_text: str = "",
+    context: Sequence[str] = (),
+    safety_rules: Sequence[str] = (),
+) -> tuple[str, str]:
+    """The same prompt as `specialist_prompt`, split for the provider's prompt cache: (shared, specialist_part).
+
+    `shared` is identical for all 51 specialists (the shared rules), so it can sit at the very start of every request;
+    `specialist_part` is everything that differs (the focus, the medicine addendum, the specialty guidance, the case
+    parts it needs, its limits) and goes LAST. Nothing is dropped: shared + specialist_part carries every rule."""
+    base = load("specialist_base", 3)
+    shared = base.text.replace("{{focus}}", SHARED_FOCUS)
+    parts = [f"Your perspective: {focus.strip()}"]
+    if medication:
+        parts.append(load("medication_addendum").text)
+    if specialty_text.strip():
+        parts.append(
+            "Your specialty guidance (it adds to the rules above and never replaces them):\n\n"
+            + specialty_text.strip()
+        )
+    if context:
+        parts.append(
+            f"Parts of the case you most need: {', '.join(context)}. If one is missing, say so as missing information."
+        )
+    if safety_rules:
+        parts.append("Limits specific to your perspective:\n" + "\n".join(f"- {r}" for r in safety_rules))
+    return shared, "\n\n".join(parts)

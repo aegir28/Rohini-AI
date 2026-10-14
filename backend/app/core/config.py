@@ -156,7 +156,9 @@ class Settings(BaseSettings):
     # progress for
     # `watchdog_stall_seconds` is resumed once or finalised by the watchdog, which looks every
     # `watchdog_interval_seconds`.
-    run_hard_deadline_seconds: int = Field(default=270, ge=60, le=900)
+    run_hard_deadline_seconds: int = Field(default=300, ge=60, le=900)
+    # Specialists stop this long before the hard deadline: step B, verification and questions always finish.
+    run_protected_reserve_seconds: int = Field(default=100, ge=0, le=300)
     # Clean up each uploaded photo (straighten, resize, lighten, sharpen) before it is read; the upload
     # itself is never changed. Off = photos are read exactly as uploaded (the earlier behaviour).
     image_repair: bool = True

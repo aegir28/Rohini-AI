@@ -34,7 +34,10 @@ RECOVERY_EVERY_SWEEPS = 10  # about every 3 minutes: failed first reviews get a 
 
 @dataclass(frozen=True)
 class RunnerConfig:
-    hard_deadline_seconds: float = 270.0  # 4 min 30 s
+    hard_deadline_seconds: float = 300.0  # the absolute end of a run (5 min)
+    # Kept for the Interim Doctor's step B, verification, the questions and the report: the specialists are cut off
+    # this long before the hard deadline (slow and unrelated ones first), these stages never are.
+    protected_reserve_seconds: float = 100.0
     watchdog_stall_seconds: float = 120.0
     watchdog_interval_seconds: float = 20.0
     stage_default_timeout_seconds: float = 120.0
@@ -70,7 +73,13 @@ class LocalRunner:
     # ── one run ──────────────────────────────────────────────────────────────────────────────────────
     async def _drive(self, run_id: uuid.UUID, resume: bool) -> None:
         began = time.monotonic()
-        self._svc.set_deadline(run_id, began + self._cfg.hard_deadline_seconds)
+        self._svc.set_deadline(
+            run_id,
+            began + self._cfg.hard_deadline_seconds,
+            specialist_cutoff=began
+            + self._cfg.hard_deadline_seconds
+            - min(self._cfg.protected_reserve_seconds, 0.4 * self._cfg.hard_deadline_seconds),
+        )
         reason = "complete"
         try:
             async with asyncio.timeout(self._cfg.hard_deadline_seconds):
@@ -153,7 +162,9 @@ class LocalRunner:
         tries = max(1, int(s.retries) + 1)
         result: StageResult | None = None
         for attempt in range(1, tries + 1):
-            left = self._svc.time_left(run_id)
+            # Stages are bounded by the hard deadline; the specialist ITEMS are cut earlier (see _attempt), which ends the
+            # fan-out normally instead of failing it.
+            left = self._svc.time_left_hard(run_id)
             if left is not None and left <= 1:
                 break
             timeout = float(s.timeout_seconds or self._cfg.stage_default_timeout_seconds)

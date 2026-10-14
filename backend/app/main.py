@@ -200,6 +200,7 @@ def create_app(
                 store,
                 RunnerConfig(
                     hard_deadline_seconds=float(settings.run_hard_deadline_seconds),
+                    protected_reserve_seconds=float(settings.run_protected_reserve_seconds),
                     watchdog_stall_seconds=float(settings.watchdog_stall_seconds),
                     watchdog_interval_seconds=float(settings.watchdog_interval_seconds),
                 ),

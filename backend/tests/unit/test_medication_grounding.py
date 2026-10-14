@@ -31,7 +31,9 @@ async def _run(review: dict[str, Any]) -> tuple[dict[str, Any], int]:
     await drive(rig)
     art = await rig.store.get_artifact(rig.run_id, "specialist", "medication_safety")
     assert art is not None
-    asked = sum(1 for r in rig.provider.requests if "medicine perspective" in r.messages[0].content)
+    asked = sum(
+        1 for r in rig.provider.requests if "medicine perspective" in "\n".join(m.content for m in r.messages)
+    )
     return dict(art.payload), asked
 
 
@@ -66,7 +68,9 @@ async def test_the_correction_names_the_rule_and_none_of_the_rejected_values() -
     body["medication_review"] = _review(dose=_value("documented", "50 mg"))
     rig = await make_rig(responders={"SpecialistModelOutput:medication": lambda _: json.dumps(body)})
     await drive(rig)
-    sent = [r for r in rig.provider.requests if "medicine perspective" in r.messages[0].content]
+    sent = [
+        r for r in rig.provider.requests if "medicine perspective" in "\n".join(m.content for m in r.messages)
+    ]
     correction = " ".join(m.content for m in sent[-1].messages)
     assert "medication_conflicts_record" in correction and "contradicts the record" in correction
     first = " ".join(m.content for m in sent[0].messages)

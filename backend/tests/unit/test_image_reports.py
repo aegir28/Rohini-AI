@@ -176,12 +176,16 @@ async def test_every_specialist_prompt_for_an_image_case_carries_the_image_rules
 ):
     rig, _, _ = await ran("wound")
     prompts = [
-        r.messages[0].content for r in rig.provider.requests if r.schema_name == "SpecialistModelOutput"
+        "\n".join(m.content for m in r.messages)
+        for r in rig.provider.requests
+        if r.schema_name == "SpecialistModelOutput"
     ]
     assert len(prompts) >= 51 and all("IMAGE EVIDENCE" in p for p in prompts)
     text_rig, _ = await run_case(jc.diabetes_case())  # no image in this one
     plain = [
-        r.messages[0].content for r in text_rig.provider.requests if r.schema_name == "SpecialistModelOutput"
+        "\n".join(m.content for m in r.messages)
+        for r in text_rig.provider.requests
+        if r.schema_name == "SpecialistModelOutput"
     ]
     assert len(plain) >= 51 and not any("IMAGE EVIDENCE" in p for p in plain)
     assert not [r for r in text_rig.provider.requests if r.images]

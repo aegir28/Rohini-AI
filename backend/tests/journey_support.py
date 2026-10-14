@@ -71,7 +71,7 @@ class Case:
 
 
 def _spec_of(request: ModelRequest, focuses: dict[str, str]) -> str | None:
-    text = request.messages[0].content
+    text = "\n".join(m.content for m in request.messages)
     hits = [sid for sid, focus in focuses.items() if focus and focus in text]
     return hits[0] if len(hits) == 1 else None
 

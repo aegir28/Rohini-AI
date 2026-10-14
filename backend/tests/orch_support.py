@@ -216,7 +216,7 @@ def default_responder(overrides: dict[str, Responder] | None = None) -> Responde
     def respond(request: ModelRequest) -> str:
         key = request.schema_name
         if key == "SpecialistModelOutput":
-            medication = "medicine perspective" in request.messages[0].content
+            medication = "medicine perspective" in "\n".join(m.content for m in request.messages)
             key = "SpecialistModelOutput:medication" if medication else "SpecialistModelOutput:general"
         if key in overrides:
             return overrides[key](request)

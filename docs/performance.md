@@ -181,3 +181,52 @@ only; the live total depends on the model and needs a key to measure.
 - **OpenAI 429s**: the Render logs of the last runs contain no 429 / rate-limit lines; the account limits were not what
   slowed the runs. The gateway still pauses on 429 using the provider's Retry-After. With 26 parallel calls a low usage
   tier may start to throttle; check the OpenAI usage tier if `rate_limited` ever appears in the admin log.
+
+---
+
+# Round 11: measured run, protected stages, prompt cache
+
+## The last full live run (Render logs, 14 Oct, run `eae8ab86`, n8n-style hops, free instance)
+| Stage | Seconds | Note |
+| --- | ---: | --- |
+| intake_safety | 6.2 | no model call: database round trips (about 6 s floor per stage) |
+| document_text | 90.7 | read budget; some documents unreadable (see Round 11 image notes) |
+| vision_ocr | 5.8 | |
+| fact_extraction | 19.9 | model |
+| case_structuring | 8.1 | |
+| routing | 6.7 | no model call (DB floor) |
+| evidence_retrieval | 10.4 | |
+| specialist_fanout | 6.6 | no model call (plans the 51) |
+| interim_assessment (A) | 35.2 | parallel with the specialists |
+| specialist_collect | 72.2 | the 51 specialists finish inside this window |
+| evidence_verification | 8.6 | |
+| cross_review | 8.2 | |
+| interim_review | 23.9 | |
+| interim_comparison (B) | 31.3 | |
+| personalized_questions | 13.4 | |
+| final_report | 19.4 | |
+| case_report | 9.1 | |
+| **Total** | **about 6 min 5 s** (09:39:22 to 09:45:30) | |
+
+Findings: about 6 s of every stage is database latency, not work (7 stages x about 6 s = 40 s); document reading is the
+biggest block (91 s); the specialists run in about 72 s once started; steps B, questions and the report are about 90 s in
+a row. No 429 / rate-limit lines were found in the logs of that run. Earlier runs on 14 Oct failed in `document_text`
+(`stage_internal_error`, fixed in Round 10).
+
+## What changed in Round 11
+1. **Protected stages.** `ADVISORAI_RUN_HARD_DEADLINE_SECONDS` is now 300 s (default). The specialists are cut off
+   `ADVISORAI_RUN_PROTECTED_RESERVE_SECONDS` (100 s) earlier (slow and unrelated ones first, relevant ones started first,
+   logged only). Evidence verification, Interim Doctor step B, the questions and the report only ever use that reserve, so
+   they are never what gets dropped. (Set the Render variable to 300; the earlier 600 is not needed.)
+2. **Prompt cache.** Each specialist request now starts with text that is identical for all 51 specialists (shared rules and
+   lessons in the system message, then the case, its profile, the evidence and the retrieved references) and ends with the
+   part that belongs to that specialist (its perspective, guidance, limits, knowledge pack, allowed ids). The provider can
+   read the long shared prefix from its cache. The log line `specialist_usage ... cached_in=N` shows the cached tokens per
+   call; check it after the next live run (nothing was invented about the hit rate).
+3. Login and sleeping-backend fixes are in `PROGRESS.md` (Round 11).
+
+## Not measured / not changed (honest)
+- Live times after these changes need one real run. The database floor of about 6 s per stage on the free instance and the
+  95 s of document reading are the remaining large blocks; the expected path to 3 minutes is a paid always-on Render
+  instance in the same region as Supabase plus the local runner (no n8n hops).
+- Per-specialist output caps were not lowered: the live accuracy effect is unmeasured and a cut answer would be invalid.

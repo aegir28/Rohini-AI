@@ -281,7 +281,9 @@ async def test_entry_executes_through_the_generic_path_with_the_offline_provider
     assert report["specialist"] == spec.id and report["schema_version"] == "specialist_report.v1"
     assert report["name"] == spec.name and report["version"] == spec.version
     system = next(
-        r.messages[0].content for r in rig.provider.requests if r.schema_name == "SpecialistModelOutput"
+        "\n".join(m.content for m in r.messages)
+        for r in rig.provider.requests
+        if r.schema_name == "SpecialistModelOutput"
     )
     assert f"# {spec.name} perspective" in system and "You are an AI, not a doctor" in system
 
