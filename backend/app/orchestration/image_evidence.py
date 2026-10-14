@@ -750,8 +750,14 @@ async def analyze(
     doc_id: str,
     context: CallContext,
     created_at: str | None = None,
+    repaired: bytes | None = None,
 ) -> tuple[ImageEvidence, str]:
-    """(evidence, transcript). Never raises for a model or provider problem: that becomes a failed record."""
+    """(evidence, transcript). Never raises for a model or provider problem: that becomes a failed record.
+
+    `repaired` is a cleaned copy of the same picture (straightened, resized, lightened, sharpened: see
+    app/docintel/imagerepair.py). When given, it is what is judged and read, so a photo that was poor but could be
+    repaired is read instead of being turned away; only a photo that is STILL unreadable after repair is refused.
+    The record keeps the original's type: the person's upload itself is never changed."""
     if mime_type not in IMAGE_MIMES:
         return failed(
             image_id=image_id,
@@ -760,7 +766,8 @@ async def analyze(
             code="unsupported_image_type",
             created_at=created_at,
         ), ""
-    precheck = imagequality.assess(data)
+    send, send_mime = (repaired, "image/jpeg") if repaired else (data, mime_type)
+    precheck = imagequality.assess(send)
     if (
         precheck.severe
     ):  # a photo that cannot be read reliably is not guessed at: ask for a better one up front
@@ -771,7 +778,12 @@ async def analyze(
             code="image_quality_poor",
             created_at=created_at,
         )
-        bad.limitations = [precheck.message]
+        tried = (
+            "We cleaned up this photo automatically, but it is still too unclear to read safely. "
+            if repaired
+            else ""
+        )
+        bad.limitations = [tried + precheck.message]
         return bad, ""
     prompt = load("image_analysis", 3)
     try:
@@ -780,7 +792,7 @@ async def analyze(
                 schema=ImageAnalysisOutput,
                 system=prompt.text,
                 segments=[PromptSegment("Describe what is visible in the attached image.", "template")],
-                images=(ImagePart(mime_type=mime_type, data=data),),
+                images=(ImagePart(mime_type=send_mime, data=send),),
                 task="image_analysis",
                 tier=2,
                 max_output_tokens=3000,

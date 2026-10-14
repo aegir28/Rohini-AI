@@ -49,6 +49,7 @@ from app.casemodel.team import merge as team_merge
 from app.casemodel.translate import Translator, translate_report
 from app.core.config import get_settings
 from app.core.logging import exception_summary
+from app.docintel import imagerepair
 from app.docintel.contracts import (
     DocumentText,
     ExtractedFact,
@@ -156,6 +157,13 @@ COMPARISON_CHUNK_ITEMS = 12  # synthesis items reconciled per Interim Doctor cal
 MAX_PARALLEL_COMPARISON_CHUNKS = 3
 REVIEW_MAX_OUTPUT_TOKENS = 3000  # per batch of review.REVIEW_BATCH_CLAIMS claims (see review.py)
 COLLECT_POLL_SECONDS = 0.25  # how often an in-process wait looks again
+
+
+def image_repair_enabled() -> bool:
+    try:
+        return bool(get_settings().image_repair)
+    except Exception:  # settings that cannot load (tests without env) keep the safe default: repair on
+        return True
 COLLECT_CLOSE_MARGIN_SECONDS = 10.0  # the collect stage keeps this much of its own timeout to close the roster
 MAX_SIMPLIFY_SECTIONS = 6  # sections rewritten per report: bounds the extra model calls
 SIMPLIFY_BATCH_ITEMS = 25  # items per rewrite request, so one answer never exceeds the output limit
@@ -841,7 +849,10 @@ class OrchestrationService:
                         )
                     ),
                 )
-                out[doc.id] = ("unreadable", None)  # the document card uses the fixed note for "unreadable"
+                # NOT "unreadable": nothing was wrong with the photo, the reading ran out of time. Saying it was unclear
+                # would wrongly ask the person for a better photo; "read_failed" says the reading failed and to add it
+                # again (a re-analysis reads it afresh).
+                out[doc.id] = ("read_failed", None)
         return out
 
     async def _read_document(
@@ -907,6 +918,26 @@ class OrchestrationService:
         text OCR or a transcription found. The structured record is stored as an `image_evidence` artifact. A
         failure is recorded, never raised: the rest of the analysis goes on."""
         stamp = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        # A cleaned copy (straightened, resized, lightened, sharpened) is what gets judged and read; the upload itself
+        # is never changed. Which repairs were made is kept for the admin view (codes and numbers only).
+        fixed = await asyncio.to_thread(imagerepair.repair, data) if image_repair_enabled() else None
+        if fixed is not None:
+            await self._store.put_artifact(
+                run.id,
+                "image_repair",
+                doc.id,
+                "image_repair.v1",
+                "ok",
+                {
+                    "image_id": label,
+                    "repairs": fixed.repairs,
+                    "before": fixed.before,
+                    "after": fixed.after,
+                    "size": [fixed.width, fixed.height],
+                },
+            )
+            if fixed.repairs:
+                logger.info("image repaired image=%s run=%s repairs=%s", label, run.id, ",".join(fixed.repairs))
         try:
             evidence, transcript = await image_evidence.analyze(
                 self._gw,
@@ -916,6 +947,8 @@ class OrchestrationService:
                 doc_id=doc.id,
                 context=self._ctx(run, "document_text", "image.analysis"),
                 created_at=stamp,
+                # Only a copy that was actually repaired is read instead of the original (a clean photo is not re-saved).
+                repaired=fixed.data if fixed is not None and fixed.repairs else None,
             )
         except (ValidationError, ValueError, KeyError, TypeError, AttributeError) as exc:
             # A reading the code could not make safe is a failed reading of that one image, never a failed stage.

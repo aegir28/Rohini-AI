@@ -32,7 +32,7 @@ workflows:
     description: "Prepare a person's case for a second-opinion visit: documents, facts, specialist perspectives, evidence, review, report."
     stages:
       - {id: intake_safety, kind: single, handler: intake_safety, critical: true}
-      - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 100}
+      - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 180}
       - {id: vision_ocr, kind: single, handler: vision_ocr, critical: false, when: needs_ocr, depends_on: [document_text]}
       - {id: fact_extraction, kind: single, handler: fact_extraction, critical: true, uses_model: true, depends_on: [document_text]}
       - {id: case_structuring, kind: single, handler: case_structuring, critical: true, flags: [missing_info_branch], depends_on: [fact_extraction]}
@@ -60,7 +60,7 @@ workflows:
     description: "Compare a second doctor's document with the first analysis: agreement, difference, new information, change, open items. No winner."
     stages:
       - {id: intake_safety, kind: single, handler: intake_safety, critical: true}
-      - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 100}
+      - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 180}
       - {id: vision_ocr, kind: single, handler: vision_ocr, critical: false, when: needs_ocr, depends_on: [document_text]}
       - {id: fact_extraction, kind: single, handler: fact_extraction, critical: true, uses_model: true, depends_on: [document_text]}
       - {id: case_structuring, kind: single, handler: case_structuring, critical: true, depends_on: [fact_extraction]}

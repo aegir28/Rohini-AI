@@ -157,6 +157,9 @@ class Settings(BaseSettings):
     # `watchdog_stall_seconds` is resumed once or finalised by the watchdog, which looks every
     # `watchdog_interval_seconds`.
     run_hard_deadline_seconds: int = Field(default=270, ge=60, le=900)
+    # Clean up each uploaded photo (straighten, resize, lighten, sharpen) before it is read; the upload
+    # itself is never changed. Off = photos are read exactly as uploaded (the earlier behaviour).
+    image_repair: bool = True
     watchdog_stall_seconds: int = Field(default=120, ge=30, le=900)
     watchdog_interval_seconds: int = Field(default=20, ge=5, le=120)
     # Time budgets (seconds) that override registry/orchestration.yaml when set: the one specialist item,

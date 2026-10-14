@@ -323,6 +323,9 @@ async def test_an_image_still_being_read_when_its_time_is_up_is_recorded_and_the
     rig, results = await run_case(ic.wound_case(), policy=policy)
     (ev,) = evidence_of(rig)
     assert ev.status == "failed" and ev.reason_code == "image_analysis_timeout"
+    # Out of time is not "unclear": the person is never told the photo was blurry when it was not (live: AC-HMYX).
+    marks = rig.store.document_marks
+    assert marks and all(reason == "read_failed" for reason, _ in marks.values()), marks
     assert any("IMG-001" in t and "could not be completed" in t for t in texts(results, 12))
     counts = next(i for i in section(results, 7) if i.id == "spec_counts").meta
     assert counts is not None and counts["asked"] == "51"
