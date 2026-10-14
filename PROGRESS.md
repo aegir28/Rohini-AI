@@ -212,3 +212,11 @@ Visual change only; no feature, page, flow, data or API changed.
 - Fix: the collect stage now bounds its grace wait and the background recovery by its own window (timeout minus a 10 s closing margin); anything still missing is recorded unavailable, never invented. Regression test `test_specialist_recovery_never_overruns_the_collect_stage` (fails before, passes after).
 - Report tab: shows the dashboard report whenever it exists, even if the older written report is missing.
 - Setting: `ADVISORAI_RUN_HARD_DEADLINE_SECONDS=600` on Render, so the whole pipeline (incl. step B and questions) fits; 270 s cut those steps on the free instance. Accuracy over the 5-minute target, as required.
+
+## Round 11 - login, speed, questions, images (see docs/performance.md, docs/vision-audit.md)
+
+- **Login never hangs**: one `/me` request at a time, 15 s per attempt, calm retries for up to about 90 s with "Starting SevoAI… this can take up to a minute the first time." and then a "Try again" button; the backend is woken by a background `/health` call on the landing and login pages; CORS `Access-Control-Max-Age: 600`; clear sign-in errors ("Email or password is incorrect.", "Please confirm your email first (check your inbox)."). Tests: `load-me.test.ts`, `test_cors_preflight_cache.py`.
+- **Speed**: hard deadline 300 s; specialists are cut off 100 s earlier (`ADVISORAI_RUN_PROTECTED_RESERVE_SECONDS`) so Interim step B, verification and the questions are never what gets dropped; specialist prompts put the shared case first and the specialist's own part last (prompt cache; `specialist_usage ... cached_in=` in the log); measured stage table in docs/performance.md.
+- **5 + 5 questions**: sparse cases got 1-4 questions per doctor; document top-ups (naming the person's own document and its date) now fill each list to five (regression `test_five_plus_five.py`, all 20 cases).
+- **Images**: a failed photo reading is retried once and never blamed on the photo; a truly dark/blurry photo gets a note that names the fix (migration `20261025000001_specific_photo_notes.sql`); shadows are evened out before reading. Gaps and the heavy-model list are in docs/vision-audit.md.
+- **Not measured**: live times and live accuracy at low reasoning effort (no API key here). Gold set and all 11 regressions unchanged.

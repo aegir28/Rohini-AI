@@ -66,8 +66,9 @@ def _signed_tilt(gray: Image.Image) -> float:
 def _even_out_light(img: Image.Image) -> Image.Image:
     """Lift the shaded part of a page toward the paper's own brightness (a shadow, a lamp on one side).
 
-    The paper level is estimated at low resolution (a wide max filter ignores the writing); only the MISSING brightness
-    is added back, so the paper becomes even and the writing keeps its darkness. Nothing is drawn or removed."""
+    The paper level is estimated at low resolution (a wide max filter ignores the writing); only the MISSING
+    brightness is added back, so the paper becomes even and the writing keeps its darkness. Nothing is drawn or
+    removed."""
     small = img.resize((max(8, img.width // 8), max(8, img.height // 8)), Image.Resampling.BOX)
     paper = small.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4))
     paper = paper.resize(img.size, Image.Resampling.BICUBIC)
