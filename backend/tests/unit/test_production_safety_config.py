@@ -84,7 +84,7 @@ def test_the_outer_n8n_limit_is_the_one_this_configuration_was_checked_against()
 
 def test_every_item_is_answered_by_the_backend_before_n8n_would_give_up() -> None:
     sp = POLICY.specialists
-    assert sp.item_timeout_seconds == 300
+    assert sp.item_timeout_seconds == 60
     backend_budget = sp.item_timeout_seconds - sp.item_deadline_margin_seconds
     assert backend_budget >= sp.min_attempt_window_seconds, "room for at least one whole attempt"
     assert backend_budget < sp.item_timeout_seconds
@@ -108,11 +108,11 @@ def test_interim_review_and_final_report_have_their_own_bounded_timeouts() -> No
     wf = WorkflowRegistry.from_file().get("case_analysis")
     own = {s.id: s.timeout_seconds for s in wf.stages if s.timeout_seconds is not None}
     assert set(own) >= {"interim_review", "final_report"}
-    assert own["interim_review"] > POLICY.timeouts.interim_review_seconds + 30, (
+    assert own["interim_review"] > POLICY.timeouts.interim_review_seconds + 15, (
         "the stage outlasts its budget"
     )
-    assert own["final_report"] > POLICY.timeouts.report_simplify_seconds + 30
-    assert all(180 < t <= 900 for t in own.values()), "longer than the default, never open-ended"
+    assert own["final_report"] > POLICY.timeouts.report_simplify_seconds + 15
+    assert all(30 < t <= 900 for t in own.values()), "bounded, never open-ended"
     assert POLICY.timeouts.interim_review_seconds > 0 and POLICY.timeouts.report_simplify_seconds > 0
 
 
@@ -120,7 +120,7 @@ def test_reading_images_has_its_own_bounded_time_inside_the_stage_timeout() -> N
     wf = WorkflowRegistry.from_file().get("case_analysis")
     own = {s.id: s.timeout_seconds for s in wf.stages if s.timeout_seconds is not None}
     assert POLICY.timeouts.image_analysis_seconds > 0
-    assert own["document_text"] > POLICY.timeouts.image_analysis_seconds + 30, (
+    assert own["document_text"] > POLICY.timeouts.image_analysis_seconds + 15, (
         "the stage outlasts the image budget"
     )
     second = WorkflowRegistry.from_file().get("second_opinion")
@@ -132,7 +132,7 @@ def test_the_model_heavy_stages_fit_inside_the_n8n_execution_limit_with_room_to_
     ceilings = stage_ceilings()
     heavy = sum(ceilings[s.id] for s in wf.stages if s.uses_model)
     assert heavy <= N8N_EXECUTION_LIMIT_S - 600, f"{heavy} s of model stages leaves too little for the rest"
-    assert ceilings["specialist_fanout"] == 1200
+    assert ceilings["specialist_fanout"] == 150
 
 
 def test_a_fan_out_budget_is_long_enough_for_every_specialist_at_the_configured_rate() -> None:

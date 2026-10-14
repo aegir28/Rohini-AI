@@ -46,19 +46,19 @@ async def test_all_51_specialists_and_the_interim_doctor_run_on_luna_at_or_above
     assert len(specialists) >= len(registry.enabled_ids()) == 51
     assert all(r.model == LUNA for r in specialists)
     assert all(reasoning.RANK[r.reasoning_effort or "none"] >= reasoning.RANK["medium"] for r in specialists)
-    # The Interim Doctor: the independent first pass and the reconciliation both run on Luna at HIGH.
-    for schema in ("AssessmentModelOutput", "ComparisonModelOutput"):
+    # The Interim Doctor: both steps run on Luna; step A at medium, the reconciliation (step B) at HIGH.
+    for schema, effort in (("AssessmentModelOutput", "medium"), ("ComparisonModelOutput", "high")):
         calls = by_schema[schema]
         assert calls, f"{schema} was never requested"
         assert {r.model for r in calls} == {LUNA}
-        assert {r.reasoning_effort for r in calls} == {"high"}
+        assert {r.reasoning_effort for r in calls} == {effort}
 
 
 async def test_no_call_of_the_run_is_sent_below_the_main_default_effort() -> None:
     requests, _, _ = await run_on_luna()
     efforts = Counter(r.reasoning_effort for r in requests)
     assert not (set(efforts) - {"medium", "high"}), efforts
-    assert efforts["high"] >= 2
+    assert efforts["high"] >= 1
 
 
 async def test_the_independent_assessment_is_requested_before_any_specialist() -> None:

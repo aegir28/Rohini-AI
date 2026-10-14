@@ -60,9 +60,9 @@ def test_no_call_is_ever_sent_below_medium(task: str, configured: str | None) ->
     assert reasoning.effective_effort(task, "", configured) in ("medium", "high")
 
 
-@pytest.mark.parametrize("purpose", ["review.interim_assessment", "review.interim_comparison"])
+@pytest.mark.parametrize("purpose", ["review.interim_comparison"])
 @pytest.mark.parametrize("configured", [None, "none", "medium", "high"])
-def test_the_interim_doctor_stays_high(purpose: str, configured: str | None) -> None:
+def test_the_interim_doctor_step_b_stays_high(purpose: str, configured: str | None) -> None:
     assert reasoning.effective_effort("review", purpose, configured) == "high"
 
 
@@ -83,6 +83,6 @@ async def test_a_full_run_sends_medium_or_high_on_every_call_and_runs_all_specia
     efforts = [r.reasoning_effort for r in rig.provider.requests]
     assert efforts and all(e in ("medium", "high") for e in efforts), set(efforts)
     by_schema = {r.schema_name: r.reasoning_effort for r in rig.provider.requests}
-    assert by_schema["AssessmentModelOutput"] == "high" and by_schema["ComparisonModelOutput"] == "high"
+    assert by_schema["AssessmentModelOutput"] == "medium" and by_schema["ComparisonModelOutput"] == "high"
     specialist_calls = [r for r in rig.provider.requests if "Specialist" in r.schema_name]
     assert len(specialist_calls) >= len(enabled)

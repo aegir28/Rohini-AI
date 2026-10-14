@@ -22,9 +22,9 @@ def test_a_critical_task_is_never_sent_below_medium(task: str, configured: str |
     assert reasoning.effective_effort(task, "", configured) in ("medium", "high")
 
 
-@pytest.mark.parametrize("purpose", ["review.interim_assessment", "review.interim_comparison"])
+@pytest.mark.parametrize("purpose", ["review.interim_comparison"])
 @pytest.mark.parametrize("configured", [None, "none", "low", "medium"])
-def test_the_interim_doctor_runs_at_high(purpose: str, configured: str | None) -> None:
+def test_the_interim_doctor_step_b_runs_at_high(purpose: str, configured: str | None) -> None:
     assert reasoning.effective_effort("review", purpose, configured) == "high"
 
 
@@ -87,8 +87,8 @@ async def test_every_model_call_in_a_full_synthetic_run_carries_the_right_effort
         seen.setdefault(r.schema_name, set()).add(r.reasoning_effort)
     specialist_like = {k: v for k, v in seen.items() if "Specialist" in k}
     assert specialist_like and all(v <= {"medium", "high"} for v in specialist_like.values()), seen
-    for name in ("AssessmentModelOutput", "ComparisonModelOutput"):
-        assert seen.get(name) == {"high"}, seen
+    assert seen.get("AssessmentModelOutput") == {"medium"}, seen  # step A: medium (speed round)
+    assert seen.get("ComparisonModelOutput") == {"high"}, seen  # step B: high
     assert seen.get("FactsModelOutput", set()) <= {"medium"}, seen  # extraction runs at the main default
 
 
@@ -96,7 +96,7 @@ def test_only_the_specialists_and_the_translation_can_be_lowered_and_the_interim
     lowered = {"specialist": "low", "translate": "low"}
     assert reasoning.effective_effort("specialist", "agent.run", "medium", lowered) == "low"
     assert reasoning.effective_effort("report", "report.translate", "medium", lowered) == "low"
-    assert reasoning.effective_effort("review", "review.interim_assessment", "medium", lowered) == "high"
+    assert reasoning.effective_effort("review", "review.interim_assessment", "medium", lowered) == "medium"
     assert reasoning.effective_effort("review", "review.interim_comparison", "medium", lowered) == "high"
     assert reasoning.effective_effort("verification", "x", "medium", lowered) == "medium"
     assert (

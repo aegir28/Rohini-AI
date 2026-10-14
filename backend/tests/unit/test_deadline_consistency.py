@@ -85,11 +85,11 @@ def test_the_deadline_arithmetic_for_every_specialist_in_the_shipped_configurati
 
     sp = OrchestrationPolicy.from_file().specialists
     n8n_item_timeout = sp.item_timeout_seconds  # FanoutItem.timeout_s: the HTTP timeout of the n8n item call
-    assert n8n_item_timeout == 300 and sp.item_deadline_margin_seconds == 20
+    assert n8n_item_timeout == 60 and sp.item_deadline_margin_seconds == 10
     backend_budget = n8n_item_timeout - sp.item_deadline_margin_seconds
     # the backend's own work after the deadline is a few database calls (build the unavailable result, read the roster,
     # insert one row); the margin has to cover them and the request's travel time, with a large factor of safety
-    assert backend_budget == 280 and n8n_item_timeout - backend_budget == 20
+    assert backend_budget == 50 and n8n_item_timeout - backend_budget == 10
     assert len(SpecialtyRegistry.from_file().specs()) == 51
 
 

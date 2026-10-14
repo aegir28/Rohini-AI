@@ -207,9 +207,10 @@ async def test_the_independent_assessment_is_requested_before_any_specialist_and
 async def test_the_stage_graph_orders_the_assessment_ahead_of_the_fan_out() -> None:
     wf = (await state_def()).stages
     ids = [s.id for s in wf]
-    assert ids.index("interim_assessment") < ids.index("specialist_fanout")
+    # Speed round: step A is independent of the specialists, so both start together (no dependency either way).
     fan = next(s for s in wf if s.id == "specialist_fanout")
-    assert "interim_assessment" in fan.depends_on
+    assert "interim_assessment" not in fan.depends_on
+    assert ids.index("interim_assessment") < ids.index("interim_comparison")
 
 
 async def state_def() -> Any:
