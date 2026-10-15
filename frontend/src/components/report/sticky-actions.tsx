@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Share2, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function StickyActions({ caseId }: { caseId: string }) {
@@ -33,24 +33,20 @@ export function StickyActions({ caseId }: { caseId: string }) {
         !visible && "translate-y-[calc(100%+1rem)] sm:translate-y-0 sm:opacity-60",
       )}
     >
-      <Button asChild size="sm" className="min-h-11 flex-1 rounded-xl sm:flex-none">
-        <a href={`/cases/${caseId}/print`} target="_blank" rel="noopener" data-testid="sticky-download">
-          <Download aria-hidden data-icon="inline-start" />
-          <span className="hidden sm:inline">Download PDF</span>
-          <span className="sm:hidden">PDF</span>
-        </a>
-      </Button>
+      <a href={`/cases/${caseId}/print`} target="_blank" rel="noopener" data-testid="sticky-download" className={cn(buttonVariants({ size: "sm" }), "min-h-11 flex-1 rounded-xl sm:flex-none")}>
+        <Download aria-hidden data-icon="inline-start" />
+        <span className="hidden sm:inline">Download PDF</span>
+        <span className="sm:hidden">PDF</span>
+      </a>
       <Button type="button" size="sm" variant="outline" onClick={share} className="min-h-11 flex-1 rounded-xl sm:flex-none" aria-label="Share report">
         <Share2 aria-hidden data-icon="inline-start" />
         <span className="hidden sm:inline">Share</span>
       </Button>
-      <Button asChild type="button" size="sm" variant="outline" className="min-h-11 flex-1 rounded-xl sm:flex-none">
-        <a href={`/cases/${caseId}`}>
-          <MessageCircle aria-hidden data-icon="inline-start" />
-          <span className="hidden sm:inline">Ask about your case</span>
-          <span className="sm:hidden">Ask</span>
-        </a>
-      </Button>
+      <a href={`/cases/${caseId}`} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "min-h-11 flex-1 rounded-xl sm:flex-none")}>
+        <MessageCircle aria-hidden data-icon="inline-start" />
+        <span className="hidden sm:inline">Ask about your case</span>
+        <span className="sm:hidden">Ask</span>
+      </a>
     </aside>
   );
 }
