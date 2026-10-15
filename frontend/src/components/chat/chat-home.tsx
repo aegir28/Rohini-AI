@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { type FileCheck } from "@/components/case/documents";
-import { LanguagePicker } from "@/components/case/language-picker";
 import { UrgentCareScreen } from "@/components/case/urgent-care-screen";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -77,8 +76,13 @@ export function ChatHome() {
   };
 
   const send = () => {
+    if (phase !== "compose") return;
     if (!user?.consentedAt) {
       setError("Please confirm the safety notice before starting your review.");
+      return;
+    }
+    if (ageNum === null || !sex) {
+      setError("Add a valid age and sex before sending. They help SevoAI read the case correctly.");
       return;
     }
     const problem = concernError(draft);
@@ -93,10 +97,9 @@ export function ChatHome() {
   };
 
   const finish = async () => {
-    if (ageNum === null || !sex) {
-      setError("Add age and sex above to start the review. They help SevoAI read the case correctly.");
-      return;
-    }
+    if (phase !== "safety" || ageNum === null || !sex) return;
+    const ageYears = ageNum;
+    const selectedSex = sex;
     setPhase("creating");
     setError(null);
     try {
@@ -107,7 +110,7 @@ export function ChatHome() {
         setPhase("urgent");
         return;
       }
-      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears: ageNum, sex, reportLanguage: language });
+      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, sex: selectedSex, reportLanguage: language });
       saveDefaultLanguage(language);
       setCaseId(created.id);
       const problems: string[] = [];
@@ -207,7 +210,7 @@ export function ChatHome() {
                         ))}
                       </fieldset>
                       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-                      <Button size="lg" className="h-12 rounded-2xl px-6" onClick={finish}>
+                      <Button size="lg" className="h-12 rounded-2xl px-6" onClick={finish} disabled={phase !== "safety"}>
                         {flags.length ? "Continue" : "None of these. Continue"} <ArrowRight aria-hidden data-icon="inline-end" />
                       </Button>
                     </div>
@@ -262,8 +265,7 @@ export function ChatHome() {
               <Input id={ids.age} type="number" inputMode="numeric" min={1} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" className="h-10 w-24" aria-describedby={ids.err} />
             </div>
             <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
-            <LanguagePicker value={language} onChange={setLanguage} />
-            <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending.</p>
+            <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending. Change report language later in Settings.</p>
           </div>
           <Composer
             value={draft}
