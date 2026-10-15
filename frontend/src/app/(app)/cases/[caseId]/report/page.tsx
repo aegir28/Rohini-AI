@@ -43,15 +43,15 @@ export default function ReportPage() {
         <ReportMenu caseId={caseId} runId={pickedRun} />
       </div>
       <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
-      {dashboard ? (
-        <Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
+  {dashboard ? (
+  <div id="report" className="scroll-mt-28"><Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} /></div>
       ) : r ? (
         <>
           <ReportView report={r} caseId={caseId} />
           <Legend />
         </>
       ) : null}
-      <div className="no-print border-t pt-10">
+      <div id="questions" className="no-print scroll-mt-28 border-t pt-10">
         <Link href={`/cases/${caseId}/questions`} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
           See what to ask your doctors <ArrowRight aria-hidden data-icon="inline-end" />
         </Link>

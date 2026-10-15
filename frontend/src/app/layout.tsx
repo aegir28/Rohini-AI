@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 import { BRAND } from "@/config/brand";
 import { AuthProvider } from "@/features/auth/auth-context";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
@@ -7,11 +6,6 @@ import { SafetyBanner } from "@/components/layout/safety-banner";
 import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
 import "./globals.css";
-
-// Design system fonts: Manrope for headings (500-600 only), Inter for text (400/500), Noto Sans Devanagari for Hindi.
-const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["500", "600"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500"] });
-const devanagari = Noto_Sans_Devanagari({ variable: "--font-devanagari", subsets: ["devanagari"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} — second-opinion preparation`, template: `%s · ${BRAND.name}` },
@@ -31,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // The font variables must live on <html>: `html { font-family: var(--font-sans) }` (globals.css) reads them there.
     // Declared on <body> they were undefined at <html>, the whole declaration was invalid and body text fell back to
     // the browser default serif.
-    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${inter.variable} ${devanagari.variable}`}>
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-dvh">
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
         <a
