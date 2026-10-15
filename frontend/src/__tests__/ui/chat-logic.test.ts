@@ -19,7 +19,7 @@ describe("starting a conversation", () => {
 
   it("does not offer intake language selection and keeps language in Settings", () => {
     expect(chatHome).not.toContain("LanguagePicker");
-    expect(chatHome).toContain("Change report language later in Settings.");
+    expect(chatHome).toContain("Response language follows your message unless you choose an override in Settings.");
   });
 
   it("needs a little substance before a case is started", () => {

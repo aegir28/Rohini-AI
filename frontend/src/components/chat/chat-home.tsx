@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRAND } from "@/config/brand";
 import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
-import { readDefaultLanguage, saveDefaultLanguage } from "@/features/settings/report-language";
+import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { api, ApiError } from "@/lib/api";
 import { concernError, parseAge, RED_FLAGS, STARTERS } from "@/lib/chat/intake";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ export function ChatHome() {
   const [fileErrors, setFileErrors] = useState<string[]>([]);
   const [age, setAge] = useState("");
   const [sex, setSex] = useState<Sex | null>(null);
-  const [language, setLanguage] = useState<ReportLanguage>("en");
+  const [languagePreference, setLanguagePreference] = useState<ReportLanguagePreference>("auto");
   const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [urgent, setUrgent] = useState<SafetyCheckResult | null>(null);
@@ -53,7 +53,7 @@ export function ChatHome() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const tail = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setLanguage(readDefaultLanguage()), []);
+  useEffect(() => setLanguagePreference(readDefaultLanguage()), []);
 
   // Keep the newest message in view, like any chat.
   useEffect(() => {
@@ -110,8 +110,9 @@ export function ChatHome() {
         setPhase("urgent");
         return;
       }
-      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, sex: selectedSex, reportLanguage: language });
-      saveDefaultLanguage(language);
+      const resolvedLanguage: ReportLanguage = languagePreference === "auto" ? detectReportLanguage(story) : languagePreference;
+      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, sex: selectedSex, reportLanguage: resolvedLanguage });
+      saveDefaultLanguage(languagePreference);
       setCaseId(created.id);
       const problems: string[] = [];
       setProgress({ done: 0, total: staged.length });
@@ -265,7 +266,7 @@ export function ChatHome() {
               <Input id={ids.age} type="number" inputMode="numeric" min={1} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" className="h-10 w-24" aria-describedby={ids.err} />
             </div>
             <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
-            <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending. Change report language later in Settings.</p>
+            <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending. Response language follows your message unless you choose an override in Settings.</p>
           </div>
           <Composer
             value={draft}
