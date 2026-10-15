@@ -1,6 +1,6 @@
 "use client";
 
-import { SEX_REQUIRED_MESSAGE, SexPicker } from "./sex-picker";
+import { SexPicker } from "./sex-picker";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,9 +23,7 @@ import { useCases } from "@/features/case/hooks";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 
-type Phase = "compose" | "details" | "safety" | "creating" | "uploadIssues" | "urgent";
-
-const SEX_LABEL: Record<Sex, string> = { F: "female", M: "male", X: "another sex" };
+type Phase = "compose" | "safety" | "creating" | "uploadIssues" | "urgent";
 
 /**
  * A new conversation. The first message is what the person wants help with. Two short cards then ask for the
@@ -90,26 +88,15 @@ export function ChatHome() {
     }
     setFileErrors([]);
     setStory(draft.trim());
-    setDraft("");
-    setError(null);
-    setPhase("details");
-  };
-
-  const confirmDetails = () => {
-    if (ageNum === null) {
-      setError("Please add your age (or the patient’s age).");
-      return;
-    }
-    if (!sex) {
-      setError(SEX_REQUIRED_MESSAGE);
-      return;
-    }
     setError(null);
     setPhase("safety");
   };
 
   const finish = async () => {
-    if (ageNum === null || !sex) return;
+    if (ageNum === null || !sex) {
+      setError("Add age and sex above to start the review. They help SevoAI read the case correctly.");
+      return;
+    }
     setPhase("creating");
     setError(null);
     try {
@@ -198,46 +185,7 @@ export function ChatHome() {
                 <p className="whitespace-pre-wrap">{story}</p>
               </UserMessage>
 
-              <AssistantMessage>
-                <p>Thank you. {staged.length ? "I have your reports. " : ""}Three quick details so I read them correctly:</p>
-                {phase === "details" ? (
-                  <div className="space-y-5 rounded-2xl border bg-card p-4 sm:p-5">
-                    <div className="space-y-2">
-                      <Label htmlFor={ids.age}>Age</Label>
-                      <Input
-                        id={ids.age}
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={120}
-                        value={age}
-                        autoFocus
-                        onChange={(e) => setAge(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); confirmDetails(); } }}
-                        placeholder="e.g. 52"
-                        aria-describedby={error ? ids.err : undefined}
-                        className="w-28"
-                      />
-                    </div>
-                    <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={!sex && error === SEX_REQUIRED_MESSAGE} describedBy={error ? ids.err : undefined} />
-                    <LanguagePicker value={language} onChange={setLanguage} />
-                    <p className="text-sm text-muted-foreground">
-                      I use age and sex only to understand your reports. Your name is never part of an analysis.
-                    </p>
-                    {error && <p id={ids.err} role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-                    <Button size="lg" className="h-12 rounded-2xl px-6" onClick={confirmDetails}>
-                      Continue <ArrowRight aria-hidden data-icon="inline-end" />
-                    </Button>
-                  </div>
-                ) : (
-                  <p className="flex items-center gap-2 text-muted-foreground">
-                    <Check aria-hidden className="size-4 text-primary" />
-                    Age {age}, {sex ? SEX_LABEL[sex] : ""}
-                  </p>
-                )}
-              </AssistantMessage>
-
-              {phase !== "details" && (
+              {phase === "safety" && (
                 <AssistantMessage>
                   <p>One safety check first. Is any of this happening to you right now?</p>
                   {phase === "safety" ? (
@@ -308,6 +256,15 @@ export function ChatHome() {
               <span>I understand this is a demo. I will only use fictional information, never real medical records. SevoAI helps me prepare for a doctor conversation and is not medical advice.</span>
             </label>
           )}
+          <div className="mx-auto mb-3 flex max-w-2xl flex-wrap items-end gap-3 rounded-2xl border bg-card/90 p-3">
+            <div className="space-y-1.5">
+              <Label htmlFor={ids.age} className="text-xs">Age</Label>
+              <Input id={ids.age} type="number" inputMode="numeric" min={1} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" className="h-10 w-24" aria-describedby={ids.err} />
+            </div>
+            <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
+            <LanguagePicker value={language} onChange={setLanguage} />
+            <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending.</p>
+          </div>
           <Composer
             value={draft}
             onChange={setDraft}
