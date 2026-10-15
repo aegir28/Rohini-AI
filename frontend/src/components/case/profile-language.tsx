@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LanguagePicker } from "@/components/case/language-picker";
 import type { ReportLanguage } from "@/domain/types";
 import { useCases } from "@/features/case/hooks";
-import { readDefaultLanguage, REPORT_LANGUAGES, saveDefaultLanguage } from "@/features/settings/report-language";
+import { readDefaultLanguage, REPORT_LANGUAGE_PREFERENCES, REPORT_LANGUAGES, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { api } from "@/lib/api";
 import { invalidateQueries } from "@/lib/use-query";
 
 /** Profile settings for the report language: the default for new cases, and each existing case. */
 export function ProfileLanguage() {
   const cases = useCases();
-  const [def, setDef] = useState<ReportLanguage>("en");
+  const [def, setDef] = useState<ReportLanguagePreference>("auto");
   const [busy, setBusy] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   useEffect(() => setDef(readDefaultLanguage()), []);
@@ -31,14 +30,23 @@ export function ProfileLanguage() {
   return (
     <section aria-labelledby="lang" className="space-y-4" data-testid="profile-language">
       <h2 id="lang" className="text-xl">Report language</h2>
-      <LanguagePicker
-        legend="Language for new cases"
-        value={def}
-        onChange={(v) => {
-          setDef(v);
-          saveDefaultLanguage(v);
-        }}
-      />
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">Response Language</legend>
+        <select
+          aria-label="Response Language"
+          value={def}
+          onChange={(e) => {
+            const value = e.target.value as ReportLanguagePreference;
+            setDef(value);
+            saveDefaultLanguage(value);
+          }}
+          className="h-10 rounded-lg border bg-background px-3 text-sm"
+        >
+          {REPORT_LANGUAGE_PREFERENCES.map((language) => (
+            <option key={language.value} value={language.value}>{language.label} — {language.hint}</option>
+          ))}
+        </select>
+      </fieldset>
       {cases.data && cases.data.length > 0 && (
         <div className="space-y-2">
           <p className="text-sm font-medium">Your cases</p>
