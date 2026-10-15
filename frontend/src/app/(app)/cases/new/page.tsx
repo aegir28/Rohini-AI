@@ -1,190 +1,95 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowRight, ChevronLeft } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, FileText, Loader2 } from "lucide-react";
+import { UploadDropzone, DocumentList, type FileCheck } from "@/components/case/documents";
+import { LanguagePicker } from "@/components/case/language-picker";
 import { UrgentCareScreen } from "@/components/case/urgent-care-screen";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { BRAND } from "@/config/brand";
-import type { SafetyCheckResult, Sex } from "@/domain/types";
-import { api } from "@/lib/api";
-import { cn } from "@/lib/utils";
-import { t } from "@/i18n";
+import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
+import { api, ApiError } from "@/lib/api";
+import { useCases, useDocuments } from "@/features/case/hooks";
+import { useRouter } from "next/navigation";
 import { INTENTS, RED_FLAGS } from "@/lib/chat/intake";
 import { SEX_REQUIRED_MESSAGE, SexPicker } from "@/components/chat/sex-picker";
-import { prototype } from "@/lib/prototype";
-import { readWizardStep, withWizardStep } from "@/lib/wizard-history";
 
-/** Three short questions, one at a time. Never a form. */
 export default function NewCasePage() {
   const router = useRouter();
-  const ids = { story: useId(), age: useId(), err: useId() };
-  const [step, setStep] = useState(0);
-  const [intent, setIntent] = useState<string>("");
+  const cases = useCases();
+  const [caseId, setCaseId] = useState<string | null>(null);
+  const docs = useDocuments(caseId ?? "");
+  const [intent, setIntent] = useState<string>(INTENTS[0] ?? "My case");
   const [story, setStory] = useState("");
   const [age, setAge] = useState("");
   const [sex, setSex] = useState<Sex | null>(null);
-  const [flags, setFlags] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [language, setLanguage] = useState<ReportLanguage>("en");
+  const [consent, setConsent] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [urgent, setUrgent] = useState<SafetyCheckResult | null>(null);
-
-  const LAST_STEP = 2;
-
-  /** Every step is a history entry, so browser Back/Forward move between steps. */
-  const goToStep = useCallback((n: number) => {
-    window.history.pushState(withWizardStep(window.history.state, n), "");
-    setStep(n);
-  }, []);
-
-  useEffect(() => {
-    window.history.replaceState(withWizardStep(window.history.state, 0), "");
-    const onPop = (e: PopStateEvent) => {
-      const n = readWizardStep(e.state, LAST_STEP + 1);
-      setError(null);
-      setStep(Math.min(n, LAST_STEP));
-      if (n <= LAST_STEP) setUrgent(null);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  const [flags, setFlags] = useState<string[]>([]);
 
   if (urgent) return <UrgentCareScreen result={urgent} />;
+  const documents = docs.data ?? [];
+  const showUpload = Boolean(caseId);
 
-  const toggleFlag = (id: string, on: boolean) => setFlags((p) => (on ? [...p, id] : p.filter((f) => f !== id)));
-
-  const next = () => {
-    if (step === 1) {
-      const ageNum = Number(age);
-      if (story.trim().length < 8) return setError("Tell us a little more, in your own words. A sentence or two is plenty.");
-      if (!Number.isFinite(ageNum) || ageNum < 1 || ageNum > 120) return setError("Please add your age (or the patient’s age).");
-      if (!sex) return setError(SEX_REQUIRED_MESSAGE);
-    }
-    setError(null);
-    goToStep(step + 1);
-  };
-
-  const finish = async (symptoms: string[] = flags) => {
-    if (!sex) return setError(SEX_REQUIRED_MESSAGE); // never reached by the steps; a guard so a case is never created without it
+  const addFiles = async ({ valid, errors: fileErrors }: FileCheck) => {
+    setErrors(fileErrors);
+    if (!caseId || !valid.length) return;
     setBusy(true);
-    setError(null);
-    try {
-      // The safety gate always runs BEFORE a case or analysis exists.
-      const result = await api.safetyCheck({ text: story, currentSymptoms: symptoms });
-      if (result.redFlag) {
-        window.history.pushState(withWizardStep(window.history.state, LAST_STEP + 1), "");
-        setUrgent(result);
-        window.scrollTo({ top: 0 });
-        return;
-      }
-      const created = await api.createCase({ intent: intent || "My case", concern: story.trim(), ageYears: Number(age), sex });
-      router.push(`/cases/${created.id}/upload`);
-    } catch {
-      setError("We couldn’t save this. Please try again.");
-    } finally {
-      setBusy(false);
+    const failed: string[] = [];
+    for (const file of valid) {
+      try { await api.uploadDocument(caseId, { name: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)), blob: file }); }
+      catch (e) { failed.push(e instanceof ApiError ? e.message : `${file.name} could not be added.`); }
     }
+    setErrors((current) => [...current, ...failed]);
+    setBusy(false);
   };
 
-  return (
-    <div className="mx-auto max-w-xl">
-      <title>{`New case · ${BRAND.name}`}</title>
-      <div className="mb-10 flex items-center justify-between">
-        {step > 0 ? (
-          <button type="button" onClick={() => { setError(null); window.history.back(); }} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ChevronLeft aria-hidden className="size-4" /> Back
-          </button>
-        ) : <span />}
-        <p className="text-sm text-muted-foreground" aria-live="polite">Step {step + 1} of 3</p>
-      </div>
+  const startReview = async () => {
+    const ageYears = Number(age);
+    if (story.trim().length < 8) return setErrors(["Tell us a little more about what is happening."]);
+    if (!Number.isFinite(ageYears) || ageYears < 1 || ageYears > 120) return setErrors(["Please add an age between 1 and 120."]);
+    if (!sex) return setErrors([SEX_REQUIRED_MESSAGE]);
+    if (!consent) return setErrors(["Please confirm you understand SevoAI is not a diagnosis."]);
+    setBusy(true); setErrors([]);
+    try {
+      const safety = await api.safetyCheck({ text: story, currentSymptoms: flags });
+      if (safety.redFlag) { setUrgent(safety); return; }
+      const created = await api.createCase({ intent, concern: story.trim(), ageYears, sex });
+      await api.setReportLanguage(created.id, language);
+      setCaseId(created.id);
+    } catch { setErrors(["We couldn’t save this. Please try again."]); }
+    finally { setBusy(false); }
+  };
 
-      {step === 0 && (
-        <section aria-labelledby="q0" className="space-y-8">
-          <h1 id="q0" className="text-3xl sm:text-4xl">What would you like help understanding?</h1>
-          <ul className="space-y-3">
-            {INTENTS.map((label) => (
-              <li key={label}>
-                <button
-                  type="button"
-                  onClick={() => { setIntent(label); goToStep(1); }}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-4 text-left text-lg transition-colors hover:border-primary/50 hover:bg-accent/40",
-                    intent === label && "border-primary bg-accent/50",
-                  )}
-                >
-                  {label}
-                  <ArrowRight aria-hidden className="size-5 text-muted-foreground" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+  const beginAnalysis = async () => {
+    if (!caseId || documents.length === 0) return;
+    setBusy(true); setErrors([]);
+    try { await api.startAnalysis(caseId); router.push(`/cases/${caseId}/analysis`); }
+    catch (e) { setErrors([e instanceof ApiError ? e.message : "We couldn’t start the review. Please try again."]); }
+    finally { setBusy(false); }
+  };
 
-      {step === 1 && (
-        <section aria-labelledby="q1" className="space-y-8">
-          <h1 id="q1" className="text-3xl sm:text-4xl">What did your doctor tell you?</h1>
-          <div className="space-y-2">
-            <Label htmlFor={ids.story} className="sr-only">What did your doctor tell you?</Label>
-            <Textarea
-              id={ids.story} rows={5} value={story} onChange={(e) => setStory(e.target.value)} autoFocus
-              placeholder="Write in your own words… for example, what was recommended, and what you’re unsure about."
-              aria-describedby={error ? ids.err : undefined}
-              className="min-h-40 rounded-2xl bg-card px-4 py-3 text-lg"
-            />
-          </div>
-          <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
-            <div className="space-y-2">
-              <Label htmlFor={ids.age}>Age</Label>
-              <Input id={ids.age} type="number" inputMode="numeric" min={1} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="e.g. 52" className="w-28" />
-            </div>
-            <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={!sex && error === SEX_REQUIRED_MESSAGE} describedBy={error ? ids.err : undefined} />
-          </div>
-          <p className="text-sm text-muted-foreground">We use your age and sex only to understand your reports. Your name is never part of an analysis.</p>
-          {error && <p id={ids.err} role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-          <Button size="lg" className="h-14 w-full rounded-2xl text-base sm:w-auto sm:px-8" onClick={next}>
-            Continue <ArrowRight aria-hidden data-icon="inline-end" />
-          </Button>
-        </section>
-      )}
-
-      {step === 2 && (
-        <section aria-labelledby="q2" className="space-y-8">
-          <div className="space-y-3">
-            <h1 id="q2" className="text-3xl sm:text-4xl">{t("gate.title")}</h1>
-            <p className="text-lg text-muted-foreground">{t("gate.body")} Tick anything that is happening to you right now.</p>
-          </div>
-          <fieldset className="space-y-3">
-            <legend className="sr-only">Symptoms happening right now</legend>
-            {RED_FLAGS.map((o) => (
-              <Label key={o.id} className="flex cursor-pointer items-start gap-3 rounded-2xl border bg-card p-4 text-base font-normal has-data-checked:border-urgent/50 has-data-checked:bg-urgent-soft">
-                <Checkbox checked={flags.includes(o.id)} onCheckedChange={(v) => toggleFlag(o.id, v === true)} className="mt-1" />
-                <span>{o.label}</span>
-              </Label>
-            ))}
-          </fieldset>
-          {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-          <div className="space-y-3">
-            <Button size="lg" className="h-14 w-full rounded-2xl text-base sm:w-auto sm:px-8" onClick={() => finish()} disabled={busy}>
-              {busy ? "Checking…" : flags.length ? "Continue" : "None of these. Continue"} <ArrowRight aria-hidden data-icon="inline-end" />
-            </Button>
-            {prototype && (
-              <div>
-                <Button
-                  type="button" variant="ghost" size="sm" className="no-print text-muted-foreground"
-                  onClick={() => { setFlags(["chest_pain_now"]); void finish(["chest_pain_now"]); }}
-                >
-                  Offline demo: show me the urgent-care screen
-                </Button>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+  return <main className="mx-auto max-w-3xl">
+    <div className="mb-8 flex items-center justify-between gap-4">
+      <div><p className="text-sm font-medium text-primary">SevoAI review</p><h1 className="mt-2 text-3xl tracking-tight sm:text-5xl">Start with what you know.</h1></div>
+      <Link href="/cases" className="text-sm text-muted-foreground hover:text-foreground">Past reviews</Link>
     </div>
-  );
+    {!showUpload ? <section className="grid gap-8 rounded-3xl border bg-card p-5 shadow-sm sm:p-8" aria-labelledby="start-review">
+      <div className="grid gap-3"><Label htmlFor="story" className="text-lg">Tell us what&apos;s happening</Label><Textarea id="story" value={story} onChange={(e) => setStory(e.target.value)} placeholder="What did your doctor tell you, and what are you unsure about?" className="min-h-36 rounded-2xl text-base" autoFocus /></div>
+      <div className="grid gap-5 sm:grid-cols-[1fr_auto]"><div className="grid gap-2"><Label htmlFor="age">Age</Label><Input id="age" type="number" min="1" max="120" value={age} onChange={(e) => setAge(e.target.value)} placeholder="e.g. 52" /></div><SexPicker value={sex} onChange={setSex} /></div>
+      <fieldset className="grid gap-3"><legend className="text-sm font-medium">What is this about?</legend><div className="flex flex-wrap gap-2">{INTENTS.slice(0, 5).map((item) => <button key={item} type="button" onClick={() => setIntent(item)} className={`rounded-full border px-4 py-2 text-sm ${intent === item ? "border-primary bg-accent" : "bg-background"}`}>{item}</button>)}</div></fieldset>
+      <div className="grid gap-3"><LanguagePicker value={language} onChange={setLanguage} /><label className="flex items-start gap-3 text-sm text-muted-foreground"><Checkbox checked={consent} onCheckedChange={(value) => setConsent(value === true)} className="mt-0.5" />I understand this is educational information, not a diagnosis or emergency service.</label></div>
+      <div className="grid gap-3"><p className="text-sm font-medium">Safety check</p><div className="flex flex-wrap gap-2">{RED_FLAGS.slice(0, 4).map((flag) => <label key={flag.id} className="flex items-center gap-2 rounded-full border px-3 py-2 text-sm"><Checkbox checked={flags.includes(flag.id)} onCheckedChange={(value) => setFlags((current) => value ? [...current, flag.id] : current.filter((id) => id !== flag.id))} />{flag.label}</label>)}</div></div>
+      {errors.length > 0 && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{errors[0]}</p>}
+      <Button size="lg" onClick={startReview} disabled={busy} className="h-14 rounded-2xl text-base">{busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}Start review <ArrowRight data-icon="inline-end" /></Button>
+    </section> : <section className="grid gap-7" aria-labelledby="add-documents"><div><p className="text-sm font-medium text-primary">Review started</p><h2 className="mt-2 text-3xl">Add the documents you have.</h2><p className="mt-2 text-muted-foreground">Reports, scans, prescriptions or discharge notes all help SevoAI build a clearer picture.</p></div><UploadDropzone onFiles={addFiles} busy={busy} />{documents.length > 0 && <DocumentList documents={documents} onRemove={(id) => caseId ? api.removeDocument(caseId, id) : Promise.resolve()} />}{errors.length > 0 && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{errors[0]}</p>}<Button size="lg" onClick={beginAnalysis} disabled={busy || documents.length === 0} className="h-14 rounded-2xl text-base">{busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}Review my case <ArrowRight data-icon="inline-end" /></Button></section>}
+    {!showUpload && cases.data && cases.data.length > 0 && <section className="mt-12" aria-labelledby="recent-reviews"><div className="mb-4 flex items-center justify-between"><h2 id="recent-reviews" className="text-xl">Recent reviews</h2><FileText className="text-muted-foreground" /></div><div className="divide-y rounded-2xl border bg-card">{cases.data.slice(0, 3).map((item) => <Link key={item.id} href={`/cases/${item.id}/report`} className="flex items-center justify-between gap-4 p-4 hover:bg-accent/40"><span className="truncate">{item.title}</span><ArrowRight className="text-muted-foreground" data-icon="inline-end" /></Link>)}</div></section>}
+  </main>;
 }
