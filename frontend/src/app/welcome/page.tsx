@@ -19,7 +19,7 @@ export default function WelcomePage() {
 
   useEffect(() => {
     if (status === "anon") router.replace("/login");
-    if (status === "authed" && user?.consentedAt) router.replace("/home");
+    if (status === "authed") router.replace("/home");
   }, [status, user, router]);
 
   return (

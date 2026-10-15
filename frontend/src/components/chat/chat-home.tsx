@@ -2,6 +2,7 @@
 
 import { SEX_REQUIRED_MESSAGE, SexPicker } from "./sex-picker";
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { type FileCheck } from "@/components/case/documents";
@@ -17,6 +18,8 @@ import { readDefaultLanguage, saveDefaultLanguage } from "@/features/settings/re
 import { api, ApiError } from "@/lib/api";
 import { concernError, parseAge, RED_FLAGS, STARTERS } from "@/lib/chat/intake";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/features/auth/auth-context";
+import { useCases } from "@/features/case/hooks";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 
@@ -32,6 +35,9 @@ const SEX_LABEL: Record<Sex, string> = { F: "female", M: "male", X: "another sex
  */
 export function ChatHome() {
   const router = useRouter();
+  const { user, acceptConsent } = useAuth();
+  const { data: recentCases } = useCases();
+  const consentId = useId();
   const ids = { age: useId(), err: useId() };
   const [phase, setPhase] = useState<Phase>("compose");
   const [draft, setDraft] = useState("");
@@ -73,6 +79,10 @@ export function ChatHome() {
   };
 
   const send = () => {
+    if (!user?.consentedAt) {
+      setError("Please confirm the safety notice before starting your review.");
+      return;
+    }
     const problem = concernError(draft);
     if (problem) {
       setFileErrors([problem]);
@@ -168,6 +178,18 @@ export function ChatHome() {
                 </li>
               ))}
             </ul>
+            {recentCases && recentCases.length > 0 && (
+              <section aria-labelledby="recent-reviews-heading" className="space-y-3 pt-4">
+                <h2 id="recent-reviews-heading" className="text-sm font-semibold text-muted-foreground">Your recent reviews</h2>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {recentCases.slice(0, 3).map((review) => (
+                    <Link key={review.id} href={`/cases/${review.id}/report`} className="flex min-h-11 items-center rounded-2xl border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-accent/40">
+                      <span className="truncate">{review.title}</span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
           </section>
         ) : (
           <div className="py-6">
@@ -280,6 +302,12 @@ export function ChatHome() {
 
       {!started && (
         <div className="sticky bottom-0 z-20 -mx-5 bg-gradient-to-t from-background via-background to-transparent px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 sm:bottom-10 sm:pb-3">
+          {!user?.consentedAt && (
+            <label htmlFor={consentId} className="mx-auto mb-3 flex max-w-2xl items-start gap-3 rounded-2xl border bg-card p-4 text-sm leading-relaxed shadow-sm">
+              <Checkbox id={consentId} onCheckedChange={(checked) => { if (checked) acceptConsent(); }} className="mt-0.5" />
+              <span>I understand this is a demo. I will only use fictional information, never real medical records. SevoAI helps me prepare for a doctor conversation and is not medical advice.</span>
+            </label>
+          )}
           <Composer
             value={draft}
             onChange={setDraft}
