@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { guardRedirect } from "@/lib/auth/redirect";
 import { requestPasswordReset, signInWithEmailPassword, signUpWithEmailPassword, startGoogleSignIn, updatePassword, type PasswordAuthClient } from "@/features/auth/password-auth";
 import type { AuthFailure } from "@/lib/auth/credentials";
 
@@ -37,6 +38,13 @@ function fakeClient(
   };
   return { client, calls };
 }
+
+describe("auth redirect guards", () => {
+  it("keeps a new signed-in user on home until consent is accepted", () => {
+    expect(guardRedirect("authed", { consentedAt: null })).toBeNull();
+    expect(guardRedirect("anon", null)).toBe("/login");
+  });
+});
 
 describe("email and password sign-in", () => {
   it("signs in with valid credentials, sending the trimmed email and the untouched password", async () => {
