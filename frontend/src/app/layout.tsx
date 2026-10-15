@@ -8,7 +8,6 @@ import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
 import "./globals.css";
 
-// Design system fonts: Manrope for headings (500-600 only), Inter for text (400/500), Noto Sans Devanagari for Hindi.
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["500", "600"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500"] });
 const devanagari = Noto_Sans_Devanagari({ variable: "--font-devanagari", subsets: ["devanagari"], weight: ["400", "500"] });
