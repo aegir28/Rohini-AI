@@ -144,7 +144,7 @@ export function ChatHome() {
 
       <div className="flex-1">
         {!started ? (
-          <section aria-labelledby="welcome-h" className="flex h-full flex-col justify-center gap-8 py-6 sm:py-12">
+          <section aria-labelledby="welcome-h" className="flex flex-col gap-5 py-6 sm:gap-6 sm:py-8">
             <div className="space-y-3 text-center sm:text-left">
               <h1 id="welcome-h" className="text-4xl leading-[1.1] sm:text-5xl">How can I help with your case?</h1>
               <p className="mx-auto max-w-xl text-lg text-muted-foreground sm:mx-0">
@@ -253,7 +253,7 @@ export function ChatHome() {
       </div>
 
       {!started && (
-        <div className="sticky bottom-0 z-20 -mx-5 bg-gradient-to-t from-background via-background to-transparent px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 sm:bottom-10 sm:pb-3">
+        <div className="mt-5 border-t border-border/70 pt-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mt-6 sm:pt-6">
           {!user?.consentedAt && (
             <label htmlFor={consentId} className="mx-auto mb-3 flex max-w-2xl items-start gap-3 rounded-2xl border bg-card p-4 text-sm leading-relaxed shadow-sm">
               <Checkbox id={consentId} onCheckedChange={(checked) => { if (checked) acceptConsent(); }} className="mt-0.5" />
