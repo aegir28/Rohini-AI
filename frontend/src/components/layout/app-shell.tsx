@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { MessageSquarePlus, UserRound } from "lucide-react";
 import { LoadingState } from "@/components/medical/states";
 import { useAuth } from "@/features/auth/auth-context";
@@ -16,12 +16,16 @@ import { Logo } from "./logo";
 /** Authenticated frame: one slim top bar (history, new conversation, profile) and the page. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { status, user, wakeup, retry } = useAuth();
+  const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
     const to = guardRedirect(status, user);
     if (to) router.replace(to);
-  }, [status, user, router]);
+    if (status === "authed" && user && !user.consentedAt && pathname !== "/home" && pathname !== "/welcome") {
+      router.replace("/home");
+    }
+  }, [status, user, pathname, router]);
 
   useEffect(() => {
     applyTextSize(readTextSize());
