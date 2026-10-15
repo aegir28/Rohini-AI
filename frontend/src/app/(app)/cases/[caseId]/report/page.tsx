@@ -43,19 +43,36 @@ export default function ReportPage() {
         <ReportMenu caseId={caseId} runId={pickedRun} />
       </div>
       <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
-  {dashboard ? (
-  <div id="report" className="scroll-mt-28"><Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} /></div>
+      <nav aria-label="Report sections" className="no-print flex flex-wrap gap-2 border-y py-3 text-sm">
+        <a href="#analysis" className="rounded-full border px-3 py-1.5 hover:bg-accent">Analysis</a>
+        <a href="#questions" className="rounded-full border px-3 py-1.5 hover:bg-accent">Questions</a>
+        <a href="#second-opinion" className="rounded-full border px-3 py-1.5 hover:bg-accent">Second opinion</a>
+      </nav>
+      {dashboard ? (
+        <section id="analysis" aria-labelledby="analysis-heading" className="scroll-mt-28">
+          <h2 id="analysis-heading" className="sr-only">Analysis and report</h2>
+          <Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
+        </section>
       ) : r ? (
-        <>
+        <section id="analysis" aria-labelledby="analysis-heading" className="scroll-mt-28">
+          <h2 id="analysis-heading" className="sr-only">Analysis and report</h2>
           <ReportView report={r} caseId={caseId} />
           <Legend />
-        </>
+        </section>
       ) : null}
-      <div id="questions" className="no-print scroll-mt-28 border-t pt-10">
+      <section id="questions" aria-labelledby="questions-heading" className="no-print scroll-mt-28 border-t pt-10">
+        <h2 id="questions-heading" className="sr-only">Questions for your doctors</h2>
         <Link href={`/cases/${caseId}/questions`} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
           See what to ask your doctors <ArrowRight aria-hidden data-icon="inline-end" />
         </Link>
-      </div>
+      </section>
+      <section id="second-opinion" aria-labelledby="second-opinion-heading" className="no-print scroll-mt-28 border-t pt-10">
+        <h2 id="second-opinion-heading" className="text-xl font-semibold">Second opinion</h2>
+        <p className="mt-2 text-muted-foreground">Compare another doctor&apos;s opinion with this review without losing your place.</p>
+        <Link href={`/cases/${caseId}/second-opinion`} className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
+          Add a second opinion <ArrowRight aria-hidden data-icon="inline-end" />
+        </Link>
+      </section>
       <StickyActions caseId={caseId} />
     </div>
   );
