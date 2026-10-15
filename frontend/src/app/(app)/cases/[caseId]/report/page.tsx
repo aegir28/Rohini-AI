@@ -12,6 +12,7 @@ import { LoadingState } from "@/components/medical/states";
 import { ReanalyseButton } from "@/components/report/reanalyse";
 import { ReportErrorButton } from "@/components/report/report-error-button";
 import { ReportMenu } from "@/components/report/report-menu";
+import { StickyActions } from "@/components/report/sticky-actions";
 import { ReportView } from "@/components/report/report-view";
 import { VersionBar } from "@/components/report/version-bar";
 import { buttonVariants } from "@/components/ui/button";
@@ -55,6 +56,7 @@ export default function ReportPage() {
           See what to ask your doctors <ArrowRight aria-hidden data-icon="inline-end" />
         </Link>
       </div>
+      <StickyActions caseId={caseId} />
     </div>
   );
   return (
