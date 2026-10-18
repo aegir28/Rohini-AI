@@ -1,7 +1,7 @@
 """GET and update the signed-in user's own profile."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Request
 from pydantic import Field, StringConstraints
@@ -34,8 +34,8 @@ class ConsentInput(WireModel):
 class PatientProfileInput(WireModel):
     patient_age_years: int | None = Field(default=None, ge=0, le=120)
     patient_age_months: int | None = Field(default=None, ge=0, le=11)
-    patient_age_group: str | None = None
-    patient_sex: str | None = None
+    patient_age_group: Literal["newborn", "infant", "child", "adolescent", "adult", "older_adult", "unknown"] | None = None
+    patient_sex: Literal["F", "M", "X"] | None = None
 
 def _me_body(profile: Profile, data_mode: str) -> MeResponse:
     body: dict[str, object] = {"user_id": str(profile.user_id), "locale": profile.locale, "data_mode": data_mode}

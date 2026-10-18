@@ -13,4 +13,7 @@ alter table public.profiles
   add constraint profiles_patient_age_group_check check (patient_age_group is null or patient_age_group in ('newborn','infant','child','adolescent','adult','older_adult','unknown')),
   add constraint profiles_patient_sex_check check (patient_sex is null or patient_sex in ('F','M','X'));
 
+grant update (patient_age_years, patient_age_months, patient_age_group, patient_sex, patient_profile_updated_at)
+  on public.profiles to authenticated;
+
 commit;
