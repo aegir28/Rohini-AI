@@ -74,6 +74,20 @@ export const CaseSummarySchema = z.object({
 export const DocumentTypeSchema = z.enum(["lab", "ecg", "prescription", "discharge", "imaging", "consult", "other"]);
 export const DocumentStatusSchema = z.enum(["ready", "processing", "partially_read", "needs_attention", "failed", "duplicate"]);
 
+export const EvidenceGeometrySchema = z.object({
+  x: z.number().min(0), y: z.number().min(0), width: z.number().positive(), height: z.number().positive(),
+  polygon: z.array(z.tuple([z.number(), z.number()])).optional(),
+});
+export const PrescriptionEvidenceSchema = z.object({
+  schemaVersion: z.literal("prescription-evidence.v1"), documentId: Id, sourceDocumentRef: z.string().min(1),
+  coordinateSystem: z.enum(["normalized_0_1", "pixel"]), generatedBy: z.string().min(1), detectorAvailable: z.boolean(),
+  pages: z.array(z.object({
+    page: z.number().int().min(1), width: z.number().int().positive(), height: z.number().int().positive(), coordinateSystem: z.enum(["normalized_0_1", "pixel"]),
+    sourceImageRef: z.string().min(1), printedOcr: z.array(z.object({ id: Id, text: z.string().min(1), geometry: EvidenceGeometrySchema, confidence: z.number().min(0).max(1).nullable().optional(), sourceRef: z.string().min(1) })),
+    annotations: z.array(z.object({ id: Id, type: z.enum(["tick_check", "cross", "circle", "underline", "strike_through", "arrow", "handwritten_correction", "checkbox", "unknown"]), geometry: EvidenceGeometrySchema, detector: z.string().min(1), detectorVersion: z.string().min(1), confidence: z.number().min(0).max(1).nullable().optional(), uncertain: z.boolean(), associationState: z.enum(["assigned", "ambiguous", "unassigned"]), medicationRowId: Id.optional(), evidenceRefs: z.array(Id) })),
+  })),
+});
+
 export const DocumentItemSchema = z.object({
   id: Id,
   name: z.string().min(1),
