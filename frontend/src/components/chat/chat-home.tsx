@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRAND } from "@/config/brand";
-import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
+import type { AgeGroup, ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
 import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { api, ApiError } from "@/lib/api";
 import { concernError, parseAge, RED_FLAGS, STARTERS } from "@/lib/chat/intake";
@@ -43,6 +43,8 @@ export function ChatHome() {
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
   const [age, setAge] = useState("");
+  const [ageMonths, setAgeMonths] = useState("");
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>("unknown");
   const [sex, setSex] = useState<Sex | null>(null);
   const [languagePreference, setLanguagePreference] = useState<ReportLanguagePreference>("auto");
   const [flags, setFlags] = useState<string[]>([]);
@@ -99,6 +101,11 @@ export function ChatHome() {
   const finish = async () => {
     if (phase !== "safety" || ageNum === null || !sex) return;
     const ageYears = ageNum;
+    const ageMonthsNum = ageMonths === "" ? undefined : Number(ageMonths);
+    if (ageMonthsNum !== undefined && (!Number.isInteger(ageMonthsNum) || ageMonthsNum < 0 || ageMonthsNum > 11)) {
+      setError("Months must be a whole number from 0 to 11.");
+      return;
+    }
     const selectedSex = sex;
     setPhase("creating");
     setError(null);
@@ -111,7 +118,7 @@ export function ChatHome() {
         return;
       }
       const resolvedLanguage: ReportLanguage = languagePreference === "auto" ? detectReportLanguage(story) : languagePreference;
-      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, sex: selectedSex, reportLanguage: resolvedLanguage });
+      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, ageGroup: ageGroup === "unknown" ? undefined : ageGroup, sex: selectedSex, reportLanguage: resolvedLanguage });
       saveDefaultLanguage(languagePreference);
       setCaseId(created.id);
       const problems: string[] = [];
@@ -263,7 +270,23 @@ export function ChatHome() {
           <div className="mx-auto mb-3 flex max-w-2xl flex-wrap items-end gap-3 rounded-2xl border bg-card/90 p-3">
             <div className="space-y-1.5">
               <Label htmlFor={ids.age} className="text-xs">Age</Label>
-              <Input id={ids.age} type="number" inputMode="numeric" min={1} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" className="h-10 w-24" aria-describedby={ids.err} />
+              <Input id={ids.age} type="number" inputMode="numeric" min={0} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Years" className="h-10 w-24" aria-describedby={ids.err} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`${ids.age}-months`} className="text-xs">Months</Label>
+              <Input id={`${ids.age}-months`} type="number" inputMode="numeric" min={0} max={11} value={ageMonths} onChange={(e) => setAgeMonths(e.target.value)} placeholder="0–11" className="h-10 w-20" aria-describedby={ids.err} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`${ids.age}-group`} className="text-xs">Age group</Label>
+              <select id={`${ids.age}-group`} value={ageGroup} onChange={(e) => setAgeGroup(e.target.value as AgeGroup)} className="h-10 rounded-xl border bg-background px-3 text-sm">
+                <option value="unknown">Unknown / approximate</option>
+                <option value="newborn">Newborn</option>
+                <option value="infant">Infant</option>
+                <option value="child">Child</option>
+                <option value="adolescent">Adolescent</option>
+                <option value="adult">Adult</option>
+                <option value="older_adult">Older adult</option>
+              </select>
             </div>
             <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
             <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending. Response language follows your message unless you choose an override in Settings.</p>

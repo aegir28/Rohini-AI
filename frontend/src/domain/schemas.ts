@@ -38,6 +38,7 @@ export const FlagSchema = z.enum(["uncertain", "missing", "disagreement"]);
 export const ConfidenceSchema = z.enum(["high", "moderate", "low"]);
 export const ImportanceSchema = z.enum(["high", "medium", "low"]);
 export const SexSchema = z.enum(["F", "M", "X"]);
+export const AgeGroupSchema = z.enum(["newborn", "infant", "child", "adolescent", "adult", "older_adult", "unknown"]);
 /** Prototype-only sample identifiers. The real backend has no scenarios. */
 export const ScenarioIdSchema = z.enum(["cardiology", "missing_info", "conflicting"]);
 /** The language a report is written in; chosen when the case starts, changeable in the profile. */
@@ -52,6 +53,8 @@ export const CaseSummarySchema = z.object({
   /** Prototype-only display string. The real backend never sends a label for the owner. */
   ownerLabel: z.string().optional(),
   ageYears: z.number().int().min(0).max(120),
+  ageMonths: z.number().int().min(0).max(11).optional(),
+  ageGroup: AgeGroupSchema.optional(),
   sex: SexSchema,
   concern: z.string(),
   proposedTreatment: z.string().optional(),
@@ -556,6 +559,8 @@ export const NewCaseInputSchema = z.object({
   concern: z.string().min(1),
   proposedTreatment: z.string().optional(),
   ageYears: z.number().int().min(0).max(120),
+  ageMonths: z.number().int().min(0).max(11).optional(),
+  ageGroup: AgeGroupSchema.optional(),
   sex: SexSchema,
   reportLanguage: ReportLanguageSchema.optional(),
   /** Prototype-only. */
