@@ -42,10 +42,10 @@ export function ChatHome() {
   const [story, setStory] = useState("");
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
-  const [age, setAge] = useState("");
-  const [ageMonths, setAgeMonths] = useState("");
-  const [ageGroup, setAgeGroup] = useState<AgeGroup>("unknown");
-  const [sex, setSex] = useState<Sex | null>(null);
+  const [age, setAge] = useState(user?.patientAgeYears?.toString() ?? "");
+  const [ageMonths, setAgeMonths] = useState(user?.patientAgeMonths?.toString() ?? "");
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>((user?.patientAgeGroup as AgeGroup) ?? "unknown");
+  const [sex, setSex] = useState<Sex | null>(user?.patientSex as Sex | null);
   const [languagePreference, setLanguagePreference] = useState<ReportLanguagePreference>("auto");
   const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);

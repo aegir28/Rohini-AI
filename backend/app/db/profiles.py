@@ -15,6 +15,10 @@ class Profile:
     locale: str
     consented_at: datetime | None
     consent_version: str | None
+    patient_age_years: int | None
+    patient_age_months: int | None
+    patient_age_group: str | None
+    patient_sex: str | None
 
 
 async def get_profile(connection: AsyncConnection, user_id: uuid.UUID) -> Profile | None:
@@ -22,7 +26,8 @@ async def get_profile(connection: AsyncConnection, user_id: uuid.UUID) -> Profil
     defence in depth, so the query is correct even if it were ever run without RLS."""
     result = await connection.execute(
         text(
-            "select user_id, display_name, locale, consented_at, consent_version"
+            "select user_id, display_name, locale, consented_at, consent_version,"
+            " patient_age_years, patient_age_months, patient_age_group, patient_sex"
             " from public.profiles where user_id = :user_id"
         ),
         {"user_id": user_id},
@@ -36,6 +41,10 @@ async def get_profile(connection: AsyncConnection, user_id: uuid.UUID) -> Profil
         locale=row["locale"],
         consented_at=row["consented_at"],
         consent_version=row["consent_version"],
+        patient_age_years=row["patient_age_years"],
+        patient_age_months=row["patient_age_months"],
+        patient_age_group=row["patient_age_group"],
+        patient_sex=row["patient_sex"],
     )
 
 

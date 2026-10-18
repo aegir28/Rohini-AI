@@ -26,6 +26,7 @@ export type CaseSummary = z.infer<typeof S.CaseSummarySchema>;
 export type DocumentType = z.infer<typeof S.DocumentTypeSchema>;
 export type DocumentStatus = z.infer<typeof S.DocumentStatusSchema>;
 export type DocumentItem = z.infer<typeof S.DocumentItemSchema>;
+export type PrescriptionEvidence = z.infer<typeof S.PrescriptionEvidenceSchema>;
 export type SourceRef = z.infer<typeof S.SourceRefSchema>;
 export type Fact = z.infer<typeof S.FactSchema>;
 export type TimelineEvent = z.infer<typeof S.TimelineEventSchema>;

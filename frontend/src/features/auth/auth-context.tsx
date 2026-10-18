@@ -26,6 +26,10 @@ export interface SessionUser {
   displayName: string;
   /** Null until the person has accepted the prototype / consent notice. */
   consentedAt: string | null;
+  patientAgeYears: number | null;
+  patientAgeMonths: number | null;
+  patientAgeGroup: string | null;
+  patientSex: string | null;
 }
 
 type AuthStatus = "loading" | "authed" | "anon";
@@ -108,7 +112,7 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
       window.sessionStorage.removeItem(PENDING_CONSENT_KEY);
       const meta = session.user.user_metadata ?? {};
       const fallbackName = typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "";
-      setUser({ email: session.user.email ?? "", displayName: me.displayName ?? fallbackName, consentedAt: me.consentedAt });
+      setUser({ email: session.user.email ?? "", displayName: me.displayName ?? fallbackName, consentedAt: me.consentedAt, patientAgeYears: me.patientAgeYears, patientAgeMonths: me.patientAgeMonths, patientAgeGroup: me.patientAgeGroup, patientSex: me.patientSex });
       setStatus("authed");
     } catch (error) {
       if (isDefinite(error)) {
@@ -198,6 +202,10 @@ function MockAuthProvider({ children }: { children: React.ReactNode }) {
     const next: SessionUser = {
       ...account,
       consentedAt: consent ? new Date().toISOString() : (previous?.email === account.email ? previous.consentedAt : null),
+      patientAgeYears: previous?.email === account.email ? previous.patientAgeYears : null,
+      patientAgeMonths: previous?.email === account.email ? previous.patientAgeMonths : null,
+      patientAgeGroup: previous?.email === account.email ? previous.patientAgeGroup : null,
+      patientSex: previous?.email === account.email ? previous.patientSex : null,
     };
     writeSession(next);
     setUser(next);

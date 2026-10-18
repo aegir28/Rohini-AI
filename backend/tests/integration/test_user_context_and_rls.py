@@ -226,6 +226,19 @@ async def test_each_user_sees_only_their_own_rows(database: Database, make_user:
             ).first() is None
 
 
+async def test_profile_demographics_persist_and_are_isolated(database: Database, make_user: MakeUser) -> None:
+    a, b = await make_user(), await make_user()
+    async with database.user_session(a) as connection:
+        await connection.execute(text("update public.profiles set patient_age_years = 42, patient_age_months = 3, patient_age_group = 'adult', patient_sex = 'X' where user_id = :id"), {"id": a.user_id})
+        own = await get_profile(connection, a.user_id)
+        other = await get_profile(connection, b.user_id)
+        assert own is not None and (own.patient_age_years, own.patient_age_months, own.patient_age_group, own.patient_sex) == (42, 3, "adult", "X")
+        assert other is None
+    async with database.user_session(b) as connection:
+        result = await connection.execute(text("update public.profiles set patient_age_years = 99 where user_id = :id"), {"id": a.user_id})
+        assert result.rowcount == 0
+
+
 async def test_a_user_sees_only_their_own_profile(database: Database, make_user: MakeUser) -> None:
     a, b = await make_user(), await make_user()
     async with database.user_session(a) as connection:
@@ -313,7 +326,7 @@ async def test_a_user_cannot_update_or_delete_someone_elses_rows(
         assert await scalar(connection, "select count(*) from public.cases") == 1
 
 
-# ── Child rows cannot cross owners ──────────────────────────────────────────────────────────────
+# ── Child rows cannot cross owners ──────────────────────────────────────��───────────────────────
 async def test_child_rows_cannot_cross_owners(database: Database, make_user: MakeUser, admin: Admin) -> None:
     a, b = await make_user(), await make_user()
     rows_a = await insert_case(database, a, with_document=True)
