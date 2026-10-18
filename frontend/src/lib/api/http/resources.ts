@@ -7,6 +7,7 @@ import {
   DocumentTypeSchema,
   SafetyCheckResultSchema,
   ReportLanguageSchema,
+  AgeGroupSchema,
   SexSchema,
 } from "@/domain/schemas";
 import type { CaseSummary, DocumentItem, NewCaseInput, SafetyCheckResult } from "@/domain/types";
@@ -25,6 +26,8 @@ export const CaseSummaryWireSchema = z.strictObject({
   id: z.string().min(1),
   code: z.string().min(1),
   age_years: z.number().int().min(0).max(120),
+  age_months: z.number().int().min(0).max(11).optional(),
+  age_group: AgeGroupSchema.optional(),
   sex: SexSchema,
   concern: z.string(),
   proposed_treatment: z.string().optional(),
@@ -66,6 +69,8 @@ export function decodeCaseSummary(wire: unknown): CaseSummary {
     id: w.id,
     code: w.code,
     ageYears: w.age_years,
+    ageMonths: w.age_months,
+    ageGroup: w.age_group as CaseSummary["ageGroup"],
     sex: w.sex,
     concern: w.concern,
     proposedTreatment: w.proposed_treatment,
@@ -101,6 +106,8 @@ export function decodeSafetyCheck(wire: unknown): SafetyCheckResult {
 /** Optional values the person left empty are omitted, never sent as null or "". */
 export function encodeNewCase(input: NewCaseInput): Record<string, unknown> {
   const body: Record<string, unknown> = { concern: input.concern.trim(), age_years: input.ageYears, sex: input.sex };
+  if (input.ageMonths !== undefined) body.age_months = input.ageMonths;
+  if (input.ageGroup) body.age_group = input.ageGroup;
   if (input.intent?.trim()) body.intent = input.intent.trim();
   if (input.proposedTreatment?.trim()) body.proposed_treatment = input.proposedTreatment.trim();
   if (input.reportLanguage) body.report_language = input.reportLanguage;

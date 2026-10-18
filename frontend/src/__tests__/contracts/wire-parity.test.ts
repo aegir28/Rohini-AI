@@ -51,7 +51,7 @@ describe("response models: property names and required-ness match the backend", 
 
 describe("request bodies the frontend builds only use fields the backend defines", () => {
   it("NewCaseInput", () => {
-    const full = encodeNewCase({ concern: "c", ageYears: 1, sex: "F", intent: "i", proposedTreatment: "t", reportLanguage: "hi" });
+    const full = encodeNewCase({ concern: "c", ageYears: 1, ageMonths: 2, ageGroup: "child", sex: "F", intent: "i", proposedTreatment: "t", reportLanguage: "hi" });
     expect(Object.keys(full).sort()).toEqual(surface.models.NewCaseInput.properties);
     for (const required of surface.models.NewCaseInput.required) expect(full).toHaveProperty(required);
   });

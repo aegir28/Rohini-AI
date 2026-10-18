@@ -12,6 +12,8 @@ describe("starting a conversation", () => {
     expect(chatHome).toContain('if (ageNum === null || !sex)');
     expect(chatHome).toContain('setPhase("safety")');
     expect(chatHome).toContain('if (phase !== "safety" || ageNum === null || !sex) return;');
+    expect(chatHome).toContain('ageMonthsNum > 11');
+    expect(chatHome).toContain('Unknown / approximate');
     expect(chatHome).toContain('disabled={phase !== "safety"}');
     expect(chatHome).toContain('if (result.redFlag)');
     expect(chatHome).toContain('setPhase("urgent")');
