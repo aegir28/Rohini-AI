@@ -599,6 +599,27 @@ export const SafetyCheckResultSchema = z.object({
   category: z.enum(["cardiac", "stroke", "breathing", "bleeding", "self_harm"]).optional(),
 });
 
+// ── Ask about your case ──────────────────────────────────
+export const ChatKindSchema = z.enum(["question", "answer", "not_in_case", "declined", "urgent", "limit", "unavailable"]);
+export const ChatMessageSchema = z.object({
+  id: Id,
+  role: z.enum(["user", "assistant"]),
+  kind: ChatKindSchema,
+  text: z.string().min(1),
+  createdAt: z.string(),
+  language: ReportLanguageSchema,
+  /** The report section an answer came from. */
+  section: z.string().optional(),
+  /** General background an answer used (draft reference text), by title. */
+  sources: z.array(z.object({ id: z.string(), title: z.string() })),
+});
+export const ChatHistorySchema = z.object({
+  messages: z.array(ChatMessageSchema),
+  /** How many more questions this case allows, and the allowance itself. */
+  remaining: z.number().int().min(0),
+  limit: z.number().int().min(1),
+});
+
 // ── Family members ───────────────────────────────────────
 export const RelationSchema = z.enum(["self", "parent", "spouse", "child", "sibling", "other"]);
 export const OtherRelationSchema = z.enum(["parent", "spouse", "child", "sibling", "other"]);

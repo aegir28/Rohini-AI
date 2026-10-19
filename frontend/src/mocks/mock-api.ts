@@ -1,4 +1,5 @@
 import type {
+  ChatMessage,
   Person,
   AnalysisRun,
   CaseSummary,
@@ -12,6 +13,7 @@ import type {
   SecondOpinionState,
 } from "@/domain/types";
 import { cleanTitle, distinctTitle, suggestTitle } from "@/lib/case-title";
+import { routeIntent, SECTION_CHIPS } from "@/lib/chat/intent";
 import { SCHEMA_VERSIONS } from "@/domain/schemas";
 import type { AdvisorApi, SafetyCheckInput } from "@/lib/api/types";
 import type { PrototypeControls, SampleCase } from "@/lib/prototype-types";
@@ -51,10 +53,12 @@ interface Store {
   pendingOutcome: Record<string, RunOutcome | undefined>;
   /** The family members of the demo account (the owner's own entry is always the first). */
   people: Person[];
+  /** The offline demo's chat, per case (the keyword matcher answers; nothing is sent anywhere). */
+  chats: Record<string, ChatMessage[]>;
 }
 
 const emptyStore = (): Store => ({
-  createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [],
+  createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
 });
 
 let memory: Store | null = null;
@@ -83,6 +87,7 @@ function save() {
 }
 
 const MOCK_MAX_OTHERS = 4;
+const MOCK_CHAT_LIMIT = 20;
 function mockPeople(): Person[] {
   const s = store();
   if (!s.people.some((p) => p.isSelf)) {
@@ -264,6 +269,33 @@ export const mockApi: AdvisorApi = {
     const sc = scenarioFor(c);
     const documents = store().documents[caseId] ?? (seededCaseIds[caseId] ? sc.documents : []);
     return { summary: c, documents, highlights: hasResults(c) ? sc.highlights : [], analysisAvailable: hasResults(c) };
+  },
+
+  async getCaseChat(caseId) {
+    await delay();
+    const messages = store().chats[caseId] ?? [];
+    return { messages, remaining: Math.max(0, MOCK_CHAT_LIMIT - messages.filter((m) => m.role === "user").length), limit: MOCK_CHAT_LIMIT };
+  },
+
+  async askAboutCase(caseId, message, language) {
+    await delay(300);
+    const s = store();
+    const thread = (s.chats[caseId] ??= []);
+    const asked = thread.filter((m) => m.role === "user").length;
+    const lang = language ?? "en";
+    const now = new Date().toISOString();
+    const q: ChatMessage = { id: `q_${Math.random().toString(16).slice(2, 8)}`, role: "user", kind: "question", text: message, createdAt: now, language: lang, sources: [] };
+    // The offline demo has no model: the keyword matcher points to the part of the report that is asked about.
+    const section = routeIntent(message);
+    const reply: ChatMessage =
+      asked >= MOCK_CHAT_LIMIT
+        ? { id: `a_${Math.random().toString(16).slice(2, 8)}`, role: "assistant", kind: "limit", text: "You have used all the questions for this case.", createdAt: now, language: lang, sources: [] }
+        : section
+          ? { id: `a_${Math.random().toString(16).slice(2, 8)}`, role: "assistant", kind: "answer", text: `You can find this under “${SECTION_CHIPS.find((c) => c.section === section)?.label ?? "your report"}” in your report.`, createdAt: now, language: lang, section: "in_short", sources: [] }
+          : { id: `a_${Math.random().toString(16).slice(2, 8)}`, role: "assistant", kind: "not_in_case", text: "This is not in your report. Please ask your doctor.", createdAt: now, language: lang, sources: [] };
+    thread.push(q, reply);
+    save();
+    return { messages: [q, reply], remaining: Math.max(0, MOCK_CHAT_LIMIT - thread.filter((m) => m.role === "user").length), limit: MOCK_CHAT_LIMIT };
   },
 
   async listPeople() {

@@ -40,6 +40,7 @@ import {
   decodeTrace,
 } from "./wire";
 import type { DocumentItem } from "@/domain/types";
+import { decodeChat } from "./chat";
 import { decodePeople, decodePerson, encodeNewPerson, encodePersonPatch } from "./people";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -57,6 +58,8 @@ export const ADVISOR_API_METHODS = [
   "deleteCase",
   "setReportLanguage",
   "getDocumentViewUrl",
+  "getCaseChat",
+  "askAboutCase",
   "listPeople",
   "addPerson",
   "updatePerson",
@@ -168,6 +171,18 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
         "SERVICE_UNAVAILABLE",
       ]);
       return wire === null ? null : z.object({ url: z.string().min(1), expires_in: z.number() }).parse(wire).url;
+    },
+    async getCaseChat(caseId) {
+      return decodeChat(await client.request("GET", `/cases/${enc(caseId)}/chat`));
+    },
+    async askAboutCase(caseId, message, language) {
+      // One key per tap: a retry of the SAME question never uses a second question of the allowance.
+      return decodeChat(
+        await client.request("POST", `/cases/${enc(caseId)}/chat`, {
+          body: { message, ...(language ? { language } : {}) },
+          headers: { "Idempotency-Key": newIdempotencyKey("chat") },
+        }),
+      );
     },
     async listPeople() {
       return decodePeople(await client.request("GET", "/people"));
