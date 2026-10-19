@@ -105,3 +105,7 @@ export type SafetyCheckResult = z.infer<typeof S.SafetyCheckResultSchema>;
 export type ReportLanguage = z.infer<typeof S.ReportLanguageSchema>;
 export type AgeGroup = z.infer<typeof S.AgeGroupSchema>;
 export type NewCaseInput = z.infer<typeof S.NewCaseInputSchema>;
+export type Person = z.infer<typeof S.PersonSchema>;
+export type PeopleList = z.infer<typeof S.PeopleListSchema>;
+export type NewPersonInput = z.infer<typeof S.NewPersonInputSchema>;
+export type PersonPatch = z.infer<typeof S.PersonPatchSchema>;

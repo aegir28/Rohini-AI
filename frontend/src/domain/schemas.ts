@@ -68,6 +68,11 @@ export const CaseSummarySchema = z.object({
   specialtyLabel: z.string().optional(),
   /** Short patient-facing name for lists ("Knee pain"). */
   title: z.string().optional(),
+  /** Who the case is about (absent on a case made before family members existed). */
+  personId: Id.optional(),
+  personName: z.string().optional(),
+  personRelation: z.enum(["self", "parent", "spouse", "child", "sibling", "other"]).optional(),
+  pregnancyStatus: z.enum(["pregnant", "not_pregnant", "unknown"]).optional(),
   reportLanguage: ReportLanguageSchema.optional(),
 });
 
@@ -594,7 +599,57 @@ export const SafetyCheckResultSchema = z.object({
   category: z.enum(["cardiac", "stroke", "breathing", "bleeding", "self_harm"]).optional(),
 });
 
+// ── Family members ───────────────────────────────────────
+export const RelationSchema = z.enum(["self", "parent", "spouse", "child", "sibling", "other"]);
+export const OtherRelationSchema = z.enum(["parent", "spouse", "child", "sibling", "other"]);
+export const PregnancySchema = z.enum(["pregnant", "not_pregnant", "unknown"]);
+
+export const PersonSchema = z.object({
+  id: Id,
+  displayName: z.string().min(1).max(40),
+  relation: RelationSchema,
+  isSelf: z.boolean(),
+  createdAt: IsoDate,
+  sex: SexSchema.optional(),
+  dateOfBirth: z.string().optional(),
+  ageYears: z.number().int().min(0).max(120).optional(),
+  ageMonths: z.number().int().min(0).max(11).optional(),
+  pregnancyStatus: PregnancySchema.optional(),
+  consentBasis: z.enum(["permission", "guardian"]).optional(),
+  consentedAt: z.string().optional(),
+});
+
+export const PeopleListSchema = z.object({
+  people: z.array(PersonSchema),
+  maxOthers: z.number().int().min(0),
+  slotsLeft: z.number().int().min(0),
+});
+
+/** What the form collects to add someone: the date of birth OR an age, and the tick. */
+export const NewPersonInputSchema = z.object({
+  displayName: z.string().trim().min(1).max(40),
+  relation: OtherRelationSchema,
+  sex: SexSchema,
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  ageYears: z.number().int().min(0).max(120).optional(),
+  ageMonths: z.number().int().min(0).max(11).optional(),
+  pregnancyStatus: PregnancySchema.optional(),
+  /** The ticked words ("I have this person's permission ..."): their version is stored with the time. */
+  consentVersion: z.string().min(1),
+});
+
+export const PersonPatchSchema = z.object({
+  displayName: z.string().trim().min(1).max(40).optional(),
+  sex: SexSchema.optional(),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  ageYears: z.number().int().min(0).max(120).optional(),
+  ageMonths: z.number().int().min(0).max(11).optional(),
+  pregnancyStatus: PregnancySchema.optional(),
+});
+
 export const NewCaseInputSchema = z.object({
+  /** The person the case is for. The server takes age, sex and pregnancy status from them. */
+  personId: Id.optional(),
   /** What the person wants help with ("Understanding my treatment"). */
   intent: z.string().optional(),
   concern: z.string().min(1),
