@@ -30,7 +30,7 @@ def parse_dob(value: str) -> date:
     return d
 
 
-class ConsentInput(WireModel):
+class PersonConsent(WireModel):
     """The tick. `accepted` must be true; whether it means permission or guardianship follows from the person's age."""
 
     accepted: Literal[True]
@@ -45,7 +45,7 @@ class NewPerson(WireModel):
     age_years: Annotated[int, Field(ge=0, le=120)] | None = None
     age_months: Annotated[int, Field(ge=0, le=11)] | None = None
     pregnancy_status: Pregnancy | None = None
-    consent: ConsentInput
+    consent: PersonConsent
 
     @model_validator(mode="after")
     def _age_or_birth_date(self) -> "NewPerson":
