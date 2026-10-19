@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, LoaderCircle, Pencil } from "lucide-react";
+import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { type FileCheck } from "@/components/case/documents";
 import { UrgentCareScreen } from "@/components/case/urgent-care-screen";
 import { Button } from "@/components/ui/button";
@@ -17,10 +17,9 @@ import { concernError, RED_FLAGS } from "@/lib/chat/intake";
 import { PersonChips } from "@/components/family/person-chips";
 import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
-import { betaNotice } from "@/i18n/beta-text";
 import { tp } from "@/i18n/profile-text";
 import { EditPersonSheet } from "@/components/profile/edit-person-sheet";
-import { detailsLine, isComplete } from "@/lib/profile/details";
+import { isComplete } from "@/lib/profile/details";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 
@@ -141,7 +140,6 @@ export function ChatHome() {
         {!started ? (
           <div className="px-2 pb-6 pt-10 text-center sm:pt-16">
             <h1 id="welcome-h" className="text-3xl leading-tight sm:text-4xl">What would you like to understand?</h1>
-            <p className="mt-2 text-xs text-muted-foreground" data-testid="beta-notice">{betaNotice(uiLang)}</p>
           </div>
         ) : (
           <div className="py-6">
@@ -217,7 +215,8 @@ export function ChatHome() {
 
       {!started && (
         <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          {people.length > 0 && (
+          {/* Only someone who looks after family members is asked who the case is for; everyone else just types. */}
+          {people.length > 1 && (
             <PersonChips
               people={people}
               selectedId={person?.id ?? null}
@@ -225,19 +224,6 @@ export function ChatHome() {
               canAdd={(family?.slotsLeft ?? 0) > 0}
               maxOthers={family?.maxOthers ?? 0}
             />
-          )}
-          {person && (
-            <div className="mx-auto mb-3 flex max-w-2xl items-center gap-2 text-sm text-muted-foreground" data-testid="person-summary">
-              <span>{detailsLine(person, uiLang)}</span>
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                aria-label={tp("profile.line.edit", {}, uiLang)}
-                className="inline-flex size-8 items-center justify-center rounded-full hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <Pencil aria-hidden className="size-4" />
-              </button>
-            </div>
           )}
           {error && <p role="alert" className="mx-auto mb-3 max-w-2xl text-sm font-medium text-destructive">{error}</p>}
           <Composer

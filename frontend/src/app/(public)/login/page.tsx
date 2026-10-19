@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import { WakeBackend } from "@/components/layout/wake-backend";
 import { LogoMark } from "@/components/layout/logo";
 import { BRAND } from "@/config/brand";
-import { useUiLang } from "@/features/family/language";
-import { betaNotice } from "@/i18n/beta-text";
 import { useAuth } from "@/features/auth/auth-context";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
 import { PasswordSignInForm } from "@/features/auth/password-sign-in";
@@ -16,7 +14,6 @@ import { PasswordSignInForm } from "@/features/auth/password-sign-in";
 export default function LoginPage() {
   const router = useRouter();
   const { status, mode } = useAuth();
-  const lang = useUiLang();
   useEffect(() => {
     if (status === "authed") router.replace("/home");
   }, [status, router]);
@@ -41,7 +38,6 @@ export default function LoginPage() {
             </>
           )}
         </div>
-        <p className="text-xs opacity-75" data-testid="beta-notice">{betaNotice(lang)}</p>
         <p className="text-sm opacity-80">
           New here?{" "}
           <Link href="/signup" className="font-medium underline underline-offset-4">Create an account</Link>
