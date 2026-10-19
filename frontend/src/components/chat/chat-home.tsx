@@ -20,6 +20,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { PersonChips, personLabel } from "@/components/family/person-chips";
 import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
+import { betaNotice } from "@/i18n/beta-text";
 import { tf } from "@/i18n/family-text";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
@@ -154,9 +155,10 @@ export function ChatHome() {
 
       <div className={started ? "flex-1" : undefined}>
         {!started ? (
-          <h1 id="welcome-h" className="px-2 pb-6 pt-10 text-center text-3xl leading-tight sm:pt-16 sm:text-4xl">
-            What would you like to understand?
-          </h1>
+          <div className="px-2 pb-6 pt-10 text-center sm:pt-16">
+            <h1 id="welcome-h" className="text-3xl leading-tight sm:text-4xl">What would you like to understand?</h1>
+            <p className="mt-2 text-xs text-muted-foreground" data-testid="beta-notice">{betaNotice(uiLang)}</p>
+          </div>
         ) : (
           <div className="py-6">
             <Thread>
