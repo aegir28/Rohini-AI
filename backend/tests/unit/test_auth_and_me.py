@@ -21,6 +21,10 @@ PROFILE = {
     "locale": "en",
     "consented_at": None,
     "consent_version": None,
+    "patient_age_years": None,
+    "patient_age_months": None,
+    "patient_age_group": None,
+    "patient_sex": None,
 }
 
 
