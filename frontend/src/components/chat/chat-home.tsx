@@ -1,27 +1,26 @@
 "use client";
 
-import { SexPicker } from "./sex-picker";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, LoaderCircle } from "lucide-react";
+import { ArrowRight, Check, LoaderCircle, Pencil } from "lucide-react";
 import { type FileCheck } from "@/components/case/documents";
 import { UrgentCareScreen } from "@/components/case/urgent-care-screen";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
-import type { AgeGroup, ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
+import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
 import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { api, ApiError } from "@/lib/api";
-import { concernError, parseAge, RED_FLAGS } from "@/lib/chat/intake";
-import { useAuth } from "@/features/auth/auth-context";
-import { PersonChips, personLabel } from "@/components/family/person-chips";
+import { concernError, RED_FLAGS } from "@/lib/chat/intake";
+import { PersonChips } from "@/components/family/person-chips";
 import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
 import { betaNotice } from "@/i18n/beta-text";
-import { tf } from "@/i18n/family-text";
+import { tp } from "@/i18n/profile-text";
+import { EditPersonSheet } from "@/components/profile/edit-person-sheet";
+import { detailsLine, isComplete } from "@/lib/profile/details";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 
@@ -35,21 +34,15 @@ type Phase = "compose" | "safety" | "creating" | "uploadIssues" | "urgent";
  */
 export function ChatHome() {
   const router = useRouter();
-  const { user, acceptConsent } = useAuth();
   const { data: family } = usePeople();
   const uiLang = useUiLang();
   const [pickedPerson, setPickedPerson] = useState<string | null>(null);
-  const consentId = useId();
-  const ids = { age: useId(), err: useId() };
+  const [editing, setEditing] = useState(false);
   const [phase, setPhase] = useState<Phase>("compose");
   const [draft, setDraft] = useState("");
   const [story, setStory] = useState("");
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
-  const [age, setAge] = useState(user?.patientAgeYears?.toString() ?? "");
-  const [ageMonths, setAgeMonths] = useState(user?.patientAgeMonths?.toString() ?? "");
-  const [ageGroup, setAgeGroup] = useState<AgeGroup>((user?.patientAgeGroup as AgeGroup) ?? "unknown");
-  const [typedSex, setSex] = useState<Sex | null>(user?.patientSex as Sex | null);
   const [languagePreference, setLanguagePreference] = useState<ReportLanguagePreference>("auto");
   const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -70,10 +63,8 @@ export function ChatHome() {
   // The person this case is for: the one picked, else the one used last, else the owner's own entry.
   const people = family?.people ?? [];
   const person = people.find((p) => p.id === (pickedPerson ?? readLastPerson())) ?? people.find((p) => p.isSelf) ?? null;
-  // A person with a known age and sex needs no age/sex typed: the case takes them from the person.
-  const known = person && person.ageYears !== undefined && person.sex ? { ageYears: person.ageYears, sex: person.sex } : null;
-  const ageNum = known ? known.ageYears : parseAge(age);
-  const sex = known ? known.sex : typedSex;
+  // Age and sex are asked once (sign-up, or "+ Add"); a case takes them from the chosen person's saved details.
+  const known = person && isComplete(person) ? { ageYears: person.ageYears as number, ageMonths: person.ageMonths, sex: person.sex as Sex } : null;
 
   const addFiles = ({ valid, errors }: FileCheck) => {
     setFileErrors(errors);
@@ -82,12 +73,9 @@ export function ChatHome() {
 
   const send = () => {
     if (phase !== "compose") return;
-    if (!user?.consentedAt) {
-      setError("Please confirm the safety notice before starting your review.");
-      return;
-    }
-    if (ageNum === null || !sex) {
-      setError("Add a valid age and sex before sending. They help Agent Jenny read the case correctly.");
+    if (!known) {
+      setError(tp("profile.needDetails", {}, uiLang));
+      setEditing(true);
       return;
     }
     const problem = concernError(draft);
@@ -102,14 +90,10 @@ export function ChatHome() {
   };
 
   const finish = async () => {
-    if (phase !== "safety" || ageNum === null || !sex) return;
-    const ageYears = ageNum;
-    const ageMonthsNum = known ? person?.ageMonths : ageMonths === "" ? undefined : Number(ageMonths);
-    if (ageMonthsNum !== undefined && (!Number.isInteger(ageMonthsNum) || ageMonthsNum < 0 || ageMonthsNum > 11)) {
-      setError("Months must be a whole number from 0 to 11.");
-      return;
-    }
-    const selectedSex = sex;
+    if (phase !== "safety" || !known || !person) return;
+    const ageYears = known.ageYears;
+    const ageMonthsNum = known.ageYears < 2 ? known.ageMonths : undefined;
+    const selectedSex = known.sex;
     setPhase("creating");
     setError(null);
     try {
@@ -121,8 +105,8 @@ export function ChatHome() {
         return;
       }
       const resolvedLanguage: ReportLanguage = languagePreference === "auto" ? detectReportLanguage(story) : languagePreference;
-      const created = await api.createCase({ intent: "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, ageGroup: known || ageGroup === "unknown" ? undefined : ageGroup, sex: selectedSex, reportLanguage: resolvedLanguage, personId: known && person ? person.id : undefined });
-      if (known && person) saveLastPerson(person.id);
+      const created = await api.createCase({ intent: "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, sex: selectedSex, reportLanguage: resolvedLanguage, personId: person.id });
+      saveLastPerson(person.id);
       saveDefaultLanguage(languagePreference);
       setCaseId(created.id);
       const problems: string[] = [];
@@ -229,14 +213,10 @@ export function ChatHome() {
         )}
       </div>
 
+      {person && <EditPersonSheet person={person} open={editing} onOpenChange={setEditing} />}
+
       {!started && (
         <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          {!user?.consentedAt && (
-            <label htmlFor={consentId} className="mx-auto mb-3 flex max-w-2xl items-start gap-3 rounded-2xl border bg-card p-4 text-sm leading-relaxed shadow-sm">
-              <Checkbox id={consentId} onCheckedChange={(checked) => { if (checked) acceptConsent(); }} className="mt-0.5" />
-              <span>I understand Agent Jenny helps me prepare for a conversation with a doctor and is not medical advice or a substitute for one. I will call 112 or 108 in an emergency.</span>
-            </label>
-          )}
           {people.length > 0 && (
             <PersonChips
               people={people}
@@ -246,36 +226,20 @@ export function ChatHome() {
               maxOthers={family?.maxOthers ?? 0}
             />
           )}
-          {known && person ? (
-            <p className="mx-auto mb-3 max-w-2xl rounded-2xl border bg-card/90 p-3 text-sm" data-testid="person-summary">
-              {tf("family.forName", { name: personLabel(person, uiLang) }, uiLang)} · {person.ageYears !== undefined && person.ageYears < 1 && person.ageMonths !== undefined ? tf("family.ageMonthsOld", { n: person.ageMonths }, uiLang) : tf("family.ageYearsOld", { n: person.ageYears ?? 0 }, uiLang)} · {tf(`family.sex.${person.sex}`, {}, uiLang)}
-            </p>
-          ) : (
-          <div className="mx-auto mb-3 flex max-w-2xl flex-wrap items-end gap-3 rounded-2xl border bg-card/90 p-3">
-            <div className="space-y-1.5">
-              <Label htmlFor={ids.age} className="text-xs">Age</Label>
-              <Input id={ids.age} type="number" inputMode="numeric" min={0} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Years" className="h-10 w-24" aria-describedby={ids.err} />
+          {person && (
+            <div className="mx-auto mb-3 flex max-w-2xl items-center gap-2 text-sm text-muted-foreground" data-testid="person-summary">
+              <span>{detailsLine(person, uiLang)}</span>
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                aria-label={tp("profile.line.edit", {}, uiLang)}
+                className="inline-flex size-8 items-center justify-center rounded-full hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <Pencil aria-hidden className="size-4" />
+              </button>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor={`${ids.age}-months`} className="text-xs">Months</Label>
-              <Input id={`${ids.age}-months`} type="number" inputMode="numeric" min={0} max={11} value={ageMonths} onChange={(e) => setAgeMonths(e.target.value)} placeholder="0–11" className="h-10 w-20" aria-describedby={ids.err} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor={`${ids.age}-group`} className="text-xs">Age group</Label>
-              <select id={`${ids.age}-group`} value={ageGroup} onChange={(e) => setAgeGroup(e.target.value as AgeGroup)} className="h-10 rounded-xl border bg-background px-3 text-sm">
-                <option value="unknown">Unknown / approximate</option>
-                <option value="newborn">Newborn</option>
-                <option value="infant">Infant</option>
-                <option value="child">Child</option>
-                <option value="adolescent">Adolescent</option>
-                <option value="adult">Adult</option>
-                <option value="older_adult">Older adult</option>
-              </select>
-            </div>
-            <SexPicker value={typedSex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
-            <p className="basis-full text-xs text-muted-foreground">Age and sex help Agent Jenny read reports accurately. Add them before sending. Response language follows your message unless you choose an override in Settings.</p>
-          </div>
           )}
+          {error && <p role="alert" className="mx-auto mb-3 max-w-2xl text-sm font-medium text-destructive">{error}</p>}
           <Composer
             value={draft}
             onChange={setDraft}

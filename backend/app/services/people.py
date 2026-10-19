@@ -107,9 +107,15 @@ def _out(row: dict[str, Any]) -> Person:
         "is_self": row["relation"] == "self",
         "created_at": row["created_at"].isoformat(),
     }
-    for key in ("sex", "age_years", "age_months", "pregnancy_status", "consent_basis"):
+    for key in ("sex", "pregnancy_status", "consent_basis"):
         if row.get(key) is not None:
             body[key] = row[key]
+    # The age shown is today's: a stored age moves on with time, a date of birth is worked out. (Cases freeze it.)
+    months = age_in_months(row, datetime.now(UTC).date())
+    if months is not None:
+        body["age_years"] = min(120, months // 12)
+        if months < 24:
+            body["age_months"] = months % 12
     if row.get("date_of_birth") is not None:
         body["date_of_birth"] = row["date_of_birth"].isoformat()
     if row.get("consented_at") is not None:
