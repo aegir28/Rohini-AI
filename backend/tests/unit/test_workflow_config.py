@@ -45,7 +45,7 @@ def index(stages: list[dict[str, Any]], sid: str) -> int:
 def test_the_committed_definitions_load_and_every_handler_exists_at_service_start() -> None:
     reg = WorkflowRegistry.from_file()
     assert set(reg.ids()) == {"case_analysis", "second_opinion"}
-    assert len(reg.get("case_analysis").stages) == 17  # a property of THIS config, not of the engine
+    assert len(reg.get("case_analysis").stages) == 18  # a property of THIS config, not of the engine
 
 
 def test_the_stage_limit_matches_the_database_and_the_wire_contract() -> None:
@@ -95,9 +95,9 @@ async def test_adding_a_stage_is_config_only() -> None:
     result = await drive(rig)
     assert result["extra_checkpoint"] == "ok" and result["finish"] in {"complete", "partial"}
     steps = await rig.store.step_statuses(rig.run_id)
-    assert len(steps) == 18 and "extra_checkpoint" in steps  # no 14-stage assumption anywhere
+    assert len(steps) == 19 and "extra_checkpoint" in steps  # no 14-stage assumption anywhere
     begin = await rig.service.begin(rig.run_id)
-    assert [s.id for s in begin.stages].index("extra_checkpoint") == 15
+    assert [s.id for s in begin.stages].index("extra_checkpoint") == 16
 
 
 async def test_adding_a_fanout_stage_is_config_only() -> None:
