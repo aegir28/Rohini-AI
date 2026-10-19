@@ -3,7 +3,7 @@
 `hinglish` (Hindi in Latin script). Values (dates, names, numbers) are never translated; they are inserted as written.
 
 Anything not covered here (a free-text finding from a model) is shown in English in every language: the report says so
-instead of pretending. These strings are written by the SevoAI team and have not had a native-speaker medical review."""
+instead of pretending. These strings are written by the Agent Jenny team and have not had a native-speaker medical review."""
 
 from typing import TypedDict
 
@@ -201,10 +201,10 @@ LABELS: dict[str, dict[str, str]] = {
     },
 }
 DISCLAIMER: Say = {
-    "en": "SevoAI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
-    "simple": "SevoAI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
-    "hi": "SevoAI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
-    "hinglish": "SevoAI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "en": "Agent Jenny helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Agent Jenny helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Agent Jenny आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Agent Jenny aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
 }
 EMERGENCY: Say = {
     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",

@@ -1,6 +1,6 @@
 # Clinical review
 
-Every fact SevoAI states by code comes from a reviewed registry in `registry/`:
+Every fact Agent Jenny states by code comes from a reviewed registry in `registry/`:
 
 | File | What it holds | Review unit |
 |---|---|---|

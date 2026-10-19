@@ -1,4 +1,4 @@
-"""A case named by SevoAI is renamed after its review (main problem + creation date); one the person named never is."""
+"""A case named by Agent Jenny is renamed after its review (main problem + creation date); one the person named never is."""
 
 from collections.abc import Callable, Coroutine
 from typing import Any

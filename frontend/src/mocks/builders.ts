@@ -204,7 +204,7 @@ export function imageReportItems(sc: ScenarioData): Partial<Record<1 | 2 | 5 | 8
   if (read.length) {
     out[12].unshift({
       id: "unc_images",
-      text: "An image is described only as it appears. A photograph or a scan cannot show what causes what is visible, and SevoAI cannot make a diagnosis from one.",
+      text: "An image is described only as it appears. A photograph or a scan cannot show what causes what is visible, and Agent Jenny cannot make a diagnosis from one.",
       kind: "interpretation", flag: "uncertain", evidenceIds: read.flatMap((i) => i.observations.map((o) => o.factId)),
       meta: { role: "image_limits" },
     });

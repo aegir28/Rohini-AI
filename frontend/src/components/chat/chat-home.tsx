@@ -97,7 +97,7 @@ export function ChatHome() {
       return;
     }
     if (ageNum === null || !sex) {
-      setError("Add a valid age and sex before sending. They help SevoAI read the case correctly.");
+      setError("Add a valid age and sex before sending. They help Agent Jenny read the case correctly.");
       return;
     }
     const problem = concernError(draft);
@@ -281,7 +281,7 @@ export function ChatHome() {
           {!user?.consentedAt && (
             <label htmlFor={consentId} className="mx-auto mb-3 flex max-w-2xl items-start gap-3 rounded-2xl border bg-card p-4 text-sm leading-relaxed shadow-sm">
               <Checkbox id={consentId} onCheckedChange={(checked) => { if (checked) acceptConsent(); }} className="mt-0.5" />
-              <span>I understand this is a demo. I will only use fictional information, never real medical records. SevoAI helps me prepare for a doctor conversation and is not medical advice.</span>
+              <span>I understand this is a demo. I will only use fictional information, never real medical records. Agent Jenny helps me prepare for a doctor conversation and is not medical advice.</span>
             </label>
           )}
           {people.length > 0 && (
@@ -320,7 +320,7 @@ export function ChatHome() {
               </select>
             </div>
             <SexPicker value={typedSex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
-            <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending. Response language follows your message unless you choose an override in Settings.</p>
+            <p className="basis-full text-xs text-muted-foreground">Age and sex help Agent Jenny read reports accurately. Add them before sending. Response language follows your message unless you choose an override in Settings.</p>
           </div>
           )}
           <Composer

@@ -12,7 +12,7 @@ export const conflictingSources: ExternalSource[] = [
   {
     id: "src_neuro_7",
     title: "Sample summary: when an imaging report and a clinical summary disagree",
-    publisher: "SevoAI sample evidence library (synthetic placeholder)",
+    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
     year: 2024,
     licence: "Prototype placeholder, not a real guideline",
     section: "§5 Discrepant reports",
@@ -22,7 +22,7 @@ export const conflictingSources: ExternalSource[] = [
   {
     id: "src_neuro_9",
     title: "Sample summary: recurrent headaches with brief visual symptoms",
-    publisher: "SevoAI sample evidence library (synthetic placeholder)",
+    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
     year: 2023,
     licence: "Prototype placeholder, not a real guideline",
     section: "§1 Patterns",
@@ -31,7 +31,7 @@ export const conflictingSources: ExternalSource[] = [
   {
     id: "src_drug_8",
     title: "Sample summary: frequent painkiller use and headaches",
-    publisher: "SevoAI sample evidence library (synthetic placeholder)",
+    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
     year: 2023,
     licence: "Prototype placeholder, not a real drug label",
     section: "§2 Frequency",

@@ -70,11 +70,11 @@ _TYPES: dict[int, ReportSectionType] = {
     12: "disclaimer",
 }
 CANNOT_DETERMINE = (
-    "SevoAI can only work from the records and the description you gave. Where they are silent, this report says "
+    "Agent Jenny can only work from the records and the description you gave. Where they are silent, this report says "
     "so and does not fill the gap. It cannot say whether a medicine or a dose is right for you."
 )
 BACKGROUND_NOTE = (
-    "The short explanations of what a test is for come from SevoAI's general background list. They are not "
+    "The short explanations of what a test is for come from Agent Jenny's general background list. They are not "
     "findings about you."
 )
 _PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}

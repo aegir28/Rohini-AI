@@ -12,6 +12,7 @@ from sqlalchemy import text
 
 from app.auth.dependencies import CurrentUser
 from app.core.errors import AppError
+from app.credits.ledger import CreditLedger
 from app.db import cases as case_repo
 from app.db.database import Database, SystemOperation
 from app.orchestration import own_description
@@ -37,9 +38,16 @@ MAX_NOTE_CHARS = 1000
 
 class AnalysisStarter:
     def __init__(
-        self, database: Database, store: OrchestrationStore, n8n: N8nClient, workflows: WorkflowRegistry
+        self,
+        database: Database,
+        store: OrchestrationStore,
+        n8n: N8nClient,
+        workflows: WorkflowRegistry,
+        credits: CreditLedger | None = None,
+        cost: int = 1,
     ) -> None:
         self._db, self._store, self._n8n, self._wf = database, store, n8n, workflows
+        self._credits, self._cost = credits, cost
 
     async def start(
         self,
@@ -118,6 +126,21 @@ class AnalysisStarter:
             raise AppError(
                 ErrorCode.CONFLICT, "An analysis is already running for this case.", status_code=409
             )
+        if self._credits is not None:
+            try:
+                await self._credits.spend(user.user_id, run_id, self._cost)  # idempotent per run
+            except AppError:
+                await self._store.finish_run(
+                    run_id,
+                    "failed",
+                    {
+                        "code": "insufficient_credits",
+                        "title": "No credits left",
+                        "body": "Add a credit to start a new analysis.",
+                    },
+                    [],
+                )
+                raise
         if reanalysis_mode == "quick" and baseline_run_id is not None:
             # A quick re-analysis keeps the cached reading of every document and image (and the facts taken from
             # them); the person's own description is read again, because the note changes it.

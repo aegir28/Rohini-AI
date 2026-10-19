@@ -83,7 +83,7 @@ function Body({ viewerName, checksOpen }: { viewerName: string; checksOpen?: boo
 
 const CHECKS_KEY = "sevoai.showChecks";
 
-/** Everything about how SevoAI checked the case, behind one toggle that is closed by default (the choice is remembered). */
+/** Everything about how Agent Jenny checked the case, behind one toggle that is closed by default (the choice is remembered). */
 function Checks({ initiallyOpen }: { initiallyOpen?: boolean }) {
   const { lang } = useDashboard();
   const [open, setOpen] = useState(() => {
@@ -190,7 +190,7 @@ function FilterBar() {
   );
 }
 
-/** What SevoAI found, in simple words, before anything is asked: tests, prescription, scans, timeline, unknowns. */
+/** What Agent Jenny found, in simple words, before anything is asked: tests, prescription, scans, timeline, unknowns. */
 function Understanding() {
   const { report, lang, select, selection, matches } = useDashboard();
   const blocks = report.understanding;

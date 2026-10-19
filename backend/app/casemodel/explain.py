@@ -1,4 +1,4 @@
-"""The summary a person reads FIRST: what SevoAI found, in simple words, before any question.
+"""The summary a person reads FIRST: what Agent Jenny found, in simple words, before any question.
 
 Four blocks, each one naming its items (every count says what it counts): what the tests show (normal and not), what
 the prescription contains, the timeline (onset, today's day of illness, how long the medicines ran), and what is still

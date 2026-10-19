@@ -11,7 +11,7 @@ import { SectionRenderer } from "./section-renderer";
 /**
  * The report has 12 fixed sections on the wire (the stable contract). People see FIVE short parts, in this order, then
  * one closed "how this report was made" group:
- *   A what SevoAI found, B what needs attention and why, C the medication review, D what remains unclear,
+ *   A what Agent Jenny found, B what needs attention and why, C the medication review, D what remains unclear,
  *   E what to discuss next (the few questions for the treating doctor and for a second-opinion doctor).
  * Section numbers each group draws from:
  */

@@ -166,9 +166,9 @@ def external_source(i: Item) -> ExternalSource:
     return ExternalSource(
         id=i.id,
         title=f"{p.name} knowledge pack ({p.status})",
-        publisher="SevoAI specialist knowledge packs (pending doctor review)"
+        publisher="Agent Jenny specialist knowledge packs (pending doctor review)"
         if p.status == "draft"
-        else "SevoAI",
+        else "Agent Jenny",
         year=2026,
         licence="internal-draft" if p.status == "draft" else "internal",
         section=SECTION_TITLE[i.section],
@@ -198,7 +198,7 @@ def library_sources() -> list[dict[str, Any]]:
                     "scope": "specialist_pack",
                     "title": f"{p.name} knowledge pack ({p.status})",
                     "section": SECTION_TITLE[section],
-                    "publisher": "SevoAI specialist knowledge packs (pending doctor review)",
+                    "publisher": "Agent Jenny specialist knowledge packs (pending doctor review)",
                     "licence": "internal-draft",
                     "year": 2026,
                     "passages": [_snippet(i) for i in rows],

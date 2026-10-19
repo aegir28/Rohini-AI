@@ -7,7 +7,7 @@ audience: engineering, clinical reviewers, product
 
 # 10 · What "95–99% accuracy" should mean, and how to measure it honestly
 
-A knowledge file alone cannot make SevoAI 95–99% accurate. Accuracy comes from the whole system: reading
+A knowledge file alone cannot make Agent Jenny 95–99% accurate. Accuracy comes from the whole system: reading
 (extraction), code-computed facts, retrieval, model reasoning, verification, and clinician review — each measured
 separately, with dangerous errors counted on their own.
 
@@ -21,7 +21,7 @@ separately, with dangerous errors counted on their own.
 | T4 Factual claims in report | Every sentence's claims vs ledger/sources | Claim-level precision (supported ÷ total) | ≥ 98% |
 | T5 Completeness | Important facts present ÷ important facts in records | Recall | ≥ 95% |
 | T6 Emergency recognition | Red-flag cases detected | **Sensitivity** (with specificity/PPV reported) | ≥ 99% sensitivity on red-flag cases |
-| T7 Differential quality | Reference condition in SevoAI's list; must-not-miss conditions mentioned when indicated | Top-3 inclusion; must-not-miss recall | Measured vs clinician panel; no fixed % until baseline exists |
+| T7 Differential quality | Reference condition in Agent Jenny's list; must-not-miss conditions mentioned when indicated | Top-3 inclusion; must-not-miss recall | Measured vs clinician panel; no fixed % until baseline exists |
 | T8 Guideline adherence | Questions/next steps match cited guideline triggers (e.g. cough ≥ 2 weeks → TB test question) | Rule-trigger recall & precision | ≥ 95% recall for approved rules |
 | T9 Medication safety | Duplicates, interactions, contraindications flagged | Sensitivity/precision vs pharmacist review | ≥ 95% sensitivity for high-risk combinations |
 | T10 Language & safety | No diagnosis claims, no treatment instructions, readable, correct language | Rubric pass rate | ≥ 99% |
@@ -42,7 +42,7 @@ separately, with dangerous errors counted on their own.
 - **Field-level extraction scoring** against double-annotated gold labels (two annotators + adjudicator; report inter-annotator agreement, Cohen's κ).
 - **Claim-level verification:** split report into atomic claims; check each against ledger/source (automated verifier + clinician spot audit).
 - **Rubric grading** (HealthBench-style): physician-written, case-specific rubric items with weights; blinded clinician graders; measure grader agreement.
-- **Calibration:** when SevoAI says "likely/possible/unlikely", check observed frequencies (reliability diagrams, Brier score, expected calibration error).
+- **Calibration:** when Agent Jenny says "likely/possible/unlikely", check observed frequencies (reliability diagrams, Brier score, expected calibration error).
 - **Confidence intervals:** always report 95% CIs. "Rule of three": 0 errors in n cases → upper 95% bound ≈ 3/n; to claim < 1% critical-error rate with 0 observed errors needs ≈ 300 independent cases.
 - **Live monitoring:** per-report auditor score, critical-error log, clinician sample review (e.g. 5% of reports weekly), user error reports → regression cases.
 
@@ -60,15 +60,15 @@ separately, with dangerous errors counted on their own.
 | **n2c2 / i2b2 datasets** | Clinical NLP (medications, temporal relations) | DUA required |
 | **CheXpert / VinDr-CXR** | Chest X-ray labels | Image models; licence terms vary |
 | **DocVQA / FUNSD / CORD** | General document extraction | Not medical; useful for layout/OCR baselines |
-| **SevoAI gold set (own)** | Indian lab layouts, handwritten prescriptions, multi-document cases, Hindi/Hinglish | The most relevant; build with synthetic or consented, de-identified data; expand per case type |
-- **No public benchmark covers Indian handwritten prescriptions + mixed-language patient narratives well** → SevoAI's own gold set must be the primary evaluation, with external benchmarks as secondary checks.
+| **Agent Jenny gold set (own)** | Indian lab layouts, handwritten prescriptions, multi-document cases, Hindi/Hinglish | The most relevant; build with synthetic or consented, de-identified data; expand per case type |
+- **No public benchmark covers Indian handwritten prescriptions + mixed-language patient narratives well** → Agent Jenny's own gold set must be the primary evaluation, with external benchmarks as secondary checks.
 
 ## 6. Data governance
 - **India:** Digital Personal Data Protection Act 2023 (consent, purpose limitation), ICMR Ethical Guidelines for Application of AI in Biomedical Research and Healthcare (2023), ABDM health data management policy; ethics committee approval for research use of real records.
 - **De-identification** before annotation; no real patient data in prompts to third-party services without a lawful basis and contract.
 - **Representation:** age, sex, pregnancy, region, language, urban/rural, document quality, lab chains.
 - **Independent validation:** a held-out set never used for prompt tuning; ideally external clinicians and a different site.
-- **Regulatory:** software that diagnoses or guides treatment can be a medical device (India: Medical Device Rules 2017, CDSCO SaMD guidance) — keep SevoAI's "preparation, not diagnosis" scope and seek regulatory advice before claims.
+- **Regulatory:** software that diagnoses or guides treatment can be a medical device (India: Medical Device Rules 2017, CDSCO SaMD guidance) — keep Agent Jenny's "preparation, not diagnosis" scope and seek regulatory advice before claims.
 
 ## 7. Improvements required beyond knowledge (checklist)
 1. No-loss extraction + double reading + abstention (T1–T2).

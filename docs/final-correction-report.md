@@ -3,7 +3,7 @@
 **Read this first.** Software behaviour was verified with scripted, offline model answers on the fictional fracture
 packet, and the live run that exposed the problems was read from sanitised production logs and stored artifacts. **No
 live model call was made for this change, nothing was deployed, and nothing here is clinical validation.** A passing
-test shows what SevoAI does with the records it is given, not that a model's medical reasoning is right.
+test shows what Agent Jenny does with the records it is given, not that a model's medical reasoning is right.
 
 ## 1. What the live run showed (fictional packet, stage logs and stored artifacts)
 
@@ -38,7 +38,7 @@ Changed (none of it skips an agent or lowers an effort level):
 **Measured (offline, scripted fake provider, 5 runs on this machine, quiet):** the golden fixture completes end to end in
 **0.70-0.74 s (median 0.71 s)**. Stage times (ms): document_text 6, fact_extraction 6, case_structuring 4,
 interim_assessment 4, routing 4, evidence_verification 1, cross_review 1, interim_review 3, interim_comparison 5,
-personalized_questions 11, final_report 41; the 51 specialist items took a median of 7 ms (max 86 ms). This is SevoAI's
+personalized_questions 11, final_report 41; the 51 specialist items took a median of 7 ms (max 86 ms). This is Agent Jenny's
 own processing overhead only. **It says nothing about provider latency, and no live latency figure is claimed or
 promised: the effect of the changes above on the real 22-minute run has not been measured, because this was not deployed.**
 
@@ -170,11 +170,11 @@ DURATION_S 0.73
  - Your own description of your case (page 1).
  - Your uploaded document 1 (pages 1, 2 and 3).
  - Your uploaded image IMG-001 (page 1).
- - The short explanations of what a test is for come from SevoAI's general background list. They are not findings about you.
+ - The short explanations of what a test is for come from Agent Jenny's general background list. They are not findings about you.
 
 ## 12 What cannot be determined, and safety
- - SevoAI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.
- - An image is described only as it appears. A photograph or a scan cannot show what causes what is visible, and SevoAI cannot make a diagnosis from one.
+ - Agent Jenny can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.
+ - An image is described only as it appears. A photograph or a scan cannot show what causes what is visible, and Agent Jenny cannot make a diagnosis from one.
  - IMG-001: An X-ray image needs formal reading by a doctor who reads such images.
  - 3 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.
  - This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.
@@ -246,11 +246,11 @@ TOTAL_SECONDS_OFFLINE 1.15
  - Your own description of your case (page 1).
  - Your uploaded document 1 (pages 1, 2 and 3).
  - Your uploaded image IMG-001 (page 1).
- - The short explanations of what a test is for come from SevoAI's general background list. They are not findings about you.
+ - The short explanations of what a test is for come from Agent Jenny's general background list. They are not findings about you.
 
 ## 12 What cannot be determined, and safety
- - SevoAI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.
- - An image is described only as it appears. A photograph or a scan cannot show what causes what is visible, and SevoAI cannot make a diagnosis from one.
+ - Agent Jenny can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.
+ - An image is described only as it appears. A photograph or a scan cannot show what causes what is visible, and Agent Jenny cannot make a diagnosis from one.
  - IMG-001: An X-ray image needs formal reading by a doctor who reads such images.
  - 2 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.
  - This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.
@@ -278,7 +278,7 @@ Reading the "after" against the requirements:
 
 The Report, the Questions screen and the chat all read the one `questions` artifact written by the questions stage, and
 the question sections are no longer rewritten by the reading-level pass, so wording cannot differ between screens.
-Question status and notes use the existing question-state storage, unchanged. The report is grouped as A what SevoAI
+Question status and notes use the existing question-state storage, unchanged. The report is grouped as A what Agent Jenny
 found, B what needs attention and why, C medication review, D what remains unclear, E what to discuss next, with the
 processing detail in a closed group. New: a "where things stand" board (documented, needs attention, still unclear, and
 an honest "N of 51 reviews completed" with a "run the review again" action when some did not finish), a medication

@@ -29,7 +29,7 @@ export function PrintableReport({
   return (
     <article className="print-light mx-auto max-w-3xl space-y-6 bg-background p-6 text-base text-foreground" data-testid="printable-report">
       <header className="space-y-1 border-b pb-4">
-        <p className="font-heading text-2xl font-semibold text-primary">SevoAI</p>
+        <p className="font-heading text-2xl font-semibold text-primary">Agent Jenny</p>
         <h1 className="font-heading text-3xl font-medium text-ink">{caseName}</h1>
         <p className="text-sm text-muted-foreground">
           {version ? `Report v${version} · ` : ""}

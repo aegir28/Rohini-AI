@@ -1,4 +1,5 @@
 import json
+import os
 import warnings
 from collections.abc import Iterator
 from pathlib import Path
@@ -13,6 +14,9 @@ with warnings.catch_warnings():
 
 from app.core.config import Settings
 from app.main import create_app
+
+# Charging is covered by its own tests; every other test starts analyses freely.
+os.environ.setdefault("ADVISORAI_CREDITS_ENABLED", "false")
 
 FIXTURES = Path(__file__).parent / "fixtures" / "contracts"
 

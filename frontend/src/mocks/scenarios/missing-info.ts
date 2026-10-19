@@ -12,7 +12,7 @@ export const missingInfoSources: ExternalSource[] = [
   {
     id: "src_ortho_5",
     title: "Sample summary: arthroscopy for meniscus symptoms",
-    publisher: "SevoAI sample evidence library (synthetic placeholder)",
+    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
     year: 2024,
     licence: "Prototype placeholder, not a real guideline",
     section: "§2 When surgery is discussed",
@@ -22,7 +22,7 @@ export const missingInfoSources: ExternalSource[] = [
   {
     id: "src_ortho_6",
     title: "Sample summary: role of imaging before knee surgery",
-    publisher: "SevoAI sample evidence library (synthetic placeholder)",
+    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
     year: 2023,
     licence: "Prototype placeholder, not a real guideline",
     section: "§1 Imaging",

@@ -118,7 +118,7 @@ async def test_a_specialist_receives_the_case_the_evidence_index_with_provenance
     reference_block = text.split(REF_HEADER, 1)[1]
     assert (
         "licence synthetic-demo" in reference_block
-        and "SevoAI synthetic reference library" in reference_block
+        and "Agent Jenny synthetic reference library" in reference_block
     )
 
 

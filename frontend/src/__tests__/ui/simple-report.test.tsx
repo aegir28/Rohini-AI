@@ -46,11 +46,11 @@ describe("the simple default view", () => {
 
   it("hides every analysis detail behind one toggle that is closed by default", () => {
     expect(simple).toContain('data-testid="checks-toggle"');
-    expect(simple).toContain("Show how SevoAI checked this");
+    expect(simple).toContain("Show how Agent Jenny checked this");
     expect(simple).not.toContain('data-testid="checks-body"');
     for (const detail of ["Summary", "case-visuals", "Things to discuss", "short-points", "Main problem"]) expect(simple).not.toContain(detail);
     expect(detailed).toContain('data-testid="checks-body"');
-    expect(detailed).toContain("Hide how SevoAI checked this");
+    expect(detailed).toContain("Hide how Agent Jenny checked this");
     expect(detailed).toContain("Main problem");
   });
 

@@ -240,7 +240,7 @@ async def update_title(
     connection: AsyncConnection, owner: uuid.UUID, case_id: uuid.UUID, title: str, source: str = "user"
 ) -> bool:
     """Rename a case. Only the visible name changes: the id, code, documents and runs are untouched.
-    `source` is "auto" for a name SevoAI made, "user" for one the person chose (never overwritten by SevoAI).
+    `source` is "auto" for a name we made, "user" for one the person chose (never overwritten).
     False if it is not the caller's case."""
     result = await connection.execute(
         text(

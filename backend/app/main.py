@@ -42,6 +42,9 @@ from app.core.errors import ErrorBoundaryMiddleware, register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
 from app.core.security import BodyLimitMiddleware, SecurityHeadersMiddleware
+from app.credits.ledger import CreditLedger
+from app.credits.razorpay import RazorpayOrders
+from app.credits.service import CreditService
 from app.db.database import Database, create_engine
 from app.metrics.admin import PostgresMetricsReader
 from app.openapi import DESCRIPTION, install_openapi
@@ -136,6 +139,24 @@ def create_app(
         if database is not None
         else None
     )
+    credit_ledger = CreditLedger(database) if database is not None else None
+    credits = (
+        CreditService(
+            credit_ledger,
+            price_inr=settings.credit_price_inr,
+            max_per_order=settings.max_credits_per_order,
+            key_id=settings.razorpay_key_id,
+            key_secret=settings.razorpay_key_secret,
+            webhook_secret=settings.razorpay_webhook_secret,
+            orders=(
+                RazorpayOrders(settings.razorpay_key_id, settings.razorpay_key_secret)
+                if settings.razorpay_key_id and settings.razorpay_key_secret
+                else None
+            ),
+        )
+        if credit_ledger is not None
+        else None
+    )
     node_registry = NodeRegistry()
     register_nodes(node_registry, ai_gateway)  # empty until clinical nodes are added (app/workflow/nodes.py)
     workflow_repo = WorkflowRepository(database) if database is not None else None
@@ -187,7 +208,8 @@ def create_app(
         from app.orchestration.workflows import WorkflowRegistry
         from app.router.signals import SignalExtractor
 
-        store = PostgresOrchestrationStore(database)
+        charging = credit_ledger if settings.credits_enabled else None
+        store = PostgresOrchestrationStore(database, charging.refund_run if charging else None)
         registry = SpecialtyRegistry.from_file()
         workflow_defs = WorkflowRegistry.from_file()
         orchestration = OrchestrationService(
@@ -218,7 +240,14 @@ def create_app(
                     watchdog_interval_seconds=float(settings.watchdog_interval_seconds),
                 ),
             )
-            analysis_starter = AnalysisStarter(database, store, RunnerStarter(runner), workflow_defs)
+            analysis_starter = AnalysisStarter(
+                database,
+                store,
+                RunnerStarter(runner),
+                workflow_defs,
+                charging,
+                settings.credits_per_analysis,
+            )
             runner.set_recovery(analysis_starter.recover_failed_runs)
         elif settings.n8n_webhook_url is not None and settings.n8n_hmac_secret is not None:
             analysis_starter = AnalysisStarter(
@@ -231,6 +260,8 @@ def create_app(
                     settings.n8n_request_timeout_seconds,
                 ),
                 workflow_defs,
+                charging,
+                settings.credits_per_analysis,
             )
 
     @asynccontextmanager
@@ -254,7 +285,7 @@ def create_app(
 
     docs = settings.docs_enabled
     app = FastAPI(
-        title="SevoAI API",
+        title="Agent Jenny API",
         version=__version__,
         description=DESCRIPTION,
         openapi_url=f"{API_PREFIX}/openapi.json" if docs else None,
@@ -290,6 +321,7 @@ def create_app(
     app.state.cases = cases
     app.state.people = people
     app.state.chat = chat
+    app.state.credits = credits
     app.state.documents = documents
     app.state.workflows = workflows
     app.state.node_registry = node_registry

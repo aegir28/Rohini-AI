@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * SevoAI contracts: the single source of truth.
+ * Agent Jenny contracts: the single source of truth.
  *
  * Every shape the frontend consumes from "the backend" is declared here once,
  * as a Zod schema. The TypeScript types in `types.ts` are INFERRED from these

@@ -18,7 +18,7 @@ export interface Palette {
   ok: string;
   /** Out of range, a conflict: the "alert" colour. */
   attention: string;
-  /** The SevoAI teal: single-series data. */
+  /** The Agent Jenny teal: single-series data. */
   accent: string;
   info: string;
   watch: string;

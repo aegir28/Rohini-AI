@@ -110,7 +110,7 @@ def build_second_opinion(case: CaseModel, packs: list[RulePack] | None = None) -
         all_packs_reviewed=reviewed,
         pack_note=""
         if reviewed
-        else "These points of usual practice come from a checklist written by the SevoAI team that has not yet been "
+        else "These points of usual practice come from a checklist written by the Agent Jenny team that has not yet been "
         "reviewed by a clinician. Treat them as things to ask, not as standards.",
     )
 

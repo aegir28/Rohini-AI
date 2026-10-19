@@ -1,4 +1,4 @@
-"""Symptoms, found by SevoAI itself in every source (not the person's job): a prescription's "C/O" line, the clinical
+"""Symptoms, found by Agent Jenny itself in every source (not the person's job): a prescription's "C/O" line, the clinical
 history printed on a lab or imaging report, a doctor's note, a discharge summary, a vital sign that shows one (a
 temperature of 101.2 F is a fever; a low oxygen level is a breathing problem) and the person's own words.
 
@@ -114,7 +114,7 @@ def days_in(text: str) -> int | None:
 
 
 # How often or when, in the words a source can use. Only a phrase the source wrote is ever shown (never "all the time" or
-# "daily" added by SevoAI); a variant is mapped to one plain wording of the same meaning.
+# "daily" added by Agent Jenny); a variant is mapped to one plain wording of the same meaning.
 _HOW = (
     (re.compile(r"\bon and off\b", re.I), "on and off"),
     (

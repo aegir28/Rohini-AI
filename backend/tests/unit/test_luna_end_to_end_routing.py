@@ -3,7 +3,7 @@
 REAL: the shipped registry (`registry/models.yaml`, provider `openai`), the real gateway (routing, effort policy, output
 budget), the real orchestration service with all 51 specialists, the Interim Doctor's two passes, review, questions.
 FAKE: the model provider itself, which only records the `ModelRequest` the gateway built and answers from a script.
-This proves what SevoAI ASKS for; it is NOT a live-provider test and says nothing about what the real endpoint accepts."""
+This proves what Agent Jenny ASKS for; it is NOT a live-provider test and says nothing about what the real endpoint accepts."""
 
 from collections import Counter
 

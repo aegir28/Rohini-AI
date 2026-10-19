@@ -68,11 +68,11 @@ def main() -> int:
     o = res["overall"]
     now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
-        "# How accurate is SevoAI?",
+        "# How accurate is Agent Jenny?",
         "",
         f"_Generated {now} at commit `{sha()}` by `backend/scripts/accuracy_report.py`._",
         "",
-        "> **Read this first.** These numbers measure the **correctness of SevoAI's own pipeline on synthetic cases**, with a",
+        "> **Read this first.** These numbers measure the **correctness of Agent Jenny's own pipeline on synthetic cases**, with a",
         "> scripted stand-in for the extraction model. They are **not** medical accuracy, and they say nothing about what a live",
         "> model reads from a real photo. No clinician has reviewed the ground truth yet; every registry item is `draft` until a",
         "> doctor approves it in the admin Clinical review area. A live run with the real model has **not** been made.",

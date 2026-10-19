@@ -2,7 +2,7 @@ import type { z } from "zod";
 import type * as S from "./schemas";
 
 /**
- * Domain types for the SevoAI frontend.
+ * Domain types for the Agent Jenny frontend.
  *
  * Every type here is INFERRED from its Zod schema in `schemas.ts` (the single
  * source of truth), so the compile-time type and the runtime validator cannot
