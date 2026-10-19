@@ -1,0 +1,412 @@
+"""The case chat: owner-only, grounded in one case, short, safe, limited per case.
+
+Flow of `ask` (the order matters, and every step before the model is plain code):
+  1. the case must be the caller's (row-level security; another person's case is "not found");
+  2. a red-flag message gets the urgent-help message FIRST (self-harm: that message only, no model);
+  3. a request for a diagnosis, or to start / stop / change a medicine, is declined (no model, not counted);
+  4. past the per-case limit: the "used all questions" reply (no model);
+  5. otherwise gpt-6-luna (task `case_chat`) answers from the case context and background passages; the reply is
+     checked (output lint + chat gate) before it is stored or shown; a reply that fails is replaced, never shown;
+  6. question and replies are appended in ONE transaction under a per-case lock that re-checks the limit, so the
+     count cannot be beaten by two requests at once.
+A question counts when a model answered it (an answer, a "your report does not say", or a safe replacement). Urgent-only,
+declined, limit, not-ready and unavailable replies never count.
+
+Nothing here logs or returns the person's text; users never see an error or a technical word.
+"""
+
+import asyncio
+import logging
+import re
+import uuid
+from dataclasses import dataclass, replace
+from datetime import datetime
+from typing import Any, Final
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncConnection
+
+from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
+from app.ai.types import CallContext, GatewayError
+from app.auth.dependencies import CurrentUser
+from app.chat import context as case_context
+from app.chat import safety
+from app.chat.contracts import CaseChatModelOutput
+from app.chat.retrieval import KbRetriever, NoRetriever, Retriever
+from app.chat.text import (
+    CANNOT_SAY_SAFELY,
+    DECLINED,
+    FROM_REPORT,
+    LIMIT,
+    NOT_IN_REPORT,
+    NOT_READY,
+    SELF_HARM,
+    UNAVAILABLE,
+    URGENT,
+    pick,
+    section_label,
+)
+from app.db import cases as case_repo
+from app.db.database import Database
+from app.orchestration.promptstore import load
+from app.schemas.chat import AskRequest, ChatHistory, ChatMessage, ChatReply
+from app.services.cases import case_not_found
+
+logger = logging.getLogger("advisorai.chat")
+
+LANGUAGE_NAMES: Final = {
+    "en": "English",
+    "hi": "Hindi (Devanagari script)",
+    "hinglish": "Hinglish (Hindi in Roman letters)",
+}
+MAX_ANSWER_WORDS: Final = 110
+MAX_OUTPUT_TOKENS: Final = 700
+HISTORY_MESSAGES: Final = 10
+_SENTENCE_END = re.compile(r"(?<=[.!?।])\s+")
+# The reply when the model said the case contains the answer but named a section the case does not have.
+_NOT_SAID: Final = {
+    "en": "Your report does not say.",
+    "hi": "आपकी रिपोर्ट में यह नहीं बताया गया है।",
+    "hinglish": "Aapki report mein yeh nahin bataya gaya hai.",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class Draft:
+    """One reply about to be stored."""
+
+    kind: str
+    text: str
+    section: str | None = None
+    sources: tuple[tuple[str, str], ...] = ()
+
+
+def shorten(answer: str, max_words: int = MAX_ANSWER_WORDS) -> str:
+    """At most `max_words` words, ending at a full sentence when one fits."""
+    words = answer.split()
+    if len(words) <= max_words:
+        return answer.strip()
+    cut = " ".join(words[:max_words])
+    sentences = _SENTENCE_END.split(cut)
+    if len(sentences) > 1:
+        return " ".join(sentences[:-1]).strip()
+    return cut.rstrip(",;:") + "…"
+
+
+def _ended_with_section(answer: str, section: str | None, lang: str, in_case: bool) -> str:
+    """The reply always ends by saying which report section it came from (or that it is not in the report)."""
+    label = section_label(section, lang) if in_case else None
+    tail = pick(FROM_REPORT, lang).format(label=label) if label else pick(NOT_IN_REPORT, lang)
+    return f"{answer}\n\n{tail}"
+
+
+class ChatService:
+    def __init__(
+        self,
+        database: Database,
+        gateway: AIGateway | None,
+        *,
+        limit: int,
+        retriever: Retriever | None = None,
+        timeout_s: float = 25.0,
+    ) -> None:
+        self._db = database
+        self._gw = gateway
+        self._limit = limit
+        self._timeout_s = timeout_s
+        self._retriever: Retriever = retriever if retriever is not None else KbRetriever()
+
+    @property
+    def limit(self) -> int:
+        return self._limit
+
+    # ── reads ───────────────────────────────────────────────────────────────────────────────────────────────
+    async def history(self, user: CurrentUser, case_id: uuid.UUID) -> ChatHistory:
+        async with self._db.user_session(user) as conn:
+            if await case_repo.get_case(conn, user.user_id, case_id) is None:
+                raise case_not_found()
+            rows = await self._rows(conn, user, case_id)
+            used = await self._used(conn, user, case_id)
+        return ChatHistory(
+            messages=[self._message(r) for r in rows], remaining=max(0, self._limit - used), limit=self._limit
+        )
+
+    @staticmethod
+    async def _rows(conn: AsyncConnection, user: CurrentUser, case_id: uuid.UUID, **where: Any) -> list[Any]:
+        extra = " and reply_to = :reply_to" if "reply_to" in where else ""
+        res = await conn.execute(
+            text(
+                "select id, role, kind, content, language, section, sources, created_at from "
+                "public.case_chat_messages where case_id = :c and owner_user_id = :o"
+                + extra
+                + " order by seq"
+            ),
+            {"c": case_id, "o": user.user_id, **where},
+        )
+        return list(res.mappings().all())
+
+    @staticmethod
+    async def _used(conn: AsyncConnection, user: CurrentUser, case_id: uuid.UUID) -> int:
+        row = (
+            await conn.execute(
+                text(
+                    "select count(*) from public.case_chat_messages where case_id = :c and owner_user_id = :o"
+                    " and counted"
+                ),
+                {"c": case_id, "o": user.user_id},
+            )
+        ).scalar()
+        return int(row or 0)
+
+    @staticmethod
+    def _message(row: Any) -> ChatMessage:
+        created: datetime = row["created_at"]
+        body: dict[str, Any] = {
+            "id": str(row["id"]),
+            "role": row["role"],
+            "kind": row["kind"],
+            "text": row["content"],
+            "created_at": created.isoformat(),
+            "language": row["language"],
+        }
+        if row["section"]:
+            body["section"] = row["section"]
+        sources = row["sources"] or []
+        if sources:
+            body["sources"] = [{"id": s["id"], "title": s["title"]} for s in sources]
+        return ChatMessage.model_validate(body)
+
+    # ── ask ─────────────────────────────────────────────────────────────────────────────────────────────────
+    async def ask(
+        self, user: CurrentUser, case_id: uuid.UUID, body: AskRequest, request_key: str | None
+    ) -> ChatReply:
+        async with self._db.user_session(user) as conn:
+            case = await case_repo.get_case(conn, user.user_id, case_id)
+            if case is None:
+                raise case_not_found()
+            lang = body.language or case.report_language
+            if request_key is not None:
+                prior = (
+                    await conn.execute(
+                        text(
+                            "select id from public.case_chat_messages where owner_user_id = :o and request_key = :k"
+                        ),
+                        {"o": user.user_id, "k": request_key},
+                    )
+                ).first()
+                if (
+                    prior is not None
+                ):  # the same request again: the stored thread, nothing new, nothing counted
+                    rows = [
+                        r
+                        for r in await self._rows(conn, user, case_id)
+                        if str(r["id"]) == str(prior[0]) or r.get("reply_to") == prior[0]
+                    ]
+                    thread = await self._thread(conn, user, case_id, prior[0])
+                    del rows
+                    used = await self._used(conn, user, case_id)
+                    return ChatReply(messages=thread, remaining=max(0, self._limit - used), limit=self._limit)
+            used = await self._used(conn, user, case_id)
+        drafts, counted = await self._decide(user, case_id, lang, body.message, used)
+        return await self._store(user, case_id, lang, body.message, request_key, drafts, counted)
+
+    async def _thread(
+        self, conn: AsyncConnection, user: CurrentUser, case_id: uuid.UUID, question_id: Any
+    ) -> list[ChatMessage]:
+        res = await conn.execute(
+            text(
+                "select id, role, kind, content, language, section, sources, created_at from "
+                "public.case_chat_messages where case_id = :c and owner_user_id = :o and (id = :q or reply_to = :q)"
+                " order by seq"
+            ),
+            {"c": case_id, "o": user.user_id, "q": question_id},
+        )
+        return [self._message(r) for r in res.mappings().all()]
+
+    async def _decide(
+        self, user: CurrentUser, case_id: uuid.UUID, lang: str, message: str, used: int
+    ) -> tuple[list[Draft], bool]:
+        urgent = safety.urgent_category(message)
+        if urgent == "self_harm":
+            return [Draft("urgent", f"{pick(URGENT, lang)}\n\n{pick(SELF_HARM, lang)}")], False
+        first = [Draft("urgent", pick(URGENT, lang))] if urgent else []
+        if safety.ask_kind(message) is not None:
+            return [*first, Draft("declined", pick(DECLINED, lang), "questions")], False
+        if used >= self._limit:
+            return [*first, Draft("limit", pick(LIMIT, lang))], False
+        answered, counted = await self._answer(user, case_id, lang, message)
+        return [*first, answered], counted
+
+    async def _answer(
+        self, user: CurrentUser, case_id: uuid.UUID, lang: str, message: str
+    ) -> tuple[Draft, bool]:
+        try:
+            async with self._db.user_session(user) as conn:
+                ctx = await case_context.load_context(conn, user, case_id)
+            if ctx is None or ctx.empty:
+                return Draft("not_in_case", pick(NOT_READY, lang)), False
+            ctx = replace(ctx, reviewed_lines=await self._reviewed_lines(user, case_id))
+            if self._gw is None:
+                return Draft("unavailable", pick(UNAVAILABLE, lang)), False
+            async with self._db.user_session(user) as conn:
+                recent = await self._recent(conn, user, case_id)
+            passages = self._retriever.retrieve(message, ctx.terms)
+            background = "\n".join(f"[{p.source_id}] {p.title}: {p.text}" for p in passages) or "(none)"
+            system = load("case_chat").text.replace("{{language}}", LANGUAGE_NAMES.get(lang, "English"))
+            earlier = "\n".join(recent) or "(none)"
+            prompt = (
+                f"EARLIER IN THIS CHAT (oldest first):\n{earlier}\n\nQUESTION:\n{message}\n\n"
+                f"CASE CONTEXT:\n{ctx.render()}\n\nBACKGROUND (general, draft):\n{background}"
+            )
+            request = GatewayRequest(
+                schema=CaseChatModelOutput,
+                system=system,
+                segments=[PromptSegment(prompt, "free_text")],
+                task="case_chat",
+                max_output_tokens=MAX_OUTPUT_TOKENS,
+                context=CallContext(
+                    case_id=str(case_id),
+                    owner_user_id=str(user.user_id),
+                    purpose="case_chat",
+                    node_id="case_chat",
+                ),
+            )
+            result = await self._invoke(self._gw, request)
+        except Exception as exc:  # the person never sees why; the code is enough for the log
+            logger.warning("chat_unavailable error=%s", getattr(exc, "code", type(exc).__name__))
+            return Draft("unavailable", pick(UNAVAILABLE, lang)), False
+        return self._checked(result.output, ctx, passages, lang), True
+
+    async def _invoke(self, gateway: AIGateway, request: GatewayRequest[CaseChatModelOutput]) -> Any:
+        """One try with a time limit, and one more try after a timeout or a failed try (never after a privacy or
+        budget stop, which a second try cannot change)."""
+        for attempt in (1, 2):
+            try:
+                return await asyncio.wait_for(gateway.invoke(request), timeout=self._timeout_s)
+            except (TimeoutError, GatewayError) as exc:
+                code = getattr(exc, "code", "timeout")
+                if attempt == 2 or code in ("pii_blocked", "budget_exceeded"):
+                    raise
+                logger.warning("chat_retry reason=%s", code)
+        raise RuntimeError("unreachable")
+
+    @staticmethod
+    async def _recent(conn: AsyncConnection, user: CurrentUser, case_id: uuid.UUID) -> list[str]:
+        """The last few exchanges (questions and answers only), oldest first, as short plain lines."""
+        res = await conn.execute(
+            text(
+                "select role, content from (select role, content, seq from public.case_chat_messages"
+                " where case_id = :c and owner_user_id = :o and kind in ('question', 'answer', 'not_in_case')"
+                " order by seq desc limit :n) t order by seq"
+            ),
+            {"c": case_id, "o": user.user_id, "n": HISTORY_MESSAGES},
+        )
+        return [
+            f"{'Person' if r[0] == 'user' else 'You'}: {str(r[1]).split(chr(10) + chr(10))[0][:400]}"
+            for r in res
+        ]
+
+    def _checked(
+        self, out: CaseChatModelOutput, ctx: case_context.CaseContext, passages: list[Any], lang: str
+    ) -> Draft:
+        problems = safety.reply_problems(out.answer, out.answer_en)
+        if problems:
+            logger.warning("chat_reply_replaced problems=%s", ",".join(problems))
+            return Draft("declined", pick(CANNOT_SAY_SAFELY, lang), "questions")
+        known = set(ctx.sections) | ({"prescription_check"} if ctx.reviewed_lines else set())
+        section = out.section if out.section != "none" else None
+        answer = shorten(out.answer)
+        if out.in_case and (section is None or section not in known):
+            # It says the case answers this but names no section the case has: nothing it says can be traced.
+            return Draft("not_in_case", _ended_with_section(pick(_NOT_SAID, lang), None, lang, False))
+        if not out.in_case:
+            return Draft("not_in_case", _ended_with_section(answer, None, lang, False))
+        by_id = {p.source_id: p.title for p in passages}
+        cited = tuple(dict.fromkeys((sid, by_id[sid]) for sid in out.source_ids if sid in by_id))
+        return Draft("answer", _ended_with_section(answer, section, lang, True), section, cited)
+
+    async def _reviewed_lines(self, user: CurrentUser, case_id: uuid.UUID) -> list[str]:
+        """Printed prescription lines the person confirmed or corrected (never a mark)."""
+        from app.services.evidence_review import EvidenceReviewService
+
+        try:
+            data = await EvidenceReviewService(self._db).get(user, case_id, None)
+        except Exception:
+            return []
+        lines: list[str] = []
+        for doc in data.documents:
+            for page in doc.pages:
+                for line in page.lines:
+                    if line.review.status == "confirmed":
+                        lines.append(line.text)
+                    elif line.review.status == "corrected" and line.review.corrected:
+                        lines.append(" ".join(str(v) for v in line.review.corrected.values()))
+        return lines
+
+    # ── persist ─────────────────────────────────────────────────────────────────────────────────────────────
+    async def _store(
+        self,
+        user: CurrentUser,
+        case_id: uuid.UUID,
+        lang: str,
+        message: str,
+        request_key: str | None,
+        drafts: list[Draft],
+        counted: bool,
+    ) -> ChatReply:
+        async with self._db.user_session(user) as conn:
+            # One writer per case at a time, so the allowance cannot be beaten by two requests at once.
+            await conn.execute(
+                text("select pg_advisory_xact_lock(hashtextextended(:k, 0))"), {"k": f"chat:{case_id}"}
+            )
+            used = await self._used(conn, user, case_id)
+            if counted and used >= self._limit:
+                first = [d for d in drafts if d.kind == "urgent"]
+                drafts, counted = [*first, Draft("limit", pick(LIMIT, lang))], False
+            question_id = (
+                await conn.execute(
+                    text(
+                        "insert into public.case_chat_messages (owner_user_id, case_id, role, kind, content, language,"
+                        " counted, request_key) values (:o, :c, 'user', 'question', :t, :l, :n, :k) returning id"
+                    ),
+                    {
+                        "o": user.user_id,
+                        "c": case_id,
+                        "t": message,
+                        "l": lang,
+                        "n": counted,
+                        "k": request_key,
+                    },
+                )
+            ).scalar_one()
+            for d in drafts:
+                await conn.execute(
+                    text(
+                        "insert into public.case_chat_messages (owner_user_id, case_id, role, kind, content, language,"
+                        " section, sources, reply_to) values (:o, :c, 'assistant', :kind, :t, :l, :s,"
+                        " cast(:src as jsonb), :q)"
+                    ),
+                    {
+                        "o": user.user_id,
+                        "c": case_id,
+                        "kind": d.kind,
+                        "t": d.text,
+                        "l": lang,
+                        "s": d.section,
+                        "src": _json([{"id": i, "title": t} for i, t in d.sources]),
+                        "q": question_id,
+                    },
+                )
+            thread = await self._thread(conn, user, case_id, question_id)
+            used = used + (1 if counted else 0)
+        logger.info("chat_asked kinds=%s counted=%s", ",".join(d.kind for d in drafts), counted)
+        return ChatReply(messages=thread, remaining=max(0, self._limit - used), limit=self._limit)
+
+
+def _json(value: Any) -> str:
+    import json
+
+    return json.dumps(value, ensure_ascii=False)
+
+
+__all__ = ["ChatService", "Draft", "NoRetriever", "shorten"]

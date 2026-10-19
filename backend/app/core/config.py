@@ -174,6 +174,8 @@ class Settings(BaseSettings):
     # "Ask about your case": the questions one case allows (the plan limit; ADVISORAI_CHAT_MESSAGES_PER_CASE).
     # Red-flag messages are always answered; only questions a model answered count.
     chat_messages_per_case: int = Field(default=20, ge=1, le=500)
+    # One chat answer waits at most this long per try; one retry follows a timeout or a failed try.
+    chat_timeout_seconds: int = Field(default=25, ge=5, le=90)
     # Family members: how many people besides the owner one account may add (ADVISORAI_MAX_FAMILY_MEMBERS).
     max_family_members: int = Field(default=4, ge=0, le=10)
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend

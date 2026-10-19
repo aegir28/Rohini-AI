@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from app.core.errors import AppError
 from app.schemas.people import NewPerson, PersonPatch, parse_dob
-from app.services.people import age_group_for, age_in_months, snapshot_of
+from app.services.people import age_group_for, snapshot_of
 
 TODAY = date(2026, 10, 20)
 CONSENT = {"accepted": True, "version": "family-v1"}
