@@ -121,7 +121,7 @@ def test_missing_image_is_explicitly_empty_and_not_an_error() -> None:
 def test_detector_contract_rejects_unknown_version() -> None:
     with pytest.raises(ValidationError):
         MarkDetectionResult(
-            schema_version="prescription-mark-detection.v2",
+            schema_version="prescription-mark-detection.v2",  # type: ignore[arg-type]
             document_id="d",
             source_document_ref="r",
             detector="d",

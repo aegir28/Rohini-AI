@@ -2,6 +2,7 @@
 
 import contextlib
 import subprocess
+from collections.abc import Iterator
 
 import pytest
 
@@ -15,7 +16,7 @@ class _Proc:
 
 
 @pytest.fixture(autouse=True)
-def _fresh_cache():
+def _fresh_cache() -> Iterator[None]:
     ocr.tesseract_languages.cache_clear()
     yield
     ocr.tesseract_languages.cache_clear()
@@ -36,7 +37,7 @@ def test_english_only_when_hindi_data_missing(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_english_when_the_binary_cannot_be_run(monkeypatch: pytest.MonkeyPatch) -> None:
-    def boom(*a, **k):
+    def boom(*a: object, **k: object) -> None:
         raise FileNotFoundError
 
     monkeypatch.setattr(subprocess, "run", boom)
@@ -46,7 +47,7 @@ def test_english_when_the_binary_cannot_be_run(monkeypatch: pytest.MonkeyPatch) 
 def test_explicit_language_is_respected(monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list[list[str]] = []
 
-    def run(cmd, **k):
+    def run(cmd: list[str], **k: object) -> _Proc:
         seen.append(cmd)
         return _Proc("")
 

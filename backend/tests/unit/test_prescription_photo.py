@@ -8,9 +8,8 @@ from typing import Any
 import pytest
 
 from app.orchestration import image_evidence as ie
-from tests.image_cases import fact
 from tests.image_support import analysis, spec
-from tests.journey_support import Case, run_case
+from tests.journey_support import Case, fact, run_case
 
 pytestmark = pytest.mark.anyio
 

@@ -1,9 +1,12 @@
 """SEVO-REG-MARK-001 and the review rules: marks are observations only; a reviewed PRINTED LINE may become the
 person's own verified medication fact, a mark never can."""
 
+from typing import Any
+
 import pytest
 
 from app.casemodel.build import FactIn, SourceDoc, build_case
+from app.casemodel.entities import CaseModel
 from app.docintel import evidence_review as er
 from app.docintel.evidence import (
     AnnotationCandidate,
@@ -24,6 +27,7 @@ LINE_TEXT = "Tab Amoxicillin 500 mg TDS x 5 days"
 def bundle(mark_type: str = "strike_through", assigned: bool = True) -> EvidenceBundle:
     box = EvidenceGeometry(x=0.1, y=0.1, width=0.5, height=0.05)
     span = PrintedOcrSpan(id=LINE, page=1, text=LINE_TEXT, geometry=box, source_ref=f"document:{DOC}")
+    extra: dict[str, Any] = {"medication_row_id": "row_x"} if assigned else {}
     mark = AnnotationCandidate(
         id="mark_1",
         page=1,
@@ -32,7 +36,7 @@ def bundle(mark_type: str = "strike_through", assigned: bool = True) -> Evidence
         detector="d",
         detector_version="v1",
         association_state="assigned" if assigned else "unassigned",
-        **({"medication_row_id": "row_x"} if assigned else {}),
+        **extra,
     )
     page = PrescriptionEvidencePage(
         page=1,
@@ -61,7 +65,7 @@ def facts() -> list[FactIn]:
 
 
 def ev(
-    kind: str, action: str, version: int = 1, corrected: dict | None = None, item: str | None = None
+    kind: str, action: str, version: int = 1, corrected: dict[str, Any] | None = None, item: str | None = None
 ) -> er.Event:
     return er.Event(
         DOC, kind, item or ("mark_1" if kind == "mark" else LINE), version, action, corrected or {}
@@ -83,7 +87,10 @@ def test_the_case_built_with_or_without_a_strike_through_is_identical() -> None:
     plain = build_case("c", docs, facts())
     marked_facts = er.apply_to_facts(facts(), [ev("mark", "confirm")], {DOC: bundle("strike_through")})
     marked = build_case("c", docs, marked_facts)
-    keep = lambda c: [(m.name, m.dose, m.frequency, m.duration, m.end_date) for m in c.medications]  # noqa: E731
+
+    def keep(c: CaseModel) -> list[tuple[Any, ...]]:
+        return [(m.name, m.dose, m.frequency, m.duration, m.end_date) for m in c.medications]
+
     assert keep(plain) == keep(marked) and len(plain.medications) == 2
 
 
@@ -148,7 +155,7 @@ def test_a_corrected_line_becomes_the_persons_own_verified_fact_and_recomputes_t
     "bad",
     [{}, {"frequency": "take two now, then stop"}, {"duration_days": 0}, {"duration_days": 9999}, {"x": 1}],
 )
-def test_a_line_correction_accepts_typed_fields_only(bad: dict) -> None:
+def test_a_line_correction_accepts_typed_fields_only(bad: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         er.LineCorrection.model_validate(bad)
 

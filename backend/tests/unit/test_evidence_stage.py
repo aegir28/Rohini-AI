@@ -6,6 +6,7 @@ import pytest
 from PIL import Image, ImageDraw
 
 from app.docintel import evidence_stage as es
+from app.docintel import mark_detector
 from app.docintel.evidence import PrintedOcrSpan
 from app.docintel.evidence_stage import EvidenceBundle, build_bundle, build_bundle_sync
 
@@ -86,7 +87,7 @@ def test_a_detector_failure_is_a_state_and_keeps_the_printed_lines(monkeypatch: 
     def boom(*a: object, **k: object) -> None:
         raise RuntimeError("detector crashed")
 
-    monkeypatch.setattr(es.mark_detector, "detect_evidence_marks", boom)
+    monkeypatch.setattr(mark_detector, "detect_evidence_marks", boom)
     b = build_bundle_sync("d1", page_png(), ocr=([span(0, 0.12, 0.9)], 0.9))
     assert b.state == "detector_unavailable" and b.marks is None
     assert b.evidence is not None and b.evidence.pages[0].printed_ocr, "the printed lines are not lost"

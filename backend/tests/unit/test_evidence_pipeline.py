@@ -10,6 +10,7 @@ import pytest
 from PIL import Image, ImageDraw
 
 from app.docintel import evidence_stage as es
+from app.docintel import mark_detector
 from app.docintel.evidence import EvidenceGeometry, PrintedOcrSpan
 from app.docintel.evidence_stage import EvidenceBundle
 from tests.orch_support import CASE, drive, make_rig
@@ -55,7 +56,8 @@ async def test_a_prescription_image_gets_stored_evidence_and_the_run_finishes() 
     assert steps["finish"] in ("complete", "partial")
     found = await bundles(rig)
     assert set(found) == {doc} and found[doc].state in ("ok", "low_confidence")
-    assert found[doc].evidence is not None and found[doc].evidence.pages[0].dimensions.width == 1200
+    evidence = found[doc].evidence
+    assert evidence is not None and evidence.pages[0].dimensions.width == 1200
 
 
 async def test_a_case_without_a_prescription_image_stores_nothing_and_skips_the_stage() -> None:
@@ -69,7 +71,7 @@ async def test_a_detector_failure_never_fails_the_run(monkeypatch: pytest.Monkey
     def boom(*a: object, **k: object) -> None:
         raise RuntimeError("detector crashed")
 
-    monkeypatch.setattr(es.mark_detector, "detect_evidence_marks", boom)
+    monkeypatch.setattr(mark_detector, "detect_evidence_marks", boom)
     rig, doc = await rx_rig()
     steps = await drive(rig)
     assert (

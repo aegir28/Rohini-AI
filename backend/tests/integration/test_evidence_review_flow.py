@@ -10,7 +10,6 @@ from typing import Any
 import pytest
 from PIL import Image, ImageDraw
 
-from app.docintel.contracts import DocumentText
 from app.docintel.evidence_stage import EvidenceBundle
 from app.docintel.extract import PypdfTextExtractor
 from app.docintel.ocr import OcrResult, OcrTextExtractor
@@ -84,7 +83,6 @@ async def test_the_pipeline_stores_evidence_and_the_owner_reviews_it_under_rls(
     bundle = EvidenceBundle.model_validate(stored)
     assert bundle.state in ("ok", "low_confidence", "detector_unavailable")
     assert bundle.image_width == 1200 and bundle.image_height == 1600, "the stored size of the original image"
-    assert DocumentText  # (imported for typing parity with the other pipeline tests)
 
     # the owner reads it
     got = await api.client.get(f"{PREFIX}/cases/{case}/evidence", headers=api.h(person))
