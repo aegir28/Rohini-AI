@@ -1,14 +1,34 @@
 name: regressions
 
 # Every bad output that was ever reported is a case in evals/regressions with what must appear and what must never
-# appear. This runs on EVERY pull request (no path filter) and fails on any regression. No model call, no network, no
+# appear. This runs on every pull request that touches the backend, the evals, the registry or the knowledge files (a frontend-only change skips it) and fails on any regression. No model call, no network, no
 # secret. Mark the check "regressions / regression library" as required in the branch protection rules so a failure
 # blocks the merge.
 
 on:
   pull_request:
+    paths:
+      - "backend/**"
+      - "evals/**"
+      - "registry/**"
+      - "knowledge/**"
+      - "evidence/**"
+      - "workflows/**"
+      - ".github/workflows/regressions.yml"
   push:
     branches: [develop]
+    paths:
+      - "backend/**"
+      - "evals/**"
+      - "registry/**"
+      - "knowledge/**"
+      - "evidence/**"
+      - "workflows/**"
+      - ".github/workflows/regressions.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
