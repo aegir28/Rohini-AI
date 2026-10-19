@@ -1,4 +1,4 @@
-# SevoAI production-readiness package
+# Agent Jenny production-readiness package
 
 Status date: 2026-10-10. Scope: PR #62 (`feat/routing-speed` → `develop`). **Nothing here certifies clinical, legal,
 contractual or security approval.** A document in this folder that lists a control is evidence only where it says

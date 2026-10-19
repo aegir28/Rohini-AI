@@ -63,7 +63,7 @@ export default function ClinicalReviewPage() {
     <div className="space-y-10" data-testid="admin-clinical-review">
       <AdminNav current="/admin/clinical-review" />
       <PageIntro title="Clinical review">
-        Approve the facts SevoAI uses, one item at a time. Items that are not approved are still used, with cautious wording, and are flagged here.
+        Approve the facts Agent Jenny uses, one item at a time. Items that are not approved are still used, with cautious wording, and are flagged here.
       </PageIntro>
       {message && <p role="status" className="text-sm">{message}</p>}
 

@@ -1,4 +1,4 @@
-# SevoAI upgrade brief: revision 2 (changes on top of the original brief)
+# Agent Jenny upgrade brief: revision 2 (changes on top of the original brief)
 
 The original brief (second-opinion preparation, case model, rule engine, evaluation) stands. Revision 2 changes what the
 person sees and how the specialist stage behaves. Each line says where it lives.

@@ -1,6 +1,6 @@
 # Image and document reading pipeline
 
-What SevoAI does with an uploaded photo, scan or PDF, what was added on 14 Oct 2026, and what is honestly not
+What Agent Jenny does with an uploaded photo, scan or PDF, what was added on 14 Oct 2026, and what is honestly not
 there yet.
 
 ## Audit: what already existed
@@ -46,7 +46,7 @@ marks, original untouched, repairable photo read, still-bad photo refused), plus
 | Requested | Decision |
 |---|---|
 | PaddleOCR / EasyOCR / handwriting models | Not added. They need roughly 1–2 GB RAM and their model weights; the Render free instance has 512 MB. Tesseract is supported by the existing OCR interface when the binary is installed. Revisit on a paid instance, measured on the gold set. |
-| YOLO, SAM, CLIP, ViT, MONAI models | Not added. None is validated for SevoAI's tasks; they need a GPU or large RAM; several have licences that need checking for commercial use. General models must not be presented as diagnostic. |
+| YOLO, SAM, CLIP, ViT, MONAI models | Not added. None is validated for Agent Jenny's tasks; they need a GPU or large RAM; several have licences that need checking for commercial use. General models must not be presented as diagnostic. |
 | DICOM / CT / MRI series | Not supported yet. Needs `pydicom`, de-identification of DICOM headers, and series handling. A sensible next step. |
 | Region-level evidence (boxes on the image) | Partly: the existing `marks` field records regions the model points to. No detector was added. |
 | Measured OCR accuracy (CER/WER), sensitivity, specificity | Not measured: there is no governed, labelled image set yet. The synthetic tests check behaviour, not real-world accuracy. |

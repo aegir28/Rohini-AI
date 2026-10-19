@@ -5,8 +5,6 @@
  */
 export const en = {
   // ── Global ─────────────────────────────────────────────
-  "banner.demo": "Demo — please use fictional information only. Do not upload real medical records.",
-  "banner.short": "Demo · fictional data · not medical advice",
   "disclaimer.short": "{brand} helps you prepare for a conversation with a doctor. It is not a doctor and does not diagnose, prescribe or give treatment advice.",
   "disclaimer.long": "AI assists understanding and preparation. Qualified healthcare professionals make medical decisions. {brand} is not a substitute for professional medical care, diagnosis or treatment.",
   "disclaimer.learnMore": "Read more",
@@ -15,7 +13,6 @@ export const en = {
   "common.loading": "Loading…",
   "common.close": "Close",
   "common.print": "Print",
-  "common.synthetic": "Synthetic demo data",
   "common.notFound": "We couldn't find that page.",
   "common.somethingWrong": "Something went wrong",
   "common.somethingWrongBody": "Something went wrong on our side. Please try again, or go back to your dashboard.",
@@ -133,7 +130,7 @@ export const en = {
   "report.s10": "Questions for a second-opinion doctor",
   "report.s11": "Where this report comes from",
   "report.s12": "What cannot be determined, and safety",
-  "reportGroup.1": "What SevoAI found",
+  "reportGroup.1": "What Agent Jenny found",
   "reportGroup.2": "What needs attention, and why",
   "reportGroup.3": "Medication review",
   "reportGroup.4": "What remains unclear",
@@ -168,8 +165,8 @@ export const en = {
   "run.s13": "Preparing your personal questions",
   "run.s14": "Safety-checking the wording",
   // ── Prescription evidence review ─────────────────────
-  "evidence.title": "What SevoAI saw on your prescription",
-  "evidence.intro": "Check the lines SevoAI read and any markings it noticed. Markings are only things seen on the page; they never change your medicines.",
+  "evidence.title": "What Agent Jenny saw on your prescription",
+  "evidence.intro": "Check the lines Agent Jenny read and any markings it noticed. Markings are only things seen on the page; they never change your medicines.",
   "evidence.none": "No prescription found in your documents.",
   "evidence.loadFailed": "We couldn’t load this just now.",
   "evidence.state.unreadable": "This page could not be read.",

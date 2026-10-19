@@ -11,15 +11,18 @@ Idempotency lives here: `put_artifact` for an existing (run, kind, key) returns 
 
 import copy
 import json
+import logging
 import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
 from sqlalchemy import text
 
 from app.db.database import Database, SystemOperation
+
+logger = logging.getLogger("advisorai.orchestration")
 
 STEP_OF_STAGE_STATUS = {
     "ok": "done",
@@ -180,7 +183,9 @@ class _MemRun:
     execution_id: str | None = None
 
 
-_NOT_RECOVERABLE = frozenset({"run_cancelled", "already_running", "orchestrator_unavailable"})
+_NOT_RECOVERABLE = frozenset(
+    {"run_cancelled", "already_running", "orchestrator_unavailable", "insufficient_credits"}
+)
 
 
 class InMemoryOrchestrationStore:
@@ -379,8 +384,13 @@ class InMemoryOrchestrationStore:
 
 # ═══ Postgres, system path ═══════════════════════════════════════════════════════════════════════════
 class PostgresOrchestrationStore:
-    def __init__(self, database: Database) -> None:
+    def __init__(
+        self, database: Database, on_failed: Callable[[uuid.UUID], Awaitable[object]] | None = None
+    ) -> None:
         self._db = database
+        self._on_failed = (
+            on_failed  # gives the credit of a run that failed back (idempotent, a no-op when uncharged)
+        )
 
     async def create_run(
         self,
@@ -699,6 +709,13 @@ class PostgresOrchestrationStore:
                 ),
                 {"r": run_id, "s": status, "f": json.dumps(failure) if failure else None, "w": warnings},
             )
+        if status == "failed" and self._on_failed is not None:
+            try:
+                await self._on_failed(run_id)
+            except Exception:
+                logger.exception(
+                    "credit_refund_failed"
+                )  # never hide the run's own outcome behind a refund error
 
     async def list_evidence_reviews(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
         async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
@@ -766,7 +783,7 @@ class PostgresOrchestrationStore:
 
     async def set_auto_case_title(self, case_id: uuid.UUID, base: str) -> bool:
         """Name the case after its main problem ("Fever and cough"; the creation date is added in the database), only when
-        SevoAI named it. A title the person chose is never touched."""
+        Agent Jenny named it. A title the person chose is never touched."""
         async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
             return bool(
                 (

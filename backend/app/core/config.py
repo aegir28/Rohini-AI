@@ -176,6 +176,17 @@ class Settings(BaseSettings):
     chat_messages_per_case: int = Field(default=20, ge=1, le=500)
     # One chat answer waits at most this long per try; one retry follows a timeout or a failed try.
     chat_timeout_seconds: int = Field(default=25, ge=5, le=90)
+    # Usage credits: one credit pays for one analysis. `credits_enabled=false` turns charging off (tests,
+    # internal use). The signup grant lives in the database (credit_settings), not here. A credit costs
+    # `credit_price_inr`
+    # rupees when bought through Razorpay; without the Razorpay keys the buy endpoints answer "not available".
+    credits_enabled: bool = True
+    credits_per_analysis: int = Field(default=1, ge=1, le=10)
+    credit_price_inr: int = Field(default=50, ge=1, le=100000)
+    max_credits_per_order: int = Field(default=20, ge=1, le=100)
+    razorpay_key_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]{6,64}$")
+    razorpay_key_secret: SecretStr | None = None
+    razorpay_webhook_secret: SecretStr | None = None
     # Family members: how many people besides the owner one account may add (ADVISORAI_MAX_FAMILY_MEMBERS).
     max_family_members: int = Field(default=4, ge=0, le=10)
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend

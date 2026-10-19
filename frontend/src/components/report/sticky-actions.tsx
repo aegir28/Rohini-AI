@@ -28,7 +28,7 @@ export function StickyActions({ caseId }: { caseId: string }) {
   }, [lastY]);
 
   const share = async () => {
-    const data = { title: "SevoAI report", text: "My SevoAI case report", url: window.location.href };
+    const data = { title: "Agent Jenny report", text: "My Agent Jenny case report", url: window.location.href };
     if (navigator.share) await navigator.share(data).catch(() => undefined);
     else await navigator.clipboard?.writeText(window.location.href);
   };

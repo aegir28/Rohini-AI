@@ -121,7 +121,3 @@ export function VerificationBadge({ status, className }: { status: VerificationS
     </span>
   );
 }
-
-export function SyntheticTag({ className }: { className?: string }) {
-  return <span className={cn(pill, "border-border bg-muted text-muted-foreground", className)}>{tk("common.synthetic")}</span>;
-}

@@ -6,7 +6,7 @@ The specialists and the Interim Doctor work after the case-model report is built
   also required to cite at least one. A finding that cites nothing, or something unverified, is not shown: it is counted
   and logged for the administrator.
 * a verified finding of high importance that adds something the simple view does not already say goes into the simple view
-  (at most three); every other verified finding goes into "Show how SevoAI checked this". Nothing verified is left out.
+  (at most three); every other verified finding goes into "Show how Agent Jenny checked this". Nothing verified is left out.
 * a finding that relies on reference knowledge (a knowledge pack or a guideline) must name its source; one that does not is
   dropped and logged (the pack citations are checked in `packs.py`).
 

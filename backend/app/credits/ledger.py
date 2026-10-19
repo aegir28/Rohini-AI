@@ -1,0 +1,156 @@
+"""The credit ledger, written only through the SECURITY DEFINER functions of migration 20261030000001
+(system role).
+
+Every call is idempotent by its `ref`: asking twice charges, grants or refunds once. Nothing here logs a name,
+an email or a payment detail; logs carry counts and ids only."""
+
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+from app.core.errors import AppError
+from app.db.database import Database, SystemOperation
+from app.schemas.errors import ErrorCode
+
+logger = logging.getLogger("advisorai.credits")
+
+
+@dataclass(frozen=True, slots=True)
+class HistoryRow:
+    delta: int
+    reason: str
+    note: str | None
+    created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class PaidOrder:
+    owner: uuid.UUID
+    quantity: int
+    newly_paid: bool
+
+
+def insufficient() -> AppError:
+    return AppError(
+        ErrorCode.INSUFFICIENT_CREDITS,
+        "You need a credit to start this. You can add credits any time.",
+        status_code=402,
+    )
+
+
+def _is(exc: DBAPIError, marker: str) -> bool:
+    return marker in str(getattr(exc, "orig", exc))
+
+
+class CreditLedger:
+    def __init__(self, database: Database) -> None:
+        self._db = database
+
+    async def balance(self, owner: uuid.UUID) -> int:
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            return int(
+                (await conn.execute(text("select public.credits_balance(:o)"), {"o": owner})).scalar_one()
+            )
+
+    async def history(self, owner: uuid.UUID, limit: int = 20) -> list[HistoryRow]:
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            rows = (
+                await conn.execute(
+                    text("select * from public.credits_history(:o, :n)"), {"o": owner, "n": limit}
+                )
+            ).mappings()
+            return [HistoryRow(r["delta"], r["reason"], r["note"], r["created_at"]) for r in rows]
+
+    async def apply(
+        self, owner: uuid.UUID, delta: int, reason: str, ref: str, note: str | None = None
+    ) -> int:
+        """One ledger row; returns the new balance. A spend without enough credits is a 402."""
+        try:
+            async with self._db.system_session(SystemOperation.CREDITS) as conn:
+                return int(
+                    (
+                        await conn.execute(
+                            text("select public.credits_apply(:o, :d, :r, :f, :n)"),
+                            {"o": owner, "d": delta, "r": reason, "f": ref, "n": note},
+                        )
+                    ).scalar_one()
+                )
+        except DBAPIError as exc:
+            if _is(exc, "insufficient_credits"):
+                raise insufficient() from None
+            raise
+
+    async def spend(self, owner: uuid.UUID, run_id: uuid.UUID, cost: int) -> int:
+        return await self.apply(owner, -cost, "analysis", f"run:{run_id}")
+
+    async def refund_run(self, run_id: uuid.UUID) -> int:
+        """Gives the credit of a run that did not finish back (once). 0 when the run was never charged."""
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            given = int(
+                (await conn.execute(text("select public.credits_refund_run(:r)"), {"r": run_id})).scalar_one()
+            )
+        if given:
+            logger.info("credit_refunded credits=%d", given)
+        return given
+
+    async def create_order(
+        self, owner: uuid.UUID, provider_order_id: str, quantity: int, amount_paise: int
+    ) -> None:
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            await conn.execute(
+                text("select public.credit_order_create(:o, :p, :q, :a)"),
+                {"o": owner, "p": provider_order_id, "q": quantity, "a": amount_paise},
+            )
+
+    async def order_owner(self, provider_order_id: str) -> uuid.UUID | None:
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            value = (
+                await conn.execute(text("select public.credit_order_owner(:p)"), {"p": provider_order_id})
+            ).scalar_one()
+        return None if value is None else uuid.UUID(str(value))
+
+    async def mark_paid(
+        self, provider_order_id: str, payment_id: str, amount_paise: int | None
+    ) -> PaidOrder | None:
+        """Adds a paid order's credits, once. None when no such order exists; the amount must match."""
+        try:
+            async with self._db.system_session(SystemOperation.CREDITS) as conn:
+                row: Any = (
+                    (
+                        await conn.execute(
+                            text("select * from public.credit_order_mark_paid(:p, :pay, :a)"),
+                            {"p": provider_order_id, "pay": payment_id, "a": amount_paise},
+                        )
+                    )
+                    .mappings()
+                    .one()
+                )
+        except DBAPIError as exc:
+            if _is(exc, "order_not_found"):
+                return None
+            if _is(exc, "amount_mismatch"):
+                raise AppError(
+                    ErrorCode.PAYMENT_INVALID, "That payment does not match the order.", status_code=400
+                ) from None
+            raise
+        paid = PaidOrder(row["owner_user_id"], int(row["quantity"]), bool(row["newly_paid"]))
+        if paid.newly_paid:
+            logger.info("credits_purchased credits=%d", paid.quantity)
+        return paid
+
+    async def signup_credits(self) -> int:
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            return int((await conn.execute(text("select public.credit_settings_get()"))).scalar_one())
+
+    async def set_signup_credits(self, credits: int) -> int:
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            return int(
+                (
+                    await conn.execute(text("select public.credit_settings_set(:c)"), {"c": credits})
+                ).scalar_one()
+            )

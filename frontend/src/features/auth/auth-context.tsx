@@ -16,7 +16,7 @@ import { AUTH_MODE, supabase, type AuthMode } from "./supabase";
 
 /**
  * Mock authentication. The product will use Google sign-in (OAuth) with no
- * separate SevoAI password. This mock mirrors that flow: a simulated
+ * separate Agent Jenny password. This mock mirrors that flow: a simulated
  * account chooser, then a required consent step. The fake session lives in
  * localStorage. Nothing here is secure: it is a prototype.
  */

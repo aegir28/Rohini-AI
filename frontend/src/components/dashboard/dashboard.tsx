@@ -24,7 +24,7 @@ const EDGE: Record<string, string> = { discuss: "border-l-watch", tests: "border
  * area, and the questions. Every part reads one `case_report.v3` document and is shown in the language the person chose
  * for this case, in simple words. A click on a card, a point or a chart filters the rest (click again to undo).
  */
-export function Dashboard({ report, caseId, viewerName = "Demo viewer", imageUrls = {}, checksOpen }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string>; checksOpen?: boolean }) {
+export function Dashboard({ report, caseId, viewerName = "You", imageUrls = {}, checksOpen }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string>; checksOpen?: boolean }) {
   if (report.blocked || report.guard.status === "blocked") {
     return (
       <p role="alert" className="rounded-xl border border-watch/50/40 bg-[var(--uncertain-soft)] p-4 text-sm" data-testid="case-report-blocked">
@@ -83,7 +83,7 @@ function Body({ viewerName, checksOpen }: { viewerName: string; checksOpen?: boo
 
 const CHECKS_KEY = "sevoai.showChecks";
 
-/** Everything about how SevoAI checked the case, behind one toggle that is closed by default (the choice is remembered). */
+/** Everything about how Agent Jenny checked the case, behind one toggle that is closed by default (the choice is remembered). */
 function Checks({ initiallyOpen }: { initiallyOpen?: boolean }) {
   const { lang } = useDashboard();
   const [open, setOpen] = useState(() => {
@@ -190,7 +190,7 @@ function FilterBar() {
   );
 }
 
-/** What SevoAI found, in simple words, before anything is asked: tests, prescription, scans, timeline, unknowns. */
+/** What Agent Jenny found, in simple words, before anything is asked: tests, prescription, scans, timeline, unknowns. */
 function Understanding() {
   const { report, lang, select, selection, matches } = useDashboard();
   const blocks = report.understanding;

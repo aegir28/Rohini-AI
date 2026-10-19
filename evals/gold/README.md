@@ -1,6 +1,6 @@
 # Gold set
 
-Synthetic cases for measuring what SevoAI shows. **Not medical accuracy**: the cases are made up, the extraction is a
+Synthetic cases for measuring what Agent Jenny shows. **Not medical accuracy**: the cases are made up, the extraction is a
 scripted stand-in for the model, and no clinician has reviewed the ground truth. They measure the pipeline's own
 correctness and catch regressions.
 

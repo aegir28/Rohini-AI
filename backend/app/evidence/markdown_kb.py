@@ -142,9 +142,7 @@ def library_sources(directory: Path = KB_DIR) -> list[dict[str, Any]]:
                 "scope": entry_scope(e["id"]),
                 "title": f"{e['id']} · {e['name']} (draft)"[:300],
                 "section": str(e["file"])[:200],
-                "publisher": f"SevoAI medical KB v{version} (draft, pending doctor review); sources: {keys}"[
-                    :200
-                ],
+                "publisher": f"Medical KB v{version} (draft, pending doctor review); sources: {keys}"[:200],
                 "licence": "sevoai-authored-summary",
                 "year": 2026,
                 "passages": passages,

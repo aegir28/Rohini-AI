@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { PatientReport } from "@/domain/types";
 import { useDocuments, useTimeline } from "@/features/case/hooks";
+import { afterStart } from "@/features/credits/hooks";
 import { api } from "@/lib/api";
 import { buildDocumentRows } from "@/lib/visuals/documents";
 import { buildEvidenceCards } from "@/lib/visuals/evidence-cards";
@@ -43,7 +44,10 @@ export function VisualSummary({ report, caseId }: { report: PatientReport; caseI
     setRetrying(true);
     try {
       await api.startAnalysis(caseId);
+      afterStart();
       router.push(`/cases/${caseId}/analysis`);
+    } catch (e) {
+      afterStart(e);
     } finally {
       setRetrying(false);
     }

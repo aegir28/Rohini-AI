@@ -3,12 +3,10 @@
  * Change the name here and it propagates to the UI, metadata and copy.
  */
 export const BRAND = {
-  name: "SevoAI",
-  tagline: "Before you take a second opinion, know exactly what to ask.",
+  name: "Agent Jenny",
+  tagline: "Know exactly what to ask your doctor.",
   description:
-    "Decision-support and second-opinion preparation. SevoAI helps you understand your medical records and prepare questions for a qualified doctor.",
-  /** The deployment runs on fictional (synthetic) data only. */
-  isDemo: true,
+    "Decision-support and second-opinion preparation. Agent Jenny helps you understand your medical records and prepare questions for a qualified doctor.",
 } as const;
 
 export const EMERGENCY_NUMBERS = ["112", "108"] as const;

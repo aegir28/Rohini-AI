@@ -44,7 +44,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <footer className="bg-card pb-14">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:px-6">
           <p>
-            © {new Date().getFullYear()} {BRAND.name}. Demo built on fictional data.
+            © {new Date().getFullYear()} {BRAND.name}.
           </p>
           <p className="max-w-md">{t("disclaimer.short")}</p>
           <nav aria-label="Information" className="flex w-full flex-wrap gap-x-5 gap-y-2">

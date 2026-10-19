@@ -13,10 +13,28 @@ import { cn } from "@/lib/utils";
 /** The marketing pages use the wide column; every signed-in screen uses the narrow reading column. */
 const isPublicPath = (p: string) => p === "/" || p === "/welcome" || p === "/login" || p === "/signup";
 
+/** The one quiet line under the conversation in the app: what this is, with the longer text one tap away. */
+export function DisclaimerNote() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div data-no-print className="no-print flex items-center justify-center gap-2 px-4 pb-3 pt-1 text-xs text-faint">
+        <p className="text-center">{t("disclaimer.short")}</p>
+        <Button variant="ghost" size="xs" onClick={() => setOpen(true)}>
+          {t("disclaimer.learnMore")}
+        </Button>
+      </div>
+      <DisclaimerDialog open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+/** The marketing pages carry the fixed bar; signed-in screens carry the quiet line (see `DisclaimerNote`). */
 export function DisclaimerBar() {
   const [open, setOpen] = useState(false);
-  // The bar's text lines up with the column of the page above it (wide on public pages, narrow in the app).
-  const wide = isPublicPath(usePathname());
+  const path = usePathname();
+  const wide = isPublicPath(path);
+  if (!wide) return null;
   return (
     <>
       <div
@@ -32,7 +50,15 @@ export function DisclaimerBar() {
           </Button>
         </div>
       </div>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <DisclaimerDialog open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+function DisclaimerDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl">What this is, and what it is not</DialogTitle>
@@ -47,7 +73,7 @@ export function DisclaimerBar() {
               </span>
             </DialogDescription>
           </DialogHeader>
-          <Button size="lg" onClick={() => setOpen(false)}>
+          <Button size="lg" onClick={() => onOpenChange(false)}>
             {t("common.close")}
           </Button>
         </DialogContent>

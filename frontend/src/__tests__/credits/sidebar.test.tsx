@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const state = vi.hoisted(() => ({ balance: 1 as number | undefined, opened: vi.fn() }));
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/cases/c2" }));
+vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ user: { email: "me@example.test" } }) }));
+vi.mock("@/features/case/hooks", () => ({
+  useCases: () => ({
+    status: "success",
+    data: [
+      { id: "c1", title: "Knee pain", concern: "x", status: "complete" },
+      { id: "c2", title: "Blood sugar report", concern: "y", status: "processing" },
+    ],
+    reload: vi.fn(),
+  }),
+}));
+vi.mock("@/features/credits/hooks", () => ({
+  useCredits: () => ({ data: state.balance === undefined ? undefined : { balance: state.balance }, status: "success" }),
+  openBuyCredits: state.opened,
+}));
+vi.mock("@/features/family/language", () => ({ useUiLang: () => "en" }));
+
+import { Sidebar } from "@/components/layout/sidebar";
+
+afterEach(cleanup);
+
+describe("the left pane", () => {
+  it("has a new chat, the history with the open one marked, credits and settings", () => {
+    render(<Sidebar />);
+    expect(screen.getByRole("link", { name: "New chat" }).getAttribute("href")).toBe("/home");
+    expect(screen.getByRole("link", { name: /Knee pain/ }).getAttribute("href")).toBe("/cases/c1");
+    expect(screen.getByRole("link", { name: /Blood sugar report/ }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: /Settings/ }).getAttribute("href")).toBe("/profile");
+    expect(screen.getByTestId("credits-button").textContent).toContain("1 credit");
+  });
+
+  it("opens the add-credits window from the credits button, and closes the drawer", async () => {
+    const onNavigate = vi.fn();
+    render(<Sidebar onNavigate={onNavigate} />);
+    await userEvent.setup().click(screen.getByTestId("credits-button"));
+    expect(state.opened).toHaveBeenCalled();
+    expect(onNavigate).toHaveBeenCalled();
+  });
+
+  it("says plainly when there are no credits", () => {
+    state.balance = 0;
+    render(<Sidebar />);
+    expect(screen.getByTestId("credits-button").textContent).toContain("No credits");
+    state.balance = 1;
+  });
+});

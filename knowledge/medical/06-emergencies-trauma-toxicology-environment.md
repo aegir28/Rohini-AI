@@ -7,7 +7,7 @@ specialties: [emergency_medicine, orthopedics, neurosurgery, spine_surgery, spor
 
 # 06 · Emergencies, trauma, poisoning and environmental injury
 
-SevoAI is not an emergency service. Every red flag below must produce the urgent-help message in the person's
+Agent Jenny is not an emergency service. Every red flag below must produce the urgent-help message in the person's
 language with the local emergency number (India: 112; ambulance 108 in most states — verify per state).
 
 ## Contents

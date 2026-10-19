@@ -14,7 +14,7 @@ evidence / RAG (9), questions (10), reviewer + report (11), PDF (12), benchmark 
 
 To keep that boundary from eroding by accident, CI runs `scripts/repo_guards.py`:
 
-1. **naming**: the project is SevoAI; the old blueprint's working title is refused everywhere.
+1. **naming**: the project is Agent Jenny; the old blueprint's working title is refused everywhere.
 2. **secrets**: no private keys, service-role/secret keys, provider keys or committed `.env` files.
 3. **ai-scope** (temporary, deliberate; **replaced by `ai-boundary` in [ADR 0011](0011-ai-gateway-and-pii-boundary.md)**): no AI provider SDK, provider key name, `pgvector`/`vector` column or
    gateway code. The AI phase removes or relaxes this rule **in its first pull request**, in the same change that

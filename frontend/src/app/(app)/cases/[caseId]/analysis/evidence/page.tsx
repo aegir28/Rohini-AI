@@ -65,7 +65,6 @@ export default function EvidencePage() {
                       <p>{s.publisher} · {s.year} · {s.licence}</p>
                     </li>
                   ))}
-                  <li className="text-xs">Note: these are synthetic placeholder summaries, not real guidelines or drug labels.</li>
                 </ul>
               </details>
             </div>

@@ -27,7 +27,7 @@ When a bad output is reported: (1) add a regression case and a lesson, (2) fix i
 - Every re-analysis uses the current lessons, rules and quality checker. Same animation and language choice as a first run.
 - Database: migration `20261020000001_reanalysis_and_error_reports.sql` (additive; rollback in `supabase/rollback/`).
 
-## Round 6: what SevoAI finds itself, simple explanations, downloads, the right analysis per case
+## Round 6: what Agent Jenny finds itself, simple explanations, downloads, the right analysis per case
 
 Regression cases added first (standing rule), lessons L017-L019: `SEVO-REG-FEVER-002` (nothing typed: symptoms come from
 the prescription's C/O line, the lab's clinical history and the temperature), `SEVO-REG-DM-001` (a long-term case, three
@@ -40,7 +40,7 @@ HbA1c values) and extra expectations on FEVER-001 and ACC-001. `backend/tests/un
 | What doctors usually consider | `casemodel/conditions.py`: the Interim Doctor's `possible_conditions` (prompt `interim_assessment` v3) when the whole case supports them, else a code baseline needing two separate signals; max 4; no rare or frightening condition unless a record names it; no neurology without a red flag; the guard blocks "you have X" |
 | Prescription and test cards | `casemodel/cards.py`: purpose, how to take, course end and finished, vitals, what the doctor wrote and whether symptoms still fit, follow-up passed; one card per test with a colour and a word, what it measures, what it means, the day-of-illness reasoning for infection tests and the trend of repeated tests |
 | Right analysis | `casemodel/profiles.py`: case types (infection, injury, long-term, pregnancy, heart, child, skin, mental health, post-surgery, general; combined when more than one) choose the sections and their order; every specialist's prompt carries the case type |
-| Simple view | the report page shows only results, in this order: In short, Your symptoms, What doctors usually consider, Your prescription, Your test reports, What to do next, Questions, When to get help urgently. Everything else sits behind "Show how SevoAI checked this" (closed by default, remembered) |
+| Simple view | the report page shows only results, in this order: In short, Your symptoms, What doctors usually consider, Your prescription, Your test reports, What to do next, Questions, When to get help urgently. Everything else sits behind "Show how Agent Jenny checked this" (closed by default, remembered) |
 | Download | a small menu on the report page opens the print view (`/cases/<id>/print`, light theme, the chosen language); the browser's "Save as PDF" makes the file. Administrators also get "Download full analysis". Every download is logged (`report_downloads`, migration `20261021000001`). The earlier "no PDF, printing off" rule is replaced by this |
 
 Not done: no live model run was possible (no key in the sandbox); the Hindi and Hinglish glossary lines have not had a
@@ -59,12 +59,12 @@ regression case). `backend/scripts/make_brief_cases.py` writes the four new inpu
 | Your symptoms | one plain line each, at most 8, grouped by body area, no "Other" group, no first-person sentence, overlapping symptoms merged ("Weak and tired"), a frequency word (all the time, daily) only if a source used it |
 | What doctors usually consider | at most 3: name, one "why" line (15 words), one "how to check" line (12 words) |
 | Your prescription | the course status once, then one line per medicine: "Name dose: what it is for; how to take it; until when" (a medicine on two prescriptions is one line); an unreadable medicine is counted and mentioned once |
-| Your test reports | only results that need attention, one line each with a real-life example, then "All your other N results are normal."; imaging and ECG: one line for the main finding; the full lists are inside "Show how SevoAI checked this" |
+| Your test reports | only results that need attention, one line each with a real-life example, then "All your other N results are normal."; imaging and ECG: one line for the main finding; the full lists are inside "Show how Agent Jenny checked this" |
 | Never shown by default | "cannot be judged", "not classified", "unknown", "not enough information", "N/A": if it matters it is one question for the doctor |
 | Next steps | at most 3; questions 5 + 5, each at most 20 words |
 | One timeline | the day maths of the illness decides; a symptom of about the same length gets the same number of days, always in days (never "2 weeks" next to "19 days") |
 | Length | about two phone screens for a typical case (median about 300 words), never more than 450 words whatever the number of documents |
-| Title | after a review SevoAI names a case it named itself from the main problem and date ("Fever and cough (13 Oct)"); a title the person chose is kept (`cases.title_source`, migration `20261022000001`) |
+| Title | after a review Agent Jenny names a case it named itself from the main problem and date ("Fever and cough (13 Oct)"); a title the person chose is kept (`cases.title_source`, migration `20261022000001`) |
 
 The final checker (`brief.violations` / `brief.enforce`, called by the report builder for every report, language and
 re-analysis) shortens, merges or fixes what it finds and writes the codes to the administrator's log only. The same

@@ -16,7 +16,7 @@ and `registry/models.yaml` still says `synthetic_test_only`. Nothing below asks 
 | Which models | registry routes every tier to `gpt-6-luna` (disabled and unpriced until verified) |
 
 ## What I could NOT verify, and why
-1. **That ZDR applies to this organisation and this project, and to the key SevoAI uses.** I have no OpenAI account access, I must
+1. **That ZDR applies to this organisation and this project, and to the key Agent Jenny uses.** I have no OpenAI account access, I must
    not read the Render secret, and a call would use the key. ZDR can be organisation-wide with per-project settings, so it must be
    shown for the project that owns the production key.
 2. **OpenAI's current official wording.** `developers.openai.com` is not reachable from this sandbox (DNS). Search summaries say

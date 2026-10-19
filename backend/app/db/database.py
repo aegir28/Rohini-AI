@@ -63,6 +63,8 @@ class SystemOperation(StrEnum):
     # Curated reference evidence (migration 20261013000001): two SECURITY DEFINER functions, no table
     # privilege.
     EVIDENCE_REFERENCE = "evidence.reference"
+    # Usage credits (migration 20261030000001): EXECUTE on SECURITY DEFINER functions, no table privilege.
+    CREDITS = "credits.ledger"
 
 
 def _unique_statement_name() -> str:

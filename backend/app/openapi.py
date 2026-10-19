@@ -14,7 +14,7 @@ from app.schemas import CONTRACTS, ErrorEnvelope
 from app.schemas.common import WireModel
 
 DESCRIPTION = """\
-SevoAI helps a person prepare for a second opinion: it organises their records, shows what is
+Agent Jenny helps a person prepare for a second opinion: it organises their records, shows what is
 known, uncertain and missing, and suggests questions to ask their doctor.
 
 **Decision support, not medical advice.** It does not diagnose, prescribe, or say a doctor is

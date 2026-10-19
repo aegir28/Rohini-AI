@@ -4,7 +4,7 @@
 
 Standard library only. Exit code 1 and a list of findings when a rule is broken.
 
-  naming     The project is SevoAI. The old blueprint's working title must not appear in tracked files.
+  naming     The project is Agent Jenny. The old blueprint's working title must not appear in tracked files.
   secrets    No private keys, service-role/secret keys, provider API keys or committed .env files.
   ai-boundary  The AI gateway (backend/app/ai) is the only door to a model provider, and it speaks plain
              HTTP. So: no provider SDK dependency or import anywhere, no bare provider key names (the key is
@@ -294,7 +294,7 @@ def scan(files: dict[str, str]) -> list[Finding]:
             findings.append(Finding("secrets", path, 1, "an environment file must not be committed"))
         for number, line in enumerate(text.splitlines(), start=1):
             if _FORBIDDEN_NAME.search(line):
-                findings.append(Finding("naming", path, number, "the project is named SevoAI"))
+                findings.append(Finding("naming", path, number, "the project is named Agent Jenny"))
             for label, pattern in _SECRET_PATTERNS.items():
                 if pattern.search(line):
                     findings.append(Finding("secrets", path, number, f"looks like a {label}"))

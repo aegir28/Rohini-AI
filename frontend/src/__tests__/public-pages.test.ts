@@ -15,11 +15,11 @@ describe("public information pages", () => {
     for (const p of PUBLIC_PAGES) expect(text(p), p.slug).not.toMatch(banned);
   });
 
-  it("says plainly that it is not a doctor, not an emergency service and demo-only", () => {
+  it("says plainly that it is not a doctor and not an emergency service", () => {
     const all = PUBLIC_PAGES.map(text).join(" ");
     expect(all).toMatch(/not a doctor/i);
     expect(all).toMatch(/112/);
-    expect(all).toMatch(/fictional/i);
+    expect(all).not.toMatch(/\bdemo\b|fictional/i);
   });
 
   it("shows owner-supplied details as unresolved, never invented", () => {

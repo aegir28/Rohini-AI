@@ -10,6 +10,7 @@ from . import (
     analysis,
     cases,
     chat,
+    credits,
     documents,
     evidence,
     health,
@@ -28,6 +29,7 @@ api_v1.include_router(people.router)
 api_v1.include_router(analysis.router)
 api_v1.include_router(cases.router)
 api_v1.include_router(chat.router)
+api_v1.include_router(credits.router)
 api_v1.include_router(documents.router)
 api_v1.include_router(evidence.router)
 api_v1.include_router(orchestration.router)

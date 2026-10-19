@@ -4,6 +4,10 @@ import type {
   CaseOverview,
   CaseSummary,
   Comparison,
+  CreditOrder,
+  CreditPaid,
+  CreditPaymentProof,
+  CreditsSummary,
   CrossReviewData,
   DocumentItem,
   EvidenceData,
@@ -200,6 +204,12 @@ export interface AdvisorApi {
   getCaseChat(caseId: string): Promise<ChatHistory>;
   /** POST /cases/{id}/chat: ask one short question. Resolves with the messages it added; never an error text. */
   askAboutCase(caseId: string, message: string, language?: ReportLanguage): Promise<ChatHistory>;
+  /** GET /credits: how many credits the person has, what one costs, and whether buying is available. */
+  getCredits(): Promise<CreditsSummary>;
+  /** POST /credits/orders: start buying `quantity` credits; resolves with what the payment window needs. */
+  createCreditOrder(quantity: number): Promise<CreditOrder>;
+  /** POST /credits/confirm: after the payment window, prove the payment so the credits are added (once). */
+  confirmCreditPayment(proof: CreditPaymentProof): Promise<CreditPaid>;
   /** GET /people: the owner and the family members the account looks after. */
   listPeople(): Promise<PeopleList>;
   /** POST /people: add a family member (needs the permission tick; adds once per key). */

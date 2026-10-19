@@ -51,7 +51,7 @@ describe("the dashboard", () => {
   });
 
   it("removed everything the person asked to remove", () => {
-    expect(html).not.toContain("Demo / Prototype"); // the top site banner stays; the box inside the report is gone
+    expect(html).not.toContain("Demo / Prototype");
     expect(html).not.toContain("Doctor view");
     for (const word of ["हिन्दी", "Hinglish", "Detailed", "Simple (age", "imaging report ·", "IMG-002 · p."]) expect(html).not.toContain(word);
     expect(html).not.toMatch(/Show the source/);
@@ -229,7 +229,7 @@ describe("the theme switch", () => {
   });
   it("paints before the first frame and is in the header", () => {
     expect(NO_FLASH_SCRIPT).toContain("prefers-color-scheme");
-    expect(src("components/layout/app-shell.tsx")).toContain("ThemeSwitch");
+    expect(src("components/layout/sidebar.tsx")).toContain("ThemeSwitch");
     expect(src("app/globals.css")).toContain(".dark {");
   });
 });

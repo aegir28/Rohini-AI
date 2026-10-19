@@ -1,6 +1,6 @@
 """Stage 9 (questions), plain code: five questions for the current doctor and five for the second-opinion doctor.
 
-The questions are about the person's HEALTH, TREATMENT and NEXT STEPS, never about SevoAI's own work: SevoAI reads the
+The questions are about the person's HEALTH, TREATMENT and NEXT STEPS, never about Agent Jenny's own work: Agent Jenny reads the
 documents and images itself, so it never asks a doctor to read, review or confirm one, never shows an internal id and
 never dumps a list of symptoms into one question. Every question
 

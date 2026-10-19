@@ -19,6 +19,12 @@ services:
       - {key: ADVISORAI_STORAGE_BUCKET, value: case-documents}
       - {key: FORWARDED_ALLOW_IPS, value: "10.0.0.0/8"}   # Render's internal proxy range; confirm for your region
       - {key: ADVISORAI_ADMIN_USER_IDS, sync: false}            # optional: admin user ids for GET /api/v1/admin/metrics
+      # Credits: one per analysis, ₹50 each. Razorpay keys come from the Razorpay dashboard (never commit them).
+      - {key: ADVISORAI_CREDITS_ENABLED, value: "true"}
+      - {key: ADVISORAI_CREDIT_PRICE_INR, value: "50"}
+      - {key: ADVISORAI_RAZORPAY_KEY_ID, sync: false}
+      - {key: ADVISORAI_RAZORPAY_KEY_SECRET, sync: false}
+      - {key: ADVISORAI_RAZORPAY_WEBHOOK_SECRET, sync: false}
       - {key: ADVISORAI_CORS_ORIGINS, sync: false}              # comma-separated explicit origins, no trailing slash, no *; REPLACES the localhost default, so list every origin
       - {key: ADVISORAI_DATABASE_URL, sync: false}               # postgresql+asyncpg://app_backend:...@<pooler>/postgres
       - {key: ADVISORAI_SYSTEM_DATABASE_URL, sync: false}        # a DIFFERENT login: app_system

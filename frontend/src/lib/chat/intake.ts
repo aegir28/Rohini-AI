@@ -1,6 +1,6 @@
 /**
  * Plain, UI-free rules for starting a conversation. Nothing here talks to the backend: it only decides what the
- * person may send, and which starter prompts the empty chat offers.
+ * person may send.
  */
 
 /** What the person wants help with. The first value is stored on the case as its "intent". */
@@ -11,43 +11,6 @@ export const INTENTS = [
   "Understanding my reports",
   "Something else",
 ] as const;
-
-export interface Starter {
-  id: string;
-  /** The short label on the chip. */
-  label: string;
-  intent: (typeof INTENTS)[number];
-  /** Fills the message box so the person can finish the sentence in their own words. */
-  prompt: string;
-}
-
-/** The empty chat's starter actions. Each one only fills the composer; nothing is sent for the person. */
-export const STARTERS: readonly Starter[] = [
-  {
-    id: "reports",
-    label: "Help me understand my reports",
-    intent: "Understanding my reports",
-    prompt: "I have some reports I don't fully understand. ",
-  },
-  {
-    id: "diagnosis",
-    label: "Explain my diagnosis",
-    intent: "Understanding my diagnosis",
-    prompt: "My doctor told me I have … and I'd like to understand what that means. ",
-  },
-  {
-    id: "treatment",
-    label: "Understand my treatment plan",
-    intent: "Understanding my treatment",
-    prompt: "My doctor recommended … and I'm not sure about it. ",
-  },
-  {
-    id: "second-opinion",
-    label: "Prepare for a second opinion",
-    intent: "Preparing for a second opinion",
-    prompt: "I'm going to see another doctor and want to be ready. ",
-  },
-];
 
 /** Symptoms that stop everything and show the urgent-care screen. The safety check always runs first. */
 export const RED_FLAGS = [

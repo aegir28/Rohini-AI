@@ -17,9 +17,27 @@ describe("production-visible wording", () => {
     for (const [key, value] of Object.entries(messages)) expect(BANNED.test(String(value)), `${key}: ${value}`).toBe(false);
   });
 
-  it("names the deployment a demo on fictional data", () => {
-    expect(BRAND.isDemo).toBe(true);
-    expect(messages["banner.demo"]).toMatch(/fictional/i);
+  it("never calls the product a demo or asks for fictional data", () => {
+    const DEMO = /\bdemo\b|fictional|synthetic|simulated/i;
+    for (const [key, value] of Object.entries(messages)) expect(DEMO.test(String(value)), `${key}: ${value}`).toBe(false);
+    expect(BRAND.tagline).not.toMatch(DEMO);
+    expect(BRAND.description).not.toMatch(DEMO);
+    for (const file of [
+      "app/welcome/page.tsx",
+      "app/(public)/signup/page.tsx",
+      "app/(public)/layout.tsx",
+      "app/(landing)/layout.tsx",
+      "components/chat/chat-home.tsx",
+      "components/chat/composer.tsx",
+      "components/case/documents.tsx",
+      "components/layout/app-shell.tsx",
+      "components/layout/sidebar.tsx",
+      "components/layout/disclaimer-bar.tsx",
+      "components/report/printable-report.tsx",
+      "components/report/section-renderer.tsx",
+      "content/public-pages.ts",
+    ])
+      expect(DEMO.test(src(file)), file).toBe(false);
   });
 
   it.each([
@@ -30,7 +48,7 @@ describe("production-visible wording", () => {
     "app/(app)/cases/[caseId]/analysis/evidence/page.tsx",
     "components/report/section-renderer.tsx",
     "components/medical/question-list.tsx",
-    "components/layout/safety-banner.tsx",
+    "components/layout/sidebar.tsx",
   ])("%s carries no developer wording", (file) => {
     expect(BANNED.test(src(file)), file).toBe(false);
   });
@@ -42,8 +60,8 @@ describe("production-visible wording", () => {
     expect(src("app/(app)/cases/[caseId]/analysis/page.tsx")).toMatch(/&& prototype \?/);
   });
 
-  it("is called SevoAI everywhere the person can see it", () => {
-    expect(BRAND.name).toBe("SevoAI");
+  it("is called Agent Jenny everywhere the person can see it", () => {
+    expect(BRAND.name).toBe("Agent Jenny");
     const root = fileURLToPath(new URL("../../", import.meta.url));
     const walk = (dir: string): string[] =>
       readdirSync(dir).flatMap((f) => {

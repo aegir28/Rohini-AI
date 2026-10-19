@@ -8,17 +8,23 @@ describe("content security policy", () => {
   } as unknown as NodeJS.ProcessEnv);
   const directive = (name: string) => csp.split("; ").find((d) => d.startsWith(name + " "))!;
 
-  it("allows connections only to itself, the configured API and the configured auth project", () => {
-    expect(directive("connect-src")).toBe("connect-src 'self' https://api.example.test https://proj.supabase.example.test");
+  it("allows connections only to itself, the configured API, the auth project and the payment window", () => {
+    expect(directive("connect-src")).toBe(
+      "connect-src 'self' https://api.example.test https://proj.supabase.example.test https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com",
+    );
   });
-  it("lets pictures load from the storage project (signed X-ray and photo addresses) and nowhere else", () => {
-    expect(directive("img-src")).toBe("img-src 'self' data: blob: https://proj.supabase.example.test");
+  it("lets pictures load from the storage project (signed X-ray and photo addresses) and the payment window", () => {
+    expect(directive("img-src")).toBe("img-src 'self' data: blob: https://proj.supabase.example.test https://*.razorpay.com");
+  });
+  it("lets only Razorpay's own script and frame in, for buying credits", () => {
+    expect(directive("script-src")).toBe("script-src 'self' 'unsafe-inline' https://checkout.razorpay.com");
+    expect(directive("frame-src")).toBe("frame-src https://api.razorpay.com https://checkout.razorpay.com");
   });
   it("forbids eval, plugins, framing, foreign forms and a changed base", () => {
     expect(csp).not.toContain("unsafe-eval");
     expect(directive("object-src")).toBe("object-src 'none'");
     expect(directive("frame-ancestors")).toBe("frame-ancestors 'none'");
-    expect(directive("form-action")).toBe("form-action 'self'");
+    expect(directive("form-action")).toBe("form-action 'self' https://api.razorpay.com");
     expect(directive("base-uri")).toBe("base-uri 'self'");
   });
   it("never allows a wildcard source", () => {
