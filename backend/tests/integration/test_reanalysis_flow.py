@@ -34,7 +34,7 @@ async def test_modes_notes_versions_and_admin_batches(
 ) -> None:
     store = PostgresOrchestrationStore(database)
     n8n = RecordingN8n()
-    starter = AnalysisStarter(database, store, n8n, WorkflowRegistry.from_file())  # type: ignore[arg-type]
+    starter = AnalysisStarter(database, store, n8n, WorkflowRegistry.from_file())
     user = await make_user()
     ids = await insert_case(database, user, with_document=True)
     case_id = ids["case"]

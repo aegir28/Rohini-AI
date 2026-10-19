@@ -11,7 +11,7 @@ import hashlib
 from collections import deque
 from dataclasses import dataclass
 from io import BytesIO
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 
 from PIL import Image, ImageOps
 from pydantic import Field, model_validator
@@ -77,7 +77,7 @@ def _stable_id(prefix: str, *parts: object) -> str:
 def _components(image: Image.Image) -> list[_Component]:
     gray = ImageOps.grayscale(image)
     threshold = 150
-    pixels = gray.load()
+    pixels = cast(Any, gray.load())  # a grayscale image: every pixel is one int
     width, height = gray.size
     seen: set[tuple[int, int]] = set()
     output: list[_Component] = []

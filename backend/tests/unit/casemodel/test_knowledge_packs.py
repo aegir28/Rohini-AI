@@ -33,8 +33,8 @@ def test_packs_start_as_draft_until_a_doctor_approves_them() -> None:
 
 
 def test_an_item_without_a_source_or_with_an_unknown_one_makes_the_pack_invalid(
-    tmp_path: Path, monkeypatch
-) -> None:  # type: ignore[no-untyped-def]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     d = tmp_path / "cardiology"
     d.mkdir()
     base = yaml.safe_load((REGISTRY / "specialists" / "cardiology" / "pack.yaml").read_text())

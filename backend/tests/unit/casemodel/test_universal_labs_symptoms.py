@@ -73,7 +73,7 @@ def test_a_critical_result_is_marked_critical() -> None:
 def test_the_same_test_on_the_same_date_is_one_result() -> None:
     doc = SourceDoc("lab", "lab", ["Haemoglobin 13.2 g/dL 13-17\n"])
 
-    def f(i):
+    def f(i: int) -> FactIn:
         return FactIn(
             f"f{i}",
             "lab",

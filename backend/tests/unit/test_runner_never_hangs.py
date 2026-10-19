@@ -227,7 +227,7 @@ async def test_specialist_recovery_never_overruns_the_collect_stage(monkeypatch:
     inside its own window, so every later stage still runs."""
     from app.orchestration import service as service_module
 
-    real = service_module.resolved
+    real = vars(service_module)["resolved"]
 
     def short_collect(stage, policy):  # type: ignore[no-untyped-def]
         retries, backoff, timeout = real(stage, policy)
@@ -277,7 +277,7 @@ async def test_slow_specialists_are_cut_first_and_step_b_verification_and_questi
             await asyncio.sleep(3600)
         return await real(run_id, stage, item_id)  # type: ignore[arg-type]
 
-    rig.service.run_item = mostly_never  # type: ignore[method-assign]
+    rig.service.run_item = mostly_never  # type: ignore[method-assign,assignment]
     status, seconds = await _drive(rig, deadline=25.0)
     assert seconds < 25.0 + 5, seconds
     assert status == "partial" and await _has_report(rig)
@@ -292,7 +292,7 @@ async def test_collect_survives_a_slow_database(monkeypatch: pytest.MonkeyPatch)
     The stage must read them in one query."""
     from app.orchestration import service as service_module
 
-    real = service_module.resolved
+    real = vars(service_module)["resolved"]
 
     def short_collect(stage, policy):  # type: ignore[no-untyped-def]
         retries, backoff, timeout = real(stage, policy)
@@ -311,5 +311,7 @@ async def test_collect_survives_a_slow_database(monkeypatch: pytest.MonkeyPatch)
     status, _ = await _drive(rig, deadline=240.0)
     steps = await rig.store.step_statuses(rig.run_id)
     assert steps["specialist_collect"][0] in ("done", "warning"), steps["specialist_collect"]
-    assert steps["personalized_questions"][0] in ("done", "warning", "skipped"), steps["personalized_questions"]
+    assert steps["personalized_questions"][0] in ("done", "warning", "skipped"), steps[
+        "personalized_questions"
+    ]
     assert status in ("complete", "partial") and await _has_report(rig)

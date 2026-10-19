@@ -93,3 +93,20 @@ Recommended steps (small, reversible):
 3. Retrieval tests: for each gold case, the expected entries are retrieved in the top results for the relevant specialists.
 4. Outcome tests: gold set + live sample scored per `10-accuracy-and-evaluation.md`; no increase in critical errors.
 5. Re-review cycle: at least yearly, and whenever a cited guideline is updated.
+
+## Integration status (done; everything still `draft`)
+
+Steps 1-5 above are implemented; step 6 (rule hooks) is not.
+
+| Step | Where |
+|---|---|
+| 1 Loader | `backend/app/evidence/markdown_kb.py`: files 01-09, each `### ID · Name` block = one source `kb.<id>` (for example `kb.inf-dengue`), each bullet / paragraph / table row = one passage (cited as `kb.inf-dengue#7`), `licence = sevoai-authored-summary`, publisher text says "draft, pending doctor review" and lists the cited source keys |
+| 2 Merge | `load_library(packs=True)` adds them to the specialist packs and the synthetic library; library version gets `+kb<version>` (recorded on every run's `reference_evidence` artifact); the pgvector sync embeds new/changed chunks at the next start (idempotent) |
+| 3 Scopes | the entry-ID prefix is the scope (`INF` -> `kb_inf`); `registry/kb_scopes.yaml` lists which scopes each of the 51 specialists (and the Interim Doctor) searches first |
+| 4 Per-run | `evidence_retrieval` also searches each specialist's scopes with the case's own wording and stores the 3 best passages per specialist (`specialist_references`); they appear only in that specialist's prompt, after the shared case text (prompt-cache friendly), can be cited as `external_evidence`, and are verified like any reference (always "background", never "supported") |
+| 5 Tests | `tests/unit/test_medical_kb.py` (every entry has passages and valid source keys, unique ids, draft, no directive wording to the person, every specialist has existing scopes, a specialist finds its own area) and `tests/unit/test_medical_kb_in_review.py` (the pipeline) |
+| Sources | the 155 keys this knowledge base cites that were not yet in `registry/sources.yaml` were added from `11-sources.md` by `backend/scripts/sync_kb_sources.py` (rerun it after adding entries) |
+| Deploy | the backend image now copies `knowledge/` (`COPY knowledge /knowledge`) |
+
+Not done: step 6 (turning `Report hooks` into reviewed `clinical_rules.yaml` rules), clinician review of entries in
+`/admin/clinical-review` (they stay `draft`), the Interim Doctor does not search per-run (it keeps its own pack).
