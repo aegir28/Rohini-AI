@@ -5,7 +5,7 @@ Flow of `ask` (the order matters, and every step before the model is plain code)
   2. a red-flag message gets the urgent-help message FIRST (self-harm: that message only, no model);
   3. a request for a diagnosis, or to start / stop / change a medicine, is declined (no model, not counted);
   4. past the per-case limit: the "used all questions" reply (no model);
-  5. otherwise gpt-6-luna (task `case_chat`) answers from the case context and background passages; the reply is
+  5. otherwise the model (task `case_chat`, routed by registry/models.yaml) answers from the case context and background passages; the reply is
      checked (output lint + chat gate) before it is stored or shown; a reply that fails is replaced, never shown;
   6. question and replies are appended in ONE transaction under a per-case lock that re-checks the limit, so the
      count cannot be beaten by two requests at once.

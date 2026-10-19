@@ -170,7 +170,9 @@ async def create_case(
                         "insert into public.cases (id, owner_user_id, patient_id, code, title, intent,"
                         " concern, proposed_treatment, status, report_language, person_id)"
                         " values (:id, :owner, :patient, :code, :title, :intent, :concern, :treatment,"
-                        " 'awaiting_upload', :lang, :person)"
+                        " 'awaiting_upload', :lang, coalesce(cast(:person as uuid),"
+                        " (select pe.id from public.people pe where pe.owner_user_id = :owner"
+                        " and pe.relation = 'self' and pe.deleted_at is null)))"
                     ),
                     {
                         "id": case_id,

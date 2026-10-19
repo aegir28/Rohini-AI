@@ -121,6 +121,20 @@ begin
 end $$;
 grant select (pregnancy_status) on public.patients to app_system;
 
+-- A new account gets its own entry as soon as its profile exists (the account-creation trigger makes the profile).
+create or replace function app_private.profiles_make_self_person() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.people (owner_user_id, display_name, relation, sex, age_years, age_months, age_updated_at)
+  values (new.user_id, 'Me', 'self', new.patient_sex, new.patient_age_years, new.patient_age_months,
+          case when new.patient_age_years is null then null else now() end)
+  on conflict do nothing;
+  return new;
+end $$;
+revoke all on function app_private.profiles_make_self_person() from public;
+create trigger profiles_make_self_person after insert on public.profiles
+  for each row execute function app_private.profiles_make_self_person();
+
 -- ── backfill: every existing account gets a "self" person from its saved profile; existing cases link to it ──
 insert into public.people (owner_user_id, display_name, relation, sex, age_years, age_months, age_updated_at)
 select p.user_id, 'Me', 'self', p.patient_sex, p.patient_age_years, p.patient_age_months,

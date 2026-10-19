@@ -1,3 +1,5 @@
+drop trigger if exists profiles_make_self_person on public.profiles;
+drop function if exists app_private.profiles_make_self_person();
 -- Reverses 20261028000001_family_people.sql. People and the case-to-person links are dropped with their data;
 -- the cases themselves are untouched.
 drop trigger if exists cases_person_fixed on public.cases;

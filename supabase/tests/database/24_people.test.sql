@@ -29,8 +29,7 @@ insert into auth.users (id, aud, role, email) values
 -- ── backfill rule: a self person from the saved profile, and existing cases linked to it ────────
 update public.profiles set patient_age_years = 30, patient_sex = 'F', patient_profile_updated_at = now()
  where user_id = 'c3c3c3c3-0000-4000-8000-000000000001';
-select is(tests.try_as('c3c3c3c3-0000-4000-8000-000000000001', $$insert into public.people (owner_user_id, display_name, relation, sex, age_years)
-  values ('c3c3c3c3-0000-4000-8000-000000000001', 'Me', 'self', 'F', 30)$$), 'ok:1', 'the owner has an own entry');
+select is(tests.try_as('c3c3c3c3-0000-4000-8000-000000000001', $$select 1 from public.people where relation = 'self'$$), 'ok:1', 'a new account has its own entry as soon as its profile exists (trigger)');
 select is(tests.try_as('c3c3c3c3-0000-4000-8000-000000000001', $$insert into public.people (owner_user_id, display_name, relation, sex, age_years)
   values ('c3c3c3c3-0000-4000-8000-000000000001', 'Me again', 'self', 'F', 30)$$), 'err:23505', 'only one live own entry');
 
@@ -49,7 +48,7 @@ select is(tests.try_as('c3c3c3c3-0000-4000-8000-000000000001', $$select 1 from p
 select is(tests.try_as(null, $$select 1 from public.people$$, 'anon'), 'err:42501', 'anon has no access');
 
 -- ── owner-only ──────────────────────────────────────────────────────────────────────────────────
-select is(tests.try_as('c3c3c3c3-0000-4000-8000-000000000002', $$select 1 from public.people$$), 'ok:0', 'another account sees no one');
+select is(tests.try_as('c3c3c3c3-0000-4000-8000-000000000002', $$select 1 from public.people$$), 'ok:1', 'another account sees only its own entry, none of the first account''s people');
 select is(tests.try_as('c3c3c3c3-0000-4000-8000-000000000002', $$update public.people set display_name = 'mine' where owner_user_id = 'c3c3c3c3-0000-4000-8000-000000000001'$$), 'ok:0', 'another account changes no one (RLS hides the rows)');
 select is(tests.try_as('c3c3c3c3-0000-4000-8000-000000000002', $$insert into public.people (owner_user_id, display_name, relation, sex, age_years, consent_basis, consent_version, consented_at)
   values ('c3c3c3c3-0000-4000-8000-000000000001', 'Planted', 'other', 'M', 30, 'permission', 'family-v1', now())$$), 'err:42501', 'nobody can add a person to another account');

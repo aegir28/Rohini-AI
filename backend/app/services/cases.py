@@ -64,7 +64,12 @@ class CaseService:
 
     async def list(self, user: CurrentUser, person_id: uuid.UUID | None = None) -> list[CaseSummary]:
         async with self._database.user_session(user) as connection:
-            return [to_summary(r) for r in await case_repo.list_cases(connection, user.user_id, person_id)]
+            rows = (
+                await case_repo.list_cases(connection, user.user_id, person_id)
+                if person_id is not None
+                else await case_repo.list_cases(connection, user.user_id)
+            )
+            return [to_summary(r) for r in rows]
 
     async def get(self, user: CurrentUser, case_id: uuid.UUID) -> CaseSummary:
         async with self._database.user_session(user) as connection:
@@ -93,11 +98,7 @@ class CaseService:
                 age_years, age_months, age_group = snap.age_years, snap.age_months, snap.age_group
                 sex, pregnancy = snap.sex, snap.pregnancy_status
                 person_id = person["id"]
-            else:
-                try:
-                    person_id = (await people_repo.ensure_self(connection, user.user_id))["id"]
-                except AppError:
-                    person_id = None
+            # No person given: the repository links the case to the owner's own entry in the same statement.
             case_id = await case_repo.create_case(
                 connection,
                 user.user_id,
