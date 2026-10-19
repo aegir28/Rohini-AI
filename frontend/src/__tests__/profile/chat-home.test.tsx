@@ -36,37 +36,34 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the start screen", () => {
-  it("has no age, months, age-group or sex form, but still asks who it is for", async () => {
+  it("shows no 'who is this for' section, no details line and no age or sex form to someone with only themselves", async () => {
+    m.listPeople.mockResolvedValue(list([me]));
     render(<ChatHome />);
-    expect(await screen.findByRole("radio", { name: "Me" })).toBeTruthy();
-    expect(screen.getByRole("radio", { name: "Papa" })).toBeTruthy();
+    await screen.findByRole("textbox");
+    expect(screen.queryByText("Who is this for?")).toBeNull();
+    expect(screen.queryByTestId("person-summary")).toBeNull();
     expect(screen.queryByLabelText("Age")).toBeNull();
     expect(screen.queryByLabelText("Months")).toBeNull();
     expect(screen.queryByLabelText("Age group")).toBeNull();
     expect(screen.queryByRole("radiogroup", { name: "Sex" })).toBeNull();
+    expect(screen.queryByTestId("beta-notice")).toBeNull();
   });
 
-  it("shows the chosen person's saved details in one line, and follows the chip", async () => {
+  it("asks who it is for only when the account has family members, and never shows a details line", async () => {
     render(<ChatHome />);
-    expect((await screen.findByTestId("person-summary")).textContent).toContain("Me · 32 · Male");
-    await userEvent.click(screen.getByRole("radio", { name: "Papa" }));
-    expect(screen.getByTestId("person-summary").textContent).toContain("Papa · 71 · Male");
+    expect(await screen.findByRole("radio", { name: "Me" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Papa" })).toBeTruthy();
+    expect(screen.queryByTestId("person-summary")).toBeNull();
   });
 
-  it("edits the details in a small sheet, on the same page", async () => {
-    m.updatePerson.mockResolvedValue({ ...me, ageYears: 33 });
+  it("starts a case for just the owner from their saved age and sex", async () => {
+    m.listPeople.mockResolvedValue(list([me]));
     render(<ChatHome />);
-    await screen.findByTestId("person-summary");
-    await userEvent.click(screen.getByRole("button", { name: "Edit details" }));
-    const sheet = await screen.findByTestId("edit-person-sheet");
-    expect(sheet).toBeTruthy();
-    const age = screen.getByLabelText("Age (years)") as HTMLInputElement;
-    expect(age.value).toBe("32");
-    await userEvent.clear(age);
-    await userEvent.type(age, "33");
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(m.updatePerson).toHaveBeenCalledWith("p-me", { sex: "M", ageYears: 33, ageMonths: 0 }));
-    expect(m.push).not.toHaveBeenCalled();
+    await userEvent.type(await screen.findByRole("textbox"), "My doctor suggested a knee replacement.");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /None of these/ }));
+    await waitFor(() => expect(m.createCase).toHaveBeenCalled());
+    expect(m.createCase.mock.calls[0]![0]).toMatchObject({ personId: "p-me", ageYears: 32, sex: "M" });
   });
 
   it("starts the case from the selected person's saved age and sex, never from anything typed", async () => {

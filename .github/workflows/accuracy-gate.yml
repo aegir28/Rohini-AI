@@ -9,14 +9,34 @@ name: accuracy-gate
 #   - accuracy is below 95 % for any case type or kind of test case, completeness (facts the documents hold that the report
 #     shows, plus the verified facts of the Completeness Map) is below 95 % overall or for any type,
 #   - any contradiction (counts, names, statuses, dates or medicines that differ between sections).
-# A change to a registry, a medicine fact or a specialist pack runs the same gate (no path filter).
+# A change to a registry, a medicine fact or a specialist pack runs the same gate.
 # No model call, no network, no secret. Mark "accuracy-gate / gold set" as a required check in the branch protection
-# rules so a failure blocks the merge. Runs on every pull request (no path filter).
+# rules so a failure blocks the merge. A frontend-only pull request skips it.
 
 on:
   pull_request:
+    paths:
+      - "backend/**"
+      - "evals/**"
+      - "registry/**"
+      - "knowledge/**"
+      - "evidence/**"
+      - "workflows/**"
+      - ".github/workflows/accuracy-gate.yml"
   push:
     branches: [develop]
+    paths:
+      - "backend/**"
+      - "evals/**"
+      - "registry/**"
+      - "knowledge/**"
+      - "evidence/**"
+      - "workflows/**"
+      - ".github/workflows/accuracy-gate.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

@@ -27,6 +27,10 @@ on:
       - "frontend/src/__tests__/fixtures/**"
       - ".github/workflows/backend.yml"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -37,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.12", "3.13"]
+        python: ["3.12"]
     defaults:
       run:
         working-directory: backend
@@ -50,7 +54,7 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       # Fails if uv.lock no longer matches pyproject.toml (re-run `uv lock` and commit it).
       - run: uv lock --check
-      # Install EXACTLY what the lockfile pins (no re-resolution) on each Python in the matrix.
+      # Install EXACTLY what the lockfile pins (no re-resolution). Python 3.12 only (the version the service runs).
       - run: uv sync --locked --extra dev --python ${{ matrix.python }}
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
