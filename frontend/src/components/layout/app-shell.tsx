@@ -1,23 +1,29 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { MessageSquarePlus, UserRound } from "lucide-react";
+import { Menu, SquarePen } from "lucide-react";
+import { BuyCreditsDialog } from "@/components/credits/buy-credits-dialog";
 import { LoadingState } from "@/components/medical/states";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/features/auth/auth-context";
 import { STARTING_MESSAGE } from "@/features/auth/load-me";
 import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
-import { HistorySheet } from "./history-sheet";
-import { ThemeSwitch } from "./theme-switch";
+import { DisclaimerNote } from "./disclaimer-bar";
+import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
 
-/** Authenticated frame: one slim top bar (history, new conversation, profile) and the page. */
+/**
+ * The signed-in frame, laid out like any chat product: a left pane (new chat, history, credits, settings) and one
+ * centred column for the conversation. On a phone the pane is a drawer behind the menu button.
+ */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { status, user, wakeup, retry } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [drawer, setDrawer] = useState(false);
 
   useEffect(() => {
     const to = guardRedirect(status, user);
@@ -30,6 +36,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     applyTextSize(readTextSize());
   }, []);
+
+  useEffect(() => setDrawer(false), [pathname]);
 
   if (status !== "authed" || !user?.consentedAt) {
     return (
@@ -50,38 +58,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
-      <header data-no-print className="no-print sticky top-8 z-30 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2 sm:px-5 sm:py-3">
-          <div className="flex items-center gap-1">
-            <HistorySheet />
-            <Logo href="/home" className="ml-1" />
-          </div>
-          <nav aria-label="Main" className="flex items-center gap-1">
-            <ThemeSwitch />
-            <Link
-              href="/home"
-              className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <MessageSquarePlus aria-hidden className="size-5" />
-              <span className="hidden sm:inline">New</span>
-              <span className="sr-only sm:hidden">New conversation</span>
-            </Link>
-            <Link
-              href="/profile"
-              className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <UserRound aria-hidden className="size-5" />
-              <span className="hidden sm:inline">Profile</span>
-              <span className="sr-only sm:hidden">Profile</span>
-            </Link>
-          </nav>
-        </div>
-      </header>
+    <div className="flex min-h-dvh">
+      <aside data-no-print aria-label="Sidebar" className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 border-r bg-card/60 md:block">
+        <Sidebar />
+      </aside>
 
-      <main id="main" className="mx-auto max-w-3xl px-5 pb-6 pt-4 sm:pb-24 sm:pt-6">
-        {children}
-      </main>
-    </>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header data-no-print className="no-print sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-2 py-2 backdrop-blur md:hidden">
+          <Sheet open={drawer} onOpenChange={setDrawer}>
+            <SheetTrigger className="inline-flex size-10 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring" aria-label="Open menu">
+              <Menu aria-hidden className="size-5" />
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[85%] p-0 sm:max-w-xs">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <SheetDescription className="sr-only">Your conversations, credits and settings</SheetDescription>
+              <Sidebar onNavigate={() => setDrawer(false)} />
+            </SheetContent>
+          </Sheet>
+          <Logo href="/home" />
+          <Link href="/home" aria-label="New chat" className="inline-flex size-10 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
+            <SquarePen aria-hidden className="size-5" />
+          </Link>
+        </header>
+
+        <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-4 pt-4 sm:pt-6">
+          {children}
+        </main>
+        <DisclaimerNote />
+      </div>
+      <BuyCreditsDialog />
+    </div>
   );
 }

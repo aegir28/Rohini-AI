@@ -699,3 +699,35 @@ export const ErrorEnvelopeSchema = z.object({
     details: z.record(z.string(), z.unknown()).default({}),
   }),
 });
+
+/** The caller's credits: one pays for one analysis. `recent` is the last few ledger lines, newest first. */
+export const CreditsSummarySchema = z.object({
+  balance: z.number().int().min(0),
+  priceInr: z.number().int().min(1),
+  maxPerOrder: z.number().int().min(1),
+  canBuy: z.boolean(),
+  recent: z.array(
+    z.object({
+      delta: z.number().int(),
+      reason: z.enum(["signup", "purchase", "analysis", "refund", "admin_grant", "admin_adjust"]),
+      createdAt: z.string(),
+    }),
+  ),
+});
+
+/** What Razorpay Checkout needs in the browser (the key id is public; the secret never leaves the server). */
+export const CreditOrderSchema = z.object({
+  orderId: z.string().min(1),
+  keyId: z.string().min(1),
+  amountPaise: z.number().int().min(1),
+  currency: z.literal("INR"),
+  quantity: z.number().int().min(1),
+});
+
+export const CreditPaymentProofSchema = z.object({
+  razorpayOrderId: z.string().min(1),
+  razorpayPaymentId: z.string().min(1),
+  razorpaySignature: z.string().min(1),
+});
+
+export const CreditPaidSchema = z.object({ balance: z.number().int().min(0), added: z.number().int().min(0) });

@@ -101,7 +101,7 @@ async def admin_grant(
     if body.credits == 0:
         raise AppError(ErrorCode.VALIDATION_ERROR, "Credits cannot be zero.", status_code=422)
     return AdminBalance(
-        balance=await credits.admin_grant(body.user_id, body.credits, body.note, body.reference)
+        balance=await credits.admin_grant(body.account_id, body.credits, body.note, body.reference)
     )
 
 

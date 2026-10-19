@@ -46,7 +46,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-12">
-      <PageHeader title="Profile" />
+      <PageHeader title="Settings" />
 
       <section aria-labelledby="acct" className="space-y-4">
         <h2 id="acct" className="text-xl">Your account</h2>
@@ -57,7 +57,7 @@ export default function ProfilePage() {
           <div className="min-w-0">
             <p className="font-medium">{user?.displayName}</p>
             <p className="truncate text-muted-foreground">{user?.email}</p>
-            <p className="text-sm text-muted-foreground">Signed in with Google (simulated). Consent given {user?.consentedAt ? formatDate(user.consentedAt) : "—"}.</p>
+            <p className="text-sm text-muted-foreground">Consent given {user?.consentedAt ? formatDate(user.consentedAt) : "—"}.</p>
           </div>
         </div>
         <p className="max-w-lg text-sm text-muted-foreground">
@@ -90,19 +90,19 @@ export default function ProfilePage() {
 
       {prototype && (
       <section aria-labelledby="data" className="space-y-3">
-        <h2 id="data" className="text-xl">Offline demo data</h2>
+        <h2 id="data" className="text-xl">Local test data</h2>
         <p className="max-w-lg text-sm text-muted-foreground">
-          Everything here lives only in this browser. Reset to remove cases you created, notes and sign-in, and bring back the three demo cases.
+          Everything here lives only in this browser. Reset to remove cases you created, notes and sign-in.
         </p>
-        <Button variant="destructive" onClick={() => setConfirm(true)}>Reset offline demo data</Button>
+        <Button variant="destructive" onClick={() => setConfirm(true)}>Reset local test data</Button>
       </section>
       )}
 
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-heading text-xl">Reset all offline demo data?</DialogTitle>
-            <DialogDescription>This clears your created cases, question notes and sign-in on this device. The demo cases come back.</DialogDescription>
+            <DialogTitle className="font-heading text-xl">Reset all local test data?</DialogTitle>
+            <DialogDescription>This clears your created cases, question notes and sign-in on this device.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button>

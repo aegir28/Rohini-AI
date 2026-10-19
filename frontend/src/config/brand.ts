@@ -4,11 +4,9 @@
  */
 export const BRAND = {
   name: "Agent Jenny",
-  tagline: "Before you take a second opinion, know exactly what to ask.",
+  tagline: "Know exactly what to ask your doctor.",
   description:
     "Decision-support and second-opinion preparation. Agent Jenny helps you understand your medical records and prepare questions for a qualified doctor.",
-  /** The deployment runs on fictional (synthetic) data only. */
-  isDemo: true,
 } as const;
 
 export const EMERGENCY_NUMBERS = ["112", "108"] as const;

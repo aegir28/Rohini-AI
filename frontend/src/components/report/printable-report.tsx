@@ -34,7 +34,6 @@ export function PrintableReport({
         <p className="text-sm text-muted-foreground">
           {version ? `Report v${version} · ` : ""}
           {generatedOn}
-          {report.synthetic ? ` · ${report.banner}` : ""}
         </p>
       </header>
 

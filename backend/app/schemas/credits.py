@@ -54,7 +54,7 @@ class Paid(WireModel):
 
 
 class AdminGrant(WireModel):
-    user_id: Annotated[uuid.UUID, Field(strict=False)]
+    account_id: Annotated[uuid.UUID, Field(strict=False)]
     credits: Annotated[int, Field(ge=-100, le=100)]
     note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=300)]
     # One grant per reference: sending the same reference again changes nothing.

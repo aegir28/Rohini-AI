@@ -24,7 +24,7 @@ const EDGE: Record<string, string> = { discuss: "border-l-watch", tests: "border
  * area, and the questions. Every part reads one `case_report.v3` document and is shown in the language the person chose
  * for this case, in simple words. A click on a card, a point or a chart filters the rest (click again to undo).
  */
-export function Dashboard({ report, caseId, viewerName = "Demo viewer", imageUrls = {}, checksOpen }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string>; checksOpen?: boolean }) {
+export function Dashboard({ report, caseId, viewerName = "You", imageUrls = {}, checksOpen }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string>; checksOpen?: boolean }) {
   if (report.blocked || report.guard.status === "blocked") {
     return (
       <p role="alert" className="rounded-xl border border-watch/50/40 bg-[var(--uncertain-soft)] p-4 text-sm" data-testid="case-report-blocked">

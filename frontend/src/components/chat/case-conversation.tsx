@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { RunOutcome, ScenarioId } from "@/domain/types";
 import { useCaseOverview, useRun } from "@/features/case/hooks";
+import { afterStart } from "@/features/credits/hooks";
 import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
 import { isReanalyseRequest, routeIntent, SECTION_CHIPS, type CaseSection } from "@/lib/chat/intent";
 import { conversationStage, documentIssues } from "@/lib/chat/stages";
@@ -126,7 +127,9 @@ export function CaseConversation({ caseId }: { caseId: string }) {
     prototype?.setNextRunOutcome(caseId, simulate === "auto" ? undefined : simulate);
     try {
       await api.startAnalysis(caseId);
+      afterStart();
     } catch (e) {
+      afterStart(e);
       // The backend's own person-safe words (for example "Add at least one document").
       setNotes([
         e instanceof ApiNotAvailableError

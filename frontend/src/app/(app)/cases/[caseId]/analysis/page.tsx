@@ -10,6 +10,7 @@ import { ProgressiveReport } from "@/components/medical/progressive-report";
 import { RunProgress } from "@/components/medical/run-progress";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useCase, useCrossReview, useRun } from "@/features/case/hooks";
+import { afterStart } from "@/features/credits/hooks";
 import { api } from "@/lib/api";
 import { prototype } from "@/lib/prototype";
 import { invalidateQueries } from "@/lib/use-query";
@@ -60,7 +61,13 @@ export default function AnalysisPage() {
     prototype?.setNextRunOutcome(caseId, "complete");
     // A stopped run is carried on (what was already done is kept); only a finished one is started again.
     if (r.status === "failed") await api.resumeAnalysis(r.id);
-    else await api.startAnalysis(caseId);
+    else {
+      try {
+        await api.startAnalysis(caseId);
+      } catch (e) {
+        afterStart(e);
+      }
+    }
     invalidateQueries();
     setBusy(false);
   };

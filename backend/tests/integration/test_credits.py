@@ -246,7 +246,7 @@ async def test_only_an_administrator_can_grant_and_a_grant_applies_once(
     shop: Shop, make_user: MakeUser
 ) -> None:
     user = await make_user()
-    body = {"user_id": str(user.user_id), "credits": 5, "note": "launch gift", "reference": "gift-0001"}
+    body = {"account_id": str(user.user_id), "credits": 5, "note": "launch gift", "reference": "gift-0001"}
     denied = await shop.client.post("/api/v1/admin/credits/grant", json=body, headers=shop.h(user))
     assert denied.status_code == 404, denied.text
     first = await shop.client.post("/api/v1/admin/credits/grant", json=body, headers=shop.h(shop.admin_id))

@@ -5,8 +5,6 @@
  */
 export const en = {
   // ── Global ─────────────────────────────────────────────
-  "banner.demo": "Demo — please use fictional information only. Do not upload real medical records.",
-  "banner.short": "Demo · fictional data · not medical advice",
   "disclaimer.short": "{brand} helps you prepare for a conversation with a doctor. It is not a doctor and does not diagnose, prescribe or give treatment advice.",
   "disclaimer.long": "AI assists understanding and preparation. Qualified healthcare professionals make medical decisions. {brand} is not a substitute for professional medical care, diagnosis or treatment.",
   "disclaimer.learnMore": "Read more",
@@ -15,7 +13,6 @@ export const en = {
   "common.loading": "Loading…",
   "common.close": "Close",
   "common.print": "Print",
-  "common.synthetic": "Synthetic demo data",
   "common.notFound": "We couldn't find that page.",
   "common.somethingWrong": "Something went wrong",
   "common.somethingWrongBody": "Something went wrong on our side. Please try again, or go back to your dashboard.",

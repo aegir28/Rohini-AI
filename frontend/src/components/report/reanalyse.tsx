@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api, ApiError } from "@/lib/api";
 import type { ReanalysisMode } from "@/lib/api/types";
-import { invalidateQueries } from "@/lib/use-query";
+import { afterStart } from "@/features/credits/hooks";
 
 const MAX_NOTE = 1000;
 const FRIENDLY = "We couldn't start the new review just now. Please try again in a moment.";
@@ -34,12 +34,13 @@ export function ReanalyseDialog({ caseId, open, onOpenChange }: { caseId: string
     setProblem(null);
     try {
       await api.startReanalysis(caseId, { note: note.trim() || undefined, mode });
-      invalidateQueries();
+      afterStart();
       onOpenChange(false);
       setNote("");
       router.push(`/cases/${caseId}/analysis`);
     } catch (e) {
-      setProblem(friendlyReanalysisMessage(e));
+      if (afterStart(e)) onOpenChange(false);
+      else setProblem(friendlyReanalysisMessage(e));
     } finally {
       setBusy(false);
     }

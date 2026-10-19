@@ -298,6 +298,20 @@ export const mockApi: AdvisorApi = {
     return { messages: [q, reply], remaining: Math.max(0, MOCK_CHAT_LIMIT - thread.filter((m) => m.role === "user").length), limit: MOCK_CHAT_LIMIT };
   },
 
+  // Offline developer mode has no payments: one credit, and buying is switched off.
+  async getCredits() {
+    await delay();
+    return { balance: 1, priceInr: 50, maxPerOrder: 20, canBuy: false, recent: [] };
+  },
+
+  async createCreditOrder() {
+    throw new Error("PAYMENTS_UNAVAILABLE");
+  },
+
+  async confirmCreditPayment() {
+    throw new Error("PAYMENTS_UNAVAILABLE");
+  },
+
   async listPeople() {
     await delay();
     const people = mockPeople();

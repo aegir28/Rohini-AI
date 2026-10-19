@@ -111,3 +111,7 @@ export type Person = z.infer<typeof S.PersonSchema>;
 export type PeopleList = z.infer<typeof S.PeopleListSchema>;
 export type NewPersonInput = z.infer<typeof S.NewPersonInputSchema>;
 export type PersonPatch = z.infer<typeof S.PersonPatchSchema>;
+export type CreditsSummary = z.infer<typeof S.CreditsSummarySchema>;
+export type CreditOrder = z.infer<typeof S.CreditOrderSchema>;
+export type CreditPaymentProof = z.infer<typeof S.CreditPaymentProofSchema>;
+export type CreditPaid = z.infer<typeof S.CreditPaidSchema>;

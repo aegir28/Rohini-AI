@@ -41,6 +41,7 @@ import {
 } from "./wire";
 import type { DocumentItem } from "@/domain/types";
 import { decodeChat } from "./chat";
+import { decodeCreditOrder, decodeCreditPaid, decodeCredits, encodePaymentProof } from "./credits";
 import { decodePeople, decodePerson, encodeNewPerson, encodePersonPatch } from "./people";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -60,6 +61,9 @@ export const ADVISOR_API_METHODS = [
   "getDocumentViewUrl",
   "getCaseChat",
   "askAboutCase",
+  "getCredits",
+  "createCreditOrder",
+  "confirmCreditPayment",
   "listPeople",
   "addPerson",
   "updatePerson",
@@ -183,6 +187,15 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
           headers: { "Idempotency-Key": newIdempotencyKey("chat") },
         }),
       );
+    },
+    async getCredits() {
+      return decodeCredits(await client.request("GET", "/credits"));
+    },
+    async createCreditOrder(quantity) {
+      return decodeCreditOrder(await client.request("POST", "/credits/orders", { body: { quantity } }));
+    },
+    async confirmCreditPayment(proof) {
+      return decodeCreditPaid(await client.request("POST", "/credits/confirm", { body: encodePaymentProof(proof) }));
     },
     async listPeople() {
       return decodePeople(await client.request("GET", "/people"));

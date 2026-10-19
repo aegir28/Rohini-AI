@@ -244,7 +244,6 @@ const ReferencesSection: FC<{ section: ReportSection }> = ({ section }) => (
         {r.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} describes={r.text} />)}
       </li>
     ))}
-    <li className="text-xs text-muted-foreground">Note: the reference summaries here are synthetic placeholders, not real guidelines.</li>
   </ul>
 );
 

@@ -102,7 +102,7 @@ def test_report_second_opinion_opener_and_sections() -> None:
     assert report["questions"]["second_opener"].startswith("I have all my records from my current treatment")
     assert report["section_order"][0] == "understanding"
     assert report["section_order"][-1] == "disclaimer"
-    assert report["banner"].startswith("Demo / Prototype")
+    assert report["banner"].startswith("Prepared with Agent Jenny")
     assert "pack_note" in report and report["guard"]["status"] in ("passed", "passed_with_removals")
 
 

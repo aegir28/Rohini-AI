@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { concernError, INTENTS, parseAge, RED_FLAGS, STARTERS } from "@/lib/chat/intake";
+import { concernError, parseAge, RED_FLAGS } from "@/lib/chat/intake";
 import { routeIntent, SECTION_CHIPS } from "@/lib/chat/intent";
 import { conversationStage } from "@/lib/chat/stages";
 
@@ -35,15 +35,6 @@ describe("starting a conversation", () => {
     expect(parseAge("1")).toBe(1);
     expect(parseAge("120")).toBe(120);
     for (const bad of ["", "0", "121", "-3", "4.5", "forty", "5e1", "1234"]) expect(parseAge(bad)).toBeNull();
-  });
-
-  it("offers starters that map to an intent the case can store", () => {
-    expect(STARTERS.length).toBeGreaterThanOrEqual(3);
-    for (const s of STARTERS) {
-      expect(INTENTS).toContain(s.intent);
-      expect(s.prompt.length).toBeGreaterThan(10);
-    }
-    expect(new Set(STARTERS.map((s) => s.id)).size).toBe(STARTERS.length);
   });
 
   it("keeps every red-flag symptom the safety check relies on", () => {
@@ -104,7 +95,8 @@ describe("the chat screens speak plainly", () => {
     const visible = text
       .split("\n")
       .filter((line) => !/^\s*(\/\/|\/\*|\*)/.test(line))
-      .join("\n");
+      .join("\n")
+      .replaceAll("Agent Jenny", "the app"); // the product name is not a technical concept
     expect(visible.match(FORBIDDEN)?.[0] ?? null).toBeNull();
   });
 });

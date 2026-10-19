@@ -3,7 +3,6 @@ import { Inter, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 import { BRAND } from "@/config/brand";
 import { AuthProvider } from "@/features/auth/auth-context";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
-import { SafetyBanner } from "@/components/layout/safety-banner";
 import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
 import "./globals.css";
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
   title: { default: `${BRAND.name} — second-opinion preparation`, template: `%s · ${BRAND.name}` },
   description: BRAND.description,
   applicationName: BRAND.name,
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -40,7 +39,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {t("common.skipToContent")}
         </a>
         <AuthProvider>
-          <SafetyBanner />
           {children}
           <DisclaimerBar />
         </AuthProvider>

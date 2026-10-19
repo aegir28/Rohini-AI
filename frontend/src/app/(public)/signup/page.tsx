@@ -33,8 +33,8 @@ export default function SignupPage() {
         <div className="flex items-start gap-3 rounded-2xl bg-secondary/60 p-4">
           <Checkbox id={consentId} checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-1" />
           <Label htmlFor={consentId} className="block text-sm font-normal leading-relaxed">
-            I understand this is a <strong>demo</strong>: I will only use fictional information, never real medical records. I
-            understand {BRAND.name} helps me prepare for a conversation with a doctor and is <strong>not medical advice</strong>.
+            I understand {BRAND.name} helps me prepare for a conversation with a doctor and is <strong>not medical advice</strong>
+            or a substitute for one. I will call 112 or 108 in an emergency.
           </Label>
         </div>
         <GoogleSignInButton consentGiven={consent} disabled={!consent} />

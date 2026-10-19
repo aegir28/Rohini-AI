@@ -96,7 +96,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
       {
         heading: "Validation status",
         paragraphs: [
-          "This service has not been clinically validated and is not approved as a medical device. It currently runs on fictional (demo) data only. Please do not upload real medical information.",
+          "This service has not been clinically validated and is not approved as a medical device. Use it to prepare for a visit to a doctor, never in place of one.",
         ],
       },
     ],
@@ -104,12 +104,11 @@ export const PUBLIC_PAGES: InfoPage[] = [
   {
     slug: "privacy",
     title: "Privacy notice",
-    summary: "How data is handled in this demonstration.",
+    summary: "How your information is handled.",
     sections: [
       {
         heading: "Current status",
         paragraphs: [
-          "This deployment accepts fictional data only. Real patient processing is switched off and cannot be turned on from the app.",
           "This page is a working summary of how the software is built. It is not yet a final legal privacy notice.",
         ],
       },
@@ -135,16 +134,23 @@ export const PUBLIC_PAGES: InfoPage[] = [
   {
     slug: "terms",
     title: "Terms of use (draft)",
-    summary: "Draft terms for the demonstration.",
+    summary: "Draft terms of use.",
     sections: [
       {
         heading: "Draft",
         paragraphs: [
           "These terms are a draft and have not been reviewed by counsel. They will be replaced before any public launch.",
-          "Use the demo with fictional data only. Do not rely on any output for a medical decision.",
+          "Do not rely on any output for a medical decision. Always ask a qualified doctor.",
         ],
       },
-      { heading: "Pricing, refunds and cancellation", paragraphs: ["No paid plan is offered at this time."] },
+      {
+        heading: "Credits, pricing and refunds",
+        paragraphs: [
+          "Each account starts with 1 free credit. One credit pays for one analysis of a case. More credits can be bought at ₹50 each, paid through Razorpay.",
+          "If an analysis does not finish, the credit for it is returned automatically. Credits are not money and cannot be withdrawn.",
+          "Taxes and invoicing details will be shown here once the business owner has confirmed them.",
+        ],
+      },
     ],
   },
   {
@@ -156,7 +162,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
         heading: "Common questions",
         paragraphs: [
           "Is this a doctor? No. It helps you prepare for one.",
-          "Can I upload my real reports? Not yet. This demo is for fictional data only.",
+          "Does it cost anything? Every account starts with 1 free credit. One credit pays for one analysis, and more can be bought at ₹50 each.",
           "What if a document cannot be read? The report says which one, and asks for a clearer copy. It does not guess.",
           "Does it prescribe? No. It never tells you to start, stop or change a medicine.",
           "Is the report always right? No. Please check it with a qualified doctor.",

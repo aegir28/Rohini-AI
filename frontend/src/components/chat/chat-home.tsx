@@ -2,7 +2,6 @@
 
 import { SexPicker } from "./sex-picker";
 import { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { type FileCheck } from "@/components/case/documents";
@@ -12,13 +11,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRAND } from "@/config/brand";
+import { cn } from "@/lib/utils";
 import type { AgeGroup, ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
 import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { api, ApiError } from "@/lib/api";
-import { concernError, parseAge, RED_FLAGS, STARTERS } from "@/lib/chat/intake";
-import { cn } from "@/lib/utils";
+import { concernError, parseAge, RED_FLAGS } from "@/lib/chat/intake";
 import { useAuth } from "@/features/auth/auth-context";
-import { useCases } from "@/features/case/hooks";
 import { PersonChips, personLabel } from "@/components/family/person-chips";
 import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
@@ -37,7 +35,6 @@ type Phase = "compose" | "safety" | "creating" | "uploadIssues" | "urgent";
 export function ChatHome() {
   const router = useRouter();
   const { user, acceptConsent } = useAuth();
-  const { data: recentCases } = useCases();
   const { data: family } = usePeople();
   const uiLang = useUiLang();
   const [pickedPerson, setPickedPerson] = useState<string | null>(null);
@@ -45,7 +42,6 @@ export function ChatHome() {
   const ids = { age: useId(), err: useId() };
   const [phase, setPhase] = useState<Phase>("compose");
   const [draft, setDraft] = useState("");
-  const [intent, setIntent] = useState("");
   const [story, setStory] = useState("");
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
@@ -77,13 +73,6 @@ export function ChatHome() {
   const known = person && person.ageYears !== undefined && person.sex ? { ageYears: person.ageYears, sex: person.sex } : null;
   const ageNum = known ? known.ageYears : parseAge(age);
   const sex = known ? known.sex : typedSex;
-
-  const pickStarter = (id: string) => {
-    const s = STARTERS.find((x) => x.id === id);
-    if (!s) return;
-    setIntent(s.intent);
-    setDraft(s.prompt);
-  };
 
   const addFiles = ({ valid, errors }: FileCheck) => {
     setFileErrors(errors);
@@ -131,7 +120,7 @@ export function ChatHome() {
         return;
       }
       const resolvedLanguage: ReportLanguage = languagePreference === "auto" ? detectReportLanguage(story) : languagePreference;
-      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, ageGroup: known || ageGroup === "unknown" ? undefined : ageGroup, sex: selectedSex, reportLanguage: resolvedLanguage, personId: known && person ? person.id : undefined });
+      const created = await api.createCase({ intent: "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, ageGroup: known || ageGroup === "unknown" ? undefined : ageGroup, sex: selectedSex, reportLanguage: resolvedLanguage, personId: known && person ? person.id : undefined });
       if (known && person) saveLastPerson(person.id);
       saveDefaultLanguage(languagePreference);
       setCaseId(created.id);
@@ -160,52 +149,14 @@ export function ChatHome() {
   if (phase === "urgent" && urgent) return <UrgentCareScreen result={urgent} />;
 
   return (
-    <div className="flex min-h-[calc(100dvh-11rem)] flex-col sm:min-h-[calc(100dvh-13.75rem)]">
+    <div className={cn("flex flex-col", started ? "min-h-[calc(100dvh-9rem)]" : "min-h-[calc(100dvh-8rem)] justify-center")}>
       <title>{`New conversation · ${BRAND.name}`}</title>
 
-      <div className="flex-1">
+      <div className={started ? "flex-1" : undefined}>
         {!started ? (
-          <section aria-labelledby="welcome-h" className="flex flex-col gap-5 py-6 sm:gap-6 sm:py-8">
-            <div className="space-y-3 text-center sm:text-left">
-              <h1 id="welcome-h" className="text-4xl leading-[1.1] sm:text-5xl">How can I help with your case?</h1>
-              <p className="mx-auto max-w-xl text-lg text-muted-foreground sm:mx-0">
-                Tell me what your doctor said, and add your reports. I’ll prepare a clear summary and the questions worth asking.
-              </p>
-            </div>
-            <ul aria-label="Ways to start" className="grid gap-2.5 sm:grid-cols-2">
-              {STARTERS.map((s) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => pickStarter(s.id)}
-                    aria-pressed={intent === s.intent}
-                    className={cn(
-                      "flex h-full w-full items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-4 text-left text-base transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-ring",
-                      intent === s.intent && "border-primary bg-accent/50",
-                    )}
-                  >
-                    {s.label}
-                    <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {recentCases && recentCases.length > 0 && (
-              <section aria-labelledby="recent-reviews-heading" className="space-y-3 pt-4">
-                <h2 id="recent-reviews-heading" className="text-sm font-semibold text-muted-foreground">Your recent reviews</h2>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {recentCases.slice(0, 3).map((review) => (
-                    <Link key={review.id} href={`/cases/${review.id}/report`} className="flex min-h-11 items-center rounded-2xl border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-accent/40">
-                      <span className="truncate">
-                        {review.title}
-                        {people.length > 1 && review.personName && <span className="text-muted-foreground"> · {review.personRelation === "self" ? tf("family.me", {}, uiLang) : review.personName}</span>}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-          </section>
+          <h1 id="welcome-h" className="px-2 pb-6 pt-10 text-center text-3xl leading-tight sm:pt-16 sm:text-4xl">
+            What would you like to understand?
+          </h1>
         ) : (
           <div className="py-6">
             <Thread>
@@ -277,11 +228,11 @@ export function ChatHome() {
       </div>
 
       {!started && (
-        <div className="mt-5 border-t border-border/70 pt-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mt-6 sm:pt-6">
+        <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {!user?.consentedAt && (
             <label htmlFor={consentId} className="mx-auto mb-3 flex max-w-2xl items-start gap-3 rounded-2xl border bg-card p-4 text-sm leading-relaxed shadow-sm">
               <Checkbox id={consentId} onCheckedChange={(checked) => { if (checked) acceptConsent(); }} className="mt-0.5" />
-              <span>I understand this is a demo. I will only use fictional information, never real medical records. Agent Jenny helps me prepare for a doctor conversation and is not medical advice.</span>
+              <span>I understand Agent Jenny helps me prepare for a conversation with a doctor and is not medical advice or a substitute for one. I will call 112 or 108 in an emergency.</span>
             </label>
           )}
           {people.length > 0 && (

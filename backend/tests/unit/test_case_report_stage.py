@@ -30,7 +30,7 @@ async def test_the_pipeline_stores_a_checked_case_report() -> None:
     assert report["schema_version"] == "case_report.v3"
     assert report["guard"]["status"] in ("passed", "passed_with_removals")
     assert report["questions"]["second_opener"].startswith("I have all my records from my current treatment")
-    assert report["banner"].startswith("Demo / Prototype")
+    assert report["banner"].startswith("Prepared with Agent Jenny")
     # every claim has a source entity, and the evidence map resolves them
     for name in ("summary", "alerts", "findings", "labs", "gaps"):
         assert all(it["evidence"] for it in report[name]), name
