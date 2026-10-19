@@ -38,7 +38,7 @@ from app.ai.types import CallContext, GatewayError
 from app.casemodel import imagequality, knowledge
 from app.casemodel import profiles as case_profiles
 from app.casemodel.adapter import sources as case_sources
-from app.casemodel.build import build_case
+from app.casemodel.build import FactIn, build_case
 from app.casemodel.changes import what_changed
 from app.casemodel.crosscheck import reconcile
 from app.casemodel.ledger import Ledger
@@ -49,7 +49,7 @@ from app.casemodel.team import merge as team_merge
 from app.casemodel.translate import Translator, translate_report
 from app.core.config import get_settings
 from app.core.logging import exception_summary
-from app.docintel import imagerepair
+from app.docintel import evidence_review, evidence_stage, imagerepair
 from app.docintel.contracts import (
     DocumentText,
     ExtractedFact,
@@ -166,9 +166,7 @@ def image_repair_enabled() -> bool:
         return True
 
 
-COLLECT_CLOSE_MARGIN_SECONDS = (
-    25.0  # the collect stage keeps this much of its own timeout to close the roster (slow database on the free plan)
-)
+COLLECT_CLOSE_MARGIN_SECONDS = 25.0  # the collect stage keeps this much of its own timeout to close the roster (slow database on the free plan)
 MAX_SIMPLIFY_SECTIONS = 6  # sections rewritten per report: bounds the extra model calls
 SIMPLIFY_BATCH_ITEMS = 25  # items per rewrite request, so one answer never exceeds the output limit
 REVIEW_ALL_REASON = "Every perspective reviews every case; no signal specific to this one was found."
@@ -261,6 +259,11 @@ class Handler:
         return out
 
 
+def _poor_photo(original: bytes, repaired: bytes | None) -> bool:
+    """True when even the repaired copy of a photo is too dark or blurry to look at (checked off the event loop)."""
+    return bool(imagequality.assess(repaired if repaired is not None else original).severe)
+
+
 def _plain(fn: Callable[[RunRecord], Awaitable[Outcome]]) -> SingleFn:
     async def call(run: RunRecord, stage: StageDef) -> Outcome:
         del stage
@@ -328,6 +331,7 @@ class OrchestrationService:
             "intake_safety": Handler(single=_plain(self._intake)),
             "document_text": Handler(single=_plain(self._document_text)),
             "vision_ocr": Handler(single=_plain(self._vision_ocr)),
+            "prescription_evidence": Handler(single=_plain(self._prescription_evidence)),
             "fact_extraction": Handler(single=_plain(self._fact_extraction)),
             "case_structuring": Handler(single=_plain(self._case_structuring)),
             "routing": Handler(single=_plain(self._routing)),
@@ -1067,6 +1071,60 @@ class OrchestrationService:
             # The database does not know the specific photo reasons yet (migration not applied): say it generally.
             logger.warning("specific photo note unavailable reason=%s error=%s", reason, type(exc).__name__)
             await self._store.mark_document_unreadable(run.id, uuid.UUID(doc_id), "unreadable", confidence)
+
+    async def _prescription_evidence(self, run: RunRecord) -> Outcome:
+        """Evidence review data for every prescription image: printed lines with boxes, plus the marks seen on the page
+        (observation only, see docintel/mark_guard.py). Non-critical: whatever happens here is logged and skipped, it
+        never fails a run and the person never sees an error. A state is always explicit (docintel/evidence_stage.py)."""
+        try:
+            return await self._prescription_evidence_inner(run)
+        except Exception as exc:
+            logger.warning("prescription evidence skipped run=%s error=%s", run.id, type(exc).__name__)
+            return "unavailable", "evidence_failed", {}, {}
+
+    async def _prescription_evidence_inner(self, run: RunRecord) -> Outcome:
+        inputs = await self._inputs(run)
+        images = {e.doc_id: e for e in await self._images(run)}
+        candidates = [
+            d
+            for d in inputs.documents
+            if (d.mime_type or "") in image_evidence.IMAGE_MIMES
+            and (
+                d.type == "prescription"
+                or (d.id in images and images[d.id].image_type == "prescription_photo")
+            )
+        ]
+        if not candidates or self._storage is None:
+            return "skipped", "no_prescription_image", {"documents": 0}, {}
+        counts: dict[str, int] = {"documents": len(candidates), "marks": 0}
+        for doc in candidates:
+            if await self._store.get_artifact(run.id, evidence_stage.ARTIFACT_KIND, doc.id) is not None:
+                continue
+            try:
+                data = await self._storage.read_object(
+                    StoragePath(inputs.owner_user_id, inputs.case_id, uuid.UUID(doc.id)),
+                    max_bytes=MAX_DOC_BYTES,
+                )
+            except (ObjectNotFoundError, StorageError):
+                bundle = evidence_stage.EvidenceBundle(
+                    document_id=doc.id, state="unreadable", reason_code="file_not_available"
+                )
+            else:
+                fixed = await asyncio.to_thread(imagerepair.repair, data) if image_repair_enabled() else None
+                severe = await asyncio.to_thread(_poor_photo, data, fixed.data if fixed is not None else None)
+                bundle = await evidence_stage.build_bundle(doc.id, data, poor_quality=severe)
+            counts[bundle.state] = counts.get(bundle.state, 0) + 1
+            if bundle.marks is not None:
+                counts["marks"] += sum(len(p.annotations) for p in bundle.marks.pages)
+            await self._store.put_artifact(
+                run.id,
+                evidence_stage.ARTIFACT_KIND,
+                doc.id,
+                evidence_stage.ARTIFACT_SCHEMA,
+                "ok" if bundle.state in ("ok", "low_confidence") else "unavailable",
+                _dump(bundle),
+            )
+        return "ok", None, counts, {}
 
     async def _vision_ocr(self, run: RunRecord) -> Outcome:
         # Runs only when the workflow's `when: needs_ocr` is true, i.e. some document could not be read. OCR itself
@@ -1923,7 +1981,9 @@ class OrchestrationService:
         # One query for all stored results (not one round-trip per specialist: on a slow database, 51 sequential reads
         # alone could push this stage past its timeout).
         stored = {a.key for a in await self._store.list_artifacts(run.id, "specialist")}
-        pending = [sel for sel in routing.plan.selected if sel.specialist not in stored and self._is_relevant(sel)]
+        pending = [
+            sel for sel in routing.plan.selected if sel.specialist not in stored and self._is_relevant(sel)
+        ]
         if pending and self._policy.specialists.background_retry_rounds:
             try:
                 async with asyncio.timeout(max(0.0, window_end - time.monotonic())):
@@ -2781,6 +2841,7 @@ class OrchestrationService:
         facts, cross = reconcile(
             docs, facts
         )  # the second, independent reading (code over the text) compared field by field
+        facts = await self._apply_evidence_reviews(run, facts)
         case = run_rules(build_case(str(run.case_id), docs, facts, own))
         source_text = "\n".join([*(d.text for d in docs), own])
         lang = inputs.report_language
@@ -2811,6 +2872,34 @@ class OrchestrationService:
         )
         translated = await translate_report(built, lang, self._report_translator(run))
         return built, translated
+
+    async def _apply_evidence_reviews(self, run: RunRecord, facts: list[FactIn]) -> list[FactIn]:
+        """The person's review of PRINTED prescription lines (a rejected line leaves the report, a corrected one
+        enters it as their own verified fact). Marks are never read here: they cannot change a medicine."""
+        try:
+            rows = await self._store.list_evidence_reviews(run.case_id)
+            events = [
+                evidence_review.Event(
+                    document_id=str(r["document_id"]),
+                    item_kind=str(r["item_kind"]),
+                    item_id=str(r["item_id"]),
+                    version=int(r["version"]),
+                    action=str(r["action"]),
+                    corrected=dict(r.get("corrected") or {}),
+                )
+                for r in rows
+                if r["item_kind"] == "line"
+            ]
+            if not events:
+                return facts
+            bundles = {
+                a.key: evidence_stage.EvidenceBundle.model_validate(a.payload)
+                for a in await self._store.list_artifacts(run.id, evidence_stage.ARTIFACT_KIND)
+            }
+            return evidence_review.apply_to_facts(facts, events, bundles)
+        except Exception as exc:  # a review that cannot be applied never blocks the report
+            logger.warning("evidence reviews not applied run=%s error=%s", run.id, type(exc).__name__)
+            return facts
 
     async def _case_report(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         """The case-model report (code only, plus the translation). Optional: its failure never fails the run."""

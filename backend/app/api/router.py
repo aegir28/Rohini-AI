@@ -10,6 +10,7 @@ from . import (
     analysis,
     cases,
     documents,
+    evidence,
     health,
     me,
     orchestration,
@@ -24,6 +25,7 @@ api_v1.include_router(me.router)
 api_v1.include_router(analysis.router)
 api_v1.include_router(cases.router)
 api_v1.include_router(documents.router)
+api_v1.include_router(evidence.router)
 api_v1.include_router(orchestration.router)
 api_v1.include_router(results.router)
 api_v1.include_router(second_opinion.router)

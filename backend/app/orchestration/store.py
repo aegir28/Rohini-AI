@@ -71,6 +71,8 @@ class CaseInputs:
     documents: list[DocInfo]
     report_language: str = "en"
     note: str | None = None  # the note added to a re-analysis
+    age_months: int | None = None  # the case's frozen demographic snapshot (patients row), optional
+    age_group: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,6 +151,11 @@ class OrchestrationStore(Protocol):
         """The active run n8n execution `execution_id` is driving (error recovery looks it up by this)."""
         ...
 
+    async def list_evidence_reviews(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
+        """The person's review events on prescription evidence for this case (append-only trail, newest versions
+        win). Empty when there are none. Read on the active run's path; nothing is written here."""
+        ...
+
     async def failed_runs_to_recover(
         self, max_age_hours: int
     ) -> list[tuple[uuid.UUID, uuid.UUID, uuid.UUID]]:
@@ -183,6 +190,7 @@ class InMemoryOrchestrationStore:
             uuid.UUID, float
         ] = {}  # run id -> when anything last happened in it (the watchdog)
         self.created: dict[uuid.UUID, float] = {}
+        self.evidence_reviews: list[dict[str, Any]] = []  # tests seed the person's review events here
         self.artifacts: dict[tuple[uuid.UUID, str, str], Artifact] = {}
         self.inputs: dict[uuid.UUID, CaseInputs] = {}  # case id -> inputs (seeded by tests)
         # document id -> (reason, ocr confidence): what the run reported as unreadable
@@ -329,6 +337,9 @@ class InMemoryOrchestrationStore:
 
     async def request_cancel(self, run_id: uuid.UUID) -> None:
         self._set(run_id, cancel_requested=True)
+
+    async def list_evidence_reviews(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
+        return [dict(r) for r in self.evidence_reviews if r.get("case_id") == case_id]
 
     async def failed_runs_to_recover(
         self, max_age_hours: int
@@ -617,7 +628,7 @@ class PostgresOrchestrationStore:
                     await conn.execute(
                         text(
                             "select c.id as case_id, c.owner_user_id, c.concern, c.proposed_treatment, c.intent,"
-                            " c.report_language, r.user_note, p.age_years, p.sex from public.workflow_runs r"
+                            " c.report_language, r.user_note, p.age_years, p.age_months, p.age_group, p.sex from public.workflow_runs r"
                             " join public.cases c on c.id = r.case_id and c.owner_user_id = r.owner_user_id"
                             " join public.patients p on p.id = c.patient_id and p.owner_user_id = c.owner_user_id"
                             " where r.id = :r"
@@ -654,6 +665,8 @@ class PostgresOrchestrationStore:
             [DocInfo(str(d[0]), d[1], d[2], d[3], d[4], d[5], d[6]) for d in docs],
             row["report_language"],
             row["user_note"],
+            None if row["age_months"] is None else int(row["age_months"]),
+            row["age_group"],
         )
 
     async def copy_artifacts(
@@ -686,6 +699,23 @@ class PostgresOrchestrationStore:
                 ),
                 {"r": run_id, "s": status, "f": json.dumps(failure) if failure else None, "w": warnings},
             )
+
+    async def list_evidence_reviews(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
+        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text(
+                            "select document_id, item_kind, item_id, version, action, corrected, run_id"
+                            " from public.evidence_reviews where case_id = :c order by created_at"
+                        ),
+                        {"c": case_id},
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        return [dict(r) for r in rows]
 
     async def failed_runs_to_recover(
         self, max_age_hours: int

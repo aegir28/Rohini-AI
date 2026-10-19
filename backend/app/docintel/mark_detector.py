@@ -77,13 +77,13 @@ def _stable_id(prefix: str, *parts: object) -> str:
 def _components(image: Image.Image) -> list[_Component]:
     gray = ImageOps.grayscale(image)
     threshold = 150
-    pixels = gray.load()
     width, height = gray.size
+    pixels = gray.tobytes()  # row-major, one byte per pixel (typed, and faster than per-pixel access)
     seen: set[tuple[int, int]] = set()
     output: list[_Component] = []
     for y in range(height):
         for x in range(width):
-            if (x, y) in seen or pixels[x, y] > threshold:
+            if (x, y) in seen or pixels[y * width + x] > threshold:
                 continue
             queue = deque([(x, y)])
             seen.add((x, y))
@@ -96,7 +96,7 @@ def _components(image: Image.Image) -> list[_Component]:
                         0 <= nx < width
                         and 0 <= ny < height
                         and (nx, ny) not in seen
-                        and pixels[nx, ny] <= threshold
+                        and pixels[ny * width + nx] <= threshold
                     ):
                         seen.add((nx, ny))
                         queue.append((nx, ny))

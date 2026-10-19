@@ -34,6 +34,7 @@ workflows:
       - {id: intake_safety, kind: single, handler: intake_safety, critical: true}
       - {id: document_text, kind: single, handler: document_text, critical: true, flags: [needs_ocr], timeout_seconds: 180}
       - {id: vision_ocr, kind: single, handler: vision_ocr, critical: false, when: needs_ocr, depends_on: [document_text]}
+      - {id: prescription_evidence, kind: single, handler: prescription_evidence, critical: false, timeout_seconds: 40, depends_on: [document_text]}  # evidence-review data for prescription images (printed lines + marks seen); observation only, never fails a run
       - {id: fact_extraction, kind: single, handler: fact_extraction, critical: true, uses_model: true, depends_on: [document_text]}
       - {id: case_structuring, kind: single, handler: case_structuring, critical: true, flags: [missing_info_branch], depends_on: [fact_extraction]}
       - {id: evidence_retrieval, kind: single, handler: evidence_retrieval, critical: false, depends_on: [case_structuring]}

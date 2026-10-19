@@ -311,5 +311,7 @@ async def test_collect_survives_a_slow_database(monkeypatch: pytest.MonkeyPatch)
     status, _ = await _drive(rig, deadline=240.0)
     steps = await rig.store.step_statuses(rig.run_id)
     assert steps["specialist_collect"][0] in ("done", "warning"), steps["specialist_collect"]
-    assert steps["personalized_questions"][0] in ("done", "warning", "skipped"), steps["personalized_questions"]
+    assert steps["personalized_questions"][0] in ("done", "warning", "skipped"), steps[
+        "personalized_questions"
+    ]
     assert status in ("complete", "partial") and await _has_report(rig)

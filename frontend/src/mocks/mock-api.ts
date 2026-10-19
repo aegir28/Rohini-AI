@@ -281,6 +281,15 @@ export const mockApi: AdvisorApi = {
     return null; // the demo has no stored pictures
   },
 
+  async getEvidenceReview(caseId) {
+    // The demo holds no photographed prescription, so there is nothing to review (a real, explicit state).
+    return { schemaVersion: "prescription-evidence.v1", caseId, state: "not_present", documents: [] };
+  },
+
+  async reviewEvidenceItem() {
+    throw new Error("EVIDENCE_NOT_FOUND"); // unreachable in the demo: it never shows an item to review
+  },
+
   async renameCase(caseId, title) {
     await delay();
     const found = allCases().find((x) => x.id === caseId);

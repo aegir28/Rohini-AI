@@ -15,6 +15,8 @@ export const useCaseOverview = (id: string) =>
   useQuery(`overview:${id}`, () => api.getCaseOverview(id), {
     refetchInterval: (o) => (o && o.summary.status === "processing" ? 1500 : false),
   });
+/** The printed prescription lines and marks seen on the page, with the person's review of each. */
+export const useEvidenceReview = (id: string) => useQuery(`evidence-review:${id}`, () => api.getEvidenceReview(id));
 export const useDocuments = (id: string) => useQuery(`docs:${id}`, () => api.getDocuments(id));
 export const useTimeline = (id: string) => useQuery(`timeline:${id}`, () => api.getTimeline(id));
 export const usePerspectives = (id: string) => useQuery(`persp:${id}`, () => api.getPerspectives(id));
