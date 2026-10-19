@@ -3,10 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Share2, Download } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CaseChatSheet } from "@/components/chat/case-chat-sheet";
+import { useCase } from "@/features/case/hooks";
+import { useUiLang } from "@/features/family/language";
+import { tc } from "@/i18n/chat-text";
 import { cn } from "@/lib/utils";
 
 export function StickyActions({ caseId }: { caseId: string }) {
   const [visible, setVisible] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
+  const { data: theCase } = useCase(caseId);
+  const uiLang = useUiLang();
+  const lang = theCase?.reportLanguage ?? uiLang;
   const lastY = useRef(0);
 
   useEffect(() => {
@@ -42,11 +50,12 @@ export function StickyActions({ caseId }: { caseId: string }) {
         <Share2 aria-hidden data-icon="inline-start" />
         <span className="hidden sm:inline">Share</span>
       </Button>
-      <a href={`/cases/${caseId}`} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "min-h-11 flex-1 rounded-xl sm:flex-none")}>
+      <Button type="button" size="sm" variant="outline" onClick={() => setChatOpen(true)} data-testid="sticky-ask" className="min-h-11 flex-1 rounded-xl sm:flex-none">
         <MessageCircle aria-hidden data-icon="inline-start" />
-        <span className="hidden sm:inline">Ask about your case</span>
-        <span className="sm:hidden">Ask</span>
-      </a>
+        <span className="hidden sm:inline">{tc("chat.askLong", {}, lang)}</span>
+        <span className="sm:hidden">{tc("chat.ask", {}, lang)}</span>
+      </Button>
+      <CaseChatSheet caseId={caseId} open={chatOpen} onOpenChange={setChatOpen} />
     </aside>
   );
 }

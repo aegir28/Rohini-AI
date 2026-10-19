@@ -19,6 +19,10 @@ import { concernError, parseAge, RED_FLAGS, STARTERS } from "@/lib/chat/intake";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/features/auth/auth-context";
 import { useCases } from "@/features/case/hooks";
+import { PersonChips, personLabel } from "@/components/family/person-chips";
+import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
+import { useUiLang } from "@/features/family/language";
+import { tf } from "@/i18n/family-text";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 
@@ -34,6 +38,9 @@ export function ChatHome() {
   const router = useRouter();
   const { user, acceptConsent } = useAuth();
   const { data: recentCases } = useCases();
+  const { data: family } = usePeople();
+  const uiLang = useUiLang();
+  const [pickedPerson, setPickedPerson] = useState<string | null>(null);
   const consentId = useId();
   const ids = { age: useId(), err: useId() };
   const [phase, setPhase] = useState<Phase>("compose");
@@ -45,7 +52,7 @@ export function ChatHome() {
   const [age, setAge] = useState(user?.patientAgeYears?.toString() ?? "");
   const [ageMonths, setAgeMonths] = useState(user?.patientAgeMonths?.toString() ?? "");
   const [ageGroup, setAgeGroup] = useState<AgeGroup>((user?.patientAgeGroup as AgeGroup) ?? "unknown");
-  const [sex, setSex] = useState<Sex | null>(user?.patientSex as Sex | null);
+  const [typedSex, setSex] = useState<Sex | null>(user?.patientSex as Sex | null);
   const [languagePreference, setLanguagePreference] = useState<ReportLanguagePreference>("auto");
   const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +70,13 @@ export function ChatHome() {
   }, [phase, error, progress]);
 
   const started = phase !== "compose";
-  const ageNum = parseAge(age);
+  // The person this case is for: the one picked, else the one used last, else the owner's own entry.
+  const people = family?.people ?? [];
+  const person = people.find((p) => p.id === (pickedPerson ?? readLastPerson())) ?? people.find((p) => p.isSelf) ?? null;
+  // A person with a known age and sex needs no age/sex typed: the case takes them from the person.
+  const known = person && person.ageYears !== undefined && person.sex ? { ageYears: person.ageYears, sex: person.sex } : null;
+  const ageNum = known ? known.ageYears : parseAge(age);
+  const sex = known ? known.sex : typedSex;
 
   const pickStarter = (id: string) => {
     const s = STARTERS.find((x) => x.id === id);
@@ -101,7 +114,7 @@ export function ChatHome() {
   const finish = async () => {
     if (phase !== "safety" || ageNum === null || !sex) return;
     const ageYears = ageNum;
-    const ageMonthsNum = ageMonths === "" ? undefined : Number(ageMonths);
+    const ageMonthsNum = known ? person?.ageMonths : ageMonths === "" ? undefined : Number(ageMonths);
     if (ageMonthsNum !== undefined && (!Number.isInteger(ageMonthsNum) || ageMonthsNum < 0 || ageMonthsNum > 11)) {
       setError("Months must be a whole number from 0 to 11.");
       return;
@@ -118,7 +131,8 @@ export function ChatHome() {
         return;
       }
       const resolvedLanguage: ReportLanguage = languagePreference === "auto" ? detectReportLanguage(story) : languagePreference;
-      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, ageGroup: ageGroup === "unknown" ? undefined : ageGroup, sex: selectedSex, reportLanguage: resolvedLanguage });
+      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, ageGroup: known || ageGroup === "unknown" ? undefined : ageGroup, sex: selectedSex, reportLanguage: resolvedLanguage, personId: known && person ? person.id : undefined });
+      if (known && person) saveLastPerson(person.id);
       saveDefaultLanguage(languagePreference);
       setCaseId(created.id);
       const problems: string[] = [];
@@ -182,7 +196,10 @@ export function ChatHome() {
                 <div className="grid gap-2 sm:grid-cols-3">
                   {recentCases.slice(0, 3).map((review) => (
                     <Link key={review.id} href={`/cases/${review.id}/report`} className="flex min-h-11 items-center rounded-2xl border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-accent/40">
-                      <span className="truncate">{review.title}</span>
+                      <span className="truncate">
+                        {review.title}
+                        {people.length > 1 && review.personName && <span className="text-muted-foreground"> · {review.personRelation === "self" ? tf("family.me", {}, uiLang) : review.personName}</span>}
+                      </span>
                     </Link>
                   ))}
                 </div>
@@ -267,6 +284,20 @@ export function ChatHome() {
               <span>I understand this is a demo. I will only use fictional information, never real medical records. SevoAI helps me prepare for a doctor conversation and is not medical advice.</span>
             </label>
           )}
+          {people.length > 0 && (
+            <PersonChips
+              people={people}
+              selectedId={person?.id ?? null}
+              onSelect={(p) => { setPickedPerson(p.id); saveLastPerson(p.id); setError(null); }}
+              canAdd={(family?.slotsLeft ?? 0) > 0}
+              maxOthers={family?.maxOthers ?? 0}
+            />
+          )}
+          {known && person ? (
+            <p className="mx-auto mb-3 max-w-2xl rounded-2xl border bg-card/90 p-3 text-sm" data-testid="person-summary">
+              {tf("family.forName", { name: personLabel(person, uiLang) }, uiLang)} · {person.ageYears !== undefined && person.ageYears < 1 && person.ageMonths !== undefined ? tf("family.ageMonthsOld", { n: person.ageMonths }, uiLang) : tf("family.ageYearsOld", { n: person.ageYears ?? 0 }, uiLang)} · {tf(`family.sex.${person.sex}`, {}, uiLang)}
+            </p>
+          ) : (
           <div className="mx-auto mb-3 flex max-w-2xl flex-wrap items-end gap-3 rounded-2xl border bg-card/90 p-3">
             <div className="space-y-1.5">
               <Label htmlFor={ids.age} className="text-xs">Age</Label>
@@ -288,9 +319,10 @@ export function ChatHome() {
                 <option value="older_adult">Older adult</option>
               </select>
             </div>
-            <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
+            <SexPicker value={typedSex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
             <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending. Response language follows your message unless you choose an override in Settings.</p>
           </div>
+          )}
           <Composer
             value={draft}
             onChange={setDraft}

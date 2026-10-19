@@ -1,4 +1,6 @@
 import type {
+  ChatMessage,
+  Person,
   AnalysisRun,
   CaseSummary,
   DocumentItem,
@@ -11,6 +13,7 @@ import type {
   SecondOpinionState,
 } from "@/domain/types";
 import { cleanTitle, distinctTitle, suggestTitle } from "@/lib/case-title";
+import { routeIntent, SECTION_CHIPS } from "@/lib/chat/intent";
 import { SCHEMA_VERSIONS } from "@/domain/schemas";
 import type { AdvisorApi, SafetyCheckInput } from "@/lib/api/types";
 import type { PrototypeControls, SampleCase } from "@/lib/prototype-types";
@@ -48,10 +51,14 @@ interface Store {
   deleted: string[];
   /** Prototype only: how the next analysis of a case should end. */
   pendingOutcome: Record<string, RunOutcome | undefined>;
+  /** The family members of the demo account (the owner's own entry is always the first). */
+  people: Person[];
+  /** The offline demo's chat, per case (the keyword matcher answers; nothing is sent anywhere). */
+  chats: Record<string, ChatMessage[]>;
 }
 
 const emptyStore = (): Store => ({
-  createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {},
+  createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
 });
 
 let memory: Store | null = null;
@@ -77,6 +84,16 @@ function save() {
   } catch {
     /* storage may be unavailable (private mode); the prototype still works in memory */
   }
+}
+
+const MOCK_MAX_OTHERS = 4;
+const MOCK_CHAT_LIMIT = 20;
+function mockPeople(): Person[] {
+  const s = store();
+  if (!s.people.some((p) => p.isSelf)) {
+    s.people.unshift({ id: "p_self", displayName: "Me", relation: "self", isSelf: true, createdAt: new Date().toISOString(), ageYears: 52, sex: "M" });
+  }
+  return s.people;
 }
 
 const delay = (ms = 220) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -254,14 +271,85 @@ export const mockApi: AdvisorApi = {
     return { summary: c, documents, highlights: hasResults(c) ? sc.highlights : [], analysisAvailable: hasResults(c) };
   },
 
+  async getCaseChat(caseId) {
+    await delay();
+    const messages = store().chats[caseId] ?? [];
+    return { messages, remaining: Math.max(0, MOCK_CHAT_LIMIT - messages.filter((m) => m.role === "user").length), limit: MOCK_CHAT_LIMIT };
+  },
+
+  async askAboutCase(caseId, message, language) {
+    await delay(300);
+    const s = store();
+    const thread = (s.chats[caseId] ??= []);
+    const asked = thread.filter((m) => m.role === "user").length;
+    const lang = language ?? "en";
+    const now = new Date().toISOString();
+    const q: ChatMessage = { id: `q_${Math.random().toString(16).slice(2, 8)}`, role: "user", kind: "question", text: message, createdAt: now, language: lang, sources: [] };
+    // The offline demo has no model: the keyword matcher points to the part of the report that is asked about.
+    const section = routeIntent(message);
+    const reply: ChatMessage =
+      asked >= MOCK_CHAT_LIMIT
+        ? { id: `a_${Math.random().toString(16).slice(2, 8)}`, role: "assistant", kind: "limit", text: "You have used all the questions for this case.", createdAt: now, language: lang, sources: [] }
+        : section
+          ? { id: `a_${Math.random().toString(16).slice(2, 8)}`, role: "assistant", kind: "answer", text: `You can find this under “${SECTION_CHIPS.find((c) => c.section === section)?.label ?? "your report"}” in your report.`, createdAt: now, language: lang, section: "in_short", sources: [] }
+          : { id: `a_${Math.random().toString(16).slice(2, 8)}`, role: "assistant", kind: "not_in_case", text: "This is not in your report. Please ask your doctor.", createdAt: now, language: lang, sources: [] };
+    thread.push(q, reply);
+    save();
+    return { messages: [q, reply], remaining: Math.max(0, MOCK_CHAT_LIMIT - thread.filter((m) => m.role === "user").length), limit: MOCK_CHAT_LIMIT };
+  },
+
+  async listPeople() {
+    await delay();
+    const people = mockPeople();
+    return { people, maxOthers: MOCK_MAX_OTHERS, slotsLeft: Math.max(0, MOCK_MAX_OTHERS - people.filter((p) => !p.isSelf).length) };
+  },
+
+  async addPerson(input) {
+    await delay();
+    const people = mockPeople();
+    if (people.filter((p) => !p.isSelf).length >= MOCK_MAX_OTHERS) throw new Error("PERSON_LIMIT_REACHED");
+    const added: Person = {
+      id: `p_${Math.random().toString(16).slice(2, 7)}`, displayName: input.displayName.trim(), relation: input.relation, isSelf: false,
+      createdAt: new Date().toISOString(), sex: input.sex, dateOfBirth: input.dateOfBirth, ageYears: input.ageYears, ageMonths: input.ageMonths,
+      pregnancyStatus: input.pregnancyStatus, consentBasis: (input.ageYears ?? 99) < 18 ? "guardian" : "permission", consentedAt: new Date().toISOString(),
+    };
+    people.push(added);
+    save();
+    return added;
+  },
+
+  async updatePerson(personId, patch) {
+    await delay();
+    const found = mockPeople().find((p) => p.id === personId);
+    if (!found) throw new Error("PERSON_NOT_FOUND");
+    Object.assign(found, patch);
+    save();
+    return found;
+  },
+
+  async removePerson(personId) {
+    await delay();
+    const s = store();
+    const found = mockPeople().find((p) => p.id === personId);
+    if (!found || found.isSelf) throw new Error("PERSON_NOT_FOUND");
+    s.people = s.people.filter((p) => p.id !== personId);
+    save();
+  },
+
   async createCase(input: NewCaseInput) {
     await delay(300);
+    const person = input.personId ? mockPeople().find((p) => p.id === input.personId) : mockPeople().find((p) => p.isSelf);
+    if (input.personId && !person) throw new Error("PERSON_NOT_FOUND");
+    if (person && input.personId) {
+      input = { ...input, ageYears: person.ageYears ?? input.ageYears, sex: person.sex ?? input.sex };
+    }
     const id = `c_${Math.random().toString(16).slice(2, 5)}`;
     const code = `AC-${id.slice(2).toUpperCase()}`;
     const c: CaseSummary = {
       id, code, ownerLabel: "You (synthetic demo)", title: distinctTitle(suggestTitle(input.concern, input.intent), allCases().map((x) => x.title ?? ""), new Date(), code), ageYears: input.ageYears, sex: input.sex, concern: input.concern,
       proposedTreatment: input.proposedTreatment || undefined, reportLanguage: input.reportLanguage ?? "en", status: "awaiting_upload", scenario: input.scenario ?? "cardiology",
       documentCount: 0, updatedAt: new Date().toISOString(), specialtyLabel: "New case",
+      personId: person?.id, personName: person?.displayName, personRelation: person?.relation,
     };
     store().createdCases.unshift(c);
     store().documents[id] = [];

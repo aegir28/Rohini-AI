@@ -40,6 +40,7 @@ export function CaseRow({ c }: { c: CaseSummary }) {
         <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
           <span aria-hidden className={cn("size-2 rounded-full", dot[c.status])} />
           {caseStatusLine[c.status]}
+          {c.personName && c.personRelation !== "self" && <span className="truncate"> · {c.personName}</span>}
         </p>
       </div>
       <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />

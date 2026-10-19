@@ -13,6 +13,7 @@ from app.core.errors import AppError
 from app.db.profiles import Profile, get_profile, record_consent
 from app.schemas.common import WireModel
 from app.schemas.errors import ErrorCode
+from app.services.people import sync_self_from_profile
 
 router = APIRouter(tags=["account"])
 
@@ -110,6 +111,10 @@ async def update_patient_profile(
             },
         )
         profile = await get_profile(connection, user.user_id)
+        if profile is not None:
+            await sync_self_from_profile(
+                connection, user.user_id
+            )  # your own entry under Family is this profile
     if profile is None:
         raise AppError(ErrorCode.PROFILE_NOT_FOUND, "Your profile could not be found.", status_code=404)
     return _me_body(profile, request.app.state.settings.data_mode)

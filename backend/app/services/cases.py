@@ -17,6 +17,7 @@ from app.db import documents as document_repo
 from app.db.database import Database
 from app.schemas.case_api import CaseSummary, NewCaseInput, RenameCaseInput
 from app.schemas.errors import ErrorCode
+from app.services import people as people_repo
 from app.services.case_title import clean_title, distinct_title, suggest_title
 from app.storage.gateway import StorageError, StorageGateway, StoragePath
 
@@ -46,6 +47,10 @@ def to_summary(row: case_repo.CaseRow) -> CaseSummary:
         "report_language": row.report_language,
         "age_months": row.age_months,
         "age_group": row.age_group,
+        "pregnancy_status": row.pregnancy_status,
+        "person_id": str(row.person_id) if row.person_id else None,
+        "person_name": row.person_name,
+        "person_relation": row.person_relation,
     }
     body.update({k: v for k, v in optional.items() if v is not None})
     return CaseSummary.model_validate(body)
@@ -57,9 +62,14 @@ class CaseService:
         self._audit = audit
         self._storage = storage
 
-    async def list(self, user: CurrentUser) -> list[CaseSummary]:
+    async def list(self, user: CurrentUser, person_id: uuid.UUID | None = None) -> list[CaseSummary]:
         async with self._database.user_session(user) as connection:
-            return [to_summary(r) for r in await case_repo.list_cases(connection, user.user_id)]
+            rows = (
+                await case_repo.list_cases(connection, user.user_id, person_id)
+                if person_id is not None
+                else await case_repo.list_cases(connection, user.user_id)
+            )
+            return [to_summary(r) for r in rows]
 
     async def get(self, user: CurrentUser, case_id: uuid.UUID) -> CaseSummary:
         async with self._database.user_session(user) as connection:
@@ -71,18 +81,38 @@ class CaseService:
     async def create(self, user: CurrentUser, data: NewCaseInput, *, client_ip: str | None) -> CaseSummary:
         async with self._database.user_session(user) as connection:
             taken = await case_repo.other_titles(connection, user.user_id)
+            # The case's frozen demographic snapshot comes from the SELECTED person, never from the account
+            # owner (or from whatever the client sent). Without a person the client's values are used, as
+            # before, and the case is linked to the owner's own entry.
+            age_years: int = data.age_years
+            age_months: int | None = data.age_months
+            age_group: str | None = data.age_group
+            sex: str = data.sex
+            pregnancy: str | None = None
+            person_id: uuid.UUID | None = None
+            if data.person_id is not None:
+                person = await people_repo.get_person(connection, user.user_id, uuid.UUID(data.person_id))
+                if person is None:
+                    raise people_repo.person_not_found()
+                snap = people_repo.snapshot_of(person)
+                age_years, age_months, age_group = snap.age_years, snap.age_months, snap.age_group
+                sex, pregnancy = snap.sex, snap.pregnancy_status
+                person_id = person["id"]
+            # No person given: the repository links the case to the owner's own entry in the same statement.
             case_id = await case_repo.create_case(
                 connection,
                 user.user_id,
-                age_years=data.age_years,
-                sex=data.sex,
+                age_years=age_years,
+                sex=sex,
                 concern=data.concern,
                 proposed_treatment=data.proposed_treatment,
                 intent=data.intent,
                 title=None,
                 report_language=data.report_language,
-                age_months=data.age_months,
-                age_group=data.age_group,
+                age_months=age_months,
+                age_group=age_group,
+                person_id=person_id,
+                pregnancy_status=pregnancy,
             )
             row = await case_repo.get_case(connection, user.user_id, case_id)
             assert row is not None  # we just created it, as this user, inside RLS

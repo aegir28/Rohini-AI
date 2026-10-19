@@ -58,6 +58,7 @@ def fingerprint(entry: PromptEntry, root: Path = ROOT) -> str:
 
 
 def _schema_exists(name: str) -> bool:
+    from app.chat import contracts as chat_contracts
     from app.orchestration import contracts as orch
     from app.orchestration import image_evidence, interim_doctor
     from app.schemas import comparison, cross_review, routing
@@ -65,7 +66,15 @@ def _schema_exists(name: str) -> bool:
     wanted = name.split(" ")[0]
     return any(
         hasattr(module, wanted)
-        for module in (orch, image_evidence, interim_doctor, comparison, cross_review, routing)
+        for module in (
+            orch,
+            image_evidence,
+            interim_doctor,
+            comparison,
+            cross_review,
+            routing,
+            chat_contracts,
+        )
     )
 
 

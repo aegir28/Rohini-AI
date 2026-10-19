@@ -1,0 +1,84 @@
+import { z } from "zod";
+import { OtherRelationSchema, PeopleListSchema, PersonPatchSchema, PersonSchema, PregnancySchema, RelationSchema, SexSchema } from "@/domain/schemas";
+import type { NewPersonInput, PeopleList, Person, PersonPatch } from "@/domain/types";
+
+/**
+ * Wire <-> domain for /people (family members). The wire is snake_case and STRICT, like every other resource: a key the
+ * backend should not send fails the parse here instead of being dropped. Optional means ABSENT, never null.
+ */
+const Iso = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
+
+export const PersonWireSchema = z.strictObject({
+  id: z.string().min(1),
+  display_name: z.string().min(1),
+  relation: RelationSchema,
+  is_self: z.boolean(),
+  created_at: Iso,
+  sex: SexSchema.optional(),
+  date_of_birth: z.string().optional(),
+  age_years: z.number().int().min(0).max(120).optional(),
+  age_months: z.number().int().min(0).max(11).optional(),
+  pregnancy_status: PregnancySchema.optional(),
+  consent_basis: z.enum(["permission", "guardian"]).optional(),
+  consented_at: z.string().optional(),
+});
+
+export const PeopleListWireSchema = z.strictObject({
+  people: z.array(PersonWireSchema),
+  max_others: z.number().int().min(0),
+  slots_left: z.number().int().min(0),
+});
+
+export function decodePerson(wire: unknown): Person {
+  const w = PersonWireSchema.parse(wire);
+  return PersonSchema.parse({
+    id: w.id,
+    displayName: w.display_name,
+    relation: w.relation,
+    isSelf: w.is_self,
+    createdAt: w.created_at,
+    sex: w.sex,
+    dateOfBirth: w.date_of_birth,
+    ageYears: w.age_years,
+    ageMonths: w.age_months,
+    pregnancyStatus: w.pregnancy_status,
+    consentBasis: w.consent_basis,
+    consentedAt: w.consented_at,
+  });
+}
+
+export function decodePeople(wire: unknown): PeopleList {
+  const w = PeopleListWireSchema.parse(wire);
+  return PeopleListSchema.parse({ people: w.people.map(decodePerson), maxOthers: w.max_others, slotsLeft: w.slots_left });
+}
+
+export function encodeNewPerson(input: NewPersonInput): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    display_name: input.displayName.trim(),
+    relation: OtherRelationSchema.parse(input.relation),
+    sex: input.sex,
+    // The tick: only ever sent as true; the server derives permission or guardianship from the person's age.
+    consent: { accepted: true, version: input.consentVersion },
+  };
+  if (input.dateOfBirth) body.date_of_birth = input.dateOfBirth;
+  else {
+    if (input.ageYears !== undefined) body.age_years = input.ageYears;
+    if (input.ageMonths !== undefined) body.age_months = input.ageMonths;
+  }
+  if (input.pregnancyStatus) body.pregnancy_status = input.pregnancyStatus;
+  return body;
+}
+
+export function encodePersonPatch(input: PersonPatch): Record<string, unknown> {
+  const p = PersonPatchSchema.parse(input);
+  const body: Record<string, unknown> = {};
+  if (p.displayName !== undefined) body.display_name = p.displayName.trim();
+  if (p.sex !== undefined) body.sex = p.sex;
+  if (p.dateOfBirth !== undefined) body.date_of_birth = p.dateOfBirth;
+  else if (p.ageYears !== undefined) {
+    body.age_years = p.ageYears;
+    if (p.ageMonths !== undefined) body.age_months = p.ageMonths;
+  }
+  if (p.pregnancyStatus !== undefined) body.pregnancy_status = p.pregnancyStatus;
+  return body;
+}

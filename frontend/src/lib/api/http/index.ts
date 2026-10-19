@@ -40,6 +40,8 @@ import {
   decodeTrace,
 } from "./wire";
 import type { DocumentItem } from "@/domain/types";
+import { decodeChat } from "./chat";
+import { decodePeople, decodePerson, encodeNewPerson, encodePersonPatch } from "./people";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
 export { fromWire, toWire } from "./casing";
@@ -56,6 +58,12 @@ export const ADVISOR_API_METHODS = [
   "deleteCase",
   "setReportLanguage",
   "getDocumentViewUrl",
+  "getCaseChat",
+  "askAboutCase",
+  "listPeople",
+  "addPerson",
+  "updatePerson",
+  "removePerson",
   "getEvidenceReview",
   "reviewEvidenceItem",
   "safetyCheck",
@@ -163,6 +171,33 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
         "SERVICE_UNAVAILABLE",
       ]);
       return wire === null ? null : z.object({ url: z.string().min(1), expires_in: z.number() }).parse(wire).url;
+    },
+    async getCaseChat(caseId) {
+      return decodeChat(await client.request("GET", `/cases/${enc(caseId)}/chat`));
+    },
+    async askAboutCase(caseId, message, language) {
+      // One key per tap: a retry of the SAME question never uses a second question of the allowance.
+      return decodeChat(
+        await client.request("POST", `/cases/${enc(caseId)}/chat`, {
+          body: { message, ...(language ? { language } : {}) },
+          headers: { "Idempotency-Key": newIdempotencyKey("chat") },
+        }),
+      );
+    },
+    async listPeople() {
+      return decodePeople(await client.request("GET", "/people"));
+    },
+    async addPerson(input) {
+      // One key per form submit: a retry of the SAME tap adds the same person once.
+      return decodePerson(
+        await client.request("POST", "/people", { body: encodeNewPerson(input), headers: { "Idempotency-Key": newIdempotencyKey("person") } }),
+      );
+    },
+    async updatePerson(personId, patch) {
+      return decodePerson(await client.request("PATCH", `/people/${enc(personId)}`, { body: encodePersonPatch(patch) }));
+    },
+    async removePerson(personId) {
+      await client.request("DELETE", `/people/${enc(personId)}`);
     },
     async getEvidenceReview(caseId) {
       return decodeEvidenceReview(await client.request("GET", `/cases/${enc(caseId)}/evidence`));

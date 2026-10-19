@@ -4,11 +4,13 @@ from typing import Annotated, cast
 
 from fastapi import Depends, Request
 
+from app.chat.service import ChatService
 from app.core.errors import AppError
 from app.db.database import Database
 from app.schemas.errors import ErrorCode
 from app.services.cases import CaseService
 from app.services.documents import DocumentService
+from app.services.people import PeopleService
 
 
 def _service[T](value: T | None) -> T:
@@ -29,6 +31,14 @@ def get_document_service(request: Request) -> DocumentService:
     return cast(DocumentService, _service(request.app.state.documents))
 
 
+def get_people_service(request: Request) -> PeopleService:
+    return cast(PeopleService, _service(request.app.state.people))
+
+
+def get_chat_service(request: Request) -> ChatService:
+    return cast(ChatService, _service(request.app.state.chat))
+
+
 def client_ip(request: Request) -> str | None:
     """The peer address, for the audit log's HMAC only. Behind a proxy, run uvicorn with
     `--proxy-headers --forwarded-allow-ips=<proxy>` so this is the real client."""
@@ -38,3 +48,5 @@ def client_ip(request: Request) -> str | None:
 DatabaseDep = Annotated[Database, Depends(get_database)]
 CaseServiceDep = Annotated[CaseService, Depends(get_case_service)]
 DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]
+PeopleServiceDep = Annotated[PeopleService, Depends(get_people_service)]
+ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]

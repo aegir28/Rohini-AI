@@ -50,8 +50,11 @@ async def safety_check(body: SafetyCheckRequest, user: CurrentUserDep) -> Safety
     operation_id="listCases",
     responses=_AUTH,
 )
-async def list_cases(user: CurrentUserDep, cases: CaseServiceDep) -> list[CaseSummary]:
-    return await cases.list(user)
+async def list_cases(
+    user: CurrentUserDep, cases: CaseServiceDep, person_id: uuid.UUID | None = None
+) -> list[CaseSummary]:
+    """All of the caller's cases, or only those of one person (`person_id`)."""
+    return await cases.list(user, person_id)
 
 
 @router.post(

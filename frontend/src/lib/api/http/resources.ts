@@ -37,6 +37,10 @@ export const CaseSummaryWireSchema = z.strictObject({
   run_id: z.string().min(1).optional(),
   title: z.string().optional(),
   report_language: ReportLanguageSchema.optional(),
+  pregnancy_status: CaseSummarySchema.shape.pregnancyStatus,
+  person_id: z.string().min(1).optional(),
+  person_name: z.string().optional(),
+  person_relation: CaseSummarySchema.shape.personRelation,
 });
 
 export const DocumentItemWireSchema = z.strictObject({
@@ -80,6 +84,10 @@ export function decodeCaseSummary(wire: unknown): CaseSummary {
     runId: w.run_id,
     title: w.title,
     reportLanguage: w.report_language,
+    pregnancyStatus: w.pregnancy_status,
+    personId: w.person_id,
+    personName: w.person_name,
+    personRelation: w.person_relation,
   });
 }
 
@@ -111,6 +119,7 @@ export function encodeNewCase(input: NewCaseInput): Record<string, unknown> {
   if (input.intent?.trim()) body.intent = input.intent.trim();
   if (input.proposedTreatment?.trim()) body.proposed_treatment = input.proposedTreatment.trim();
   if (input.reportLanguage) body.report_language = input.reportLanguage;
+  if (input.personId) body.person_id = input.personId;
   return body;
 }
 

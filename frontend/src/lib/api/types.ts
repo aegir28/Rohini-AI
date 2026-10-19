@@ -9,7 +9,12 @@ import type {
   EvidenceData,
   EvidenceReviewData,
   EvidenceReviewResult,
+  ChatHistory,
   NewCaseInput,
+  NewPersonInput,
+  PeopleList,
+  Person,
+  PersonPatch,
   PatientReport,
   PerspectivesData,
   Question,
@@ -191,6 +196,18 @@ export interface AdvisorApi {
   removeDocument(caseId: string, docId: string): Promise<void>;
   /** GET /cases/{id}/documents/{doc}/view-url: a short-lived address to show an X-ray or photo, or null (the demo has none). */
   getDocumentViewUrl(caseId: string, docId: string): Promise<string | null>;
+  /** GET /cases/{id}/chat: the questions asked about this case, the answers, and how many questions are left. */
+  getCaseChat(caseId: string): Promise<ChatHistory>;
+  /** POST /cases/{id}/chat: ask one short question. Resolves with the messages it added; never an error text. */
+  askAboutCase(caseId: string, message: string, language?: ReportLanguage): Promise<ChatHistory>;
+  /** GET /people: the owner and the family members the account looks after. */
+  listPeople(): Promise<PeopleList>;
+  /** POST /people: add a family member (needs the permission tick; adds once per key). */
+  addPerson(input: NewPersonInput): Promise<Person>;
+  /** PATCH /people/{id}: change a name, sex, age or pregnancy status. */
+  updatePerson(personId: string, patch: PersonPatch): Promise<Person>;
+  /** DELETE /people/{id}: remove a family member (their earlier cases stay). */
+  removePerson(personId: string): Promise<void>;
   /** GET /cases/{id}/evidence: printed prescription lines and marks seen on the page, with the person's review of each. */
   getEvidenceReview(caseId: string): Promise<EvidenceReviewData>;
   /** POST /cases/{id}/evidence/{doc}/items/{item}/review: confirm, correct or reject one item (appended to a trail). */

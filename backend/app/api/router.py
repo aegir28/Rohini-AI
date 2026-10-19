@@ -9,11 +9,13 @@ from . import (
     aliases,
     analysis,
     cases,
+    chat,
     documents,
     evidence,
     health,
     me,
     orchestration,
+    people,
     results,
     second_opinion,
 )
@@ -22,8 +24,10 @@ api_v1 = APIRouter(prefix=API_PREFIX)
 api_v1.include_router(health.router)
 api_v1.include_router(admin.router)
 api_v1.include_router(me.router)
+api_v1.include_router(people.router)
 api_v1.include_router(analysis.router)
 api_v1.include_router(cases.router)
+api_v1.include_router(chat.router)
 api_v1.include_router(documents.router)
 api_v1.include_router(evidence.router)
 api_v1.include_router(orchestration.router)

@@ -23,6 +23,7 @@ _CODE_ATTEMPTS = 8
 # stays the latest run of any kind. Runs are read on the same user-scoped connection, so RLS still applies.
 _SELECT = """
 select c.id, c.code, c.title, c.created_at, c.concern, c.proposed_treatment, c.report_language,
+       c.person_id, pe.display_name as person_name, pe.relation as person_relation, p.pregnancy_status,
        coalesce(
          case a.status when 'queued' then 'processing' when 'running' then 'processing' else a.status end,
          c.status) as status,
@@ -33,6 +34,7 @@ select c.id, c.code, c.title, c.created_at, c.concern, c.proposed_treatment, c.r
        (select r.id from public.workflow_runs r where r.case_id = c.id
          order by r.created_at desc limit 1) as run_id
   from public.cases c join public.patients p on p.id = c.patient_id and p.owner_user_id = c.owner_user_id
+  left join public.people pe on pe.id = c.person_id and pe.owner_user_id = c.owner_user_id
   left join lateral (select r.status from public.workflow_runs r
                       where r.case_id = c.id and r.owner_user_id = c.owner_user_id
                         and r.definition = 'case_analysis'
@@ -58,6 +60,10 @@ class CaseRow:
     report_language: str = "en"
     age_months: int | None = None
     age_group: str | None = None
+    person_id: uuid.UUID | None = None
+    person_name: str | None = None
+    person_relation: str | None = None
+    pregnancy_status: str | None = None
 
 
 def _row(m: Any) -> CaseRow:
@@ -77,6 +83,10 @@ def _row(m: Any) -> CaseRow:
         report_language=m["report_language"],
         age_months=m["age_months"],
         age_group=m["age_group"],
+        person_id=m["person_id"],
+        person_name=m["person_name"],
+        person_relation=m["person_relation"],
+        pregnancy_status=m["pregnancy_status"],
     )
 
 
@@ -95,8 +105,16 @@ def new_case_code() -> str:
     return "AC-" + "".join(secrets.choice(_CODE_ALPHABET) for _ in range(4))
 
 
-async def list_cases(connection: AsyncConnection, owner: uuid.UUID) -> list[CaseRow]:
-    result = await connection.execute(text(_SELECT + " order by c.updated_at desc"), {"owner": owner})
+async def list_cases(
+    connection: AsyncConnection, owner: uuid.UUID, person_id: uuid.UUID | None = None
+) -> list[CaseRow]:
+    result = await connection.execute(
+        text(
+            _SELECT
+            + " and (cast(:person as uuid) is null or c.person_id = :person) order by c.updated_at desc"
+        ),
+        {"owner": owner, "person": person_id},
+    )
     return [_row(m) for m in result.mappings()]
 
 
@@ -119,6 +137,8 @@ async def create_case(
     report_language: str = "en",
     age_months: int | None = None,
     age_group: str | None = None,
+    person_id: uuid.UUID | None = None,
+    pregnancy_status: str | None = None,
 ) -> uuid.UUID:
     """One pseudonymous patient row and one case row. The patient row IS the case's frozen demographic
     snapshot (a trigger refuses later changes), so editing the saved profile never alters a case.
@@ -127,8 +147,9 @@ async def create_case(
     patient_id, case_id = uuid.uuid4(), uuid.uuid4()
     await connection.execute(
         text(
-            "insert into public.patients (id, owner_user_id, age_years, age_months, age_group, sex)"
-            " values (:id, :owner, :age, :months, :grp, :sex)"
+            "insert into public.patients (id, owner_user_id, age_years, age_months, age_group, sex,"
+            " pregnancy_status)"
+            " values (:id, :owner, :age, :months, :grp, :sex, :preg)"
         ),
         {
             "id": patient_id,
@@ -137,6 +158,7 @@ async def create_case(
             "months": age_months,
             "grp": age_group or derive_age_group(age_years),
             "sex": sex,
+            "preg": pregnancy_status,
         },
     )
     for _ in range(_CODE_ATTEMPTS):
@@ -146,9 +168,11 @@ async def create_case(
                 await connection.execute(
                     text(
                         "insert into public.cases (id, owner_user_id, patient_id, code, title, intent,"
-                        " concern, proposed_treatment, status, report_language)"
+                        " concern, proposed_treatment, status, report_language, person_id)"
                         " values (:id, :owner, :patient, :code, :title, :intent, :concern, :treatment,"
-                        " 'awaiting_upload', :lang)"
+                        " 'awaiting_upload', :lang, coalesce(cast(:person as uuid),"
+                        " (select pe.id from public.people pe where pe.owner_user_id = :owner"
+                        " and pe.relation = 'self' and pe.deleted_at is null)))"
                     ),
                     {
                         "id": case_id,
@@ -160,6 +184,7 @@ async def create_case(
                         "concern": concern,
                         "treatment": proposed_treatment or None,
                         "lang": report_language,
+                        "person": person_id,
                     },
                 )
             return case_id

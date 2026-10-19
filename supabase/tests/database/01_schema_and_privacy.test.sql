@@ -9,7 +9,7 @@ select tables_are(
   array['profiles', 'patients', 'cases', 'documents', 'document_pages', 'medical_records', 'facts',
         'timeline_events', 'medications', 'lab_results', 'diagnoses', 'procedures',
         'workflow_runs', 'workflow_steps', 'model_usage', 'analysis_artifacts', 'ai_budget_reservations', 'question_states', 'reference_chunks', 'audit_logs', 'eval_runs',
-        'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'evidence_reviews'],
+        'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'evidence_reviews', 'people', 'case_chat_messages'],
   'public schema has exactly the expected tables'
 );
 
@@ -55,17 +55,19 @@ select is(
   (select coalesce(string_agg(table_name || '.' || column_name, ', '), '')
      from information_schema.columns
     where table_schema = 'public'
-      and not (table_name = 'profiles' and column_name = 'display_name')
+      -- The one deliberate extension (family members): a label the owner types for their own people and a date of
+      -- birth, in an owner-only table that the system (pipeline) role cannot read (asserted in 24_people).
+      and (table_name || '.' || column_name) not in ('profiles.display_name', 'people.display_name', 'people.date_of_birth')
       and (column_name ~* '(email|phone|mobile|address|birth|dob|owner_label|first_name|last_name|full_name|patient_name)'
            or column_name = 'name' or column_name = 'display_name')),
-  '', 'no identity column exists outside profiles.display_name'
+  '', 'no identity column exists outside profiles.display_name and the owner-only people table'
 );
 select is(
   (select coalesce(string_agg(table_name || '.' || column_name, ', ' order by table_name), '')
      from information_schema.columns
     where table_schema = 'public' and column_name ~ '_name$'
       and (table_name || '.' || column_name) not in
-          ('profiles.display_name', 'medications.medication_name', 'lab_results.test_name',
+          ('profiles.display_name', 'people.display_name', 'medications.medication_name', 'lab_results.test_name',
            'diagnoses.diagnosis_name', 'procedures.procedure_name')),
   '', '*_name columns are only profiles.display_name and clinical item names'
 );

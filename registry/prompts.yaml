@@ -223,3 +223,16 @@ entries:
     safety_requirements:
       - Never pick a winner, rank, score or advise switching doctors.
       - A side with no evidence behind it is marked unresolved.
+
+  - id: case_chat
+    version: 1
+    kind: model_prompt
+    purpose: Answer one short question about the person's own case from that case's report, fact ledger and prescription review only (plus general background passages), in their language.
+    files: [backend/app/orchestration/prompts/case_chat_v1.md]
+    input_schema: The question, the case context (report sections, verified facts, reviewed prescription lines) and background passages with ids
+    output_schema: CaseChatModelOutput
+    sha256: 95d479e0d7a9dcbab252e655e0bb904b5f9c20971dfff112c465326b74342a0c
+    safety_requirements:
+      - Answers only from the person's own case; when the case does not say, it says so plainly and never guesses.
+      - Never diagnoses, prescribes, or tells the person to start, stop or change a medicine; a prescription mark is never proof of taking a medicine.
+      - Red-flag words are handled in code before any model runs (the urgent message comes first); the reply is checked by the output lint and a chat-specific gate before it is shown.

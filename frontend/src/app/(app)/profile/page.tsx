@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ProfileLanguage } from "@/components/case/profile-language";
 import { PatientProfile } from "@/components/case/patient-profile";
+import { FamilyManager } from "@/components/family/family-manager";
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/features/auth/auth-context";
 import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/preferences";
@@ -82,6 +83,8 @@ export default function ProfilePage() {
       </section>
 
       <PatientProfile />
+
+      <FamilyManager />
 
       <ProfileLanguage />
 

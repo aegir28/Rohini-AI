@@ -36,6 +36,7 @@ from app.api.router import api_v1
 from app.audit.writer import AuditWriter
 from app.auth.jwks import JwksKeyProvider, KeyProvider
 from app.auth.verifier import JwtVerifier
+from app.chat.service import ChatService
 from app.core.config import API_PREFIX, Settings, get_settings
 from app.core.errors import ErrorBoundaryMiddleware, register_exception_handlers
 from app.core.logging import configure_logging
@@ -47,6 +48,7 @@ from app.openapi import DESCRIPTION, install_openapi
 from app.schemas import ErrorEnvelope
 from app.services.cases import CaseService
 from app.services.documents import DocumentService
+from app.services.people import PeopleService
 from app.services.workflows import WorkflowService
 from app.storage.gateway import StorageGateway, SupabaseStorageGateway
 from app.storage.service import DocumentUrlService
@@ -98,6 +100,7 @@ def create_app(
         else None
     )
 
+    people = PeopleService(database, settings.max_family_members) if database is not None else None
     cases = CaseService(database, audit, storage) if database is not None and audit is not None else None
     documents = (
         DocumentService(database, audit, storage, settings)
@@ -122,6 +125,16 @@ def create_app(
             if database is not None and settings.system_database_url is not None
             else None
         ),
+    )
+    chat = (
+        ChatService(
+            database,
+            ai_gateway,
+            limit=settings.chat_messages_per_case,
+            timeout_s=float(settings.chat_timeout_seconds),
+        )
+        if database is not None
+        else None
     )
     node_registry = NodeRegistry()
     register_nodes(node_registry, ai_gateway)  # empty until clinical nodes are added (app/workflow/nodes.py)
@@ -275,6 +288,8 @@ def create_app(
     app.state.storage = storage
     app.state.document_urls = document_urls
     app.state.cases = cases
+    app.state.people = people
+    app.state.chat = chat
     app.state.documents = documents
     app.state.workflows = workflows
     app.state.node_registry = node_registry
