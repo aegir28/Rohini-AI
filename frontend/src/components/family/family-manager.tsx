@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { EditPersonSheet } from "@/components/profile/edit-person-sheet";
 import type { Person } from "@/domain/types";
 import { familyChanged, usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
@@ -22,8 +22,7 @@ export function FamilyManager() {
   const lang = useUiLang();
   const people = usePeople();
   const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [name, setName] = useState("");
+  const [editing, setEditing] = useState<Person | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const t = (key: string, vars?: Record<string, string | number>) => tf(key, vars, lang);
@@ -51,22 +50,15 @@ export function FamilyManager() {
         {(list?.people ?? []).map((p) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="min-w-0">
-              {editing === p.id ? (
-                <Input aria-label={t("family.name")} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} className="h-10 w-48" />
-              ) : (
-                <p className="font-medium">{personLabel(p, lang)}</p>
-              )}
+              <p className="font-medium">{personLabel(p, lang)}</p>
               <p className="text-sm text-muted-foreground">
-                {p.isSelf ? t("family.manage.yourself") : [t(`family.relation.${p.relation}`), p.sex ? t(`family.sex.${p.sex}`) : "", ageText(p, lang)].filter(Boolean).join(" · ")}
+                {[p.isSelf ? "" : t(`family.relation.${p.relation}`), p.sex ? t(`family.sex.${p.sex}`) : "", ageText(p, lang)].filter(Boolean).join(" · ")}
               </p>
             </div>
-            {!p.isSelf && (
-              <div className="flex items-center gap-2">
-                {editing === p.id ? (
-                  <Button size="sm" onClick={() => void act(async () => { await api.updatePerson(p.id, { displayName: name }); setEditing(null); })}>{t("family.manage.save")}</Button>
-                ) : (
-                  <Button size="sm" variant="outline" onClick={() => { setEditing(p.id); setName(p.displayName); }}>{t("family.manage.edit")}</Button>
-                )}
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" onClick={() => setEditing(p)}>{t("family.manage.edit")}</Button>
+              {!p.isSelf && (
+                <>
                 {removing === p.id ? (
                   <>
                     <span className="text-sm">{t("family.manage.removeSure", { name: p.displayName })}</span>
@@ -76,8 +68,9 @@ export function FamilyManager() {
                 ) : (
                   <Button size="sm" variant="outline" onClick={() => setRemoving(p.id)}>{t("family.manage.remove")}</Button>
                 )}
-              </div>
-            )}
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ul>
@@ -86,6 +79,7 @@ export function FamilyManager() {
       ) : list ? (
         <p className="text-sm text-muted-foreground">{t("family.limit", { n: list.maxOthers })}</p>
       ) : null}
+      {editing && <EditPersonSheet person={editing} open onOpenChange={(o) => { if (!o) setEditing(null); }} />}
       <AddPersonSheet open={adding} onOpenChange={setAdding} onAdded={() => undefined} />
     </section>
   );

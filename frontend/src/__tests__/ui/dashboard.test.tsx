@@ -100,7 +100,6 @@ describe("the report is written in the language chosen for the case", () => {
     expect(LANGUAGE_QUESTION).toBe("Which language do you want your report in?");
     expect(REPORT_LANGUAGES.map((l) => l.value)).toEqual(["en", "hi", "hinglish"]);
     expect(src("components/chat/chat-home.tsx")).not.toContain("LanguagePicker");
-    expect(src("components/chat/chat-home.tsx")).toContain("Response language follows your message unless you choose an override in Settings.");
   expect(detectReportLanguage("Mujhe dard hai aur bukhar hai")).toBe("hinglish");
   expect(detectReportLanguage("मुझे दर्द और बुखार है")).toBe("hi");
     expect(encodeNewCase({ concern: "c", ageYears: 1, sex: "F", reportLanguage: "hinglish" })).toMatchObject({ report_language: "hinglish" });

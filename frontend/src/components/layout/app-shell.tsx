@@ -11,6 +11,8 @@ import { useAuth } from "@/features/auth/auth-context";
 import { STARTING_MESSAGE } from "@/features/auth/load-me";
 import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
+import { Onboarding } from "@/components/profile/onboarding";
+import { useSelfProfile } from "@/features/profile/hooks";
 import { DisclaimerNote } from "./disclaimer-bar";
 import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
@@ -24,13 +26,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
+  const profile = useSelfProfile(status === "authed");
 
   useEffect(() => {
     const to = guardRedirect(status, user);
     if (to) router.replace(to);
-    if (status === "authed" && user && !user.consentedAt && pathname !== "/home" && pathname !== "/welcome") {
-      router.replace("/home");
-    }
   }, [status, user, pathname, router]);
 
   useEffect(() => {
@@ -39,7 +39,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => setDrawer(false), [pathname]);
 
-  if (status !== "authed" || !user?.consentedAt) {
+  // First sign-in, or an account whose own age and sex are still missing: the one "about you" screen, in place. It never
+  // shows again once saved, and a failed read of the profile never locks anyone out.
+  if (status === "authed" && user && (!user.consentedAt || profile.incomplete) && !profile.loading) {
+    return <Onboarding self={profile.self} />;
+  }
+
+  if (status !== "authed" || profile.loading) {
     return (
       <main id="main" className="mx-auto max-w-2xl p-6">
         {wakeup !== "idle" && (

@@ -93,17 +93,17 @@ describe("adding someone", () => {
 });
 
 describe("the family on the profile page", () => {
-  it("lists people, renames and removes after a confirmation", async () => {
+  it("lists people, edits in a sheet, and removes after a confirmation", async () => {
     mocks.updatePerson.mockResolvedValue({ ...papa, displayName: "Papa ji" });
     mocks.removePerson.mockResolvedValue(undefined);
     render(<FamilyManager />);
     expect(await screen.findByText("Papa")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
-    const input = screen.getByLabelText(/Name/);
+    await userEvent.click(screen.getAllByRole("button", { name: "Edit" })[1]!);
+    const input = await screen.findByLabelText(/Name/);
     await userEvent.clear(input);
     await userEvent.type(input, "Papa ji");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(mocks.updatePerson).toHaveBeenCalledWith("p-papa", { displayName: "Papa ji" }));
+    await waitFor(() => expect(mocks.updatePerson).toHaveBeenCalledWith("p-papa", expect.objectContaining({ displayName: "Papa ji" })));
     await userEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(mocks.removePerson).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Yes, remove" }));

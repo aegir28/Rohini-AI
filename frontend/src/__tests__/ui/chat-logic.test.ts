@@ -8,20 +8,20 @@ import { conversationStage } from "@/lib/chat/stages";
 describe("starting a conversation", () => {
   const chatHome = readFileSync(join("src", "components", "chat", "chat-home.tsx"), "utf8");
 
-  it("validates demographics before entering safety, keeps safety inline, and guards duplicate submits", () => {
-    expect(chatHome).toContain('if (ageNum === null || !sex)');
+  it("takes age and sex from the chosen person, keeps safety inline, and guards duplicate submits", () => {
+    expect(chatHome).toContain("if (!known)");
     expect(chatHome).toContain('setPhase("safety")');
-    expect(chatHome).toContain('if (phase !== "safety" || ageNum === null || !sex) return;');
-    expect(chatHome).toContain('ageMonthsNum > 11');
-    expect(chatHome).toContain('Unknown / approximate');
+    expect(chatHome).toContain('if (phase !== "safety" || !known || !person) return;');
     expect(chatHome).toContain('disabled={phase !== "safety"}');
-    expect(chatHome).toContain('if (result.redFlag)');
+    expect(chatHome).toContain("if (result.redFlag)");
     expect(chatHome).toContain('setPhase("urgent")');
   });
 
-  it("does not offer intake language selection and keeps language in Settings", () => {
+  it("does not ask for age, sex or language on the start screen", () => {
     expect(chatHome).not.toContain("LanguagePicker");
-    expect(chatHome).toContain("Response language follows your message unless you choose an override in Settings.");
+    expect(chatHome).not.toContain("SexPicker");
+    expect(chatHome).not.toContain("Unknown / approximate");
+    expect(chatHome).not.toContain('type="number"');
   });
 
   it("needs a little substance before a case is started", () => {
