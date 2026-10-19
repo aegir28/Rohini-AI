@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { signInWithEmailPassword, signUpWithEmailPassword, startGoogleSignIn, type PasswordAuthClient } from "@/features/auth/password-auth";
+import { guardRedirect } from "@/lib/auth/redirect";
+import { requestPasswordReset, signInWithEmailPassword, signUpWithEmailPassword, startGoogleSignIn, updatePassword, type PasswordAuthClient } from "@/features/auth/password-auth";
 import type { AuthFailure } from "@/lib/auth/credentials";
 
 // Obvious test constants: they are not credentials for anything.
@@ -37,6 +38,13 @@ function fakeClient(
   };
   return { client, calls };
 }
+
+describe("auth redirect guards", () => {
+  it("keeps a new signed-in user on home until consent is accepted", () => {
+    expect(guardRedirect("authed", { consentedAt: null })).toBeNull();
+    expect(guardRedirect("anon", null)).toBe("/login");
+  });
+});
 
 describe("email and password sign-in", () => {
   it("signs in with valid credentials, sending the trimmed email and the untouched password", async () => {
@@ -80,6 +88,29 @@ describe("email and password sign-in", () => {
       expect(text).not.toContain(PASSWORD);
       expect(text).not.toContain(EMAIL);
     }
+  });
+});
+
+describe("password recovery", () => {
+  it("uses the reset route and never reveals account existence", async () => {
+    const { client, calls } = fakeClient({ error: null });
+    const resetCalls: unknown[] = [];
+    client.auth.resetPasswordForEmail = async (email, options) => { resetCalls.push({ email, options }); return { error: null }; };
+    expect(await requestPasswordReset(client, ` ${EMAIL} `, "https://app.example.invalid")).toBe("If an account exists for this email, we've sent a reset link.");
+    expect(resetCalls).toEqual([{ email: EMAIL, options: { redirectTo: "https://app.example.invalid/reset-password" } }]);
+    expect(calls.password).toHaveLength(0);
+  });
+
+  it("returns a calm expiry message when updating fails", async () => {
+    const { client } = fakeClient({ error: null });
+    client.auth.updateUser = async () => ({ error: { code: "expired", status: 401 } });
+    expect(await updatePassword(client, "valid-test-password")).toEqual({ ok: false, message: "Link expired — request a new one" });
+  });
+
+  it("updates the password without exposing provider errors", async () => {
+    const { client } = fakeClient({ error: null });
+    client.auth.updateUser = async () => ({ error: null });
+    expect(await updatePassword(client, "valid-test-password")).toEqual({ ok: true });
   });
 });
 

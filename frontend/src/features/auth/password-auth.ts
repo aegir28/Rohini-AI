@@ -16,6 +16,8 @@ import {
 export interface PasswordAuthClient {
   auth: {
     signInWithPassword(credentials: { email: string; password: string }): Promise<{ error: AuthFailure | null }>;
+    resetPasswordForEmail?(email: string, options: { redirectTo: string }): Promise<{ error: AuthFailure | null }>;
+    updateUser?(attributes: { password: string }): Promise<{ error: AuthFailure | null }>;
     signInWithOAuth(options: { provider: "google"; options: { redirectTo: string } }): Promise<unknown>;
     signUp(credentials: {
       email: string;
@@ -28,6 +30,26 @@ export interface PasswordAuthClient {
 export type PasswordSignInResult =
   | { ok: true }
   | { ok: false; message: string; fields?: CredentialErrors };
+
+export const PASSWORD_RESET_MESSAGE = "If an account exists for this email, we've sent a reset link.";
+
+export async function requestPasswordReset(client: PasswordAuthClient, rawEmail: string, origin: string): Promise<string> {
+  try {
+    await client.auth.resetPasswordForEmail?.(rawEmail.trim(), { redirectTo: `${origin}/reset-password` });
+  } catch {
+    // Keep account existence private and give callers the same calm response.
+  }
+  return PASSWORD_RESET_MESSAGE;
+}
+
+export async function updatePassword(client: PasswordAuthClient, password: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const { error } = (await client.auth.updateUser?.({ password })) ?? { error: { message: "Password update unavailable" } };
+    return error ? { ok: false, message: "Link expired — request a new one" } : { ok: true };
+  } catch {
+    return { ok: false, message: "Link expired — request a new one" };
+  }
+}
 
 /**
  * Email and password. Nothing is sent when the form is invalid. The password goes to Supabase Auth only: it is not

@@ -59,8 +59,8 @@ describe("who may stay on a signed-in screen", () => {
   it("sends a visitor who is not signed in to the sign-in page", () => {
     expect(guardRedirect("anon", null)).toBe("/login");
   });
-  it("sends a signed-in person who has not consented to the consent step", () => {
-    expect(guardRedirect("authed", { consentedAt: null })).toBe("/welcome");
+  it("keeps a signed-in person who has not consented on the app so home can show consent", () => {
+    expect(guardRedirect("authed", { consentedAt: null })).toBeNull();
   });
   it("lets a consented person stay, and waits while the session is being read", () => {
     expect(guardRedirect("authed", { consentedAt: "2026-10-06T00:00:00Z" })).toBeNull();

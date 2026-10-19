@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { MailCheck } from "lucide-react";
+import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +18,7 @@ export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) 
   const ids = { email: useId(), password: useId(), hint: useId(), emailErr: useId(), passwordErr: useId() };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [reveal, setReveal] = useState(false);
   const [fields, setFields] = useState<SignUpErrors>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,17 +83,22 @@ export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) 
       </div>
       <div className="space-y-2">
         <Label htmlFor={ids.password}>Choose a password</Label>
-        <Input
-          id={ids.password}
-          type="password"
-          name="new-password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          aria-invalid={fields.password ? true : undefined}
-          aria-describedby={`${ids.hint}${fields.password ? ` ${ids.passwordErr}` : ""}`}
-          className="h-12 rounded-xl bg-card px-4 text-base"
-        />
+        <div className="relative">
+          <Input
+            id={ids.password}
+            type={reveal ? "text" : "password"}
+            name="new-password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={fields.password ? true : undefined}
+            aria-describedby={`${ids.hint}${fields.password ? ` ${ids.passwordErr}` : ""}`}
+            className="h-12 rounded-xl bg-card px-4 pr-12 text-base"
+          />
+          <button type="button" onClick={() => setReveal((value) => !value)} aria-pressed={reveal} aria-label={reveal ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            {reveal ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
+          </button>
+        </div>
         <p id={ids.hint} className="text-sm text-muted-foreground">At least {MIN_NEW_PASSWORD_CHARS} characters. A passphrase works well.</p>
         {fields.password && <p id={ids.passwordErr} className="text-sm font-medium text-destructive">{fields.password}</p>}
       </div>

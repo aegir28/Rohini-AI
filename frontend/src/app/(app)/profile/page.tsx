@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ProfileLanguage } from "@/components/case/profile-language";
+import { PatientProfile } from "@/components/case/patient-profile";
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/features/auth/auth-context";
 import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/preferences";
@@ -79,6 +80,8 @@ export default function ProfilePage() {
           ))}
         </RadioGroup>
       </section>
+
+      <PatientProfile />
 
       <ProfileLanguage />
 

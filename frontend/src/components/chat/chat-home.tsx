@@ -1,28 +1,28 @@
 "use client";
 
-import { SEX_REQUIRED_MESSAGE, SexPicker } from "./sex-picker";
+import { SexPicker } from "./sex-picker";
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { type FileCheck } from "@/components/case/documents";
-import { LanguagePicker } from "@/components/case/language-picker";
 import { UrgentCareScreen } from "@/components/case/urgent-care-screen";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRAND } from "@/config/brand";
-import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
-import { readDefaultLanguage, saveDefaultLanguage } from "@/features/settings/report-language";
+import type { AgeGroup, ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
+import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { api, ApiError } from "@/lib/api";
 import { concernError, parseAge, RED_FLAGS, STARTERS } from "@/lib/chat/intake";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/features/auth/auth-context";
+import { useCases } from "@/features/case/hooks";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 
-type Phase = "compose" | "details" | "safety" | "creating" | "uploadIssues" | "urgent";
-
-const SEX_LABEL: Record<Sex, string> = { F: "female", M: "male", X: "another sex" };
+type Phase = "compose" | "safety" | "creating" | "uploadIssues" | "urgent";
 
 /**
  * A new conversation. The first message is what the person wants help with. Two short cards then ask for the
@@ -32,6 +32,9 @@ const SEX_LABEL: Record<Sex, string> = { F: "female", M: "male", X: "another sex
  */
 export function ChatHome() {
   const router = useRouter();
+  const { user, acceptConsent } = useAuth();
+  const { data: recentCases } = useCases();
+  const consentId = useId();
   const ids = { age: useId(), err: useId() };
   const [phase, setPhase] = useState<Phase>("compose");
   const [draft, setDraft] = useState("");
@@ -39,9 +42,11 @@ export function ChatHome() {
   const [story, setStory] = useState("");
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
-  const [age, setAge] = useState("");
-  const [sex, setSex] = useState<Sex | null>(null);
-  const [language, setLanguage] = useState<ReportLanguage>("en");
+  const [age, setAge] = useState(user?.patientAgeYears?.toString() ?? "");
+  const [ageMonths, setAgeMonths] = useState(user?.patientAgeMonths?.toString() ?? "");
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>((user?.patientAgeGroup as AgeGroup) ?? "unknown");
+  const [sex, setSex] = useState<Sex | null>(user?.patientSex as Sex | null);
+  const [languagePreference, setLanguagePreference] = useState<ReportLanguagePreference>("auto");
   const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [urgent, setUrgent] = useState<SafetyCheckResult | null>(null);
@@ -50,7 +55,7 @@ export function ChatHome() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const tail = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setLanguage(readDefaultLanguage()), []);
+  useEffect(() => setLanguagePreference(readDefaultLanguage()), []);
 
   // Keep the newest message in view, like any chat.
   useEffect(() => {
@@ -73,6 +78,15 @@ export function ChatHome() {
   };
 
   const send = () => {
+    if (phase !== "compose") return;
+    if (!user?.consentedAt) {
+      setError("Please confirm the safety notice before starting your review.");
+      return;
+    }
+    if (ageNum === null || !sex) {
+      setError("Add a valid age and sex before sending. They help SevoAI read the case correctly.");
+      return;
+    }
     const problem = concernError(draft);
     if (problem) {
       setFileErrors([problem]);
@@ -80,26 +94,19 @@ export function ChatHome() {
     }
     setFileErrors([]);
     setStory(draft.trim());
-    setDraft("");
-    setError(null);
-    setPhase("details");
-  };
-
-  const confirmDetails = () => {
-    if (ageNum === null) {
-      setError("Please add your age (or the patient’s age).");
-      return;
-    }
-    if (!sex) {
-      setError(SEX_REQUIRED_MESSAGE);
-      return;
-    }
     setError(null);
     setPhase("safety");
   };
 
   const finish = async () => {
-    if (ageNum === null || !sex) return;
+    if (phase !== "safety" || ageNum === null || !sex) return;
+    const ageYears = ageNum;
+    const ageMonthsNum = ageMonths === "" ? undefined : Number(ageMonths);
+    if (ageMonthsNum !== undefined && (!Number.isInteger(ageMonthsNum) || ageMonthsNum < 0 || ageMonthsNum > 11)) {
+      setError("Months must be a whole number from 0 to 11.");
+      return;
+    }
+    const selectedSex = sex;
     setPhase("creating");
     setError(null);
     try {
@@ -110,8 +117,9 @@ export function ChatHome() {
         setPhase("urgent");
         return;
       }
-      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears: ageNum, sex, reportLanguage: language });
-      saveDefaultLanguage(language);
+      const resolvedLanguage: ReportLanguage = languagePreference === "auto" ? detectReportLanguage(story) : languagePreference;
+      const created = await api.createCase({ intent: intent || "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, ageGroup: ageGroup === "unknown" ? undefined : ageGroup, sex: selectedSex, reportLanguage: resolvedLanguage });
+      saveDefaultLanguage(languagePreference);
       setCaseId(created.id);
       const problems: string[] = [];
       setProgress({ done: 0, total: staged.length });
@@ -143,7 +151,7 @@ export function ChatHome() {
 
       <div className="flex-1">
         {!started ? (
-          <section aria-labelledby="welcome-h" className="flex h-full flex-col justify-center gap-8 py-6 sm:py-12">
+          <section aria-labelledby="welcome-h" className="flex flex-col gap-5 py-6 sm:gap-6 sm:py-8">
             <div className="space-y-3 text-center sm:text-left">
               <h1 id="welcome-h" className="text-4xl leading-[1.1] sm:text-5xl">How can I help with your case?</h1>
               <p className="mx-auto max-w-xl text-lg text-muted-foreground sm:mx-0">
@@ -168,6 +176,18 @@ export function ChatHome() {
                 </li>
               ))}
             </ul>
+            {recentCases && recentCases.length > 0 && (
+              <section aria-labelledby="recent-reviews-heading" className="space-y-3 pt-4">
+                <h2 id="recent-reviews-heading" className="text-sm font-semibold text-muted-foreground">Your recent reviews</h2>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {recentCases.slice(0, 3).map((review) => (
+                    <Link key={review.id} href={`/cases/${review.id}/report`} className="flex min-h-11 items-center rounded-2xl border bg-card px-4 py-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-accent/40">
+                      <span className="truncate">{review.title}</span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
           </section>
         ) : (
           <div className="py-6">
@@ -176,46 +196,7 @@ export function ChatHome() {
                 <p className="whitespace-pre-wrap">{story}</p>
               </UserMessage>
 
-              <AssistantMessage>
-                <p>Thank you. {staged.length ? "I have your reports. " : ""}Three quick details so I read them correctly:</p>
-                {phase === "details" ? (
-                  <div className="space-y-5 rounded-2xl border bg-card p-4 sm:p-5">
-                    <div className="space-y-2">
-                      <Label htmlFor={ids.age}>Age</Label>
-                      <Input
-                        id={ids.age}
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={120}
-                        value={age}
-                        autoFocus
-                        onChange={(e) => setAge(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); confirmDetails(); } }}
-                        placeholder="e.g. 52"
-                        aria-describedby={error ? ids.err : undefined}
-                        className="w-28"
-                      />
-                    </div>
-                    <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={!sex && error === SEX_REQUIRED_MESSAGE} describedBy={error ? ids.err : undefined} />
-                    <LanguagePicker value={language} onChange={setLanguage} />
-                    <p className="text-sm text-muted-foreground">
-                      I use age and sex only to understand your reports. Your name is never part of an analysis.
-                    </p>
-                    {error && <p id={ids.err} role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-                    <Button size="lg" className="h-12 rounded-2xl px-6" onClick={confirmDetails}>
-                      Continue <ArrowRight aria-hidden data-icon="inline-end" />
-                    </Button>
-                  </div>
-                ) : (
-                  <p className="flex items-center gap-2 text-muted-foreground">
-                    <Check aria-hidden className="size-4 text-primary" />
-                    Age {age}, {sex ? SEX_LABEL[sex] : ""}
-                  </p>
-                )}
-              </AssistantMessage>
-
-              {phase !== "details" && (
+              {phase === "safety" && (
                 <AssistantMessage>
                   <p>One safety check first. Is any of this happening to you right now?</p>
                   {phase === "safety" ? (
@@ -237,7 +218,7 @@ export function ChatHome() {
                         ))}
                       </fieldset>
                       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-                      <Button size="lg" className="h-12 rounded-2xl px-6" onClick={finish}>
+                      <Button size="lg" className="h-12 rounded-2xl px-6" onClick={finish} disabled={phase !== "safety"}>
                         {flags.length ? "Continue" : "None of these. Continue"} <ArrowRight aria-hidden data-icon="inline-end" />
                       </Button>
                     </div>
@@ -279,7 +260,37 @@ export function ChatHome() {
       </div>
 
       {!started && (
-        <div className="sticky bottom-0 z-20 -mx-5 bg-gradient-to-t from-background via-background to-transparent px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 sm:bottom-10 sm:pb-3">
+        <div className="mt-5 border-t border-border/70 pt-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mt-6 sm:pt-6">
+          {!user?.consentedAt && (
+            <label htmlFor={consentId} className="mx-auto mb-3 flex max-w-2xl items-start gap-3 rounded-2xl border bg-card p-4 text-sm leading-relaxed shadow-sm">
+              <Checkbox id={consentId} onCheckedChange={(checked) => { if (checked) acceptConsent(); }} className="mt-0.5" />
+              <span>I understand this is a demo. I will only use fictional information, never real medical records. SevoAI helps me prepare for a doctor conversation and is not medical advice.</span>
+            </label>
+          )}
+          <div className="mx-auto mb-3 flex max-w-2xl flex-wrap items-end gap-3 rounded-2xl border bg-card/90 p-3">
+            <div className="space-y-1.5">
+              <Label htmlFor={ids.age} className="text-xs">Age</Label>
+              <Input id={ids.age} type="number" inputMode="numeric" min={0} max={120} value={age} onChange={(e) => setAge(e.target.value)} placeholder="Years" className="h-10 w-24" aria-describedby={ids.err} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`${ids.age}-months`} className="text-xs">Months</Label>
+              <Input id={`${ids.age}-months`} type="number" inputMode="numeric" min={0} max={11} value={ageMonths} onChange={(e) => setAgeMonths(e.target.value)} placeholder="0–11" className="h-10 w-20" aria-describedby={ids.err} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`${ids.age}-group`} className="text-xs">Age group</Label>
+              <select id={`${ids.age}-group`} value={ageGroup} onChange={(e) => setAgeGroup(e.target.value as AgeGroup)} className="h-10 rounded-xl border bg-background px-3 text-sm">
+                <option value="unknown">Unknown / approximate</option>
+                <option value="newborn">Newborn</option>
+                <option value="infant">Infant</option>
+                <option value="child">Child</option>
+                <option value="adolescent">Adolescent</option>
+                <option value="adult">Adult</option>
+                <option value="older_adult">Older adult</option>
+              </select>
+            </div>
+            <SexPicker value={sex} onChange={(v) => { setSex(v); setError(null); }} invalid={false} describedBy={ids.err} />
+            <p className="basis-full text-xs text-muted-foreground">Age and sex help SevoAI read reports accurately. Add them before sending. Response language follows your message unless you choose an override in Settings.</p>
+          </div>
           <Composer
             value={draft}
             onChange={setDraft}

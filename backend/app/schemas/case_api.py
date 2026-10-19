@@ -35,12 +35,15 @@ Treatment = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2
 
 
 ReportLanguage = Literal["en", "hi", "hinglish"]
+AgeGroup = Literal["newborn", "infant", "child", "adolescent", "adult", "older_adult", "unknown"]
 
 
 class CaseSummary(WireModel):
     id: Id
     code: Id
     age_years: Annotated[int, Field(ge=0, le=120)]
+    age_months: Annotated[int, Field(ge=0, le=11)] | None = None
+    age_group: AgeGroup | None = None
     sex: Sex
     concern: str
     proposed_treatment: str | None = None
@@ -61,6 +64,8 @@ class NewCaseInput(WireModel):
     concern: Concern
     proposed_treatment: Treatment | None = None
     age_years: Annotated[int, Field(ge=0, le=120)]
+    age_months: Annotated[int, Field(ge=0, le=11)] | None = None
+    age_group: AgeGroup | None = None
     sex: Sex
     report_language: ReportLanguage = "en"
 

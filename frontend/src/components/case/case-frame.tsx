@@ -76,7 +76,7 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
               return (
                 <li key={tab.key} className="min-w-0 sm:shrink-0">
                   <Link
-                    href={href(tab.path)}
+                    href={started && tab.key !== "overview" ? `${href("/report")}#${tab.key}` : href(tab.path)}
                     aria-current={on ? "page" : undefined}
                     aria-label={t(tab.label)}
                     className={cn(

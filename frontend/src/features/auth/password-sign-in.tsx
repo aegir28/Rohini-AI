@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,9 +91,12 @@ export function PasswordSignInForm() {
         {fields.password && <p id={ids.passwordErr} className="text-sm font-medium text-destructive">{fields.password}</p>}
       </div>
       {message && <p id={ids.formErr} role="alert" className="rounded-xl bg-urgent-soft px-4 py-3 text-sm font-medium">{message}</p>}
-      <Button type="submit" size="lg" className="h-14 w-full rounded-2xl text-base" disabled={busy}>
-        {busy ? "Signing in…" : "Sign in"}
-      </Button>
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/reset-password" className="text-sm font-medium text-primary underline underline-offset-4">Forgot password?</Link>
+        <Button type="submit" size="lg" className="h-14 flex-1 rounded-2xl text-base" disabled={busy}>
+          {busy ? "Signing in…" : "Sign in"}
+        </Button>
+      </div>
     </form>
   );
 }

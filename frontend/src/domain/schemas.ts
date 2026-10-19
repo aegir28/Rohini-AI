@@ -38,6 +38,7 @@ export const FlagSchema = z.enum(["uncertain", "missing", "disagreement"]);
 export const ConfidenceSchema = z.enum(["high", "moderate", "low"]);
 export const ImportanceSchema = z.enum(["high", "medium", "low"]);
 export const SexSchema = z.enum(["F", "M", "X"]);
+export const AgeGroupSchema = z.enum(["newborn", "infant", "child", "adolescent", "adult", "older_adult", "unknown"]);
 /** Prototype-only sample identifiers. The real backend has no scenarios. */
 export const ScenarioIdSchema = z.enum(["cardiology", "missing_info", "conflicting"]);
 /** The language a report is written in; chosen when the case starts, changeable in the profile. */
@@ -52,6 +53,8 @@ export const CaseSummarySchema = z.object({
   /** Prototype-only display string. The real backend never sends a label for the owner. */
   ownerLabel: z.string().optional(),
   ageYears: z.number().int().min(0).max(120),
+  ageMonths: z.number().int().min(0).max(11).optional(),
+  ageGroup: AgeGroupSchema.optional(),
   sex: SexSchema,
   concern: z.string(),
   proposedTreatment: z.string().optional(),
@@ -70,6 +73,20 @@ export const CaseSummarySchema = z.object({
 
 export const DocumentTypeSchema = z.enum(["lab", "ecg", "prescription", "discharge", "imaging", "consult", "other"]);
 export const DocumentStatusSchema = z.enum(["ready", "processing", "partially_read", "needs_attention", "failed", "duplicate"]);
+
+export const EvidenceGeometrySchema = z.object({
+  x: z.number().min(0), y: z.number().min(0), width: z.number().positive(), height: z.number().positive(),
+  polygon: z.array(z.tuple([z.number(), z.number()])).optional(),
+});
+export const PrescriptionEvidenceSchema = z.object({
+  schemaVersion: z.literal("prescription-evidence.v1"), documentId: Id, sourceDocumentRef: z.string().min(1),
+  coordinateSystem: z.enum(["normalized_0_1", "pixel"]), generatedBy: z.string().min(1), detectorAvailable: z.boolean(),
+  pages: z.array(z.object({
+    page: z.number().int().min(1), width: z.number().int().positive(), height: z.number().int().positive(), coordinateSystem: z.enum(["normalized_0_1", "pixel"]),
+    sourceImageRef: z.string().min(1), printedOcr: z.array(z.object({ id: Id, text: z.string().min(1), geometry: EvidenceGeometrySchema, confidence: z.number().min(0).max(1).nullable().optional(), sourceRef: z.string().min(1) })),
+    annotations: z.array(z.object({ id: Id, type: z.enum(["tick_check", "cross", "circle", "underline", "strike_through", "arrow", "handwritten_correction", "checkbox", "unknown"]), geometry: EvidenceGeometrySchema, detector: z.string().min(1), detectorVersion: z.string().min(1), confidence: z.number().min(0).max(1).nullable().optional(), uncertain: z.boolean(), associationState: z.enum(["assigned", "ambiguous", "unassigned"]), medicationRowId: Id.optional(), evidenceRefs: z.array(Id) })),
+  })),
+});
 
 export const DocumentItemSchema = z.object({
   id: Id,
@@ -556,6 +573,8 @@ export const NewCaseInputSchema = z.object({
   concern: z.string().min(1),
   proposedTreatment: z.string().optional(),
   ageYears: z.number().int().min(0).max(120),
+  ageMonths: z.number().int().min(0).max(11).optional(),
+  ageGroup: AgeGroupSchema.optional(),
   sex: SexSchema,
   reportLanguage: ReportLanguageSchema.optional(),
   /** Prototype-only. */
