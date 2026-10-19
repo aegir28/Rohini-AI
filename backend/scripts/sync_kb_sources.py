@@ -6,7 +6,6 @@ Only keys the knowledge base actually cites and that are not defined yet are app
 
 import re
 import sys
-from pathlib import Path
 
 from app.evidence import markdown_kb as kb
 
@@ -48,7 +47,9 @@ def main() -> int:
     lines = [MARK] if MARK not in text else []
     for k in missing:
         title, publisher = rows[k]
-        lines.append(f'  {k}: {{title: {q(title)}, publisher: {q(publisher or "see 11-sources.md")}, url: ""}}')
+        lines.append(
+            f'  {k}: {{title: {q(title)}, publisher: {q(publisher or "see 11-sources.md")}, url: ""}}'
+        )
     path.write_text(text + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
     print(f"added {len(missing)} keys")
     return 0
