@@ -4,14 +4,14 @@ import { PUBLIC_PAGES } from "@/content/public-pages";
 import { BRAND } from "@/config/brand";
 import { t } from "@/i18n";
 
-/** The landing page has its own dark, cinematic frame; the rest of the public pages keep theirs. */
+/** The landing page: calm, warm and plain. The rest of the public pages keep their own frame. */
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="dark bg-[#14171c] text-[#eceff3]">
+    <div className="dark min-h-dvh bg-[#1f1e1d] text-[#faf9f5]">
       <LandingHeader />
       <main id="main">{children}</main>
-      <footer className="border-t border-white/10 bg-[#14171c] pb-14">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-8 text-sm text-[#b4bcc6] sm:px-6">
+      <footer className="border-t border-white/10 pb-14">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-[#b8b5a8] sm:px-8">
           <p>
             © {new Date().getFullYear()} {BRAND.name}.
           </p>
