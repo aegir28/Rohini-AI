@@ -53,6 +53,11 @@ class CaseSummary(WireModel):
     run_id: Id | None = None
     title: str | None = None
     report_language: ReportLanguage = "en"
+    pregnancy_status: Literal["pregnant", "not_pregnant", "unknown"] | None = None
+    # Who the case is about (absent on a case made before family members existed and not yet linked).
+    person_id: Id | None = None
+    person_name: str | None = None
+    person_relation: Literal["self", "parent", "spouse", "child", "sibling", "other"] | None = None
 
 
 class RenameCaseInput(WireModel):
@@ -68,6 +73,10 @@ class NewCaseInput(WireModel):
     age_group: AgeGroup | None = None
     sex: Sex
     report_language: ReportLanguage = "en"
+    # The person the case is for. When given, the case's age, sex and pregnancy status come from THAT person
+    # (the age, sex and months above are then ignored); absent: the values above are used and the case is
+    # linked to the account owner's own entry.
+    person_id: Id | None = None
 
 
 class CaseSettingsInput(WireModel):

@@ -171,6 +171,11 @@ class Settings(BaseSettings):
     specialist_stage_budget_seconds: int | None = Field(default=None, ge=30, le=600)
     interim_review_budget_seconds: int | None = Field(default=None, ge=10, le=300)
     report_simplify_budget_seconds: int | None = Field(default=None, ge=10, le=300)
+    # "Ask about your case": the questions one case allows (the plan limit; ADVISORAI_CHAT_MESSAGES_PER_CASE).
+    # Red-flag messages are always answered; only questions a model answered count.
+    chat_messages_per_case: int = Field(default=20, ge=1, le=500)
+    # Family members: how many people besides the owner one account may add (ADVISORAI_MAX_FAMILY_MEMBERS).
+    max_family_members: int = Field(default=4, ge=0, le=10)
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend
     # environment only, read from the unprefixed GEMINI_API_KEY / GEMINI_MODEL. The model is NOT chosen here:
     # the registry routes it and prices it; GEMINI_MODEL must equal that registry model or no call is sent.

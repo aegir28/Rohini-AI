@@ -47,6 +47,7 @@ from app.openapi import DESCRIPTION, install_openapi
 from app.schemas import ErrorEnvelope
 from app.services.cases import CaseService
 from app.services.documents import DocumentService
+from app.services.people import PeopleService
 from app.services.workflows import WorkflowService
 from app.storage.gateway import StorageGateway, SupabaseStorageGateway
 from app.storage.service import DocumentUrlService
@@ -98,6 +99,7 @@ def create_app(
         else None
     )
 
+    people = PeopleService(database, settings.max_family_members) if database is not None else None
     cases = CaseService(database, audit, storage) if database is not None and audit is not None else None
     documents = (
         DocumentService(database, audit, storage, settings)
@@ -275,6 +277,7 @@ def create_app(
     app.state.storage = storage
     app.state.document_urls = document_urls
     app.state.cases = cases
+    app.state.people = people
     app.state.documents = documents
     app.state.workflows = workflows
     app.state.node_registry = node_registry
