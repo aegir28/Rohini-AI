@@ -27,6 +27,7 @@ WORKDIR /app
 COPY --from=build /app /app
 COPY workflows /workflows
 COPY registry /registry
+COPY knowledge /knowledge
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     ADVISORAI_WORKFLOWS_DIR=/workflows \

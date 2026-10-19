@@ -97,9 +97,9 @@ async def update_patient_profile(
     async with database.user_session(user) as connection:
         await connection.execute(
             text(
-                "update public.profiles set patient_age_years=:years, patient_age_months=:months,"
-                " patient_age_group=:group_name, patient_sex=:sex, patient_profile_updated_at=now()"
-                " where user_id=:user_id"
+                "update public.profiles set patient_age_years=:years, patient_age_months=:months, "
+                "patient_age_group=:group_name, patient_sex=:sex, patient_profile_updated_at=now() "
+                "where user_id=:user_id"
             ),
             {
                 "years": body.patient_age_years,
