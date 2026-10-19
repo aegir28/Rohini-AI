@@ -8,19 +8,19 @@ import { LandingHeader } from "@/components/landing/landing-header";
 
 describe("the landing page", () => {
   const html = renderToStaticMarkup(<LandingPage />);
-  it("has the three scenes with their words", () => {
-    for (const s of [
-      "Before your second opinion — know exactly what to ask.",
-      "51 specialist doctors review your case. One senior doctor brings it all together.",
-      "A short, simple report: what was found, what it means, and what to ask.",
-    ]) expect(html).toContain(s);
+  it("has the headline and the short promise", () => {
+    expect(html).toContain("Before your second opinion, know exactly what to ask.");
+    expect(html).toContain("51 specialist doctors review your case.");
   });
-  it("has the white Start your review button, and one in the menu", () => {
+  it("has the Start your review button and a Sign in link, and the menu has them too", () => {
     expect(html).toContain("Start your review");
-    expect(renderToStaticMarkup(<LandingHeader />)).toContain("Start your review");
+    expect(html).toContain('href="/login"');
+    const header = renderToStaticMarkup(<LandingHeader />);
+    expect(header).toContain("Start your review");
+    expect(header).toContain("Sign in");
   });
-  it("has a still-picture version for people who ask for reduced motion", () => {
-    expect(html).toContain("rm-only");
-    expect(html).toContain("/landing/hero/still.webp");
+  it("keeps the safety words and the emergency numbers", () => {
+    expect(html).toContain("Not to replace your doctor");
+    expect(html).toContain("112 or 108");
   });
 });
