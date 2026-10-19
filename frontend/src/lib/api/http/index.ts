@@ -11,6 +11,7 @@ import type {
   SampleRatingRow,
 } from "../types";
 import { ApiError, createHttpClient, type HttpClient } from "./client";
+import { decodeEvidenceReview, decodeEvidenceReviewResult, encodeReview } from "./evidence";
 import {
   ALLOWED_UPLOAD_TYPES,
   resolveUploadType,
@@ -55,6 +56,8 @@ export const ADVISOR_API_METHODS = [
   "deleteCase",
   "setReportLanguage",
   "getDocumentViewUrl",
+  "getEvidenceReview",
+  "reviewEvidenceItem",
   "safetyCheck",
   "getDocuments",
   "uploadDocument",
@@ -160,6 +163,18 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
         "SERVICE_UNAVAILABLE",
       ]);
       return wire === null ? null : z.object({ url: z.string().min(1), expires_in: z.number() }).parse(wire).url;
+    },
+    async getEvidenceReview(caseId) {
+      return decodeEvidenceReview(await client.request("GET", `/cases/${enc(caseId)}/evidence`));
+    },
+    async reviewEvidenceItem(caseId, docId, itemId, input) {
+      // One key per decision: a retry of the SAME click is the same decision, never a second row in the trail.
+      const wire = await client.request(
+        "POST",
+        `/cases/${enc(caseId)}/evidence/${enc(docId)}/items/${enc(itemId)}/review`,
+        { body: encodeReview(input), headers: { "Idempotency-Key": newIdempotencyKey("evidence") } },
+      );
+      return decodeEvidenceReviewResult(wire);
     },
     async renameCase(caseId, title) {
       return decodeCaseSummary(await client.request("PATCH", `/cases/${enc(caseId)}`, { body: { title } }));

@@ -7,6 +7,8 @@ import type {
   CrossReviewData,
   DocumentItem,
   EvidenceData,
+  EvidenceReviewData,
+  EvidenceReviewResult,
   NewCaseInput,
   PatientReport,
   PerspectivesData,
@@ -19,6 +21,15 @@ import type {
   TimelineData,
   Trace,
 } from "@/domain/types";
+
+/** What a person decided about one item of prescription evidence. */
+export interface EvidenceReviewInput {
+  itemKind: "mark" | "line";
+  action: "confirm" | "correct" | "reject";
+  expectedVersion: number;
+  corrected?: Record<string, unknown>;
+  note?: string;
+}
 
 export interface SafetyCheckInput {
   text: string;
@@ -180,6 +191,10 @@ export interface AdvisorApi {
   removeDocument(caseId: string, docId: string): Promise<void>;
   /** GET /cases/{id}/documents/{doc}/view-url: a short-lived address to show an X-ray or photo, or null (the demo has none). */
   getDocumentViewUrl(caseId: string, docId: string): Promise<string | null>;
+  /** GET /cases/{id}/evidence: printed prescription lines and marks seen on the page, with the person's review of each. */
+  getEvidenceReview(caseId: string): Promise<EvidenceReviewData>;
+  /** POST /cases/{id}/evidence/{doc}/items/{item}/review: confirm, correct or reject one item (appended to a trail). */
+  reviewEvidenceItem(caseId: string, docId: string, itemId: string, input: EvidenceReviewInput): Promise<EvidenceReviewResult>;
 
   startAnalysis(caseId: string): Promise<{ runId: string }>;
   /** POST /analysis/{run}/resume: carry on a run that stopped; the steps already done are not redone. */

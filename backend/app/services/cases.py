@@ -44,6 +44,8 @@ def to_summary(row: case_repo.CaseRow) -> CaseSummary:
         "run_id": str(row.run_id) if row.run_id else None,
         "title": row.title,
         "report_language": row.report_language,
+        "age_months": row.age_months,
+        "age_group": row.age_group,
     }
     body.update({k: v for k, v in optional.items() if v is not None})
     return CaseSummary.model_validate(body)
@@ -79,6 +81,8 @@ class CaseService:
                 intent=data.intent,
                 title=None,
                 report_language=data.report_language,
+                age_months=data.age_months,
+                age_group=data.age_group,
             )
             row = await case_repo.get_case(connection, user.user_id, case_id)
             assert row is not None  # we just created it, as this user, inside RLS

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import { EvidenceReview } from "@/components/case/evidence-review";
 import { ResultsGate } from "@/components/case/results-gate";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { PageIntro } from "@/components/layout/page-intro";
@@ -17,7 +18,7 @@ import { ReportView } from "@/components/report/report-view";
 import { VersionBar } from "@/components/report/version-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-context";
-import { useCaseReport, useReport, useRunCaseReport } from "@/features/case/hooks";
+import { useCaseReport, useDocuments, useReport, useRunCaseReport } from "@/features/case/hooks";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 
@@ -31,6 +32,8 @@ export default function ReportPage() {
   const { user } = useAuth();
   const [pickedRun, setPickedRun] = useState<string | null>(null);
   const report = useReport(caseId);
+  const documents = useDocuments(caseId);
+  const hasPrescription = (documents.data ?? []).some((d) => d.type === "prescription");
   const caseReport = useCaseReport(caseId);
   const older = useRunCaseReport(pickedRun ?? undefined, pickedRun !== null);
   const shown = pickedRun ? older.data : caseReport.data;
@@ -60,6 +63,11 @@ export default function ReportPage() {
           <Legend />
         </section>
       ) : null}
+      {hasPrescription && (
+        <section id="prescription-evidence" aria-label="Prescription evidence" className="no-print scroll-mt-28 border-t pt-10">
+          <EvidenceReview caseId={caseId} />
+        </section>
+      )}
       <section id="questions" aria-labelledby="questions-heading" className="no-print scroll-mt-28 border-t pt-10">
         <h2 id="questions-heading" className="sr-only">Questions for your doctors</h2>
         <Link href={`/cases/${caseId}/questions`} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>

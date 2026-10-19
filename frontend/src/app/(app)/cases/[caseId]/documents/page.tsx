@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FolderOpen } from "lucide-react";
 import { DocumentList } from "@/components/case/documents";
+import { EvidenceReview } from "@/components/case/evidence-review";
 import { PageIntro } from "@/components/layout/page-intro";
 import { EmptyState, ErrorState, LoadingState, PartialNotice } from "@/components/medical/states";
 import { useDocuments } from "@/features/case/hooks";
@@ -39,6 +40,11 @@ export default function DocumentsPage() {
         <EmptyState icon={FolderOpen} title="No reports yet" body="Add your reports to get started." action={{ label: "Add reports", href: `/cases/${caseId}/upload` }} />
       ) : (
         <DocumentList documents={documents} />
+      )}
+      {documents.some((d) => d.type === "prescription") && (
+        <div className="mt-8">
+          <EvidenceReview caseId={caseId} />
+        </div>
       )}
       <p className="mt-6 text-sm">
         <Link href={`/cases/${caseId}`} className="text-primary underline underline-offset-4">Back to overview</Link>

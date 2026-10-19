@@ -88,6 +88,33 @@ export const PrescriptionEvidenceSchema = z.object({
   })),
 });
 
+/** The review of printed prescription lines and marks seen on the page (contract prescription-evidence.v1). */
+export const EvidenceReviewStatusSchema = z.enum(["unreviewed", "confirmed", "corrected", "rejected"]);
+export const EvidenceClaritySchema = z.enum(["clear", "not_fully_clear", "could_not_be_read"]);
+export const EvidenceStateSchema = z.enum(["ok", "not_present", "unreadable", "detector_unavailable", "low_confidence"]);
+export const EvidenceBoxSchema = z.object({ x: z.number().min(0), y: z.number().min(0), width: z.number().positive(), height: z.number().positive() });
+export const EvidenceReviewStateSchema = z.object({
+  status: EvidenceReviewStatusSchema,
+  version: z.number().int().min(0),
+  corrected: z.record(z.string(), z.unknown()).optional(),
+});
+export const EvidenceLineSchema = z.object({
+  id: Id, text: z.string(), box: EvidenceBoxSchema, clarity: EvidenceClaritySchema, review: EvidenceReviewStateSchema, markIds: z.array(Id),
+});
+export const EvidenceMarkSchema = z.object({
+  id: Id, markType: z.string(), box: EvidenceBoxSchema, clarity: EvidenceClaritySchema, detector: z.string(), detectorVersion: z.string(),
+  lineId: Id.optional(), association: z.enum(["assigned", "ambiguous", "unassigned"]), review: EvidenceReviewStateSchema,
+});
+export const EvidenceDocumentSchema = z.object({
+  documentId: Id, state: EvidenceStateSchema, detectorAvailable: z.boolean(), reasonCode: z.string().optional(),
+  pages: z.array(z.object({ page: z.number().int().min(1), width: z.number().int().positive(), height: z.number().int().positive(), lines: z.array(EvidenceLineSchema), marks: z.array(EvidenceMarkSchema) })),
+  notes: z.array(z.object({ kind: z.literal("ask_doctor_about_marked_line"), annotationId: Id, page: z.number().int().min(1), text: z.string() })),
+});
+export const EvidenceReviewDataSchema = z.object({
+  schemaVersion: z.literal("prescription-evidence.v1"), caseId: Id, runId: Id.optional(), state: EvidenceStateSchema, documents: z.array(EvidenceDocumentSchema),
+});
+export const EvidenceReviewResultSchema = z.object({ itemId: Id, itemKind: z.enum(["mark", "line"]), review: EvidenceReviewStateSchema });
+
 export const DocumentItemSchema = z.object({
   id: Id,
   name: z.string().min(1),

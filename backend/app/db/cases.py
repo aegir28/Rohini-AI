@@ -27,7 +27,7 @@ select c.id, c.code, c.title, c.created_at, c.concern, c.proposed_treatment, c.r
          case a.status when 'queued' then 'processing' when 'running' then 'processing' else a.status end,
          c.status) as status,
        c.updated_at,
-       p.age_years, p.sex,
+       p.age_years, p.age_months, p.age_group, p.sex,
        (select count(*) from public.documents d
          where d.case_id = c.id and d.status <> 'pending_upload' and d.role = 'record') as document_count,
        (select r.id from public.workflow_runs r where r.case_id = c.id
@@ -56,6 +56,8 @@ class CaseRow:
     run_id: uuid.UUID | None
     created_at: datetime | None = None
     report_language: str = "en"
+    age_months: int | None = None
+    age_group: str | None = None
 
 
 def _row(m: Any) -> CaseRow:
@@ -73,7 +75,20 @@ def _row(m: Any) -> CaseRow:
         run_id=m["run_id"],
         created_at=m["created_at"],
         report_language=m["report_language"],
+        age_months=m["age_months"],
+        age_group=m["age_group"],
     )
+
+
+def derive_age_group(age_years: int) -> str:
+    """The age band stored with a case when the person did not pick one."""
+    if age_years < 1:
+        return "infant"
+    if age_years < 12:
+        return "child"
+    if age_years < 18:
+        return "adolescent"
+    return "older_adult" if age_years >= 65 else "adult"
 
 
 def new_case_code() -> str:
@@ -102,15 +117,27 @@ async def create_case(
     intent: str | None,
     title: str | None = None,
     report_language: str = "en",
+    age_months: int | None = None,
+    age_group: str | None = None,
 ) -> uuid.UUID:
-    """One pseudonymous patient row and one case row. The `awaiting_upload` status is the first state of
+    """One pseudonymous patient row and one case row. The patient row IS the case's frozen demographic
+    snapshot (a trigger refuses later changes), so editing the saved profile never alters a case.
+    The `awaiting_upload` status is the first state of
     a new case: the next step is adding documents."""
     patient_id, case_id = uuid.uuid4(), uuid.uuid4()
     await connection.execute(
         text(
-            "insert into public.patients (id, owner_user_id, age_years, sex) values (:id, :owner, :age, :sex)"
+            "insert into public.patients (id, owner_user_id, age_years, age_months, age_group, sex)"
+            " values (:id, :owner, :age, :months, :grp, :sex)"
         ),
-        {"id": patient_id, "owner": owner, "age": age_years, "sex": sex},
+        {
+            "id": patient_id,
+            "owner": owner,
+            "age": age_years,
+            "months": age_months,
+            "grp": age_group or derive_age_group(age_years),
+            "sex": sex,
+        },
     )
     for _ in range(_CODE_ATTEMPTS):
         # A savepoint, so a code collision (unique per owner) does not abort the whole transaction.

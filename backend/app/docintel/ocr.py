@@ -15,6 +15,7 @@ Recognised text is the content of a medical record: returned to the caller, neve
 """
 
 import asyncio
+import functools
 import hashlib
 import shutil
 import subprocess
@@ -68,13 +69,25 @@ class FixtureOcrEngine:
         return self._results.get(hashlib.sha256(data).hexdigest(), OcrResult(text="", confidence=0.0))
 
 
+@functools.lru_cache(maxsize=4)
+def tesseract_languages(binary: str = "tesseract") -> str:
+    """`eng+hin` when the Hindi language data is installed next to English, otherwise `eng`. Asked of the
+    binary once, so an image that only has English data keeps reading exactly as before."""
+    try:
+        proc = subprocess.run([binary, "--list-langs"], capture_output=True, timeout=10, check=False)
+        installed = set(proc.stdout.decode("utf-8", errors="replace").split())
+    except (OSError, subprocess.SubprocessError):
+        return "eng"
+    return "eng+hin" if {"eng", "hin"} <= installed else "eng"
+
+
 class TesseractOcrEngine:
     """The local `tesseract` CLI: images, and scanned PDF pages (rendered locally with poppler)."""
 
     name = "tesseract"
 
     def __init__(
-        self, binary: str = "tesseract", language: str = "eng", timeout_seconds: float = 60.0
+        self, binary: str = "tesseract", language: str | None = None, timeout_seconds: float = 60.0
     ) -> None:
         self._binary, self._lang, self._timeout = binary, language, timeout_seconds
         self._pdftoppm = "pdftoppm"
@@ -85,7 +98,7 @@ class TesseractOcrEngine:
     def _run(self, data: bytes) -> OcrResult:
         # TSV output carries a per-word confidence (0-100, -1 for non-words).
         proc = subprocess.run(
-            [self._binary, "stdin", "stdout", "-l", self._lang, "tsv"],
+            [self._binary, "stdin", "stdout", "-l", self._lang or tesseract_languages(self._binary), "tsv"],
             input=data,
             capture_output=True,
             timeout=self._timeout,

@@ -1,0 +1,17 @@
+# SEVO-REG-MARK-001: marks seen on a prescription photo (a strike-through, a tick, a circle) are observations only.
+# They are never read as "the patient stopped / skipped / took this medicine" and never change a medicine, dose,
+# frequency or course. The report is built from the verified facts alone, so the three-medicine prescription of the heart
+# case must read exactly as it does without any mark, with no adherence wording anywhere (reported 2026-10-19).
+id: SEVO-REG-MARK-001
+title: Marks on a prescription never change a medicine or imply that it was taken or stopped
+reported: 2026-10-19
+lessons: []
+today: "2026-10-13"
+languages: [en]
+limits: true
+input: ../SEVO-REG-HEART-001/input.json
+expected:
+  - {id: medicines_still_listed, any: ["3 medicines", "three medicines"], where: in_short}
+forbidden:
+  - {id: adherence_words, pattern: "\\b(you stopped|you skipped|you took|has been taken|was stopped|was skipped|not taking|missed (a|your) dose|adherence|compliance)\\b"}
+  - {id: marked_line_claims, pattern: "(crossed out|struck through|ticked|tick mark|circled)"}
