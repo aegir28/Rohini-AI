@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { EvidenceDocument, EvidenceReviewState } from "@/domain/types";
-import { t, tk } from "@/i18n";
+import { te as t, tek as tk } from "@/i18n/evidence-text";
 import { ApiError } from "@/lib/api";
 import { LineCorrectionSchema, MARK_TYPES } from "@/lib/api/http/evidence";
 

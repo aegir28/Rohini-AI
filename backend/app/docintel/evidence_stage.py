@@ -34,6 +34,7 @@ from app.docintel.evidence import (
     PrintedOcrSpan,
 )
 from app.docintel.mark_detector import MarkDetectionResult
+from app.docintel.ocr import tesseract_languages
 from app.schemas.common import Id, WireModel
 
 logger = logging.getLogger("advisorai.docintel")
@@ -78,7 +79,7 @@ def printed_line_spans(
             oriented = io.BytesIO()
             ImageOps.exif_transpose(opened).convert("RGB").save(oriented, format="PNG")
         proc = subprocess.run(
-            ["tesseract", "stdin", "stdout", "-l", "eng", "tsv"],
+            ["tesseract", "stdin", "stdout", "-l", tesseract_languages(), "tsv"],
             input=oriented.getvalue(),
             capture_output=True,
             timeout=OCR_TIMEOUT_SECONDS,

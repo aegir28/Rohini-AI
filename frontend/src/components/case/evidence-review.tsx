@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { EvidenceDocument, EvidenceLine, EvidenceMark, EvidenceReviewState } from "@/domain/types";
-import { useEvidenceReview } from "@/features/case/hooks";
+import { useCase, useEvidenceReview } from "@/features/case/hooks";
 import {
   boxStyle,
   clarityWords,
@@ -24,7 +24,7 @@ import {
   stepIndex,
   type LineForm,
 } from "@/features/evidence/logic";
-import { t } from "@/i18n";
+import { setEvidenceLanguage, te as t } from "@/i18n/evidence-text";
 import { api } from "@/lib/api";
 import { MARK_TYPES } from "@/lib/api/http/evidence";
 import { cn } from "@/lib/utils";
@@ -42,6 +42,8 @@ const BORDER: Record<string, string> = {
 /** The printed lines and markings seen on a person's own prescription, with their review of each (confirm / correct / reject). */
 export function EvidenceReview({ caseId }: { caseId: string }) {
   const q = useEvidenceReview(caseId);
+  // The case's report language (English, Hindi or Hinglish) also words this screen; English when unknown.
+  setEvidenceLanguage(useCase(caseId).data?.reportLanguage);
   const [reanalyse, setReanalyse] = useState(false);
   const [changedLines, setChangedLines] = useState(false);
 

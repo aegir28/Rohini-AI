@@ -46,7 +46,8 @@ Deliberate deviation from "repair then detect": marks are detected on the origin
 
 ## Not done / limits
 
-* Hindi and Hinglish UI strings: the UI catalogue exists only in English today, so only English keys were added.
+* Hindi and Hinglish: every `evidence.*` string has a Hindi and a Hinglish version in `frontend/src/i18n/evidence-text.ts` (same `{en,hi,hinglish}` idea as the report, followed by the case's report language; English is the fallback). The rest of the UI catalogue is still English only.
+* OCR language: the Docker image installs tesseract with English and Hindi data (`tesseract-ocr-hin`); the reader uses `eng+hin` only when `tesseract --list-langs` shows both, otherwise `eng` as before.
 * The mark detector is the existing conservative baseline (no confidence); on real photos it will miss and mis-type marks. Association to a printed line needs tesseract boxes; without them marks stay unassigned.
 * A PDF prescription has no raster page here, so it gets no evidence (`not_present`).
 * Marks do not feed the case report at all (by design); the neutral notes are returned by the evidence API only.
