@@ -12,8 +12,15 @@ from app.schemas.common import Id, NonEmpty, WireModel
 EvidenceSchemaVersion = Literal["prescription-evidence.v1"]
 CoordinateSystem = Literal["normalized_0_1", "pixel"]
 AnnotationType = Literal[
-    "tick_check", "cross", "circle", "underline", "strike_through", "arrow",
-    "handwritten_correction", "checkbox", "unknown",
+    "tick_check",
+    "cross",
+    "circle",
+    "underline",
+    "strike_through",
+    "arrow",
+    "handwritten_correction",
+    "checkbox",
+    "unknown",
 ]
 AssociationState = Literal["assigned", "ambiguous", "unassigned"]
 
@@ -82,9 +89,14 @@ class PrescriptionEvidencePage(WireModel):
 
     @model_validator(mode="after")
     def validate_geometry(self) -> "PrescriptionEvidencePage":
-        for item in [*self.printed_ocr, *self.annotations]:
+        items: list[PrintedOcrSpan | AnnotationCandidate] = [*self.printed_ocr, *self.annotations]
+        for item in items:
             box = item.geometry
-            limit_x, limit_y = (1.0, 1.0) if self.coordinate_system == "normalized_0_1" else (self.dimensions.width, self.dimensions.height)
+            limit_x, limit_y = (
+                (1.0, 1.0)
+                if self.coordinate_system == "normalized_0_1"
+                else (self.dimensions.width, self.dimensions.height)
+            )
             if box.x + box.width > limit_x or box.y + box.height > limit_y:
                 raise ValueError("evidence geometry is outside page dimensions")
             if box.polygon and any(x < 0 or y < 0 or x > limit_x or y > limit_y for x, y in box.polygon):

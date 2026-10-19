@@ -12,6 +12,8 @@ from app.casemodel.changes import what_changed
 from app.orchestration.service import OrchestrationService
 from app.orchestration.starter import REUSED_KINDS
 from app.orchestration.workflows import WorkflowRegistry
+from tests.ai_support import make_gateway
+from tests.docs_support import make_pdf
 from tests.orch_support import (
     CASE,
     DOC,
@@ -21,8 +23,6 @@ from tests.orch_support import (
     Rig,
     default_responder,
     drive,
-    make_gateway,
-    make_pdf,
     make_rig,
     test_policy,
 )

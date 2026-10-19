@@ -20,9 +20,25 @@ def test_fixture_preserves_printed_and_annotation_provenance() -> None:
 
 def test_all_annotation_types_are_supported() -> None:
     raw = json.loads(FIXTURE.read_text())
-    types = ["tick_check", "cross", "circle", "underline", "strike_through", "arrow", "handwritten_correction", "checkbox", "unknown"]
+    types = [
+        "tick_check",
+        "cross",
+        "circle",
+        "underline",
+        "strike_through",
+        "arrow",
+        "handwritten_correction",
+        "checkbox",
+        "unknown",
+    ]
     raw["pages"][0]["annotations"] = [
-        {**raw["pages"][0]["annotations"][0], "id": f"mark-{i}", "annotation_type": kind, "association_state": "unassigned", "evidence_refs": []}
+        {
+            **raw["pages"][0]["annotations"][0],
+            "id": f"mark-{i}",
+            "annotation_type": kind,
+            "association_state": "unassigned",
+            "evidence_refs": [],
+        }
         for i, kind in enumerate(types)
     ]
     assert len(PrescriptionEvidence.model_validate(raw).pages[0].annotations) == len(types)

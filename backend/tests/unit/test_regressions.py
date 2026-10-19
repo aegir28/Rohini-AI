@@ -67,7 +67,7 @@ def test_every_lesson_points_at_a_regression_case_that_lists_it() -> None:
 
 def test_the_lessons_are_in_the_specialist_and_interim_doctor_prompts() -> None:
     for role in ("specialist", "interim_doctor"):
-        block = prompt_block(role)  # type: ignore[arg-type]
+        block = prompt_block(role)
         assert (
             block.startswith("LESSONS FROM EARLIER MISTAKES") and "MCH" in block and "prescription" in block
         )

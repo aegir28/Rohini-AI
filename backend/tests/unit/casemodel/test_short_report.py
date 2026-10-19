@@ -203,7 +203,10 @@ def test_the_title_comes_from_the_main_problem(cid: str, title: str) -> None:
 def bad_report() -> tuple[Any, str, dict[str, Any]]:
     case, src, rep = reg("SEVO-REG-FEVER-003")
     rep = copy.deepcopy(rep)
-    t4 = lambda en: {"en": en, "simple": en, "hi": en, "hinglish": en, "translated": False}  # noqa: E731
+
+    def t4(en: str) -> dict[str, object]:
+        return {"en": en, "simple": en, "hi": en, "hinglish": en, "translated": False}
+
     rep["symptoms"] += [
         {
             "text": t4("My appetite has decreased"),
