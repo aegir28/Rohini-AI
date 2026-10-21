@@ -92,6 +92,7 @@ def repair(data: bytes) -> Repaired | None:
                 return None
         img: Image.Image = Image.open(io.BytesIO(data))
         img.load()
+    # broad on purpose: a failed repair means "use the original"; never fails the document
     except Exception:
         return None
     if min(img.size) < imagequality.MIN_SIDE:
@@ -165,5 +166,6 @@ def repair(data: bytes) -> Repaired | None:
 def _exif_rotated(img: Image.Image) -> bool:
     try:
         return int(img.getexif().get(0x0112, 1)) not in (0, 1)
+    # broad on purpose: a failed repair means "use the original"; never fails the document
     except Exception:
         return False

@@ -126,6 +126,7 @@ class PostgresUsageSink:
                 async with self._database.system_session(SystemOperation.AI_USAGE_RECORD) as connection:
                     await connection.execute(_INSERT, params)
                 return
+            # broad on purpose: retry only a transient write error; anything else is re-raised below
             except Exception as exc:
                 if attempt < _WRITE_TRIES and _transient(exc):
                     await asyncio.sleep(0.05 * 2**attempt)

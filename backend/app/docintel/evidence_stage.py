@@ -164,6 +164,7 @@ def build_bundle_sync(
     ref = f"document:{document_id}"
     try:
         reduced, width, height = _reduced(data)
+    # broad on purpose: the evidence reader is optional; a failure becomes a fixed state, never a failed run
     except Exception:
         return EvidenceBundle(document_id=document_id, state="unreadable", reason_code="image_not_readable")
     if poor_quality:
@@ -194,6 +195,7 @@ def build_bundle_sync(
     low = bool(spans) and ocr_conf < LOW_OCR_CONFIDENCE
     try:
         result = mark_detector.detect_evidence_marks(base, {1: reduced})
+    # broad on purpose: the evidence reader is optional; a failure becomes a fixed state, never a failed run
     except Exception as exc:
         logger.warning("mark detector failed doc=%s error=%s", document_id, type(exc).__name__)
         return EvidenceBundle(
@@ -251,6 +253,7 @@ async def build_bundle(document_id: str, data: bytes, *, poor_quality: bool = Fa
         ocr = await asyncio.wait_for(
             asyncio.to_thread(printed_line_spans, data, document_ref=ref), OCR_TIMEOUT_SECONDS + 5
         )
+    # broad on purpose: the evidence reader is optional; a failure becomes a fixed state, never a failed run
     except Exception:
         ocr = None
     try:
@@ -258,6 +261,7 @@ async def build_bundle(document_id: str, data: bytes, *, poor_quality: bool = Fa
             asyncio.to_thread(build_bundle_sync, document_id, data, ocr=ocr, poor_quality=poor_quality),
             DETECT_TIMEOUT_SECONDS,
         )
+    # broad on purpose: the evidence reader is optional; a failure becomes a fixed state, never a failed run
     except Exception as exc:
         logger.warning("evidence build timed out or failed doc=%s error=%s", document_id, type(exc).__name__)
         return EvidenceBundle(

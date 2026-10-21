@@ -717,6 +717,7 @@ class PostgresOrchestrationStore:
         if status == "failed" and self._on_failed is not None:
             try:
                 await self._on_failed(run_id)
+            # broad on purpose: a refund error must not hide the run outcome; it is logged and retried by recovery
             except Exception:
                 logger.exception(
                     "credit_refund_failed"

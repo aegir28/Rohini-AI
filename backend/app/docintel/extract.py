@@ -31,6 +31,7 @@ def _extract_pdf(data: bytes, doc_id: str) -> DocumentText:
             pages.append(PageText(page=number, text=text, has_text_layer=bool(text)))
     except ExtractionError:
         raise
+    # broad on purpose: any parser failure is one fixed error code; the cause is chained
     except Exception as exc:
         raise ExtractionError("pdf_unreadable") from exc
     if not pages:

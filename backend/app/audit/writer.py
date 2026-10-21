@@ -168,5 +168,6 @@ class AuditWriter:
                 client_ip=client_ip,
                 metadata=metadata,
             )
+        # broad on purpose: an audit write failure is logged; it must not fail the request
         except Exception:
             logger.error("audit write failed for %s", action.value, exc_info=True)

@@ -73,6 +73,7 @@ def _verify_whole(report: dict[str, Any], case: CaseModel, source_text: str) -> 
                         r"results? (?:needs?|need) attention|has \d+ medicine", ln["text"].get("en", "")
                     )
                 ]
+    # broad on purpose: translation or build trouble falls back to English; never fails the report
     except Exception as exc:
         fixes.append(quality.Fix("checker_error", "verify", type(exc).__name__))
     return fixes

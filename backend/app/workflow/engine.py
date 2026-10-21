@@ -177,6 +177,7 @@ class Engine:
             except NodeError as exc:
                 error = exc
                 break  # a deliberate, non-retryable failure
+            # broad on purpose: a node failure becomes a step failure by code; the type is logged
             except Exception as exc:
                 # Type only: the message could contain document content.
                 logger.error("node %s raised %s", spec.id, type(exc).__name__)

@@ -98,6 +98,7 @@ class LocalRunner:
         finally:
             try:
                 await asyncio.shield(self._end(run_id, reason, time.monotonic() - began))
+            # broad on purpose: the driver must never hang or die from one failure; logged by type only
             except Exception as exc:
                 logger.error("runner_finish_error run=%s error=%s", run_id, type(exc).__name__)
 
@@ -236,6 +237,7 @@ class LocalRunner:
                     started = await self._recovery()
                     if started:
                         logger.warning("watchdog recovered_failed_runs=%d", started)
+            # broad on purpose: the driver must never hang or die from one failure; logged by type only
             except Exception as exc:
                 logger.error("watchdog_error error=%s", type(exc).__name__)
             sweeps += 1
@@ -287,6 +289,7 @@ class LocalRunner:
                     ]
                 },
             )
+        # broad on purpose: the driver must never hang or die from one failure; logged by type only
         except Exception:
             logger.warning("watchdog log not stored run=%s", run_id)
 

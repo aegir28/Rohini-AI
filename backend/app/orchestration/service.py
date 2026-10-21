@@ -1083,6 +1083,7 @@ class OrchestrationService:
         """Show the person which document could not be read (status `needs_attention`, fixed note)."""
         try:
             await self._store.mark_document_unreadable(run.id, uuid.UUID(doc_id), reason, confidence)
+        # broad on purpose: optional or best-effort step; logged by type only and never fails the run
         except Exception as exc:
             if not reason.startswith("image_"):
                 raise
@@ -1096,6 +1097,7 @@ class OrchestrationService:
         never fails a run and the person never sees an error. A state is always explicit (docintel/evidence_stage.py)."""
         try:
             return await self._prescription_evidence_inner(run)
+        # broad on purpose: optional or best-effort step; logged by type only and never fails the run
         except Exception as exc:
             logger.warning("prescription evidence skipped run=%s error=%s", run.id, type(exc).__name__)
             return "unavailable", "evidence_failed", {}, {}
@@ -3182,6 +3184,7 @@ class OrchestrationService:
             await self._store.put_artifact(
                 run.id, "quality_log", "team", "quality_log.v1", "ok", {"fixes": [f.as_dict() for f in fixes]}
             )
+        # broad on purpose: optional or best-effort step; logged by type only and never fails the run
         except Exception:
             logger.warning("team findings unavailable run=%s", run.id)
         return built

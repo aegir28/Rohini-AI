@@ -331,6 +331,7 @@ class ChatService:
 
         try:
             data = await EvidenceReviewService(self._db).get(user, case_id, None)
+        # broad on purpose: chat is optional; a failure gives a fixed fallback reply
         except Exception:
             return []
         lines: list[str] = []
