@@ -23,12 +23,16 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
+async def _payload(rig: Any, kind: str) -> Any:
+    art = await rig.store.get_artifact(rig.run_id, kind)
+    assert art is not None
+    return art.payload
+
+
 async def _inputs() -> tuple[Any, CaseContext, VerificationArtifact]:
     rig, _ = await run_case(golden_case())
-    ctx = CaseContext.model_validate((await rig.store.get_artifact(rig.run_id, "case_context")).payload)
-    ver = VerificationArtifact.model_validate(
-        (await rig.store.get_artifact(rig.run_id, "verification")).payload
-    )
+    ctx = CaseContext.model_validate(await _payload(rig, "case_context"))
+    ver = VerificationArtifact.model_validate(await _payload(rig, "verification"))
     return rig, ctx, ver
 
 
@@ -131,11 +135,11 @@ async def test_a_challenged_claim_is_removed_in_a_real_run(monkeypatch: pytest.M
             {"SPECIALIST": "fake-medium", "CHALLENGER": "fake-large"}, "fake"
         )
         await drive(rig)
-        got = ClaimCheckArtifact.model_validate(
-            (await rig.store.get_artifact(rig.run_id, "claim_check")).payload
-        )
+        got = ClaimCheckArtifact.model_validate(await _payload(rig, "claim_check"))
         assert got.by_reason.get("challenged") == 1
-        ver = await rig.service._checked_verification(await rig.store.get_run(rig.run_id))
+        run = await rig.store.get_run(rig.run_id)
+        assert run is not None
+        ver = await rig.service._checked_verification(run)
         assert sum(1 for c in ver.claims if (c.removal_reason or "").startswith("claim_check:")) == 1
     finally:
         monkeypatch.undo()

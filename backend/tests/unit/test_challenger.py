@@ -29,6 +29,12 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
+async def _payload(rig: Any, kind: str) -> Any:
+    art = await rig.store.get_artifact(rig.run_id, kind)
+    assert art is not None
+    return art.payload
+
+
 @pytest.fixture
 def challenger_on(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("CHALLENGER_ENABLED", "true")
@@ -38,12 +44,14 @@ def challenger_on(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     get_settings.cache_clear()
 
 
-def _roles(rig: Any, **roles: str) -> None:
+def _roles(rig: Any, **roles: str | None) -> None:
     base = ModelRegistry.from_file(REGISTRY_FILE)
     rig.service._gw._registry = base.with_role_models(roles, "fake")
 
 
-def finding(kind: str = "missed_risk", text: str = "The record mentions pain; the claims do not.", **kw: Any):
+def finding(
+    kind: str = "missed_risk", text: str = "The record mentions pain; the claims do not.", **kw: Any
+) -> ChallengerModelFinding:
     return ChallengerModelFinding.model_validate({"kind": kind, "text": text, "evidence_ids": [], **kw})
 
 
@@ -60,13 +68,11 @@ def test_config_refuses_the_same_model_for_challenger_and_specialist() -> None:
 
 async def test_validation_drops_uncited_unknown_and_unsafe_findings() -> None:
     rig, _ = await run_case(golden_case())
-    art = await rig.store.get_artifact(rig.run_id, "case_context")
+    art = await _payload(rig, "case_context")
     from app.orchestration.contracts import CaseContext, VerificationArtifact
 
-    ctx = CaseContext.model_validate(art.payload)
-    ver = VerificationArtifact.model_validate(
-        (await rig.store.get_artifact(rig.run_id, "verification")).payload
-    )
+    ctx = CaseContext.model_validate(art)
+    ver = VerificationArtifact.model_validate(await _payload(rig, "verification"))
     ev, claim = ctx.evidence_index[0].id, ver.claims[0].id
     out = ChallengerModelOutput(
         findings=[

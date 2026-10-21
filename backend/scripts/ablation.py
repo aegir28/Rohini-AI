@@ -67,7 +67,7 @@ async def one(name: str, plan: str, skip: bool, challenger: bool) -> dict[str, A
     case = golden_case()
 
     def prepare(rig: Any) -> None:
-        roles = {"SPECIALIST": "fake-medium", "CHALLENGER": "fake-large"}
+        roles: dict[str, str | None] = {"SPECIALIST": "fake-medium", "CHALLENGER": "fake-large"}
         rig.service._gw._registry = ModelRegistry.from_file(REGISTRY_FILE).with_role_models(roles, "fake")
 
     rig, results = await run_case(
