@@ -29,7 +29,7 @@ def test_the_cache_key_is_per_run_opaque_and_stable() -> None:
 
 def test_the_openai_payload_carries_the_cache_key_only_when_given() -> None:
     provider = OpenAIProvider.__new__(OpenAIProvider)
-    provider._strict, provider._effort = True, None  # type: ignore[attr-defined]
+    provider._strict, provider._effort = True, None
     msgs = (ChatMessage("user", "x"),)
     with_key = provider.build_payload(ModelRequest(model="m", messages=msgs, cache_key="pc_abc"))
     without = provider.build_payload(ModelRequest(model="m", messages=msgs))

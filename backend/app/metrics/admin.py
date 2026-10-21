@@ -188,6 +188,22 @@ async def read_run_diagnostics(database: Database, run_id: uuid.UUID) -> dict[st
     return dict(raw)
 
 
+async def read_run_costs(database: Database, limit: int = 50) -> list[dict[str, Any]]:
+    """Per run: calls, tokens, cost and latency (newest first). Numbers only."""
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (await connection.execute(text("select public.admin_run_costs(:n)"), {"n": limit})).scalar_one()
+    return [dict(x) for x in raw]
+
+
+async def read_run_cost_by_stage(database: Database, run_id: uuid.UUID) -> list[dict[str, Any]]:
+    """One run's cost per stage, most expensive first."""
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_run_cost_by_stage(:r)"), {"r": run_id})
+        ).scalar_one()
+    return [dict(x) for x in raw]
+
+
 # ── error reports and statistics (administrators only) ──────────────────────────────────────────────
 async def add_error_report(
     database: Database,

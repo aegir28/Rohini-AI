@@ -26,6 +26,8 @@ from app.metrics.admin import (
     read_accuracy_dashboard,
     read_error_stats,
     read_run_artifacts,
+    read_run_cost_by_stage,
+    read_run_costs,
     read_run_diagnostics,
     read_sample_queue,
     set_registry_review,
@@ -87,6 +89,32 @@ def _admin(request: Request, user: Any) -> Any:
     if database is None:
         raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
     return database
+
+
+@router.get(
+    "/costs/runs",
+    response_model=list[dict[str, Any]],
+    operation_id="listAdminRunCosts",
+    summary="Cost, tokens and latency per run, newest first (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_run_costs(
+    request: Request, user: CurrentUserDep, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> list[dict[str, Any]]:
+    return await read_run_costs(_admin(request, user), limit)
+
+
+@router.get(
+    "/runs/{run_id}/cost",
+    response_model=list[dict[str, Any]],
+    operation_id="getAdminRunCostByStage",
+    summary="One run's cost, tokens and latency per stage (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_run_cost_by_stage(
+    run_id: uuid.UUID, request: Request, user: CurrentUserDep
+) -> list[dict[str, Any]]:
+    return await read_run_cost_by_stage(_admin(request, user), run_id)
 
 
 # The kinds of mistake an administrator can report: the codes the quality checker uses, plus "other".
