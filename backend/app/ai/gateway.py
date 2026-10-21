@@ -48,6 +48,7 @@ from app.ai.types import (
 from app.ai.usage import AIMetrics, LedgerWriteError, RunBudget, UsageRecord, UsageSink
 from app.audit.writer import AuditAction, AuditRecorder
 from app.core.request_id import get_request_id
+from app.core.tracing import span
 from app.safety.deidentify import deidentify, find_residual
 
 logger = logging.getLogger("advisorai.ai")
@@ -224,6 +225,10 @@ class AIGateway:
         return allowed
 
     async def invoke[T: BaseModel](self, request: GatewayRequest[T]) -> GatewayResult[T]:
+        with span("model.call", task=request.task, tier=request.tier, stage=request.context.node_id or ""):
+            return await self._invoke(request)
+
+    async def _invoke[T: BaseModel](self, request: GatewayRequest[T]) -> GatewayResult[T]:
         ctx = request.context
         ctx.request_id = ctx.request_id or get_request_id()
         started = time.monotonic()

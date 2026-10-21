@@ -49,6 +49,7 @@ from app.casemodel.team import merge as team_merge
 from app.casemodel.translate import Translator, translate_report
 from app.core.config import get_settings
 from app.core.logging import exception_summary
+from app.core.run_context import bind_run
 from app.docintel import evidence_review, evidence_stage, imagerepair
 from app.docintel.contracts import (
     DocumentText,
@@ -675,6 +676,7 @@ class OrchestrationService:
 
     # ═══ helpers ═════════════════════════════════════════════════════════════════════════════════════
     async def _run(self, run_id: uuid.UUID) -> RunRecord:
+        bind_run(run_id)  # every log line from here on (this task) names the run
         run = await self._store.get_run(run_id)
         if run is None:
             raise StageError("run_not_found")

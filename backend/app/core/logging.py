@@ -9,8 +9,9 @@ import re
 import traceback
 
 from .request_id import RequestIdFilter
+from .run_context import RunIdFilter
 
-_FORMAT = "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"
+_FORMAT = "%(asctime)s %(levelname)s [%(request_id)s] run=%(run_id)s %(name)s: %(message)s"
 
 _REDACTIONS: list[tuple[re.Pattern[str], str]] = [
     # JWTs (header.payload.signature, base64url)
@@ -52,6 +53,7 @@ def configure_logging(level: str) -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(RedactingFormatter(_FORMAT))
     handler.addFilter(RequestIdFilter())
+    handler.addFilter(RunIdFilter())
 
     root = logging.getLogger("advisorai")
     root.handlers = [handler]

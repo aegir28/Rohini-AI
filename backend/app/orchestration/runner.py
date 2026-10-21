@@ -24,6 +24,8 @@ import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
+from app.core.run_context import bind_run
+from app.core.tracing import span
 from app.orchestration.contracts import OrchestrationStart, StageDescriptor, StageResult
 from app.orchestration.service import OrchestrationService, StageError
 from app.orchestration.store import OrchestrationStore
@@ -72,6 +74,7 @@ class LocalRunner:
 
     # ── one run ──────────────────────────────────────────────────────────────────────────────────────
     async def _drive(self, run_id: uuid.UUID, resume: bool) -> None:
+        bind_run(run_id)
         began = time.monotonic()
         self._svc.set_deadline(
             run_id,
@@ -82,8 +85,9 @@ class LocalRunner:
         )
         reason = "complete"
         try:
-            async with asyncio.timeout(self._cfg.hard_deadline_seconds):
-                reason = await self._execute(run_id)
+            with span("run"):
+                async with asyncio.timeout(self._cfg.hard_deadline_seconds):
+                    reason = await self._execute(run_id)
         except TimeoutError:
             reason = "deadline_reached"
         except asyncio.CancelledError:
@@ -171,8 +175,9 @@ class LocalRunner:
             if left is not None:
                 timeout = min(timeout, left)
             try:
-                async with asyncio.timeout(timeout):
-                    result = await self._attempt(run_id, s)
+                with span("stage", stage=s.id, attempt=attempt):
+                    async with asyncio.timeout(timeout):
+                        result = await self._attempt(run_id, s)
             except TimeoutError:
                 result = await self._svc.record_stage_timeout(run_id, s.id)
             if result.status != "failed" or not result.retryable or attempt == tries:
