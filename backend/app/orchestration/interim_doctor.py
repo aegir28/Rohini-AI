@@ -221,6 +221,10 @@ def execution_records(
                     finding_count=len(art.report.findings),
                 )
             )
+        elif art.status == "skipped":
+            out.append(
+                ExecutionRecord(specialist=sid, name=name, status="not_run", reason_code=art.reason_code)
+            )
         else:
             out.append(
                 ExecutionRecord(

@@ -127,9 +127,17 @@ class Settings(BaseSettings):
     sevoai_case_report: bool = Field(
         default=True, validation_alias=AliasChoices("SEVOAI_CASE_REPORT", "ADVISORAI_SEVOAI_CASE_REPORT")
     )
-    sevoai_specialist_plan: Literal["policy", "routed"] = Field(
-        default="policy",
+    # Which specialists review a case. `routed` (the default): 3-4 specialists the case's signals point to,
+    # plus Medication Safety, never more than 5 in all. `all_enabled`: every enabled specialist (the old
+    # behaviour). `policy`: whatever registry/orchestration.yaml `specialists.plan` says.
+    sevoai_specialist_plan: Literal["policy", "routed", "all_enabled"] = Field(
+        default="routed",
         validation_alias=AliasChoices("SEVOAI_SPECIALIST_PLAN", "ADVISORAI_SEVOAI_SPECIALIST_PLAN"),
+    )
+    # A specialist the case's signals do not point to is skipped BEFORE its model call (reason recorded).
+    specialist_skip_no_signal: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("SPECIALIST_SKIP_NO_SIGNAL", "ADVISORAI_SPECIALIST_SKIP_NO_SIGNAL"),
     )
     llm_model_final: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_FINAL", "ADVISORAI_LLM_MODEL_FINAL")

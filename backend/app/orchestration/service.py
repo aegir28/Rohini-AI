@@ -235,8 +235,12 @@ class StageError(Exception):
 
 
 Outcome = tuple[str, str | None, dict[str, int], dict[str, bool]]
-LEAN_MAX_ROUTED = 3  # SEVOAI_SPECIALIST_PLAN=routed: routed specialists, before Medication Safety is added
-LEAN_HARD_CAP = 5
+LEAN_MAX_ROUTED = (
+    4  # routed mode: the most relevant specialists, before Medication Safety is added (4 + 1 = the cap)
+)
+LEAN_MIN_ROUTED = 3  # routed mode aims for at least this many when the case's signals point to that many
+LEAN_HARD_CAP = 5  # routed mode never plans more than this, Medication Safety included
+NO_SIGNAL_CODE = "no_relevant_signal"
 SingleFn = Callable[[RunRecord, StageDef], Awaitable[Outcome]]
 PlanFn = Callable[[RunRecord, StageDef], Awaitable[list[FanoutItem]]]
 ItemFn = Callable[[RunRecord, StageDef, str], Awaitable[tuple[str, str | None, bool]]]
@@ -1319,9 +1323,10 @@ class OrchestrationService:
             max_active_agents=self._policy.limits.max_active_agents,
         )
         decision = await router.route(RouterInput(case=ctx.case))
-        if get_settings().sevoai_specialist_plan == "routed":
-            decision = self._plan_lean(decision)
-        elif self._policy.specialists.plan == "all_enabled":
+        mode = get_settings().sevoai_specialist_plan
+        if mode == "routed" or (mode == "policy" and self._policy.specialists.plan == "routed"):
+            decision = self._plan_lean(decision, has_medications=bool(ctx.case.medications))
+        else:  # `all_enabled`, or `policy` with the registry policy saying so
             decision = self._plan_all_enabled(decision)
         if not decision.plan.selected:
             raise StageError("no_specialist_selected")
@@ -1336,13 +1341,24 @@ class OrchestrationService:
         )
         return "ok", None, {"selected": len(decision.plan.selected)}, {}
 
-    def _plan_lean(self, decision: RoutingDecision) -> RoutingDecision:
-        """SEVOAI_SPECIALIST_PLAN=routed: the router's top three, plus Medication Safety, never more than five."""
-        chosen = list(decision.plan.selected[:LEAN_MAX_ROUTED])
+    def _plan_lean(self, decision: RoutingDecision, *, has_medications: bool = True) -> RoutingDecision:
+        """Routed mode: the specialists the case's signals point to (3 to 4, best-supported first), plus Medication
+        Safety, never more than five in all. Fewer than three signals means fewer than three specialists: nobody is
+        added just to fill the number. Medication Safety with no medicine on record carries the no-signal reason, so it
+        is skipped before its model call."""
         med = next((s for s in self._reg.specs() if s.enabled and s.extension == "medication_review"), None)
-        if med is not None and all(c.specialist != med.id for c in chosen):
+        med_id = med.id if med is not None else None
+        relevant = [s for s in decision.plan.selected if s.specialist != med_id]
+        chosen = list(relevant[:LEAN_MAX_ROUTED])
+        if med_id is not None:
+            already = next((s for s in decision.plan.selected if s.specialist == med_id), None)
             chosen.append(
-                RoutingSelection(specialist=med.id, priority="optional", reason="Medication safety review.")
+                already
+                or RoutingSelection(
+                    specialist=med_id,
+                    priority="optional",
+                    reason="Medication safety review." if has_medications else REVIEW_ALL_REASON,
+                )
             )
         chosen = chosen[:LEAN_HARD_CAP]
         kept = {c.specialist for c in chosen}
@@ -1502,7 +1518,10 @@ class OrchestrationService:
         # the collect stage waits on this set, so it can never find the artifact missing while the save is pending.
         self._inflight.add(key)
         try:
-            if budget and started - fanout_started > budget and not self._is_relevant(selected):
+            if get_settings().specialist_skip_no_signal and not self._is_relevant(selected):
+                # Nothing in this case points to this specialist: no model call, and the reason is recorded.
+                outcome = self._unavailable(agent_id, NO_SIGNAL_CODE, status="skipped")
+            elif budget and started - fanout_started > budget and not self._is_relevant(selected):
                 # The fan-out has used its whole time budget: say so, honestly, without a model call.
                 outcome = self._unavailable(agent_id, "stage_time_budget_exceeded")
             else:
@@ -2005,7 +2024,7 @@ class OrchestrationService:
                 TimeoutError
             ):  # hard stop at the window: what is still missing is recorded below, never invented
                 logger.warning("specialist_recovery_window_closed run=%s pending=%d", run.id, len(pending))
-        ok = unavailable = 0
+        ok = unavailable = skipped = 0
         latest = {a.key: a for a in await self._store.list_artifacts(run.id, "specialist")}
         for sel in routing.plan.selected:
             art = latest.get(sel.specialist)
@@ -2021,6 +2040,8 @@ class OrchestrationService:
                 unavailable += 1
             elif art.payload.get("status") == "ok":
                 ok += 1
+            elif art.payload.get("status") == "skipped":
+                skipped += 1  # nothing pointed to it: not a failure, and nothing to wait for
             else:
                 unavailable += 1
         # Close the roster: from here on, a specialist result that shows up late is discarded visibly (see
@@ -2031,7 +2052,7 @@ class OrchestrationService:
             "-",
             "specialist_roster.v1",
             "ok",
-            {"ok": ok, "unavailable": unavailable},
+            {"ok": ok, "unavailable": unavailable, "skipped": skipped},
         )
         if ok == 0:
             raise StageError("no_specialist_available")
@@ -2039,7 +2060,7 @@ class OrchestrationService:
         return (
             status,
             ("some_specialists_unavailable" if unavailable else None),
-            {"ok": ok, "unavailable": unavailable},
+            {"ok": ok, "unavailable": unavailable, "skipped": skipped},
             {"enough_specialists": ok >= self._policy.limits.min_specialists_for_cross_review},
         )
 
@@ -2050,7 +2071,7 @@ class OrchestrationService:
             parsed = SpecialistArtifact.model_validate(art.payload)
             if parsed.status == "ok" and parsed.report is not None:
                 reports.append(parsed.report)
-            else:
+            elif parsed.status != "skipped":
                 down.append(parsed.agent_id)
         return reports, down
 

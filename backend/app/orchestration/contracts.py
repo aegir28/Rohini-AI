@@ -101,7 +101,7 @@ class ItemResult(WireModel):
     run_id: Id
     stage: Id
     item_id: Id
-    status: Literal["ok", "unavailable", "failed", "cancelled"]
+    status: Literal["ok", "unavailable", "failed", "cancelled", "skipped"]
     cached: bool
     code: str | None = None
 
@@ -210,7 +210,7 @@ class SpecialistArtifact(WireModel):
 
     schema_version: Literal["specialist_artifact.v1"]
     agent_id: SpecialistId
-    status: Literal["ok", "unavailable", "failed"]
+    status: Literal["ok", "unavailable", "failed", "skipped"]
     reason_code: str | None = None
     report: SpecialistReport | None = None
 
