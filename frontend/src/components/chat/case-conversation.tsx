@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, FlaskConical } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import { caseStatusLine, caseTitle } from "@/components/case/case-row";
 import { CaseTitleEditor } from "@/components/case/case-title-editor";
 import { DocumentList, type FileCheck } from "@/components/case/documents";
@@ -291,13 +291,15 @@ export function CaseConversation({ caseId }: { caseId: string }) {
             </AssistantMessage>
           )}
 
+          {/* The review starts by itself when the case is sent. This quiet line is only for a case that has not started
+              (no credits at the time, or reports added later). */}
           {stage.canReview && (
-            <AssistantMessage>
-              <p>I’m ready when you are. I’ll use what you’ve told me{documents.length > 0 ? " and your reports" : ""} to prepare a clear summary. Reports are optional, and you can add more later. It usually takes a few minutes.</p>
-              <Button size="lg" className="h-12 rounded-2xl px-6" onClick={review} disabled={busy}>
-                Review my case <ArrowRight aria-hidden data-icon="inline-end" />
-              </Button>
-            </AssistantMessage>
+            <p className="text-sm text-muted-foreground" data-testid="start-again">
+              This case has not been reviewed yet.{" "}
+              <button type="button" onClick={review} disabled={busy} className="font-medium text-primary underline underline-offset-4 disabled:opacity-60">
+                Start the review
+              </button>
+            </p>
           )}
 
           {stage.reviewing && (

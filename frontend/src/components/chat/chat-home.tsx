@@ -12,6 +12,7 @@ import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
 import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
 import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
+import { afterStart } from "@/features/credits/hooks";
 import { api, ApiError } from "@/lib/api";
 import { concernError, RED_FLAGS } from "@/lib/chat/intake";
 import { PersonChips } from "@/components/family/person-chips";
@@ -122,6 +123,14 @@ export function ChatHome() {
         setUploadProblems(problems);
         setPhase("uploadIssues");
         return;
+      }
+      // Sending is the start: the review begins by itself. If it cannot (no credits left, or the service is busy), the
+      // case still opens, and its page says so and offers to start it again.
+      try {
+        await api.startAnalysis(created.id);
+        afterStart();
+      } catch (e) {
+        afterStart(e);
       }
       router.push(`/cases/${created.id}`);
     } catch {
