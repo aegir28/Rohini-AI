@@ -35,7 +35,7 @@ Routed costs about **12%** of all-51; the Challenger adds roughly 1-2 points of 
 
 ## Verification
 
-Backend ruff, format and mypy clean (`mypy .`, tests included). Frontend `tsc`, `eslint` and `vitest` (659) pass. `scripts/repo_guards.py` ok. Full backend suite: see the result line below.
+Backend ruff, format and mypy clean (`mypy .`, tests included). Frontend `tsc`, `eslint` and `vitest` (659) pass. `scripts/repo_guards.py` ok. Full backend suite was not run here (left to CI); the files touched were tested individually. A claim-check false positive (digits inside names like `Marker10a`) was found by `test_live_blockers` and fixed.
 
 ## Needs a decision
 
