@@ -1,0 +1,15 @@
+# Security scans
+
+Workflow `security-scans` (PRs, `develop`, weekly): `pip-audit` on the locked backend dependencies, `npm audit` on the
+frontend production dependencies, `gitleaks` over the full git history. `trivy` on the backend image is not added yet.
+
+## Known and accepted (as of this change)
+`npm audit fix` applied (updated `@modelcontextprotocol/sdk`). Still open, 8 high + 1 moderate, none critical:
+- `next` bundles `postcss <= 8.5.22`: fixed only by a Next.js major upgrade (`npm audit fix --force`); build-time CSS
+  parsing, not reachable by request data. Revisit at the next Next.js upgrade.
+- `braces` / `micromatch` / `fast-glob` through `shadcn` and `@ts-morph`: a code-generation CLI used on a developer
+  machine, never shipped. Remove the CLI from `dependencies` into `devDependencies` when convenient.
+
+The CI step prints the high ones and fails only on critical, so a new critical advisory blocks a PR.
+`pip-audit` and `gitleaks` could not be run in the build sandbox (no network tooling); their first CI run may report
+findings that need triage.
