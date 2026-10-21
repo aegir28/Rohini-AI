@@ -924,8 +924,9 @@ class OrchestrationService:
         extractor: TextExtractor,
         image_label: str | None,
     ) -> ReadOutcome:
+        assert self._storage is not None  # a document is only read when storage is configured
         try:
-            data = await self._storage.read_object(  # type: ignore[union-attr]
+            data = await self._storage.read_object(
                 StoragePath(inputs.owner_user_id, inputs.case_id, uuid.UUID(doc.id)),
                 max_bytes=MAX_DOC_BYTES,
             )
@@ -2149,7 +2150,10 @@ class OrchestrationService:
                 return 0
             try:
                 async with gate:
-                    hits = await self._refs.retrieve(  # type: ignore[union-attr]
+                    assert (
+                        self._refs is not None
+                    )  # references are only retrieved when a retriever is configured
+                    hits = await self._refs.retrieve(
                         RetrievalQuery(
                             text=query,
                             k=SPECIALIST_KB_PASSAGES + 2,

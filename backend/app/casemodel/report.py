@@ -295,7 +295,9 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             nums = [re.search(r"\d+", v) for _, v in d.side_by_side[:2]]
             if len(nums) < 2 or not all(nums):
                 continue
-            params = {"a": nums[0].group(0), "b": nums[1].group(0)}  # type: ignore[union-attr]
+            first, second = nums[0], nums[1]
+            assert first is not None and second is not None  # `all(nums)` above
+            params = {"a": first.group(0), "b": second.group(0)}
         cand[d.rule_id] = (short(d.rule_id, **params), [d.id, *d.related], [])
     for g in case.gaps:
         if g.rule_id in ("R05", "R06") and g.rule_id not in cand:

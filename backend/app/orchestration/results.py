@@ -10,7 +10,7 @@ import logging
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 from pydantic import ValidationError
 
@@ -115,7 +115,9 @@ def parse_results(
                 case "synthesis":
                     out.synthesis = SynthesisArtifact.model_validate(payload).synthesis
                 case "questions":
-                    out.questions = [Question.model_validate(q) for q in payload.get("questions", [])]  # type: ignore[attr-defined]
+                    out.questions = [
+                        Question.model_validate(q) for q in cast(list[object], payload.get("questions", []))
+                    ]
                 case "report":
                     out.report = PatientReport.model_validate(payload)
                 case "journey":

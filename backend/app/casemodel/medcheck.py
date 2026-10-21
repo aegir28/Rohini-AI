@@ -9,6 +9,7 @@ registry/interactions.yaml); an item the registry does not know is silently skip
 
 import re
 from dataclasses import dataclass
+from typing import Any
 
 from app.casemodel import registries
 from app.casemodel.docmeta import demographics
@@ -32,7 +33,7 @@ class MedQuestion:
     impact: int = 3
 
 
-def _clin(key: str) -> dict:  # type: ignore[type-arg]
+def _clin(key: str) -> dict[str, Any]:
     c = registries.medicines()[key].get("clinical")
     return c if isinstance(c, dict) else {}
 
