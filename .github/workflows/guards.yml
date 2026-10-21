@@ -25,3 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/repo_guards.py
+      - name: Doc numbers match the registry
+        run: |
+          pip install pyyaml
+          python3 scripts/doc_numbers.py --check
