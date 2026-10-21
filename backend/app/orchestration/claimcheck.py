@@ -15,7 +15,8 @@ from app.evidence.contracts import EvidenceItem
 from app.orchestration.contracts import ClaimCheckArtifact
 from app.schemas.evidence import Claim
 
-_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# A measurement, not a digit inside a name: "vitamin B12", "COVID19" and "Marker10a" are not numbers.
+_NUMBER = re.compile(r"(?<![A-Za-z\d.])\d+(?:\.\d+)?(?![A-Za-z\d])")
 UNKNOWN_CITATION, NUMBER_NOT_IN_RECORD, CHALLENGED = "unknown_citation", "number_not_in_record", "challenged"
 
 

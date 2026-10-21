@@ -144,3 +144,8 @@ async def test_a_challenged_claim_is_removed_in_a_real_run(monkeypatch: pytest.M
     finally:
         monkeypatch.undo()
         get_settings.cache_clear()
+
+
+def test_digits_inside_a_name_are_not_measurements() -> None:
+    assert claimcheck._numbers("Vitamin B12 and Marker10a and COVID19 were discussed") == set()
+    assert claimcheck._numbers("HbA1c was 8.2 and glucose 126") == {"8.2", "126"}
