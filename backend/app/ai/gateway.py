@@ -16,6 +16,7 @@ Guarantees, each tested with the fake provider (tests/unit/test_ai_gateway.py):
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import time
@@ -54,6 +55,11 @@ logger = logging.getLogger("advisorai.ai")
 MAX_BACKOFF_S = 30.0
 # What one image costs the input budget, as a worst-case token estimate (a model bills an image by its size).
 IMAGE_TOKEN_ESTIMATE = 1600
+
+
+def prompt_cache_key(run_id: str | None) -> str | None:
+    """An opaque per-run key for the provider's prompt cache (one run's specialists share a long prefix)."""
+    return None if not run_id else "pc_" + hashlib.sha256(run_id.encode()).hexdigest()[:32]
 
 
 @dataclass(frozen=True, slots=True)
@@ -325,6 +331,7 @@ class AIGateway:
             timeout_s=self._config.request_timeout_s,
             images=request.images,
             reasoning_effort=effort,
+            cache_key=prompt_cache_key(request.context.run_id),
         )
         estimate_for_ambiguous: int | None = None
         try:

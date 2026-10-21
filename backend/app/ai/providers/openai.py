@@ -149,6 +149,8 @@ class OpenAIProvider:
             "max_output_tokens": request.max_output_tokens,
             "store": False,
         }
+        if request.cache_key:
+            payload["prompt_cache_key"] = request.cache_key
         effort = request.reasoning_effort or self._effort
         if effort and effort != "none":
             payload["reasoning"] = {"effort": effort}

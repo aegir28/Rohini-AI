@@ -36,6 +36,9 @@ class ModelRequest:
     reasoning_effort: str | None = None
     # Images for the user turn (a multimodal call). Empty for every text-only call.
     images: tuple[ImagePart, ...] = ()
+    # Groups the calls that share a long prompt prefix (one run's specialists) so the provider can route them
+    # to one prompt cache. An opaque hash, never a case or user id. None = no hint.
+    cache_key: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

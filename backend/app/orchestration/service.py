@@ -106,6 +106,7 @@ from app.orchestration.contracts import (
     VerificationArtifact,
     VerificationModelOutput,
 )
+from app.orchestration.extraction_cache import ExtractionCache, extraction_key
 from app.orchestration.journey import JourneyInputs, build_journey
 from app.orchestration.journey_models import JourneyAnalysis
 from app.orchestration.medication_shape import NO_MEDICINES_LIMITATION as NO_MEDICINES_LIMITATION
@@ -331,6 +332,8 @@ class OrchestrationService:
             # A trigger on a signal nobody produces would silently never select its specialist.
             raise ValueError(f"agent_signal_unknown: {', '.join(unknown)}")
         self._text = text_extractor or PypdfTextExtractor()
+        # Fact extraction by content hash: an unchanged document makes no extraction call (see extraction_cache.py).
+        self._extraction_cache: ExtractionCache[FactsModelOutput] = ExtractionCache()
         self._refs, self._embedder, self._library_version = reference_retriever, embedder, library_version
         self._wf = workflows
         self._handlers: dict[str, Handler] = {
@@ -1153,7 +1156,7 @@ class OrchestrationService:
         prompt = load("fact_extraction", 4)
         gate = asyncio.Semaphore(MAX_PARALLEL_EXTRACTIONS)
 
-        async def one(art: Any) -> tuple[int, int]:
+        async def one(art: Any) -> tuple[int, int, int]:
             async with gate:
                 return await self._extract_document(run, art, prompt.text)
 
@@ -1163,13 +1166,13 @@ class OrchestrationService:
             if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is None
         ]
         counts = await asyncio.gather(*(one(a) for a in pending))
-        total, dropped = sum(c[0] for c in counts), sum(c[1] for c in counts)
+        total, dropped, hits = sum(c[0] for c in counts), sum(c[1] for c in counts), sum(c[2] for c in counts)
         if total == 0 and not await self._store.list_artifacts(run.id, FACTS_ARTIFACT):
             raise StageError("no_facts_extracted")
-        return "ok", None, {"facts": total, "dropped_unverified": dropped}, {}
+        return "ok", None, {"facts": total, "dropped_unverified": dropped, "extraction_cache_hits": hits}, {}
 
-    async def _extract_document(self, run: RunRecord, art: Any, prompt_text: str) -> tuple[int, int]:
-        """Extract and verify the facts of ONE document; returns (kept, dropped_unverified)."""
+    async def _extract_document(self, run: RunRecord, art: Any, prompt_text: str) -> tuple[int, int, int]:
+        """Extract and verify the facts of ONE document; returns (kept, dropped_unverified, cache_hit 0/1)."""
         text = DocumentText.model_validate(art.payload)
         # An analysed image: its observations are already structured and quoted from page 1 (no second model
         # call); only the pages after it (OCR or a transcription of a photographed report) go to extraction.
@@ -1189,19 +1192,25 @@ class OrchestrationService:
             await self._store.put_artifact(
                 run.id, FACTS_ARTIFACT, art.key, "extraction_batch.v1", "ok", _dump(kept)
             )
-            return len(kept.facts), len(batch.facts) - len(kept.facts)
-        result = await self._gw.invoke(
-            GatewayRequest(
-                schema=FactsModelOutput,
-                system=prompt_text,
-                segments=[PromptSegment(body, "free_text")],
-                task="extraction",
-                max_output_tokens=3000,
-                context=self._ctx(run, "fact_extraction", "docintel.facts"),
+            return len(kept.facts), len(batch.facts) - len(kept.facts), 0
+        cache_key = extraction_key(prompt_text, FactsModelOutput.__name__, body)
+        output = self._extraction_cache.get(cache_key)
+        hit = output is not None
+        if output is None:
+            result = await self._gw.invoke(
+                GatewayRequest(
+                    schema=FactsModelOutput,
+                    system=prompt_text,
+                    segments=[PromptSegment(body, "free_text")],
+                    task="extraction",
+                    max_output_tokens=3000,
+                    context=self._ctx(run, "fact_extraction", "docintel.facts"),
+                )
             )
-        )
+            output = result.output
+            self._extraction_cache.put(cache_key, output)
         facts: list[ExtractedFact] = list(seeded)
-        for n, f in enumerate(result.output.facts, start=len(seeded) + 1):
+        for n, f in enumerate(output.facts, start=len(seeded) + 1):
             raw: dict[str, Any] = {
                 "id": f"f_{art.key[:8]}_{n}",
                 "doc_id": art.key,
@@ -1240,7 +1249,7 @@ class OrchestrationService:
                 "relabelled": relabelled,
             },
         )
-        return len(kept.facts), len(batch.facts) - len(kept.facts)
+        return len(kept.facts), len(batch.facts) - len(kept.facts), 1 if hit else 0
 
     async def _facts_not_verified(self, run: RunRecord) -> int:
         """How many details the model read from the person's documents that failed the exact-quote check and so
