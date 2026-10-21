@@ -337,6 +337,8 @@ class InMemoryOrchestrationStore:
         self, run_id: uuid.UUID, status: str, failure: dict[str, str] | None, warnings: list[str]
     ) -> None:
         run = self.runs[run_id]
+        if run.record.status not in ("queued", "running"):
+            return  # a run ends once: a late second finisher (a stalled worker, a watchdog) changes nothing
         self._set(run_id, status=status)
         run.failure, run.warnings = failure, list(warnings)
 
@@ -702,13 +704,16 @@ class PostgresOrchestrationStore:
         self, run_id: uuid.UUID, status: str, failure: dict[str, str] | None, warnings: list[str]
     ) -> None:
         async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
-            await conn.execute(
+            result = await conn.execute(
                 text(
                     "update public.workflow_runs set status = :s, failure = cast(:f as jsonb), warnings = :w,"
-                    " finished_at = now(), progress = case when :s = 'failed' then progress else 1 end where id = :r"
+                    " finished_at = now(), progress = case when :s = 'failed' then progress else 1 end"
+                    " where id = :r and status in ('queued', 'running')"  # a run ends once
                 ),
                 {"r": run_id, "s": status, "f": json.dumps(failure) if failure else None, "w": warnings},
             )
+        if result.rowcount != 1:
+            return  # already ended by someone else: neither its status nor its credit is touched again
         if status == "failed" and self._on_failed is not None:
             try:
                 await self._on_failed(run_id)
