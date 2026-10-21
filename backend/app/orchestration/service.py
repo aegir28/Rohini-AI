@@ -2275,7 +2275,8 @@ class OrchestrationService:
 
         async def skip(code: str) -> Outcome:
             art = ChallengerArtifact(schema_version="challenger.v1", status="skipped", reason_code=code)
-            await self._save(run, "challenger", art, "challenger.v1", status="skipped")
+            # the artifact table allows ok|unavailable|failed; "skipped" is the payload status
+            await self._save(run, "challenger", art, "challenger.v1", status="unavailable")
             return "skipped", code, {}, {}
 
         if not get_settings().challenger_enabled:

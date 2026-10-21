@@ -107,6 +107,8 @@ async def test_the_stage_is_skipped_by_default_with_no_model_call() -> None:
     await drive(rig)
     got = await _artifact(rig)
     assert got["status"] == "skipped" and got["reason_code"] == "challenger_disabled"
+    row = await rig.store.get_artifact(rig.run_id, "challenger")
+    assert row is not None and row.status in {"ok", "unavailable", "failed"}  # the table's check constraint
     assert not _challenger_requests(rig)
 
 
