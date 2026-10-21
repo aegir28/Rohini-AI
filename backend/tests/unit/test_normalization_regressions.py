@@ -483,4 +483,8 @@ async def test_the_pipeline_uses_the_new_prompt_and_drops_overlong_and_unsupport
     stage = await rig.store.get_artifact(rig.run_id, "stage", "fact_extraction")
     # 2 dropped from the document; the scripted model also answers for the person's own description (a second page
     # to read) with the same four facts, and none of them can be quoted from it, so all four are dropped as well.
-    assert stage is not None and stage.payload["counts"] == {"facts": 2, "dropped_unverified": 6}
+    assert stage is not None and stage.payload["counts"] == {
+        "facts": 2,
+        "dropped_unverified": 6,
+        "extraction_cache_hits": 0,
+    }

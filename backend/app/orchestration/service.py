@@ -67,6 +67,7 @@ from app.evidence import kb_scopes
 from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
 from app.evidence.embedding import Embedder
 from app.orchestration import (
+    challenger,
     comparison,
     crossreview,
     image_evidence,
@@ -84,6 +85,8 @@ from app.orchestration.context import build_case_context, record_text
 from app.orchestration.contracts import (
     BeginResult,
     CaseContext,
+    ChallengerArtifact,
+    ChallengerModelOutput,
     ComparisonModelOutput,
     DocumentBrief,
     FactsModelOutput,
@@ -348,6 +351,7 @@ class OrchestrationService:
             "specialist_collect": Handler(single=_plain(self._collect)),
             "evidence_retrieval": Handler(single=_plain(self._evidence_retrieval)),
             "evidence_verification": Handler(single=_plain(self._verification)),
+            "challenger": Handler(single=_plain(self._challenger)),
             "cross_review": Handler(single=_plain(self._cross_review)),
             "interim_assessment": Handler(single=_plain(self._interim_assessment)),
             "interim_review": Handler(single=_plain(self._interim_review)),
@@ -2262,6 +2266,57 @@ class OrchestrationService:
         except GatewayError:
             return claims  # the deterministic floor stands
         return verification.apply_model_results(claims, result.output.results)
+
+    async def _challenger(self, run: RunRecord) -> Outcome:
+        """An independent second read of the claims against the record, on its own model. Opt-in; never
+        shares the specialists' model; advisory (a failure here never fails the run)."""
+
+        async def skip(code: str) -> Outcome:
+            art = ChallengerArtifact(schema_version="challenger.v1", status="skipped", reason_code=code)
+            await self._save(run, "challenger", art, "challenger.v1", status="skipped")
+            return "skipped", code, {}, {}
+
+        if not get_settings().challenger_enabled:
+            return await skip("challenger_disabled")
+        mine = self._gw.model_id_for("challenge")
+        if mine is None or not self._gw.task_is_configured("challenge"):
+            return await skip("challenger_model_not_configured")
+        if mine == self._gw.model_id_for("specialist"):
+            return await skip("challenger_same_model")  # independence is the point: never reuse it
+        ctx = await self._load(run, "case_context", CaseContext)
+        ver = await self._load(run, "verification", VerificationArtifact)
+        try:
+            result = await self._gw.invoke(
+                GatewayRequest(
+                    schema=ChallengerModelOutput,
+                    system=load("challenger").text,
+                    segments=[
+                        PromptSegment(challenger.build_body(ver.claims, ctx.evidence_index), "free_text")
+                    ],
+                    task="challenge",
+                    context=self._ctx(run, "challenger", "challenger.findings"),
+                )
+            )
+        except GatewayError as exc:
+            return await skip(f"challenger_{exc}")
+        checked = challenger.validate(result.output, ver.claims, ctx.evidence_index)
+        art = ChallengerArtifact(
+            schema_version="challenger.v1",
+            status="ok",
+            model_role="challenger",
+            findings=checked.findings,
+            returned=checked.returned,
+            dropped_uncited=checked.dropped_uncited,
+            dropped_unsafe=checked.dropped_unsafe,
+        )
+        await self._save(run, "challenger", art, "challenger.v1")
+        counts = {
+            "returned": checked.returned,
+            "kept": len(checked.findings),
+            "dropped_uncited": checked.dropped_uncited,
+            "dropped_unsafe": checked.dropped_unsafe,
+        }
+        return "ok", None, counts, {}
 
     async def _cross_review(self, run: RunRecord) -> Outcome:
         ctx = await self._load(run, "case_context", CaseContext)

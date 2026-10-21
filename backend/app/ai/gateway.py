@@ -183,6 +183,14 @@ class AIGateway:
     def provider_name(self) -> str:
         return self._default_provider
 
+    def task_is_configured(self, task: str) -> bool:
+        return self._registry.has_chain(task)
+
+    def model_id_for(self, task: str, tier: int = 1) -> str | None:
+        """The first model the registry would use for `task`, or None when none is configured."""
+        found = self._registry.candidates(task, self._default_provider, tier)
+        return found[0].spec.id if found else None
+
     def _plan(self, request: GatewayRequest[Any]) -> list[Candidate]:
         """Candidates for this call, after the registry, provider availability and the privacy policy."""
         if request.images and self._config.data_mode != "synthetic_only":

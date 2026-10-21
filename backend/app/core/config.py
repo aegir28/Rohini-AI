@@ -151,6 +151,13 @@ class Settings(BaseSettings):
     llm_model_specialist: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_SPECIALIST", "ADVISORAI_LLM_MODEL_SPECIALIST")
     )
+    llm_model_challenger: str | None = Field(
+        default=None, validation_alias=AliasChoices("LLM_MODEL_CHALLENGER", "ADVISORAI_LLM_MODEL_CHALLENGER")
+    )
+    # The Challenger stage is opt-in: it needs its own model, different from the specialists'.
+    challenger_enabled: bool = Field(
+        default=False, validation_alias=AliasChoices("CHALLENGER_ENABLED", "ADVISORAI_CHALLENGER_ENABLED")
+    )
     llm_model_router: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_ROUTER", "ADVISORAI_LLM_MODEL_ROUTER")
     )

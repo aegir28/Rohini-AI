@@ -69,6 +69,7 @@ def build_gateway(
             "VISION": settings.llm_model_vision,
             "SPECIALIST": settings.llm_model_specialist,
             "ROUTER": settings.llm_model_router,
+            "CHALLENGER": settings.llm_model_challenger,
         },
         settings.ai_provider,
     )
