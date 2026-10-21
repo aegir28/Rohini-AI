@@ -9,6 +9,9 @@ import pytest
 
 # Charging is covered by its own tests; every other test starts analyses freely.
 os.environ.setdefault("ADVISORAI_CREDITS_ENABLED", "false")
+os.environ.setdefault(
+    "ADVISORAI_RATE_LIMITS_ENABLED", "false"
+)  # tests that need limits build the middleware themselves
 # Older tests describe the registry policy (all enabled specialists); the routed default has its own tests.
 os.environ.setdefault("SEVOAI_SPECIALIST_PLAN", "policy")
 os.environ.setdefault("SPECIALIST_SKIP_NO_SIGNAL", "false")

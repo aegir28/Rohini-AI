@@ -40,6 +40,7 @@ from app.chat.service import ChatService
 from app.core.config import API_PREFIX, Settings, get_settings
 from app.core.errors import ErrorBoundaryMiddleware, register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.ratelimit import RateLimitMiddleware
 from app.core.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
 from app.core.security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from app.credits.ledger import CreditLedger
@@ -299,6 +300,7 @@ def create_app(
     )
 
     app.add_middleware(ErrorBoundaryMiddleware)
+    app.add_middleware(RateLimitMiddleware, enabled=settings.rate_limits_enabled)
     app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.environment == "production")
     app.add_middleware(

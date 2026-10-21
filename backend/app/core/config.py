@@ -196,6 +196,10 @@ class Settings(BaseSettings):
     # `credit_price_inr`
     # rupees when bought through Razorpay; without the Razorpay keys the buy endpoints answer "not available".
     credits_enabled: bool = True
+    # Per-caller rate limits on uploads, chat, payments, analyses and failed sign-ins (app/core/ratelimit.py).
+    rate_limits_enabled: bool = Field(
+        default=True, validation_alias=AliasChoices("RATE_LIMITS_ENABLED", "ADVISORAI_RATE_LIMITS_ENABLED")
+    )
     credits_per_analysis: int = Field(default=1, ge=1, le=10)
     credit_price_inr: int = Field(default=50, ge=1, le=100000)
     max_credits_per_order: int = Field(default=20, ge=1, le=100)
