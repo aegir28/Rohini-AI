@@ -41,7 +41,7 @@ async def _rig() -> Rig:
     )
     counter.artifacts = rig.store.artifacts
     rig.service._store = counter
-    rig.store = counter  # type: ignore[assignment]
+    rig.store = counter
     return rig
 
 
@@ -51,7 +51,7 @@ async def test_a_total_provider_outage_ends_the_run_in_a_final_state_once() -> N
     async def down(request: ModelRequest) -> object:
         raise ProviderUnavailableError()
 
-    rig.provider.complete = down  # type: ignore[method-assign]
+    rig.provider.complete = down  # type: ignore[method-assign, assignment]
     runner = LocalRunner(rig.service, rig.store, RunnerConfig(hard_deadline_seconds=30.0))
     await runner.start(rig.run_id)
     await runner.wait(rig.run_id)
