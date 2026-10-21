@@ -68,6 +68,7 @@ from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
 from app.evidence.embedding import Embedder
 from app.orchestration import (
     challenger,
+    claimcheck,
     comparison,
     crossreview,
     image_evidence,
@@ -87,6 +88,7 @@ from app.orchestration.contracts import (
     CaseContext,
     ChallengerArtifact,
     ChallengerModelOutput,
+    ClaimCheckArtifact,
     ComparisonModelOutput,
     DocumentBrief,
     FactsModelOutput,
@@ -2318,6 +2320,37 @@ class OrchestrationService:
         }
         return "ok", None, counts, {}
 
+    async def _run_claim_check(self, run: RunRecord, ctx: CaseContext) -> ClaimCheckArtifact:
+        """The last independent look at the claims (see claimcheck). Stored once; a re-run reads the stored verdict."""
+        stored = await self._store.get_artifact(run.id, "claim_check")
+        if stored is not None:
+            return ClaimCheckArtifact.model_validate(stored.payload)
+        ver = await self._load(run, "verification", VerificationArtifact)
+        ch = await self._store.get_artifact(run.id, "challenger")
+        challenged = (
+            {
+                str(f["claim_id"])
+                for f in ch.payload.get("findings", [])
+                if f.get("kind") == "unsupported_claim" and f.get("claim_id")
+            }
+            if ch is not None and ch.payload.get("status") == "ok"
+            else set()
+        )
+        result = claimcheck.check(
+            ver.claims, ctx.evidence_index, challenged, await self._reference_source_ids(run)
+        )
+        await self._save(run, "claim_check", result, "claim_check.v1")
+        return result
+
+    async def _checked_verification(self, run: RunRecord) -> VerificationArtifact:
+        ver = await self._load(run, "verification", VerificationArtifact)
+        stored = await self._store.get_artifact(run.id, "claim_check")
+        if stored is None:
+            return ver
+        return ver.model_copy(
+            update={"claims": claimcheck.apply(ver.claims, ClaimCheckArtifact.model_validate(stored.payload))}
+        )
+
     async def _cross_review(self, run: RunRecord) -> Outcome:
         ctx = await self._load(run, "case_context", CaseContext)
         reports, _ = await self._reports(run)
@@ -2616,7 +2649,7 @@ class OrchestrationService:
         the report stage always agree)."""
         ctx = await self._load(run, "case_context", CaseContext)
         syn = await self._load(run, "synthesis", SynthesisArtifact)
-        ver = await self._load(run, "verification", VerificationArtifact)
+        ver = await self._checked_verification(run)
         reports, down = await self._reports(run)
         cross_art = await self._store.get_artifact(run.id, "cross_review")
         images = await self._images(run)
@@ -2692,7 +2725,8 @@ class OrchestrationService:
     async def _final_report(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         ctx = await self._load(run, "case_context", CaseContext)
         syn = await self._load(run, "synthesis", SynthesisArtifact)
-        ver = await self._load(run, "verification", VerificationArtifact)
+        await self._run_claim_check(run, ctx)
+        ver = await self._checked_verification(run)
         q_art = await self._store.get_artifact(run.id, "questions")
         qs = [Question.model_validate(q) for q in (q_art.payload["questions"] if q_art else [])]
         reports, down = await self._reports(run)

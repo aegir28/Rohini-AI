@@ -351,6 +351,15 @@ class ChallengerArtifact(WireModel):
     dropped_unsafe: int = 0
 
 
+class ClaimCheckArtifact(WireModel):
+    """The final claim check's verdict: which surviving claims it removed, and why (counts by reason)."""
+
+    schema_version: Literal["claim_check.v1"]
+    checked: int
+    removed: dict[str, str] = Field(default_factory=dict)  # claim id -> reason code
+    by_reason: dict[str, int] = Field(default_factory=dict)
+
+
 class VerificationModelResult(WireModel):
     claim_id: Id
     status: VerificationStatus

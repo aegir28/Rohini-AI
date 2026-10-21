@@ -15,8 +15,10 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.docintel.timeline import TimelineEvent as EvidenceEvent
+from app.orchestration import claimcheck
 from app.orchestration.contracts import (
     CaseContext,
+    ClaimCheckArtifact,
     RoutingArtifact,
     SpecialistArtifact,
     SynthesisArtifact,
@@ -42,7 +44,7 @@ logger = logging.getLogger("advisorai.results")
 KINDS_FOR = {
     "timeline": {"case_context"},
     "perspectives": {"routing_plan", "specialist"},
-    "evidence": {"verification"},
+    "evidence": {"verification", "claim_check"},
     "cross-review": {"cross_review"},
     "synthesis": {"synthesis"},
     "questions": {"questions"},
@@ -53,6 +55,7 @@ KINDS_FOR = {
         "case_context",
         "specialist",
         "verification",
+        "claim_check",
         "cross_review",
         "synthesis",
         "questions",
@@ -71,6 +74,7 @@ class RunResults:
     routing: RoutingPlan | None = None
     reports: list[SpecialistReport] = field(default_factory=list)
     claims: list[Claim] = field(default_factory=list)
+    claim_check: ClaimCheckArtifact | None = None
     cross: CrossReviewData | None = None
     synthesis: Synthesis | None = None
     questions: list[Question] = field(default_factory=list)
@@ -102,7 +106,10 @@ def parse_results(
                     if art.report is not None:
                         out.reports.append(art.report)
                 case "verification":
-                    out.claims = VerificationArtifact.model_validate(payload).claims
+                    claims = VerificationArtifact.model_validate(payload).claims
+                    out.claims = claimcheck.apply(claims, out.claim_check) if out.claim_check else claims
+                case "claim_check":  # sorts before "verification", so it is known when the claims are read
+                    out.claim_check = ClaimCheckArtifact.model_validate(payload)
                 case "cross_review":
                     out.cross = CrossReviewData.model_validate(payload)
                 case "synthesis":
