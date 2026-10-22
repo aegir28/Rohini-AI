@@ -23,6 +23,7 @@ from app.casemodel import (
     sections,
 )
 from app.casemodel.advice import Advice, Suggestion, build_advice
+from app.casemodel.dates import day_month
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
 from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
@@ -338,7 +339,9 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             [nm],
         )
     if adv.day_of_illness and adv.onset:
-        line = f"Today is day {adv.day_of_illness} of your illness (it started around {adv.onset.strftime('%-d %b')})."
+        line = (
+            f"Today is day {adv.day_of_illness} of your illness (it started around {day_month(adv.onset)})."
+        )
         cand["DAY"] = ({"en": line, "simple": line, "hi": line, "hinglish": line}, adv.onset_evidence, [])
     meds = [m for m in case.medications if m.name != "UNREADABLE" and m.has_prescription]
     if meds:

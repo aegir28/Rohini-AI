@@ -26,6 +26,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.casemodel import medcheck, quality
 from app.casemodel.advice import Advice, build_advice
+from app.casemodel.dates import day_month_year
 from app.casemodel.entities import CaseModel, Discrepancy, Gap
 from app.casemodel.labs import display_name
 from app.casemodel.packs import RulePack, select
@@ -73,7 +74,7 @@ def _label(text: str) -> str:
 
 def _fmt(iso: str | None) -> str:
     try:
-        return date.fromisoformat(iso).strftime("%-d %b %Y") if iso else ""
+        return day_month_year(date.fromisoformat(iso)) if iso else ""
     except ValueError:
         return iso or ""
 

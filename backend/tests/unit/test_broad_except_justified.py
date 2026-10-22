@@ -10,7 +10,7 @@ APP = Path(__file__).resolve().parents[2] / "app"
 def test_every_broad_except_has_a_reason() -> None:
     bare: list[str] = []
     for path in sorted(APP.rglob("*.py")):
-        lines = path.read_text().splitlines()
+        lines = path.read_text(encoding="utf-8").splitlines()
         for i, line in enumerate(lines):
             if re.match(r"\s*except Exception\b", line):
                 here, above = line.split("#", 1)[1] if "#" in line else "", lines[i - 1].strip()
