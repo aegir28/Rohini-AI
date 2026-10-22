@@ -272,7 +272,8 @@ async def test_a_slow_item_that_finishes_while_collect_waits_is_used_and_never_r
     gate.set()
     item_result, stage_result = await late, await collect
     assert item_result.status == "ok" and stage_result.status == "ok" and stage_result.code is None
-    assert stage_result.counts == {"ok": 51, "unavailable": 0}
+    assert stage_result.counts == {"ok": 51, "unavailable": 0, "skipped": 0}
+    assert stage_result.counts["skipped"] == 0  # nothing was skipped for lack of signal in this scenario
     art = (await artifacts(state))[TARGET]
     assert art.status == "ok" and art.reason_code is None and art.report is not None
     assert art.report.specialist == TARGET and art.report.name == dict(EXPECTED)[TARGET]
