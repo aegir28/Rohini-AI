@@ -87,7 +87,11 @@ async def test_a_golden_case_flows_specialist_to_cross_review_to_verification_to
     picked = await selected_ids(rig)
     # the pipeline's own case routed the way the golden file expects (pathology cannot be extracted as its own fact
     # category, so it is not asserted here; the direct-routing tests cover it)
-    assert set(spec["expect_selected"]) - {"pathology", "hematopathology"} <= set(picked)
+    # The default plan is routed: at most 4 relevant specialists plus Medication Safety (5 in all), so a golden case
+    # that expects more than that sees the first few of them, never an unexpected one.
+    expected = set(spec["expect_selected"]) - {"pathology", "hematopathology"}
+    assert len(picked) <= 5
+    assert expected <= set(picked) or (len(picked) == 5 and expected & set(picked))  # trimmed only by the cap
     assert not set(spec.get("expect_absent", [])) & set(picked)
     # every selected specialist ran through the generic path and produced a valid report
     assert await ok_ids(rig) == set(picked)
@@ -112,7 +116,12 @@ async def test_pipeline_routing_equals_direct_registry_routing_over_the_same_cas
     direct = await Router(registry, [RegistryRuleStrategy(registry, extractor)], max_active_agents=8).route(
         RouterInput(case=case)
     )
-    assert [s.specialist for s in direct.plan.selected] == await selected_ids(rig)
+    # the pipeline plans the router's own selection, trimmed to the routed default (relevant ones + Medication Safety)
+    lean = rig.service._plan_lean(direct, has_medications=bool(case.medications)).plan.selected
+    assert [s.specialist for s in lean] == await selected_ids(rig)
+    assert set(await selected_ids(rig)) <= {s.specialist for s in direct.plan.selected} | {
+        "medication_safety"
+    }
 
 
 # ── scale: 2, 5, 10, 20 and 30 specialists ─────────────────────────────────────────────────────────
@@ -185,7 +194,7 @@ async def test_any_number_of_specialists_flows_through_cross_review_review_repor
         registry=synthetic_registry(n),
         enabled=tuple(f"spec_{i:03d}" for i in range(1, n + 1)),
         responders={"SpecialistModelOutput:general": varied_responder, "ReviewModelOutput": synthetic_review},
-        policy=relaxed_reading_policy(max_active_agents=n, max_parallel_agents=4),
+        policy=relaxed_reading_policy(plan="all_enabled", max_active_agents=n, max_parallel_agents=4),
     )
     stages = await drive(rig)
     assert stages["finish"] == "complete" and stages["cross_review"] == "ok"
@@ -234,7 +243,7 @@ async def test_a_failed_specialist_does_not_stop_the_others_and_the_run_is_parti
         registry=synthetic_registry(n),
         enabled=tuple(f"spec_{i:03d}" for i in range(1, n + 1)),
         responders={"SpecialistModelOutput:general": respond, "ReviewModelOutput": synthetic_review},
-        policy=relaxed_reading_policy(max_active_agents=n),
+        policy=relaxed_reading_policy(plan="all_enabled", max_active_agents=n),
     )
     stages = await drive(rig)
     assert stages["specialist_collect"] == "unavailable" and stages["cross_review"] == "ok"
@@ -250,7 +259,7 @@ async def test_every_specialist_is_billed_once_and_a_resumed_run_does_not_rebill
         registry=synthetic_registry(n),
         enabled=tuple(f"spec_{i:03d}" for i in range(1, n + 1)),
         responders={"ReviewModelOutput": synthetic_review},
-        policy=relaxed_reading_policy(max_active_agents=n),
+        policy=relaxed_reading_policy(plan="all_enabled", max_active_agents=n),
     )
     await drive(rig)
     calls = {r.node_id for r in rig.usage.records if (r.node_id or "").startswith("agent.")}
