@@ -126,7 +126,7 @@ async def test_collect_cannot_declare_an_item_not_run_while_its_result_is_being_
     release.set()
     await item
     stage = await collect
-    assert stage.status == "ok" and stage.counts == {"ok": 51, "unavailable": 0}
+    assert stage.status == "ok" and stage.counts == {"ok": 51, "unavailable": 0, "skipped": 0}
     art = (await artifacts(state))[TARGET]
     assert art.status == "ok" and art.reason_code is None, "the real result, never `not_run`"
 
