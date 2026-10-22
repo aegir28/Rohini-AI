@@ -135,9 +135,9 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("SEVOAI_SPECIALIST_PLAN", "ADVISORAI_SEVOAI_SPECIALIST_PLAN"),
     )
     # A specialist the case's signals do not point to is skipped BEFORE its model call (reason recorded).
-    specialist_skip_no_signal: bool = Field(
+    specialist_signal_gate: bool = Field(
         default=True,
-        validation_alias=AliasChoices("SPECIALIST_SKIP_NO_SIGNAL", "ADVISORAI_SPECIALIST_SKIP_NO_SIGNAL"),
+        validation_alias=AliasChoices("SPECIALIST_SIGNAL_GATE", "ADVISORAI_SPECIALIST_SIGNAL_GATE"),
     )
     llm_model_final: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_FINAL", "ADVISORAI_LLM_MODEL_FINAL")

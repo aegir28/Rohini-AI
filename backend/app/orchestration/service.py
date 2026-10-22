@@ -1538,7 +1538,7 @@ class OrchestrationService:
         # the collect stage waits on this set, so it can never find the artifact missing while the save is pending.
         self._inflight.add(key)
         try:
-            if get_settings().specialist_skip_no_signal and not self._is_relevant(selected):
+            if get_settings().specialist_signal_gate and not self._is_relevant(selected):
                 # Nothing in this case points to this specialist: no model call, and the reason is recorded.
                 outcome = self._unavailable(agent_id, NO_SIGNAL_CODE, status="skipped")
             elif budget and started - fanout_started > budget and not self._is_relevant(selected):

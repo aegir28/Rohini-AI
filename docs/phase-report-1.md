@@ -7,7 +7,7 @@ Branch `feat/hardening-phase-1` (off `develop`). Seven commits-worth of work, on
 | # | Change | Where | Default |
 |---|---|---|---|
 | 1 | Routed specialist plan: relevant specialists (max 4) + Medication Safety, hard cap 5, nobody padded in | `orchestration/service.py` `_plan_lean`; `SEVOAI_SPECIALIST_PLAN` | **routed** (was all enabled) |
-| 2 | A specialist the case's signals do not point to is skipped *before* its model call; status `skipped`, reason `no_relevant_signal`, shown as "not run", never as a failure | `_specialist_item`; `SPECIALIST_SKIP_NO_SIGNAL` | on |
+| 2 | A specialist the case's signals do not point to is skipped *before* its model call; status `skipped`, reason `no_relevant_signal`, shown as "not run", never as a failure | `_specialist_item`; `SPECIALIST_SIGNAL_GATE` | on |
 | 3 | Prompt cache: shared case prefix first, specialist part last, one per-run `prompt_cache_key`; extraction cached by SHA-256 of prompt+schema+document text (an unchanged file makes no extraction call; ids and quote checks still run on every use) | `ai/gateway.py`, `providers/openai.py`, `extraction_cache.py` | on |
 | 4 | Cost ledger per run and stage; `GET /admin/costs/runs`, `GET /admin/runs/{id}/cost` (admin only, numbers only, migration `20261101000001`); regression test fails if a reference run costs >15% more than `tests/fixtures/cost_baseline.json` | `ai/costledger.py` | n/a |
 | 5 | Challenger stage: an independent second reader on its own model (`LLM_MODEL_CHALLENGER`); findings kept only with a real evidence id (and a real claim id for `unsupported_claim`) and passing the output lint; dropped ones are counted | `orchestration/challenger.py`, prompt `challenger_v1` | **off** (`CHALLENGER_ENABLED`) |

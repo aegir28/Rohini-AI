@@ -57,7 +57,7 @@ def _challenger_answer(request: Any) -> str:
 
 def _env(plan: str, skip: bool, challenger: bool) -> None:
     os.environ["SEVOAI_SPECIALIST_PLAN"] = plan
-    os.environ["SPECIALIST_SKIP_NO_SIGNAL"] = "true" if skip else "false"
+    os.environ["SPECIALIST_SIGNAL_GATE"] = "true" if skip else "false"
     os.environ["CHALLENGER_ENABLED"] = "true" if challenger else "false"
     get_settings.cache_clear()
 

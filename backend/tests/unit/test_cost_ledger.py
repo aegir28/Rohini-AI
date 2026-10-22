@@ -56,13 +56,13 @@ def test_an_unpriced_model_is_counted_not_charged_as_zero_silently() -> None:
 async def _reference_run() -> dict[str, object]:
     """The routed plan on the golden synthetic case, with every model call scripted (no network)."""
     os.environ["SEVOAI_SPECIALIST_PLAN"] = "routed"
-    os.environ["SPECIALIST_SKIP_NO_SIGNAL"] = "true"
+    os.environ["SPECIALIST_SIGNAL_GATE"] = "true"
     get_settings.cache_clear()
     try:
         rig, _ = await run_case(golden_case())
     finally:
         os.environ["SEVOAI_SPECIALIST_PLAN"] = "policy"
-        os.environ["SPECIALIST_SKIP_NO_SIGNAL"] = "false"
+        os.environ["SPECIALIST_SIGNAL_GATE"] = "false"
         get_settings.cache_clear()
     costs = run_costs(rig.usage.records)
     assert len(costs) == 1

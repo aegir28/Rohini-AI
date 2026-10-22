@@ -20,7 +20,7 @@ async def test_the_ablation_compares_four_configurations(monkeypatch: pytest.Mon
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    for name in ("SEVOAI_SPECIALIST_PLAN", "SPECIALIST_SKIP_NO_SIGNAL", "CHALLENGER_ENABLED"):
+    for name in ("SEVOAI_SPECIALIST_PLAN", "SPECIALIST_SIGNAL_GATE", "CHALLENGER_ENABLED"):
         monkeypatch.setenv(name, "x")  # restored on exit; the script sets its own values
     from app.core.config import get_settings
 

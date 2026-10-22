@@ -48,10 +48,10 @@ def decision(ids: list[str]) -> RoutingDecision:
 
 
 def test_the_defaults_are_routed_and_skip_without_signal(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("SEVOAI_SPECIALIST_PLAN", "SPECIALIST_SKIP_NO_SIGNAL"):
+    for name in ("SEVOAI_SPECIALIST_PLAN", "SPECIALIST_SIGNAL_GATE"):
         monkeypatch.delenv(name, raising=False)
     s = Settings(environment="test", _env_file=None)
-    assert s.sevoai_specialist_plan == "routed" and s.specialist_skip_no_signal is True
+    assert s.sevoai_specialist_plan == "routed" and s.specialist_signal_gate is True
 
 
 def test_all_enabled_is_still_selectable_by_setting(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -87,7 +87,7 @@ async def test_a_specialist_nothing_points_to_makes_no_model_call(monkeypatch: p
     """All-enabled planning with skipping on: the case's signals pick who is consulted; the rest are recorded as
     skipped (no_relevant_signal) and cost no model call."""
     monkeypatch.setenv("SEVOAI_SPECIALIST_PLAN", "all_enabled")
-    monkeypatch.setenv("SPECIALIST_SKIP_NO_SIGNAL", "true")
+    monkeypatch.setenv("SPECIALIST_SIGNAL_GATE", "true")
     get_settings.cache_clear()
     try:
         rig, _ = await run_case(golden_case())
@@ -118,7 +118,7 @@ async def test_a_specialist_nothing_points_to_makes_no_model_call(monkeypatch: p
 
 async def test_with_skipping_off_every_enabled_specialist_still_runs(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SEVOAI_SPECIALIST_PLAN", "all_enabled")
-    monkeypatch.setenv("SPECIALIST_SKIP_NO_SIGNAL", "false")
+    monkeypatch.setenv("SPECIALIST_SIGNAL_GATE", "false")
     get_settings.cache_clear()
     try:
         rig, _ = await run_case(golden_case())
