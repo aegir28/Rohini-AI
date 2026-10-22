@@ -13,6 +13,7 @@ from typing import Any
 from app.casemodel import brief, cards, conditions, glossary, profiles
 from app.casemodel.advice import Advice
 from app.casemodel.cards import from_say, tx
+from app.casemodel.dates import day_month
 from app.casemodel.entities import CaseModel, Symptom
 from app.casemodel.guard import find_red_flags
 from app.casemodel.symptoms import aligned_days, duration_say, lasted_days
@@ -104,7 +105,7 @@ def symptom_text(s: Symptom, today: date, days: int | None = None) -> dict[str, 
         ) | ({"translated": known} if not known else {})
     if s.duration_days and s.asof:
         d = duration_say(s.duration_days)
-        when = date.fromisoformat(s.asof).strftime("%-d %b")
+        when = day_month(date.fromisoformat(s.asof))
         mid = f", {how}" if how else ""
         return tx(
             f"{name['en']}{mid}, for {d[0]} on {when}",
@@ -224,7 +225,7 @@ def rx_section(
     ends = [c["end_date"] for c in cs if c["end_date"]]
     status = None
     if ends and cs:
-        last = date.fromisoformat(max(ends)).strftime("%-d %b")
+        last = day_month(date.fromisoformat(max(ends)))
         done = sum(1 for c in cs if c["finished"])
         if done == len(cs):
             status = tx(
@@ -314,7 +315,7 @@ def tests_short(tc: dict[str, Any] | None, case: CaseModel) -> dict[str, Any]:
         if not first:
             continue
         what = "photo" if st.modality == "photo" else ("Report" if st.modality == "imaging" else st.modality)
-        when = date.fromisoformat(st.study_date).strftime(" (%-d %b)") if st.study_date else ""
+        when = f" ({day_month(date.fromisoformat(st.study_date))})" if st.study_date else ""
         line = f"{what[:1].upper() + what[1:]}{when}: {brief.shorten(first, 12).rstrip('.')}."
         others.append({"text": tx(line), "evidence": [st.id], "badge": None})
     return {"attention": attention, "normal_line": normal_line, "other_reports": others}
@@ -338,7 +339,7 @@ def next_steps_short(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
 # ── In short: four lines at most ────────────────────────────────────────────────────────────────────────
 def _lab(iso: str) -> str:
     try:
-        return date.fromisoformat(iso).strftime("%-d %b")
+        return day_month(date.fromisoformat(iso))
     except ValueError:
         return iso
 

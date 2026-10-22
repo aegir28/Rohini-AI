@@ -208,6 +208,7 @@ ROLE_TASKS: dict[str, tuple[str, ...]] = {
     "VISION": ("image_analysis",),
     "SPECIALIST": ("specialist",),
     "ROUTER": ("routing_assist",),
+    "CHALLENGER": ("challenge",),
 }
 
 
@@ -312,6 +313,10 @@ class ModelRegistry:
                     out.append(Candidate(provider, spec))
         return out
 
+    def has_chain(self, task: str) -> bool:
+        """True when the deployment named a model for this task (not the default tier route)."""
+        return bool(self._tasks.get(task))
+
     def get(self, model_id: str) -> ModelSpec | None:
         return self._models.get(model_id)
 
@@ -334,6 +339,9 @@ class ModelRegistry:
                 raise AIConfigError(f"llm_model_{role.lower()}_wrong_provider")
             for task in ROLE_TASKS[role]:
                 tasks[task] = [ChainEntry(model=model_id)]
+        challenger, specialist = roles.get("CHALLENGER"), roles.get("SPECIALIST")
+        if challenger and specialist and challenger == specialist:
+            raise AIConfigError("llm_model_challenger_same_as_specialist")
         return ModelRegistry(self._models, self._routes, providers=self._providers, tasks=tasks)
 
     def configured(self, provider: str) -> list[ModelSpec]:

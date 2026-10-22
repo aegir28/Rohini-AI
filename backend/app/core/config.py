@@ -127,9 +127,17 @@ class Settings(BaseSettings):
     sevoai_case_report: bool = Field(
         default=True, validation_alias=AliasChoices("SEVOAI_CASE_REPORT", "ADVISORAI_SEVOAI_CASE_REPORT")
     )
-    sevoai_specialist_plan: Literal["policy", "routed"] = Field(
-        default="policy",
+    # Which specialists review a case. `routed` (the default): 3-4 specialists the case's signals point to,
+    # plus Medication Safety, never more than 5 in all. `all_enabled`: every enabled specialist (the old
+    # behaviour). `policy`: whatever registry/orchestration.yaml `specialists.plan` says.
+    sevoai_specialist_plan: Literal["policy", "routed", "all_enabled"] = Field(
+        default="routed",
         validation_alias=AliasChoices("SEVOAI_SPECIALIST_PLAN", "ADVISORAI_SEVOAI_SPECIALIST_PLAN"),
+    )
+    # A specialist the case's signals do not point to is skipped BEFORE its model call (reason recorded).
+    specialist_signal_gate: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("SPECIALIST_SIGNAL_GATE", "ADVISORAI_SPECIALIST_SIGNAL_GATE"),
     )
     llm_model_final: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_FINAL", "ADVISORAI_LLM_MODEL_FINAL")
@@ -142,6 +150,13 @@ class Settings(BaseSettings):
     )
     llm_model_specialist: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_SPECIALIST", "ADVISORAI_LLM_MODEL_SPECIALIST")
+    )
+    llm_model_challenger: str | None = Field(
+        default=None, validation_alias=AliasChoices("LLM_MODEL_CHALLENGER", "ADVISORAI_LLM_MODEL_CHALLENGER")
+    )
+    # The Challenger stage is opt-in: it needs its own model, different from the specialists'.
+    challenger_enabled: bool = Field(
+        default=False, validation_alias=AliasChoices("CHALLENGER_ENABLED", "ADVISORAI_CHALLENGER_ENABLED")
     )
     llm_model_router: str | None = Field(
         default=None, validation_alias=AliasChoices("LLM_MODEL_ROUTER", "ADVISORAI_LLM_MODEL_ROUTER")
@@ -181,6 +196,10 @@ class Settings(BaseSettings):
     # `credit_price_inr`
     # rupees when bought through Razorpay; without the Razorpay keys the buy endpoints answer "not available".
     credits_enabled: bool = True
+    # Per-caller rate limits on uploads, chat, payments, analyses and failed sign-ins (app/core/ratelimit.py).
+    rate_limits_enabled: bool = Field(
+        default=True, validation_alias=AliasChoices("RATE_LIMITS_ENABLED", "ADVISORAI_RATE_LIMITS_ENABLED")
+    )
     credits_per_analysis: int = Field(default=1, ge=1, le=10)
     credit_price_inr: int = Field(default=50, ge=1, le=100000)
     max_credits_per_order: int = Field(default=20, ge=1, le=100)

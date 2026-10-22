@@ -37,7 +37,9 @@ specialists:
   # are never consulted. `structural` is right for the offline, synthetic prototype. Raise it before any real
   # provider is used, so specialists nobody has benchmarked or clinically reviewed cannot run.
   minimum_capability_status: structural
-  # Every enabled specialist reviews every case (all 51 of registry/agents.yaml). The router still records which ones the
+  # NOTE: this value only applies when SEVOAI_SPECIALIST_PLAN=policy. The deployed default is `routed`
+  # (SEVOAI_SPECIALIST_PLAN, backend/app/core/config.py): 3-4 relevant specialists plus Medication Safety, at most 5.
+  # Every enabled specialist reviews every case (all 51 of registry/agents.yaml) in `all_enabled`/`policy` mode. The router still records which ones the
   # case's signals point to; it never removes one. Work items run through the bounded fan-out (limits.max_parallel_agents).
   plan: all_enabled
   # One bounded re-ask of the same specialist when its answer fails validation (never a relaxed validator).

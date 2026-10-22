@@ -49,6 +49,7 @@ from app.casemodel.team import merge as team_merge
 from app.casemodel.translate import Translator, translate_report
 from app.core.config import get_settings
 from app.core.logging import exception_summary
+from app.core.run_context import bind_run
 from app.docintel import evidence_review, evidence_stage, imagerepair
 from app.docintel.contracts import (
     DocumentText,
@@ -67,6 +68,8 @@ from app.evidence import kb_scopes
 from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
 from app.evidence.embedding import Embedder
 from app.orchestration import (
+    challenger,
+    claimcheck,
     comparison,
     crossreview,
     image_evidence,
@@ -84,6 +87,9 @@ from app.orchestration.context import build_case_context, record_text
 from app.orchestration.contracts import (
     BeginResult,
     CaseContext,
+    ChallengerArtifact,
+    ChallengerModelOutput,
+    ClaimCheckArtifact,
     ComparisonModelOutput,
     DocumentBrief,
     FactsModelOutput,
@@ -106,6 +112,7 @@ from app.orchestration.contracts import (
     VerificationArtifact,
     VerificationModelOutput,
 )
+from app.orchestration.extraction_cache import ExtractionCache, extraction_key
 from app.orchestration.journey import JourneyInputs, build_journey
 from app.orchestration.journey_models import JourneyAnalysis
 from app.orchestration.medication_shape import NO_MEDICINES_LIMITATION as NO_MEDICINES_LIMITATION
@@ -235,8 +242,12 @@ class StageError(Exception):
 
 
 Outcome = tuple[str, str | None, dict[str, int], dict[str, bool]]
-LEAN_MAX_ROUTED = 3  # SEVOAI_SPECIALIST_PLAN=routed: routed specialists, before Medication Safety is added
-LEAN_HARD_CAP = 5
+LEAN_MAX_ROUTED = (
+    4  # routed mode: the most relevant specialists, before Medication Safety is added (4 + 1 = the cap)
+)
+LEAN_MIN_ROUTED = 3  # routed mode aims for at least this many when the case's signals point to that many
+LEAN_HARD_CAP = 5  # routed mode never plans more than this, Medication Safety included
+NO_SIGNAL_CODE = "no_relevant_signal"
 SingleFn = Callable[[RunRecord, StageDef], Awaitable[Outcome]]
 PlanFn = Callable[[RunRecord, StageDef], Awaitable[list[FanoutItem]]]
 ItemFn = Callable[[RunRecord, StageDef, str], Awaitable[tuple[str, str | None, bool]]]
@@ -327,6 +338,8 @@ class OrchestrationService:
             # A trigger on a signal nobody produces would silently never select its specialist.
             raise ValueError(f"agent_signal_unknown: {', '.join(unknown)}")
         self._text = text_extractor or PypdfTextExtractor()
+        # Fact extraction by content hash: an unchanged document makes no extraction call (see extraction_cache.py).
+        self._extraction_cache: ExtractionCache[FactsModelOutput] = ExtractionCache()
         self._refs, self._embedder, self._library_version = reference_retriever, embedder, library_version
         self._wf = workflows
         self._handlers: dict[str, Handler] = {
@@ -341,6 +354,7 @@ class OrchestrationService:
             "specialist_collect": Handler(single=_plain(self._collect)),
             "evidence_retrieval": Handler(single=_plain(self._evidence_retrieval)),
             "evidence_verification": Handler(single=_plain(self._verification)),
+            "challenger": Handler(single=_plain(self._challenger)),
             "cross_review": Handler(single=_plain(self._cross_review)),
             "interim_assessment": Handler(single=_plain(self._interim_assessment)),
             "interim_review": Handler(single=_plain(self._interim_review)),
@@ -662,6 +676,7 @@ class OrchestrationService:
 
     # ═══ helpers ═════════════════════════════════════════════════════════════════════════════════════
     async def _run(self, run_id: uuid.UUID) -> RunRecord:
+        bind_run(run_id)  # every log line from here on (this task) names the run
         run = await self._store.get_run(run_id)
         if run is None:
             raise StageError("run_not_found")
@@ -909,8 +924,9 @@ class OrchestrationService:
         extractor: TextExtractor,
         image_label: str | None,
     ) -> ReadOutcome:
+        assert self._storage is not None  # a document is only read when storage is configured
         try:
-            data = await self._storage.read_object(  # type: ignore[union-attr]
+            data = await self._storage.read_object(
                 StoragePath(inputs.owner_user_id, inputs.case_id, uuid.UUID(doc.id)),
                 max_bytes=MAX_DOC_BYTES,
             )
@@ -1067,6 +1083,7 @@ class OrchestrationService:
         """Show the person which document could not be read (status `needs_attention`, fixed note)."""
         try:
             await self._store.mark_document_unreadable(run.id, uuid.UUID(doc_id), reason, confidence)
+        # broad on purpose: optional or best-effort step; logged by type only and never fails the run
         except Exception as exc:
             if not reason.startswith("image_"):
                 raise
@@ -1080,6 +1097,7 @@ class OrchestrationService:
         never fails a run and the person never sees an error. A state is always explicit (docintel/evidence_stage.py)."""
         try:
             return await self._prescription_evidence_inner(run)
+        # broad on purpose: optional or best-effort step; logged by type only and never fails the run
         except Exception as exc:
             logger.warning("prescription evidence skipped run=%s error=%s", run.id, type(exc).__name__)
             return "unavailable", "evidence_failed", {}, {}
@@ -1149,7 +1167,7 @@ class OrchestrationService:
         prompt = load("fact_extraction", 4)
         gate = asyncio.Semaphore(MAX_PARALLEL_EXTRACTIONS)
 
-        async def one(art: Any) -> tuple[int, int]:
+        async def one(art: Any) -> tuple[int, int, int]:
             async with gate:
                 return await self._extract_document(run, art, prompt.text)
 
@@ -1159,13 +1177,13 @@ class OrchestrationService:
             if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is None
         ]
         counts = await asyncio.gather(*(one(a) for a in pending))
-        total, dropped = sum(c[0] for c in counts), sum(c[1] for c in counts)
+        total, dropped, hits = sum(c[0] for c in counts), sum(c[1] for c in counts), sum(c[2] for c in counts)
         if total == 0 and not await self._store.list_artifacts(run.id, FACTS_ARTIFACT):
             raise StageError("no_facts_extracted")
-        return "ok", None, {"facts": total, "dropped_unverified": dropped}, {}
+        return "ok", None, {"facts": total, "dropped_unverified": dropped, "extraction_cache_hits": hits}, {}
 
-    async def _extract_document(self, run: RunRecord, art: Any, prompt_text: str) -> tuple[int, int]:
-        """Extract and verify the facts of ONE document; returns (kept, dropped_unverified)."""
+    async def _extract_document(self, run: RunRecord, art: Any, prompt_text: str) -> tuple[int, int, int]:
+        """Extract and verify the facts of ONE document; returns (kept, dropped_unverified, cache_hit 0/1)."""
         text = DocumentText.model_validate(art.payload)
         # An analysed image: its observations are already structured and quoted from page 1 (no second model
         # call); only the pages after it (OCR or a transcription of a photographed report) go to extraction.
@@ -1185,19 +1203,25 @@ class OrchestrationService:
             await self._store.put_artifact(
                 run.id, FACTS_ARTIFACT, art.key, "extraction_batch.v1", "ok", _dump(kept)
             )
-            return len(kept.facts), len(batch.facts) - len(kept.facts)
-        result = await self._gw.invoke(
-            GatewayRequest(
-                schema=FactsModelOutput,
-                system=prompt_text,
-                segments=[PromptSegment(body, "free_text")],
-                task="extraction",
-                max_output_tokens=3000,
-                context=self._ctx(run, "fact_extraction", "docintel.facts"),
+            return len(kept.facts), len(batch.facts) - len(kept.facts), 0
+        cache_key = extraction_key(prompt_text, FactsModelOutput.__name__, body)
+        output = self._extraction_cache.get(cache_key)
+        hit = output is not None
+        if output is None:
+            result = await self._gw.invoke(
+                GatewayRequest(
+                    schema=FactsModelOutput,
+                    system=prompt_text,
+                    segments=[PromptSegment(body, "free_text")],
+                    task="extraction",
+                    max_output_tokens=3000,
+                    context=self._ctx(run, "fact_extraction", "docintel.facts"),
+                )
             )
-        )
+            output = result.output
+            self._extraction_cache.put(cache_key, output)
         facts: list[ExtractedFact] = list(seeded)
-        for n, f in enumerate(result.output.facts, start=len(seeded) + 1):
+        for n, f in enumerate(output.facts, start=len(seeded) + 1):
             raw: dict[str, Any] = {
                 "id": f"f_{art.key[:8]}_{n}",
                 "doc_id": art.key,
@@ -1236,7 +1260,7 @@ class OrchestrationService:
                 "relabelled": relabelled,
             },
         )
-        return len(kept.facts), len(batch.facts) - len(kept.facts)
+        return len(kept.facts), len(batch.facts) - len(kept.facts), 1 if hit else 0
 
     async def _facts_not_verified(self, run: RunRecord) -> int:
         """How many details the model read from the person's documents that failed the exact-quote check and so
@@ -1319,9 +1343,10 @@ class OrchestrationService:
             max_active_agents=self._policy.limits.max_active_agents,
         )
         decision = await router.route(RouterInput(case=ctx.case))
-        if get_settings().sevoai_specialist_plan == "routed":
-            decision = self._plan_lean(decision)
-        elif self._policy.specialists.plan == "all_enabled":
+        mode = get_settings().sevoai_specialist_plan
+        if mode == "routed" or (mode == "policy" and self._policy.specialists.plan == "routed"):
+            decision = self._plan_lean(decision, has_medications=bool(ctx.case.medications))
+        else:  # `all_enabled`, or `policy` with the registry policy saying so
             decision = self._plan_all_enabled(decision)
         if not decision.plan.selected:
             raise StageError("no_specialist_selected")
@@ -1336,13 +1361,24 @@ class OrchestrationService:
         )
         return "ok", None, {"selected": len(decision.plan.selected)}, {}
 
-    def _plan_lean(self, decision: RoutingDecision) -> RoutingDecision:
-        """SEVOAI_SPECIALIST_PLAN=routed: the router's top three, plus Medication Safety, never more than five."""
-        chosen = list(decision.plan.selected[:LEAN_MAX_ROUTED])
+    def _plan_lean(self, decision: RoutingDecision, *, has_medications: bool = True) -> RoutingDecision:
+        """Routed mode: the specialists the case's signals point to (3 to 4, best-supported first), plus Medication
+        Safety, never more than five in all. Fewer than three signals means fewer than three specialists: nobody is
+        added just to fill the number. Medication Safety with no medicine on record carries the no-signal reason, so it
+        is skipped before its model call."""
         med = next((s for s in self._reg.specs() if s.enabled and s.extension == "medication_review"), None)
-        if med is not None and all(c.specialist != med.id for c in chosen):
+        med_id = med.id if med is not None else None
+        relevant = [s for s in decision.plan.selected if s.specialist != med_id]
+        chosen = list(relevant[:LEAN_MAX_ROUTED])
+        if med_id is not None:
+            already = next((s for s in decision.plan.selected if s.specialist == med_id), None)
             chosen.append(
-                RoutingSelection(specialist=med.id, priority="optional", reason="Medication safety review.")
+                already
+                or RoutingSelection(
+                    specialist=med_id,
+                    priority="optional",
+                    reason="Medication safety review." if has_medications else REVIEW_ALL_REASON,
+                )
             )
         chosen = chosen[:LEAN_HARD_CAP]
         kept = {c.specialist for c in chosen}
@@ -1502,7 +1538,10 @@ class OrchestrationService:
         # the collect stage waits on this set, so it can never find the artifact missing while the save is pending.
         self._inflight.add(key)
         try:
-            if budget and started - fanout_started > budget and not self._is_relevant(selected):
+            if get_settings().specialist_signal_gate and not self._is_relevant(selected):
+                # Nothing in this case points to this specialist: no model call, and the reason is recorded.
+                outcome = self._unavailable(agent_id, NO_SIGNAL_CODE, status="skipped")
+            elif budget and started - fanout_started > budget and not self._is_relevant(selected):
                 # The fan-out has used its whole time budget: say so, honestly, without a model call.
                 outcome = self._unavailable(agent_id, "stage_time_budget_exceeded")
             else:
@@ -2005,7 +2044,7 @@ class OrchestrationService:
                 TimeoutError
             ):  # hard stop at the window: what is still missing is recorded below, never invented
                 logger.warning("specialist_recovery_window_closed run=%s pending=%d", run.id, len(pending))
-        ok = unavailable = 0
+        ok = unavailable = skipped = 0
         latest = {a.key: a for a in await self._store.list_artifacts(run.id, "specialist")}
         for sel in routing.plan.selected:
             art = latest.get(sel.specialist)
@@ -2021,6 +2060,8 @@ class OrchestrationService:
                 unavailable += 1
             elif art.payload.get("status") == "ok":
                 ok += 1
+            elif art.payload.get("status") == "skipped":
+                skipped += 1  # nothing pointed to it: not a failure, and nothing to wait for
             else:
                 unavailable += 1
         # Close the roster: from here on, a specialist result that shows up late is discarded visibly (see
@@ -2031,7 +2072,7 @@ class OrchestrationService:
             "-",
             "specialist_roster.v1",
             "ok",
-            {"ok": ok, "unavailable": unavailable},
+            {"ok": ok, "unavailable": unavailable, "skipped": skipped},
         )
         if ok == 0:
             raise StageError("no_specialist_available")
@@ -2039,7 +2080,7 @@ class OrchestrationService:
         return (
             status,
             ("some_specialists_unavailable" if unavailable else None),
-            {"ok": ok, "unavailable": unavailable},
+            {"ok": ok, "unavailable": unavailable, "skipped": skipped},
             {"enough_specialists": ok >= self._policy.limits.min_specialists_for_cross_review},
         )
 
@@ -2050,7 +2091,7 @@ class OrchestrationService:
             parsed = SpecialistArtifact.model_validate(art.payload)
             if parsed.status == "ok" and parsed.report is not None:
                 reports.append(parsed.report)
-            else:
+            elif parsed.status != "skipped":
                 down.append(parsed.agent_id)
         return reports, down
 
@@ -2111,7 +2152,10 @@ class OrchestrationService:
                 return 0
             try:
                 async with gate:
-                    hits = await self._refs.retrieve(  # type: ignore[union-attr]
+                    assert (
+                        self._refs is not None
+                    )  # references are only retrieved when a retriever is configured
+                    hits = await self._refs.retrieve(
                         RetrievalQuery(
                             text=query,
                             k=SPECIALIST_KB_PASSAGES + 2,
@@ -2232,6 +2276,89 @@ class OrchestrationService:
         except GatewayError:
             return claims  # the deterministic floor stands
         return verification.apply_model_results(claims, result.output.results)
+
+    async def _challenger(self, run: RunRecord) -> Outcome:
+        """An independent second read of the claims against the record, on its own model. Opt-in; never
+        shares the specialists' model; advisory (a failure here never fails the run)."""
+
+        async def skip(code: str) -> Outcome:
+            art = ChallengerArtifact(schema_version="challenger.v1", status="skipped", reason_code=code)
+            # the artifact table allows ok|unavailable|failed; "skipped" is the payload status
+            await self._save(run, "challenger", art, "challenger.v1", status="unavailable")
+            return "skipped", code, {}, {}
+
+        if not get_settings().challenger_enabled:
+            return await skip("challenger_disabled")
+        mine = self._gw.model_id_for("challenge")
+        if mine is None or not self._gw.task_is_configured("challenge"):
+            return await skip("challenger_model_not_configured")
+        if mine == self._gw.model_id_for("specialist"):
+            return await skip("challenger_same_model")  # independence is the point: never reuse it
+        ctx = await self._load(run, "case_context", CaseContext)
+        ver = await self._load(run, "verification", VerificationArtifact)
+        try:
+            result = await self._gw.invoke(
+                GatewayRequest(
+                    schema=ChallengerModelOutput,
+                    system=load("challenger").text,
+                    segments=[
+                        PromptSegment(challenger.build_body(ver.claims, ctx.evidence_index), "free_text")
+                    ],
+                    task="challenge",
+                    context=self._ctx(run, "challenger", "challenger.findings"),
+                )
+            )
+        except GatewayError as exc:
+            return await skip(f"challenger_{exc}")
+        checked = challenger.validate(result.output, ver.claims, ctx.evidence_index)
+        art = ChallengerArtifact(
+            schema_version="challenger.v1",
+            status="ok",
+            model_role="challenger",
+            findings=checked.findings,
+            returned=checked.returned,
+            dropped_uncited=checked.dropped_uncited,
+            dropped_unsafe=checked.dropped_unsafe,
+        )
+        await self._save(run, "challenger", art, "challenger.v1")
+        counts = {
+            "returned": checked.returned,
+            "kept": len(checked.findings),
+            "dropped_uncited": checked.dropped_uncited,
+            "dropped_unsafe": checked.dropped_unsafe,
+        }
+        return "ok", None, counts, {}
+
+    async def _run_claim_check(self, run: RunRecord, ctx: CaseContext) -> ClaimCheckArtifact:
+        """The last independent look at the claims (see claimcheck). Stored once; a re-run reads the stored verdict."""
+        stored = await self._store.get_artifact(run.id, "claim_check")
+        if stored is not None:
+            return ClaimCheckArtifact.model_validate(stored.payload)
+        ver = await self._load(run, "verification", VerificationArtifact)
+        ch = await self._store.get_artifact(run.id, "challenger")
+        challenged = (
+            {
+                str(f["claim_id"])
+                for f in ch.payload.get("findings", [])
+                if f.get("kind") == "unsupported_claim" and f.get("claim_id")
+            }
+            if ch is not None and ch.payload.get("status") == "ok"
+            else set()
+        )
+        result = claimcheck.check(
+            ver.claims, ctx.evidence_index, challenged, await self._reference_source_ids(run)
+        )
+        await self._save(run, "claim_check", result, "claim_check.v1")
+        return result
+
+    async def _checked_verification(self, run: RunRecord) -> VerificationArtifact:
+        ver = await self._load(run, "verification", VerificationArtifact)
+        stored = await self._store.get_artifact(run.id, "claim_check")
+        if stored is None:
+            return ver
+        return ver.model_copy(
+            update={"claims": claimcheck.apply(ver.claims, ClaimCheckArtifact.model_validate(stored.payload))}
+        )
 
     async def _cross_review(self, run: RunRecord) -> Outcome:
         ctx = await self._load(run, "case_context", CaseContext)
@@ -2531,7 +2658,7 @@ class OrchestrationService:
         the report stage always agree)."""
         ctx = await self._load(run, "case_context", CaseContext)
         syn = await self._load(run, "synthesis", SynthesisArtifact)
-        ver = await self._load(run, "verification", VerificationArtifact)
+        ver = await self._checked_verification(run)
         reports, down = await self._reports(run)
         cross_art = await self._store.get_artifact(run.id, "cross_review")
         images = await self._images(run)
@@ -2607,7 +2734,8 @@ class OrchestrationService:
     async def _final_report(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
         ctx = await self._load(run, "case_context", CaseContext)
         syn = await self._load(run, "synthesis", SynthesisArtifact)
-        ver = await self._load(run, "verification", VerificationArtifact)
+        await self._run_claim_check(run, ctx)
+        ver = await self._checked_verification(run)
         q_art = await self._store.get_artifact(run.id, "questions")
         qs = [Question.model_validate(q) for q in (q_art.payload["questions"] if q_art else [])]
         reports, down = await self._reports(run)
@@ -3056,6 +3184,7 @@ class OrchestrationService:
             await self._store.put_artifact(
                 run.id, "quality_log", "team", "quality_log.v1", "ok", {"fixes": [f.as_dict() for f in fixes]}
             )
+        # broad on purpose: optional or best-effort step; logged by type only and never fails the run
         except Exception:
             logger.warning("team findings unavailable run=%s", run.id)
         return built

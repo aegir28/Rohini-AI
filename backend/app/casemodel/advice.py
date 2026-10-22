@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from app.casemodel import illness
+from app.casemodel.dates import day_month
 from app.casemodel.entities import CaseModel, Entity, MedicationStatement, Observation
 
 _FEVER = re.compile(r"\b(fever|febrile|pyrexia|temperature)\b", re.I)
@@ -308,7 +309,7 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
         last = max(ended, key=lambda m: m.end_date or "")
         durations = [int(x.group(0)) for m in ended if m.duration and (x := re.search(r"\d+", m.duration))]
         days = max(durations, default=None)
-        when = (_d(last.end_date) or today).strftime("%-d %b")
+        when = day_month(_d(last.end_date) or today)
         adv.suggestions.append(
             Suggestion(
                 "course_ended",

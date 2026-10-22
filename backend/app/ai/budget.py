@@ -204,6 +204,7 @@ class LedgerBudgetGuard:
         self._metrics.incr("budget_reservation_held")
         try:
             await self._store.hold(reservation)
+        # broad on purpose: a ledger failure must not break the call; the reservation expires by ttl
         except Exception:
             # The reservation row stays until its ttl, and this process refuses new reservations meanwhile.
             logger.critical("budget reservation could not be held; it will expire (ttl)", exc_info=True)
@@ -211,6 +212,7 @@ class LedgerBudgetGuard:
     async def release(self, reservation: str) -> None:
         try:
             await self._store.release(reservation)
+        # broad on purpose: a ledger failure must not break the call; the reservation expires by ttl
         except Exception:
             # The reservation expires on its own (ttl); a failed release must not fail a finished call.
             logger.error("budget reservation release failed; it will expire", exc_info=True)

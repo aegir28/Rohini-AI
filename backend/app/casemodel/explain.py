@@ -8,13 +8,14 @@ from datetime import date
 
 from app.casemodel import cards
 from app.casemodel.advice import Advice
+from app.casemodel.dates import day_month_year
 from app.casemodel.entities import UNREADABLE, CaseModel, Observation
 from app.casemodel.labs import display_name
 
 
 def _d(iso: str | None) -> str:
     try:
-        return date.fromisoformat(iso).strftime("%-d %b %Y") if iso else ""
+        return day_month_year(date.fromisoformat(iso)) if iso else ""
     except ValueError:
         return iso or ""
 

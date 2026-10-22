@@ -60,6 +60,7 @@ async def get_ready(request: Request) -> ReadyResponse:
         )
     try:
         await asyncio.wait_for(database.ping(), timeout=3.0)
+    # broad on purpose: readiness reports any database failure as not ready
     except Exception as exc:
         # Type only: the exception text can contain the connection string.
         logger.warning("readiness check failed: database (%s)", type(exc).__name__)

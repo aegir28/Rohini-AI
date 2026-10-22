@@ -218,7 +218,11 @@ def test_no_core_code_or_workflow_names_a_specialist() -> None:
         REPO / "registry/workflows.yaml",
         REPO / "registry/orchestration.yaml",
     ]
-    offenders = {p.name: pattern.findall(p.read_text()) for p in scanned if pattern.search(p.read_text())}
+    offenders = {
+        p.name: pattern.findall(p.read_text(encoding="utf-8"))
+        for p in scanned
+        if pattern.search(p.read_text(encoding="utf-8"))
+    }
     assert offenders == {}
 
 
@@ -227,6 +231,6 @@ def test_no_fixed_five_specialist_assumption_remains() -> None:
     hits = [
         str(p.relative_to(REPO))
         for p in (REPO / "backend/app").rglob("*.py")
-        if forbidden.search(p.read_text())
+        if forbidden.search(p.read_text(encoding="utf-8"))
     ]
     assert hits == []

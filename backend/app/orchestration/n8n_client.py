@@ -10,6 +10,7 @@ from typing import Protocol
 
 import httpx
 
+from app.core.tracing import span, traceparent
 from app.orchestration.contracts import OrchestrationStart
 from app.orchestration.signing import SIGNATURE_HEADER, TIMESTAMP_HEADER, sign
 
@@ -30,17 +31,14 @@ class HttpN8nClient:
         body = json.dumps(message.model_dump(mode="json"), separators=(",", ":")).encode()
         path = httpx.URL(self._url).path
         ts, signature = sign(self._secret, "POST", path, body)
+        headers = {"Content-Type": "application/json", TIMESTAMP_HEADER: ts, SIGNATURE_HEADER: signature}
+        if (parent := traceparent()) is not None:
+            headers["traceparent"] = parent  # n8n's execution joins this trace
         try:
-            response = await self._http.post(
-                self._url,
-                content=body,
-                headers={
-                    "Content-Type": "application/json",
-                    TIMESTAMP_HEADER: ts,
-                    SIGNATURE_HEADER: signature,
-                },
-                timeout=self._timeout,
-            )
+            with span("n8n.start", workflow=message.workflow):
+                response = await self._http.post(
+                    self._url, content=body, headers=headers, timeout=self._timeout
+                )
         except httpx.HTTPError:
             raise OrchestratorUnavailableError("n8n_unreachable") from None
         if response.status_code >= 300:

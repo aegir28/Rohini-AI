@@ -206,11 +206,17 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           <AssistantMessage>
             {documents.length > 0 ? (
               <>
-                <p>Here {documents.length === 1 ? "is the report" : "are the reports"} I have.</p>
-                <DocumentList
-                  documents={documents}
-                  onRemove={stage.canAddReports ? async (id) => { await api.removeDocument(caseId, id); } : undefined}
-                />
+                <details className="group">
+                  <summary className="cursor-pointer text-sm font-medium">
+                    {documents.length === 1 ? "1 report added" : `${documents.length} reports added`} · show
+                  </summary>
+                  <div className="mt-3">
+                    <DocumentList
+                      documents={documents}
+                      onRemove={stage.canAddReports ? async (id) => { await api.removeDocument(caseId, id); } : undefined}
+                    />
+                  </div>
+                </details>
               </>
             ) : (
               <p>You can add reports with the paperclip below, if you have them: reports, scans, prescriptions or discharge notes. They are optional.</p>

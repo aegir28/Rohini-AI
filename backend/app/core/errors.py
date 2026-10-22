@@ -135,6 +135,7 @@ class ErrorBoundaryMiddleware:
 
         try:
             await self.app(scope, receive, tracking_send)
+        # broad on purpose: the last-resort handler: any error becomes the safe error envelope
         except Exception as exc:
             # Type and location only: an exception message can quote a row or a request field.
             logger.error("Unhandled error: %s", exception_summary(exc))

@@ -158,7 +158,7 @@ export function EvidenceCard({ caseId }: { caseId: string }) {
 export function ReportCard({ caseId }: { caseId: string }) {
   return (
     <Card title="Your report" icon={FileText}>
-      <p>A clear, written summary you can read, print or save to take to your appointment.</p>
+      <p>A clear, written summary you can read here and take to your appointment.</p>
       <Link href={`/cases/${caseId}/report`} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>
         Read my report <ArrowRight aria-hidden data-icon="inline-end" />
       </Link>

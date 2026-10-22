@@ -70,6 +70,7 @@ def _count_pdf_pages(data: bytes) -> tuple[int | None, str | None]:
         if reader.is_encrypted:
             return None, "This PDF is password protected. Please upload an unlocked copy."
         pages = len(reader.pages)
+    # broad on purpose: any parser failure means "cannot open"; the person gets one fixed message
     except Exception:
         return None, "We could not open this PDF. It may be damaged. Please upload another copy."
     if pages < 1:

@@ -101,7 +101,7 @@ class ItemResult(WireModel):
     run_id: Id
     stage: Id
     item_id: Id
-    status: Literal["ok", "unavailable", "failed", "cancelled"]
+    status: Literal["ok", "unavailable", "failed", "cancelled", "skipped"]
     cached: bool
     code: str | None = None
 
@@ -210,7 +210,7 @@ class SpecialistArtifact(WireModel):
 
     schema_version: Literal["specialist_artifact.v1"]
     agent_id: SpecialistId
-    status: Literal["ok", "unavailable", "failed"]
+    status: Literal["ok", "unavailable", "failed", "skipped"]
     reason_code: str | None = None
     report: SpecialistReport | None = None
 
@@ -320,6 +320,44 @@ class SpecialistModelOutput(ModelOutput):
     limitations: list[str]
     # For capability agents with a structured extension (medication_safety -> medication_review.v1).
     medication_review: dict[str, object] | None = None
+
+
+class ChallengerModelFinding(BaseModel):
+    """One finding of the Challenger. `evidence_ids` are record item ids (ev_...); an `unsupported_claim` also names the
+    claim it disputes. A finding with no valid citation never survives validation (see challenger.validate)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    kind: Literal["missed_risk", "unsupported_claim"]
+    text: str = Field(min_length=1, max_length=400)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=8)
+    claim_id: str | None = None
+
+
+class ChallengerModelOutput(ModelOutput):
+    findings: list[ChallengerModelFinding] = Field(default_factory=list, max_length=8)
+
+
+class ChallengerArtifact(WireModel):
+    """What the Challenger stage stores: its validated findings, and how many it asked for versus kept."""
+
+    schema_version: Literal["challenger.v1"]
+    status: Literal["ok", "skipped"]
+    reason_code: str | None = None
+    model_role: Literal["challenger"] = "challenger"
+    findings: list[dict[str, object]] = Field(default_factory=list)
+    returned: int = 0
+    dropped_uncited: int = 0
+    dropped_unsafe: int = 0
+
+
+class ClaimCheckArtifact(WireModel):
+    """The final claim check's verdict: which surviving claims it removed, and why (counts by reason)."""
+
+    schema_version: Literal["claim_check.v1"]
+    checked: int
+    removed: dict[str, str] = Field(default_factory=dict)  # claim id -> reason code
+    by_reason: dict[str, int] = Field(default_factory=dict)
 
 
 class VerificationModelResult(WireModel):

@@ -56,6 +56,7 @@ class Worker:
             task.cancel()
             await self._repo.release(run.id, self.worker_id)  # clean shutdown: hand the run back
             raise
+        # broad on purpose: the worker loop must survive any single iteration failure
         except Exception:
             # The engine records node failures itself; this is a bug or an outage. The lease expires and the
             # run is retried (and failed after MAX_RUN_ATTEMPTS). Type only: never message content.
@@ -82,6 +83,7 @@ class Worker:
                 worked = await self.run_once()
             except asyncio.CancelledError:
                 raise
+            # broad on purpose: the worker loop must survive any single iteration failure
             except Exception:
                 logger.error("worker iteration failed", exc_info=False)
                 worked = False

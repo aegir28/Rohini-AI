@@ -139,6 +139,19 @@ entries:
       - Uses only the record text provided; when it does not clearly say it, the answer is unclear.
       - Never invents support; a removed claim can never be revived by the model.
 
+  - id: challenger
+    version: 1
+    kind: model_prompt
+    purpose: An independent second reader on its own model that flags record items the claims miss and claims the cited record does not support.
+    files: [backend/app/orchestration/prompts/challenger_v1.md]
+    input_schema: Record items plus the team's claims
+    output_schema: ChallengerModelOutput
+    sha256: 52a792c4e34b1402fa983891a989ef96bc5565ac76ecc21918e24a0b37024821
+    safety_requirements:
+      - Every finding cites a record id that exists in the case; uncited findings are thrown away.
+      - Question-style observations only; no diagnosis, dose or treatment advice; unsafe text is dropped.
+      - Never runs on the specialists' model.
+
   - id: clinical_reviewer
     version: 1
     kind: model_prompt

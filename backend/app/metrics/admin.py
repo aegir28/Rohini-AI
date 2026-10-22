@@ -188,6 +188,50 @@ async def read_run_diagnostics(database: Database, run_id: uuid.UUID) -> dict[st
     return dict(raw)
 
 
+async def read_run_costs(database: Database, limit: int = 50) -> list[dict[str, Any]]:
+    """Per run: calls, tokens, cost and latency (newest first). Numbers only."""
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (await connection.execute(text("select public.admin_run_costs(:n)"), {"n": limit})).scalar_one()
+    return [dict(x) for x in raw]
+
+
+async def read_run_health(database: Database, days: int = 7) -> dict[str, Any]:
+    """Failed-run rate, p95 latency and cost per run over the last `days`. Numbers only."""
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (await connection.execute(text("select public.admin_run_health(:d)"), {"d": days})).scalar_one()
+    return dict(raw)
+
+
+def prometheus_text(health: dict[str, Any]) -> str:
+    """Run-health numbers in Prometheus exposition format (a gauge each; absent values are left out)."""
+    names = {
+        "runs": ("advisorai_runs_window", "Finished runs in the window"),
+        "failed": ("advisorai_runs_failed_window", "Failed runs in the window"),
+        "failed_rate": ("advisorai_run_failed_rate", "Failed share of finished runs in the window"),
+        "p50_seconds": ("advisorai_run_seconds_p50", "Median run duration, seconds"),
+        "p95_seconds": ("advisorai_run_seconds_p95", "95th percentile run duration, seconds"),
+        "avg_cost_micro_usd": ("advisorai_run_cost_micro_usd_avg", "Mean model cost per run, micro-USD"),
+        "p95_cost_micro_usd": ("advisorai_run_cost_micro_usd_p95", "95th percentile cost per run, micro-USD"),
+        "active": ("advisorai_runs_active", "Runs queued or running now"),
+    }
+    lines: list[str] = []
+    for key, (metric, help_text) in names.items():
+        value = health.get(key)
+        if value is None:
+            continue
+        lines += [f"# HELP {metric} {help_text}", f"# TYPE {metric} gauge", f"{metric} {value}"]
+    return "\n".join(lines) + "\n"
+
+
+async def read_run_cost_by_stage(database: Database, run_id: uuid.UUID) -> list[dict[str, Any]]:
+    """One run's cost per stage, most expensive first."""
+    async with database.system_session(SystemOperation.ADMIN_METRICS) as connection:
+        raw = (
+            await connection.execute(text("select public.admin_run_cost_by_stage(:r)"), {"r": run_id})
+        ).scalar_one()
+    return [dict(x) for x in raw]
+
+
 # ── error reports and statistics (administrators only) ──────────────────────────────────────────────
 async def add_error_report(
     database: Database,

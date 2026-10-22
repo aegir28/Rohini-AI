@@ -16,6 +16,7 @@ Guarantees, each tested with the fake provider (tests/unit/test_ai_gateway.py):
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import time
@@ -47,6 +48,7 @@ from app.ai.types import (
 from app.ai.usage import AIMetrics, LedgerWriteError, RunBudget, UsageRecord, UsageSink
 from app.audit.writer import AuditAction, AuditRecorder
 from app.core.request_id import get_request_id
+from app.core.tracing import span
 from app.safety.deidentify import deidentify, find_residual
 
 logger = logging.getLogger("advisorai.ai")
@@ -54,6 +56,11 @@ logger = logging.getLogger("advisorai.ai")
 MAX_BACKOFF_S = 30.0
 # What one image costs the input budget, as a worst-case token estimate (a model bills an image by its size).
 IMAGE_TOKEN_ESTIMATE = 1600
+
+
+def prompt_cache_key(run_id: str | None) -> str | None:
+    """An opaque per-run key for the provider's prompt cache (one run's specialists share a long prefix)."""
+    return None if not run_id else "pc_" + hashlib.sha256(run_id.encode()).hexdigest()[:32]
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,6 +184,14 @@ class AIGateway:
     def provider_name(self) -> str:
         return self._default_provider
 
+    def task_is_configured(self, task: str) -> bool:
+        return self._registry.has_chain(task)
+
+    def model_id_for(self, task: str, tier: int = 1) -> str | None:
+        """The first model the registry would use for `task`, or None when none is configured."""
+        found = self._registry.candidates(task, self._default_provider, tier)
+        return found[0].spec.id if found else None
+
     def _plan(self, request: GatewayRequest[Any]) -> list[Candidate]:
         """Candidates for this call, after the registry, provider availability and the privacy policy."""
         if request.images and self._config.data_mode != "synthetic_only":
@@ -210,6 +225,10 @@ class AIGateway:
         return allowed
 
     async def invoke[T: BaseModel](self, request: GatewayRequest[T]) -> GatewayResult[T]:
+        with span("model.call", task=request.task, tier=request.tier, stage=request.context.node_id or ""):
+            return await self._invoke(request)
+
+    async def _invoke[T: BaseModel](self, request: GatewayRequest[T]) -> GatewayResult[T]:
         ctx = request.context
         ctx.request_id = ctx.request_id or get_request_id()
         started = time.monotonic()
@@ -325,6 +344,7 @@ class AIGateway:
             timeout_s=self._config.request_timeout_s,
             images=request.images,
             reasoning_effort=effort,
+            cache_key=prompt_cache_key(request.context.run_id),
         )
         estimate_for_ambiguous: int | None = None
         try:

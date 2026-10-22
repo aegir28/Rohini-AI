@@ -7,6 +7,15 @@ from typing import Any
 
 import pytest
 
+# Charging is covered by its own tests; every other test starts analyses freely.
+os.environ.setdefault("ADVISORAI_CREDITS_ENABLED", "false")
+os.environ.setdefault(
+    "ADVISORAI_RATE_LIMITS_ENABLED", "false"
+)  # tests that need limits build the middleware themselves
+# Older tests describe the registry policy (all enabled specialists); the routed default has its own tests.
+os.environ.setdefault("SEVOAI_SPECIALIST_PLAN", "policy")
+os.environ.setdefault("SPECIALIST_SIGNAL_GATE", "false")
+
 with warnings.catch_warnings():
     # Starlette's TestClient currently prefers `httpx2`; the httpx path still works.
     warnings.simplefilter("ignore")
@@ -14,9 +23,6 @@ with warnings.catch_warnings():
 
 from app.core.config import Settings
 from app.main import create_app
-
-# Charging is covered by its own tests; every other test starts analyses freely.
-os.environ.setdefault("ADVISORAI_CREDITS_ENABLED", "false")
 
 FIXTURES = Path(__file__).parent / "fixtures" / "contracts"
 

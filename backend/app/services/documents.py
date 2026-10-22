@@ -217,6 +217,7 @@ class DocumentService:
         try:
             async with self._database.user_session(user) as connection:
                 await repo.delete_document(connection, user.user_id, document_id)
+        # broad on purpose: cleanup is best effort; the failure is logged
         except Exception:
             logger.warning("could not remove a pending document row", exc_info=True)
 

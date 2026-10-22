@@ -5,9 +5,10 @@ configured nobody can read it. Anyone else gets the same 404 as for a route that
 are aggregate counters: never a person's data, never any medical text."""
 
 import uuid
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, Literal, cast
 
-from fastapi import APIRouter, Path, Query, Request
+from fastapi import APIRouter, Path, Query, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import Field
 
 from app.auth.dependencies import CurrentUserDep
@@ -23,10 +24,14 @@ from app.metrics.admin import (
     list_report_downloads,
     list_sample_ratings,
     mark_sample_rating,
+    prometheus_text,
     read_accuracy_dashboard,
     read_error_stats,
     read_run_artifacts,
+    read_run_cost_by_stage,
+    read_run_costs,
     read_run_diagnostics,
+    read_run_health,
     read_sample_queue,
     set_registry_review,
 )
@@ -87,6 +92,50 @@ def _admin(request: Request, user: Any) -> Any:
     if database is None:
         raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
     return database
+
+
+@router.get(
+    "/costs/runs",
+    response_model=list[dict[str, Any]],
+    operation_id="listAdminRunCosts",
+    summary="Cost, tokens and latency per run, newest first (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_run_costs(
+    request: Request, user: CurrentUserDep, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> list[dict[str, Any]]:
+    return await read_run_costs(_admin(request, user), limit)
+
+
+@router.get(
+    "/metrics/runs",
+    operation_id="getAdminRunHealth",
+    summary="Failed-run rate, p95 latency and cost per run (JSON, or Prometheus text with format=prometheus)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_run_health(
+    request: Request,
+    user: CurrentUserDep,
+    days: Annotated[int, Query(ge=1, le=90)] = 7,
+    format: Annotated[Literal["json", "prometheus"], Query()] = "json",
+) -> Response:
+    health = await read_run_health(_admin(request, user), days)
+    if format == "prometheus":
+        return Response(prometheus_text(health), media_type="text/plain; version=0.0.4")
+    return JSONResponse(health)
+
+
+@router.get(
+    "/runs/{run_id}/cost",
+    response_model=list[dict[str, Any]],
+    operation_id="getAdminRunCostByStage",
+    summary="One run's cost, tokens and latency per stage (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_run_cost_by_stage(
+    run_id: uuid.UUID, request: Request, user: CurrentUserDep
+) -> list[dict[str, Any]]:
+    return await read_run_cost_by_stage(_admin(request, user), run_id)
 
 
 # The kinds of mistake an administrator can report: the codes the quality checker uses, plus "other".

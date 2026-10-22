@@ -23,6 +23,7 @@ from app.casemodel import (
     sections,
 )
 from app.casemodel.advice import Advice, Suggestion, build_advice
+from app.casemodel.dates import day_month
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
 from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
@@ -73,6 +74,7 @@ def _verify_whole(report: dict[str, Any], case: CaseModel, source_text: str) -> 
                         r"results? (?:needs?|need) attention|has \d+ medicine", ln["text"].get("en", "")
                     )
                 ]
+    # broad on purpose: translation or build trouble falls back to English; never fails the report
     except Exception as exc:
         fixes.append(quality.Fix("checker_error", "verify", type(exc).__name__))
     return fixes
@@ -295,7 +297,9 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             nums = [re.search(r"\d+", v) for _, v in d.side_by_side[:2]]
             if len(nums) < 2 or not all(nums):
                 continue
-            params = {"a": nums[0].group(0), "b": nums[1].group(0)}  # type: ignore[union-attr]
+            first, second = nums[0], nums[1]
+            assert first is not None and second is not None  # `all(nums)` above
+            params = {"a": first.group(0), "b": second.group(0)}
         cand[d.rule_id] = (short(d.rule_id, **params), [d.id, *d.related], [])
     for g in case.gaps:
         if g.rule_id in ("R05", "R06") and g.rule_id not in cand:
@@ -335,7 +339,9 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             [nm],
         )
     if adv.day_of_illness and adv.onset:
-        line = f"Today is day {adv.day_of_illness} of your illness (it started around {adv.onset.strftime('%-d %b')})."
+        line = (
+            f"Today is day {adv.day_of_illness} of your illness (it started around {day_month(adv.onset)})."
+        )
         cand["DAY"] = ({"en": line, "simple": line, "hi": line, "hinglish": line}, adv.onset_evidence, [])
     meds = [m for m in case.medications if m.name != "UNREADABLE" and m.has_prescription]
     if meds:

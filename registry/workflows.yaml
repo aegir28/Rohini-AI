@@ -43,6 +43,7 @@ workflows:
       - {id: specialist_fanout, kind: fanout, handler: specialist_fanout, critical: true, uses_model: true, depends_on: [routing, evidence_retrieval], params: {priority: all}}  # the Interim Doctor's independent analysis (interim_assessment) runs AT THE SAME TIME as the specialists: it needs none of their output
       - {id: specialist_collect, kind: single, handler: specialist_collect, critical: true, flags: [enough_specialists], timeout_seconds: 75, depends_on: [specialist_fanout]}
       - {id: evidence_verification, kind: single, handler: evidence_verification, critical: true, uses_model: true, flags: [extra_verification], depends_on: [specialist_collect]}
+      - {id: challenger, kind: single, handler: challenger, critical: false, uses_model: true, timeout_seconds: 60, depends_on: [evidence_verification]}  # opt-in (CHALLENGER_ENABLED): an independent second read on its own model; skipped otherwise
       - {id: cross_review, kind: single, handler: cross_review, critical: false, when: enough_specialists, flags: [escalate_review], depends_on: [evidence_verification]}
       - {id: interim_review, kind: single, handler: interim_review, critical: false, uses_model: true, timeout_seconds: 60, depends_on: [evidence_verification]}  # own bounded time: batched review inside timeouts.interim_review_seconds
       - {id: interim_comparison, kind: single, handler: interim_comparison, critical: false, uses_model: true, depends_on: [interim_review, interim_assessment]}  # PASS B: own view vs every specialist's record

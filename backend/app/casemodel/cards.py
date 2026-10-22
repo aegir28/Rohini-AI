@@ -14,6 +14,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from app.casemodel import glossary, illness, registries
+from app.casemodel.dates import day_month, day_month_year
 from app.casemodel.entities import UNREADABLE, CaseModel, MedicationStatement, Observation
 from app.casemodel.i18n import Say
 from app.casemodel.labs import display_name
@@ -106,11 +107,11 @@ def _d(iso: str | None) -> date | None:
 
 
 def _label_short(d: date) -> str:
-    return d.strftime("%-d %b")
+    return day_month(d)
 
 
 def _label(d: date) -> str:
-    return d.strftime("%-d %b %Y")
+    return day_month_year(d)
 
 
 def _freq(code: str | None, quote: str) -> tuple[str, str, str] | None:
@@ -587,7 +588,7 @@ def _trend(history: list[Observation]) -> dict[str, Any] | None:
     delta = last[1] - first[1]
     direction = "steady" if abs(delta) <= 0.02 * abs(first[1] or 1) else ("down" if delta < 0 else "up")
     unit = last[2].unit or ""
-    pts = ", ".join(f"{(_d(d) or date.today()).strftime('%-d %b')}: {v:g}" for d, v, _ in nums)
+    pts = ", ".join(f"{day_month(_d(d) or date.today())}: {v:g}" for d, v, _ in nums)
     word = {
         "down": ("coming down", "घट रहा है", "ghat raha hai"),
         "up": ("going up", "बढ़ रहा है", "badh raha hai"),

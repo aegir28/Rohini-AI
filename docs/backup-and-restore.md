@@ -66,6 +66,17 @@ Compare all six counts with `row_counts` in `manifest.json`. Errors about Supaba
 expected on a plain Postgres; the data must still load. Then `docker rm -f restore-check` and delete `restored.dump`.
 The same procedure is exercised automatically (against a local test database) by `backend/tests/unit/test_db_backup.py`.
 
+### The drill (automatic)
+`scripts/backup_restore_drill.sh` dumps a database, restores the dump into a freshly created scratch database and fails
+unless the copy matches: same tables, same row count per table, same number of constraints, indexes and functions, and the
+same per-table content checksum. CI runs it (workflow `backup-restore-drill`) on every change to `supabase/migrations`,
+weekly, and on demand, against a database built from the migrations and the seed. By hand:
+```
+SOURCE_URL=postgresql://... SCRATCH_URL=postgresql://.../postgres scripts/backup_restore_drill.sh
+```
+It only reads the source and drops the scratch database on exit. It does not exercise the age encryption (that is
+covered by `backend/tests/unit/test_db_backup.py`) and it runs against a CI database, not production data.
+
 ### Rollback and forward-fix plan for migration `20261017000001`
 The migration drops and re-adds the `documents_status_check` constraint (adding `partially_read`, `failed`) and replaces
 `public.mark_document_unreadable(...)`; it deletes no data and is re-runnable. If it fails, the transaction rolls back by

@@ -9,6 +9,7 @@ they are not medical advice."""
 import hashlib
 import json
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -119,6 +120,7 @@ async def run_case(
     provider_name: str = "fake",
     config: Any = None,
     extra_responders: dict[str, Any] | None = None,
+    prepare: Callable[[Rig], None] | None = None,
 ) -> tuple[Rig, RunResults]:
     registry = SpecialtyRegistry.from_file()
     focuses = {s.id: s.focus for s in registry.specs()}
@@ -174,6 +176,8 @@ async def run_case(
         provider_name=provider_name,
         config=config,
     )
+    if prepare is not None:
+        prepare(rig)  # for example: give the gateway a Challenger model before the run starts
     await drive(rig)
     rows = [
         (a.kind, a.key, a.status, a.payload)

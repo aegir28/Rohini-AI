@@ -5,6 +5,7 @@ created on the system path, idempotently per (case, Idempotency-Key): a retried 
 and does not trigger n8n a second time. If n8n cannot be reached the run is failed with a person-safe reason.
 """
 
+import asyncio
 import uuid
 from typing import Any
 
@@ -48,8 +49,27 @@ class AnalysisStarter:
     ) -> None:
         self._db, self._store, self._n8n, self._wf = database, store, n8n, workflows
         self._credits, self._cost = credits, cost
+        # One start at a time per case in this process: the "is a run active?" check and the run's creation must not
+        # interleave, or two requests with different keys both start (and both charge).
+        self._case_locks: dict[uuid.UUID, asyncio.Lock] = {}
 
     async def start(
+        self,
+        user: CurrentUser,
+        case_id: uuid.UUID,
+        idempotency_key: str,
+        workflow: str = "case_analysis",
+        baseline_run_id: uuid.UUID | None = None,
+        reanalysis_mode: str | None = None,
+        user_note: str | None = None,
+    ) -> tuple[uuid.UUID, bool]:
+        lock = self._case_locks.setdefault(case_id, asyncio.Lock())
+        async with lock:
+            return await self._start(
+                user, case_id, idempotency_key, workflow, baseline_run_id, reanalysis_mode, user_note
+            )
+
+    async def _start(
         self,
         user: CurrentUser,
         case_id: uuid.UUID,

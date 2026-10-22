@@ -1,0 +1,45 @@
+name: backup-restore-drill
+
+# Proves, on every change to the schema and weekly, that a dump of a migrated database restores into a scratch
+# Postgres and matches it (row counts, structure, per-table content checksums). Reads only a throw-away CI database.
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "scripts/backup_restore_drill.sh"
+      - ".github/workflows/backup-restore-drill.yml"
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: drill
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: drill
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build a source database from the migrations and the seed
+        run: |
+          psql -h localhost -U postgres -qAt -c 'create database source'
+          psql -h localhost -U postgres -d source -v ON_ERROR_STOP=1 -q -f supabase/native/stub_supabase.sql
+          for f in supabase/migrations/*.sql; do psql -h localhost -U postgres -d source -v ON_ERROR_STOP=1 -q -f "$f" >/dev/null; done
+          psql -h localhost -U postgres -d source -v ON_ERROR_STOP=1 -q -f supabase/seed.sql >/dev/null
+      - name: Run the drill
+        env:
+          SOURCE_URL: postgresql://postgres:drill@localhost:5432/source
+          SCRATCH_URL: postgresql://postgres:drill@localhost:5432/postgres
+        run: scripts/backup_restore_drill.sh

@@ -52,6 +52,7 @@ class Router:
         for strategy in self._strategies:
             try:
                 proposal = await strategy.propose(routing_input)
+            # broad on purpose: one failing strategy must not stop routing; recorded in the trace
             except Exception as exc:
                 # Type only: the message could contain case content.
                 trace.append(f"strategy {strategy.name} failed ({type(exc).__name__})")
