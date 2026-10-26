@@ -23,6 +23,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover", // draw edge to edge; globals.css pads by the safe-area insets so nothing sits under a notch or gesture bar
   themeColor: "#14171c",
 };
 
