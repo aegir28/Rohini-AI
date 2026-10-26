@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Newsreader, Noto_Sans_Devanagari } from "next/font/google";
 import { BRAND } from "@/config/brand";
 import { AuthProvider } from "@/features/auth/auth-context";
+import { RegisterServiceWorker } from "@/features/pwa/register-sw";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
 import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           {t("common.skipToContent")}
         </a>
+        <RegisterServiceWorker />
         <AuthProvider>
           {children}
           <DisclaimerBar />

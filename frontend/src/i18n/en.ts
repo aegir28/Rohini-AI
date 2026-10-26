@@ -9,6 +9,8 @@ export const en = {
   "disclaimer.long": "AI assists understanding and preparation. Qualified healthcare professionals make medical decisions. {brand} is not a substitute for professional medical care, diagnosis or treatment.",
   "disclaimer.learnMore": "Read more",
   "common.skipToContent": "Skip to main content",
+  "offline.message": "You are offline right now. Your information is safe, and we will be here when you are back.",
+  "offline.retry": "Retry",
   "common.retry": "Try again",
   "common.loading": "Loading…",
   "common.close": "Close",
