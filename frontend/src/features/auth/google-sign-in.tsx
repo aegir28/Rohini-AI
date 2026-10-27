@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { IS_APP } from "@/lib/case-paths";
 import { useAuth } from "./auth-context";
 
 /** A neutral "G" mark. The real flow will use Google's official button. */
@@ -20,7 +21,7 @@ const DEMO_ACCOUNT = { email: "demo@advisorai.test", displayName: "Demo User" };
  * "Continue with Google". In mock mode it opens a simulated account chooser (no Google account is used). With
  * NEXT_PUBLIC_AUTH_MODE=supabase it starts the real Google sign-in through Supabase Auth.
  */
-export function GoogleSignInButton({ consentGiven, disabled, label = "Continue with Google" }: { consentGiven?: boolean; disabled?: boolean; label?: string }) {
+function GoogleSignInButtonInner({ consentGiven, disabled, label = "Continue with Google" }: { consentGiven?: boolean; disabled?: boolean; label?: string }) {
   const router = useRouter();
   const { signIn, signInWithGoogle, mode } = useAuth();
   const [open, setOpen] = useState(false);
@@ -59,4 +60,9 @@ export function GoogleSignInButton({ consentGiven, disabled, label = "Continue w
       </Dialog>
     </>
   );
+}
+
+/** Hidden in the phone app: Google blocks sign-in inside an embedded browser. Email and password only until native Google sign-in exists. */
+export function GoogleSignInButton(props: { consentGiven?: boolean; disabled?: boolean; label?: string }) {
+  return IS_APP ? null : <GoogleSignInButtonInner {...props} />;
 }

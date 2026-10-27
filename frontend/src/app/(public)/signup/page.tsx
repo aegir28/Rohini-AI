@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { LogoMark } from "@/components/layout/logo";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { IS_APP } from "@/lib/case-paths";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
@@ -26,7 +27,7 @@ export default function SignupPage() {
       <LogoMark className="size-14" />
       <div className="space-y-3">
         <h1 className="text-4xl">Create your space</h1>
-        <p className="text-lg text-muted-foreground">One tap with Google{mode === "supabase" ? ", or an email and password" : ""}.</p>
+        <p className="text-lg text-muted-foreground">{IS_APP ? "Use your email and a password." : <>One tap with Google{mode === "supabase" ? ", or an email and password" : ""}.</>}</p>
       </div>
 
       <div className="w-full space-y-5 text-left">
@@ -38,14 +39,16 @@ export default function SignupPage() {
           </Label>
         </div>
         <GoogleSignInButton consentGiven={consent} disabled={!consent} />
-        {!consent && <p className="text-center text-sm text-muted-foreground">Tick the box above to continue.</p>}
+        {!consent && !(IS_APP && mode === "supabase") && <p className="text-center text-sm text-muted-foreground">Tick the box above to continue.</p>}
         {mode === "supabase" && (
           <>
-            <div role="separator" className="flex items-center gap-3 text-sm text-muted-foreground">
-              <span aria-hidden className="h-px flex-1 bg-border" />
-              or use an email
-              <span aria-hidden className="h-px flex-1 bg-border" />
-            </div>
+            {!IS_APP && (
+              <div role="separator" className="flex items-center gap-3 text-sm text-muted-foreground">
+                <span aria-hidden className="h-px flex-1 bg-border" />
+                or use an email
+                <span aria-hidden className="h-px flex-1 bg-border" />
+              </div>
+            )}
             <PasswordSignUpForm consentGiven={consent} />
           </>
         )}
