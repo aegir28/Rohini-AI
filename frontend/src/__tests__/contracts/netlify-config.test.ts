@@ -36,7 +36,10 @@ describe("netlify.toml", () => {
 
 describe("next.config", () => {
   const config = readFileSync(join(root, "next.config.ts"), "utf8");
-  it("is not a static export (the app needs the server runtime)", () => {
-    expect(config).not.toMatch(/output\s*:\s*["']export["']/);
+  it("is a static export only for the phone-app build (the website needs the server runtime)", () => {
+    // The one place `output: "export"` may appear is the branch taken for NEXT_PUBLIC_TARGET=app.
+    const uses = config.match(/output\s*:\s*["']export["']/g) ?? [];
+    expect(uses.length).toBeLessThanOrEqual(1);
+    if (uses.length) expect(config).toMatch(/IS_APP\s*\?\s*\{\s*output\s*:\s*["']export["']/);
   });
 });

@@ -1,52 +1,8 @@
 import type { NextConfig } from "next";
 
-/**
- * Content-Security-Policy. Built from the same public variables the app already uses, so `connect-src` allows exactly
- * the configured backend and Supabase project and nothing else.
- *
- * Residual, stated plainly: `script-src` keeps 'unsafe-inline' because the pages are prerendered and Next.js writes its
- * inline bootstrap scripts into the HTML; a nonce would need every page rendered per request. 'unsafe-eval' is NOT
- * allowed. Frames, plugins, other origins' forms and a changed <base> are all refused.
- */
-function origin(value: string | undefined): string | null {
-  try {
-    return value ? new URL(value).origin : null;
-  } catch {
-    return null;
-  }
-}
+import { appContentSecurityPolicy, contentSecurityPolicy } from "./src/config/csp";
 
-/** Razorpay Checkout (the payment window for buying credits): its script, its frame and its own network calls only. */
-const RAZORPAY = {
-  script: "https://checkout.razorpay.com",
-  frame: ["https://api.razorpay.com", "https://checkout.razorpay.com"],
-  connect: ["https://api.razorpay.com", "https://lumberjack.razorpay.com", "https://checkout.razorpay.com"],
-  img: "https://*.razorpay.com",
-};
-
-export function contentSecurityPolicy(env: NodeJS.ProcessEnv = process.env): string {
-  const connect = [
-    "'self'",
-    origin(env.NEXT_PUBLIC_API_BASE_URL),
-    origin(env.NEXT_PUBLIC_SUPABASE_URL),
-    ...RAZORPAY.connect,
-  ].filter(Boolean);
-  return [
-    "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' ${RAZORPAY.script}`,
-    `frame-src ${RAZORPAY.frame.join(" ")}`,
-    "style-src 'self' 'unsafe-inline'",
-    // The signed address of an X-ray or photo points at the Supabase storage origin, so images may load from it too.
-    `img-src ${["'self'", "data:", "blob:", origin(env.NEXT_PUBLIC_SUPABASE_URL), RAZORPAY.img].filter(Boolean).join(" ")}`,
-    "font-src 'self' data:",
-    `connect-src ${connect.join(" ")}`,
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self' https://api.razorpay.com",
-    "frame-ancestors 'none'",
-    "worker-src 'self' blob:",
-  ].join("; ");
-}
+export { appContentSecurityPolicy, contentSecurityPolicy };
 
 /**
  * Which kind of deploy this build is. Netlify sets CONTEXT (production | deploy-preview | branch-deploy | dev); Vercel sets
@@ -76,10 +32,18 @@ export const securityHeaders = [
 /** The landing-page frames and stills are static files: let browsers and the CDN keep them for a week. */
 export const landingCache = "public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400";
 
+/**
+ * NEXT_PUBLIC_TARGET=app builds the phone app: every page is written out as a file (a static export) and packed into the
+ * Android app, so no website has to be hosted. Files cannot carry response headers, so the security headers and the
+ * cache rule only apply to the website build; the app puts its policy in a <meta> tag (src/app/layout.tsx).
+ */
+const IS_APP = process.env.NEXT_PUBLIC_TARGET === "app";
+
 const nextConfig: NextConfig = {
+  ...(IS_APP ? { output: "export" as const, trailingSlash: true, images: { unoptimized: true } } : {}),
   // Exposed so the app can refuse to use the shared services from a preview (see src/lib/environment.ts).
   env: { NEXT_PUBLIC_DEPLOY_CONTEXT: deployContext() },
-  async headers() {
+  ...(IS_APP ? {} : { async headers() {
     return [
       {
         source: "/:path*",
@@ -87,7 +51,7 @@ const nextConfig: NextConfig = {
       },
       { source: "/landing/:path*", headers: [{ key: "Cache-Control", value: landingCache }] },
     ];
-  },
+  } }),
 };
 
 export default nextConfig;

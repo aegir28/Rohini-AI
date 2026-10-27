@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { BRAND } from "@/config/brand";
 
 /** Dark first (design/sevoai-design.md): the splash and status bar use the same ink as the app's dark canvas. */
+/** A fixed file, so the phone-app build (a static export) can include it. */
+export const dynamic = "force-static";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: BRAND.name,

@@ -12,6 +12,7 @@ import { creditsLabel, tcr } from "@/i18n/credits-text";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
+import { caseHref, useCurrentCaseId } from "@/lib/case-routes";
 
 const item =
   "flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring";
@@ -22,6 +23,7 @@ const item =
  */
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const currentCase = useCurrentCaseId();
   const cases = useCases();
   const credits = useCredits();
   const lang = useUiLang();
@@ -41,11 +43,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         {cases.status === "loading" && !cases.data && <LoadingState rows={2} />}
         <ul className="space-y-0.5">
           {(cases.data ?? []).map((c) => {
-            const here = pathname === `/cases/${c.id}` || pathname.startsWith(`/cases/${c.id}/`);
+            const here = currentCase === c.id;
             return (
               <li key={c.id}>
                 <Link
-                  href={`/cases/${c.id}`}
+                  href={caseHref(c.id)}
                   onClick={onNavigate}
                   aria-current={here ? "page" : undefined}
                   className={cn(

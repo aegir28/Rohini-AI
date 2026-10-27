@@ -11,6 +11,7 @@ import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { caseStatusLine } from "./case-row";
 import { CaseTitleEditor } from "./case-title-editor";
+import { caseHref, caseSection } from "@/lib/case-routes";
 
 // On a phone the five tabs share the width (icon over a short label) instead of scrolling sideways, so none of them,
 // "Second opinion" in particular, is ever hidden off the edge. From `sm` up the full labels are shown in a row.
@@ -48,11 +49,11 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
   }
 
   const started = c.status !== "draft" && c.status !== "awaiting_upload";
-  const href = (path: string) => `/cases/${caseId}${path}`;
+  const href = (path: string) => caseHref(caseId, `${path}`);
 
   // The case's own conversation is the home of the case: it draws its own title, and every other screen of the
   // case (analysis, report, questions, second opinion) is reached from its cards.
-  if (pathname === href("") || pathname === href("/")) return <>{children}</>;
+  if (caseSection(pathname, caseId) === "") return <>{children}</>;
 
   return (
     <div>

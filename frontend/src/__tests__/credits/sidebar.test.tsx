@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ balance: 1 as number | undefined, opened: vi.fn() }));
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/cases/c2" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/cases/c2", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ user: { email: "me@example.test" } }) }));
 vi.mock("@/features/case/hooks", () => ({
   useCases: () => ({

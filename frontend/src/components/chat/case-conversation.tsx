@@ -25,6 +25,7 @@ import { EvidenceCard, QuestionsCard, ReportCard, ReviewerCard, SecondOpinionCar
 import { ReanalyseDialog } from "@/components/report/reanalyse";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
+import { caseHref } from "@/lib/case-routes";
 
 interface Exchange {
   id: number;
@@ -319,7 +320,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           {stage.failed && (
             <AssistantMessage>
               <div className="rounded-2xl border bg-card p-2 sm:p-4"><RunProgress run={{ status: "failed" }} /></div>
-              <Link href={`/cases/${caseId}/analysis`} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>Try again</Link>
+              <Link href={caseHref(caseId, "/analysis")} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>Try again</Link>
             </AssistantMessage>
           )}
 
@@ -350,7 +351,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           <summary className="cursor-pointer text-muted-foreground hover:text-foreground">More about this case</summary>
           <div className="mt-4 space-y-3">
             <p>
-              <Link href={`/cases/${caseId}/documents`} className="text-primary underline underline-offset-4">Your reports ({documents.length})</Link>
+              <Link href={caseHref(caseId, "/documents")} className="text-primary underline underline-offset-4">Your reports ({documents.length})</Link>
             </p>
             <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>Delete this case</Button>
           </div>

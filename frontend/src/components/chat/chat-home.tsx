@@ -23,6 +23,7 @@ import { EditPersonSheet } from "@/components/profile/edit-person-sheet";
 import { isComplete } from "@/lib/profile/details";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
+import { caseHref } from "@/lib/case-routes";
 
 type Phase = "compose" | "safety" | "creating" | "uploadIssues" | "urgent";
 
@@ -132,7 +133,7 @@ export function ChatHome() {
       } catch (e) {
         afterStart(e);
       }
-      router.push(`/cases/${created.id}`);
+      router.push(caseHref(created.id));
     } catch {
       setError("I couldn’t save this. Please try again.");
       setPhase("safety");
@@ -207,7 +208,7 @@ export function ChatHome() {
                       <ul role="alert" className="space-y-1 rounded-2xl bg-uncertain-soft/70 p-4 text-sm">
                         {uploadProblems.map((p) => <li key={p}>{p}</li>)}
                       </ul>
-                      <Button size="lg" className="h-12 rounded-2xl px-6" onClick={() => router.push(`/cases/${caseId}`)}>
+                      <Button size="lg" className="h-12 rounded-2xl px-6" onClick={() => router.push(caseHref(caseId))}>
                         Continue to my case <ArrowRight aria-hidden data-icon="inline-end" />
                       </Button>
                     </div>

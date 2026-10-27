@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { CaseStatus, CaseSummary } from "@/domain/types";
 import { cn } from "@/lib/utils";
+import { caseHref } from "@/lib/case-routes";
 
 /** Plain-language status line shown under a case title. */
 export const caseStatusLine: Record<CaseStatus, string> = {
@@ -30,7 +31,7 @@ export function caseTitle(c: Pick<CaseSummary, "title" | "concern">): string {
 export function CaseRow({ c }: { c: CaseSummary }) {
   return (
     <Link
-      href={`/cases/${c.id}`}
+      href={caseHref(c.id)}
       // The hover highlight is a pseudo-element that reaches 1rem beyond the column; the row itself (and so the divider
       // between rows) stays exactly as wide as the text column, so dividers and text line up.
       className="group relative isolate flex items-center gap-4 py-4 transition-colors before:absolute before:inset-y-1 before:-inset-x-4 before:-z-10 before:rounded-2xl before:transition-colors hover:before:bg-secondary/70 focus-visible:before:bg-secondary/70"

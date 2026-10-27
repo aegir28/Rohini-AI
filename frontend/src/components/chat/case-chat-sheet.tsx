@@ -13,6 +13,7 @@ import { questionsLeft, tc } from "@/i18n/chat-text";
 import { api } from "@/lib/api";
 import { routeIntent, type CaseSection } from "@/lib/chat/intent";
 import { cn } from "@/lib/utils";
+import { caseHref } from "@/lib/case-routes";
 
 const SUGGESTIONS = ["chat.suggest.1", "chat.suggest.2", "chat.suggest.3"] as const;
 const MAX_CHARS = 500;
@@ -88,7 +89,7 @@ export function CaseChatSheet({ caseId, open, onOpenChange }: { caseId: string; 
         {
           id: `local-${Date.now()}`,
           text: path ? `${tc("chat.retry", {}, lang)} ${tc("chat.offline", {}, lang)}` : tc("chat.retry", {}, lang),
-          link: path ? { href: `/cases/${caseId}${path[0] || "/report"}`, label: tc(path[1], {}, lang) } : undefined,
+          link: path ? { href: caseHref(caseId, `${path[0] || "/report"}`), label: tc(path[1], {}, lang) } : undefined,
         },
       ]);
     } finally {

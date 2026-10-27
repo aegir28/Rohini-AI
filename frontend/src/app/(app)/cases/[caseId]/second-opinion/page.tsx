@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
 import { UploadDropzone, type FileCheck } from "@/components/case/documents";
 import { ResultsGate } from "@/components/case/results-gate";
 import { PageIntro } from "@/components/layout/page-intro";
@@ -11,11 +10,12 @@ import { Button } from "@/components/ui/button";
 import { useCase, useComparison, useQuestions, useSecondOpinion } from "@/features/case/hooks";
 import { api, ApiError } from "@/lib/api";
 import { prototype } from "@/lib/prototype";
+import { useCaseId } from "@/lib/case-routes";
 
 const SAMPLE_NAME = "Second-opinion consultation note (synthetic).pdf";
 
 export default function SecondOpinionPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const c = useCase(caseId);
   const so = useSecondOpinion(caseId);
   const comparison = useComparison(caseId);

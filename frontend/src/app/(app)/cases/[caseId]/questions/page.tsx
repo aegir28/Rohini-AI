@@ -1,14 +1,14 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { ResultsGate } from "@/components/case/results-gate";
 import { PageIntro } from "@/components/layout/page-intro";
 import { QuestionList } from "@/components/medical/question-list";
 import { useQuestions, useReport } from "@/features/case/hooks";
 import { api } from "@/lib/api";
+import { useCaseId } from "@/lib/case-routes";
 
 export default function QuestionsPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const q = useQuestions(caseId);
   const report = useReport(caseId);
   // The summary for a second-opinion doctor lives in the report; the question wording is the same list the report shows.

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Newsreader, Noto_Sans_Devanagari } from "next/font/google";
 import { BRAND } from "@/config/brand";
+import { appContentSecurityPolicy } from "@/config/csp";
 import { AuthProvider } from "@/features/auth/auth-context";
 import { RegisterServiceWorker } from "@/features/pwa/register-sw";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
@@ -33,6 +34,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // Declared on <body> they were undefined at <html>, the whole declaration was invalid and body text fell back to
     // the browser default serif.
     <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${inter.variable} ${devanagari.variable} ${newsreader.variable}`}>
+      {process.env.NEXT_PUBLIC_TARGET === "app" && (
+        <head>
+          <meta httpEquiv="Content-Security-Policy" content={appContentSecurityPolicy()} />
+        </head>
+      )}
       <body className="min-h-dvh">
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
         <a

@@ -1,19 +1,15 @@
-"use client";
+import { CASE_PLACEHOLDER } from "@/lib/case-paths";
+import { CaseLayoutClient } from "./case-layout-client";
 
-import { Suspense } from "react";
-import { useParams } from "next/navigation";
-import { CaseFrame } from "@/components/case/case-frame";
-import { LoadingState } from "@/components/medical/states";
-import { TraceProvider } from "@/features/trace/trace-context";
+/**
+ * The website renders any case id on request. The phone app is a static export, so it builds each case page once under
+ * the placeholder and reads the real id from the address (see src/lib/case-routes.ts). The website still renders any id
+ * on request, because it is not exported.
+ */
+export function generateStaticParams() {
+  return [{ caseId: CASE_PLACEHOLDER }];
+}
 
 export default function CaseLayout({ children }: { children: React.ReactNode }) {
-  const { caseId } = useParams<{ caseId: string }>();
-  return (
-    // useSearchParams (deep-linked evidence) needs a Suspense boundary.
-    <Suspense fallback={<LoadingState rows={2} />}>
-      <TraceProvider caseId={caseId}>
-        <CaseFrame caseId={caseId}>{children}</CaseFrame>
-      </TraceProvider>
-    </Suspense>
-  );
+  return <CaseLayoutClient>{children}</CaseLayoutClient>;
 }
