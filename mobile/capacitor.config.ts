@@ -4,32 +4,24 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const APP_ID = "com.example.agentjenny";
 const APP_NAME = "Agent Jenny";
 
-// The server address comes from the environment only. It is never stored in git.
-const raw = process.env.AGENT_JENNY_SERVER_URL ?? "";
-let url: URL;
-try {
-  url = new URL(raw);
-} catch {
-  throw new Error("Set AGENT_JENNY_SERVER_URL to your https address before running cap.");
-}
-if (url.protocol !== "https:") {
-  throw new Error("AGENT_JENNY_SERVER_URL must start with https://");
-}
-
+// The app carries its own screens: `npm run sync` builds them (frontend, NEXT_PUBLIC_TARGET=app) into frontend/out and
+// copies them into the Android project. There is no website to host and no server address in this file; the app talks
+// only to your backend, whose https address is given at build time (see scripts/build-web.mjs).
 const config: CapacitorConfig = {
   appId: APP_ID,
   appName: APP_NAME,
-  webDir: "www",
+  webDir: "../frontend/out",
   server: {
-    url: url.origin,
+    // The app's own files are served from https://localhost inside the phone. List that origin in the backend's
+    // ADVISORAI_CORS_ORIGINS. Every link to another site opens in the phone's browser, never in the app.
+    androidScheme: "https",
     cleartext: false,
-    // Any host not listed here opens in the system browser, not in the WebView.
-    allowNavigation: [url.host],
+    allowNavigation: [],
   },
   android: {
     allowMixedContent: false,
     webContentsDebuggingEnabled: false,
-    backgroundColor: "#ffffff",
+    backgroundColor: "#14171c",
   },
 };
 

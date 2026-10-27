@@ -32,9 +32,10 @@ for (const f of files) {
   }
 }
 
-// 2. Server URL must come from the environment.
-if (!config.includes("process.env.AGENT_JENNY_SERVER_URL")) problems.push("server.url must come from AGENT_JENNY_SERVER_URL");
+// 2. The app carries its own screens: no remote server address, no cleartext, screens come from the frontend's static export.
+if (/\burl\s*:/.test(config.replace(/\/\/.*$/gm, ""))) problems.push("server.url must not be set: the app carries its own screens");
 if (/cleartext:\s*true/.test(config)) problems.push("cleartext must not be true");
+if (!/webDir:\s*"\.\.\/frontend\/out"/.test(config)) problems.push('webDir must be "../frontend/out"');
 
 // 3. No hard-coded keys, secrets, or signing credentials.
 const secretPattern = /(storePassword|keyPassword|api[_-]?key|secret|token|sk-[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{20,}|-----BEGIN)/i;
