@@ -1,4 +1,4 @@
-"""User feedback round: symptoms found by Agent Jenny itself, what doctors usually consider, simple prescription and test
+"""User feedback round: symptoms found by Rohini AI itself, what doctors usually consider, simple prescription and test
 cards, glossary, analysis profiles per item and case type, and the safety rules around them. Offline, no model."""
 
 import json

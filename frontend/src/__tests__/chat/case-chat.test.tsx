@@ -31,7 +31,7 @@ const open = () => render(<CaseChatSheet caseId="c1" open onOpenChange={vi.fn()}
 describe("the chat sheet", () => {
   it("says what it is, offers three questions and shows how many are left", async () => {
     open();
-    expect(await screen.findByText("Agent Jenny helps you prepare for your doctor. It is not a doctor.")).toBeTruthy();
+    expect(await screen.findByText("Rohini AI helps you prepare for your doctor. It is not a doctor.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "What are my main findings?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "What is each medicine in my prescription for?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "What should I ask my doctor?" })).toBeTruthy();
@@ -99,11 +99,11 @@ describe("the chat sheet", () => {
   it("speaks the case's language: Hindi and Hinglish frames", async () => {
     mocks.getCase.mockResolvedValue(theCase("hi"));
     const { unmount } = open();
-    expect(await screen.findByText("Agent Jenny आपको डॉक्टर से मिलने की तैयारी में मदद करता है। यह डॉक्टर नहीं है।")).toBeTruthy();
+    expect(await screen.findByText("Rohini AI आपको डॉक्टर से मिलने की तैयारी में मदद करता है। यह डॉक्टर नहीं है।")).toBeTruthy();
     unmount();
     mocks.getCase.mockResolvedValue(theCase("hinglish"));
     open();
-    expect(await screen.findByText("Agent Jenny aapko doctor se milne ki taiyaari mein madad karta hai. Yeh doctor nahin hai.")).toBeTruthy();
+    expect(await screen.findByText("Rohini AI aapko doctor se milne ki taiyaari mein madad karta hai. Yeh doctor nahin hai.")).toBeTruthy();
   });
 
   it("shows the general background an answer used", async () => {

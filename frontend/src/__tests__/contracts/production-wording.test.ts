@@ -60,8 +60,8 @@ describe("production-visible wording", () => {
     expect(src("app/(app)/cases/[caseId]/analysis/page.tsx")).toMatch(/&& prototype \?/);
   });
 
-  it("is called Agent Jenny everywhere the person can see it", () => {
-    expect(BRAND.name).toBe("Agent Jenny");
+  it("is called Rohini AI everywhere the person can see it", () => {
+    expect(BRAND.name).toBe("Rohini AI");
     const root = fileURLToPath(new URL("../../", import.meta.url));
     const walk = (dir: string): string[] =>
       readdirSync(dir).flatMap((f) => {

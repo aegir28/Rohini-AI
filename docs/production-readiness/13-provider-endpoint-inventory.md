@@ -20,7 +20,7 @@ Not used by the code: OpenAI Files, Vector Stores, Conversations, Batch, Assista
 - **No-training policy** (provider says API data is not used for training) ≠ **abuse-monitoring retention** (logs up to 30
   days) ≠ **application-state retention** (stored responses/conversations) ≠ **formal ZDR approval** (an agreement for the
   organisation/project). `store: false` addresses only part of the third.
-- **Agent Jenny's own storage** (Supabase Postgres/Storage, Render logs, n8n execution data, backups) is separate from the
+- **Rohini AI's own storage** (Supabase Postgres/Storage, Render logs, n8n execution data, backups) is separate from the
   provider's and is governed by those providers' terms, **not yet reviewed**.
 
 ## Only the account owner can verify

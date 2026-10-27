@@ -2,7 +2,7 @@
 
 It looks for the mistakes that were reported (false abnormal or "impossible" values, false name conflicts, unsupported
 doctor or test suggestions, false "missing" claims, duplicates, empty bullets, unnamed counts) and for every rule of
-question quality (a question is about the patient's health, treatment and next steps, never about Agent Jenny's own work).
+question quality (a question is about the patient's health, treatment and next steps, never about Rohini AI's own work).
 A hit is auto-corrected (the offending item is dropped, a question is replaced by the next supported one) and logged for
 the administrator. The person never sees any of it.
 

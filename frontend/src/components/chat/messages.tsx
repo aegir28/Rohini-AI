@@ -29,13 +29,13 @@ export function UserMessage({ children, files }: { children?: React.ReactNode; f
   );
 }
 
-/** What Agent Jenny said: plain text on the page with a small mark, no bubble, cards sit underneath. */
+/** What Rohini AI said: plain text on the page with a small mark, no bubble, cards sit underneath. */
 export function AssistantMessage({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <li className="flex gap-3 sm:gap-4">
       <LogoMark className="mt-1 size-7 shrink-0" />
       <div className={cn("min-w-0 flex-1 space-y-4 text-base leading-relaxed sm:text-lg", className)}>
-        <p className="sr-only">Agent Jenny said:</p>
+        <p className="sr-only">Rohini AI said:</p>
         {children}
       </div>
     </li>

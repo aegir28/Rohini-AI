@@ -1,8 +1,8 @@
-# Agent Jenny frontend (Phase 1 prototype)
+# Rohini AI frontend (Phase 1 prototype)
 
 Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui · Lucide icons.
 
-A complete clickable prototype of the Agent Jenny journey on **mocked, fictional data**. By default nothing
+A complete clickable prototype of the Rohini AI journey on **mocked, fictional data**. By default nothing
 leaves the browser: no backend, no AI call, no real authentication. Two switches connect it to the real
 backend (see below); neither is needed to run the prototype.
 

@@ -1,4 +1,4 @@
--- A case named by Agent Jenny can be renamed by Agent Jenny; a case the person renamed never is.
+-- A case named by Rohini AI can be renamed by Rohini AI; a case the person renamed never is.
 begin;
 create extension if not exists pgtap with schema extensions;
 select * from no_plan();

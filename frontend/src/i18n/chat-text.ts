@@ -11,9 +11,9 @@ export const CHAT: Record<string, Entry> = {
   "chat.askLong": { en: "Ask about your case", hi: "अपने केस के बारे में पूछें", hinglish: "Apne case ke baare mein poochein" },
   "chat.title": { en: "Ask about your case", hi: "अपने केस के बारे में पूछें", hinglish: "Apne case ke baare mein poochein" },
   "chat.note": {
-    en: "Agent Jenny helps you prepare for your doctor. It is not a doctor.",
-    hi: "Agent Jenny आपको डॉक्टर से मिलने की तैयारी में मदद करता है। यह डॉक्टर नहीं है।",
-    hinglish: "Agent Jenny aapko doctor se milne ki taiyaari mein madad karta hai. Yeh doctor nahin hai.",
+    en: "Rohini AI helps you prepare for your doctor. It is not a doctor.",
+    hi: "Rohini AI आपको डॉक्टर से मिलने की तैयारी में मदद करता है। यह डॉक्टर नहीं है।",
+    hinglish: "Rohini AI aapko doctor se milne ki taiyaari mein madad karta hai. Yeh doctor nahin hai.",
   },
   "chat.suggest.1": { en: "What are my main findings?", hi: "मेरे मुख्य नतीजे क्या हैं?", hinglish: "Mere mukhya nateeje kya hain?" },
   "chat.suggest.2": {
@@ -36,7 +36,7 @@ export const CHAT: Record<string, Entry> = {
   "chat.retry": { en: "Please try again in a moment.", hi: "कृपया थोड़ी देर में फिर कोशिश करें।", hinglish: "Kripya thodi der mein phir koshish karein." },
   "chat.close": { en: "Close", hi: "बंद करें", hinglish: "Band karein" },
   "chat.you": { en: "You", hi: "आप", hinglish: "Aap" },
-  "chat.sevo": { en: "Agent Jenny", hi: "Agent Jenny", hinglish: "Agent Jenny" },
+  "chat.sevo": { en: "Rohini AI", hi: "Rohini AI", hinglish: "Rohini AI" },
   "chat.background": { en: "General background (draft): {titles}", hi: "सामान्य जानकारी (मसौदा): {titles}", hinglish: "Aam jaankari (draft): {titles}" },
   "chat.offline": {
     en: "I can't answer right now, but this may be what you are looking for:",

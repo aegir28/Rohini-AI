@@ -286,7 +286,7 @@ def create_app(
 
     docs = settings.docs_enabled
     app = FastAPI(
-        title="Agent Jenny API",
+        title="Rohini AI API",
         version=__version__,
         description=DESCRIPTION,
         openapi_url=f"{API_PREFIX}/openapi.json" if docs else None,

@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 // The ONE place for the app id. Also update android/app/build.gradle (npm run check tells you).
-const APP_ID = "com.example.agentjenny";
-const APP_NAME = "Agent Jenny";
+const APP_ID = "ai.rohini.app";
+const APP_NAME = "Rohini AI";
 
 // The app carries its own screens: `npm run sync` builds them (frontend, NEXT_PUBLIC_TARGET=app) into frontend/out and
 // copies them into the Android project. There is no website to host and no server address in this file; the app talks

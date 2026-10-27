@@ -1,4 +1,4 @@
-# Agent Jenny: the Android app
+# Rohini AI: the Android app
 
 The app carries its own screens inside it. There is **no website to host**. The app talks only to your backend
 (the FastAPI server) and to Supabase for sign-in.
@@ -49,9 +49,9 @@ The file is `android\app\build\outputs\apk\debug\app-debug.apk`.
 - Debugging of the WebView is off. Cleartext (http) traffic is off.
 
 ## Change the app id
-The placeholder is `com.example.agentjenny`. Set it in `capacitor.config.ts` (`APP_ID`), then make `namespace` and
+The placeholder is `ai.rohini.app`. Set it in `capacitor.config.ts` (`APP_ID`), then make `namespace` and
 `applicationId` in `android/app/build.gradle` match, and move the folder
-`android/app/src/main/java/com/example/agentjenny` plus the `package` line in `MainActivity.java`.
+`android/app/src/main/java/ai/rohini/app` plus the `package` line in `MainActivity.java`.
 `npm run check` fails if the ids differ.
 
 ## Safety check

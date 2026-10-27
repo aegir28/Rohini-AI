@@ -24,7 +24,7 @@ import type { CaseReport } from "@/domain/case-report";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
 /**
- * In-memory, localStorage-backed mock of the Agent Jenny backend.
+ * In-memory, localStorage-backed mock of the Rohini AI backend.
  * Everything here is synthetic. Nothing leaves the browser.
  */
 

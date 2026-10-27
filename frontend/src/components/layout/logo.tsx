@@ -4,22 +4,44 @@ import { cn } from "@/lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 200 200" aria-hidden className={cn("size-8", className)}>
+    <svg viewBox="0 0 1024 1024" aria-hidden className={cn("size-8", className)}>
       <defs>
-        <linearGradient id="aj-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3fd6c8" />
-          <stop offset="1" stopColor="#0b7f78" />
+        <linearGradient id="ra-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2B2F7A" />
+          <stop offset=".55" stopColor="#171A4A" />
+          <stop offset="1" stopColor="#0B0D26" />
         </linearGradient>
-        <linearGradient id="aj-s" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".22" />
-          <stop offset=".5" stopColor="#fff" stopOpacity="0" />
+        <radialGradient id="ra-glow" cx=".78" cy=".24" r=".6">
+          <stop offset="0" stopColor="#FF8A5B" stopOpacity=".32" />
+          <stop offset="1" stopColor="#FF8A5B" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="ra-r" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#7FF0E0" />
+        </linearGradient>
+        <linearGradient id="ra-star" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFE29A" />
+          <stop offset=".5" stopColor="#FFB45E" />
+          <stop offset="1" stopColor="#FF6B4A" />
         </linearGradient>
       </defs>
-      <rect width="200" height="200" rx="52" fill="url(#aj-g)" />
-      <rect width="200" height="200" rx="52" fill="url(#aj-s)" />
-      {/* A "J" for Jenny; the amber dot is the guiding point: preparation, not diagnosis */}
-      <path d="M118 46V108A38 38 0 0 1 80 146A38 38 0 0 1 50 131" fill="none" stroke="#fff" strokeWidth="25" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="78" cy="52" r="13.5" fill="#ffc46b" />
+      <rect width="1024" height="1024" rx="232" fill="url(#ra-bg)" />
+      <rect width="1024" height="1024" rx="232" fill="url(#ra-glow)" />
+      {/* The five stars of the Rohini nakshatra, faint */}
+      <path d="M190 780L300 880L470 850L560 920L700 870" fill="none" stroke="#8E95FF" strokeOpacity=".32" strokeWidth="5" strokeLinecap="round" />
+      <g fill="#C9CEFF" fillOpacity=".75">
+        <circle cx="190" cy="780" r="11" />
+        <circle cx="300" cy="880" r="9" />
+        <circle cx="470" cy="850" r="12" />
+        <circle cx="560" cy="920" r="8" />
+        <circle cx="700" cy="870" r="10" />
+      </g>
+      {/* An "R" for Rohini; the star is the guiding point: preparation, not diagnosis */}
+      <path d="M330 760V290H520A135 135 0 0 1 520 560H330M500 560L690 760" fill="none" stroke="url(#ra-r)" strokeWidth="88" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="translate(40 -26)">
+        <path d="M742 150C752 238 778 264 866 274C778 284 752 310 742 398C732 310 706 284 618 274C706 264 732 238 742 150Z" fill="url(#ra-star)" />
+        <circle cx="742" cy="274" r="30" fill="#FFF6DC" />
+      </g>
     </svg>
   );
 }

@@ -32,7 +32,7 @@ ECG-BASICS
 
 ### VIT-NEWS2 · National Early Warning Score 2
 - **Parameters:** RR, SpO₂ (scale 1/2), air or oxygen, SBP, pulse, consciousness (ACVPU), temperature; aggregate 0–4 low, 5–6 medium (urgent review), ≥ 7 high (emergency); any single parameter scoring 3 → urgent review.
-- **Use in Agent Jenny:** only when enough vitals are documented; never compute with missing values as zero.
+- **Use in Rohini AI:** only when enough vitals are documented; never compute with missing values as zero.
 - **Evidence:** [rcp_news2] · strength: established
 
 ### VIT-CHILD · Children's vital signs vary by age

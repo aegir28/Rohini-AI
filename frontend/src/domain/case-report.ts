@@ -101,7 +101,7 @@ export const CardSchema = z.object({
 });
 export type Card = z.infer<typeof CardSchema>;
 
-/** A symptom Agent Jenny found in the records or the person's words, merged into one with the longest known duration. */
+/** A symptom Rohini AI found in the records or the person's words, merged into one with the longest known duration. */
 export const SymptomItemSchema = z.object({
   text: Text4Schema,
   /** The symptom's plain name alone (no duration), for the short summary line. */
@@ -197,7 +197,7 @@ export const CaseReportSchema = z
     banner: z.string(),
     urgent: z.object({ show: z.boolean(), text: Text4Schema.nullable().optional(), evidence: z.array(z.string()).optional() }),
     authenticity: z.array(CaseItemSchema),
-    /** What Agent Jenny found, in simple words, before any question: tests, prescription, scans, timeline, what is unknown. */
+    /** What Rohini AI found, in simple words, before any question: tests, prescription, scans, timeline, what is unknown. */
     understanding: z.array(CaseItemSchema).default([]),
     /** Who to see first and which tests are worth raising with a doctor. */
     next_steps: z.array(CaseItemSchema).default([]),

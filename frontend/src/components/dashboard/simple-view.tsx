@@ -10,7 +10,7 @@ import { ui } from "./ui-text";
 /**
  * The simple view: only results and outcomes, in plain words, in the order of the case type. Every piece is a section
  * of the one `case_report.v3` document; a section with nothing useful to say is not shown. Nothing technical appears
- * here (no ids, no specialist names, no counts without a meaning): that all sits behind "Show how Agent Jenny checked this".
+ * here (no ids, no specialist names, no counts without a meaning): that all sits behind "Show how Rohini AI checked this".
  */
 const DOT: Record<string, string> = { green: "bg-ok", amber: "bg-watch", red: "bg-alert", grey: "bg-faint", ok: "bg-ok", watch: "bg-watch", alert: "bg-alert" };
 const H2 = "font-heading text-2xl font-medium text-ink";

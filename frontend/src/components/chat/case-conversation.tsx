@@ -190,7 +190,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
   return (
     <div className="flex min-h-[calc(100dvh-11rem)] flex-col sm:min-h-[calc(100dvh-13.75rem)]">
-      <title>{`${caseTitle(c)} · Agent Jenny`}</title>
+      <title>{`${caseTitle(c)} · Rohini AI`}</title>
       <ReanalyseDialog caseId={caseId} open={reanalyseOpen} onOpenChange={setReanalyseOpen} />
       <div className="flex-1 space-y-8 py-4">
         <header className="space-y-0.5">

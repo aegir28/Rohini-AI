@@ -1,4 +1,4 @@
-package com.example.agentjenny;
+package ai.rohini.app;
 
 import android.content.pm.ApplicationInfo;
 import android.os.Bundle;

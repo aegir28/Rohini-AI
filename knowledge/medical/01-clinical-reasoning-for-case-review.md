@@ -7,7 +7,7 @@ scope: all specialists, Interim Doctor, report builder, auditor
 
 # 01 · Clinical reasoning for reviewing a person's records
 
-How Agent Jenny should think about the documents a person uploads. These are general principles from clinical-reasoning
+How Rohini AI should think about the documents a person uploads. These are general principles from clinical-reasoning
 and diagnostic-safety literature (see `11-sources.md`: nam_dx_error, croskerry, graber, who_dx_safety, nice, harrison).
 
 ## Contents
@@ -60,7 +60,7 @@ and diagnostic-safety literature (see `11-sources.md`: nam_dx_error, croskerry, 
 - **Confirmed:** diagnosis written by a clinician *and* supported by a definitive test (e.g. culture, biopsy, NAAT).
 - **Clinician-stated:** written by a doctor without visible confirmation ("Dx: viral fever") — report as "your doctor wrote …".
 - **Suspected / provisional:** "?TB", "r/o dengue", "provisional diagnosis".
-- **Possibility (Agent Jenny differential):** generated from facts + knowledge; ranked, hedged, each with "how to check".
+- **Possibility (Rohini AI differential):** generated from facts + knowledge; ranked, hedged, each with "how to check".
 - Symptoms written in a "Diagnosis:" field (e.g. "Fever, cold, cough") are **complaints**, not diagnoses.
 - **Evidence:** [nam_dx_error] · strength: established practice
 

@@ -30,7 +30,7 @@ export default function AdminAccuracyPage() {
     <div className="space-y-10" data-testid="admin-accuracy">
       <AdminNav current="/admin/accuracy" />
       <PageIntro title="Accuracy">
-        Scores on the synthetic gold set, run by the release gate. They measure Agent Jenny&apos;s own pipeline, not medical accuracy.
+        Scores on the synthetic gold set, run by the release gate. They measure Rohini AI&apos;s own pipeline, not medical accuracy.
       </PageIntro>
 
       {!latest ? (

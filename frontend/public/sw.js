@@ -1,5 +1,5 @@
 /*
- * Agent Jenny service worker: keeps the app shell's static files (scripts, styles, fonts, brand images) and one
+ * Rohini AI service worker: keeps the app shell's static files (scripts, styles, fonts, brand images) and one
  * offline page so the app opens calmly without a connection.
  *
  * It NEVER caches: API calls, reports, case data, documents, pages (HTML is per person), anything cross-origin,
@@ -7,7 +7,7 @@
  * allow-list: a request is stored only if its path is on the list below.
  */
 const VERSION = "v1";
-const CACHE = `jenny-shell-${VERSION}`;
+const CACHE = `rohini-shell-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const STATIC_PREFIXES = ["/_next/static/", "/brand/", "/landing/"];
 

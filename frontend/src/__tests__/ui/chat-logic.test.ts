@@ -96,7 +96,7 @@ describe("the chat screens speak plainly", () => {
       .split("\n")
       .filter((line) => !/^\s*(\/\/|\/\*|\*)/.test(line))
       .join("\n")
-      .replaceAll("Agent Jenny", "the app"); // the product name is not a technical concept
+      .replaceAll("Rohini AI", "the app"); // the product name is not a technical concept
     expect(visible.match(FORBIDDEN)?.[0] ?? null).toBeNull();
   });
 });

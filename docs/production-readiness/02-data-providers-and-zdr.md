@@ -24,7 +24,7 @@ subprocessor agreement. Cross-border transfer: Render/Supabase/Netlify/OpenAI re
   kept up to 30 days by default; ZDR/Modified Abuse Monitoring need OpenAI approval and are set at organisation/project
   level; `/v1/responses` and `/v1/chat/completions` are listed ZDR-eligible with limitations; Conversations is not.
   Status: **UNVERIFIED** until an owner confirms in the OpenAI dashboard and keeps the approval reference.
-- `store: false` is not ZDR. It does not cover Render/Supabase/n8n/proxy logs or Agent Jenny backups.
+- `store: false` is not ZDR. It does not cover Render/Supabase/n8n/proxy logs or Rohini AI backups.
 - Vision/OCR image inputs: eligibility per endpoint/model **UNVERIFIED**.
 - Patient content permitted on any path today: **none**.
 

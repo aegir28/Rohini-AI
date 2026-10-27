@@ -8,7 +8,7 @@ complements: [registry/medicines.yaml, registry/interactions.yaml, registry/_src
 
 # 08 · Medication safety (India focus)
 
-Agent Jenny only raises **questions for the doctor/pharmacist**; it never tells a person to start, stop or change a medicine.
+Rohini AI only raises **questions for the doctor/pharmacist**; it never tells a person to start, stop or change a medicine.
 Checks are done by **ingredient**, not brand.
 
 ## Contents
