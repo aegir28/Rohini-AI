@@ -2,16 +2,20 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { defaultHttpClient, setAccessTokenGetter } from "@/lib/api/http";
+import { IS_APP } from "@/lib/case-paths";
 import { postConsent } from "@/lib/api/http/me";
 import { isDefinite, loadMe } from "./load-me";
 import { CONSENT_VERSION, PENDING_CONSENT_KEY } from "./consent";
 import {
   signInWithEmailPassword,
+  resendSignUpCode,
   signUpWithEmailPassword,
-  startGoogleSignIn,
+  verifySignUpCode,
+  type CodeResult,
   type PasswordSignInResult,
   type SignUpResult,
 } from "./password-auth";
+import { startGoogleSignIn } from "./google-auth";
 import { AUTH_MODE, supabase, type AuthMode } from "./supabase";
 
 /**
@@ -53,6 +57,10 @@ interface AuthContextValue {
    * recorded once the person is signed in. Like sign-in, it never throws and never returns secrets.
    */
   signUpWithPassword: (email: string, password: string, consent: boolean) => Promise<SignUpResult>;
+  /** Confirm a new account with the 6-digit code from the email. On success the person is signed in. */
+  confirmSignUpCode: (email: string, code: string) => Promise<CodeResult>;
+  /** Send another confirmation code. */
+  resendSignUpCode: (email: string) => Promise<CodeResult>;
   acceptConsent: () => void;
   signOut: () => void;
   wakeup: Wakeup;
@@ -148,6 +156,8 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback<AuthContextValue["signInWithGoogle"]>(async (options) => {
     if (options?.consent) window.sessionStorage.setItem(PENDING_CONSENT_KEY, "1");
+    // The phone app has no Google sign-in yet (the button is hidden); never start a website sign-in from it.
+    if (IS_APP) return;
     await startGoogleSignIn(supabase(), window.location.origin);
   }, []);
 
@@ -159,10 +169,13 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   const signUpWithPassword = useCallback<AuthContextValue["signUpWithPassword"]>(async (email, password, consent) => {
     // Set before the call: with confirmation switched off the session arrives immediately.
     if (consent) window.sessionStorage.setItem(PENDING_CONSENT_KEY, "1");
-    const result = await signUpWithEmailPassword(supabase(), email, password, consent, window.location.origin);
+    const result = await signUpWithEmailPassword(supabase(), email, password, consent);
     if (!result.ok) window.sessionStorage.removeItem(PENDING_CONSENT_KEY);
     return result;
   }, []);
+
+  const confirmSignUpCode = useCallback<AuthContextValue["confirmSignUpCode"]>((email, code) => verifySignUpCode(supabase(), email, code), []);
+  const resendCode = useCallback<AuthContextValue["resendSignUpCode"]>((email) => resendSignUpCode(supabase(), email), []);
 
   const acceptConsent = useCallback(() => {
     void postConsent(defaultHttpClient(), CONSENT_VERSION).then((me) => {
@@ -181,8 +194,8 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut, wakeup, retry, mode: "supabase" as const }),
-    [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut, wakeup, retry],
+    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, confirmSignUpCode, resendSignUpCode: resendCode, acceptConsent, signOut, wakeup, retry, mode: "supabase" as const }),
+    [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, confirmSignUpCode, resendCode, acceptConsent, signOut, wakeup, retry],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -242,9 +255,19 @@ function MockAuthProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  const confirmSignUpCode = useCallback<AuthContextValue["confirmSignUpCode"]>(
+    async () => ({ ok: false, message: "Confirming an email needs the real sign-in service." }),
+    [],
+  );
+
+  const resendSignUpCode = useCallback<AuthContextValue["resendSignUpCode"]>(
+    async () => ({ ok: false, message: "Confirming an email needs the real sign-in service." }),
+    [],
+  );
+
   const value = useMemo(
-    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut, wakeup: "idle" as const, retry: () => {}, mode: "mock" as const }),
-    [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, acceptConsent, signOut],
+    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, confirmSignUpCode, resendSignUpCode, acceptConsent, signOut, wakeup: "idle" as const, retry: () => {}, mode: "mock" as const }),
+    [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, confirmSignUpCode, resendSignUpCode, acceptConsent, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
