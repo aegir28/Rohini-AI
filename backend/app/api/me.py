@@ -3,11 +3,11 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response, status
 from pydantic import Field, StringConstraints
 from sqlalchemy import text
 
-from app.api.dependencies import DatabaseDep
+from app.api.dependencies import AccountServiceDep, DatabaseDep, client_ip
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.db.profiles import Profile, get_profile, record_consent
@@ -33,6 +33,10 @@ class MeResponse(WireModel):
 
 class ConsentInput(WireModel):
     version: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9._-]{1,40}$")]
+
+
+class AccountDeletionInput(WireModel):
+    confirm: Literal["DELETE"]
 
 
 class PatientProfileInput(WireModel):
@@ -118,3 +122,19 @@ async def update_patient_profile(
     if profile is None:
         raise AppError(ErrorCode.PROFILE_NOT_FOUND, "Your profile could not be found.", status_code=404)
     return _me_body(profile, request.app.state.settings.data_mode)
+
+
+@router.post(
+    "/me/account-deletion",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete my account and everything I stored",
+    operation_id="deleteAccount",
+    responses={503: {"description": "Something could not be removed; nothing is lost, try again."}},
+)
+async def delete_account(
+    body: AccountDeletionInput, request: Request, user: CurrentUserDep, accounts: AccountServiceDep
+) -> Response:
+    """Removes the person's files and rows and their sign-in. Paid orders stay without the owner; see
+    docs/account-deletion-plan.md. The body must say `DELETE` so that a stray call cannot do this."""
+    await accounts.delete(user, client_ip=client_ip(request))
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -65,6 +65,8 @@ class SystemOperation(StrEnum):
     EVIDENCE_REFERENCE = "evidence.reference"
     # Usage credits (migration 20261030000001): EXECUTE on SECURITY DEFINER functions, no table privilege.
     CREDITS = "credits.ledger"
+    # Account deletion (migration 20261102000001): EXECUTE on one SECURITY DEFINER function, no table access.
+    ACCOUNT_ERASE = "account.erase"
 
 
 def _unique_statement_name() -> str:
