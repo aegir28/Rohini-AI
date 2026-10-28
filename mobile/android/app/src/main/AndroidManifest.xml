@@ -33,7 +33,15 @@
         </provider>
     </application>
 
-    <!-- Permissions -->
+    <!-- Android 11+ hides other apps unless they are listed here. Without this the camera app cannot be found, and
+         "Take a photo" in an upload silently turns into the file picker. No permission is needed to use it. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
+    <!-- Permissions: only the network. Photos come from the system picker and the system camera app, which need none. -->
 
     <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
