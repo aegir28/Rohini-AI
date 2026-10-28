@@ -19,7 +19,7 @@ export function UrgentCareScreen({ result }: { result: SafetyCheckResult }) {
 
   return (
     <section role="alert" aria-labelledby="urgent-title" className="mx-auto max-w-2xl space-y-6 rounded-3xl border-2 border-urgent/40 bg-urgent-soft p-6 sm:p-10">
-      <span className="grid size-14 place-items-center rounded-2xl bg-urgent text-white">
+      <span className="grid size-14 place-items-center rounded-2xl bg-urgent text-urgent-foreground">
         <Siren aria-hidden className="size-7" />
       </span>
       <div className="space-y-3">
@@ -32,7 +32,7 @@ export function UrgentCareScreen({ result }: { result: SafetyCheckResult }) {
       </div>
       <div className="flex flex-wrap gap-3">
         {EMERGENCY_NUMBERS.map((n) => (
-          <a key={n} href={`tel:${n}`} className={cn(buttonVariants({ size: "lg" }), "bg-urgent text-white hover:bg-urgent/90")}>
+          <a key={n} href={`tel:${n}`} className={cn(buttonVariants({ size: "lg" }), "bg-urgent text-urgent-foreground hover:bg-urgent/90")}>
             <Phone aria-hidden data-icon="inline-start" /> Call {n}
           </a>
         ))}

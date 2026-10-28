@@ -30,7 +30,7 @@ afterEach(cleanup);
 describe("the left pane", () => {
   it("has a new chat, the history with the open one marked, credits and settings", () => {
     render(<Sidebar />);
-    expect(screen.getByRole("link", { name: "New chat" }).getAttribute("href")).toBe("/home");
+    expect(screen.getByRole("link", { name: "New case" }).getAttribute("href")).toBe("/home");
     expect(screen.getByRole("link", { name: /Knee pain/ }).getAttribute("href")).toBe("/cases/c1");
     expect(screen.getByRole("link", { name: /Blood sugar report/ }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: /Settings/ }).getAttribute("href")).toBe("/profile");

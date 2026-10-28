@@ -2,23 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, LoaderCircle } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
+import { SafetyCard } from "@/components/app/safety-card";
 import { type FileCheck } from "@/components/case/documents";
-import { UrgentCareScreen } from "@/components/case/urgent-care-screen";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
 import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
+import { useAuth } from "@/features/auth/auth-context";
 import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
 import { api, ApiError } from "@/lib/api";
-import { concernError, RED_FLAGS } from "@/lib/chat/intake";
-import { PersonChips } from "@/components/family/person-chips";
+import { concernError } from "@/lib/chat/intake";
+import { PersonPicker } from "@/components/family/person-picker";
 import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
+import { greeting, ta } from "@/i18n/app-text";
 import { tp } from "@/i18n/profile-text";
 import { EditPersonSheet } from "@/components/profile/edit-person-sheet";
 import { isComplete } from "@/lib/profile/details";
@@ -26,18 +26,25 @@ import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 import { caseHref } from "@/lib/case-routes";
 
-type Phase = "compose" | "safety" | "creating" | "uploadIssues" | "urgent";
+type Phase = "compose" | "safety" | "creating" | "uploadIssues";
+
+const CHIPS = [
+  { label: "chip.1", text: "chip.1.text" },
+  { label: "chip.2", text: "chip.2.text" },
+  { label: "chip.3", text: "chip.3.text" },
+] as const;
 
 /**
- * A new conversation. The first message is what the person wants help with. Two short cards then ask for the
- * few things the review needs (age and sex, and whether anything urgent is happening), and the case is created.
- * The safety check always runs before a case exists. Reports attached to the first message are added to the case
- * once it exists.
+ * A new case: an empty page that asks one question. Send is the start. One tap checks the words for danger signs, creates
+ * the case, adds the reports and starts the review. If danger signs are mentioned, a calm card offers 112 / 108 and
+ * "Continue anyway", and nothing is sent until the person chooses.
  */
 export function ChatHome() {
   const router = useRouter();
+  const { user } = useAuth();
   const { data: family } = usePeople();
   const uiLang = useUiLang();
+  const [hour, setHour] = useState<number | null>(null);
   const [pickedPerson, setPickedPerson] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [phase, setPhase] = useState<Phase>("compose");
@@ -46,15 +53,17 @@ export function ChatHome() {
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
   const [languagePreference, setLanguagePreference] = useState<ReportLanguagePreference>("auto");
-  const [flags, setFlags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [urgent, setUrgent] = useState<SafetyCheckResult | null>(null);
   const [caseId, setCaseId] = useState<string | null>(null);
   const [uploadProblems, setUploadProblems] = useState<string[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const tail = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => setLanguagePreference(readDefaultLanguage()), []);
+  // The greeting follows the clock, read after mount so the first paint matches the saved page.
+  useEffect(() => setHour(new Date().getHours()), []);
 
   // Keep the newest message in view, like any chat.
   useEffect(() => {
@@ -73,26 +82,9 @@ export function ChatHome() {
     if (valid.length) setStaged((prev) => [...prev, ...valid]);
   };
 
-  const send = () => {
-    if (phase !== "compose") return;
-    if (!known) {
-      setError(tp("profile.needDetails", {}, uiLang));
-      setEditing(true);
-      return;
-    }
-    const problem = concernError(draft);
-    if (problem) {
-      setFileErrors([problem]);
-      return;
-    }
-    setFileErrors([]);
-    setStory(draft.trim());
-    setError(null);
-    setPhase("safety");
-  };
-
-  const finish = async () => {
-    if (phase !== "safety" || !known || !person) return;
+  /** Create the case, add the reports and start the review. `knownSafe` is true once the person chose to continue. */
+  const run = async (text: string, knownSafe: boolean) => {
+    if (!known || !person) return;
     const ageYears = known.ageYears;
     const ageMonthsNum = known.ageYears < 2 ? known.ageMonths : undefined;
     const selectedSex = known.sex;
@@ -100,14 +92,16 @@ export function ChatHome() {
     setError(null);
     try {
       // The safety check runs BEFORE a case or an analysis exists.
-      const result = await api.safetyCheck({ text: story, currentSymptoms: flags });
-      if (result.redFlag) {
-        setUrgent(result);
-        setPhase("urgent");
-        return;
+      if (!knownSafe) {
+        const result = await api.safetyCheck({ text, currentSymptoms: [] });
+        if (result.redFlag) {
+          setUrgent(result);
+          setPhase("safety");
+          return;
+        }
       }
-      const resolvedLanguage: ReportLanguage = languagePreference === "auto" ? detectReportLanguage(story) : languagePreference;
-      const created = await api.createCase({ intent: "Something else", concern: story, ageYears, ageMonths: ageMonthsNum, sex: selectedSex, reportLanguage: resolvedLanguage, personId: person.id });
+      const resolvedLanguage: ReportLanguage = languagePreference === "auto" ? detectReportLanguage(text) : languagePreference;
+      const created = await api.createCase({ intent: "Something else", concern: text, ageYears, ageMonths: ageMonthsNum, sex: selectedSex, reportLanguage: resolvedLanguage, personId: person.id });
       saveLastPerson(person.id);
       saveDefaultLanguage(languagePreference);
       setCaseId(created.id);
@@ -118,7 +112,7 @@ export function ChatHome() {
         try {
           await api.uploadDocument(created.id, { name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), blob: f });
         } catch (e) {
-          problems.push(e instanceof ApiError ? e.message : `“${f.name}” could not be added. You can add it again in the next step.`);
+          problems.push(e instanceof ApiError ? e.message : ta("state.uploadFailed", {}, uiLang));
         }
         setProgress({ done: i + 1, total: staged.length });
       }
@@ -137,21 +131,49 @@ export function ChatHome() {
       }
       router.push(caseHref(created.id));
     } catch {
-      setError("I couldn’t save this. Please try again.");
-      setPhase("safety");
+      setError(ta("new.saveFailed", {}, uiLang));
+      setPhase("compose");
     }
   };
 
-  if (phase === "urgent" && urgent) return <UrgentCareScreen result={urgent} />;
+  const send = () => {
+    if (phase !== "compose") return;
+    if (!known) {
+      setError(tp("profile.needDetails", {}, uiLang));
+      setEditing(true);
+      return;
+    }
+    const problem = concernError(draft);
+    if (problem) {
+      setFileErrors([problem]);
+      return;
+    }
+    setFileErrors([]);
+    const text = draft.trim();
+    setStory(text);
+    void run(text, false);
+  };
+
+  const fill = (text: string) => {
+    setDraft(text);
+    // Chips fill the box and never send. Put the cursor in it so the person can add their own words.
+    requestAnimationFrame(() => box.current?.querySelector("textarea")?.focus());
+  };
+
+  const name = user?.displayName ?? null;
 
   return (
     <div className={cn("flex flex-col", started ? "min-h-[calc(100dvh-9rem)]" : "min-h-[calc(100dvh-8rem)] justify-center")}>
-      <title>{`New conversation · ${BRAND.name}`}</title>
+      <title>{`${ta("nav.newCase", {}, uiLang)} · ${BRAND.name}`}</title>
 
       <div className={started ? "flex-1" : undefined}>
         {!started ? (
-          <div className="px-2 pb-6 pt-10 text-center sm:pt-16">
-            <h1 id="welcome-h" className="text-3xl leading-tight sm:text-4xl">What would you like to understand?</h1>
+          <div className="space-y-2 px-1 pb-6 pt-8 sm:pt-16">
+            <h1 id="welcome-h" className="serif-title text-3xl text-ink" data-testid="greeting">
+              {hour === null ? ta("nav.newCase", {}, uiLang) : greeting(name, hour, uiLang)}
+            </h1>
+            <p className="text-2xl leading-snug text-ink">{ta("new.ask", {}, uiLang)}</p>
+            <p className="text-base text-muted-foreground">{ta("new.hint", {}, uiLang)}</p>
           </div>
         ) : (
           <div className="py-6">
@@ -160,38 +182,9 @@ export function ChatHome() {
                 <p className="whitespace-pre-wrap">{story}</p>
               </UserMessage>
 
-              {phase === "safety" && (
+              {phase === "safety" && urgent && (
                 <AssistantMessage>
-                  <p>One safety check first. Is any of this happening to you right now?</p>
-                  {phase === "safety" ? (
-                    <div className="space-y-3">
-                      <fieldset className="space-y-2.5">
-                        <legend className="sr-only">Symptoms happening right now</legend>
-                        {RED_FLAGS.map((o) => (
-                          <Label
-                            key={o.id}
-                            className="flex cursor-pointer items-start gap-3 rounded-2xl border bg-card p-4 text-base font-normal has-data-checked:border-urgent/50 has-data-checked:bg-urgent-soft"
-                          >
-                            <Checkbox
-                              checked={flags.includes(o.id)}
-                              onCheckedChange={(v) => setFlags((p) => (v === true ? [...p, o.id] : p.filter((f) => f !== o.id)))}
-                              className="mt-1"
-                            />
-                            <span>{o.label}</span>
-                          </Label>
-                        ))}
-                      </fieldset>
-                      {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-                      <Button size="lg" className="h-12 rounded-2xl px-6" onClick={finish} disabled={phase !== "safety"}>
-                        {flags.length ? "Continue" : "None of these. Continue"} <ArrowRight aria-hidden data-icon="inline-end" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <p className="flex items-center gap-2 text-muted-foreground">
-                      <Check aria-hidden className="size-4 text-primary" />
-                      Nothing urgent
-                    </p>
-                  )}
+                  <SafetyCard result={urgent} lang={uiLang} onContinue={() => void run(story, true)} />
                 </AssistantMessage>
               )}
 
@@ -201,17 +194,17 @@ export function ChatHome() {
                     {phase === "creating" && <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />}
                     {phase === "creating"
                       ? progress && progress.total > 0
-                        ? `Adding your reports (${progress.done} of ${progress.total})…`
-                        : "Setting up your case…"
-                      : "Your case is set up."}
+                        ? ta("new.addingReports", { done: progress.done, total: progress.total }, uiLang)
+                        : ta("new.reviewing", {}, uiLang)
+                      : ta("new.caseReady", {}, uiLang)}
                   </p>
                   {phase === "uploadIssues" && caseId && (
                     <div className="space-y-3">
-                      <ul role="alert" className="space-y-1 rounded-2xl bg-uncertain-soft/70 p-4 text-sm">
-                        {uploadProblems.map((p) => <li key={p}>{p}</li>)}
+                      <ul role="alert" className="space-y-1 rounded-xl bg-uncertain-soft/70 p-4 text-base">
+                        {uploadProblems.map((p, i) => <li key={`${i}-${p}`}>{p}</li>)}
                       </ul>
-                      <Button size="lg" className="h-12 rounded-2xl px-6" onClick={() => router.push(caseHref(caseId))}>
-                        Continue to my case <ArrowRight aria-hidden data-icon="inline-end" />
+                      <Button size="lg" className="h-12 rounded-full px-6" onClick={() => router.push(caseHref(caseId))}>
+                        {ta("new.continueCase", {}, uiLang)} <ArrowRight aria-hidden data-icon="inline-end" />
                       </Button>
                     </div>
                   )}
@@ -226,10 +219,10 @@ export function ChatHome() {
       {person && <EditPersonSheet person={person} open={editing} onOpenChange={setEditing} />}
 
       {!started && (
-        <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div ref={box} className="space-y-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {/* Only someone who looks after family members is asked who the case is for; everyone else just types. */}
           {people.length > 1 && (
-            <PersonChips
+            <PersonPicker
               people={people}
               selectedId={person?.id ?? null}
               onSelect={(p) => { setPickedPerson(p.id); saveLastPerson(p.id); setError(null); }}
@@ -237,19 +230,32 @@ export function ChatHome() {
               maxOthers={family?.maxOthers ?? 0}
             />
           )}
-          {error && <p role="alert" className="mx-auto mb-3 max-w-2xl text-sm font-medium text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-base font-medium text-destructive">{error}</p>}
           <Composer
             value={draft}
             onChange={setDraft}
             onSend={send}
-            label="Describe what you would like help with"
-            placeholder="What did your doctor tell you? Write in your own words…"
+            label={ta("new.label", {}, uiLang)}
+            placeholder={ta("new.placeholder", {}, uiLang)}
             onFiles={addFiles}
             files={staged}
             onRemoveFile={(i) => setStaged((prev) => prev.filter((_, j) => j !== i))}
             errors={fileErrors}
             autoFocus
           />
+          <ul aria-label={ta("nav.newCase", {}, uiLang)} className="flex flex-wrap gap-2" data-testid="suggestions">
+            {CHIPS.map((c) => (
+              <li key={c.label}>
+                <button
+                  type="button"
+                  onClick={() => fill(ta(c.text, {}, uiLang))}
+                  className="inline-flex min-h-12 items-center rounded-full border border-border-strong bg-card px-4 text-base hover:bg-card-raised focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {ta(c.label, {}, uiLang)}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

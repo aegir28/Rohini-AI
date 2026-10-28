@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useUiLang } from "@/features/family/language";
+import { ta } from "@/i18n/app-text";
 import { useAuth } from "./auth-context";
 
 /** A neutral "G" mark. The real flow will use Google's official button. */
@@ -20,9 +22,10 @@ const DEMO_ACCOUNT = { email: "demo@advisorai.test", displayName: "Demo User" };
  * "Continue with Google". In mock mode it opens a simulated account chooser (no Google account is used). With
  * NEXT_PUBLIC_AUTH_MODE=supabase it starts the real Google sign-in through Supabase Auth.
  */
-function GoogleSignInButtonInner({ consentGiven, disabled, label = "Continue with Google" }: { consentGiven?: boolean; disabled?: boolean; label?: string }) {
+function GoogleSignInButtonInner({ consentGiven, disabled, label }: { consentGiven?: boolean; disabled?: boolean; label?: string }) {
   const router = useRouter();
   const { signIn, signInWithGoogle, mode } = useAuth();
+  const lang = useUiLang();
   const [open, setOpen] = useState(false);
 
   const choose = () => {
@@ -33,8 +36,8 @@ function GoogleSignInButtonInner({ consentGiven, disabled, label = "Continue wit
 
   return (
     <>
-      <Button type="button" variant="outline" size="lg" className="h-14 w-full gap-3 rounded-2xl bg-card text-base" disabled={disabled} onClick={() => (mode === "supabase" ? void signInWithGoogle({ consent: consentGiven }) : setOpen(true))}>
-        <GMark /> {label}
+      <Button type="button" variant="outline" size="lg" className="h-12 w-full gap-3 rounded-full bg-card text-base" disabled={disabled} onClick={() => (mode === "supabase" ? void signInWithGoogle({ consent: consentGiven }) : setOpen(true))}>
+        <GMark /> {label ?? ta("auth.google", {}, lang)}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-sm">

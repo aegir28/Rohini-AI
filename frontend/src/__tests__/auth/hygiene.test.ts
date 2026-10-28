@@ -67,7 +67,9 @@ describe("Google sign-in stays", () => {
     expect(login).toMatch(/GoogleSignInButton/);
     expect(login).toMatch(/PasswordSignInForm/);
     const button = read(join(SRC, "features/auth/google-sign-in.tsx"));
-    expect(button).toMatch(/Continue with Google/);
+    expect(button).toMatch(/auth\.google/);
+    // The words themselves live with the rest of the app's text, in all three languages.
+    expect(read(join(SRC, "i18n/app-text.ts"))).toMatch(/Continue with Google/);
   });
 
   it("the sign-up page offers Google and an email form, both behind the consent box", () => {

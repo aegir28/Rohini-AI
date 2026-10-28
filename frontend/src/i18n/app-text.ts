@@ -1,0 +1,290 @@
+import type { Lang } from "@/domain/case-report";
+
+/**
+ * The words of the Rohini AI app screens (app spec v1), in English, Hindi and Hinglish. Like the chat, family and credits
+ * strings this lives beside the English-only catalogue; English is the fallback. Plain words, calm, no alarms.
+ */
+type Entry = { en: string; hi: string; hinglish: string };
+
+export const APP: Record<string, Entry> = {
+  // ── Greeting and the empty page ──
+  "greet.morning": { en: "Good morning, {name}", hi: "सुप्रभात, {name}", hinglish: "Suprabhat, {name}" },
+  "greet.afternoon": { en: "Good afternoon, {name}", hi: "नमस्कार, {name}", hinglish: "Namaste, {name}" },
+  "greet.evening": { en: "Good evening, {name}", hi: "शुभ संध्या, {name}", hinglish: "Shubh sandhya, {name}" },
+  "greet.night": { en: "Hello, {name}", hi: "नमस्कार, {name}", hinglish: "Namaste, {name}" },
+  "greet.noName.morning": { en: "Good morning", hi: "सुप्रभात", hinglish: "Suprabhat" },
+  "greet.noName.afternoon": { en: "Good afternoon", hi: "नमस्कार", hinglish: "Namaste" },
+  "greet.noName.evening": { en: "Good evening", hi: "शुभ संध्या", hinglish: "Shubh sandhya" },
+  "greet.noName.night": { en: "Hello", hi: "नमस्कार", hinglish: "Namaste" },
+  "new.ask": { en: "What would you like to understand today?", hi: "आज आप क्या समझना चाहेंगे?", hinglish: "Aaj aap kya samajhna chahenge?" },
+  "new.hint": {
+    en: "Describe the problem in your own words. Hindi or English is fine.",
+    hi: "अपनी समस्या अपने शब्दों में लिखिए। हिन्दी या अंग्रेज़ी, दोनों चलेंगी।",
+    hinglish: "Apni samasya apne shabdon mein likhiye. Hindi ya English, dono chalenge.",
+  },
+  "new.placeholder": {
+    en: "What did your doctor tell you? Write in your own words…",
+    hi: "डॉक्टर ने आपसे क्या कहा? अपने शब्दों में लिखिए…",
+    hinglish: "Doctor ne aapse kya kaha? Apne shabdon mein likhiye…",
+  },
+  "new.label": { en: "Describe what you would like help with", hi: "बताइए कि आपको किस बारे में मदद चाहिए", hinglish: "Batayiye ki aapko kis baare mein madad chahiye" },
+  "new.for": { en: "For: {name}", hi: "किसके लिए: {name}", hinglish: "Kiske liye: {name}" },
+  "new.forPick": { en: "Who is this for?", hi: "यह किसके लिए है?", hinglish: "Yeh kiske liye hai?" },
+  "new.attach": { en: "Attach reports", hi: "रिपोर्ट जोड़ें", hinglish: "Reports jodein" },
+  "chip.1": { en: "Explain my blood report", hi: "मेरी ख़ून की रिपोर्ट समझाइए", hinglish: "Meri blood report samjhaiye" },
+  "chip.2": { en: "Help me read a prescription", hi: "पर्ची पढ़ने में मदद कीजिए", hinglish: "Parchi padhne mein madad kijiye" },
+  "chip.3": { en: "Questions before surgery", hi: "ऑपरेशन से पहले के सवाल", hinglish: "Operation se pehle ke sawaal" },
+  "chip.1.text": {
+    en: "Please explain my blood report in simple words.",
+    hi: "कृपया मेरी ख़ून की रिपोर्ट आसान शब्दों में समझाइए।",
+    hinglish: "Kripya meri blood report aasaan shabdon mein samjhaiye.",
+  },
+  "chip.2.text": {
+    en: "Help me read my prescription and understand each medicine.",
+    hi: "मेरी पर्ची पढ़ने और हर दवा समझने में मदद कीजिए।",
+    hinglish: "Meri parchi padhne aur har dawai samajhne mein madad kijiye.",
+  },
+  "chip.3.text": {
+    en: "My doctor has advised surgery. What should I ask before deciding?",
+    hi: "डॉक्टर ने ऑपरेशन की सलाह दी है। फ़ैसले से पहले मुझे क्या पूछना चाहिए?",
+    hinglish: "Doctor ne operation ki salah di hai. Faisle se pehle mujhe kya poochna chahiye?",
+  },
+  "composer.reply": { en: "Ask about your case, or attach more reports", hi: "अपने केस के बारे में पूछिए, या और रिपोर्ट जोड़िए", hinglish: "Apne case ke baare mein poochiye, ya aur reports jodiye" },
+  "composer.send": { en: "Send", hi: "भेजें", hinglish: "Bhejein" },
+  "composer.removeFile": { en: "Remove {name}", hi: "{name} हटाएँ", hinglish: "{name} hatayein" },
+  "composer.files": { en: "Attached reports", hi: "जुड़ी हुई रिपोर्ट", hinglish: "Judi hui reports" },
+  "file.uploading": { en: "Uploading", hi: "अपलोड हो रही है", hinglish: "Upload ho rahi hai" },
+  "file.done": { en: "Added", hi: "जुड़ गई", hinglish: "Jud gayi" },
+
+  "safety.card.title": { en: "This may need a doctor today", hi: "आज ही डॉक्टर को दिखाना ज़रूरी हो सकता है", hinglish: "Aaj hi doctor ko dikhana zaroori ho sakta hai" },
+  "safety.card.body": {
+    en: "You mentioned something that can be serious. Call 112 or 108 now, or go to the nearest emergency department.",
+    hi: "आपने कुछ ऐसा बताया जो गंभीर हो सकता है। अभी 112 या 108 पर कॉल करें, या नज़दीकी आपातकालीन विभाग में जाएँ।",
+    hinglish: "Aapne kuch aisa bataya jo gambhir ho sakta hai. Abhi 112 ya 108 par call karein, ya nazdeeki emergency department mein jayein.",
+  },
+  "safety.card.continue": { en: "Continue anyway", hi: "फिर भी आगे बढ़ें", hinglish: "Phir bhi aage badhein" },
+  "safety.card.note": { en: "Nothing is sent until you choose.", hi: "आपके चुनने तक कुछ भी नहीं भेजा जाएगा।", hinglish: "Aapke chunne tak kuch bhi nahin bheja jayega." },
+  "new.reviewing": { en: "Reviewing your case…", hi: "आपके केस की समीक्षा हो रही है…", hinglish: "Aapke case ka review ho raha hai…" },
+  "new.addingReports": { en: "Adding your reports ({done} of {total})…", hi: "आपकी रिपोर्ट जोड़ी जा रही हैं ({done}/{total})…", hinglish: "Aapki reports jodi ja rahi hain ({done}/{total})…" },
+  "new.caseReady": { en: "Your case is set up.", hi: "आपका केस तैयार है।", hinglish: "Aapka case taiyaar hai." },
+  "new.continueCase": { en: "Continue to my case", hi: "मेरे केस पर जाएँ", hinglish: "Mere case par jayein" },
+  "new.saveFailed": { en: "I couldn't save this. Please try again.", hi: "मैं इसे सहेज नहीं पाया। कृपया फिर कोशिश करें।", hinglish: "Main ise save nahin kar paaya. Kripya phir koshish karein." },
+
+  "msg.thread": { en: "Conversation", hi: "बातचीत", hinglish: "Baatcheet" },
+  "msg.youSaid": { en: "You said:", hi: "आपने कहा:", hinglish: "Aapne kaha:" },
+  "msg.said": { en: "Rohini AI said:", hi: "Rohini AI ने कहा:", hinglish: "Rohini AI ne kaha:" },
+
+  // ── Drawer and header ──
+  "nav.newCase": { en: "New case", hi: "नया केस", hinglish: "Naya case" },
+  "nav.today": { en: "Today", hi: "आज", hinglish: "Aaj" },
+  "nav.earlier": { en: "Earlier", hi: "पहले के", hinglish: "Pehle ke" },
+  "nav.noCases": { en: "Your cases will appear here.", hi: "आपके केस यहाँ दिखेंगे।", hinglish: "Aapke cases yahaan dikhenge." },
+  "nav.menu": { en: "Open menu", hi: "मेनू खोलें", hinglish: "Menu kholein" },
+  "nav.menuTitle": { en: "Menu", hi: "मेनू", hinglish: "Menu" },
+  "nav.menuNote": { en: "Your cases, credits and settings", hi: "आपके केस, क्रेडिट और सेटिंग", hinglish: "Aapke cases, credits aur settings" },
+  "nav.cases": { en: "Your cases", hi: "आपके केस", hinglish: "Aapke cases" },
+  "nav.settings": { en: "Settings", hi: "सेटिंग", hinglish: "Settings" },
+  "nav.reviewing": { en: "Reviewing", hi: "समीक्षा चल रही है", hinglish: "Review chal raha hai" },
+  "nav.newResult": { en: "New result", hi: "नया नतीजा", hinglish: "Naya nateeja" },
+  "credits.count.one": { en: "1 credit", hi: "1 क्रेडिट", hinglish: "1 credit" },
+  "credits.count.many": { en: "{n} credits", hi: "{n} क्रेडिट", hinglish: "{n} credits" },
+  "credits.add": { en: "Add", hi: "जोड़ें", hinglish: "Jodein" },
+  "safety.open": { en: "Emergency and safety: call 112 or 108", hi: "आपातकाल और सुरक्षा: 112 या 108 पर कॉल करें", hinglish: "Emergency aur suraksha: 112 ya 108 par call karein" },
+  "safety.title": { en: "If this is an emergency", hi: "अगर यह आपातकाल है", hinglish: "Agar yeh emergency hai" },
+  "safety.call": {
+    en: "Call 112 or 108 now, or go to the nearest emergency department.",
+    hi: "अभी 112 या 108 पर कॉल करें, या नज़दीकी अस्पताल के आपातकालीन विभाग में जाएँ।",
+    hinglish: "Abhi 112 ya 108 par call karein, ya nazdeeki hospital ke emergency department mein jayein.",
+  },
+  "safety.what": {
+    en: "Rohini AI helps you prepare for a doctor's visit. It is not a doctor. It never diagnoses, prescribes, or tells you to start, stop or change a medicine.",
+    hi: "Rohini AI डॉक्टर से मिलने की तैयारी में मदद करता है। यह डॉक्टर नहीं है। यह न बीमारी बताता है, न दवा लिखता है, और न दवा शुरू करने, बंद करने या बदलने को कहता है।",
+    hinglish: "Rohini AI doctor se milne ki taiyaari mein madad karta hai. Yeh doctor nahin hai. Yeh na bimari batata hai, na dawai likhta hai, aur na dawai shuru karne, band karne ya badalne ko kehta hai.",
+  },
+  "safety.close": { en: "Close", hi: "बंद करें", hinglish: "Band karein" },
+  "safety.callNow": { en: "Call {n}", hi: "{n} पर कॉल करें", hinglish: "{n} par call karein" },
+
+  // ── Slow, empty and error states (slide 18) ──
+  "state.uploadFailed": { en: "This file didn't upload. Tap to try again.", hi: "यह फ़ाइल अपलोड नहीं हुई। दोबारा कोशिश के लिए दबाइए।", hinglish: "Yeh file upload nahin hui. Dobara koshish ke liye dabaiye." },
+  "state.photoUnreadable": {
+    en: "We couldn't read this photo clearly. Try again in good light, flat and in focus.",
+    hi: "हम यह फ़ोटो साफ़ नहीं पढ़ पाए। अच्छी रोशनी में, सीधी और फ़ोकस में दोबारा खींचिए।",
+    hinglish: "Hum yeh photo saaf nahin padh paaye. Achhi roshni mein, seedhi aur focus mein dobara khichiye.",
+  },
+  "state.offline": {
+    en: "You're offline. Your message is kept here. Send it when you're back.",
+    hi: "आप ऑफ़लाइन हैं। आपका संदेश यहीं सुरक्षित है। वापस आने पर भेज दीजिए।",
+    hinglish: "Aap offline hain. Aapka sandesh yahin surakshit hai. Wapas aane par bhej dijiye.",
+  },
+  "state.slow": { en: "Taking a little longer. Still working.", hi: "थोड़ा और समय लग रहा है। काम जारी है।", hinglish: "Thoda aur samay lag raha hai. Kaam jaari hai." },
+  "state.reviewFailed": {
+    en: "We couldn't finish this review. Your credit is back.",
+    hi: "हम यह समीक्षा पूरी नहीं कर पाए। आपका क्रेडिट वापस आ गया है।",
+    hinglish: "Hum yeh review poora nahin kar paaye. Aapka credit wapas aa gaya hai.",
+  },
+  "state.tryAgain": { en: "Try again", hi: "फिर कोशिश करें", hinglish: "Phir koshish karein" },
+  "state.noCredits": { en: "You're out of credits. Your case is saved.", hi: "आपके क्रेडिट ख़त्म हो गए हैं। आपका केस सुरक्षित है।", hinglish: "Aapke credits khatam ho gaye hain. Aapka case surakshit hai." },
+  "state.paymentFailed": {
+    en: "The payment didn't go through. Try again or choose another way to pay.",
+    hi: "भुगतान नहीं हो पाया। दोबारा कोशिश कीजिए या भुगतान का दूसरा तरीक़ा चुनिए।",
+    hinglish: "Bhugtaan nahin ho paaya. Dobara koshish kijiye ya bhugtaan ka doosra tareeka chuniye.",
+  },
+  "state.loadFailed": { en: "I couldn't load this just now. Your case is safe.", hi: "अभी यह नहीं खुल पाया। आपका केस सुरक्षित है।", hinglish: "Abhi yeh nahin khul paaya. Aapka case surakshit hai." },
+
+  // ── Review in progress (the constellation) ──
+  "wait.title": { en: "Your summary is taking shape", hi: "आपका सार तैयार हो रहा है", hinglish: "Aapka saar taiyaar ho raha hai" },
+  "wait.time": { en: "About 2 minutes · You can close this page", hi: "लगभग 2 मिनट · आप यह पन्ना बंद कर सकते हैं", hinglish: "Lagbhag 2 minute · Aap yeh page band kar sakte hain" },
+  "wait.tipsTitle": { en: "While you wait", hi: "इंतज़ार के दौरान", hinglish: "Intezaar ke dauraan" },
+  "wait.tip.1": {
+    en: "Note the highest fever reading and when it began. Your doctor will ask.",
+    hi: "बुख़ार का सबसे ऊँचा रीडिंग और वह कब शुरू हुआ, लिख लीजिए। डॉक्टर पूछेंगे।",
+    hinglish: "Bukhar ka sabse ooncha reading aur woh kab shuru hua, likh lijiye. Doctor poochhenge.",
+  },
+  "wait.tip.2": {
+    en: "Gather all your medicine strips or boxes. Bring them to the visit.",
+    hi: "अपनी सारी दवाओं के पत्ते या डिब्बे इकट्ठा कर लीजिए। उन्हें मुलाक़ात में साथ ले जाइए।",
+    hinglish: "Apni saari dawaiyon ke patte ya dibbe ikattha kar lijiye. Unhe mulaqaat mein saath le jaiye.",
+  },
+  "wait.tip.3": {
+    en: "Write down any allergies, even small ones.",
+    hi: "किसी भी तरह की एलर्जी लिख लीजिए, छोटी हो तब भी।",
+    hinglish: "Kisi bhi tarah ki allergy likh lijiye, chhoti ho tab bhi.",
+  },
+  "wait.tip.4": {
+    en: "Bring your older reports too. Doctors like to compare.",
+    hi: "पुरानी रिपोर्ट भी साथ ले जाइए। डॉक्टर तुलना करना पसंद करते हैं।",
+    hinglish: "Purani reports bhi saath le jaiye. Doctor tulna karna pasand karte hain.",
+  },
+  "wait.tip.5": {
+    en: "Ask someone you trust to come with you to the visit.",
+    hi: "किसी भरोसेमंद व्यक्ति से कहिए कि वह आपके साथ चले।",
+    hinglish: "Kisi bharosemand vyakti se kahiye ki woh aapke saath chale.",
+  },
+
+  // ── The report as a message ──
+  "report.ready": {
+    en: "Your review is ready. Here's what your reports show, what is still uncertain, and questions for your doctor.",
+    hi: "आपकी समीक्षा तैयार है। यहाँ देखिए कि आपकी रिपोर्ट क्या दिखाती हैं, क्या अभी साफ़ नहीं है, और डॉक्टर से क्या पूछें।",
+    hinglish: "Aapka review taiyaar hai. Yahaan dekhiye ki aapki reports kya dikhati hain, kya abhi saaf nahin hai, aur doctor se kya poochein.",
+  },
+  "report.title": { en: "Your report", hi: "आपकी रिपोर्ट", hinglish: "Aapki report" },
+  "report.findings": { en: "What was found", hi: "क्या मिला", hinglish: "Kya mila" },
+  "report.noFindings": { en: "Nothing stood out in the reports you added.", hi: "आपकी जोड़ी हुई रिपोर्ट में कुछ ख़ास नहीं दिखा।", hinglish: "Aapki jodi hui reports mein kuch khaas nahin dikha." },
+  "report.fullReport": { en: "Open the full report", hi: "पूरी रिपोर्ट खोलें", hinglish: "Poori report kholein" },
+  "report.evidence": { en: "Evidence", hi: "सबूत", hinglish: "Saboot" },
+  "report.questions.one": { en: "1 question to ask your doctor", hi: "डॉक्टर से पूछने के लिए 1 सवाल", hinglish: "Doctor se poochne ke liye 1 sawaal" },
+  "report.questions.many": { en: "{n} questions to ask your doctor", hi: "डॉक्टर से पूछने के लिए {n} सवाल", hinglish: "Doctor se poochne ke liye {n} sawaal" },
+  "report.copy": { en: "Copy", hi: "कॉपी", hinglish: "Copy" },
+  "report.copied": { en: "Copied", hi: "कॉपी हो गया", hinglish: "Copy ho gaya" },
+  "report.whatsapp": { en: "WhatsApp", hi: "WhatsApp", hinglish: "WhatsApp" },
+  "report.savePdf": { en: "Save PDF", hi: "PDF सहेजें", hinglish: "PDF save karein" },
+  "report.shareTitle": { en: "Questions for my doctor", hi: "डॉक्टर के लिए मेरे सवाल", hinglish: "Doctor ke liye mere sawaal" },
+
+  // ── The six finding labels ──
+  "label.fact": { en: "Fact", hi: "तथ्य", hinglish: "Fact" },
+  "label.interpretation": { en: "Interpretation", hi: "मतलब", hinglish: "Matlab" },
+  "label.uncertain": { en: "Uncertain", hi: "अनिश्चित", hinglish: "Anishchit" },
+  "label.missing": { en: "Missing", hi: "कमी", hinglish: "Kami" },
+  "label.differ": { en: "Experts differ", hi: "विशेषज्ञों में मतभेद", hinglish: "Visheshagyon mein matbhed" },
+  "label.urgent": { en: "Urgent", hi: "तुरंत", hinglish: "Turant" },
+  "label.fact.long": { en: "Read directly from a report, scan or prescription.", hi: "सीधे रिपोर्ट, स्कैन या पर्ची से पढ़ा गया।", hinglish: "Seedhe report, scan ya parchi se padha gaya." },
+  "label.interpretation.long": { en: "What a fact usually means, in plain words.", hi: "किसी तथ्य का आम तौर पर क्या मतलब होता है, आसान शब्दों में।", hinglish: "Kisi fact ka aam taur par kya matlab hota hai, aasaan shabdon mein." },
+  "label.uncertain.long": { en: "The reports can't settle it yet.", hi: "इन रिपोर्टों से अभी यह तय नहीं हो सकता।", hinglish: "In reports se abhi yeh tay nahin ho sakta." },
+  "label.missing.long": { en: "Something a doctor would likely want to see.", hi: "कुछ ऐसा जो डॉक्टर शायद देखना चाहेंगे।", hinglish: "Kuch aisa jo doctor shayad dekhna chahenge." },
+  "label.differ.long": { en: "Specialist reviews didn't agree. Both views are shown.", hi: "विशेषज्ञों की राय एक जैसी नहीं थी। दोनों नज़रिए दिखाए गए हैं।", hinglish: "Visheshagyon ki raay ek jaisi nahin thi. Dono nazariye dikhaye gaye hain." },
+  "label.urgent.long": { en: "Needs a doctor soon. Always first, with 112 / 108.", hi: "जल्द डॉक्टर को दिखाना ज़रूरी है। हमेशा सबसे ऊपर, 112 / 108 के साथ।", hinglish: "Jald doctor ko dikhana zaroori hai. Hamesha sabse upar, 112 / 108 ke saath." },
+
+  // ── Evidence sheet ──
+  "evidence.title": { en: "Evidence", hi: "सबूत", hinglish: "Saboot" },
+  "evidence.sub": { en: "Where this came from in your own reports.", hi: "आपकी अपनी रिपोर्ट में यह कहाँ से आया।", hinglish: "Aapki apni reports mein yeh kahaan se aaya." },
+  "evidence.page": { en: "page {page}", hi: "पन्ना {page}", hinglish: "page {page}" },
+  "evidence.line": { en: "The exact line read", hi: "जो पंक्ति पढ़ी गई", hinglish: "Jo line padhi gayi" },
+  "evidence.photo": { en: "Original photo", hi: "असली फ़ोटो", hinglish: "Asli photo" },
+  "evidence.none": { en: "There is no line from your reports to show for this one.", hi: "इसके लिए आपकी रिपोर्ट की कोई पंक्ति दिखाने को नहीं है।", hinglish: "Iske liye aapki reports ki koi line dikhane ko nahin hai." },
+
+  // ── Follow-up questions ──
+  "ask.fromCase": { en: "From your case", hi: "आपके केस से", hinglish: "Aapke case se" },
+  "ask.thinking": { en: "Thinking…", hi: "सोच रहे हैं…", hinglish: "Soch rahe hain…" },
+
+  "ask.notYet": { en: "I can answer once your review is ready. Until then you can add more reports.", hi: "आपकी समीक्षा तैयार होने पर मैं जवाब दे पाऊँगा। तब तक आप और रिपोर्ट जोड़ सकते हैं।", hinglish: "Aapka review taiyaar hone par main jawab de paunga. Tab tak aap aur reports jod sakte hain." },
+  "ask.startReview": { en: "This case has not been reviewed yet.", hi: "इस केस की समीक्षा अभी नहीं हुई है।", hinglish: "Is case ka review abhi nahin hua hai." },
+  "ask.startButton": { en: "Start the review", hi: "समीक्षा शुरू करें", hinglish: "Review shuru karein" },
+  "ask.addHint": { en: "You can add reports with the paperclip below, if you have them. They are optional.", hi: "अगर आपके पास रिपोर्ट हैं तो नीचे दिए क्लिप से जोड़ सकते हैं। यह ज़रूरी नहीं है।", hinglish: "Agar aapke paas reports hain to neeche diye clip se jod sakte hain. Yeh zaroori nahin hai." },
+  "ask.questionsLeft": { en: "Questions left for this case: {n}", hi: "इस केस के लिए बचे सवाल: {n}", hinglish: "Is case ke liye bache sawaal: {n}" },
+
+  // ── Settings ──
+  "set.title": { en: "Settings", hi: "सेटिंग", hinglish: "Settings" },
+  "set.details": { en: "My details", hi: "मेरी जानकारी", hinglish: "Meri jaankari" },
+  "set.family": { en: "Family members", hi: "परिवार के सदस्य", hinglish: "Parivaar ke sadasya" },
+  "set.language": { en: "Language", hi: "भाषा", hinglish: "Bhasha" },
+  "set.theme": { en: "Theme", hi: "थीम", hinglish: "Theme" },
+  "set.credits": { en: "Credits and payments", hi: "क्रेडिट और भुगतान", hinglish: "Credits aur bhugtaan" },
+  "set.legal": { en: "Terms, privacy and help", hi: "शर्तें, गोपनीयता और मदद", hinglish: "Sharten, privacy aur madad" },
+  "set.signOut": { en: "Sign out", hi: "साइन आउट", hinglish: "Sign out" },
+  "set.delete": { en: "Delete account", hi: "खाता हटाएँ", hinglish: "Account hatayein" },
+  "set.open": { en: "Open", hi: "खोलें", hinglish: "Kholein" },
+  "set.back": { en: "Back", hi: "वापस", hinglish: "Wapas" },
+  "set.close": { en: "Close", hi: "बंद करें", hinglish: "Band karein" },
+  "set.light": { en: "Light", hi: "हल्का", hinglish: "Light" },
+  "set.dark": { en: "Dark", hi: "गहरा", hinglish: "Dark" },
+  "set.system": { en: "System", hi: "सिस्टम", hinglish: "System" },
+  "set.textSize": { en: "Text size", hi: "अक्षरों का आकार", hinglish: "Akshar ka aakaar" },
+  "set.deleteHint": {
+    en: "Removes your account, cases, documents and photos for good. You will be asked to type DELETE first.",
+    hi: "आपका खाता, केस, दस्तावेज़ और फ़ोटो हमेशा के लिए हट जाएँगे। पहले आपसे DELETE लिखने को कहा जाएगा।",
+    hinglish: "Aapka account, cases, documents aur photos hamesha ke liye hat jayenge. Pehle aapse DELETE likhne ko kaha jayega.",
+  },
+
+  // ── Sign in ──
+  "auth.have": { en: "Already have an account?", hi: "पहले से खाता है?", hinglish: "Pehle se account hai?" },
+  "auth.signInWord": { en: "Sign in", hi: "साइन इन करें", hinglish: "Sign in karein" },
+  "auth.signupTitle": { en: "Create your account", hi: "अपना खाता बनाइए", hinglish: "Apna account banaiye" },
+  "auth.signupSub": { en: "One tap with Google, or an email and password.", hi: "Google से एक टैप में, या ईमेल और पासवर्ड से।", hinglish: "Google se ek tap mein, ya email aur password se." },
+  "auth.tickConsent": { en: "Tick the box above to continue.", hi: "आगे बढ़ने के लिए ऊपर का बॉक्स टिक करें।", hinglish: "Aage badhne ke liye upar ka box tick karein." },
+  "auth.orEmail": { en: "or use an email", hi: "या ईमेल इस्तेमाल करें", hinglish: "ya email istemal karein" },
+  "auth.consentLinks": { en: "I have read the {privacy} and the {terms}.", hi: "मैंने {privacy} और {terms} पढ़ लिए हैं।", hinglish: "Maine {privacy} aur {terms} padh liye hain." },
+  "auth.privacyNotice": { en: "privacy notice", hi: "गोपनीयता सूचना", hinglish: "privacy notice" },
+  "auth.termsOfUse": { en: "terms of use", hi: "उपयोग की शर्तें", hinglish: "upyog ki sharten" },
+  "auth.oneThing": { en: "One quick thing", hi: "बस एक छोटी बात", hinglish: "Bas ek chhoti baat" },
+  "auth.confirmFirst": { en: "Before we start, please read and confirm.", hi: "शुरू करने से पहले कृपया पढ़कर पुष्टि कीजिए।", hinglish: "Shuru karne se pehle kripya padhkar pushti kijiye." },
+  "auth.emailLabel": { en: "Email address", hi: "ईमेल पता", hinglish: "Email address" },
+  "auth.passwordLabel": { en: "Password", hi: "पासवर्ड", hinglish: "Password" },
+  "auth.show": { en: "Show password", hi: "पासवर्ड दिखाएँ", hinglish: "Password dikhayein" },
+  "auth.hide": { en: "Hide password", hi: "पासवर्ड छिपाएँ", hinglish: "Password chhupayein" },
+  "auth.emailForm": { en: "Sign in with email", hi: "ईमेल से साइन इन", hinglish: "Email se sign in" },
+  "auth.signIn": { en: "Continue with email", hi: "ईमेल से जारी रखें", hinglish: "Email se jaari rakhein" },
+  "auth.signingIn": { en: "Signing in…", hi: "साइन इन हो रहा है…", hinglish: "Sign in ho raha hai…" },
+  "auth.forgot": { en: "Forgot password?", hi: "पासवर्ड भूल गए?", hinglish: "Password bhool gaye?" },
+  "auth.welcome": { en: "Welcome to", hi: "स्वागत है", hinglish: "Swagat hai" },
+  "auth.tagline": { en: "Prepare for your doctor's visit.", hi: "डॉक्टर से मिलने की तैयारी कीजिए।", hinglish: "Doctor se milne ki taiyaari kijiye." },
+  "auth.google": { en: "Continue with Google", hi: "Google से जारी रखें", hinglish: "Google se jaari rakhein" },
+  "auth.or": { en: "or", hi: "या", hinglish: "ya" },
+  "auth.terms": { en: "By continuing you agree to the {terms} and {privacy}.", hi: "आगे बढ़ने पर आप {terms} और {privacy} से सहमत होते हैं।", hinglish: "Aage badhne par aap {terms} aur {privacy} se sehmat hote hain." },
+  "auth.termsWord": { en: "Terms", hi: "शर्तों", hinglish: "Sharton" },
+  "auth.privacyWord": { en: "Privacy Policy", hi: "गोपनीयता नीति", hinglish: "Privacy Policy" },
+  "auth.new": { en: "New here?", hi: "नए हैं?", hinglish: "Naye hain?" },
+  "auth.create": { en: "Create an account", hi: "खाता बनाइए", hinglish: "Account banaiye" },
+};
+
+export function ta(key: string, vars: Record<string, string | number> = {}, lang: Lang = "en"): string {
+  const entry = APP[key];
+  const template = (lang === "en" ? undefined : entry?.[lang]) ?? entry?.en ?? key;
+  return template.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
+}
+
+export type DayPart = "morning" | "afternoon" | "evening" | "night";
+
+/** Morning to noon, afternoon to 5 pm, evening to 9 pm, then night. */
+export function dayPart(hour: number): DayPart {
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 21) return "evening";
+  return "night";
+}
+
+/** "Good evening, Akshat": the first name and the time of day. Without a name just the greeting. */
+export function greeting(name: string | null | undefined, hour: number, lang: Lang): string {
+  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  const part = dayPart(hour);
+  return first ? ta(`greet.${part}`, { name: first }, lang) : ta(`greet.noName.${part}`, {}, lang);
+}

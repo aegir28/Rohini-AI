@@ -1,13 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useDocuments, useTrace } from "@/features/case/hooks";
 import { useTraceContext } from "@/features/trace/trace-context";
 import type { ExternalSource, SourceRef, Trace, TraceNode } from "@/domain/types";
-import { t, tk } from "@/i18n";
+import { useUiLang } from "@/features/family/language";
+import { tk } from "@/i18n";
+import { ta } from "@/i18n/app-text";
+import { api } from "@/lib/api";
+import { IS_APP } from "@/lib/case-paths";
+import { canPreview, fileKind } from "@/lib/file-kind";
 import { cn } from "@/lib/utils";
 import { ErrorState, LoadingState } from "./states";
 import { FlagMarker, KindTag, VerificationBadge, kindAccent } from "./markers";
@@ -38,11 +43,30 @@ function summarise(trace: Trace) {
   return { sources, findings, checks, references };
 }
 
+/**
+ * Evidence opens in a bottom sheet on a phone (always, in the app) and in a side panel on a wide screen: the page or photo
+ * and the exact line read, within reach of the thumb.
+ */
+function useSheetSide(): "bottom" | "right" {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    if (IS_APP) return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide ? "right" : "bottom";
+}
+
 export function TraceDrawer() {
   const { caseId, activeId, close } = useTraceContext();
   const trace = useTrace(caseId, activeId);
   const docs = useDocuments(caseId);
   const [copied, setCopied] = useState(false);
+  const side = useSheetSide();
+  const lang = useUiLang();
 
   const docName = (id: string) =>
     (docs.data?.find((d) => d.id === id)?.name ?? (id === "d_so" ? "Second-opinion note" : `Document ${id}`)).replace(/\.(pdf|jpe?g|png)$/i, "");
@@ -62,10 +86,10 @@ export function TraceDrawer() {
 
   return (
     <Sheet open={!!activeId} onOpenChange={(open) => !open && close()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-md" data-no-print>
+      <SheetContent side={side} className={cn("w-full gap-0 overflow-y-auto p-0", side === "bottom" ? "mx-auto max-h-[88dvh] max-w-lg" : "sm:max-w-md")} data-no-print data-testid="evidence-sheet">
         <SheetHeader className="sticky top-0 z-10 border-b bg-popover p-5 pr-14">
-          <SheetTitle className="font-heading text-xl">{t("report.whereFrom")}</SheetTitle>
-          <SheetDescription>Every statement can be followed back to your own reports.</SheetDescription>
+          <SheetTitle className="text-2xl">{ta("evidence.title", {}, lang)}</SheetTitle>
+          <SheetDescription>{ta("evidence.sub", {}, lang)}</SheetDescription>
         </SheetHeader>
 
         <div className="space-y-8 p-5">
@@ -89,7 +113,7 @@ export function TraceDrawer() {
               {s.sources.length > 0 && (
                 <section aria-label="From your documents" className="space-y-3">
                   <h3 className="font-heading text-lg">From your documents</h3>
-                  {s.sources.map((src) => <SourceCard key={`${src.docId}${src.page}${src.snippet}`} source={src} name={docName(src.docId)} />)}
+                  {s.sources.map((src) => <SourceCard key={`${src.docId}${src.page}${src.snippet}`} source={src} name={docName(src.docId)} caseId={caseId} fileName={docs.data?.find((d) => d.id === src.docId)?.name} lang={lang} />)}
                 </section>
               )}
 
@@ -154,23 +178,46 @@ export function TraceDrawer() {
   );
 }
 
-/** The original page, with the cited line highlighted. */
-function SourceCard({ source, name }: { source: SourceRef; name: string }) {
+/**
+ * The original page, with the cited line highlighted. A photo (a prescription, a scan) is shown as it was taken, beside
+ * what was read from it.
+ */
+function SourceCard({ source, name, caseId, fileName, lang }: { source: SourceRef; name: string; caseId: string; fileName?: string; lang: Parameters<typeof ta>[2] }) {
+  const photo = !!fileName && canPreview(fileName) && fileKind(fileName) === "photo";
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!photo) return;
+    let alive = true;
+    api
+      .getDocumentViewUrl(caseId, source.docId)
+      .then((u) => alive && setUrl(u))
+      .catch(() => alive && setUrl(null));
+    return () => {
+      alive = false;
+    };
+  }, [photo, caseId, source.docId]);
   return (
-    <figure className="overflow-hidden rounded-2xl border bg-white">
-      <figcaption className="flex items-center gap-2 border-b bg-muted/50 px-3 py-2 text-sm">
+    <figure className="overflow-hidden rounded-xl border bg-card">
+      <figcaption className="flex items-center gap-2 border-b bg-card-raised px-3 py-2 text-sm">
         <FileText aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
-        <span className="shrink-0 text-muted-foreground">page {source.page}</span>
+        <span className="shrink-0 text-muted-foreground">{ta("evidence.page", { page: source.page }, lang)}</span>
       </figcaption>
-      <div aria-hidden className="space-y-1.5 px-4 pt-3">
-        <div className="h-1.5 w-2/5 rounded bg-muted" />
-        <div className="h-1.5 w-4/5 rounded bg-muted" />
-      </div>
-      <blockquote className="mx-4 my-2.5 rounded-lg border-l-4 border-primary bg-accent px-3 py-2.5 font-mono text-xs leading-relaxed text-ink">
+      {url && (
+        // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed address of the person's own photo
+        <img src={url} alt={ta("evidence.photo", {}, lang)} className="max-h-64 w-full bg-card-raised object-contain" />
+      )}
+      {!url && (
+        <div aria-hidden className="space-y-1.5 px-4 pt-3">
+          <div className="h-1.5 w-2/5 rounded bg-border" />
+          <div className="h-1.5 w-4/5 rounded bg-border" />
+        </div>
+      )}
+      <p className="px-4 pt-3 text-sm font-medium text-muted-foreground">{ta("evidence.line", {}, lang)}</p>
+      <blockquote className="mx-4 my-2.5 rounded-lg border-l-4 border-primary bg-accent px-3 py-2.5 font-mono text-sm leading-relaxed text-ink">
         {source.snippet}
       </blockquote>
-      {source.section && <p className="px-4 pb-3 text-xs text-muted-foreground">Section: {source.section}</p>}
+      {source.section && <p className="px-4 pb-3 text-sm text-muted-foreground">Section: {source.section}</p>}
     </figure>
   );
 }

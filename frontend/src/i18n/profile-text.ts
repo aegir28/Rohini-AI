@@ -6,11 +6,11 @@ import type { Lang } from "@/domain/case-report";
  */
 type Entry = { en: string; hi: string; hinglish: string };
 export const PROFILE: Record<string, Entry> = {
-  "profile.onboard.title": { en: "A little about you", hi: "आपके बारे में थोड़ा सा", hinglish: "Aapke baare mein thoda sa" },
+  "profile.onboard.title": { en: "A few details, once", hi: "कुछ जानकारी, बस एक बार", hinglish: "Kuch jaankari, bas ek baar" },
   "profile.onboard.why": {
-    en: "Asked once. Age and sex help read your reports correctly.",
-    hi: "बस एक बार पूछा जाता है। उम्र और लिंग से आपकी रिपोर्ट सही पढ़ी जाती हैं।",
-    hinglish: "Bas ek baar poocha jaata hai. Umar aur ling se aapki reports sahi padhi jaati hain.",
+    en: "Why we ask: lab ranges depend on age and sex. We ask only once, and you can change it in Settings.",
+    hi: "हम क्यों पूछते हैं: लैब की सामान्य सीमाएँ उम्र और लिंग पर निर्भर करती हैं। यह बस एक बार पूछा जाता है, और आप इसे सेटिंग में बदल सकते हैं।",
+    hinglish: "Hum kyon poochte hain: lab ki saamanya seemayein umar aur ling par nirbhar karti hain. Yeh bas ek baar poocha jaata hai, aur aap ise Settings mein badal sakte hain.",
   },
   "profile.edit.title": { en: "Edit details", hi: "ब्यौरा बदलें", hinglish: "Byora badlein" },
   "profile.age": { en: "Age (years)", hi: "उम्र (साल)", hinglish: "Umar (saal)" },

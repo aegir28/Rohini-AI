@@ -3,81 +3,111 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, ShieldAlert } from "lucide-react";
+import { ReportMessage } from "@/components/app/report-message";
+import { ReviewWait } from "@/components/app/constellation";
 import { caseStatusLine, caseTitle } from "@/components/case/case-row";
 import { CaseTitleEditor } from "@/components/case/case-title-editor";
 import { DocumentList, type FileCheck } from "@/components/case/documents";
 import { ErrorState, LoadingState } from "@/components/medical/states";
-import { ProgressiveReport } from "@/components/medical/progressive-report";
-import { RunProgress } from "@/components/medical/run-progress";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { RunOutcome, ScenarioId } from "@/domain/types";
+import type { ChatMessage, RunOutcome, ScenarioId } from "@/domain/types";
 import { useCaseOverview, useRun } from "@/features/case/hooks";
+import { useUiLang } from "@/features/family/language";
 import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
+import { ta } from "@/i18n/app-text";
+import { tc } from "@/i18n/chat-text";
 import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
-import { isReanalyseRequest, routeIntent, SECTION_CHIPS, type CaseSection } from "@/lib/chat/intent";
+import { markSeen } from "@/lib/app/seen";
+import { isReanalyseRequest, routeIntent, type CaseSection } from "@/lib/chat/intent";
 import { conversationStage, documentIssues } from "@/lib/chat/stages";
 import { prototype } from "@/lib/prototype";
+import { invalidateQueries } from "@/lib/use-query";
 import { cn } from "@/lib/utils";
-import { EvidenceCard, QuestionsCard, ReportCard, ReviewerCard, SecondOpinionCard, SpecialistsCard, SummaryCard } from "./cards";
+import { SecondOpinionCard } from "./cards";
 import { ReanalyseDialog } from "@/components/report/reanalyse";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 import { caseHref } from "@/lib/case-routes";
 
-interface Exchange {
-  id: number;
-  text: string;
-  section: CaseSection | null;
-}
-
 const SEX_LABEL = { F: "Female", M: "Male", X: "Other" } as const;
 
-function SectionCard({ section, caseId }: { section: Exclude<CaseSection, "documents">; caseId: string }) {
-  switch (section) {
-    case "summary": return <SummaryCard caseId={caseId} />;
-    case "specialists": return <><SpecialistsCard caseId={caseId} /><ReviewerCard caseId={caseId} /></>;
-    case "evidence": return <EvidenceCard caseId={caseId} />;
-    case "report": return <ReportCard caseId={caseId} />;
-    case "questions": return <QuestionsCard caseId={caseId} />;
-    case "secondOpinion": return <SecondOpinionCard caseId={caseId} />;
-  }
+/** Where an answer's "From your case" line points. */
+const SECTION_LABEL: Partial<Record<string, string>> = {
+  report: "chat.section.report",
+  summary: "chat.section.report",
+  questions: "chat.section.questions",
+  secondOpinion: "chat.section.secondOpinion",
+  documents: "chat.section.documents",
+};
+const FALLBACK_PATH: Partial<Record<CaseSection, string>> = { report: "/report", summary: "/report", questions: "/questions", secondOpinion: "/second-opinion", documents: "/documents" };
+
+interface Local {
+  id: string;
+  text: string;
+  href?: string;
+  hrefLabel?: string;
 }
 
 /**
- * One case as a conversation. The case's own state decides what the thread shows (reports, ready to review,
- * reviewing, results), and every result is a card with a way into its full page. The message box cannot talk to a
- * model (there is no such endpoint): a typed message is matched to the part of the case it asks about.
+ * One case as a conversation: the question, the review, the report as a message, and follow-ups in the same thread.
+ * The case's own state decides what the thread shows. Follow-up questions go to the case's own "ask" service, which
+ * answers only from this case; whatever goes wrong the person reads one calm sentence.
  */
 export function CaseConversation({ caseId }: { caseId: string }) {
   const router = useRouter();
+  const uiLang = useUiLang();
   const overview = useCaseOverview(caseId);
   const run = useRun(overview.data?.summary.runId);
   const [draft, setDraft] = useDraft(`case.${caseId}`);
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
-  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+  const [chat, setChat] = useState<ChatMessage[]>([]);
+  const [local, setLocal] = useState<Local[]>([]);
+  const [pending, setPending] = useState<string | null>(null);
+  const [remaining, setRemaining] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
   const [scenario, setScenario] = useState<ScenarioId | null>(null);
   const [simulate, setSimulate] = useState<RunOutcome | "auto">("auto");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [reanalyseOpen, setReanalyseOpen] = useState(false);
-  const nextId = useRef(1);
+  const [retrying, setRetrying] = useState(false);
   const tail = useRef<HTMLDivElement>(null);
 
+  const o = overview.data;
+  const resultsReady = !!o && conversationStage(o.summary.status, o.documents.length, o.analysisAvailable).hasResults;
+
+  // A finished review is no longer "new" in the drawer once it has been opened; earlier follow-ups come back with it.
   useEffect(() => {
-    if (exchanges.length) tail.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [exchanges.length]);
+    if (!resultsReady) return;
+    markSeen(caseId);
+    let cancelled = false;
+    api
+      .getCaseChat(caseId)
+      .then((h) => {
+        if (cancelled) return;
+        setChat(h.messages);
+        setRemaining(h.remaining);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [resultsReady, caseId]);
+
+  useEffect(() => {
+    if (chat.length || local.length || pending) tail.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+  }, [chat.length, local.length, pending]);
 
   if (overview.status === "loading") return <LoadingState rows={3} />;
   if (overview.status === "error") return <ErrorState onRetry={overview.reload} />;
-  const o = overview.data;
   if (!o) return null;
   const { summary: c, documents } = o;
+  const lang = c.reportLanguage ?? uiLang;
   const stage = conversationStage(c.status, documents.length, o.analysisAvailable);
   const issues = documentIssues(documents);
   const samples = prototype?.listSampleCases() ?? [];
@@ -88,12 +118,31 @@ export function CaseConversation({ caseId }: { caseId: string }) {
     if (valid.length) setStaged((prev) => [...prev, ...valid]);
   };
 
-  const ask = (text: string) => {
-    if (isReanalyseRequest(text)) {
-      setReanalyseOpen(true);
+  const askCase = async (text: string) => {
+    setLocal([]);
+    if (!stage.hasResults) {
+      setLocal([{ id: `l-${Date.now()}`, text: ta("ask.notYet", {}, lang) }]);
       return;
     }
-    setExchanges((prev) => [...prev, { id: nextId.current++, text, section: routeIntent(text) }]);
+    setPending(text);
+    try {
+      const reply = await api.askAboutCase(caseId, text, lang);
+      setChat((prev) => [...prev, ...reply.messages]);
+      setRemaining(reply.remaining);
+    } catch {
+      const section = routeIntent(text);
+      const path = section ? FALLBACK_PATH[section] : undefined;
+      setLocal([
+        {
+          id: `l-${Date.now()}`,
+          text: path ? `${tc("chat.retry", {}, lang)} ${tc("chat.offline", {}, lang)}` : tc("chat.retry", {}, lang),
+          href: path ? caseHref(caseId, path) : undefined,
+          hrefLabel: section ? tc(SECTION_LABEL[section] ?? "chat.section.report", {}, lang) : undefined,
+        },
+      ]);
+    } finally {
+      setPending(null);
+    }
   };
 
   const send = async () => {
@@ -107,15 +156,21 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           try {
             await api.uploadDocument(caseId, { name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), blob: f });
           } catch (e) {
-            problems.push(e instanceof ApiError ? e.message : `“${f.name}” could not be added. Please try again.`);
+            problems.push(e instanceof ApiError ? e.message : ta("state.uploadFailed", {}, lang));
           }
         }
         setNotes(problems);
         setStaged([]);
       }
-      if (text) ask(text);
-      setDraft("");
-      setFileErrors([]);
+      if (text) {
+        setDraft("");
+        setFileErrors([]);
+        if (isReanalyseRequest(text)) setReanalyseOpen(true);
+        else await askCase(text);
+      } else {
+        setDraft("");
+        setFileErrors([]);
+      }
     } finally {
       setBusy(false);
     }
@@ -145,57 +200,27 @@ export function CaseConversation({ caseId }: { caseId: string }) {
     }
   };
 
-  const reply = (ex: Exchange) => {
-    if (ex.section === "documents") {
-      return (
-        <>
-          <p>Here are the reports this case is based on.</p>
-          <DocumentList documents={documents} />
-        </>
-      );
+  // A stopped review is carried on (what was already done is kept); the credit is already back.
+  const tryAgain = async () => {
+    if (!c.runId) return review();
+    setRetrying(true);
+    try {
+      await api.resumeAnalysis(c.runId);
+    } catch (e) {
+      afterStart(e);
+    } finally {
+      invalidateQueries();
+      setRetrying(false);
     }
-    if (!ex.section) {
-      const chips = stage.hasResults ? SECTION_CHIPS : [];
-      return (
-        <>
-          <p>
-            I can’t hold a free-form conversation yet, but I can show you any part of your case
-            {stage.hasResults ? ":" : ". Once your review is finished you can ask for your findings, the evidence, your report or your questions."}
-          </p>
-          {chips.length > 0 && (
-            <ul aria-label="Suggestions" className="flex flex-wrap gap-2">
-              {chips.map((chip) => (
-                <li key={chip.section}>
-                  <button
-                    type="button"
-                    onClick={() => ask(chip.label)}
-                    className="rounded-full border bg-card px-4 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-ring"
-                  >
-                    {chip.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      );
-    }
-    if (!stage.hasResults) return <p>That will be ready once the review of your case is finished.</p>;
-    return (
-      <>
-        <p>Here you go.</p>
-        <SectionCard section={ex.section} caseId={caseId} />
-      </>
-    );
   };
 
   return (
     <div className="flex min-h-[calc(100dvh-11rem)] flex-col sm:min-h-[calc(100dvh-13.75rem)]">
       <title>{`${caseTitle(c)} · Rohini AI`}</title>
       <ReanalyseDialog caseId={caseId} open={reanalyseOpen} onOpenChange={setReanalyseOpen} />
-      <div className="flex-1 space-y-8 py-4">
+      <div className="flex-1 space-y-6 py-4">
         <header className="space-y-0.5">
-          <CaseTitleEditor c={c} className="font-heading text-2xl text-ink sm:text-3xl" />
+          <CaseTitleEditor c={c} className="text-2xl text-ink" />
           <p className="text-sm text-muted-foreground">Case {c.code} · {caseStatusLine[c.status]}</p>
         </header>
 
@@ -207,25 +232,23 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
           <AssistantMessage>
             {documents.length > 0 ? (
-              <>
-                <details className="group">
-                  <summary className="cursor-pointer text-sm font-medium">
-                    {documents.length === 1 ? "1 report added" : `${documents.length} reports added`} · show
-                  </summary>
-                  <div className="mt-3">
-                    <DocumentList
-                      documents={documents}
-                      onRemove={stage.canAddReports ? async (id) => { await api.removeDocument(caseId, id); } : undefined}
-                    />
-                  </div>
-                </details>
-              </>
+              <details className="group">
+                <summary className="flex min-h-12 cursor-pointer items-center text-base font-medium">
+                  {documents.length === 1 ? "1 report added" : `${documents.length} reports added`} · show
+                </summary>
+                <div className="mt-3">
+                  <DocumentList
+                    documents={documents}
+                    onRemove={stage.canAddReports ? async (id) => { await api.removeDocument(caseId, id); } : undefined}
+                  />
+                </div>
+              </details>
             ) : (
-              <p>You can add reports with the paperclip below, if you have them: reports, scans, prescriptions or discharge notes. They are optional.</p>
+              <p>{ta("ask.addHint", {}, lang)}</p>
             )}
             {stage.canAddReports && prototype && (
-              <details className="no-print rounded-2xl border border-dashed p-4 text-sm" open={documents.length === 0}>
-                <summary className="flex cursor-pointer items-center gap-2 font-medium">
+              <details className="no-print rounded-xl border border-dashed p-4 text-sm" open={documents.length === 0}>
+                <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-medium">
                   <FlaskConical aria-hidden className="size-4" /> No reports handy? Try a sample case (prototype)
                 </summary>
                 <div className="mt-4 space-y-4">
@@ -265,14 +288,13 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
           {(issues.unreadable.length > 0 || issues.partial.length > 0 || issues.duplicates.length > 0 || issues.processing.length > 0) && (
             <AssistantMessage>
-              <div role="status" className="space-y-2 rounded-2xl bg-uncertain-soft/70 p-4 text-base">
+              <div role="status" className="space-y-2 rounded-xl bg-uncertain-soft/70 p-4 text-base">
                 {issues.processing.length > 0 && (
                   <p>I’m still reading {issues.processing.length === 1 ? "one report" : `${issues.processing.length} reports`}.</p>
                 )}
                 {issues.unreadable.map((d) => (
                   <p key={d.id}>
-                    I couldn’t read “{d.name}” well enough to use it safely.{" "}
-                    {d.note ?? "A clearer copy, or the written report instead of a photo, would help."}
+                    “{d.name}”: {d.note ?? ta("state.photoUnreadable", {}, lang)}
                   </p>
                 ))}
                 {issues.partial.map((d) => (
@@ -293,7 +315,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
           {notes.length > 0 && (
             <AssistantMessage>
-              <ul role="alert" className="space-y-1 rounded-2xl bg-uncertain-soft/70 p-4 text-sm">
+              <ul role="alert" className="space-y-1 rounded-xl bg-uncertain-soft/70 p-4 text-base">
                 {notes.map((n) => <li key={n}>{n}</li>)}
               </ul>
             </AssistantMessage>
@@ -302,57 +324,82 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           {/* The review starts by itself when the case is sent. This quiet line is only for a case that has not started
               (no credits at the time, or reports added later). */}
           {stage.canReview && (
-            <p className="text-sm text-muted-foreground" data-testid="start-again">
-              This case has not been reviewed yet.{" "}
-              <button type="button" onClick={review} disabled={busy} className="font-medium text-primary underline underline-offset-4 disabled:opacity-60">
-                Start the review
+            <p className="text-base text-muted-foreground" data-testid="start-again">
+              {ta("ask.startReview", {}, lang)}{" "}
+              <button type="button" onClick={review} disabled={busy} className="inline-flex min-h-12 items-center font-medium text-primary underline underline-offset-4 disabled:opacity-60">
+                {ta("ask.startButton", {}, lang)}
               </button>
             </p>
           )}
 
           {stage.reviewing && (
             <AssistantMessage>
-              <p>You can leave this page. I’ll keep going.</p>
-              <div className="rounded-2xl border bg-card p-2 sm:p-4"><RunProgress run={run.data ?? { status: "running" }} /></div>
-              <ProgressiveReport runId={c.runId} caseId={caseId} />
+              <ReviewWait progress={run.data?.progress ?? 0} startedAt={run.data?.startedAt} lang={lang} />
             </AssistantMessage>
           )}
 
           {stage.failed && (
             <AssistantMessage>
-              <div className="rounded-2xl border bg-card p-2 sm:p-4"><RunProgress run={{ status: "failed" }} /></div>
-              <Link href={caseHref(caseId, "/analysis")} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>Try again</Link>
+              <ReviewWait progress={run.data?.progress ?? 0} failed lang={lang} onRetry={retrying ? undefined : () => void tryAgain()} />
             </AssistantMessage>
           )}
 
           {stage.hasResults && (
             <AssistantMessage>
-              <p>Your review is ready. Here is what I found.</p>
-              <SummaryCard caseId={caseId} />
-              <SpecialistsCard caseId={caseId} />
-              <EvidenceCard caseId={caseId} />
-              <ReviewerCard caseId={caseId} />
-              <QuestionsCard caseId={caseId} />
-              <ReportCard caseId={caseId} />
+              <ReportMessage caseId={caseId} lang={lang} />
               <SecondOpinionCard caseId={caseId} />
             </AssistantMessage>
           )}
 
-          {exchanges.map((ex) => (
-            <li key={ex.id} className="space-y-8">
-              <ol className="space-y-8">
-                <UserMessage><p>{ex.text}</p></UserMessage>
-                <AssistantMessage>{reply(ex)}</AssistantMessage>
-              </ol>
-            </li>
+          {chat.map((m) =>
+            m.role === "user" ? (
+              <UserMessage key={m.id}><p className="whitespace-pre-wrap">{m.text}</p></UserMessage>
+            ) : (
+              <AssistantMessage key={m.id}>
+                <div
+                  role={m.kind === "urgent" ? "alert" : undefined}
+                  data-kind={m.kind}
+                  className={cn(m.kind === "urgent" && "space-y-2 rounded-xl border border-urgent/50 bg-urgent-soft p-4")}
+                >
+                  {m.kind === "urgent" && <ShieldAlert aria-hidden className="size-5 text-urgent" />}
+                  <p className="whitespace-pre-wrap">{m.text}</p>
+                </div>
+                {m.section && SECTION_LABEL[m.section] && FALLBACK_PATH[m.section as CaseSection] && (
+                  <Link href={caseHref(caseId, FALLBACK_PATH[m.section as CaseSection]!)} className="inline-flex min-h-12 items-center text-sm font-medium text-primary underline underline-offset-4">
+                    {ta("ask.fromCase", {}, lang)}: {tc(SECTION_LABEL[m.section]!, {}, lang)}
+                  </Link>
+                )}
+                {m.sources.length > 0 && (
+                  <p className="text-sm text-muted-foreground">{tc("chat.background", { titles: m.sources.map((s) => s.title).join(", ") }, lang)}</p>
+                )}
+              </AssistantMessage>
+            ),
+          )}
+
+          {pending && (
+            <>
+              <UserMessage><p className="whitespace-pre-wrap">{pending}</p></UserMessage>
+              <AssistantMessage>
+                <p role="status" className="text-muted-foreground">{ta("ask.thinking", {}, lang)}</p>
+              </AssistantMessage>
+            </>
+          )}
+
+          {local.map((l) => (
+            <AssistantMessage key={l.id}>
+              <p role="status">{l.text}</p>
+              {l.href && (
+                <Link href={l.href} className="inline-flex min-h-12 items-center font-medium text-primary underline underline-offset-4">{l.hrefLabel}</Link>
+              )}
+            </AssistantMessage>
           ))}
         </Thread>
 
         <details className="no-print text-sm">
-          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">More about this case</summary>
-          <div className="mt-4 space-y-3">
+          <summary className="flex min-h-12 cursor-pointer items-center text-muted-foreground hover:text-foreground">More about this case</summary>
+          <div className="mt-2 space-y-3">
             <p>
-              <Link href={caseHref(caseId, "/documents")} className="text-primary underline underline-offset-4">Your reports ({documents.length})</Link>
+              <Link href={caseHref(caseId, "/documents")} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">Your reports ({documents.length})</Link>
             </p>
             <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>Delete this case</Button>
           </div>
@@ -361,6 +408,9 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       </div>
 
       <div className="sticky bottom-0 z-20 -mx-5 bg-gradient-to-t from-background via-background to-transparent px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 sm:bottom-10 sm:pb-3">
+        {stage.hasResults && remaining !== null && (
+          <p data-testid="chat-left" className="pb-1 text-center text-sm text-muted-foreground">{ta("ask.questionsLeft", { n: remaining }, lang)}</p>
+        )}
         <Composer
           value={draft}
           onChange={setDraft}
@@ -368,7 +418,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           busy={busy}
           canSendEmpty
           label="Message"
-          placeholder={stage.canAddReports ? "Attach your reports, or ask about your case…" : "Ask for your findings, evidence, report or questions…"}
+          placeholder={ta("composer.reply", {}, lang)}
           onFiles={stage.canAddReports ? addFiles : undefined}
           files={staged}
           onRemoveFile={(i) => setStaged((prev) => prev.filter((_, j) => j !== i))}
@@ -379,7 +429,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-heading text-xl">Delete this case?</DialogTitle>
+            <DialogTitle className="text-xl">Delete this case?</DialogTitle>
             <DialogDescription>This removes the case, its reports and everything we prepared. It can’t be undone.</DialogDescription>
           </DialogHeader>
           <DialogFooter>

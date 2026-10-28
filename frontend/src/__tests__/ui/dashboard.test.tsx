@@ -228,7 +228,7 @@ describe("the theme switch", () => {
   });
   it("paints before the first frame and is in the header", () => {
     expect(NO_FLASH_SCRIPT).toContain("prefers-color-scheme");
-    expect(src("components/layout/sidebar.tsx")).toContain("ThemeSwitch");
+    expect(src("app/(app)/profile/page.tsx")).toContain("ThemeSwitch");
     expect(src("app/globals.css")).toContain(".dark {");
   });
 });

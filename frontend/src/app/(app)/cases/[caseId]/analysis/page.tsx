@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, FastForward, RefreshCcw } from "lucide-react";
+import { ArrowRight, ChevronRight, FastForward } from "lucide-react";
 import { PageIntro } from "@/components/layout/page-intro";
 import { EmptyState, ErrorState, LoadingState } from "@/components/medical/states";
-import { ProgressiveReport } from "@/components/medical/progressive-report";
-import { RunProgress } from "@/components/medical/run-progress";
+import { ReviewWait } from "@/components/app/constellation";
+import { useUiLang } from "@/features/family/language";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useCase, useCrossReview, useRun } from "@/features/case/hooks";
 import { afterStart } from "@/features/credits/hooks";
@@ -33,6 +33,7 @@ function HubRow({ href, title, body }: { href: string; title: string; body: stri
 
 export default function AnalysisPage() {
   const caseId = useCaseId();
+  const lang = useUiLang();
   const c = useCase(caseId);
   const run = useRun(c.data?.runId);
   const review = useCrossReview(caseId);
@@ -84,13 +85,7 @@ export default function AnalysisPage() {
           Usually takes a few minutes. You can leave this page. We’ll keep going.
         </PageIntro>
 
-        <RunProgress run={r} />
-        {r.status === "running" && <ProgressiveReport runId={c.data?.runId} caseId={caseId} />}
-        {r.status === "failed" && (
-          <div className="mt-4 flex justify-center">
-            <Button size="lg" className="rounded-2xl" onClick={retry} disabled={busy}><RefreshCcw aria-hidden data-icon="inline-start" /> Try again</Button>
-          </div>
-        )}
+        <ReviewWait progress={r.progress} startedAt={r.startedAt} failed={r.status === "failed"} lang={lang} onRetry={busy ? undefined : () => void retry()} />
         {r.status === "running" && prototype && <p className="mt-10 text-sm text-muted-foreground">Prototype: this takes about 20 seconds instead of a few minutes.</p>}
       </>
     );
