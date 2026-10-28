@@ -23,7 +23,7 @@ account limit.
 - Incorrect-report / clinical-safety incident: stop the affected feature flag path, preserve run ids, notify clinical
   lead, review, correct, record. Data exposure: revoke keys, preserve logs, counsel decides on notification.
 - Backups: provider-managed; restore drill NOT done; RPO/RTO not set by the owner.
-- Rollback: Render redeploy previous image; Netlify publish previous deploy; migrations are forward-only
+- Rollback: Render redeploy previous image; ship the previous app build (Play Console rollback); migrations are forward-only
   (the new document-state migration needs a compensating migration to revert).
 - n8n smoke tests (`tests/smoke`) need a live n8n instance and safe credentials; none available here → NOT RUN.
 

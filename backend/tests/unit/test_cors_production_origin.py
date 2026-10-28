@@ -1,4 +1,4 @@
-"""The deployed frontend (https://sevoai.netlify.app) must be able to call the backend from the browser.
+"""The Android app's WebView (origin https://localhost) must be able to call the backend.
 
 CORS is configured only through `ADVISORAI_CORS_ORIGINS` (comma-separated, explicit origins, wildcard refused). A set
 environment variable REPLACES the default (`http://localhost:3000`), so the production value lists both. The preflight
@@ -14,7 +14,7 @@ from httpx import Response
 from app.core.config import Settings
 from app.main import create_app
 
-PRODUCTION = "https://sevoai.netlify.app"
+PRODUCTION = "https://localhost"
 LOCAL = "http://localhost:3000"
 ME = "/api/v1/me"
 
@@ -72,7 +72,7 @@ def test_localhost_development_still_passes(prod: TestClient) -> None:
 
 @pytest.mark.parametrize(
     "origin",
-    ["https://evil.example", "https://sevoai.netlify.app.evil.example", "http://sevoai.netlify.app", "null"],
+    ["https://evil.example", "https://localhost.evil.example", "http://localhost", "null"],
 )
 def test_an_unrelated_origin_is_rejected(prod: TestClient, origin: str) -> None:
     response = _preflight(prod, origin)
@@ -97,7 +97,7 @@ def test_an_error_response_still_carries_the_cors_header_so_the_browser_can_read
 
 
 def test_without_the_variable_only_localhost_is_allowed(monkeypatch: pytest.MonkeyPatch) -> None:
-    """This is the failure seen in production before the variable was set: the default list has no Netlify origin."""
+    """This is the failure seen in production before the variable was set: the default list has no app origin."""
     with _client(None, monkeypatch) as client:
         assert _preflight(client, PRODUCTION).status_code == 400
         assert _preflight(client, LOCAL).status_code == 200

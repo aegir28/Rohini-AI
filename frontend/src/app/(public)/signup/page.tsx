@@ -35,7 +35,9 @@ export default function SignupPage() {
           <Checkbox id={consentId} checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-1" />
           <Label htmlFor={consentId} className="block text-sm font-normal leading-relaxed">
             I understand {BRAND.name} helps me prepare for a conversation with a doctor and is <strong>not medical advice</strong>
-            or a substitute for one. I will call 112 or 108 in an emergency.
+            or a substitute for one. I will call 112 or 108 in an emergency. I have read the{" "}
+            <Link href="/privacy" className="font-medium text-primary underline underline-offset-4">privacy notice</Link> and the{" "}
+            <Link href="/terms" className="font-medium text-primary underline underline-offset-4">terms of use</Link>.
           </Label>
         </div>
         <GoogleSignInButton consentGiven={consent} disabled={!consent} />

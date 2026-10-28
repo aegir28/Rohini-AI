@@ -45,4 +45,4 @@ Fill these in; I will then set the gates and the registry entry. Do not paste ke
 - `registry/release_gates.yaml`: `openai_zdr_approved`, `provider_endpoints_eligible`, `provider_limits_verified`.
 - `render.yaml` limits only if item 5 differs from 60/4.
 Even then, real-patient processing stays blocked by the other 17 gates; ZDR covers the provider only, not Render, Supabase,
-Netlify, n8n or backups.
+n8n or backups.

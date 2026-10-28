@@ -2,6 +2,7 @@
 
 import { prototype } from "@/lib/prototype";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,6 +13,7 @@ import { FamilyManager } from "@/components/family/family-manager";
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/features/auth/auth-context";
 import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/preferences";
+import { PUBLIC_PAGES } from "@/content/public-pages";
 import { formatDate } from "@/lib/format";
 
 const SIZES: { value: TextSize; label: string }[] = [
@@ -87,6 +89,20 @@ export default function ProfilePage() {
       <FamilyManager />
 
       <ProfileLanguage />
+
+      <section aria-labelledby="about" className="space-y-3">
+        <h2 id="about" className="text-xl">About and privacy</h2>
+        <ul className="max-w-lg divide-y rounded-2xl border">
+          {PUBLIC_PAGES.map((p) => (
+            <li key={p.slug}>
+              <Link href={`/${p.slug}`} className="flex min-h-12 items-center justify-between px-4 py-3 hover:bg-secondary/60">
+                <span>{p.title}</span>
+                <span aria-hidden className="text-muted-foreground">›</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {prototype && (
       <section aria-labelledby="data" className="space-y-3">

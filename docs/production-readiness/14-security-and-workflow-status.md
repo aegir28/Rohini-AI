@@ -50,7 +50,7 @@
 - **Plan findings that matter for a health pilot (to verify in each dashboard):** Supabase **Free** (no managed backups or
   point-in-time recovery to my knowledge; projects pause after inactivity), Render **free** web service (spins down when idle,
   single instance, no SLA). Neither is suitable for real patient data without paid, contractually covered tiers.
-- **Regions seen in metadata:** Supabase `ap-northeast-1` (Tokyo), Render Singapore, Netlify functions `us-east-2`. Cross-border
+- **Regions seen in metadata:** Supabase `ap-northeast-1` (Tokyo), Render Singapore. Cross-border
   transfer is therefore real, not hypothetical: a point for counsel.
 - **Hosting logs (sample only):** Render, text search for four clinical terms over the retained window: 1 line, a violation
   *code* (`definitive_diagnosis`), no content. Supabase log sources and counts only (no message bodies read). Not a full review.

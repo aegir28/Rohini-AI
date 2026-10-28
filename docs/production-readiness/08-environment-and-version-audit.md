@@ -1,6 +1,6 @@
 # 8. Existing-infrastructure audit and version mismatches (read-only, 2026-10-10)
 
-Policy: no new Supabase project, database, Render service, Netlify project or duplicate deployment. Existing
+Policy: no new Supabase project, database, Render service, hosting project or duplicate deployment. Existing
 resources and their configuration are unchanged. Nothing below was written, deployed or reset.
 
 | Resource | What is there | Evidence |
