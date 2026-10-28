@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { ArrowUp, Paperclip, X } from "lucide-react";
+import { CameraCapture } from "@/components/case/camera-capture";
 import { FileKindIcon } from "@/components/medical/file-kind-icon";
 import { fileKind, rememberPreview } from "@/lib/file-kind";
 import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } from "@/components/case/documents";
@@ -128,7 +129,7 @@ export function Composer({
         <p id={ids.hint} className="sr-only">Press Enter to send. Press Shift and Enter for a new line.</p>
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           {onFiles ? (
-            <>
+            <div className="flex items-center gap-1">
               <input
                 ref={picker}
                 type="file"
@@ -157,7 +158,8 @@ export function Composer({
                 <Paperclip aria-hidden className="size-5" />
                 <span className="hidden sm:inline">Attach reports or photos</span>
               </button>
-            </>
+              <CameraCapture compact disabled={disabled || busy} onFiles={onFiles} />
+            </div>
           ) : <span />}
           <button
             type="submit"

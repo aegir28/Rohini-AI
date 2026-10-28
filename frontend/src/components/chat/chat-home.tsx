@@ -12,6 +12,7 @@ import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
 import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
 import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
+import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
 import { api, ApiError } from "@/lib/api";
 import { concernError, RED_FLAGS } from "@/lib/chat/intake";
@@ -40,7 +41,7 @@ export function ChatHome() {
   const [pickedPerson, setPickedPerson] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [phase, setPhase] = useState<Phase>("compose");
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useDraft("new");
   const [story, setStory] = useState("");
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
@@ -110,6 +111,7 @@ export function ChatHome() {
       saveLastPerson(person.id);
       saveDefaultLanguage(languagePreference);
       setCaseId(created.id);
+      setDraft(""); // the text is saved in the case now; the saved copy is no longer needed
       const problems: string[] = [];
       setProgress({ done: 0, total: staged.length });
       for (const [i, f] of staged.entries()) {

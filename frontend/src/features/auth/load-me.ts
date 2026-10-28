@@ -4,7 +4,7 @@ import type { HttpClient } from "@/lib/api/http/client";
 
 export const ME_ATTEMPT_MS = 15_000;
 export const ME_TOTAL_MS = 90_000;
-export const STARTING_MESSAGE = "Starting Rohini AI… this can take up to a minute the first time.";
+export const STARTING_MESSAGE = "Starting up, please wait… this can take up to a minute.";
 
 /** The backend answered "not signed in" (or refused): no point waiting. Anything else (asleep, slow, 5xx) is retried. */
 export function isDefinite(error: unknown): boolean {

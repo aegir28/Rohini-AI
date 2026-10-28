@@ -3,6 +3,7 @@ import { Inter, Manrope, Newsreader, Noto_Sans_Devanagari } from "next/font/goog
 import { BRAND } from "@/config/brand";
 import { appContentSecurityPolicy } from "@/config/csp";
 import { AuthProvider } from "@/features/auth/auth-context";
+import { ConnectionBanner } from "@/components/layout/connection-banner";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
 import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // The font variables must live on <html>: `html { font-family: var(--font-sans) }` (globals.css) reads them there.
     // Declared on <body> they were undefined at <html>, the whole declaration was invalid and body text fell back to
     // the browser default serif.
-    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${inter.variable} ${devanagari.variable} ${newsreader.variable}`}>
+    <html lang="en" suppressHydrationWarning data-target={process.env.NEXT_PUBLIC_TARGET === "app" ? "app" : undefined} className={`${manrope.variable} ${inter.variable} ${devanagari.variable} ${newsreader.variable}`}>
       {process.env.NEXT_PUBLIC_TARGET === "app" && (
         <head>
           <meta httpEquiv="Content-Security-Policy" content={appContentSecurityPolicy()} />
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {t("common.skipToContent")}
         </a>
         <AuthProvider>
+          <ConnectionBanner />
           {children}
           <DisclaimerBar />
         </AuthProvider>

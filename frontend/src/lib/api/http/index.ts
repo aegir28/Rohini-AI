@@ -452,6 +452,7 @@ export function defaultHttpClient(): HttpClient {
   if (!mayUseConfiguredServices()) throw new Error("The shared backend is not available from this preview build.");
   return createHttpClient({
     baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000",
+    patient: true,
     getAccessToken: () => (tokenGetter ? tokenGetter() : Promise.resolve(null)),
   });
 }

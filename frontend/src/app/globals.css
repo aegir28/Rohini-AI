@@ -363,3 +363,13 @@
     transition: none;
   }
 }
+
+/* Phone app: every control is at least 48 x 48 dp (one CSS pixel is one dp in the WebView). Checkboxes, radio buttons and
+   switches keep their drawn size; their labels are the larger touch target. */
+html[data-target="app"] :is(button, [role="button"], [role="tab"], [role="menuitem"], summary, select, textarea, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"])):not([role="checkbox"], [role="radio"], [role="switch"], .sr-only) {
+  min-height: 48px;
+  min-width: 48px;
+}
+html[data-target="app"] :is(nav a, aside a) {
+  min-height: 48px;
+}

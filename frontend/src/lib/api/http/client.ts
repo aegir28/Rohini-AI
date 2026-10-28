@@ -1,4 +1,5 @@
 import { ErrorEnvelopeSchema } from "@/domain/schemas";
+import { setConnection } from "@/lib/connectivity";
 
 export const API_PREFIX = "/api/v1";
 export const REQUEST_ID_HEADER = "X-Request-ID";
@@ -38,6 +39,12 @@ export interface HttpClientOptions {
    * header of calls to this API and is never logged.
    */
   getAccessToken?: () => Promise<string | null>;
+  /**
+   * Be patient with a sleeping backend or a missing network: a read (or a call that carries an Idempotency-Key, so a repeat
+   * is safe) is retried for up to `totalMs` (default 90 s) while the connection state tells the person what is happening.
+   * Calls that set their own `timeoutMs` keep their own retry logic. Off by default (tests); on in the real client.
+   */
+  patient?: boolean | { totalMs?: number; pauseMs?: (attempt: number) => number };
 }
 
 export interface RequestOptions {
@@ -60,7 +67,7 @@ export function defaultRequestId(): string {
   return `req_${crypto.randomUUID().replaceAll("-", "")}`;
 }
 
-export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultRequestId, getAccessToken }: HttpClientOptions): HttpClient {
+export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultRequestId, getAccessToken, patient }: HttpClientOptions): HttpClient {
   const root = baseUrl.replace(/\/+$/, "");
 
   async function send(
@@ -93,7 +100,7 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
       });
     } catch {
       if (timer?.signal.aborted) throw new ApiError(0, "TIMEOUT", "The service did not answer in time.", sentRequestId);
-      throw new ApiError(0, "NETWORK_ERROR", "The service could not be reached.", sentRequestId);
+      throw new ApiError(0, "NETWORK_ERROR", "We could not reach Rohini AI just now. Please check your connection and try again.", sentRequestId);
     } finally {
       if (clock) clearTimeout(clock);
     }
@@ -117,9 +124,61 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
     throw new ApiError(response.status, "UNEXPECTED_RESPONSE", "The service sent an unexpected error.", requestId);
   }
 
+  const patience = patient === true ? {} : patient || null;
+  const totalMs = patience?.totalMs ?? 90_000;
+  const pauseMs = patience?.pauseMs ?? ((n: number) => Math.min(1000 * 2 ** n, 8000));
+  const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+  const BUSY = new Set([502, 503, 504]);
+  const waiting = new Set<symbol>();
+
+  /** `send`, retried while the backend wakes or the network is away (see `HttpClientOptions.patient`). */
+  async function sendPatiently(method: string, path: string, accept: string, options: RequestOptions) {
+    const safeToRepeat = method === "GET" || method === "HEAD" || Boolean(options.headers?.["Idempotency-Key"]);
+    if (!patience || options.timeoutMs !== undefined || options.signal?.aborted) return send(method, path, accept, options);
+    const started = Date.now();
+    const me = Symbol("call");
+    try {
+      for (let attempt = 0; ; attempt++) {
+        if (offline()) {
+          if (!safeToRepeat) throw new ApiError(0, "OFFLINE", "You are offline. Nothing was lost. Please try again when you are back online.", defaultRequestId());
+          waiting.add(me);
+          setConnection("offline");
+          await new Promise<void>((resolve) => {
+            const done = () => { window.removeEventListener("online", done); clearTimeout(timer); resolve(); };
+            const timer = setTimeout(done, 5000);
+            window.addEventListener("online", done, { once: true });
+          });
+          if (Date.now() - started >= totalMs) throw new ApiError(0, "OFFLINE", "You are offline. Nothing was lost. Please try again when you are back online.", defaultRequestId());
+          continue;
+        }
+        let result: { response: Response; requestId: string } | undefined;
+        let failure: ApiError | undefined;
+        try {
+          result = await send(method, path, accept, options);
+        } catch (e) {
+          if (!(e instanceof ApiError) || e.code !== "NETWORK_ERROR") throw e;
+          failure = e;
+        }
+        const busy = result ? BUSY.has(result.response.status) : true;
+        if (!busy) return result!;
+        const wait = pauseMs(attempt);
+        if (!safeToRepeat || Date.now() - started + wait >= totalMs) {
+          if (result) return result;
+          throw failure!;
+        }
+        waiting.add(me);
+        setConnection("waking");
+        await new Promise((r) => setTimeout(r, wait));
+      }
+    } finally {
+      waiting.delete(me);
+      if (waiting.size === 0) setConnection("ok");
+    }
+  }
+
   return {
     async request(method, path, options = {}) {
-      const { response, requestId } = await send(method, path, "application/json", options);
+      const { response, requestId } = await sendPatiently(method, path, "application/json", options);
       if (response.status === 204) return undefined;
       if (!response.ok) return failure(response, requestId);
       try {
@@ -129,7 +188,7 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
       }
     },
     async requestBlob(method, path, options = {}) {
-      const { response, requestId } = await send(method, path, "application/pdf", options);
+      const { response, requestId } = await sendPatiently(method, path, "application/pdf", options);
       if (!response.ok) return failure(response, requestId);
       return response.blob();
     },

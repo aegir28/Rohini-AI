@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { RunOutcome, ScenarioId } from "@/domain/types";
 import { useCaseOverview, useRun } from "@/features/case/hooks";
+import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
 import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
 import { isReanalyseRequest, routeIntent, SECTION_CHIPS, type CaseSection } from "@/lib/chat/intent";
@@ -55,7 +56,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
   const router = useRouter();
   const overview = useCaseOverview(caseId);
   const run = useRun(overview.data?.summary.runId);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useDraft(`case.${caseId}`);
   const [staged, setStaged] = useState<File[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
