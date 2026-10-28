@@ -5,9 +5,9 @@ import { appContentSecurityPolicy, contentSecurityPolicy } from "./src/config/cs
 export { appContentSecurityPolicy, contentSecurityPolicy };
 
 /**
- * Which kind of deploy this build is. Netlify sets CONTEXT (production | deploy-preview | branch-deploy | dev); Vercel sets
- * VERCEL_ENV (production | preview | development). Both map to the names src/lib/environment.ts already understands, so
- * a preview on either host never touches the shared services. Neither set -> "local".
+ * Which kind of deploy this build is. A hosting service may set CONTEXT (production | deploy-preview | branch-deploy | dev)
+ * or VERCEL_ENV (production | preview | development); both map to the names src/lib/environment.ts already understands,
+ * so a preview build never touches the shared services. Neither set -> "local" (the phone-app build and local work).
  */
 export function deployContext(env: NodeJS.ProcessEnv = process.env): string {
   if (env.CONTEXT) return env.CONTEXT;
@@ -21,7 +21,7 @@ export function deployContext(env: NodeJS.ProcessEnv = process.env): string {
   }
 }
 
-/** Headers every page gets (formerly netlify.toml [[headers]]); host independent, so Netlify and Vercel behave alike. */
+/** Headers every page gets for the website development build; host independent. */
 export const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
