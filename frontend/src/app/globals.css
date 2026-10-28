@@ -373,3 +373,20 @@ html[data-target="app"] :is(button, [role="button"], [role="tab"], [role="menuit
 html[data-target="app"] :is(nav a, aside a) {
   min-height: 48px;
 }
+html[data-target="app"] :is(header a, [data-slot="sheet-content"] a) {
+  min-height: 48px;
+  min-width: 48px;
+}
+/* Small button-like links inside text (source chips, "See the full analysis"): keep their look, but make the touch area 48 dp. */
+html[data-target="app"] :is(a[class*="inline-flex"], summary) {
+  position: relative;
+}
+html[data-target="app"] :is(a[class*="inline-flex"], summary)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 48px);
+  height: 48px;
+  transform: translate(-50%, -50%);
+}

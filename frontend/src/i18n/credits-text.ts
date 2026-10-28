@@ -14,9 +14,9 @@ export const CREDITS: Record<string, Entry> = {
   "credits.soon": { en: "Coming soon", hi: "जल्द आ रहा है", hinglish: "Jald aa raha hai" },
   "credits.soon.title": { en: "More analyses are coming soon", hi: "और विश्लेषण जल्द आ रहे हैं", hinglish: "Aur analysis jald aa rahe hain" },
   "credits.soon.explain": {
-    en: "You have used the analyses included with your account for now. We are working on a way to add more. Your reports and chats stay available.",
-    hi: "आपने अभी तक आपके खाते के साथ शामिल विश्लेषण इस्तेमाल कर लिए हैं। हम और जोड़ने का तरीका बना रहे हैं। आपकी रिपोर्ट और चैट उपलब्ध रहेंगी।",
-    hinglish: "Aapne abhi tak account ke saath shaamil analysis use kar liye hain. Hum aur jodne ka tareeka bana rahe hain. Aapki report aur chat available rahengi.",
+    en: "Every account comes with analyses included. We are working on a way to add more. Your reports and chats stay available.",
+    hi: "हर खाते के साथ कुछ विश्लेषण शामिल होते हैं। हम और जोड़ने का तरीका बना रहे हैं। आपकी रिपोर्ट और चैट उपलब्ध रहेंगी।",
+    hinglish: "Har account ke saath kuch analysis shaamil hote hain. Hum aur jodne ka tareeka bana rahe hain. Aapki report aur chat available rahengi.",
   },
 };
 

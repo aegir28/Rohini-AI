@@ -6,11 +6,20 @@ Nothing below was run on a phone by me. Use a **test account** and **fictional d
 Tick each line. Write down what went wrong, with the phone model and Android version.
 
 ## Already checked on an Android 17 emulator (not a real phone)
-The shrunk, signed release build was installed and run on an emulator: it starts without a crash, shows the landing and sign-in
-screens, the screenshot is blank (secure window), the keyboard leaves the password field visible, Back from sign-in returns to the
-landing screen, a 1.5x system font size scales the text without a crash, and the theme switch is 48 dp. NOT checked there: signing
-in (needs your real backend), uploads, camera, the pop-up Back behaviour, offline/waking banners, account deletion. Still do
-this whole list on a real phone.
+Run against the signed, shrunk (R8) release build and a debug build with the built-in sample data (no real backend):
+- Starts without a crash; dark start; secure window (screenshots blank, `FLAG_SECURE` confirmed).
+- Landing, sign-up, sign-in screens; sign-up links to the privacy notice and terms open, and the in-page Back button returns.
+- Signed-in home, drawer, case page, new-chat flow with the safety check, Settings, About and privacy pages, Delete my account
+  screen (button stays off until DELETE is typed; "Keep my account" works; the sample-data delete signs out).
+- Back button: closes the drawer first, closes a pop-up first, then goes back, then leaves the app.
+- Keyboard: the message box stays above it. Draft text survives killing the app.
+- Upload: the system file picker opens, a photo attaches, a 22 MB file gets the calm "larger than 20 MB" message, and "Take a photo"
+  opens the camera app and returns the picture with no permission prompt.
+- Offline banner appears and disappears (by event). 1.5x system font size scales text without a crash.
+- Credits show "Included" and the "coming soon" window; no price or payment text.
+- Touch targets measured on those screens: all buttons are 48 dp or more.
+NOT checked: signing in against your real backend, real analysis, the "Starting up" retry against a sleeping Render server,
+the real network drop during an upload, account deletion against the real database.
 
 ## 1. Start and sign in
 - [ ] App opens on a dark screen, no white flash. Status bar and navigation bar are dark with light icons.
