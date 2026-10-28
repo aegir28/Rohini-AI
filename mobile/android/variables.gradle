@@ -1,7 +1,12 @@
 ext {
     minSdkVersion = 23
-    compileSdkVersion = 35
-    targetSdkVersion = 35
+    // Google Play requires new apps and updates to target the latest Android release (API 36 since 31 Aug 2026; the
+    // rule moves every year, check the Play Console "App content" notices). compileSdk matches the target.
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+    // The ONE place for the release number. versionCode must go up with every upload to Google Play.
+    appVersionCode = 1
+    appVersionName = '1.0.0'
     androidxActivityVersion = '1.9.2'
     androidxAppCompatVersion = '1.7.0'
     androidxCoordinatorLayoutVersion = '1.2.0'

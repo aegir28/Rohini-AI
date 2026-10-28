@@ -19,3 +19,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capacitor finds its plugins and the JavaScript bridge by name; shrinking must not rename or remove them.
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keepclassmembers class * { @com.getcapacitor.PluginMethod <methods>; }
+-keep class ai.rohini.app.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
