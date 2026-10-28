@@ -59,8 +59,8 @@ The placeholder is `ai.rohini.app`. Set it in `capacitor.config.ts` (`APP_ID`), 
 It runs on every `sync`. Never commit `.jks`, `.keystore`, `keystore.properties` or `.env`.
 
 ## Known gaps (next steps)
-- **Google sign-in** is blocked by Google inside an embedded browser. Use email and password for now; native Google
-  sign-in is a next step.
+- **Google sign-in** opens in the phone's browser and returns through `ai.rohini.app://auth/callback`; add that link to
+  Supabase's redirect URLs (see `docs/auth-app.md`).
 - **Buying credits** uses the website's payment window, which is not allowed inside a Play Store app. Google Play
   Billing replaces it before release.
 - Account deletion inside the app, a privacy policy page and the Play Console forms come before release.

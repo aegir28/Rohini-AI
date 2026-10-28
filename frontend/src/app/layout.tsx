@@ -24,6 +24,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // The phone app is not a page to pinch and drag around: the text size follows the phone's font setting instead.
+  ...(process.env.NEXT_PUBLIC_TARGET === "app" ? { maximumScale: 1, userScalable: false } : {}),
   viewportFit: "cover", // draw edge to edge; globals.css pads by the safe-area insets so nothing sits under a notch or gesture bar
   themeColor: "#14171c",
 };
@@ -47,11 +49,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           {t("common.skipToContent")}
         </a>
-        <AuthProvider>
-          <ConnectionBanner />
-          {children}
-          <DisclaimerBar />
-        </AuthProvider>
+        <div className="app-scroll">
+          <AuthProvider>
+            <ConnectionBanner />
+            {children}
+            <DisclaimerBar />
+          </AuthProvider>
+        </div>
       </body>
     </html>
   );

@@ -1,6 +1,8 @@
 package ai.rohini.app;
 
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -13,8 +15,30 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+  /** Hands Google's return link (ai.rohini.app://auth/callback?code=...) to the page, which finishes the sign-in. */
+  private void deliverAuthLink(Intent intent) {
+    if (intent == null || intent.getData() == null) return;
+    Uri data = intent.getData();
+    if (!"ai.rohini.app".equals(data.getScheme()) || !"auth".equals(data.getHost())) return;
+    final String script =
+        "window.__rohiniAuthUrl=" + JSONObject.quote(data.toString()) + ";window.dispatchEvent(new Event('rohini-auth'));";
+    final WebView view = getBridge() != null ? getBridge().getWebView() : null;
+    if (view == null) return;
+    // The page may still be loading when the app is started by the link, so the hand-over is repeated; the page uses it once.
+    for (long delay : new long[] {0, 1500, 4000}) {
+      view.postDelayed(() -> view.evaluateJavascript(script, null), delay);
+    }
+  }
+
+  @Override
+  protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    deliverAuthLink(intent);
+  }
+
   @Override
   public void onCreate(Bundle savedInstanceState) {
     // Every screen can show health records, so the whole window is secure from the first frame: no screenshots, no screen
@@ -54,6 +78,8 @@ public class MainActivity extends BridgeActivity {
     WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), content);
     bars.setAppearanceLightStatusBars(false);
     bars.setAppearanceLightNavigationBars(false);
+
+    deliverAuthLink(getIntent());
 
     // Back closes an open dialog or sheet first (the page knows which are open), then goes back in history, and exits
     // only from the first screen.

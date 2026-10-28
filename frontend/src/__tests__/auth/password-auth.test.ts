@@ -128,7 +128,7 @@ describe("password recovery", () => {
 describe("Google sign-in (website build only) is unchanged", () => {
   it("starts the OAuth flow with the Google provider and returns to /home", async () => {
     const oauth: unknown[] = [];
-    await startGoogleSignIn({ auth: { signInWithOAuth: async (options) => { oauth.push(options); return {}; } } }, "https://app.example.invalid");
+    await startGoogleSignIn({ auth: { signInWithOAuth: async (options) => { oauth.push(options); return {}; }, exchangeCodeForSession: async () => ({}) } }, "https://app.example.invalid");
     expect(oauth).toEqual([{ provider: "google", options: { redirectTo: "https://app.example.invalid/home" } }]);
   });
 });

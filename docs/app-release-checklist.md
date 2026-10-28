@@ -44,7 +44,7 @@ Simple words. Items marked **[you]** only you can do. App id: **ai.rohini.app**.
 - **Real-data gates:** `registry/release_gates.yaml` still holds BLOCKED gates; the project's own rule is synthetic data only. The app must
   not claim to be ready for real patient records until the gates are closed. [LAWYER REVIEW: what the store listing may say]
 - **Play Billing:** not implemented (`docs/play-billing-plan.md`). The app cannot sell credits.
-- **Native Google sign-in:** not implemented; the app uses email + password only.
+- **Google sign-in:** built (browser hand-off and return link) but never run against your real Supabase and Google settings. Add `ai.rohini.app://auth/callback` to the Supabase redirect URLs first (`docs/auth-app.md`) and test it on a real phone.
 - **Custom SMTP in Supabase:** not set up, so the 6-digit sign-up codes go through Supabase's shared sender, which is rate-limited and not
   meant for production. Set up your own sender before real users (`docs/auth-app.md`).
 - **Keystore-backed session storage:** not done (`docs/security-app.md`).

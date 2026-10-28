@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WakeBackend } from "@/components/layout/wake-backend";
 import { LogoMark } from "@/components/layout/logo";
-import { IS_APP } from "@/lib/case-paths";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
@@ -30,7 +29,7 @@ export default function LoginPage() {
           <GoogleSignInButton />
           {mode === "supabase" && (
             <>
-              {!IS_APP && <div role="separator" className="flex items-center gap-3 text-xs opacity-70">
+              {<div role="separator" className="flex items-center gap-3 text-xs opacity-70">
                 <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
                 or
                 <span aria-hidden className="h-px flex-1 bg-current opacity-30" />

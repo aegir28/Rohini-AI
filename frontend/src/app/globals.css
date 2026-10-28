@@ -390,3 +390,30 @@ html[data-target="app"] :is(a[class*="inline-flex"], summary)::after {
   height: 48px;
   transform: translate(-50%, -50%);
 }
+
+/* Phone app: the screen is fixed like a native app. The page itself never moves or stretches; only the content area scrolls
+   when there is more than fits, with no pull-down or bounce, no pinch zoom, no accidental text selection or sideways drag. */
+html[data-target="app"],
+html[data-target="app"] body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+html[data-target="app"] body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html[data-target="app"] :is(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html[data-target="app"] .app-scroll {
+  position: fixed;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

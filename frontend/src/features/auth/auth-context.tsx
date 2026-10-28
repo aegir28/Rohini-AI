@@ -15,7 +15,7 @@ import {
   type PasswordSignInResult,
   type SignUpResult,
 } from "./password-auth";
-import { startGoogleSignIn } from "./google-auth";
+import { finishAppGoogleSignIn, startAppGoogleSignIn, startGoogleSignIn } from "./google-auth";
 import { AUTH_MODE, supabase, type AuthMode } from "./supabase";
 
 /**
@@ -156,9 +156,27 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback<AuthContextValue["signInWithGoogle"]>(async (options) => {
     if (options?.consent) window.sessionStorage.setItem(PENDING_CONSENT_KEY, "1");
-    // The phone app has no Google sign-in yet (the button is hidden); never start a website sign-in from it.
-    if (IS_APP) return;
+    if (IS_APP) {
+      // Opens Google's page in the phone's browser; the app is opened again with the result (see the effect below).
+      const url = await startAppGoogleSignIn(supabase());
+      if (url) window.location.assign(url);
+      return;
+    }
     await startGoogleSignIn(supabase(), window.location.origin);
+  }, []);
+
+  // The phone app is opened again by Google's return link (MainActivity passes it to the page as window.__rohiniAuthUrl).
+  useEffect(() => {
+    if (!IS_APP) return;
+    const finish = () => {
+      const returned = (window as unknown as { __rohiniAuthUrl?: string }).__rohiniAuthUrl;
+      if (!returned) return;
+      (window as unknown as { __rohiniAuthUrl?: string }).__rohiniAuthUrl = undefined;
+      void finishAppGoogleSignIn(supabase(), returned);
+    };
+    finish();
+    window.addEventListener("rohini-auth", finish);
+    return () => window.removeEventListener("rohini-auth", finish);
   }, []);
 
   const signInWithPassword = useCallback<AuthContextValue["signInWithPassword"]>(

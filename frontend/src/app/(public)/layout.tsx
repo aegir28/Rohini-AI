@@ -9,6 +9,8 @@ import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
+  // In the app these pages are plain screens with their own Back button: no website header or footer.
+  if (process.env.NEXT_PUBLIC_TARGET === "app") return <main id="main">{children}</main>;
   return (
     <>
       <ScrollHeader className="sticky top-8 z-30">

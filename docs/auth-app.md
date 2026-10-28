@@ -15,9 +15,15 @@ person types a **6-digit code** from their email into the app.
 | Choose a new password | `auth.updateUser({ password })` | needs 12 or more characters, typed twice |
 | Sign in | `auth.signInWithPassword` | email and password only |
 
-Google sign-in is hidden in the app build (Google blocks sign-in inside an embedded browser). It comes back with native
-Google sign-in, which is a later step. The website-only Google code lives in `frontend/src/features/auth/google-auth.ts`
-and is not called by the app.
+**Continue with Google** is shown in the app. Google refuses to sign anyone in inside an embedded web view, so the app opens
+Google's page in the phone's own browser. Google then sends the person to Supabase, and Supabase sends them back to the app
+through the link `ai.rohini.app://auth/callback?code=...` (only this app opens that link; `AndroidManifest.xml`). The app
+swaps the code for a session (PKCE). Code: `frontend/src/features/auth/google-auth.ts`, `MainActivity.deliverAuthLink`.
+
+**You must do this once in Supabase** (Authentication, URL Configuration, Redirect URLs): add `ai.rohini.app://auth/callback`.
+The Google provider must already be switched on there with your own Google OAuth client (the same one the website used; its
+authorised redirect stays Supabase's own `https://<project>.supabase.co/auth/v1/callback`). Without the redirect entry, Supabase
+sends the person to the site address instead and sign-in does not return to the app. Not tested against the real Supabase.
 
 The auth code sends no `emailRedirectTo` and no `redirectTo`, and the app's Supabase client never reads a session out of
 the address bar (`detectSessionInUrl` is off). A test (`frontend/src/__tests__/auth/email-codes.test.ts`) fails if a
@@ -70,7 +76,7 @@ Subject: `Your Rohini AI password reset code`
 - **Email OTP length**: **6** (the app reads exactly 6 digits).
 - **Email OTP expiration**: 600 to 3600 seconds. A shorter time is safer; 10 minutes (600) is a good start.
 
-**Google**: leave the provider as it is. The app does not use it yet.
+**Google**: keep the provider on (see above); add the app link to the redirect URLs.
 
 ### 3. Site URL and redirect URLs
 

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { IS_APP } from "@/lib/case-paths";
 import { useAuth } from "./auth-context";
 
 /** A neutral "G" mark. The real flow will use Google's official button. */
@@ -62,7 +61,7 @@ function GoogleSignInButtonInner({ consentGiven, disabled, label = "Continue wit
   );
 }
 
-/** Hidden in the phone app: Google blocks sign-in inside an embedded browser. Email and password only until native Google sign-in exists. */
+/** Shown in the website and in the phone app (the app signs in through the phone's browser: see google-auth.ts). */
 export function GoogleSignInButton(props: { consentGiven?: boolean; disabled?: boolean; label?: string }) {
-  return IS_APP ? null : <GoogleSignInButtonInner {...props} />;
+  return <GoogleSignInButtonInner {...props} />;
 }
