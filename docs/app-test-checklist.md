@@ -5,6 +5,13 @@ Nothing below was run on a phone by me. Use a **test account** and **fictional d
 
 Tick each line. Write down what went wrong, with the phone model and Android version.
 
+## Already checked on an Android 17 emulator (not a real phone)
+The shrunk, signed release build was installed and run on an emulator: it starts without a crash, shows the landing and sign-in
+screens, the screenshot is blank (secure window), the keyboard leaves the password field visible, Back from sign-in returns to the
+landing screen, a 1.5x system font size scales the text without a crash, and the theme switch is 48 dp. NOT checked there: signing
+in (needs your real backend), uploads, camera, the pop-up Back behaviour, offline/waking banners, account deletion. Still do
+this whole list on a real phone.
+
 ## 1. Start and sign in
 - [ ] App opens on a dark screen, no white flash. Status bar and navigation bar are dark with light icons.
 - [ ] Sign up with email + password; the 6-digit code arrives and works. Sign out, sign in again.

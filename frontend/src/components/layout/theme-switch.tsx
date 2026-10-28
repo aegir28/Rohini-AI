@@ -50,7 +50,7 @@ export function ThemeSwitch() {
             title={label}
             onClick={() => choose(value)}
             className={cn(
-              "inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+              "inline-flex size-8 [html[data-target=app]_&]:size-12 items-center justify-center rounded-full text-muted-foreground transition-colors focus-visible:outline-2 focus-visible:outline-ring",
               on ? "bg-primary text-primary-foreground" : "hover:bg-secondary hover:text-foreground",
             )}
           >
