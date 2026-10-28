@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WakeBackend } from "@/components/layout/wake-backend";
-import { LogoMark } from "@/components/layout/logo";
+import { LogoFull } from "@/components/layout/logo";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
@@ -29,12 +29,10 @@ export default function LoginPage() {
       <WakeBackend />
       <title>{`${ta("auth.signIn", {}, lang)} · ${BRAND.name}`}</title>
       <div className="mx-auto flex min-h-dvh pt-14 w-full max-w-sm flex-col justify-center gap-6 px-5 pb-8">
-        <div className="space-y-3">
-          <LogoMark className="size-12" />
-          <p className="text-lg text-muted-foreground">{ta("auth.welcome", {}, lang)}</p>
-          <h1 className="serif-title -mt-2 text-3xl">{BRAND.name}</h1>
-          <p className="text-lg">{ta("auth.tagline", {}, lang)}</p>
-        </div>
+        {/* The full logo carries its own line, "Help your doctor help you". */}
+        <h1 className="m-0 p-0">
+          <LogoFull className="mx-auto max-w-xs" />
+        </h1>
         <div className="w-full space-y-4">
           <GoogleSignInButton />
           {mode === "supabase" && (
