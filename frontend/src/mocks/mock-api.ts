@@ -403,6 +403,10 @@ export const mockApi: AdvisorApi = {
     return { ...found, title: named };
   },
 
+  async deleteAccount() {
+    await delay();
+  },
+
   async deleteCase(caseId) {
     await delay();
     const s = store();

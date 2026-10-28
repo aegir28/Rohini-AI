@@ -57,6 +57,7 @@ export const ADVISOR_API_METHODS = [
   "createCase",
   "renameCase",
   "deleteCase",
+  "deleteAccount",
   "setReportLanguage",
   "getDocumentViewUrl",
   "getCaseChat",
@@ -229,6 +230,9 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async deleteCase(caseId) {
       await client.request("DELETE", `/cases/${enc(caseId)}`);
+    },
+    async deleteAccount() {
+      await client.request("POST", "/me/account-deletion", { body: { confirm: "DELETE" } });
     },
     async safetyCheck(input) {
       const body = { text: input.text, current_symptoms: input.currentSymptoms };

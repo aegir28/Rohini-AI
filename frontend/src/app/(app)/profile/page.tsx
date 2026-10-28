@@ -4,7 +4,7 @@ import { prototype } from "@/lib/prototype";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ProfileLanguage } from "@/components/case/profile-language";
@@ -15,6 +15,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/preferences";
 import { PUBLIC_PAGES } from "@/content/public-pages";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const SIZES: { value: TextSize; label: string }[] = [
   { value: "normal", label: "Standard" },
@@ -102,6 +103,16 @@ export default function ProfilePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="danger" className="space-y-3">
+        <h2 id="danger" className="text-xl">Delete my account</h2>
+        <p className="max-w-lg text-sm text-muted-foreground">
+          Removes your account, cases, documents and photos for good. You will be asked to confirm.
+        </p>
+        <Link href="/profile/delete-account" className={cn(buttonVariants({ variant: "outline" }), "min-h-12 border-destructive text-destructive")}>
+          Delete my account…
+        </Link>
       </section>
 
       {prototype && (
