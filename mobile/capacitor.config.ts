@@ -18,6 +18,12 @@ const config: CapacitorConfig = {
     cleartext: false,
     allowNavigation: [],
   },
+  plugins: {
+    // Dark from the first frame (same colour as the app's dark theme), hidden by itself once the page is ready.
+    SplashScreen: { launchShowDuration: 300, launchAutoHide: true, backgroundColor: "#14171c", showSpinner: false },
+    // Light icons on a dark bar; the page does not draw under it.
+    StatusBar: { style: "DARK", backgroundColor: "#14171c", overlaysWebView: false },
+  },
   android: {
     allowMixedContent: false,
     webContentsDebuggingEnabled: false,
