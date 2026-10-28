@@ -9,6 +9,7 @@ import { useCases } from "@/features/case/hooks";
 import { openBuyCredits, useCredits } from "@/features/credits/hooks";
 import { useUiLang } from "@/features/family/language";
 import { creditsLabel, tcr } from "@/i18n/credits-text";
+import { tcb } from "@/i18n/credits-buy-text";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
@@ -73,9 +74,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <button type="button" onClick={() => { openBuyCredits(); onNavigate?.(); }} className={cn(item, "justify-between")} data-testid="credits-button">
           <span className="flex items-center gap-3">
             <CreditCard aria-hidden className="size-4" />
-            <span>{balance === undefined ? tcr("credits.add", {}, lang) : creditsLabel(balance, lang)}</span>
+            <span>
+              {process.env.NEXT_PUBLIC_TARGET === "app"
+                ? balance === undefined ? "" : balance > 0 ? tcr("credits.included", {}, lang) : tcr("credits.soon", {}, lang)
+                : balance === undefined ? tcb("credits.add", {}, lang) : creditsLabel(balance, lang)}
+            </span>
           </span>
-          <span className="text-xs font-normal text-primary">{tcr("credits.add", {}, lang)}</span>
+          {process.env.NEXT_PUBLIC_TARGET !== "app" && <span className="text-xs font-normal text-primary">{tcb("credits.add", {}, lang)}</span>}
         </button>
         <Link
           href="/profile"

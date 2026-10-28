@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, SquarePen } from "lucide-react";
-import { BuyCreditsDialog } from "@/components/credits/buy-credits-dialog";
+import dynamic from "next/dynamic";
+import { CreditsInfoDialog } from "@/components/credits/credits-info-dialog";
 import { LoadingState } from "@/components/medical/states";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/features/auth/auth-context";
@@ -16,6 +17,11 @@ import { useSelfProfile } from "@/features/profile/hooks";
 import { DisclaimerNote } from "./disclaimer-bar";
 import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
+
+// The website's "Add credits" window. The app build removes this branch, so no payment code or text is shipped in it.
+const BuyCreditsDialog = process.env.NEXT_PUBLIC_TARGET === "app"
+  ? () => null
+  : dynamic(() => import("@/components/credits/buy-credits-dialog").then((m) => m.BuyCreditsDialog));
 
 /**
  * The signed-in frame, laid out like any chat product: a left pane (new chat, history, credits, settings) and one
@@ -92,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
         <DisclaimerNote />
       </div>
-      <BuyCreditsDialog />
+      {process.env.NEXT_PUBLIC_TARGET === "app" ? <CreditsInfoDialog /> : <BuyCreditsDialog />}
     </div>
   );
 }
