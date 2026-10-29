@@ -11,7 +11,7 @@ import { Logo, LogoFull, LogoMark } from "@/components/layout/logo";
 const REPO = join(process.cwd(), "..");
 const RES = join(REPO, "mobile/android/app/src/main/res");
 const xml = (rel: string) => readFileSync(join(RES, rel), "utf8");
-const colors = (text: string) => [...text.matchAll(/(?:strokeColor|fillColor)="(#[0-9A-Fa-f]{6,8})"/g)].map((m) => m[1].toUpperCase());
+const colors = (text: string) => [...text.matchAll(/(?:strokeColor|fillColor)="(#[0-9A-Fa-f]{6,8})"/g)].map((m) => m[1].toUpperCase()).filter((c) => c !== "#00000000");
 
 describe("Android vector logo", () => {
   it("draws the mark in the dark colours on dark and the light colours on light", () => {
@@ -34,8 +34,8 @@ describe("Android vector logo", () => {
     }
   });
 
-  it("makes the launcher icon the dark one: the mark on #0B1A19, as an adaptive icon", () => {
-    expect(xml("values/ic_launcher_background.xml")).toContain("#0B1A19");
+  it("makes the launcher icon the dark one: the mark on #0A1716, as an adaptive icon", () => {
+    expect(xml("values/ic_launcher_background.xml")).toContain("#0A1716");
     for (const f of ["mipmap-anydpi-v26/ic_launcher.xml", "mipmap-anydpi-v26/ic_launcher_round.xml"]) {
       const t = xml(f);
       expect(t).toContain("<adaptive-icon");

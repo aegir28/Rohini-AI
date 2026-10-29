@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
-import { LOGO, MARK, TAGLINE_PATH } from "./logo-geometry.generated";
+import { LOGO, TAGLINE_PATH } from "./logo-geometry.generated";
 
 /**
  * The Rohini AI logo, drawn from the same geometry as the Android vector drawables (design/brand/logo-geometry.mjs).
@@ -11,12 +11,16 @@ import { LOGO, MARK, TAGLINE_PATH } from "./logo-geometry.generated";
 const stroke = "fill-none stroke-logo-line [stroke-linecap:round] [stroke-linejoin:round]";
 const strokeAi = "fill-none stroke-logo-ai [stroke-linecap:round] [stroke-linejoin:round]";
 
-/** The R with its two dots. Keeps its 3:4 shape: give it a height (for example `h-7`) or a square box. */
+/** The constellation R: five star dots joined by lines, with a small gap between each line and its dots (same as ic_rohini_mark). */
+const MARK_LINES = "M58.4,38.2H134.7M42.3,54.2V111.4M53.95,49.27L98.15,91.63M142.1,51.7L118.3,89.2M119.8,115.15L147.5,149.55";
+const MARK_DOTS: [number, number, number][] = [[42.4, 38.2, 13], [150.7, 38.2, 13], [109.7, 102.7, 13], [42.2, 127.4, 13], [157.6, 162, 13]];
+
+/** The constellation R. Square: give it a height (for example `h-7`). */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox={`0 0 ${MARK.box[0]} ${MARK.box[1]}`} aria-hidden data-logo="mark" className={cn("h-8 w-auto shrink-0", className)}>
-      <path d={MARK.line} strokeWidth={MARK.strokeWidth} className={stroke} />
-      {MARK.dots.map(([cx, cy, r]) => (
+    <svg viewBox="0 0 200 200" aria-hidden data-logo="mark" className={cn("h-8 w-auto shrink-0", className)}>
+      <path d={MARK_LINES} strokeWidth={4.2} className={stroke} />
+      {MARK_DOTS.map(([cx, cy, r]) => (
         <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} className="fill-logo-dot" />
       ))}
     </svg>
