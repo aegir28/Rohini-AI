@@ -10,7 +10,7 @@ export const cardiologySources: ExternalSource[] = [
   {
     id: "src_cardio_12",
     title: "Sample summary: when invasive treatment is discussed in coronary artery disease",
-    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
+    publisher: "Rohini AI sample evidence library (synthetic placeholder)",
     year: 2024,
     licence: "Prototype placeholder, not a real guideline",
     section: "§4 Discussing revascularisation",
@@ -20,7 +20,7 @@ export const cardiologySources: ExternalSource[] = [
   {
     id: "src_cardio_14",
     title: "Sample summary: medicines as part of care for stable coronary disease",
-    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
+    publisher: "Rohini AI sample evidence library (synthetic placeholder)",
     year: 2024,
     licence: "Prototype placeholder, not a real guideline",
     section: "§2 Medicines first",
@@ -30,7 +30,7 @@ export const cardiologySources: ExternalSource[] = [
   {
     id: "src_drug_3",
     title: "Sample summary: antiplatelet medicines and NSAIDs",
-    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
+    publisher: "Rohini AI sample evidence library (synthetic placeholder)",
     year: 2023,
     licence: "Prototype placeholder, not a real drug label",
     section: "§3 Interactions",
@@ -40,7 +40,7 @@ export const cardiologySources: ExternalSource[] = [
   {
     id: "src_diab_2",
     title: "Sample summary: blood sugar control around procedures",
-    publisher: "Agent Jenny sample evidence library (synthetic placeholder)",
+    publisher: "Rohini AI sample evidence library (synthetic placeholder)",
     year: 2024,
     licence: "Prototype placeholder, not a real guideline",
     section: "§1 Peri-procedure glucose",

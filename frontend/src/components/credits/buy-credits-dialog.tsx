@@ -5,12 +5,10 @@ import { LoaderCircle, Minus, Plus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/features/auth/auth-context";
-import { openCheckout } from "@/features/credits/checkout";
+import { razorpayProvider } from "@/features/credits/razorpay-provider";
 import { onOpenBuyCredits, useCredits } from "@/features/credits/hooks";
 import { useUiLang } from "@/features/family/language";
-import { tcr } from "@/i18n/credits-text";
-import { api } from "@/lib/api";
-import { invalidateQueries } from "@/lib/use-query";
+import { tcb as tcr } from "@/i18n/credits-buy-text";
 
 type Phase = "idle" | "paying" | "confirming" | "done" | "failed" | "pending" | "unavailable";
 
@@ -37,33 +35,18 @@ export function BuyCreditsDialog() {
 
   const pay = async () => {
     setPhase("paying");
-    try {
-      const order = await api.createCreditOrder(quantity);
-      setOpen(false);
-      const outcome = await openCheckout(order, { email: user?.email });
-      if (outcome.status === "closed") {
-        setPhase("idle");
-        setOpen(true);
-        return;
-      }
-      setOpen(true);
-      if (outcome.status === "failed") {
-        setPhase("failed");
-        return;
-      }
-      setPhase("confirming");
-      try {
-        const paid = await api.confirmCreditPayment(outcome.proof);
-        setAdded(paid.added || quantity);
-        setPhase("done");
-      } catch {
-        setPhase("pending"); // the payment may still reach us through the provider's own notice
-      }
-      invalidateQueries();
-    } catch (e) {
-      setOpen(true);
-      setPhase((e as { status?: number }).status === 503 || (e as Error).message === "PAYMENTS_UNAVAILABLE" ? "unavailable" : "failed");
+    const result = await razorpayProvider.purchase({
+      quantity,
+      email: user?.email,
+      onExternalWindow: (windowOpen) => setOpen(!windowOpen),
+    });
+    setOpen(true);
+    if (result.status === "closed") return setPhase("idle");
+    if (result.status === "paid") {
+      setAdded(result.added);
+      return setPhase("done");
     }
+    setPhase(result.status);
   };
 
   const message: Partial<Record<Phase, string>> = {

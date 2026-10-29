@@ -4,6 +4,7 @@ import { FileSearch } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState } from "@/components/medical/states";
 import { useCase } from "@/features/case/hooks";
 import type { QueryResult } from "@/lib/use-query";
+import { caseHref } from "@/lib/case-routes";
 
 /**
  * Wraps every results screen: loading, error and "not ready yet" are handled
@@ -31,7 +32,7 @@ export function ResultsGate<T>({
           icon={FileSearch}
           title="Your review hasn’t started"
           body="Add your reports first. This page fills in once we’ve reviewed them."
-          action={{ label: "Add your reports", href: `/cases/${caseId}/upload` }}
+          action={{ label: "Add your reports", href: caseHref(caseId, "/upload") }}
         />
       );
     }
@@ -40,7 +41,7 @@ export function ResultsGate<T>({
         icon={FileSearch}
         title={c?.status === "processing" ? "Still being prepared" : "This isn’t ready yet"}
         body="This fills in once we’ve reviewed your reports. You can see where things stand on the Analysis page."
-        action={{ label: "See progress", href: `/cases/${caseId}/analysis` }}
+        action={{ label: "See progress", href: caseHref(caseId, "/analysis") }}
       />
     );
   }

@@ -1,0 +1,26 @@
+{
+  "name": "rohini-ai-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "check": "node scripts/check-config.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "sync": "npm run check && npm run build:web && cap sync android",
+    "open": "cap open android",
+    "run:android": "npm run sync && cap run android",
+    "apk:debug": "npm run sync && cd android && gradlew.bat assembleDebug",
+    "bundle:release": "node scripts/release.mjs bundle",
+    "apk:release": "node scripts/release.mjs apk"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0",
+    "typescript": "^5.6.0"
+  }
+}

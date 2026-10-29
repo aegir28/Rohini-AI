@@ -1,4 +1,5 @@
 import type { MessageKey } from "@/i18n";
+import { caseSection } from "@/lib/case-routes";
 
 export interface CaseTab {
   key: string;
@@ -21,7 +22,7 @@ export const CASE_TABS: CaseTab[] = [
 ];
 
 export function activeTabKey(pathname: string, caseId: string): string | null {
-  const rest = pathname.replace(`/cases/${caseId}`, "");
+  const rest = caseSection(pathname, caseId);
   if (rest === "" || rest === "/") return "overview";
   const hit = CASE_TABS.find((t) => t.path && (rest === t.path || rest.startsWith(`${t.path}/`)));
   if (hit) return hit.key;

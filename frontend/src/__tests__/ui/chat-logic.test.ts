@@ -10,11 +10,13 @@ describe("starting a conversation", () => {
 
   it("takes age and sex from the chosen person, keeps safety inline, and guards duplicate submits", () => {
     expect(chatHome).toContain("if (!known)");
-    expect(chatHome).toContain('setPhase("safety")');
-    expect(chatHome).toContain('if (phase !== "safety" || !known || !person) return;');
-    expect(chatHome).toContain('disabled={phase !== "safety"}');
+    // Send checks the words for danger signs first; only then does a case exist.
     expect(chatHome).toContain("if (result.redFlag)");
-    expect(chatHome).toContain('setPhase("urgent")');
+    expect(chatHome).toContain('setPhase("safety")');
+    expect(chatHome.indexOf("api.safetyCheck")).toBeLessThan(chatHome.indexOf("api.createCase"));
+    // Nothing is sent until the person chooses "Continue anyway"; a second tap on Send while working does nothing.
+    expect(chatHome).toContain("void run(story, true)");
+    expect(chatHome).toContain('if (phase !== "compose") return;');
   });
 
   it("does not ask for age, sex or language on the start screen", () => {
@@ -96,7 +98,7 @@ describe("the chat screens speak plainly", () => {
       .split("\n")
       .filter((line) => !/^\s*(\/\/|\/\*|\*)/.test(line))
       .join("\n")
-      .replaceAll("Agent Jenny", "the app"); // the product name is not a technical concept
+      .replaceAll("Rohini AI", "the app"); // the product name is not a technical concept
     expect(visible.match(FORBIDDEN)?.[0] ?? null).toBeNull();
   });
 });

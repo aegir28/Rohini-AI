@@ -4,43 +4,62 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WakeBackend } from "@/components/layout/wake-backend";
-import { LogoMark } from "@/components/layout/logo";
+import { LogoFull } from "@/components/layout/logo";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
 import { PasswordSignInForm } from "@/features/auth/password-sign-in";
+import { useUiLang } from "@/features/family/language";
+import { ta } from "@/i18n/app-text";
 
-/** One flat, pastel screen: the name, Google, email, and a way to create an account. It never scrolls. */
+/** Welcome to Rohini AI: Google first, email as the second choice, the Terms and Privacy links under the buttons. */
 export default function LoginPage() {
   const router = useRouter();
   const { status, mode } = useAuth();
+  const lang = useUiLang();
   useEffect(() => {
     if (status === "authed") router.replace("/home");
   }, [status, router]);
 
+  const link = "font-medium text-primary underline underline-offset-4";
+  const terms = ta("auth.terms", { terms: "\u0000t", privacy: "\u0000p" }, lang).split("\u0000");
+
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#eef0fb] px-5 text-[#1f2340] dark:bg-[#1c1f33] dark:text-[#e8e9f5]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-background text-foreground">
       <WakeBackend />
-      <title>{`Sign in · ${BRAND.name}`}</title>
-      <div className="flex w-full max-w-sm flex-col items-center gap-6 rounded-3xl bg-[#f8f4ff] p-8 text-center dark:bg-[#262a44]">
-        <LogoMark className="size-12" />
-        <h1 className="text-3xl">{BRAND.name}</h1>
-        <div className="w-full space-y-3">
+      <title>{`${ta("auth.signIn", {}, lang)} · ${BRAND.name}`}</title>
+      <div className="mx-auto flex min-h-dvh pt-14 w-full max-w-sm flex-col justify-center gap-6 px-5 pb-8">
+        {/* The full logo carries its own line, "Help your doctor help you". */}
+        <h1 className="m-0 p-0">
+          <LogoFull className="mx-auto max-w-xs" />
+        </h1>
+        <div className="w-full space-y-4">
           <GoogleSignInButton />
           {mode === "supabase" && (
             <>
-              <div role="separator" className="flex items-center gap-3 text-xs opacity-70">
-                <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
-                or
-                <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
+              <div role="separator" className="flex items-center gap-3 text-sm text-muted-foreground">
+                <span aria-hidden className="h-px flex-1 bg-border" />
+                {ta("auth.or", {}, lang)}
+                <span aria-hidden className="h-px flex-1 bg-border" />
               </div>
               <PasswordSignInForm />
             </>
           )}
         </div>
-        <p className="text-sm opacity-80">
-          New here?{" "}
-          <Link href="/signup" className="font-medium underline underline-offset-4">Create an account</Link>
+        <p className="text-sm text-muted-foreground" data-testid="legal-line">
+          {terms.map((part, i) =>
+            part.startsWith("t") && i > 0 ? (
+              <span key={i}><Link href="/terms" className={link}>{ta("auth.termsWord", {}, lang)}</Link>{part.slice(1)}</span>
+            ) : part.startsWith("p") && i > 0 ? (
+              <span key={i}><Link href="/privacy" className={link}>{ta("auth.privacyWord", {}, lang)}</Link>{part.slice(1)}</span>
+            ) : (
+              <span key={i}>{part}</span>
+            ),
+          )}
+        </p>
+        <p className="text-base">
+          {ta("auth.new", {}, lang)}{" "}
+          <Link href="/signup" className={`${link} inline-flex min-h-12 items-center`}>{ta("auth.create", {}, lang)}</Link>
         </p>
       </div>
     </div>

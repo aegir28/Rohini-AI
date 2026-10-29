@@ -1,10 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, SquarePen } from "lucide-react";
-import { BuyCreditsDialog } from "@/components/credits/buy-credits-dialog";
+import { SafetyButton } from "@/components/app/safety-sheet";
+import { caseTitle } from "@/components/case/case-row";
+import { useCases } from "@/features/case/hooks";
+import { useUiLang } from "@/features/family/language";
+import { ta } from "@/i18n/app-text";
+import { useCurrentCaseId } from "@/lib/case-routes";
+import dynamic from "next/dynamic";
+import { CreditsSheet } from "@/components/credits/credits-info-dialog";
 import { LoadingState } from "@/components/medical/states";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/features/auth/auth-context";
@@ -17,6 +24,19 @@ import { DisclaimerNote } from "./disclaimer-bar";
 import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
 
+// The website's "Add credits" window. The app build removes this branch, so no payment code or text is shipped in it.
+const BuyCreditsDialog = process.env.NEXT_PUBLIC_TARGET === "app"
+  ? () => null
+  : dynamic(() => import("@/components/credits/buy-credits-dialog").then((m) => m.BuyCreditsDialog));
+
+/** The open case's title, or the logo on every other screen. */
+function HeaderTitle() {
+  const cases = useCases();
+  const currentCase = useCurrentCaseId();
+  const current = currentCase ? cases.data?.find((c) => c.id === currentCase) : undefined;
+  return current ? <>{caseTitle(current)}</> : <Logo href="/home" />;
+}
+
 /**
  * The signed-in frame, laid out like any chat product: a left pane (new chat, history, credits, settings) and one
  * centred column for the conversation. On a phone the pane is a drawer behind the menu button.
@@ -27,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [drawer, setDrawer] = useState(false);
   const profile = useSelfProfile(status === "authed");
+  const lang = useUiLang();
 
   useEffect(() => {
     const to = guardRedirect(status, user);
@@ -52,8 +73,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div role="status" className="mb-4 space-y-3 text-center">
             <p className="text-base text-muted-foreground">{STARTING_MESSAGE}</p>
             {wakeup === "failed" && (
-              <button type="button" onClick={retry} className="rounded-full border px-5 py-2 text-sm font-medium hover:bg-secondary">
-                Try again
+              <button type="button" onClick={retry} className="min-h-12 rounded-full border px-6 py-2 text-base font-medium hover:bg-secondary">
+                {ta("state.tryAgain", {}, lang)}
               </button>
             )}
           </div>
@@ -65,24 +86,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
-      <aside data-no-print aria-label="Sidebar" className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 border-r bg-card/60 md:block">
+      <aside data-no-print aria-label="Sidebar" className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 border-r bg-sidebar md:block">
         <Sidebar />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header data-no-print className="no-print sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-2 py-2 backdrop-blur md:hidden">
+        <header data-no-print className="no-print sticky top-0 z-30 flex items-center gap-1 border-b bg-background/95 px-1 py-1 backdrop-blur md:hidden">
           <Sheet open={drawer} onOpenChange={setDrawer}>
-            <SheetTrigger className="inline-flex size-10 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring" aria-label="Open menu">
-              <Menu aria-hidden className="size-5" />
+            <SheetTrigger className="inline-flex size-12 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring" aria-label={ta("nav.menu", {}, lang)}>
+              <Menu aria-hidden className="size-6" />
             </SheetTrigger>
-            <SheetContent side="left" className="w-[85%] p-0 sm:max-w-xs">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <SheetDescription className="sr-only">Your conversations, credits and settings</SheetDescription>
+            <SheetContent side="left" showCloseButton={false} className="w-[85%] gap-0 bg-sidebar p-0 sm:max-w-xs" data-testid="drawer">
+              <SheetTitle className="sr-only">{ta("nav.menuTitle", {}, lang)}</SheetTitle>
+              <SheetDescription className="sr-only">{ta("nav.menuNote", {}, lang)}</SheetDescription>
               <Sidebar onNavigate={() => setDrawer(false)} />
             </SheetContent>
           </Sheet>
-          <Logo href="/home" />
-          <Link href="/home" aria-label="New chat" className="inline-flex size-10 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
+          <p className="min-w-0 flex-1 truncate px-1 text-lg font-medium text-ink" data-testid="header-title">
+            {/* Reading the open case from the address needs a Suspense boundary in the app's static export. */}
+            <Suspense fallback={<Logo href="/home" />}><HeaderTitle /></Suspense>
+          </p>
+          <SafetyButton />
+          <Link href="/home" aria-label={ta("nav.newCase", {}, lang)} className="inline-flex size-12 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
             <SquarePen aria-hidden className="size-5" />
           </Link>
         </header>
@@ -92,7 +117,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
         <DisclaimerNote />
       </div>
-      <BuyCreditsDialog />
+      {process.env.NEXT_PUBLIC_TARGET === "app" ? <CreditsSheet /> : <BuyCreditsDialog />}
     </div>
   );
 }

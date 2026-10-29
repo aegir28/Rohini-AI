@@ -789,7 +789,7 @@ class PostgresOrchestrationStore:
 
     async def set_auto_case_title(self, case_id: uuid.UUID, base: str) -> bool:
         """Name the case after its main problem ("Fever and cough"; the creation date is added in the database), only when
-        Agent Jenny named it. A title the person chose is never touched."""
+        Rohini AI named it. A title the person chose is never touched."""
         async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
             return bool(
                 (

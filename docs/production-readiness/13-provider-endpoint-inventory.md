@@ -20,7 +20,7 @@ Not used by the code: OpenAI Files, Vector Stores, Conversations, Batch, Assista
 - **No-training policy** (provider says API data is not used for training) ≠ **abuse-monitoring retention** (logs up to 30
   days) ≠ **application-state retention** (stored responses/conversations) ≠ **formal ZDR approval** (an agreement for the
   organisation/project). `store: false` addresses only part of the third.
-- **Agent Jenny's own storage** (Supabase Postgres/Storage, Render logs, n8n execution data, backups) is separate from the
+- **Rohini AI's own storage** (Supabase Postgres/Storage, Render logs, n8n execution data, backups) is separate from the
   provider's and is governed by those providers' terms, **not yet reviewed**.
 
 ## Only the account owner can verify
@@ -29,7 +29,7 @@ Not used by the code: OpenAI Files, Vector Stores, Conversations, Batch, Assista
    `verified`).
 2. Real rate limits (RPM, concurrent) for the project's tier — `render.yaml` assumes 60 and 4 (unverified).
 3. Written data-processing terms, regions and retention: Render (logs), Supabase (database, storage, backups, point-in-time
-   restore), Netlify (build/deploy logs, function logs), n8n Cloud (execution data retention and pruning).
+   restore), n8n Cloud (execution data retention and pruning).
 4. Whether OpenAI's agreement and the Indian data-transfer position are acceptable to counsel.
 
 ## Update 2026-10-10 (owner states ZDR enabled)

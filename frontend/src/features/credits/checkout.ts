@@ -45,7 +45,7 @@ export async function openCheckout(order: CreditOrder, prefill: { email?: string
       order_id: order.orderId,
       amount: order.amountPaise,
       currency: order.currency,
-      name: "Agent Jenny",
+      name: "Rohini AI",
       description: order.quantity === 1 ? "1 credit" : `${order.quantity} credits`,
       prefill: prefill.email ? { email: prefill.email } : undefined,
       theme: { color: "#14171c" },

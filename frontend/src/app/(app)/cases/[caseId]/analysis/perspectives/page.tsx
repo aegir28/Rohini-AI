@@ -1,18 +1,19 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { ResultsGate } from "@/components/case/results-gate";
 import { BackLink } from "@/components/layout/back-link";
 import { PageIntro } from "@/components/layout/page-intro";
 import { PerspectiveCard } from "@/components/medical/perspective-card";
 import { usePerspectives } from "@/features/case/hooks";
+import { caseHref } from "@/lib/case-routes";
+import { useCaseId } from "@/lib/case-routes";
 
 export default function PerspectivesPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const q = usePerspectives(caseId);
   return (
     <>
-      <BackLink href={`/cases/${caseId}/analysis`}>Analysis</BackLink>
+      <BackLink href={caseHref(caseId, "/analysis")}>Analysis</BackLink>
       <PageIntro title="Specialist perspectives">
         We looked at your case from several medical perspectives. Open any one to read it. They are kept separate, so differences stay visible.
       </PageIntro>

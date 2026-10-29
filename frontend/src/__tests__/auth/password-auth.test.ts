@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { guardRedirect } from "@/lib/auth/redirect";
-import { requestPasswordReset, signInWithEmailPassword, signUpWithEmailPassword, startGoogleSignIn, updatePassword, type PasswordAuthClient } from "@/features/auth/password-auth";
+import { requestPasswordReset, signInWithEmailPassword, signUpWithEmailPassword, updatePassword, type PasswordAuthClient } from "@/features/auth/password-auth";
+import { startGoogleSignIn } from "@/features/auth/google-auth";
 import type { AuthFailure } from "@/lib/auth/credentials";
 
 // Obvious test constants: they are not credentials for anything.
@@ -8,7 +9,7 @@ const EMAIL = "reviewer@example.invalid";
 const PASSWORD = "TEST-ONLY-not-a-real-password-1";
 
 interface Calls {
-  signUp: { email: string; password: string; options: { emailRedirectTo: string } }[];
+  signUp: { email: string; password: string }[];
   password: { email: string; password: string }[];
   oauth: { provider: string; options: { redirectTo: string } }[];
 }
@@ -29,10 +30,6 @@ function fakeClient(
         calls.signUp.push(credentials);
         if (outcome instanceof Error) throw outcome;
         return { data: { session: signUpSession }, error: outcome.error };
-      },
-      async signInWithOAuth(options) {
-        calls.oauth.push(options);
-        return {};
       },
     },
   };
@@ -92,19 +89,33 @@ describe("email and password sign-in", () => {
 });
 
 describe("password recovery", () => {
-  it("uses the reset route and never reveals account existence", async () => {
+  it("asks for a code with the email only (no return address) and never reveals account existence", async () => {
     const { client, calls } = fakeClient({ error: null });
-    const resetCalls: unknown[] = [];
-    client.auth.resetPasswordForEmail = async (email, options) => { resetCalls.push({ email, options }); return { error: null }; };
-    expect(await requestPasswordReset(client, ` ${EMAIL} `, "https://app.example.invalid")).toBe("If an account exists for this email, we've sent a reset link.");
-    expect(resetCalls).toEqual([{ email: EMAIL, options: { redirectTo: "https://app.example.invalid/reset-password" } }]);
+    const resetCalls: unknown[][] = [];
+    client.auth.resetPasswordForEmail = async (...args: unknown[]) => { resetCalls.push(args); return { error: null }; };
+    expect(await requestPasswordReset(client, ` ${EMAIL} `)).toBe("If an account exists for this email, we’ve sent a 6-digit code.");
+    expect(resetCalls).toEqual([[EMAIL]]);
     expect(calls.password).toHaveLength(0);
   });
 
-  it("returns a calm expiry message when updating fails", async () => {
+  it("gives the same answer when the service fails", async () => {
+    const { client } = fakeClient({ error: null });
+    client.auth.resetPasswordForEmail = async () => { throw new Error("down"); };
+    expect(await requestPasswordReset(client, EMAIL)).toMatch(/6-digit code/);
+  });
+
+  it("returns a calm message when updating fails", async () => {
     const { client } = fakeClient({ error: null });
     client.auth.updateUser = async () => ({ error: { code: "expired", status: 401 } });
-    expect(await updatePassword(client, "valid-test-password")).toEqual({ ok: false, message: "Link expired — request a new one" });
+    expect(await updatePassword(client, "valid-test-password")).toEqual({ ok: false, message: expect.stringMatching(/start again with a new code/) });
+  });
+
+  it("refuses a short new password without calling the service", async () => {
+    const { client } = fakeClient({ error: null });
+    const calls: unknown[] = [];
+    client.auth.updateUser = async (a) => { calls.push(a); return { error: null }; };
+    expect(await updatePassword(client, "short")).toMatchObject({ ok: false, message: expect.stringContaining("12") });
+    expect(calls).toHaveLength(0);
   });
 
   it("updates the password without exposing provider errors", async () => {
@@ -114,12 +125,11 @@ describe("password recovery", () => {
   });
 });
 
-describe("Google sign-in is unchanged", () => {
+describe("Google sign-in (website build only) is unchanged", () => {
   it("starts the OAuth flow with the Google provider and returns to /home", async () => {
-    const { client, calls } = fakeClient({ error: null });
-    await startGoogleSignIn(client, "https://app.example.invalid");
-    expect(calls.oauth).toEqual([{ provider: "google", options: { redirectTo: "https://app.example.invalid/home" } }]);
-    expect(calls.password).toHaveLength(0);
+    const oauth: unknown[] = [];
+    await startGoogleSignIn({ auth: { signInWithOAuth: async (options) => { oauth.push(options); return {}; }, exchangeCodeForSession: async () => ({}) } }, "https://app.example.invalid");
+    expect(oauth).toEqual([{ provider: "google", options: { redirectTo: "https://app.example.invalid/home" } }]);
   });
 });
 
@@ -128,23 +138,23 @@ describe("email and password sign-up", () => {
 
   it("creates an account and asks for confirmation when no session comes back", async () => {
     const { client, calls } = fakeClient({ error: null }, null);
-    expect(await signUpWithEmailPassword(client, ` ${EMAIL} `, LONG, true, "https://app.example.invalid")).toEqual({
+    expect(await signUpWithEmailPassword(client, ` ${EMAIL} `, LONG, true)).toEqual({
       ok: true,
       needsConfirmation: true,
     });
-    expect(calls.signUp).toEqual([{ email: EMAIL, password: LONG, options: { emailRedirectTo: "https://app.example.invalid/home" } }]);
+    expect(calls.signUp).toEqual([{ email: EMAIL, password: LONG }]);
   });
 
   it("does not ask for confirmation when the project signs the person in at once", async () => {
     const { client } = fakeClient({ error: null }, { access_token: "x" });
-    expect(await signUpWithEmailPassword(client, EMAIL, LONG, true, "https://a.example.invalid")).toEqual({ ok: true, needsConfirmation: false });
+    expect(await signUpWithEmailPassword(client, EMAIL, LONG, true)).toEqual({ ok: true, needsConfirmation: false });
   });
 
   it("sends nothing until the form is valid, the password is long enough and consent is ticked", async () => {
     const { client, calls } = fakeClient({ error: null });
-    const short = await signUpWithEmailPassword(client, EMAIL, "short", true, "https://a.example.invalid");
-    const noConsent = await signUpWithEmailPassword(client, EMAIL, LONG, false, "https://a.example.invalid");
-    const badMail = await signUpWithEmailPassword(client, "nope", LONG, true, "https://a.example.invalid");
+    const short = await signUpWithEmailPassword(client, EMAIL, "short", true);
+    const noConsent = await signUpWithEmailPassword(client, EMAIL, LONG, false);
+    const badMail = await signUpWithEmailPassword(client, "nope", LONG, true);
     expect(short).toMatchObject({ ok: false, fields: { password: expect.stringContaining("12") } });
     expect(noConsent).toMatchObject({ ok: false, fields: { consent: expect.any(String) } });
     expect(badMail).toMatchObject({ ok: false, fields: { email: expect.any(String) } });
@@ -162,7 +172,7 @@ describe("email and password sign-up", () => {
     const texts: string[] = [];
     for (const outcome of failures) {
       const { client } = fakeClient(outcome);
-      const result = await signUpWithEmailPassword(client, EMAIL, LONG, true, "https://a.example.invalid");
+      const result = await signUpWithEmailPassword(client, EMAIL, LONG, true);
       expect(result.ok).toBe(false);
       const text = JSON.stringify(result);
       expect(text).not.toContain(LONG);

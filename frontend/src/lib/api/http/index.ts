@@ -57,6 +57,7 @@ export const ADVISOR_API_METHODS = [
   "createCase",
   "renameCase",
   "deleteCase",
+  "deleteAccount",
   "setReportLanguage",
   "getDocumentViewUrl",
   "getCaseChat",
@@ -229,6 +230,9 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async deleteCase(caseId) {
       await client.request("DELETE", `/cases/${enc(caseId)}`);
+    },
+    async deleteAccount() {
+      await client.request("POST", "/me/account-deletion", { body: { confirm: "DELETE" } });
     },
     async safetyCheck(input) {
       const body = { text: input.text, current_symptoms: input.currentSymptoms };
@@ -448,6 +452,7 @@ export function defaultHttpClient(): HttpClient {
   if (!mayUseConfiguredServices()) throw new Error("The shared backend is not available from this preview build.");
   return createHttpClient({
     baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000",
+    patient: true,
     getAccessToken: () => (tokenGetter ? tokenGetter() : Promise.resolve(null)),
   });
 }

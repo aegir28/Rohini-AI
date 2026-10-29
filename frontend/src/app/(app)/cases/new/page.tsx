@@ -21,6 +21,7 @@ import { prototype } from "@/lib/prototype";
 import { useCases, useDocuments } from "@/features/case/hooks";
 import { INTENTS, RED_FLAGS } from "@/lib/chat/intake";
 import { SEX_REQUIRED_MESSAGE, SexPicker } from "@/components/chat/sex-picker";
+import { caseHref } from "@/lib/case-routes";
 
 export default function NewCasePage() {
   const cases = useCases();
@@ -63,7 +64,7 @@ export default function NewCasePage() {
     if (story.trim().length < 8) return setErrors(["Tell us a little more about what is happening."]);
     if (!Number.isFinite(ageYears) || ageYears < 1 || ageYears > 120) return setErrors(["Please add an age between 1 and 120."]);
     if (!sex) return setErrors([SEX_REQUIRED_MESSAGE]);
-    if (!consent) return setErrors(["Please confirm you understand Agent Jenny is not a diagnosis."]);
+    if (!consent) return setErrors(["Please confirm you understand Rohini AI is not a diagnosis."]);
     setBusy(true); setErrors([]);
     try {
       const safety = await api.safetyCheck({ text: story, currentSymptoms: flags });
@@ -90,7 +91,7 @@ export default function NewCasePage() {
 
   return <main className="mx-auto max-w-3xl">
     <div className="mb-8 flex items-center justify-between gap-4">
-      <div><p className="text-sm font-medium text-primary">Agent Jenny review</p><h1 className="mt-2 text-3xl tracking-tight sm:text-5xl">Start with what you know.</h1></div>
+      <div><p className="text-sm font-medium text-primary">Rohini AI review</p><h1 className="mt-2 text-3xl tracking-tight sm:text-5xl">Start with what you know.</h1></div>
       <Link href="/cases" className="text-sm text-muted-foreground hover:text-foreground">Past reviews</Link>
     </div>
     {!showUpload ? <section className="grid gap-8 rounded-3xl border bg-card p-5 shadow-sm sm:p-8" aria-labelledby="start-review">
@@ -101,7 +102,7 @@ export default function NewCasePage() {
       <div className="grid gap-3"><p className="text-sm font-medium">Safety check</p><div className="flex flex-wrap gap-2">{RED_FLAGS.slice(0, 4).map((flag) => <label key={flag.id} className="flex items-center gap-2 rounded-full border px-3 py-2 text-sm"><Checkbox checked={flags.includes(flag.id)} onCheckedChange={(value) => setFlags((current) => value ? [...current, flag.id] : current.filter((id) => id !== flag.id))} />{flag.label}</label>)}</div></div>
       {errors.length > 0 && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{errors[0]}</p>}
       <Button size="lg" onClick={startReview} disabled={busy} className="h-14 rounded-2xl text-base">{busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}Start review <ArrowRight data-icon="inline-end" /></Button>
-    </section> : <section className="grid gap-7" aria-labelledby="add-documents"><div><p className="text-sm font-medium text-primary">Review started</p><h2 className="mt-2 text-3xl">Add the documents you have.</h2><p className="mt-2 text-muted-foreground">Reports, scans, prescriptions or discharge notes all help Agent Jenny build a clearer picture.</p></div><UploadDropzone onFiles={addFiles} busy={busy} />{prototype && (<p className="text-sm text-muted-foreground">Demo mode: uploaded documents are used only for this review.</p>)}{documents.length > 0 && <DocumentList documents={documents} onRemove={(id) => caseId ? api.removeDocument(caseId, id) : Promise.resolve()} />}{errors.length > 0 && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{errors[0]}</p>}<Button size="lg" onClick={beginAnalysis} disabled={busy || documents.length === 0} className="h-14 rounded-2xl text-base">{busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}Review my case <ArrowRight data-icon="inline-end" /></Button></section>}
-    {!showUpload && cases.data && cases.data.length > 0 && <section className="mt-12" aria-labelledby="recent-reviews"><div className="mb-4 flex items-center justify-between"><h2 id="recent-reviews" className="text-xl">Recent reviews</h2><FileText className="text-muted-foreground" /></div><div className="divide-y rounded-2xl border bg-card">{cases.data.slice(0, 3).map((item) => <Link key={item.id} href={`/cases/${item.id}/report`} className="flex items-center justify-between gap-4 p-4 hover:bg-accent/40"><span className="truncate">{item.title}</span><ArrowRight className="text-muted-foreground" data-icon="inline-end" /></Link>)}</div></section>}
+    </section> : <section className="grid gap-7" aria-labelledby="add-documents"><div><p className="text-sm font-medium text-primary">Review started</p><h2 className="mt-2 text-3xl">Add the documents you have.</h2><p className="mt-2 text-muted-foreground">Reports, scans, prescriptions or discharge notes all help Rohini AI build a clearer picture.</p></div><UploadDropzone onFiles={addFiles} busy={busy} />{prototype && (<p className="text-sm text-muted-foreground">Demo mode: uploaded documents are used only for this review.</p>)}{documents.length > 0 && <DocumentList documents={documents} onRemove={(id) => caseId ? api.removeDocument(caseId, id) : Promise.resolve()} />}{errors.length > 0 && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{errors[0]}</p>}<Button size="lg" onClick={beginAnalysis} disabled={busy || documents.length === 0} className="h-14 rounded-2xl text-base">{busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}Review my case <ArrowRight data-icon="inline-end" /></Button></section>}
+    {!showUpload && cases.data && cases.data.length > 0 && <section className="mt-12" aria-labelledby="recent-reviews"><div className="mb-4 flex items-center justify-between"><h2 id="recent-reviews" className="text-xl">Recent reviews</h2><FileText className="text-muted-foreground" /></div><div className="divide-y rounded-2xl border bg-card">{cases.data.slice(0, 3).map((item) => <Link key={item.id} href={caseHref(item.id, "/report")} className="flex items-center justify-between gap-4 p-4 hover:bg-accent/40"><span className="truncate">{item.title}</span><ArrowRight className="text-muted-foreground" data-icon="inline-end" /></Link>)}</div></section>}
   </main>;
 }

@@ -9,6 +9,7 @@ from app.core.errors import AppError
 from app.credits.service import CreditService
 from app.db.database import Database
 from app.schemas.errors import ErrorCode
+from app.services.account import AccountService
 from app.services.cases import CaseService
 from app.services.documents import DocumentService
 from app.services.people import PeopleService
@@ -44,6 +45,10 @@ def get_credit_service(request: Request) -> CreditService:
     return cast(CreditService, _service(request.app.state.credits))
 
 
+def get_account_service(request: Request) -> AccountService:
+    return cast(AccountService, _service(request.app.state.accounts))
+
+
 def client_ip(request: Request) -> str | None:
     """The peer address, for the audit log's HMAC only. Behind a proxy, run uvicorn with
     `--proxy-headers --forwarded-allow-ips=<proxy>` so this is the real client."""
@@ -56,3 +61,4 @@ DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]
 PeopleServiceDep = Annotated[PeopleService, Depends(get_people_service)]
 ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]
 CreditServiceDep = Annotated[CreditService, Depends(get_credit_service)]
+AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]

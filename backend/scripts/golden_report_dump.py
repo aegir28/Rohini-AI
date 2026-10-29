@@ -3,7 +3,7 @@
     python scripts/golden_report_dump.py            # the report text and the question set
     python scripts/golden_report_dump.py --routing  # also every model call's model and reasoning effort
 
-The model is a scripted fake: the duration measures Agent Jenny's own processing, not a provider's latency, and the
+The model is a scripted fake: the duration measures Rohini AI's own processing, not a provider's latency, and the
 words are test data. Nothing here touches a network."""
 
 import asyncio

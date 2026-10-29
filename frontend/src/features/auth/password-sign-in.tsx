@@ -6,6 +6,8 @@ import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useUiLang } from "@/features/family/language";
+import { ta } from "@/i18n/app-text";
 import { validateCredentials, type CredentialErrors } from "@/lib/auth/credentials";
 import { useAuth } from "./auth-context";
 
@@ -16,6 +18,7 @@ import { useAuth } from "./auth-context";
  */
 export function PasswordSignInForm() {
   const { mode, signInWithPassword } = useAuth();
+  const lang = useUiLang();
   const ids = { email: useId(), password: useId(), emailErr: useId(), passwordErr: useId(), formErr: useId() };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,9 +48,9 @@ export function PasswordSignInForm() {
   };
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Sign in with email" className="space-y-4 text-left">
+    <form onSubmit={submit} noValidate aria-label={ta("auth.emailForm", {}, lang)} className="space-y-4 text-left">
       <div className="space-y-2">
-        <Label htmlFor={ids.email}>Email</Label>
+        <Label htmlFor={ids.email}>{ta("auth.emailLabel", {}, lang)}</Label>
         <Input
           id={ids.email}
           type="email"
@@ -65,7 +68,7 @@ export function PasswordSignInForm() {
         {fields.email && <p id={ids.emailErr} className="text-sm font-medium text-destructive">{fields.email}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor={ids.password}>Password</Label>
+        <Label htmlFor={ids.password}>{ta("auth.passwordLabel", {}, lang)}</Label>
         <div className="relative">
           <Input
             id={ids.password}
@@ -82,7 +85,7 @@ export function PasswordSignInForm() {
             type="button"
             onClick={() => setReveal((v) => !v)}
             aria-pressed={reveal}
-            aria-label={reveal ? "Hide password" : "Show password"}
+            aria-label={reveal ? ta("auth.hide", {}, lang) : ta("auth.show", {}, lang)}
             className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             {reveal ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
@@ -92,9 +95,9 @@ export function PasswordSignInForm() {
       </div>
       {message && <p id={ids.formErr} role="alert" className="rounded-xl bg-urgent-soft px-4 py-3 text-sm font-medium">{message}</p>}
       <div className="flex items-center justify-between gap-4">
-        <Link href="/reset-password" className="text-sm font-medium text-primary underline underline-offset-4">Forgot password?</Link>
-        <Button type="submit" size="lg" className="h-14 flex-1 rounded-2xl text-base" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
+        <Link href="/reset-password" className="inline-flex min-h-12 items-center text-base font-medium text-primary underline underline-offset-4">{ta("auth.forgot", {}, lang)}</Link>
+        <Button type="submit" size="lg" className="h-12 flex-1 rounded-full text-base" disabled={busy}>
+          {busy ? ta("auth.signingIn", {}, lang) : ta("auth.signIn", {}, lang)}
         </Button>
       </div>
     </form>

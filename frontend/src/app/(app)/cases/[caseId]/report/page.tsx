@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { EvidenceReview } from "@/components/case/evidence-review";
 import { ResultsGate } from "@/components/case/results-gate";
@@ -21,6 +20,8 @@ import { useAuth } from "@/features/auth/auth-context";
 import { useCaseReport, useDocuments, useReport, useRunCaseReport } from "@/features/case/hooks";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
+import { caseHref } from "@/lib/case-routes";
+import { useCaseId } from "@/lib/case-routes";
 
 /**
  * The report is a dashboard. The simple view shows results and outcomes; the checks are behind one toggle. A small menu
@@ -28,7 +29,7 @@ import { t } from "@/i18n";
  * and keep the earlier written report. Older versions (v1, v2 ...) are read by run id; the newest is the default.
  */
 export default function ReportPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const { user } = useAuth();
   const [pickedRun, setPickedRun] = useState<string | null>(null);
   const report = useReport(caseId);
@@ -70,14 +71,14 @@ export default function ReportPage() {
       )}
       <section id="questions" aria-labelledby="questions-heading" className="no-print scroll-mt-28 border-t pt-10">
         <h2 id="questions-heading" className="sr-only">Questions for your doctors</h2>
-        <Link href={`/cases/${caseId}/questions`} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
+        <Link href={caseHref(caseId, "/questions")} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
           See what to ask your doctors <ArrowRight aria-hidden data-icon="inline-end" />
         </Link>
       </section>
       <section id="second-opinion" aria-labelledby="second-opinion-heading" className="no-print scroll-mt-28 border-t pt-10">
         <h2 id="second-opinion-heading" className="text-xl font-semibold">Second opinion</h2>
         <p className="mt-2 text-muted-foreground">Compare another doctor&apos;s opinion with this review without losing your place.</p>
-        <Link href={`/cases/${caseId}/second-opinion`} className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
+        <Link href={caseHref(caseId, "/second-opinion")} className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
           Add a second opinion <ArrowRight aria-hidden data-icon="inline-end" />
         </Link>
       </section>

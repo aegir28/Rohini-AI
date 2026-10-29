@@ -38,8 +38,8 @@ describe("failure wording", () => {
     [{ status: 429 }, /Too many attempts/],
     [{ code: "email_provider_disabled", status: 422 }, /Continue with Google/],
     [{ code: "user_banned" }, /isn’t available/],
-    [{ name: "AuthRetryableFetchError", status: 0 }, /Starting Agent Jenny/],
-    [{ status: 503 }, /Starting Agent Jenny/],
+    [{ name: "AuthRetryableFetchError", status: 0 }, /Starting Rohini AI/],
+    [{ status: 503 }, /Starting Rohini AI/],
   ])("%j", (failure, expected) => {
     expect(friendlyAuthError(failure)).toMatch(expected);
   });

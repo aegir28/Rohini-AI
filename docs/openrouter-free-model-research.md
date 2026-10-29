@@ -1,4 +1,4 @@
-# Agent Jenny — OpenRouter Free Model Research
+# Rohini AI — OpenRouter Free Model Research
 
 **Research date: 2026-10-06. Research and verification only. Nothing was implemented, no API key exists, no model was called,
 and OpenRouter was not contacted.**
@@ -40,7 +40,7 @@ source I found. This is acceptable only because the purpose is synthetic testing
 ## 2. Candidate Comparison Table
 
 "Free?" means the catalog lists a `:free` variant priced at $0 input and $0 output. "Overall /10" is **my judgment** for
-Agent Jenny synthetic testing (not a benchmark): it weighs structured output, reasoning, context, reliability, and the
+Rohini AI synthetic testing (not a benchmark): it weighs structured output, reasoning, context, reliability, and the
 privacy and limit penalties that apply to every free model. Medical suitability is **not measured** for any model: no
 MedQA or HealthBench figure was found for any of them (**not found**).
 
@@ -63,13 +63,13 @@ exists, but it picks a different model per request, which is the opposite of wha
 
 ---
 
-## 3. Agent Jenny Workload-by-Workload Evaluation
+## 3. Rohini AI Workload-by-Workload Evaluation
 
-Judgments only. None of these models was run on Agent Jenny prompts, and no medical benchmark was found. The existing
+Judgments only. None of these models was run on Rohini AI prompts, and no medical benchmark was found. The existing
 safeguards (quote check, evidence verifier, safety lint, JSON schema validation with bounded re-asks) are what keep
 output honest whichever model is used, and the benchmark harness in `evals/` is how any of this should be confirmed.
 
-Agent Jenny does its own OCR (local Tesseract) and its own embeddings, so **vision input is a nice-to-have, not a need**,
+Rohini AI does its own OCR (local Tesseract) and its own embeddings, so **vision input is a nice-to-have, not a need**,
 and raw files are never sent to a provider.
 
 | Workload | 1. Qwen3.8 27B | 2. Nemotron 3 Ultra | 3. Nemotron 3 Super |
@@ -133,7 +133,7 @@ Reported, current as of the sources below (B for OpenRouter support/pricing page
   endpoints: **not found**; popular free models are shared, so congestion and `429` responses are likely.
 * An OpenRouter account is required; a card is needed only to buy the credits.
 
-What that means for Agent Jenny: one full case is about 17 calls. At **50 requests a day, that is about 3 cases a day**
+What that means for Rohini AI: one full case is about 17 calls. At **50 requests a day, that is about 3 cases a day**
 (fewer with re-asks). At 1,000 a day it is about 58. Smoke and benchmark runs (20 cases, repeated) are only practical
 with the $10 purchase, or spread over days.
 
@@ -143,10 +143,10 @@ with the $10 purchase, or spread over days.
 
 **Choose: Qwen3.8 27B (free), `qwen/qwen3.8-27b:free`.**
 
-Why it is the best temporary testing model for Agent Jenny, specifically:
+Why it is the best temporary testing model for Rohini AI, specifically:
 
 1. **It meets the hard technical needs on the free variant itself:** JSON-schema structured output, tool calling, a
-   262k window and reasoning, all listed on its free page. Agent Jenny's gateway depends on schema-validated JSON.
+   262k window and reasoning, all listed on its free page. Rohini AI's gateway depends on schema-validated JSON.
 2. **Dense and predictable.** A 27B dense model should behave more evenly across the multi-stage chain than a very
    large mixture-of-experts model, and it is not the most-used free model, so it should queue less.
 3. **Open weights under Apache-2.0**, so the same model can later be self-hosted for a real ZDR path if wanted.
@@ -158,7 +158,7 @@ Why it is the best temporary testing model for Agent Jenny, specifically:
 6. **Why not Ling 3.0 Flash Sante** despite being the only health-focused model: it does not support `response_format`,
    so JSON would be prompt-only. It is worth one separate trial for the medication-review step, nothing more.
 
-This choice is a judgment from specifications and third-party reports, **not from running Agent Jenny's benchmark**. The
+This choice is a judgment from specifications and third-party reports, **not from running Rohini AI's benchmark**. The
 expected reliability gap between free and paid models is large, so a free-model run proves that the pipeline works, not
 that the clinical content is good.
 
@@ -172,7 +172,7 @@ default and for all automated tests.**
 ## 7. Integration Recommendation (what would change later; nothing is implemented)
 
 ```
-Agent Jenny
+Rohini AI
   ↓
 AI Gateway            (unchanged: privacy gate, budget, usage ledger, schema validation, retries)
   ↓

@@ -1,6 +1,6 @@
 """Golden regression: the fictional motorcycle-accident / right-index-finger packet, through the REAL pipeline.
 
-Offline and scripted (see tests/golden_fracture.py): these tests check what Agent Jenny does with the records, not whether
+Offline and scripted (see tests/golden_fracture.py): these tests check what Rohini AI does with the records, not whether
 the scripted model's words are medically right. A pass here is NOT clinical validation."""
 
 import re

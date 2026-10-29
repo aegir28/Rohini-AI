@@ -4,12 +4,12 @@ version: 0.1.0
 status: draft            # nothing here is approved for patient use until a clinician signs off (see "Validation")
 created: 2026-10-14
 language: en
-audience: Agent Jenny specialists, Interim Doctor, report builder, auditor (retrieval-augmented)
+audience: Rohini AI specialists, Interim Doctor, report builder, auditor (retrieval-augmented)
 ---
 
-# Agent Jenny Medical Knowledge Base — Index
+# Rohini AI Medical Knowledge Base — Index
 
-A structured, cited, **draft** knowledge base that Agent Jenny's 51 specialists and the Interim Doctor can retrieve from
+A structured, cited, **draft** knowledge base that Rohini AI's 51 specialists and the Interim Doctor can retrieve from
 while reviewing a case. It complements (does not replace) what already exists in the repo:
 
 | Already in the repo | What it is | Gap this knowledge base fills |
@@ -51,8 +51,8 @@ entry self-contained (one entry ≈ one retrieval chunk, 150–450 words):
 - **Mimics (differentials):** …
 - **Tests & caveats:** first tests; timing; false negatives / positives
 - **Red flags:** findings that need urgent care
-- **Treatment principles:** high level only (Agent Jenny never advises starting/stopping medicines)
-- **Report hooks:** what Agent Jenny should check, flag or ask the doctor
+- **Treatment principles:** high level only (Rohini AI never advises starting/stopping medicines)
+- **Report hooks:** what Rohini AI should check, flag or ask the doctor
 - **Evidence:** [source keys] · strength: established | guideline-consensus | emerging | uncertain
 ```
 
@@ -63,7 +63,7 @@ IDs are stable (`INF-TB-PULM`, `CVS-ACS`, …) so rule packs, the auditor and sp
 
 1. **Background, not a diagnosis.** Entries describe conditions in general. A patient's facts come only from the Fact Ledger.
 2. **Cite or drop.** A specialist finding that relies on this file cites the entry ID; the Interim Doctor drops uncited knowledge claims.
-3. **Never advise treatment changes.** Treatment principles exist so Agent Jenny can spot *questions to ask* (e.g. an antibiotic course that ended without improvement), never to tell a person what to take.
+3. **Never advise treatment changes.** Treatment principles exist so Rohini AI can spot *questions to ask* (e.g. an antibiotic course that ended without improvement), never to tell a person what to take.
 4. **India first, international second.** Where Indian programme guidance exists (NTEP, NCVBDC/NCDC, ICMR STWs, IAP, RSSDI, ISH), it is listed first; international guidance (WHO, NICE, KDIGO, GINA, GOLD, ESC, ADA) next.
 5. **Draft until approved.** All entries are `status: draft`. Strong wording in reports is allowed only for entries approved by a clinician of that specialty in `/admin/clinical-review`.
 

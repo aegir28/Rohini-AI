@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { HistoryBack } from "@/components/layout/history-back";
 import { PUBLIC_PAGES, pageBySlug } from "@/content/public-pages";
 
 export const dynamicParams = false;
@@ -18,6 +19,7 @@ export default async function InfoPage({ params }: { params: Promise<{ page: str
   if (!page) notFound();
   return (
     <article className="mx-auto max-w-3xl space-y-8 px-5 py-14 sm:px-6">
+      <HistoryBack />
       <header className="space-y-2">
         <h1 className="text-4xl">{page.title}</h1>
         <p className="text-lg text-muted-foreground">{page.summary}</p>

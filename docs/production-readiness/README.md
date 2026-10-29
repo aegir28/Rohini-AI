@@ -1,4 +1,4 @@
-# Agent Jenny production-readiness package
+# Rohini AI production-readiness package
 
 Status date: 2026-10-10. Scope: PR #62 (`feat/routing-speed` → `develop`). **Nothing here certifies clinical, legal,
 contractual or security approval.** A document in this folder that lists a control is evidence only where it says
@@ -13,7 +13,7 @@ contractual or security approval.** A document in this folder that lists a contr
 | [05-clinical-validation.md](05-clinical-validation.md) | Accuracy metrics, validation plan, pilot design, what is NOT yet shown |
 | [06-operations-performance.md](06-operations-performance.md) | Timing, benchmark, incidents, backup/restore, rollback |
 | [07-risk-register.md](07-risk-register.md) | Risks with severity, mitigation, owner role |
-| [08-environment-and-version-audit.md](08-environment-and-version-audit.md) | Existing Netlify/Render/Supabase audit, version mismatches |
+| [08-environment-and-version-audit.md](08-environment-and-version-audit.md) | Historical Netlify/Render/Supabase audit (the website host is gone: the frontend is now the Android app), version mismatches |
 | [09-modality-support-matrix.md](09-modality-support-matrix.md) | Medical File & Modality Support Matrix |
 | [10-demo-wording-audit.md](10-demo-wording-audit.md) | Demo-wording classification |
 | [11-real-data-workflow-map.md](11-real-data-workflow-map.md) | Service-by-service workflow, preview isolation, release gate |
@@ -38,7 +38,7 @@ contractual or security approval.** A document in this folder that lists a contr
 | 9 | Sensitive-log protection | PASS_WITH_EVIDENCE for code paths reviewed (fixed codes, stage timing has ids/numbers only); hosting logs NOT reviewed | `test_stage_timing.py` | Engineering |
 | 10 | Retention, deletion, backup | EXTERNAL_REVIEW_REQUIRED: case delete removes files + rows; backup expiry and provider retention unverified | 02 | Owner + counsel |
 | 11 | OpenAI ZDR / provider eligibility | BLOCKED: not approved; project holds no ZDR record | 02 | Owner (OpenAI account) |
-| 12 | Hosting + subprocessors | EXTERNAL_REVIEW_REQUIRED: Render, Supabase, Netlify, n8n agreements not reviewed | 02 | Owner + counsel |
+| 12 | Hosting + subprocessors | EXTERNAL_REVIEW_REQUIRED: Render, Supabase, n8n agreements not reviewed | 02 | Owner + counsel |
 | 13 | Legal / regulatory | EXTERNAL_REVIEW_REQUIRED | 04 | Counsel |
 | 14 | Clinical oversight + validation | NOT_TESTED / EXTERNAL_REVIEW_REQUIRED | 05 | Clinical lead |
 | 15 | Security testing + independent review | NOT_TESTED (no pen-test, no dependency/container scan run here) | 03 | Security reviewer |

@@ -6,6 +6,14 @@ import { t } from "@/i18n";
 
 /** The landing page: calm, warm and plain. The rest of the public pages keep their own frame. */
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
+  // The app opens on one calm screen: no website header, no footer of links.
+  if (process.env.NEXT_PUBLIC_TARGET === "app") {
+    return (
+      <div className="dark min-h-dvh bg-[#1f1e1d] text-[#faf9f5]">
+        <main id="main">{children}</main>
+      </div>
+    );
+  }
   return (
     <div className="dark min-h-dvh bg-[#1f1e1d] text-[#faf9f5]">
       <LandingHeader />

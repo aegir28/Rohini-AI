@@ -11,7 +11,7 @@ correctness, not a claim that
 a higher effort is clinically accurate: only the fixed synthetic evaluations and clinician review
 can say that.
 
-Endpoint compatibility: Agent Jenny sends no tools or function calls (a test pins this), only a JSON-
+Endpoint compatibility: Rohini AI sends no tools or function calls (a test pins this), only a JSON-
 schema output format. So the
 Chat Completions restriction on function calling with `reasoning_effort` does not apply to any path
 here, and both the

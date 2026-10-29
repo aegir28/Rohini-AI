@@ -12,7 +12,7 @@ figo, rcog, iap, aap, aad, …) keep their definitions there. The keys below are
 `registry/sources.yaml` when the knowledge base is wired into retrieval.
 
 **Confidence column:** ✔ = document identity and year well established; ⚠ verify = confirm current edition/version
-and exact thresholds before clinician approval. Nothing in this knowledge base is quoted; it is Agent Jenny's own summary.
+and exact thresholds before clinician approval. Nothing in this knowledge base is quoted; it is Rohini AI's own summary.
 
 ## India — national programmes and guidance
 | Key | Document | Publisher | Year/version | Conf. |
@@ -126,7 +126,7 @@ and exact thresholds before clinician approval. Nothing in this knowledge base i
 | icrp | ICRP recommendations | ICRP | 2007 (Pub. 103) | ✔ |
 | orphanet | Orphanet rare disease nomenclature | INSERM | current | ✔ |
 | globocan | GLOBOCAN cancer statistics | IARC | 2022 | ✔ |
-| si_conversion_refs / units_registry / lab_registry | Unit conversion references; Agent Jenny registries | — | — | internal |
+| si_conversion_refs / units_registry / lab_registry | Unit conversion references; Rohini AI registries | — | — | internal |
 | eddleston_lancet | Eddleston et al., management of acute organophosphorus pesticide poisoning, Lancet | Lancet | 2008 | ✔ |
 | rcem_toxbase | RCEM/TOXBASE paracetamol overdose guidance | RCEM / NPIS | current | ⚠ |
 | ncdc_rabies | see India section | | | |

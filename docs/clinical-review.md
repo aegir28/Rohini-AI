@@ -1,6 +1,6 @@
 # Clinical review
 
-Every fact Agent Jenny states by code comes from a reviewed registry in `registry/`:
+Every fact Rohini AI states by code comes from a reviewed registry in `registry/`:
 
 | File | What it holds | Review unit |
 |---|---|---|

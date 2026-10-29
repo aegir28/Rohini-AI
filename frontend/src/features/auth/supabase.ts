@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { IS_APP } from "@/lib/case-paths";
 import { effectiveAuthMode, mayUseConfiguredServices } from "@/lib/environment";
 
 /**
@@ -44,7 +45,7 @@ export function supabase(): SupabaseClient {
   if (!url || !anonKey) throw new Error("NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required for Supabase auth.");
   assertPublicKey(anonKey);
   cached = createClient(url, anonKey, {
-    auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: !IS_APP },
   });
   return cached;
 }

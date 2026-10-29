@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { ChevronDown, Trash2, Upload } from "lucide-react";
+import { CameraCapture } from "@/components/case/camera-capture";
 import { FileKindIcon } from "@/components/medical/file-kind-icon";
 import { displayName, fileKind, formatLabel, rememberPreview } from "@/lib/file-kind";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,7 @@ export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { 
       <Button type="button" size="lg" className="px-7" disabled={busy} onClick={() => inputRef.current?.click()}>
         {busy ? "Adding…" : "Choose files"}
       </Button>
+      <CameraCapture onFiles={onFiles} disabled={busy} />
     </div>
   );
 }

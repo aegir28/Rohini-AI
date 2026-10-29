@@ -97,3 +97,46 @@ describe("httpApi", () => {
   });
 
 });
+
+describe("patient client (a sleeping backend or no network)", () => {
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+  it("retries a read while the backend answers 503, tells the person it is waking, then succeeds", async () => {
+    const { getConnection } = await import("@/lib/connectivity");
+    let calls = 0;
+    const seen: string[] = [];
+    const client = createHttpClient({
+      baseUrl: "http://api.test",
+      patient: { totalMs: 5000, pauseMs: () => 1 },
+      fetchImpl: (async () => {
+        calls++;
+        seen.push(getConnection());
+        return calls < 3 ? json(503, { error: { code: "SERVICE_UNAVAILABLE", message: "m", request_id: "r", details: {} } }) : json(200, { ok: true });
+      }) as typeof fetch,
+    });
+    await expect(client.request("GET", "/cases")).resolves.toEqual({ ok: true });
+    expect(calls).toBe(3);
+    expect(seen).toEqual(["ok", "waking", "waking"]);
+    expect(getConnection()).toBe("ok");
+  });
+
+  it("does not repeat a write that has no Idempotency-Key", async () => {
+    let calls = 0;
+    const client = createHttpClient({
+      baseUrl: "http://api.test",
+      patient: { totalMs: 5000, pauseMs: () => 1 },
+      fetchImpl: (async () => { calls++; throw new TypeError("network"); }) as typeof fetch,
+    });
+    await expect(client.request("POST", "/cases", { body: {} })).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+    expect(calls).toBe(1);
+  });
+
+  it("gives up after its time budget with a calm message, never a raw code", async () => {
+    const client = createHttpClient({
+      baseUrl: "http://api.test",
+      patient: { totalMs: 30, pauseMs: () => 10 },
+      fetchImpl: (async () => { throw new TypeError("network"); }) as typeof fetch,
+    });
+    await expect(client.request("GET", "/cases")).rejects.toMatchObject({ code: "NETWORK_ERROR", message: expect.stringContaining("check your connection") });
+  });
+});

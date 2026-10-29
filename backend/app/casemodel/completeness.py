@@ -2,7 +2,7 @@
 
 For each verified ledger entry that matters (an abnormal or ordinary result, a medicine, a symptom, a diagnosis a
 document states, an imaging study, a follow-up instruction, a red-flag symptom) the map says where the report shows
-it: `default` (the simple view), `details` (inside "Show how Agent Jenny checked this") or `missing`.
+it: `default` (the simple view), `details` (inside "Show how Rohini AI checked this") or `missing`.
 
 A report with a missing item fails the check. `repair` puts the item back from the ledger (one plain note line with the
 source) and logs it for the administrator. Entries that are not verified are not facts and are never required. Pure code."""

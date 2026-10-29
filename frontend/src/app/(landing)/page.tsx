@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CTA_HREF, CTA_LABEL, HEADLINE, SUBLINE } from "@/components/landing/content";
+import { LogoMark } from "@/components/layout/logo";
 import { WakeBackend } from "@/components/layout/wake-backend";
 import { BRAND } from "@/config/brand";
 
@@ -9,7 +10,27 @@ const STEPS = [
   { title: "Get a clear summary", body: "A plain-language report, and the questions worth asking your doctor." },
 ];
 
+/** The phone app's first screen: everything fits without moving. The longer story lives in "How it works" under Settings. */
+function AppWelcome() {
+  return (
+    <section className="flex min-h-dvh flex-col items-center justify-center gap-7 px-6 py-8 text-center">
+      <WakeBackend />
+      <LogoMark className="size-16" />
+      <h1 className="max-w-md font-serif text-[2.1rem] font-normal leading-[1.1] tracking-tight">{HEADLINE}</h1>
+      <p className="max-w-sm text-base text-[#b8b5a8]">{SUBLINE}</p>
+      <div className="w-full max-w-sm space-y-3">
+        <Link href={CTA_HREF} className="block w-full rounded-xl bg-[#faf9f5] px-5 py-3.5 text-base font-medium text-[#1f1e1d]">{CTA_LABEL}</Link>
+        <Link href="/login" className="block w-full rounded-xl border border-white/10 bg-white/5 px-5 py-3.5 text-base">Sign in</Link>
+      </div>
+      <p className="max-w-xs text-xs text-[#b8b5a8]">
+        Here to help you prepare. Not to replace your doctor. In an emergency call 112 or 108.
+      </p>
+    </section>
+  );
+}
+
 export default function LandingPage() {
+  if (process.env.NEXT_PUBLIC_TARGET === "app") return <AppWelcome />;
   return (
     <>
       <WakeBackend />

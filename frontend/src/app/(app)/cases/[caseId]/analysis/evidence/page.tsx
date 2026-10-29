@@ -1,6 +1,5 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { ResultsGate } from "@/components/case/results-gate";
 import { BackLink } from "@/components/layout/back-link";
@@ -8,6 +7,8 @@ import { PageIntro } from "@/components/layout/page-intro";
 import { ClaimRow } from "@/components/medical/claim-row";
 import { useEvidence } from "@/features/case/hooks";
 import type { VerificationStatus } from "@/domain/types";
+import { caseHref } from "@/lib/case-routes";
+import { useCaseId } from "@/lib/case-routes";
 
 const GROUPS: { title: string; hint: string; statuses: VerificationStatus[]; open?: boolean }[] = [
   { title: "Confirmed", hint: "Your reports and the references agree.", statuses: ["supported"], open: true },
@@ -16,11 +17,11 @@ const GROUPS: { title: string; hint: string; statuses: VerificationStatus[]; ope
 ];
 
 export default function EvidencePage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const q = useEvidence(caseId);
   return (
     <>
-      <BackLink href={`/cases/${caseId}/analysis`}>Analysis</BackLink>
+      <BackLink href={caseHref(caseId, "/analysis")}>Analysis</BackLink>
       <PageIntro title="Supporting evidence">
         Before anything reached your report, each important statement was checked against your own reports and a reference library. Anything we couldn’t trace was removed.
       </PageIntro>

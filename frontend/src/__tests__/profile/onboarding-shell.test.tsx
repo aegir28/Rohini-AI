@@ -15,7 +15,7 @@ vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
   return { ...actual, api: { listPeople: h.listPeople, updatePerson: h.updatePerson } };
 });
-vi.mock("next/navigation", () => ({ usePathname: () => "/home", useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/home", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
 vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ ...h.auth, acceptConsent: h.acceptConsent }) }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => <nav>sidebar</nav> }));
 vi.mock("@/components/credits/buy-credits-dialog", () => ({ BuyCreditsDialog: () => null }));

@@ -121,7 +121,7 @@ class MedicineSections(BuilderBase):
                 else "Nothing further is missing about this medicine.",
                 "related_results": "; ".join(related)
                 if related
-                else "No usual follow-up test is on Agent Jenny's background list for this medicine.",
+                else "No usual follow-up test is on Rohini AI's background list for this medicine.",
             }
             if concerns:
                 meta["points_raised"] = " ".join(concerns[:2])

@@ -1,4 +1,4 @@
-"""Create the five Agent Jenny demo users through the Supabase Auth Admin API. Owner-run, never part of the app.
+"""Create the five Rohini AI demo users through the Supabase Auth Admin API. Owner-run, never part of the app.
 
     SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \\
         python scripts/provision_demo_users.py --domain demo.example.org --out ~/demo-credentials.txt
@@ -20,7 +20,7 @@ from pathlib import Path
 import httpx
 
 COUNT = 5
-NAMES = [f"Agent Jenny Demo User {n:02d}" for n in range(1, COUNT + 1)]
+NAMES = [f"Rohini AI Demo User {n:02d}" for n in range(1, COUNT + 1)]
 
 
 def email_for(n: int, domain: str) -> str:

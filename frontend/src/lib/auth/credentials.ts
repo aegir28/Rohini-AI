@@ -51,7 +51,7 @@ export function friendlyAuthError(failure: AuthFailure | null | undefined): stri
   }
   if (code === "user_banned") return "This account isn’t available.";
   if (name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
-    return "Starting Agent Jenny… this can take up to a minute the first time. Please try again in a moment.";
+    return "Starting Rohini AI… this can take up to a minute the first time. Please try again in a moment.";
   }
   if (code === "validation_failed" || status === 400 || status === 401 || status === 422) {
     return WRONG_CREDENTIALS;
@@ -60,6 +60,41 @@ export function friendlyAuthError(failure: AuthFailure | null | undefined): stri
 }
 
 export const MIN_NEW_PASSWORD_CHARS = 12;
+
+/** The e-mailed code is 6 digits (the Supabase default). */
+export const CODE_LENGTH = 6;
+/** Seconds to wait before another code can be asked for. */
+export const RESEND_WAIT_SECONDS = 60;
+
+/** What was typed, reduced to digits only (people paste "123 456" or "123-456"). */
+export function normalizeCode(raw: string): string {
+  return raw.replace(/\D/g, "").slice(0, CODE_LENGTH);
+}
+
+export const CODE_PROBLEM = `Enter the ${CODE_LENGTH}-digit code from your email.`;
+
+/** Calm sentences for the code screens. They never name error codes or repeat the provider's text. */
+export function friendlyCodeError(failure: AuthFailure | null | undefined): string {
+  const code = failure?.code;
+  const status = failure?.status;
+  if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || status === 429) {
+    return "Too many tries. Please wait a minute, then try again.";
+  }
+  if (failure?.name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
+    return "We couldn’t reach Rohini AI just now. Please try again in a moment.";
+  }
+  return "That code didn’t work, or it has expired. Check it, or ask for a new one.";
+}
+
+export const NEW_PASSWORD_MISMATCH = "The two passwords don’t match.";
+
+/** Problem with a new password chosen after a reset, or null when it is fine. */
+export function validateNewPassword(password: string, confirm: string): string | null {
+  if (password.length < MIN_NEW_PASSWORD_CHARS) return `Choose a password of at least ${MIN_NEW_PASSWORD_CHARS} characters.`;
+  if (password.length > MAX_PASSWORD_CHARS) return "That password is too long.";
+  if (password !== confirm) return NEW_PASSWORD_MISMATCH;
+  return null;
+}
 
 export interface SignUpErrors extends CredentialErrors {
   consent?: string;
@@ -91,7 +126,7 @@ export function friendlySignUpError(failure: AuthFailure | null | undefined): st
     return "Too many attempts. Please wait a minute and try again.";
   }
   if (failure?.name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
-    return "Starting Agent Jenny… this can take up to a minute the first time. Please try again in a moment.";
+    return "Starting Rohini AI… this can take up to a minute the first time. Please try again in a moment.";
   }
   return "We couldn’t create that account. If you already have one, sign in instead.";
 }

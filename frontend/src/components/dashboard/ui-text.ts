@@ -1,6 +1,6 @@
 import type { Lang } from "@/domain/case-report";
 
-/** The fixed words of the dashboard, in the three report languages. Wording is written by the Agent Jenny team. */
+/** The fixed words of the dashboard, in the three report languages. Wording is written by the Rohini AI team. */
 const T = {
   found: { en: "What we found", hi: "हमें क्या मिला", hinglish: "Humein kya mila" },
   nextSteps: { en: "Who to see first, and what to ask about", hi: "पहले किसे दिखाएँ और क्या पूछें", hinglish: "Pehle kise dikhayein aur kya poochein" },
@@ -45,8 +45,8 @@ const T = {
   needsAttention: { en: "Needs attention", hi: "ध्यान चाहिए", hinglish: "Dhyan chahiye" },
   whatToDo: { en: "What to do next", hi: "आगे क्या करें", hinglish: "Aage kya karein" },
   urgentHelp: { en: "When to get help urgently", hi: "तुरंत मदद कब लें", hinglish: "Turant madad kab lein" },
-  showChecks: { en: "Show how Agent Jenny checked this", hi: "दिखाएँ कि Agent Jenny ने इसे कैसे जाँचा", hinglish: "Dikhayein ki Agent Jenny ne ise kaise jaancha" },
-  hideChecks: { en: "Hide how Agent Jenny checked this", hi: "Agent Jenny की जाँच छिपाएँ", hinglish: "Agent Jenny ki jaanch chhipayein" },
+  showChecks: { en: "Show how Rohini AI checked this", hi: "दिखाएँ कि Rohini AI ने इसे कैसे जाँचा", hinglish: "Dikhayein ki Rohini AI ne ise kaise jaancha" },
+  hideChecks: { en: "Hide how Rohini AI checked this", hi: "Rohini AI की जाँच छिपाएँ", hinglish: "Rohini AI ki jaanch chhipayein" },
   checksNote: { en: "Consistency checks, picture notes, the timeline, the documents and the charts.", hi: "मेल की जाँच, तस्वीरों के नोट, समय-रेखा, दस्तावेज़ और चार्ट।", hinglish: "Mel ki jaanch, tasveeron ke note, time-line, documents aur charts." },
   fromYou: { en: "you told us", hi: "आपने बताया", hinglish: "aapne bataya" },
   fromRecords: { en: "found in your papers", hi: "आपके कागज़ों में मिला", hinglish: "aapke kagaz mein mila" },

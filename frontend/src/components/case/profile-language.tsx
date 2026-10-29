@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ReportLanguage } from "@/domain/types";
 import { useCases } from "@/features/case/hooks";
-import { readDefaultLanguage, REPORT_LANGUAGE_PREFERENCES, REPORT_LANGUAGES, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
+import { LANGUAGE_EVENT, readDefaultLanguage, REPORT_LANGUAGE_PREFERENCES, REPORT_LANGUAGES, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { api } from "@/lib/api";
 import { invalidateQueries } from "@/lib/use-query";
 
@@ -13,7 +13,13 @@ export function ProfileLanguage() {
   const [def, setDef] = useState<ReportLanguagePreference>("auto");
   const [busy, setBusy] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
-  useEffect(() => setDef(readDefaultLanguage()), []);
+  // Follows the language buttons in Settings, so the two never disagree.
+  useEffect(() => {
+    const read = () => setDef(readDefaultLanguage());
+    read();
+    window.addEventListener(LANGUAGE_EVENT, read);
+    return () => window.removeEventListener(LANGUAGE_EVENT, read);
+  }, []);
 
   const change = async (caseId: string, language: ReportLanguage) => {
     setBusy(caseId);
@@ -40,7 +46,7 @@ export function ProfileLanguage() {
             setDef(value);
             saveDefaultLanguage(value);
           }}
-          className="h-10 rounded-lg border bg-background px-3 text-sm"
+          className="h-12 rounded-lg border bg-background px-3 text-base"
         >
           {REPORT_LANGUAGE_PREFERENCES.map((language) => (
             <option key={language.value} value={language.value}>{language.label} — {language.hint}</option>
@@ -61,7 +67,7 @@ export function ProfileLanguage() {
                     value={c.reportLanguage ?? "en"}
                     disabled={busy === c.id}
                     onChange={(e) => void change(c.id, e.target.value as ReportLanguage)}
-                    className="h-10 rounded-lg border bg-background px-3 text-sm"
+                    className="h-12 rounded-lg border bg-background px-3 text-base"
                   >
                     {REPORT_LANGUAGES.map((l) => (
                       <option key={l.value} value={l.value}>{l.label}</option>

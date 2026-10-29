@@ -18,7 +18,7 @@ export interface Palette {
   ok: string;
   /** Out of range, a conflict: the "alert" colour. */
   attention: string;
-  /** The Agent Jenny teal: single-series data. */
+  /** The Rohini AI teal: single-series data. */
   accent: string;
   info: string;
   watch: string;
@@ -31,36 +31,36 @@ export interface Palette {
 }
 
 export const DARK: Palette = {
-  text: "#eceff3",
-  muted: "#b4bcc6",
-  faint: "#7f8894",
-  grid: "#2e3640",
+  text: "#e8eeec",
+  muted: "#9aa8a5",
+  faint: "#9aa8a5",
+  grid: "#2a3432",
   band: "rgba(76,195,138,0.12)",
   ok: "#4cc38a",
-  attention: "#f07167",
-  accent: "#2ec4b6",
+  attention: "#ffb39a",
+  accent: "#3cc2b4",
   info: "#7fa7e8",
   watch: "#e5b454",
   neutral: "#7f8894",
-  surface: "#1b2027",
-  raised: "#232a33",
-  series: ["#2ec4b6", "#7fa7e8", "#e5b454", "#c792ea", "#4cc38a", "#f07167"],
+  surface: "#19211f",
+  raised: "#222c2a",
+  series: ["#3cc2b4", "#7fa7e8", "#e5b454", "#c792ea", "#4cc38a", "#ffb39a"],
 };
 export const LIGHT: Palette = {
-  text: "#14171c",
-  muted: "#4f5864",
-  faint: "#848d99",
-  grid: "#dde2e8",
+  text: "#16201f",
+  muted: "#5b6866",
+  faint: "#5b6866",
+  grid: "#d9e0de",
   band: "rgba(30,138,87,0.12)",
   ok: "#1e8a57",
-  attention: "#c2392f",
-  accent: "#0e7c72",
+  attention: "#8e2f12",
+  accent: "#0e7c74",
   info: "#2f5db0",
   watch: "#a86e05",
   neutral: "#848d99",
   surface: "#ffffff",
-  raised: "#eef1f4",
-  series: ["#0e7c72", "#2f5db0", "#a86e05", "#7a4fb5", "#1e8a57", "#c2392f"],
+  raised: "#eef2f1",
+  series: ["#0e7c74", "#2f5db0", "#a86e05", "#7a4fb5", "#1e8a57", "#8e2f12"],
 };
 
 export function isDarkNow(): boolean {

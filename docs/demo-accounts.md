@@ -8,11 +8,11 @@ here and tested offline (`backend/tests/unit/test_demo_provisioning.py`, mock tr
 
 | Account | Role | Synthetic case to create after first sign-in |
 |---|---|---|
-| Agent Jenny Demo User 01 | normal user | simple text-only case |
-| Agent Jenny Demo User 02 | normal user | medication-focused case (several medicines, one missing dose) |
-| Agent Jenny Demo User 03 | normal user | image-evidence case (synthetic photo, PDF, HEIC) |
-| Agent Jenny Demo User 04 | normal user | missing / contradictory information case |
-| Agent Jenny Demo User 05 | normal user | specialist-failure / QA case (run with the offline `fake` provider) |
+| Rohini AI Demo User 01 | normal user | simple text-only case |
+| Rohini AI Demo User 02 | normal user | medication-focused case (several medicines, one missing dose) |
+| Rohini AI Demo User 03 | normal user | image-evidence case (synthetic photo, PDF, HEIC) |
+| Rohini AI Demo User 04 | normal user | missing / contradictory information case |
+| Rohini AI Demo User 05 | normal user | specialist-failure / QA case (run with the offline `fake` provider) |
 
 All five are identical in permissions: Supabase role `authenticated`, **not** in `ADVISORAI_ADMIN_USER_IDS`, no custom
 claim. The scenario column is a test scenario, not a permission level.

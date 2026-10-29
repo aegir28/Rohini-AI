@@ -24,7 +24,7 @@ import type { CaseReport } from "@/domain/case-report";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
 /**
- * In-memory, localStorage-backed mock of the Agent Jenny backend.
+ * In-memory, localStorage-backed mock of the Rohini AI backend.
  * Everything here is synthetic. Nothing leaves the browser.
  */
 
@@ -401,6 +401,10 @@ export const mockApi: AdvisorApi = {
     const named = distinctTitle(wanted, allCases().filter((x) => x.id !== caseId).map((x) => x.title ?? ""), new Date(), found.code);
     patchCase(caseId, { title: named });
     return { ...found, title: named };
+  },
+
+  async deleteAccount() {
+    await delay();
   },
 
   async deleteCase(caseId) {

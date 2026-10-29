@@ -1,4 +1,4 @@
-# Agent Jenny backend image (Render free web service, or any container host). Synthetic data only.
+# Rohini AI backend image (Render free web service, or any container host). Synthetic data only.
 #
 #   docker build -f backend/Dockerfile -t advisorai-backend .          (context: the repository root)
 #   docker run --rm -p 8000:8000 --env-file backend/.env advisorai-backend

@@ -22,6 +22,7 @@ import { MedicationStatus } from "./medication-status";
 import { NextStepsPanel } from "./next-steps-panel";
 import { ReviewStatusChart } from "./review-status-chart";
 import { JourneyTimelineStrip } from "./timeline-strip";
+import { caseHref } from "@/lib/case-routes";
 
 function Panel({ title, children, open }: { title: string; children: ReactNode; open?: boolean }) {
   return (
@@ -45,7 +46,7 @@ export function VisualSummary({ report, caseId }: { report: PatientReport; caseI
     try {
       await api.startAnalysis(caseId);
       afterStart();
-      router.push(`/cases/${caseId}/analysis`);
+      router.push(caseHref(caseId, "/analysis"));
     } catch (e) {
       afterStart(e);
     } finally {

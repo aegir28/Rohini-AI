@@ -1,6 +1,5 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { ResultsGate } from "@/components/case/results-gate";
 import { BackLink } from "@/components/layout/back-link";
 import { PageIntro } from "@/components/layout/page-intro";
@@ -9,6 +8,8 @@ import { FlagMarker, KindTag, flagSurface } from "@/components/medical/markers";
 import { useSynthesis } from "@/features/case/hooks";
 import type { SynthesisItem } from "@/domain/types";
 import { cn } from "@/lib/utils";
+import { caseHref } from "@/lib/case-routes";
+import { useCaseId } from "@/lib/case-routes";
 
 const GROUPS: { title: string; groups: SynthesisItem["group"][] }[] = [
   { title: "What your reports state", groups: ["fact", "proposal"] },
@@ -37,11 +38,11 @@ function Item({ item }: { item: SynthesisItem }) {
 }
 
 export default function SummaryPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const q = useSynthesis(caseId);
   return (
     <>
-      <BackLink href={`/cases/${caseId}/analysis`}>Analysis</BackLink>
+      <BackLink href={caseHref(caseId, "/analysis")}>Analysis</BackLink>
       <PageIntro title="How we pulled it together">
         This is the combined view your report is written from. It keeps genuine disagreements and says plainly when something is uncertain.
       </PageIntro>

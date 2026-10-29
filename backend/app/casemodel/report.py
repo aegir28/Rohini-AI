@@ -715,7 +715,7 @@ def build_report(
         "bullets": _bullets(case, adv),
         "case_id": case.case_id,
         "synthetic": synthetic,
-        "banner": "Prepared with Agent Jenny. It helps you prepare for a doctor visit and is not medical advice.",
+        "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
         "urgent": {
             "show": bool(flags),
             "text": dict(EMERGENCY) if flags else None,
