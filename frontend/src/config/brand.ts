@@ -4,7 +4,7 @@
  */
 export const BRAND = {
   name: "Rohini AI",
-  tagline: "Understand your health. Ask with confidence.",
+  tagline: "Help your doctor help you",
   description:
     "Decision-support and second-opinion preparation. Rohini AI helps you understand your medical records and prepare questions for a qualified doctor.",
 } as const;

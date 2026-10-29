@@ -1,55 +1,61 @@
 import Link from "next/link";
 import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
+import { LOGO, TAGLINE_PATH } from "./logo-geometry.generated";
 
+/**
+ * The Rohini AI logo, drawn from the same geometry as the Android vector drawables (design/brand/logo-geometry.mjs).
+ * The colours come from the logo variables in globals.css (light and dark), and the drawing has no gradients, no ids,
+ * no filter and no tint, so it always shows in its own colours and cannot fail to draw when another copy is hidden.
+ */
+const stroke = "fill-none stroke-logo-line [stroke-linecap:round] [stroke-linejoin:round]";
+const strokeAi = "fill-none stroke-logo-ai [stroke-linecap:round] [stroke-linejoin:round]";
+
+/** The constellation R: five star dots joined by lines, with a small gap between each line and its dots (same as ic_rohini_mark). */
+const MARK_LINES = "M58.4,38.2H134.7M42.3,54.2V111.4M53.95,49.27L98.15,91.63M142.1,51.7L118.3,89.2M119.8,115.15L147.5,149.55";
+const MARK_DOTS: [number, number, number][] = [[42.4, 38.2, 13], [150.7, 38.2, 13], [109.7, 102.7, 13], [42.2, 127.4, 13], [157.6, 162, 13]];
+
+/** The constellation R. Square: give it a height (for example `h-7`). */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 1024 1024" aria-hidden className={cn("size-8", className)}>
-      <defs>
-        <linearGradient id="ra-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2B2F7A" />
-          <stop offset=".55" stopColor="#171A4A" />
-          <stop offset="1" stopColor="#0B0D26" />
-        </linearGradient>
-        <radialGradient id="ra-glow" cx=".78" cy=".24" r=".6">
-          <stop offset="0" stopColor="#FF8A5B" stopOpacity=".32" />
-          <stop offset="1" stopColor="#FF8A5B" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="ra-r" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#7FF0E0" />
-        </linearGradient>
-        <linearGradient id="ra-star" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFE29A" />
-          <stop offset=".5" stopColor="#FFB45E" />
-          <stop offset="1" stopColor="#FF6B4A" />
-        </linearGradient>
-      </defs>
-      <rect width="1024" height="1024" rx="232" fill="url(#ra-bg)" />
-      <rect width="1024" height="1024" rx="232" fill="url(#ra-glow)" />
-      {/* The five stars of the Rohini nakshatra, faint */}
-      <path d="M190 780L300 880L470 850L560 920L700 870" fill="none" stroke="#8E95FF" strokeOpacity=".32" strokeWidth="5" strokeLinecap="round" />
-      <g fill="#C9CEFF" fillOpacity=".75">
-        <circle cx="190" cy="780" r="11" />
-        <circle cx="300" cy="880" r="9" />
-        <circle cx="470" cy="850" r="12" />
-        <circle cx="560" cy="920" r="8" />
-        <circle cx="700" cy="870" r="10" />
-      </g>
-      {/* An "R" for Rohini; the star is the guiding point: preparation, not diagnosis */}
-      <path d="M330 760V290H520A135 135 0 0 1 520 560H330M500 560L690 760" fill="none" stroke="url(#ra-r)" strokeWidth="88" strokeLinecap="round" strokeLinejoin="round" />
-      <g transform="translate(40 -26)">
-        <path d="M742 150C752 238 778 264 866 274C778 284 752 310 742 398C732 310 706 284 618 274C706 264 732 238 742 150Z" fill="url(#ra-star)" />
-        <circle cx="742" cy="274" r="30" fill="#FFF6DC" />
-      </g>
+    <svg viewBox="0 0 200 200" aria-hidden data-logo="mark" className={cn("h-8 w-auto shrink-0", className)}>
+      <path d={MARK_LINES} strokeWidth={4.2} className={stroke} />
+      {MARK_DOTS.map(([cx, cy, r]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} className="fill-logo-dot" />
+      ))}
     </svg>
   );
 }
 
+/** The full ROHINI AI logo with "Help your doctor help you" under it. */
+export function LogoFull({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox={LOGO.box.join(" ")}
+      role="img"
+      aria-label={`${BRAND.name}. ${BRAND.tagline}`}
+      data-logo="full"
+      className={cn("h-auto w-full", className)}
+    >
+      {LOGO.line.map((d) => (
+        <path key={d} d={d} strokeWidth={LOGO.strokeWidth} className={stroke} />
+      ))}
+      {LOGO.ai.map((d) => (
+        <path key={d} d={d} strokeWidth={LOGO.strokeWidth} className={strokeAi} />
+      ))}
+      {LOGO.dots.map(([cx, cy, r]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} className="fill-logo-dot" />
+      ))}
+      <path d={TAGLINE_PATH} className="fill-logo-tag" />
+    </svg>
+  );
+}
+
+/** The top bar's logo: the R mark (28 px high) and the name, 8 px apart. */
 export function Logo({ href = "/", className }: { href?: string; className?: string }) {
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2.5 rounded-lg", className)} aria-label={`${BRAND.name} home`}>
-      <LogoMark />
+    <Link href={href} className={cn("inline-flex items-center gap-2 rounded-lg", className)} aria-label={`${BRAND.name} home`}>
+      <LogoMark className="h-7" />
       <span className="font-heading text-xl font-semibold tracking-tight text-ink">{BRAND.name}</span>
     </Link>
   );

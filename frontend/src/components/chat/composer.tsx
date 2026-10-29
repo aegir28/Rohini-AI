@@ -7,7 +7,6 @@ import { FileKindIcon } from "@/components/medical/file-kind-icon";
 import { fileKind, rememberPreview } from "@/lib/file-kind";
 import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } from "@/components/case/documents";
 import { useUiLang } from "@/features/family/language";
-import { t } from "@/i18n";
 import { ta } from "@/i18n/app-text";
 import { cn } from "@/lib/utils";
 
@@ -177,7 +176,6 @@ export function Composer({
           </button>
         </div>
       </form>
-      <p className="px-3 text-center text-sm leading-snug text-muted-foreground sm:hidden">{t("disclaimer.short")}</p>
     </div>
   );
 }
