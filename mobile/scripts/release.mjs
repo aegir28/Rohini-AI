@@ -41,7 +41,7 @@ const run = (cmd, args, cwd) => {
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 run("npm", ["run", "sync"], root);
-run(process.platform === "win32" ? "gradlew.bat" : "./gradlew", [kind === "bundle" ? "bundleRelease" : "assembleRelease"], join(root, "android"));
+run(process.platform === "win32" ? ".\\gradlew.bat" : "./gradlew", [kind === "bundle" ? "bundleRelease" : "assembleRelease"], join(root, "android"));
 console.log(
   kind === "bundle"
     ? "Done: android/app/build/outputs/bundle/release/app-release.aab"
