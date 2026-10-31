@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { api, ApiError } from "@/lib/api";
 import type { ReanalysisMode } from "@/lib/api/types";
 import { afterStart } from "@/features/credits/hooks";
+import { caseHref } from "@/lib/case-routes";
 
 const MAX_NOTE = 1000;
 const FRIENDLY = "We couldn't start the new review just now. Please try again in a moment.";
@@ -37,7 +38,7 @@ export function ReanalyseDialog({ caseId, open, onOpenChange }: { caseId: string
       afterStart();
       onOpenChange(false);
       setNote("");
-      router.push(`/cases/${caseId}/analysis`);
+      router.push(caseHref(caseId, "/analysis"));
     } catch (e) {
       if (afterStart(e)) onOpenChange(false);
       else setProblem(friendlyReanalysisMessage(e));

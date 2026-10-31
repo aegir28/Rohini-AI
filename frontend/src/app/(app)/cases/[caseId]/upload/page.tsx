@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowRight, FlaskConical } from "lucide-react";
 import { DocumentList, UploadDropzone, type FileCheck } from "@/components/case/documents";
 import { PageIntro } from "@/components/layout/page-intro";
@@ -12,9 +12,11 @@ import type { RunOutcome, ScenarioId } from "@/domain/types";
 import { useCase, useDocuments } from "@/features/case/hooks";
 import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
 import { prototype } from "@/lib/prototype";
+import { caseHref } from "@/lib/case-routes";
+import { useCaseId } from "@/lib/case-routes";
 
 export default function UploadPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const router = useRouter();
   const c = useCase(caseId);
   const docs = useDocuments(caseId);
@@ -76,7 +78,7 @@ export default function UploadPage() {
       setBusy(false);
       return;
     }
-    router.push(`/cases/${caseId}/analysis`);
+    router.push(caseHref(caseId, "/analysis"));
   };
 
   return (

@@ -187,6 +187,8 @@ export interface AdvisorApi {
   /** PATCH /cases/{id}: changes only the visible name; the id, code, links and documents are untouched. */
   renameCase(caseId: string, title: string): Promise<CaseSummary>;
   deleteCase(caseId: string): Promise<void>;
+  /** POST /me/account-deletion: removes the signed-in person's account and everything stored (Google Play requires this). */
+  deleteAccount(): Promise<void>;
   /** PUT /cases/{id}/report-language: the language of the next report. */
   setReportLanguage(caseId: string, language: ReportLanguage): Promise<CaseSummary>;
   safetyCheck(input: SafetyCheckInput): Promise<SafetyCheckResult>;

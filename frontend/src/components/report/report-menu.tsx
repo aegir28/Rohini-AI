@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, MoreHorizontal } from "lucide-react";
 import { useIsAdmin } from "@/features/case/hooks";
+import { caseHref } from "@/lib/case-routes";
 
 /** A small "⋯" menu on the report page: Download report (PDF), and for an administrator the full analysis. */
 export function ReportMenu({ caseId, runId }: { caseId: string; runId?: string | null }) {
@@ -21,8 +22,8 @@ export function ReportMenu({ caseId, runId }: { caseId: string; runId?: string |
       document.removeEventListener("keydown", close);
     };
   }, [open]);
-  const base = `/cases/${caseId}/print${runId ? `?run=${encodeURIComponent(runId)}` : ""}`;
-  const full = `${base}${runId ? "&" : "?"}full=1`;
+  const base = caseHref(caseId, `/print${runId ? `?run=${encodeURIComponent(runId)}` : ""}`);
+  const full = `${base}${base.includes("?") ? "&" : "?"}full=1`;
   const item = "flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-card-raised";
   return (
     <div ref={box} className="no-print relative" data-testid="report-menu">

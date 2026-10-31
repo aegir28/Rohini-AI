@@ -1,12 +1,15 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Eye, EyeOff, MailCheck } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MIN_NEW_PASSWORD_CHARS, validateSignUp, type SignUpErrors } from "@/lib/auth/credentials";
 import { useAuth } from "./auth-context";
+import { EmailCodeForm } from "./email-code-form";
+import { resendSignUpCode, verifySignUpCode } from "./password-auth";
+import { supabase } from "./supabase";
 
 /**
  * Create an account with email and password. Needs the consent box to be ticked on the page first (the same notice
@@ -14,7 +17,7 @@ import { useAuth } from "./auth-context";
  * state until the form is sent and is cleared after a failure.
  */
 export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) {
-  const { mode, signUpWithPassword } = useAuth();
+  const { mode, signUpWithPassword, confirmSignUpCode, resendSignUpCode } = useAuth();
   const ids = { email: useId(), password: useId(), hint: useId(), emailErr: useId(), passwordErr: useId() };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,15 +31,13 @@ export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) 
 
   if (sentTo) {
     return (
-      <div role="status" className="space-y-2 rounded-2xl bg-secondary/60 p-5 text-left">
-        <p className="flex items-center gap-2 font-heading text-xl">
-          <MailCheck aria-hidden className="size-5 text-primary" /> Check your email
-        </p>
-        <p className="text-muted-foreground">
-          We sent a link to <span className="font-medium text-foreground">{sentTo}</span>. Open it to finish creating your
-          space, then sign in.
-        </p>
-      </div>
+      <EmailCodeForm
+        email={sentTo}
+        heading="Check your email"
+        submitLabel="Confirm my email"
+        verify={(code) => confirmSignUpCode(sentTo, code)}
+        resend={() => resendSignUpCode(sentTo)}
+      />
     );
   }
 
@@ -52,7 +53,8 @@ export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) 
     setBusy(false);
     if (result.ok) {
       setPassword("");
-      // With confirmation switched off the session already exists and the page leaves for /home by itself.
+      // Confirming the code signs the person in and the page leaves for /home by itself. With confirmation switched
+      // off the session already exists and there is no code screen.
       if (result.needsConfirmation) setSentTo(email.trim());
       return;
     }

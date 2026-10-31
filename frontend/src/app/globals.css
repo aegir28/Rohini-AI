@@ -6,16 +6,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Agent Jenny design system — "Quiet Clinic"
+ * Rohini AI design system — "Quiet Clinic"
  * Warm paper background, deep ink-teal primary, a serif voice for headings.
  * Semantic hues are deliberately NOT red/green so nothing reads as
  * "right/wrong". Red is reserved for the urgent-care screen only.
  */
 
 @theme inline {
-  --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  /* Instrument Sans for everything; Noto Sans Devanagari for Hindi; Newsreader 400 for greetings and report titles only. */
+  --font-sans: var(--font-instrument), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-instrument), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), var(--font-devanagari), ui-serif, Georgia, serif;
+
+  /* Type scale: 32 / 24 / 18 / 16 / 14 px. Body is 16. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 1.2;
+  --text-5xl: 2rem;
+  --text-5xl--line-height: 1.2;
+
+  --color-logo-line: var(--logo-line);
+  --color-logo-dot: var(--logo-dot);
+  --color-logo-ai: var(--logo-ai);
+  --color-logo-tag: var(--logo-tag);
+  --color-sidebar: var(--sidebar);
+  --color-star: var(--star);
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --color-background: var(--background);
@@ -52,6 +80,7 @@
   --color-photo: var(--photo);
   --color-photo-soft: var(--photo-soft);
   --color-urgent: var(--urgent);
+  --color-urgent-foreground: var(--urgent-ink-fg);
   --color-urgent-soft: var(--urgent-soft);
   --color-ink: var(--ink);
   --color-card-raised: var(--card-raised);
@@ -62,41 +91,52 @@
   --color-alert: var(--alert);
   --color-info: var(--info);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Radius: 12 for controls, 20 for cards and sheets, full for pills. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 20px;
+  --radius-3xl: 20px;
+  --radius-4xl: 20px;
 }
 
 /*
- * Agent Jenny design system: "Calm clinical confidence at blue hour" (design/sevoai-design.md).
- * Dark first, an equally polished light theme, one teal accent, status colours only for health status,
- * flat one-step-lighter cards instead of shadows. The shadcn token names are kept so every component follows.
+ * Rohini AI tokens (app spec v1, slide 16): calm greens, one warm star. Light and dark are both first class.
+ * Text and its background are at least 4.5:1 in both. Flat cards instead of shadows. The shadcn token names are kept
+ * so every component follows.
  */
 :root {
   color-scheme: light;
-  --radius: 1rem;
+  --radius: 12px;
 
-  --canvas: #f6f7f9;
-  --card: #ffffff;
-  --card-raised: #eef1f4;
-  --border-strong: #aeb6c0;
-  --border: #dde2e8;
-  --text: #14171c;
-  --text-muted: #4f5864;
-  --text-faint: #848d99;
-  --accent-brand: #0e7c72;
+  /* The Rohini AI logo, light page (design/rohini-logo-final.png) */
+  --logo-line: #0e2523;
+  --logo-dot: #e39a1c;
+  --logo-ai: #0e7c74;
+  --logo-tag: #27403d;
+  /* Rohini AI tokens (app spec, slide 16). Everything else below is derived from these. */
+  --canvas: #f6f8f7; /* bg */
+  --card: #ffffff; /* surface: cards, composer, sheets */
+  --sidebar: #eaf0ee; /* sidebar and drawer */
+  --text: #16201f; /* ink */
+  --text-muted: #5b6866; /* muted */
+  --border: #d9e0de; /* line */
+  --accent-brand: #0e7c74; /* accent: send, links, selection */
+  --star: #f0b44c; /* logo dot, current step */
+  --urgent-ink: #8e2f12; /* urgent text, on its tint */
+  --urgent-ink-fg: #ffffff;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(14, 124, 114, 0.1);
+  --accent-soft: color-mix(in srgb, var(--accent-brand) 10%, transparent);
+  --card-raised: color-mix(in srgb, var(--border) 45%, var(--card));
+  --border-strong: color-mix(in srgb, var(--text-muted) 65%, var(--canvas));
+  --text-faint: var(--text-muted);
 
-  --ok: #1e8a57;
-  --watch: #a86e05;
-  --alert: #c2392f;
-  --info: #2f5db0;
-  --popover-shadow: 0 8px 32px rgba(20, 23, 28, 0.1);
+  --ok: #17754a;
+  --watch: #86560a;
+  --alert: var(--urgent-ink);
+  --info: #2a559f;
+  --popover-shadow: 0 8px 32px rgba(22, 32, 31, 0.1);
   --card-edge: var(--border);
 
   --background: var(--canvas);
@@ -132,36 +172,40 @@
   --disagree-soft: color-mix(in srgb, var(--alert) 10%, transparent);
   --photo: var(--info);
   --photo-soft: color-mix(in srgb, var(--info) 12%, transparent);
-  --urgent: var(--alert);
-  --urgent-soft: color-mix(in srgb, var(--alert) 12%, transparent);
+  --urgent: var(--urgent-ink);
+  --urgent-soft: color-mix(in srgb, var(--urgent-ink) 12%, transparent);
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #14171c;
-  --card: #1b2027;
-  --card-raised: #232a33;
-  --border-strong: #5f6875;
-  --border: #2e3640;
-  --text: #eceff3;
-  --text-muted: #b4bcc6;
-  --text-faint: #7f8894;
-  --accent-brand: #2ec4b6;
-  --accent-ink: #06231f;
-  --accent-soft: rgba(46, 196, 182, 0.12);
+  --logo-line: #f4f7f6;
+  --logo-dot: #f2b84b;
+  --logo-ai: #2ec4b6;
+  --logo-tag: #c9d2d0;
+  --canvas: #111716;
+  --card: #19211f;
+  --sidebar: #151c1b;
+  --text: #e8eeec;
+  --text-muted: #9aa8a5;
+  --border: #2a3432;
+  --accent-brand: #3cc2b4;
+  --star: #f0b44c;
+  --urgent-ink: #ffb39a;
+  --urgent-ink-fg: #3a1308;
+  --accent-ink: #072320;
 
-  --ok: #4cc38a;
+  --ok: #5cca93;
   --watch: #e5b454;
-  --alert: #f07167;
-  --info: #7fa7e8;
-  --popover-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --alert: var(--urgent-ink);
+  --info: #86aaea;
+  --popover-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   --card-edge: transparent;
 
   --interp: #c792ea;
   --interp-soft: color-mix(in srgb, #c792ea 14%, transparent);
 }
 .dark ::selection {
-  background: rgba(46, 196, 182, 0.35);
+  background: color-mix(in srgb, var(--accent-brand) 35%, transparent);
 }
 
 @layer base {
@@ -177,13 +221,15 @@
     @apply bg-background text-foreground antialiased;
     font-size: 1rem;
     line-height: 1.6;
+    /* Phone notch, rounded corners and gesture bar (needs viewport-fit=cover, set in layout.tsx). */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   h1,
   h2,
   h3 {
     @apply font-heading text-ink;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: 0;
     text-wrap: balance;
   }
   h1 {
@@ -210,7 +256,7 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: rgba(14, 124, 114, 0.22);
+    background: color-mix(in srgb, var(--accent-brand) 22%, transparent);
   }
 }
 
@@ -219,8 +265,14 @@
   .paper,
   .surface {
     background: var(--card);
-    border: 1px solid var(--card-edge);
-    border-radius: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+  }
+  /* Greetings and report titles only (Newsreader 400). */
+  .serif-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: 0;
   }
   /* Landing hero: calm, cool dusk light over the canvas. A soft gradient stands in for photography (none is bundled). */
   .hero-sky {
@@ -254,25 +306,35 @@
 .print-light {
   color-scheme: light;
 
-  --radius: 1rem;
+  --radius: 12px;
 
-  --canvas: #f6f7f9;
-  --card: #ffffff;
-  --card-raised: #eef1f4;
-  --border-strong: #aeb6c0;
-  --border: #dde2e8;
-  --text: #14171c;
-  --text-muted: #4f5864;
-  --text-faint: #848d99;
-  --accent-brand: #0e7c72;
+  /* The Rohini AI logo, light page (design/rohini-logo-final.png) */
+  --logo-line: #0e2523;
+  --logo-dot: #e39a1c;
+  --logo-ai: #0e7c74;
+  --logo-tag: #27403d;
+  /* Rohini AI tokens (app spec, slide 16). Everything else below is derived from these. */
+  --canvas: #f6f8f7; /* bg */
+  --card: #ffffff; /* surface: cards, composer, sheets */
+  --sidebar: #eaf0ee; /* sidebar and drawer */
+  --text: #16201f; /* ink */
+  --text-muted: #5b6866; /* muted */
+  --border: #d9e0de; /* line */
+  --accent-brand: #0e7c74; /* accent: send, links, selection */
+  --star: #f0b44c; /* logo dot, current step */
+  --urgent-ink: #8e2f12; /* urgent text, on its tint */
+  --urgent-ink-fg: #ffffff;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(14, 124, 114, 0.1);
+  --accent-soft: color-mix(in srgb, var(--accent-brand) 10%, transparent);
+  --card-raised: color-mix(in srgb, var(--border) 45%, var(--card));
+  --border-strong: color-mix(in srgb, var(--text-muted) 65%, var(--canvas));
+  --text-faint: var(--text-muted);
 
-  --ok: #1e8a57;
-  --watch: #a86e05;
-  --alert: #c2392f;
-  --info: #2f5db0;
-  --popover-shadow: 0 8px 32px rgba(20, 23, 28, 0.1);
+  --ok: #17754a;
+  --watch: #86560a;
+  --alert: var(--urgent-ink);
+  --info: #2a559f;
+  --popover-shadow: 0 8px 32px rgba(22, 32, 31, 0.1);
   --card-edge: var(--border);
 
   --background: var(--canvas);
@@ -308,8 +370,8 @@
   --disagree-soft: color-mix(in srgb, var(--alert) 10%, transparent);
   --photo: var(--info);
   --photo-soft: color-mix(in srgb, var(--info) 12%, transparent);
-  --urgent: var(--alert);
-  --urgent-soft: color-mix(in srgb, var(--alert) 12%, transparent);
+  --urgent: var(--urgent-ink);
+  --urgent-soft: color-mix(in srgb, var(--urgent-ink) 12%, transparent);
   background: var(--background);
   color: var(--foreground);
 }
@@ -360,4 +422,58 @@
   .landing-btn {
     transition: none;
   }
+}
+
+/* Phone app: every control is at least 48 x 48 dp (one CSS pixel is one dp in the WebView). Checkboxes, radio buttons and
+   switches keep their drawn size; their labels are the larger touch target. */
+html[data-target="app"] :is(button, [role="button"], [role="tab"], [role="menuitem"], summary, select, textarea, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"])):not([role="checkbox"], [role="radio"], [role="switch"], .sr-only) {
+  min-height: 48px;
+  min-width: 48px;
+}
+html[data-target="app"] :is(nav a, aside a) {
+  min-height: 48px;
+}
+html[data-target="app"] :is(header a, [data-slot="sheet-content"] a) {
+  min-height: 48px;
+  min-width: 48px;
+}
+/* Small button-like links inside text (source chips, "See the full analysis"): keep their look, but make the touch area 48 dp. */
+html[data-target="app"] :is(a[class*="inline-flex"], summary) {
+  position: relative;
+}
+html[data-target="app"] :is(a[class*="inline-flex"], summary)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 48px);
+  height: 48px;
+  transform: translate(-50%, -50%);
+}
+
+/* Phone app: the screen is fixed like a native app. The page itself never moves or stretches; only the content area scrolls
+   when there is more than fits, with no pull-down or bounce, no pinch zoom, no accidental text selection or sideways drag. */
+html[data-target="app"],
+html[data-target="app"] body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+html[data-target="app"] body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html[data-target="app"] :is(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html[data-target="app"] .app-scroll {
+  position: fixed;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }

@@ -5,22 +5,15 @@ import { LoaderCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/features/auth/auth-context";
-import { buyCreditsEnabled } from "@/features/credits/buy-flag";
-import { openCheckout } from "@/features/credits/checkout";
+import { razorpayProvider } from "@/features/credits/razorpay-provider";
 import { onOpenBuyCredits, useCredits } from "@/features/credits/hooks";
 import { rupees } from "@/features/credits/money";
 import { useUiLang } from "@/features/family/language";
 import { cn } from "@/lib/utils";
-import { creditsLabel, tcr } from "@/i18n/credits-text";
-import { api } from "@/lib/api";
-import { invalidateQueries } from "@/lib/use-query";
+import { creditsLabel } from "@/i18n/credits-text";
+import { tcb as tcr } from "@/i18n/credits-buy-text";
 
 type Phase = "idle" | "paying" | "confirming" | "done" | "failed" | "pending" | "unavailable";
-
-/** Nothing is rendered (and no payment code runs) in a build that cannot sell credits. */
-export function BuyCreditsDialog() {
-  return buyCreditsEnabled() ? <BuyCreditsWindow /> : null;
-}
 
 /**
  * "Add credits": pick a pack, pay in Razorpay's window, and the server adds the credits once it has verified the
@@ -28,7 +21,7 @@ export function BuyCreditsDialog() {
  * modal layers fight over focus), and comes back with the result. Nothing here ever adds a credit by itself, and the
  * person only ever sees calm sentences, never a code.
  */
-function BuyCreditsWindow() {
+export function BuyCreditsDialog() {
   const { user } = useAuth();
   const credits = useCredits();
   const lang = useUiLang();
@@ -47,33 +40,18 @@ function BuyCreditsWindow() {
   const pay = async () => {
     if (!pack) return;
     setPhase("paying");
-    try {
-      const order = await api.createCreditOrder(pack.id);
-      setOpen(false);
-      const outcome = await openCheckout(order, { email: user?.email });
-      if (outcome.status === "closed") {
-        setPhase("idle");
-        setOpen(true);
-        return;
-      }
-      setOpen(true);
-      if (outcome.status === "failed") {
-        setPhase("failed");
-        return;
-      }
-      setPhase("confirming");
-      try {
-        const paid = await api.confirmCreditPayment(outcome.proof);
-        setAdded(paid.added || order.quantity);
-        setPhase("done");
-      } catch {
-        setPhase("pending"); // the payment may still reach us through the provider's own notice
-      }
-      invalidateQueries();
-    } catch (e) {
-      setOpen(true);
-      setPhase((e as { status?: number }).status === 503 || (e as Error).message === "PAYMENTS_UNAVAILABLE" ? "unavailable" : "failed");
+    const result = await razorpayProvider.purchase({
+      packId: pack.id,
+      email: user?.email,
+      onExternalWindow: (windowOpen) => setOpen(!windowOpen),
+    });
+    setOpen(true);
+    if (result.status === "closed") return setPhase("idle");
+    if (result.status === "paid") {
+      setAdded(result.added);
+      return setPhase("done");
     }
+    setPhase(result.status);
   };
 
   const message: Partial<Record<Phase, string>> = {

@@ -251,7 +251,7 @@ class ClosingSections(BuilderBase):
                 _node(
                     "unc_cannot",
                     S_SAFETY,
-                    _sentence(f"From your records alone, Agent Jenny cannot tell {join(cannot)}"),
+                    _sentence(f"From your records alone, Rohini AI cannot tell {join(cannot)}"),
                     "interpretation",
                     [x for c in listed for x in c.evidence] + [ev(f.fact_id) for f in self.symptoms],
                     flag="uncertain",
@@ -264,7 +264,7 @@ class ClosingSections(BuilderBase):
                     "unc_images",
                     S_SAFETY,
                     "An image is described only as it appears. A photograph or a scan cannot show what causes "
-                    "what is visible, and Agent Jenny cannot make a diagnosis from one.",
+                    "what is visible, and Rohini AI cannot make a diagnosis from one.",
                     "interpretation",
                     [ev(f.fact_id) for f in self.img_facts][:20] or [],
                     flag="uncertain",

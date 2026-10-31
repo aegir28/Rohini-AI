@@ -1,4 +1,4 @@
-# PROGRESS: Agent Jenny upgrade v2 (branch `upgrade/v2`)
+# PROGRESS: Rohini AI upgrade v2 (branch `upgrade/v2`)
 
 Resume rule: read the brief (`sevoai-upgrade-prompt_1.md`) and this file first, then continue from the first phase that
 is not marked done. Synthetic data only. No secret values are written anywhere in this file.
@@ -149,7 +149,7 @@ Visual change only; no feature, page, flow, data or API changed.
 
 ## Round 6 - user feedback: symptoms, simple explanations, download, simple view, the right analysis
 
-- Symptoms found by Agent Jenny in every source (symptoms.py + registry/abbreviations.yaml); "What doctors usually consider" (Interim Doctor prompt v3, code baseline, guard blocks "you have X").
+- Symptoms found by Rohini AI in every source (symptoms.py + registry/abbreviations.yaml); "What doctors usually consider" (Interim Doctor prompt v3, code baseline, guard blocks "you have X").
 - Separate "Your prescription" and "Your test reports" cards with reviewed plain-language lines (registry/explanations.yaml, EN/HI/Hinglish).
 - Analysis profiles per item and per case type (registry/analysis_profiles.yaml, casemodel/profiles.py); specialists are told the case type.
 - Simple default report view; details behind one remembered toggle; mobile first.
@@ -215,7 +215,7 @@ Visual change only; no feature, page, flow, data or API changed.
 
 ## Round 11 - login, speed, questions, images (see docs/performance.md, docs/vision-audit.md)
 
-- **Login never hangs**: one `/me` request at a time, 15 s per attempt, calm retries for up to about 90 s with "Starting Agent Jenny… this can take up to a minute the first time." and then a "Try again" button; the backend is woken by a background `/health` call on the landing and login pages; CORS `Access-Control-Max-Age: 600`; clear sign-in errors ("Email or password is incorrect.", "Please confirm your email first (check your inbox)."). Tests: `load-me.test.ts`, `test_cors_preflight_cache.py`.
+- **Login never hangs**: one `/me` request at a time, 15 s per attempt, calm retries for up to about 90 s with "Starting Rohini AI… this can take up to a minute the first time." and then a "Try again" button; the backend is woken by a background `/health` call on the landing and login pages; CORS `Access-Control-Max-Age: 600`; clear sign-in errors ("Email or password is incorrect.", "Please confirm your email first (check your inbox)."). Tests: `load-me.test.ts`, `test_cors_preflight_cache.py`.
 - **Speed**: hard deadline 300 s; specialists are cut off 100 s earlier (`ADVISORAI_RUN_PROTECTED_RESERVE_SECONDS`) so Interim step B, verification and the questions are never what gets dropped; specialist prompts put the shared case first and the specialist's own part last (prompt cache; `specialist_usage ... cached_in=` in the log); measured stage table in docs/performance.md.
 - **5 + 5 questions**: sparse cases got 1-4 questions per doctor; document top-ups (naming the person's own document and its date) now fill each list to five (regression `test_five_plus_five.py`, all 20 cases).
 - **Images**: a failed photo reading is retried once and never blamed on the photo; a truly dark/blurry photo gets a note that names the fix (migration `20261025000001_specific_photo_notes.sql`); shadows are evened out before reading. Gaps and the heavy-model list are in docs/vision-audit.md.

@@ -20,18 +20,21 @@ export function PersonChips({
   onSelect,
   canAdd,
   maxOthers,
+  hideTitle,
 }: {
   people: Person[];
   selectedId: string | null;
   onSelect: (p: Person) => void;
   canAdd: boolean;
   maxOthers: number;
+  /** The sheet that holds the chips already has "Who is this for?" as its title. */
+  hideTitle?: boolean;
 }) {
   const lang = useUiLang();
   const [open, setOpen] = useState(false);
   return (
     <div className="mx-auto mb-3 max-w-2xl space-y-2" data-testid="person-chips">
-      <p id="who-for" className="text-sm font-medium">{tf("family.who", {}, lang)}</p>
+      <p id="who-for" className={hideTitle ? "sr-only" : "text-sm font-medium"}>{tf("family.who", {}, lang)}</p>
       <div role="radiogroup" aria-labelledby="who-for" className="flex flex-wrap gap-2">
         {people.map((p) => (
           <button
@@ -41,7 +44,7 @@ export function PersonChips({
             aria-checked={selectedId === p.id}
             onClick={() => onSelect(p)}
             className={cn(
-              "min-h-11 rounded-full border px-5 py-2 text-base transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+              "min-h-12 rounded-full border px-5 py-2 text-base transition-colors focus-visible:outline-2 focus-visible:outline-ring",
               selectedId === p.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary",
             )}
           >
@@ -52,7 +55,7 @@ export function PersonChips({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-dashed px-5 py-2 text-base text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-dashed px-5 py-2 text-base text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
           >
             <Plus aria-hidden className="size-4" /> {tf("family.add", {}, lang)}
           </button>

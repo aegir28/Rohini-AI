@@ -2,7 +2,7 @@
 
 | Step | Service | Notes / gap |
 |---|---|---|
-| Sign-up / login | Supabase Auth (existing project `advisorai`) via the Netlify front end | Previews now cannot reach it (see below) |
+| Sign-up / login | Supabase Auth (existing project `advisorai`) via the Android app | Previews now cannot reach it (see below) |
 | Upload | Front end → Render backend `sevoai-backend` → Supabase private Storage (signed URLs) | file-type checks in the backend |
 | Extraction / OCR | Render backend (Tesseract in the Docker image) | OCR accuracy unvalidated |
 | Orchestration | n8n (stage loop) calling signed backend endpoints | live n8n workflows not inspected |
@@ -13,7 +13,7 @@
 | Deletion | `DELETE case`: files, then rows | backups and provider retention unverified |
 
 ## Preview isolation (implemented)
-Netlify gives previews the same public variables as production (context `all`). `frontend/src/lib/environment.ts`
+A host could give previews the same public variables as production (context `all`). `frontend/src/lib/environment.ts`
 now forces any non-production build (preview, branch deploy, unknown) to the in-browser sample data and refuses to
 build the real API client or Supabase client. Verified: a build with `CONTEXT=deploy-preview` and production-style
 variables made no request to the configured hosts. Residual risk: this protects the front end only; anyone who calls

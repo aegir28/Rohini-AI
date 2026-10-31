@@ -1,6 +1,6 @@
 # Deployment foundations (free-tier first)
 
-Blueprint, Part 8 (testing & deployment): Netlify (frontend) · Render free web service (backend) · Supabase free
+Blueprint, Part 8 (testing & deployment): the Android app (frontend, built from `frontend/` and packed by `mobile/`) · Render free web service (backend) · Supabase free
 (database, auth, storage) · GitHub Actions (CI). **Synthetic data only**: real patient data needs paid plans with
 backups, agreements and a security review, and a migration + ADR that lifts the synthetic-only constraint.
 
@@ -15,15 +15,14 @@ backups, agreements and a security review, and a migration + ADR that lifts the 
 | --- | --- | --- |
 | Backend image | `backend/Dockerfile` | Context = repository root (it carries `workflows/`). Non-root, locked deps, liveness `HEALTHCHECK`, `--proxy-headers`. |
 | Render service | `render.yaml` | Free web service, health check `/api/v1/health`, every secret `sync: false`. |
-| Netlify site | `frontend/netlify.toml` | Public `NEXT_PUBLIC_*` variables only. |
+| Android app | `mobile/` + `frontend/` | The app bundles its own screens (`NEXT_PUBLIC_TARGET=app`). There is no hosted website. Public variables only: `AGENT_JENNY_API_URL`, `AGENT_JENNY_SUPABASE_URL`, `AGENT_JENNY_SUPABASE_ANON_KEY` (see `mobile/README.md`). |
 | Database | `supabase/migrations/` | Apply with `supabase link` + `supabase db push` (forward-only; no Alembic). |
 | CI | `.github/workflows/` | `backend`, `frontend`, `supabase` (local throwaway stack), `guards`, and the manual `supabase-cloud-deploy`. |
 
 ## Order of operations (first deployment)
 
 1. **Supabase project** (free). Region of your choice for the synthetic demo. In *Authentication → Providers*: enable
-   Google with your own OAuth client; disable email sign-ups and anonymous sign-ins. Add the Netlify URL to the
-   redirect allow-list. A reviewer's demo account uses the Email provider: see `docs/demo-account.md` for the
+   Google with your own OAuth client; disable email sign-ups and anonymous sign-ins. The app sends no return address (sign-up and password reset use a 6-digit code), so no redirect URL is needed. A reviewer's demo account uses the Email provider: see `docs/demo-account.md` for the
    exact settings and how to create and delete that user (no service-role key is needed).
 2. **Migrations:** run the manual **Supabase Cloud deployment** workflow (next section), or by hand `supabase link --project-ref <ref>` then `supabase db push`. The last migration of each phase
    *fails the push* if RLS, grants or roles are not as designed.
@@ -48,7 +47,7 @@ backups, agreements and a security review, and a migration + ADR that lifts the 
    `ADVISORAI_ENVIRONMENT=production` makes the app refuse to start unless every security setting is present and the
    Supabase URLs are `https`. Docs are off in production.
    Set `ADVISORAI_CORS_ORIGINS` to the exact origin(s) the browser sends, comma-separated, with no trailing slash or
-   path (for example the Netlify site, plus `http://localhost:3000` if you also develop locally). A set value
+   path (for the app: `https://localhost`, plus `http://localhost:3000` if you also develop locally). A set value
    **replaces** the default, and a wildcard is refused. Without it the browser blocks every API call (a CORS error on
    `/api/v1/me`). Redeploy the service after changing it. `render.yaml` sets `ADVISORAI_N8N_ENABLED=true`, so the app
    also **refuses to start** until `ADVISORAI_N8N_WEBHOOK_URL` (the production URL from step 4, `https`) and
@@ -59,7 +58,7 @@ backups, agreements and a security review, and a migration + ADR that lifts the 
    value n8n needs as `ADVISORAI_API_BASE_URL` (origin only, no path).
 7. **n8n Cloud, part 2.** Create the n8n variable `ADVISORAI_API_BASE_URL` with that origin. The webhook path is part of
    the signature, so nothing between n8n and the backend may rewrite paths.
-8. **Netlify:** connect the repository, base directory `frontend`, set the five public variables, deploy.
+8. **Android app:** build it from `mobile/` with the three public variables set (see `mobile/README.md` and `mobile/RELEASE.md`). Nothing is hosted.
 9. **Synthetic-only / fake-provider verification** (no real data, no provider call):
    1. `GET <backend>/api/v1/health` returns 200, then `/api/v1/health/ready` (database reachable).
    2. `POST <backend>/internal/orchestrator/v1/runs/<any uuid>/begin` without a signature returns **401**: the signed
@@ -139,7 +138,7 @@ manual-only, gains one of those commands, points at another project, or reads a 
 | `ADVISORAI_N8N_WEBHOOK_URL` | Render env | the frontend |
 | `OPENAI_API_KEY` | Render env (backend only; unset while `ADVISORAI_AI_PROVIDER=fake`) | nowhere: never logged, stored or sent to the frontend |
 | Google OAuth client secret | Supabase Auth settings | backend, frontend, repository |
-| Supabase anon key, project URL | Netlify env (public by design) | n/a: it grants nothing alone |
+| Supabase anon key, project URL | Build-time variables of the app (public by design) | n/a: it grants nothing alone |
 
 `scripts/repo_guards.py` (CI) fails the build if a private key, a service-role/secret key, a provider key or a
 committed `.env` appears in the repository.
@@ -147,7 +146,7 @@ committed `.env` appears in the repository.
 ## Free-tier limits that matter (verify on the vendors' pages before relying on them)
 
 Render free sleeps when idle (slow first request); Supabase free pauses a project after a week idle and has small
-database/storage/egress limits; Netlify free has build-minute and bandwidth caps. None of this is suitable for real
+database/storage/egress limits; None of this is suitable for real
 users, which is why the data is synthetic.
 
 ## Not done here
@@ -207,3 +206,12 @@ verifier accepts only those source ids as external citations. The default `off` 
 library is background text for questions, not guidelines; nothing may call it "guidelines consulted". A real corpus
 replaces the YAML (same shape) after its licence and provenance are verified, and a provider embedder is a new
 `Embedder` behind the AI Gateway plus a migration for its dimension.
+
+## Backend setting for the app
+
+The app's screens run inside the Android WebView, whose web address (origin) is `https://localhost`. The backend only
+answers browsers whose origin is on its list, so on Render set:
+
+`ADVISORAI_CORS_ORIGINS=https://localhost` (add `,http://localhost:3000` only if you also develop on a computer)
+
+No trailing slash, no path, no wildcard. Redeploy the backend after changing it.

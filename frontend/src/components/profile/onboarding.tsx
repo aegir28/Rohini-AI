@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { SafetyButton } from "@/components/app/safety-sheet";
 import { LogoMark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -53,22 +54,23 @@ export function Onboarding({ self }: { self: Person | null }) {
   };
 
   return (
-    <main id="main" className="grid min-h-dvh place-items-center px-5 py-8" data-testid="onboarding">
-      <div className="w-full max-w-md space-y-6">
+    <main id="main" className="min-h-dvh px-5 pb-8" data-testid="onboarding">
+      <div className="flex justify-end pt-1"><SafetyButton /></div>
+      <div className="mx-auto w-full max-w-md space-y-6 pt-4">
         <div className="flex flex-col items-center gap-3 text-center">
           <LogoMark className="size-12" />
-          <h1 className="text-3xl">{tp("profile.onboard.title", {}, lang)}</h1>
-          {needDetails && <p className="text-sm text-muted-foreground">{tp("profile.onboard.why", {}, lang)}</p>}
+          <h1 className="serif-title text-3xl">{tp("profile.onboard.title", {}, lang)}</h1>
+          {needDetails && <p className="text-base text-muted-foreground">{tp("profile.onboard.why", {}, lang)}</p>}
         </div>
         {needDetails && <DetailsFields value={details} onChange={setDetails} lang={lang} errorId={errId} />}
         {needConsent && (
-          <div className="flex items-start gap-3 rounded-2xl bg-secondary/60 p-4">
+          <div className="flex items-start gap-3 rounded-xl bg-card-raised p-4">
             <Checkbox id={consentId} checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-1" />
-            <Label htmlFor={consentId} className="block text-sm font-normal leading-relaxed">{tp("profile.consent", {}, lang)}</Label>
+            <Label htmlFor={consentId} className="block text-base font-normal leading-relaxed">{tp("profile.consent", {}, lang)}</Label>
           </div>
         )}
         {problem && <p id={errId} role="alert" className="text-sm font-medium text-destructive">{problem}</p>}
-        <Button size="lg" className="h-12 w-full rounded-2xl text-base" onClick={() => void submit()} disabled={busy}>
+        <Button size="lg" className="h-12 w-full rounded-full text-base" onClick={() => void submit()} disabled={busy}>
           {busy ? tp("profile.saving", {}, lang) : tp("profile.continue", {}, lang)}
         </Button>
       </div>

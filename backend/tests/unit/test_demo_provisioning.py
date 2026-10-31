@@ -33,7 +33,7 @@ def client(
 def test_five_ordinary_confirmed_users_with_distinct_strong_passwords() -> None:
     seen: list[tuple[httpx.Request, dict[str, Any]]] = []
     rows = mod.provision(client(seen=seen), "https://x.supabase.co", "k", "demo.example.org")
-    assert [r[0] for r in rows] == [f"Agent Jenny Demo User {n:02d}" for n in range(1, 6)]
+    assert [r[0] for r in rows] == [f"Rohini AI Demo User {n:02d}" for n in range(1, 6)]
     passwords = [r[2] for r in rows]
     assert len(set(passwords)) == 5 and all(p and len(p) >= 30 for p in passwords)
     for request, body in seen:

@@ -1,6 +1,6 @@
 """Short, simple reports for ANY case: the rules every report must meet before it is shown, as one place of code.
 
-Limits of the default view (what a person sees without opening "Show how Agent Jenny checked this"), wording rules (no
+Limits of the default view (what a person sees without opening "Show how Rohini AI checked this"), wording rules (no
 "cannot be judged" / "unknown" labels, no frequency words the sources did not use, no first-person text, one plain
 phrase per symptom), consistency rules (counts, durations, medicine and document counts) and a total length of about
 two phone screens. `violations` finds every hit; `enforce` shortens, merges or fixes what it can and logs the rest for

@@ -8,7 +8,7 @@ const walk = (dir: string): string[] =>
     const path = join(dir, name);
     return statSync(path).isDirectory() ? walk(path) : [path];
   });
-const sources = walk(SRC).filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("__tests__"));
+const sources = walk(SRC).map((f) => f.replaceAll("\\", "/")).filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes("__tests__"));
 const read = (f: string) => readFileSync(f, "utf8");
 // Built from parts so this file itself names no provider key (the repository guard refuses the bare name).
 const FORBIDDEN_KEY_NAMES = new RegExp(["SERVICE_ROLE", "service_role_key", `OPENAI${"_"}API_KEY`].join("|"), "i");
@@ -16,9 +16,9 @@ const FORBIDDEN_KEY_NAMES = new RegExp(["SERVICE_ROLE", "service_role_key", `OPE
 describe("no credential leakage", () => {
   it("one module talks to Supabase with a password, and the form only goes through the auth provider", () => {
     const direct = sources.filter((f) => /\.auth\.signInWithPassword\s*\(/.test(read(f)));
-    expect(direct).toEqual([join(SRC, "features/auth/password-auth.ts")]);
+    expect(direct).toEqual([`${SRC}/features/auth/password-auth.ts`]);
     const created = sources.filter((f) => /\.auth\.signUp\s*\(/.test(read(f)));
-    expect(created).toEqual([join(SRC, "features/auth/password-auth.ts")]);
+    expect(created).toEqual([`${SRC}/features/auth/password-auth.ts`]);
     const supabaseUsers = sources.filter((f) => /from "@\/features\/auth\/supabase"/.test(read(f)));
     expect(supabaseUsers.every((f) => !/password-sign-(in|up)\.tsx$/.test(f))).toBe(true);
   });
@@ -67,7 +67,9 @@ describe("Google sign-in stays", () => {
     expect(login).toMatch(/GoogleSignInButton/);
     expect(login).toMatch(/PasswordSignInForm/);
     const button = read(join(SRC, "features/auth/google-sign-in.tsx"));
-    expect(button).toMatch(/Continue with Google/);
+    expect(button).toMatch(/auth\.google/);
+    // The words themselves live with the rest of the app's text, in all three languages.
+    expect(read(join(SRC, "i18n/app-text.ts"))).toMatch(/Continue with Google/);
   });
 
   it("the sign-up page offers Google and an email form, both behind the consent box", () => {

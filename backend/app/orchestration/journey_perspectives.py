@@ -239,7 +239,7 @@ class PerspectiveSections(BuilderBase):
                             if reported
                             else f"The reviews differ: {lower_first(topic)}"
                         ),
-                        "Agent Jenny does not choose between them; ask a doctor to explain.",
+                        "Rohini AI does not choose between them; ask a doctor to explain.",
                         [f"j_{row.id}"],
                     )
         quiet = by_outcome.get("no_material_concern", [])

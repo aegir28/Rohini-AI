@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { PrintableReport } from "@/components/report/printable-report";
 import { LoadingState } from "@/components/medical/states";
 import { useCase, useCaseReport, useReportVersions, useRunCaseReport } from "@/features/case/hooks";
 import { api } from "@/lib/api";
 import type { AdminFullAnalysis } from "@/lib/api/types";
+import { useCaseId } from "@/lib/case-routes";
 
 /**
  * The printable page behind "Download report": the simple view on the light theme. It logs the download (case, version,
@@ -14,7 +15,7 @@ import type { AdminFullAnalysis } from "@/lib/api/types";
  * administrator's full analysis (the server answers 404 to anyone else); `?run=` is an older version.
  */
 export default function PrintPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const params = useSearchParams();
   const wantFull = params.get("full") === "1";
   const pickedRun = params.get("run");

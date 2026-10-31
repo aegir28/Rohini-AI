@@ -140,24 +140,6 @@ describe("buying credits", () => {
   });
 });
 
-describe("a build that cannot sell credits", () => {
-  it.each([
-    ["the app build", { NEXT_PUBLIC_TARGET: "app" }],
-    ["a build with the buy flag off", { NEXT_PUBLIC_BUY_CREDITS: "false" }],
-  ])("%s renders no buying window, even when asked to open one", async (_name, env) => {
-    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
-    render(<BuyCreditsDialog />);
-    await act(async () => openBuyCredits());
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(mocks.getCredits).not.toHaveBeenCalled();
-  });
-
-  it("does not claim to have opened a buying window when out of credits (the caller shows its own message)", () => {
-    vi.stubEnv("NEXT_PUBLIC_TARGET", "app");
-    expect(afterStart({ code: "INSUFFICIENT_CREDITS", status: 402 })).toBe(false);
-  });
-});
-
 describe("running out of credits", () => {
   it("is recognised from the server's error code", () => {
     expect(isOutOfCredits({ code: "INSUFFICIENT_CREDITS", status: 402 })).toBe(true);

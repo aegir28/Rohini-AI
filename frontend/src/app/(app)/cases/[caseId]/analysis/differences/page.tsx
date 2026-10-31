@@ -1,6 +1,5 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { ResultsGate } from "@/components/case/results-gate";
 import { BackLink } from "@/components/layout/back-link";
 import { PageIntro } from "@/components/layout/page-intro";
@@ -10,6 +9,8 @@ import { FlagMarker, flagSurface } from "@/components/medical/markers";
 import { useCrossReview } from "@/features/case/hooks";
 import type { Flag, MatrixRow } from "@/domain/types";
 import { cn } from "@/lib/utils";
+import { caseHref } from "@/lib/case-routes";
+import { useCaseId } from "@/lib/case-routes";
 
 /** One topic. The "See what differs" disclosure reveals each view's reasoning. */
 function DifferenceCard({ row, flag, nameOf }: { row: MatrixRow; flag?: Flag; nameOf: (id: string) => string }) {
@@ -38,11 +39,11 @@ function DifferenceCard({ row, flag, nameOf }: { row: MatrixRow; flag?: Flag; na
 }
 
 export default function DifferencesPage() {
-  const { caseId } = useParams<{ caseId: string }>();
+  const caseId = useCaseId();
   const q = useCrossReview(caseId);
   return (
     <>
-      <BackLink href={`/cases/${caseId}/analysis`}>Analysis</BackLink>
+      <BackLink href={caseHref(caseId, "/analysis")}>Analysis</BackLink>
       <PageIntro title="Where information differs">
         Wherever the available information doesn’t fully agree, we show every view, with its reasoning. We don’t pick a side or count votes.
       </PageIntro>

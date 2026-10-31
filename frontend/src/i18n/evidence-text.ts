@@ -4,14 +4,14 @@ import { en, type MessageKey } from "./en";
 /**
  * Hindi and Hinglish for every `evidence.*` string, in the same three languages the report already uses. The UI
  * catalogue itself is English only, so these live next to it; a key missing here falls back to English.
- * Wording is written by the Agent Jenny team; it is plain, never technical, and never says a marking shows what the patient did.
+ * Wording is written by the Rohini AI team; it is plain, never technical, and never says a marking shows what the patient did.
  */
 type Translated = { hi: string; hinglish: string };
 const TR: Partial<Record<MessageKey, Translated>> = {
-  "evidence.title": { hi: "आपके पर्चे पर Agent Jenny ने क्या देखा", hinglish: "Aapke parche par Agent Jenny ne kya dekha" },
+  "evidence.title": { hi: "आपके पर्चे पर Rohini AI ने क्या देखा", hinglish: "Aapke parche par Rohini AI ne kya dekha" },
   "evidence.intro": {
-    hi: "Agent Jenny ने जो पंक्तियाँ पढ़ीं और जो निशान देखे, उन्हें जाँच लें। निशान सिर्फ़ पन्ने पर दिखी चीज़ें हैं; वे आपकी दवाइयाँ नहीं बदलते।",
-    hinglish: "Agent Jenny ne jo lines padhi aur jo nishaan dekhe, unhein check kar lein. Nishaan sirf page par dikhi cheezein hain; woh aapki dawaiyan nahin badalte.",
+    hi: "Rohini AI ने जो पंक्तियाँ पढ़ीं और जो निशान देखे, उन्हें जाँच लें। निशान सिर्फ़ पन्ने पर दिखी चीज़ें हैं; वे आपकी दवाइयाँ नहीं बदलते।",
+    hinglish: "Rohini AI ne jo lines padhi aur jo nishaan dekhe, unhein check kar lein. Nishaan sirf page par dikhi cheezein hain; woh aapki dawaiyan nahin badalte.",
   },
   "evidence.none": { hi: "आपके दस्तावेज़ों में कोई पर्चा नहीं मिला।", hinglish: "Aapke documents mein koi parcha nahin mila." },
   "evidence.loadFailed": { hi: "अभी इसे नहीं दिखा पाए।", hinglish: "Abhi ise nahin dikha paaye." },

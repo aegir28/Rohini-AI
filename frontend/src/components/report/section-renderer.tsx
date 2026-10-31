@@ -16,6 +16,7 @@ import {
   ImagesSummaryLine,
 } from "@/components/medical/image-evidence";
 import { groupImageBlocks, imageIdsIn, imageRole } from "@/lib/image-evidence";
+import { caseHref } from "@/lib/case-routes";
 
 /**
  * Renders any report section from JSON. The report layout is data-driven:
@@ -289,7 +290,7 @@ export function SectionRenderer({ section, caseId, heading = "full" }: { section
       {heading === "sub" && <h3 id={titleId} className="font-heading text-xl text-ink">{tk(`report.s${section.number}`)}</h3>}
       <Renderer section={section} />
       {section.type === "questions" && (
-        <Link href={`/cases/${caseId}/questions`} data-no-print className="no-print inline-block text-sm font-medium text-primary underline underline-offset-4">
+        <Link href={caseHref(caseId, "/questions")} data-no-print className="no-print inline-block text-sm font-medium text-primary underline underline-offset-4">
           Open the question tracker
         </Link>
       )}

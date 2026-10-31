@@ -3,11 +3,14 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
+import { useOverlayBack } from "@/lib/overlay-stack"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
+  // The phone's Back button closes an open dialog before it leaves the screen.
+  useOverlayBack(props.open, () => props.onOpenChange?.(false, {} as never))
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 

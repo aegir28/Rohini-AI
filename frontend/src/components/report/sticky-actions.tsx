@@ -8,6 +8,7 @@ import { useCase } from "@/features/case/hooks";
 import { useUiLang } from "@/features/family/language";
 import { tc } from "@/i18n/chat-text";
 import { cn } from "@/lib/utils";
+import { caseHref } from "@/lib/case-routes";
 
 export function StickyActions({ caseId }: { caseId: string }) {
   const [visible, setVisible] = useState(true);
@@ -28,7 +29,7 @@ export function StickyActions({ caseId }: { caseId: string }) {
   }, [lastY]);
 
   const share = async () => {
-    const data = { title: "Agent Jenny report", text: "My Agent Jenny case report", url: window.location.href };
+    const data = { title: "Rohini AI report", text: "My Rohini AI case report", url: window.location.href };
     if (navigator.share) await navigator.share(data).catch(() => undefined);
     else await navigator.clipboard?.writeText(window.location.href);
   };
@@ -41,7 +42,7 @@ export function StickyActions({ caseId }: { caseId: string }) {
         !visible && "translate-y-[calc(100%+1rem)] sm:translate-y-0 sm:opacity-60",
       )}
     >
-      <a href={`/cases/${caseId}/print`} target="_blank" rel="noopener" data-testid="sticky-download" className={cn(buttonVariants({ size: "sm" }), "min-h-11 flex-1 rounded-xl sm:flex-none")}>
+      <a href={caseHref(caseId, "/print")} target="_blank" rel="noopener" data-testid="sticky-download" className={cn(buttonVariants({ size: "sm" }), "min-h-11 flex-1 rounded-xl sm:flex-none")}>
         <Download aria-hidden data-icon="inline-start" />
         <span className="hidden sm:inline">Download PDF</span>
         <span className="sm:hidden">PDF</span>

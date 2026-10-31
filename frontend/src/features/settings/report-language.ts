@@ -27,11 +27,19 @@ export function readDefaultLanguage(): ReportLanguagePreference {
   }
 }
 
+/** Fired when the language is saved, so every screen in the app changes its words at once. */
+export const LANGUAGE_EVENT = "rohini:language";
+
 export function saveDefaultLanguage(language: ReportLanguagePreference) {
   try {
     window.localStorage.setItem(KEY, language);
   } catch {
     /* a convenience only */
+  }
+  try {
+    window.dispatchEvent(new Event(LANGUAGE_EVENT));
+  } catch {
+    /* no page to tell (a test, or storage-less context) */
   }
 }
 

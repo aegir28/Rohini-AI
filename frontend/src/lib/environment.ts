@@ -1,8 +1,7 @@
 /**
  * Which environment this build is, and which data path it may use.
  *
- * Netlify builds every pull-request preview and branch deploy with the SAME site variables as production (they are
- * set for context "all"), so without a guard a preview would sign real accounts up in, and write cases to, the
+ * A hosted preview build can receive the SAME public variables as production (when they are set for every context), so without a guard a preview would sign real accounts up in, and write cases to, the
  * production Supabase project through the production backend. This module fails closed: a build whose context is
  * not "production" (or a local build) always uses the in-browser sample data and never the shared backend or auth,
  * whatever the public variables say. There is deliberately no flag to override this; a preview needs its own
@@ -23,7 +22,7 @@ export function isNonProductionDeploy(context: DeployContext = deployContext()):
   return !mayUseConfiguredServices(context);
 }
 
-/** The public variables, after the guard. A preview sees "mock" for both, whatever Netlify provides. */
+/** The public variables, after the guard. A preview sees "mock" for both, whatever the host provides. */
 export function effectiveApiMode(
   raw: string | undefined = process.env.NEXT_PUBLIC_API_MODE,
   context: DeployContext = deployContext(),

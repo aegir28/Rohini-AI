@@ -13,7 +13,7 @@ describe("report groups", () => {
   });
   it("are named for what the person needs: found, attention, medicines, unclear, discuss next", () => {
     expect(REPORT_GROUPS.slice(0, 5).map((g) => tk(g.key))).toEqual([
-      "What Agent Jenny found",
+      "What Rohini AI found",
       "What needs attention, and why",
       "Medication review",
       "What remains unclear",

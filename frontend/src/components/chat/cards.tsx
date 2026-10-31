@@ -20,6 +20,7 @@ import {
 } from "@/features/case/hooks";
 import { cn } from "@/lib/utils";
 import { ImageText } from "@/components/medical/image-evidence";
+import { caseHref } from "@/lib/case-routes";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -109,7 +110,7 @@ export function SummaryCard({ caseId }: { caseId: string }) {
       <Card
         title="What I found"
         icon={BookOpenCheck}
-        href={`/cases/${caseId}/analysis`}
+        href={caseHref(caseId, "/analysis")}
         hrefLabel="See the full analysis"
       >
         {found.length ? (
@@ -137,7 +138,7 @@ export function EvidenceCard({ caseId }: { caseId: string }) {
   const supported = claims.filter((c) => c.status === "supported" || c.status === "partially_supported");
   const removed = (evidence.data?.claims ?? []).filter((c) => c.removed).length;
   return (
-    <Card title="The evidence behind this" icon={BookOpenCheck} href={`/cases/${caseId}/analysis/evidence`} hrefLabel="See every source">
+    <Card title="The evidence behind this" icon={BookOpenCheck} href={caseHref(caseId, "/analysis/evidence")} hrefLabel="See every source">
       {claims.length ? (
         <>
           <p>
@@ -159,7 +160,7 @@ export function ReportCard({ caseId }: { caseId: string }) {
   return (
     <Card title="Your report" icon={FileText}>
       <p>A clear, written summary you can read here and take to your appointment.</p>
-      <Link href={`/cases/${caseId}/report`} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>
+      <Link href={caseHref(caseId, "/report")} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>
         Read my report <ArrowRight aria-hidden data-icon="inline-end" />
       </Link>
     </Card>
@@ -174,7 +175,7 @@ export function QuestionsCard({ caseId }: { caseId: string }) {
   const first = all.filter((q) => q.priority === 1);
   const shown = (first.length ? first : all).slice(0, 3);
   return (
-    <Card title="Questions worth asking" icon={Files} href={`/cases/${caseId}/questions`} hrefLabel="See all questions">
+    <Card title="Questions worth asking" icon={Files} href={caseHref(caseId, "/questions")} hrefLabel="See all questions">
       {shown.length ? (
         <>
           <p className="text-sm text-muted-foreground">
@@ -199,7 +200,7 @@ export function SecondOpinionCard({ caseId }: { caseId: string }) {
   const rows = comparison.data?.rows ?? [];
   const differs = rows.filter((r) => r.relationship === "differs" || r.relationship === "changed" || r.relationship === "unresolved").length;
   return (
-    <Card title="Second opinion" icon={Scale} href={`/cases/${caseId}/second-opinion`} hrefLabel={state === "ready" ? "See the comparison" : "Add a second opinion"}>
+    <Card title="Second opinion" icon={Scale} href={caseHref(caseId, "/second-opinion")} hrefLabel={state === "ready" ? "See the comparison" : "Add a second opinion"}>
       {state === "none" && <p>Saw another doctor? Add their note and I’ll show where the two opinions agree and where they differ.</p>}
       {state === "processing" && <p role="status">Comparing the two opinions… this takes a moment.</p>}
       {state === "ready" && (
@@ -219,7 +220,7 @@ export function SpecialistsCard({ caseId }: { caseId: string }) {
   const reports = perspectives.data?.reports ?? [];
   const incomplete = reports.filter((r) => r.status !== "complete").length;
   return (
-    <Card title="Specialist viewpoints" icon={Files} href={`/cases/${caseId}/analysis/perspectives`} hrefLabel="Read each viewpoint">
+    <Card title="Specialist viewpoints" icon={Files} href={caseHref(caseId, "/analysis/perspectives")} hrefLabel="Read each viewpoint">
       {reports.length ? (
         <>
           <p>
@@ -269,7 +270,7 @@ export function ReviewerCard({ caseId }: { caseId: string }) {
     gaps ? plural(gaps, "gap", "gaps") + " in the records" : null,
   ].filter((x): x is string => x !== null);
   return (
-    <Card title="Putting it together" icon={Scale} href={`/cases/${caseId}/analysis/summary`} hrefLabel="See the full summary">
+    <Card title="Putting it together" icon={Scale} href={caseHref(caseId, "/analysis/summary")} hrefLabel="See the full summary">
       {items.length ? (
         <>
           <p>

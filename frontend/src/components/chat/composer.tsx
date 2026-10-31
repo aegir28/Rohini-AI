@@ -2,10 +2,12 @@
 
 import { useEffect, useId, useRef } from "react";
 import { ArrowUp, Paperclip, X } from "lucide-react";
+import { CameraCapture } from "@/components/case/camera-capture";
 import { FileKindIcon } from "@/components/medical/file-kind-icon";
 import { fileKind, rememberPreview } from "@/lib/file-kind";
 import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } from "@/components/case/documents";
-import { t } from "@/i18n";
+import { useUiLang } from "@/features/family/language";
+import { ta } from "@/i18n/app-text";
 import { cn } from "@/lib/utils";
 
 interface ComposerProps {
@@ -49,6 +51,7 @@ export function Composer({
   autoFocus,
 }: ComposerProps) {
   const ids = { hint: useId(), err: useId(), file: useId() };
+  const lang = useUiLang();
   const area = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -76,10 +79,10 @@ export function Composer({
       )}
       <form
         onSubmit={(e) => { e.preventDefault(); submit(); }}
-        className="rounded-[1.75rem] border border-border bg-card-raised p-2 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary"
+        className="rounded-[20px] border border-border-strong bg-card p-2 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary"
       >
         {files.length > 0 && (
-          <ul aria-label="Attached reports" className="flex flex-wrap gap-2 px-2 pb-1 pt-1">
+          <ul aria-label={ta("composer.files", {}, lang)} className="flex flex-wrap gap-2 px-2 pb-1 pt-1">
             {files.map((f, i) => (
               <li
                 key={`${f.name}-${i}`}
@@ -96,10 +99,10 @@ export function Composer({
                   <button
                     type="button"
                     onClick={() => onRemoveFile(i)}
-                    aria-label={`Remove ${f.name}`}
-                    className="grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                    aria-label={ta("composer.removeFile", { name: f.name }, lang)}
+                    className="relative grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground after:absolute after:left-1/2 after:top-1/2 after:size-12 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
                   >
-                    <X aria-hidden className="size-3.5" />
+                    <X aria-hidden className="size-4" />
                   </button>
                 )}
               </li>
@@ -123,12 +126,12 @@ export function Composer({
               submit();
             }
           }}
-          className="block max-h-52 min-h-12 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground disabled:opacity-60 sm:text-lg"
+          className="block max-h-52 min-h-12 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground disabled:opacity-60"
         />
         <p id={ids.hint} className="sr-only">Press Enter to send. Press Shift and Enter for a new line.</p>
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           {onFiles ? (
-            <>
+            <div className="flex items-center gap-1">
               <input
                 ref={picker}
                 type="file"
@@ -152,19 +155,20 @@ export function Composer({
                 disabled={disabled || busy}
                 onClick={() => picker.current?.click()}
                 aria-label={`Attach reports or medical photos. ${ACCEPT_HINT}, up to ${MAX_FILE_MB} MB each`}
-                className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+                className="inline-flex h-12 items-center gap-2 rounded-full px-3 text-base font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
               >
                 <Paperclip aria-hidden className="size-5" />
-                <span className="hidden sm:inline">Attach reports or photos</span>
+                <span>{ta("new.attach", {}, lang)}</span>
               </button>
-            </>
+              <CameraCapture compact disabled={disabled || busy} onFiles={onFiles} />
+            </div>
           ) : <span />}
           <button
             type="submit"
             disabled={!canSend}
-            aria-label="Send"
+            aria-label={ta("composer.send", {}, lang)}
             className={cn(
-              "grid size-10 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              "grid size-12 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               canSend ? "bg-primary text-primary-foreground hover:bg-primary/85" : "bg-secondary text-muted-foreground",
             )}
           >
@@ -172,7 +176,6 @@ export function Composer({
           </button>
         </div>
       </form>
-      <p className="px-3 text-center text-[0.7rem] leading-snug text-muted-foreground sm:hidden">{t("disclaimer.short")}</p>
     </div>
   );
 }
