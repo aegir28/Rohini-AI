@@ -5,7 +5,7 @@ name: backend-image
 # no secret is read, and the container is never started with credentials: it only runs the tool version checks.
 
 on:
-  push:
+  pull_request:
     branches: [develop]
     paths:
       - "backend/Dockerfile"
@@ -16,20 +16,15 @@ on:
       - "workflows/**"
       - "registry/**"
       - ".github/workflows/backend-image.yml"
-  pull_request:
-    paths:
-      - "backend/Dockerfile"
-      - "backend/pyproject.toml"
-      - "backend/uv.lock"
-      - "backend/README.md"
-      - "backend/app/**"
-      - "workflows/**"
-      - "registry/**"
-      - ".github/workflows/backend-image.yml"
+  # Not on every push to develop: the pull request already ran this on the same code. A weekly run keeps develop (and
+  # the dependency caches that pull requests start from) honest, and it can be started by hand.
+  schedule:
+    - cron: "53 2 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true   # a newer push to the same branch makes the older run pointless
 
 permissions:
   contents: read

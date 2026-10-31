@@ -1,7 +1,11 @@
 # Security scans
 
-Workflow `security-scans` (PRs, `develop`, weekly): `pip-audit` on the locked backend dependencies, `npm audit` on the
-frontend production dependencies, `gitleaks` over the full git history. `trivy` on the backend image is not added yet.
+Two workflows. `security-scans` (every PR into `develop`, every push to `develop`, weekly): `gitleaks` over the full git
+history. `dependency-audits` (a PR into `develop` or a push to `develop` that changes `backend/pyproject.toml`,
+`backend/uv.lock`, `frontend/package.json` or `frontend/package-lock.json`; weekly; by hand): `pip-audit` on the locked
+backend dependencies and `npm audit` on the frontend production dependencies. The audits read only the lockfiles, so they
+are skipped when nothing they read changed; the weekly run catches advisories published later. `trivy` on the backend image
+is not added yet.
 
 ## Known and accepted (as of this change)
 `npm audit fix` applied (updated `@modelcontextprotocol/sdk`). Still open, 8 high + 1 moderate, none critical:
