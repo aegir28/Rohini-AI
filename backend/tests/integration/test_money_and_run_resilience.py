@@ -55,7 +55,7 @@ def starter_for(
 async def test_the_same_webhook_three_times_adds_the_credits_once(shop: Shop, make_user: MakeUser) -> None:
     user = await make_user()
     order = await shop.order(user, "pack_5")
-    raw = webhook_body("payment.captured", order["order_id"], "pay_replay_0001", order["amount_paise"])
+    raw = webhook_body("payment.captured", order["order_id"], "pay_replay_0001", order["amount_minor"])
     headers = {"X-Razorpay-Signature": sign(raw)}
     for _ in range(3):
         r = await shop.client.post("/api/v1/payments/razorpay/webhook", content=raw, headers=headers)
@@ -68,7 +68,7 @@ async def test_the_same_webhook_arriving_at_once_adds_the_credits_once(
 ) -> None:
     user = await make_user()
     order = await shop.order(user, "pack_5")
-    raw = webhook_body("payment.captured", order["order_id"], "pay_race_0001", order["amount_paise"])
+    raw = webhook_body("payment.captured", order["order_id"], "pay_race_0001", order["amount_minor"])
     headers = {"X-Razorpay-Signature": sign(raw)}
     rs = await asyncio.gather(
         *(
@@ -91,7 +91,7 @@ async def test_a_double_clicked_confirmation_and_the_webhook_together_add_once(
         "razorpay_payment_id": pay,
         "razorpay_signature": checkout_signature(order["order_id"], pay),
     }
-    raw = webhook_body("payment.captured", order["order_id"], pay, order["amount_paise"])
+    raw = webhook_body("payment.captured", order["order_id"], pay, order["amount_minor"])
     calls = [
         shop.client.post("/api/v1/credits/confirm", json=confirm, headers=shop.h(user)),
         shop.client.post("/api/v1/credits/confirm", json=confirm, headers=shop.h(user)),

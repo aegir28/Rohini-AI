@@ -44,7 +44,7 @@ export default function DeleteAccountPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>your cases, reports and chat messages</li>
           <li>the documents and photos you uploaded</li>
-          <li>your family members, notes and credits</li>
+          <li>your family members, notes and reports</li>
           <li>your sign-in</li>
         </ul>
         <p className="font-medium">This cannot be undone. We cannot bring any of it back.</p>

@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const state = vi.hoisted(() => ({ data: undefined as unknown }));
+
+vi.mock("@/features/credits/hooks", async () => {
+  const actual = await vi.importActual<typeof import("@/features/credits/hooks")>("@/features/credits/hooks");
+  return { ...actual, useCredits: () => ({ data: state.data, status: "success" }) };
+});
+vi.mock("@/features/family/language", () => ({ useUiLang: () => "en" }));
+
+import { CreditsSheet } from "@/components/credits/credits-info-dialog";
+import { openBuyCredits } from "@/features/credits/hooks";
+
+const PACKS = [
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
+  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
+  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 149900, USD: 7999 } },
+];
+
+beforeEach(() => {
+  vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({ timeZone: "Asia/Kolkata" } as Intl.ResolvedDateTimeFormatOptions);
+  try {
+    window.localStorage.removeItem("jenny:currency");
+  } catch {
+    /* no storage here */
+  }
+  state.data = { balance: 0, canBuy: true, packs: PACKS, recent: [] };
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+const open = async () => {
+  render(<CreditsSheet />);
+  await act(async () => openBuyCredits());
+  return await screen.findByTestId("credits-sheet");
+};
+
+describe("the phone app's reports sheet (information only)", () => {
+  it("shows the balance and the four plans with their prices", async () => {
+    const sheet = within(await open());
+    expect(sheet.getByText("No reports left")).toBeTruthy();
+    expect(sheet.getAllByRole("article")).toHaveLength(4);
+    for (const price of ["₹0", "₹99", "₹449", "₹1,499"]) expect(sheet.getByText(price)).toBeTruthy();
+    expect(sheet.getByText("Most popular")).toBeTruthy();
+  });
+
+  it("has no Buy button, no payment text and no link that sends anyone to pay elsewhere", async () => {
+    const sheetEl = await open();
+    const sheet = within(sheetEl);
+    expect(sheet.queryAllByRole("button", { name: /buy/i })).toHaveLength(0);
+    expect(sheet.queryAllByRole("link")).toHaveLength(0);
+    expect(sheetEl.querySelector("a[href]")).toBeNull();
+    expect(sheetEl.textContent).not.toMatch(/(razorpay|upi|netbanking|checkout)|pay now|credit/i);
+    // the only buttons are Change currency, the (disabled) Free "Included", and the two ways to close the sheet
+    const names = sheet.getAllByRole("button").map((b) => b.textContent);
+    expect(names.sort()).toEqual(["Change currency", "Close", "Close", "Included"].sort());
+  });
+
+  it("shows the balance as a plain count when reports are left", async () => {
+    state.data = { balance: 3, canBuy: true, packs: PACKS, recent: [] };
+    expect(within(await open()).getByText("3 reports left")).toBeTruthy();
+  });
+
+  it("copes with no plans loaded yet", async () => {
+    state.data = undefined;
+    const sheet = within(await open());
+    expect(sheet.queryAllByRole("article")).toHaveLength(0);
+    expect(sheet.getAllByRole("button", { name: "Close" }).length).toBeGreaterThan(0);
+  });
+});
+
+describe("which screen each build mounts", () => {
+  const shell = readFileSync(join(process.cwd(), "src/components/layout/app-shell.tsx"), "utf8");
+
+  it("the app build and any build with the buy flag off mount the information sheet, not the buying window", () => {
+    expect(shell).toMatch(/NEXT_PUBLIC_TARGET === "app" \|\| process\.env\.NEXT_PUBLIC_BUY_CREDITS === "false"\s*\n?\s*\? \(\) => null/);
+    expect(shell).toMatch(/NEXT_PUBLIC_TARGET === "app" \|\| process\.env\.NEXT_PUBLIC_BUY_CREDITS === "false" \? <CreditsSheet \/> : <BuyCreditsDialog \/>/);
+  });
+});

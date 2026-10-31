@@ -192,8 +192,8 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     async getCredits() {
       return decodeCredits(await client.request("GET", "/credits"));
     },
-    async createCreditOrder(packId) {
-      return decodeCreditOrder(await client.request("POST", "/credits/orders", { body: { pack_id: packId } }));
+    async createCreditOrder(packId, currency) {
+      return decodeCreditOrder(await client.request("POST", "/credits/orders", { body: { pack_id: packId, currency } }));
     },
     async confirmCreditPayment(proof) {
       return decodeCreditPaid(await client.request("POST", "/credits/confirm", { body: encodePaymentProof(proof) }));

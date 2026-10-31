@@ -8,8 +8,8 @@ const Reason = z.enum(["signup", "purchase", "analysis", "refund", "admin_grant"
 const PackWire = z.strictObject({
   id: z.string(),
   credits: z.number().int(),
-  price_paise: z.number().int(),
   label: z.string(),
+  prices: z.strictObject({ INR: z.number().int(), USD: z.number().int() }),
 });
 
 const SummaryWire = z.strictObject({
@@ -22,8 +22,8 @@ const SummaryWire = z.strictObject({
 const OrderWire = z.strictObject({
   order_id: z.string(),
   key_id: z.string(),
-  amount_paise: z.number().int(),
-  currency: z.string(),
+  amount_minor: z.number().int(),
+  currency: z.enum(["INR", "USD"]),
   quantity: z.number().int(),
 });
 
@@ -34,14 +34,14 @@ export function decodeCredits(wire: unknown): CreditsSummary {
   return CreditsSummarySchema.parse({
     balance: w.balance,
     canBuy: w.can_buy,
-    packs: w.packs.map((p) => ({ id: p.id, credits: p.credits, pricePaise: p.price_paise, label: p.label })),
+    packs: w.packs.map((p) => ({ id: p.id, credits: p.credits, label: p.label, prices: p.prices })),
     recent: w.recent.map((r) => ({ delta: r.delta, reason: r.reason, createdAt: r.created_at })),
   });
 }
 
 export function decodeCreditOrder(wire: unknown): CreditOrder {
   const w = OrderWire.parse(wire);
-  return CreditOrderSchema.parse({ orderId: w.order_id, keyId: w.key_id, amountPaise: w.amount_paise, currency: w.currency, quantity: w.quantity });
+  return CreditOrderSchema.parse({ orderId: w.order_id, keyId: w.key_id, amountMinor: w.amount_minor, currency: w.currency, quantity: w.quantity });
 }
 
 export function decodeCreditPaid(wire: unknown): CreditPaid {

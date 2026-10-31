@@ -27,6 +27,7 @@ from app.schemas.credits import (
     NewOrder,
     OrderOut,
     PackOut,
+    PackPrices,
     Paid,
 )
 from app.schemas.errors import ErrorCode
@@ -64,12 +65,13 @@ class CreditService:
     async def summary(self, user: CurrentUser) -> CreditsSummary:
         balance = await self._ledger.balance(user.user_id)
         history = await self._ledger.history(user.user_id, 10)
-        packs = await self._ledger.packs() if self.can_buy else []
+        packs = await self._ledger.packs()
         return CreditsSummary(
             balance=max(0, balance),
             can_buy=self.can_buy,
             packs=[
-                PackOut(id=p.id, credits=p.credits, price_paise=p.price_paise, label=p.label) for p in packs
+                PackOut(id=p.id, credits=p.credits, label=p.label, prices=PackPrices(**p.prices))
+                for p in packs
             ],
             recent=[
                 CreditEntry(
@@ -87,13 +89,16 @@ class CreditService:
         pack = next((p for p in await self._ledger.packs() if p.id == body.pack_id), None)
         if pack is None:
             raise AppError(ErrorCode.VALIDATION_ERROR, "That option is not available.", status_code=422)
-        order_id = await self._orders.create_order(pack.price_paise, f"jenny-{uuid.uuid4().hex[:24]}")
-        await self._ledger.create_pack_order(user.user_id, order_id, pack)
+        amount = pack.price(body.currency)  # the pack's own fixed price in the chosen currency
+        if amount is None:
+            raise AppError(ErrorCode.VALIDATION_ERROR, "That option is not available.", status_code=422)
+        order_id = await self._orders.create_order(amount, body.currency, f"jenny-{uuid.uuid4().hex[:24]}")
+        await self._ledger.create_pack_order(user.user_id, order_id, pack, body.currency)
         return OrderOut(
             order_id=order_id,
             key_id=self._key_id,
-            amount_paise=pack.price_paise,
-            currency="INR",
+            amount_minor=amount,
+            currency=body.currency,
             quantity=pack.credits,
         )
 
@@ -117,7 +122,7 @@ class CreditService:
             logger.info("payment_not_captured status=%s", payment.status)
             raise invalid
         paid = await self._ledger.mark_paid(
-            body.razorpay_order_id, body.razorpay_payment_id, payment.amount_paise
+            body.razorpay_order_id, body.razorpay_payment_id, payment.amount_minor, payment.currency
         )
         if paid is None:
             raise invalid
@@ -146,20 +151,28 @@ class CreditService:
         payload = event.get("payload") or {}
         entity = (payload.get("payment") or {}).get("entity") or {}
         raw_order, raw_payment, amount = entity.get("order_id"), entity.get("id"), entity.get("amount")
+        raw_currency = entity.get("currency")
         order_id = raw_order if isinstance(raw_order, str) else None
         payment_id = raw_payment if isinstance(raw_payment, str) else None
+        currency = raw_currency if isinstance(raw_currency, str) else None
         if kind in ("payment.captured", "order.paid"):
-            if order_id and payment_id and isinstance(amount, int):
+            if order_id and payment_id and currency and isinstance(amount, int):
                 try:
                     # an unknown order is ignored (mark_paid answers None)
-                    await self._ledger.mark_paid(order_id, payment_id, amount)
+                    await self._ledger.mark_paid(order_id, payment_id, amount, currency)
                 except AppError:
-                    logger.warning("webhook_amount_mismatch")
+                    logger.warning("webhook_payment_mismatch")  # wrong amount or currency: nothing is added
         elif kind == "refund.processed":
             refund = (payload.get("refund") or {}).get("entity") or {}
             refund_id, refunded = refund.get("id"), refund.get("amount")
-            if order_id and isinstance(refund_id, str) and isinstance(refunded, int) and refunded > 0:
-                await self._ledger.refund_order(order_id, refund_id, refunded)
+            if (
+                order_id
+                and currency
+                and isinstance(refund_id, str)
+                and isinstance(refunded, int)
+                and refunded > 0
+            ):
+                await self._ledger.refund_order(order_id, refund_id, refunded, currency)
         # payment.failed: nothing to add or take; the notice is only recorded below.
         key = event_id or "body:" + hashlib.sha256(raw_body).hexdigest()[:48]
         await self._ledger.record_event(key, str(kind), order_id, payment_id)

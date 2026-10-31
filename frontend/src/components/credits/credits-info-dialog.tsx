@@ -3,33 +3,50 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useCurrency } from "@/features/credits/currency";
 import { onOpenBuyCredits, useCredits } from "@/features/credits/hooks";
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { creditsLabel, tcr } from "@/i18n/credits-text";
+import { PlanCards } from "./plan-cards";
 
 /**
- * The phone app's credits sheet. It opens from the drawer, and when a review needs a credit and there is none. It shows
- * the balance and, when the balance is empty, that the case is saved. The app sells nothing inside itself (Google Play
- * Billing replaces the website's payment window before release), so there is no price and no payment here.
+ * The phone app's reports sheet. It opens from the drawer, and when a review needs a report and there is none. It shows
+ * the balance and the plans for information only: the app sells nothing inside itself (Google Play Billing replaces the
+ * website's payment window before release), so there is no Buy button, no payment and no link that sends the person to
+ * pay somewhere else.
  */
 export function CreditsSheet() {
   const lang = useUiLang();
   const credits = useCredits();
+  const [currency, changeCurrency] = useCurrency(lang);
   const [open, setOpen] = useState(false);
   useEffect(() => onOpenBuyCredits(() => setOpen(true)), []);
   const balance = credits.data?.balance;
   const out = balance !== undefined && balance <= 0;
+  const packs = credits.data?.packs ?? [];
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="bottom" className="mx-auto max-w-lg gap-0 p-0" data-testid="credits-sheet">
+      <SheetContent side="bottom" className="mx-auto max-h-[90vh] max-w-lg gap-0 overflow-y-auto p-0" data-testid="credits-sheet">
         <SheetHeader className="space-y-1 p-5 pr-14">
           <SheetTitle className="text-2xl">{balance === undefined ? tcr("credits.soon.title", {}, lang) : creditsLabel(balance, lang)}</SheetTitle>
           <SheetDescription className="text-base text-foreground">
             {out ? ta("state.noCredits", {}, lang) : tcr("credits.soon.title", {}, lang)}
           </SheetDescription>
         </SheetHeader>
-        <p className="px-5 text-base text-muted-foreground">{tcr("credits.soon.explain", {}, lang)}</p>
+        {packs.length > 0 && (
+          <div className="space-y-3 px-5 pb-2">
+            <p className="text-sm text-muted-foreground">
+              {tcr("plan.currency.line", { name: tcr(`plan.currency.${currency}`, {}, lang) }, lang)}
+              {" · "}
+              <button type="button" onClick={changeCurrency} className="text-foreground underline underline-offset-4">
+                {tcr("plan.currency.change", {}, lang)}
+              </button>
+            </p>
+            <PlanCards packs={packs} currency={currency} lang={lang} />
+          </div>
+        )}
+        <p className="px-5 pt-2 text-base text-muted-foreground">{tcr("credits.soon.explain", {}, lang)}</p>
         <div className="p-5">
           <Button size="lg" className="h-12 w-full rounded-full" onClick={() => setOpen(false)}>
             {tcr("credits.close", {}, lang)}

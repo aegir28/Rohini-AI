@@ -21,8 +21,8 @@ function setup(handler: (method: string, path: string, body: unknown) => Respons
 }
 
 const packs = [
-  { id: "pack_1", credits: 1, price_paise: 5000, label: "1 credit" },
-  { id: "pack_5", credits: 5, price_paise: 22500, label: "5 credits" },
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
+  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
 ];
 
 describe("credits over HTTP", () => {
@@ -34,8 +34,8 @@ describe("credits over HTTP", () => {
       balance: 1,
       canBuy: true,
       packs: [
-        { id: "pack_1", credits: 1, pricePaise: 5000, label: "1 credit" },
-        { id: "pack_5", credits: 5, pricePaise: 22500, label: "5 credits" },
+        { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
+        { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
       ],
       recent: [{ delta: 1, reason: "signup", createdAt: "2026-10-19T10:00:00Z" }],
     });
@@ -58,24 +58,43 @@ describe("credits over HTTP", () => {
     await expect(odd.api.getCredits()).rejects.toThrow();
   });
 
+  it("rejects a pack priced in only one currency or in a third one", async () => {
+    const one = setup(() => json(200, { balance: 1, can_buy: true, packs: [{ ...packs[0], prices: { INR: 9900 } }], recent: [] }));
+    await expect(one.api.getCredits()).rejects.toThrow();
+    const three = setup(() => json(200, { balance: 1, can_buy: true, packs: [{ ...packs[0], prices: { INR: 9900, USD: 699, EUR: 600 } }], recent: [] }));
+    await expect(three.api.getCredits()).rejects.toThrow();
+  });
+
   it("never lets a negative balance through", async () => {
     const { api } = setup(() => json(200, { balance: -5, can_buy: true, packs, recent: [] }));
     await expect(api.getCredits()).rejects.toThrow();
   });
 
-  it("creates an order for a pack id (never an amount) and sends the proof back in the server's names", async () => {
+  it.each([
+    ["INR", 44900],
+    ["USD", 2499],
+  ] as const)("creates an order for a plan id and a currency (never an amount) in %s", async (currency, amount) => {
     const { api, calls } = setup((_m, path) =>
       path === "/credits/orders"
-        ? json(201, { order_id: "order_A1", key_id: "rzp_test_x", amount_paise: 22500, currency: "INR", quantity: 5 })
+        ? json(201, { order_id: "order_A1", key_id: "rzp_test_x", amount_minor: amount, currency, quantity: 5 })
         : json(200, { balance: 6, added: 5 }),
     );
-    const order = await api.createCreditOrder("pack_5");
-    expect(order).toEqual({ orderId: "order_A1", keyId: "rzp_test_x", amountPaise: 22500, currency: "INR", quantity: 5 });
-    expect(calls[0]).toMatchObject({ method: "POST", path: "/credits/orders", body: { pack_id: "pack_5" } });
-    expect(Object.keys(calls[0].body as object)).toEqual(["pack_id"]);
+    const order = await api.createCreditOrder("pack_5", currency);
+    expect(order).toEqual({ orderId: "order_A1", keyId: "rzp_test_x", amountMinor: amount, currency, quantity: 5 });
+    expect(calls[0]).toMatchObject({ method: "POST", path: "/credits/orders", body: { pack_id: "pack_5", currency } });
+    expect(Object.keys(calls[0].body as object).sort()).toEqual(["currency", "pack_id"]);
+  });
+
+  it("rejects an order in a currency the contract does not have", async () => {
+    const { api } = setup(() => json(201, { order_id: "order_A1", key_id: "rzp_test_x", amount_minor: 600, currency: "EUR", quantity: 1 }));
+    await expect(api.createCreditOrder("pack_1", "USD")).rejects.toThrow();
+  });
+
+  it("sends the payment proof back in the server's names", async () => {
+    const { api, calls } = setup(() => json(200, { balance: 6, added: 5 }));
     const paid = await api.confirmCreditPayment({ razorpayOrderId: "order_A1", razorpayPaymentId: "pay_B2", razorpaySignature: "ab12" });
     expect(paid).toEqual({ balance: 6, added: 5 });
-    expect(calls[1]).toMatchObject({
+    expect(calls[0]).toMatchObject({
       path: "/credits/confirm",
       body: { razorpay_order_id: "order_A1", razorpay_payment_id: "pay_B2", razorpay_signature: "ab12" },
     });

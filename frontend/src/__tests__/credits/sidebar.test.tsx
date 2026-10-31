@@ -28,16 +28,16 @@ import { Sidebar } from "@/components/layout/sidebar";
 afterEach(cleanup);
 
 describe("the left pane", () => {
-  it("has a new chat, the history with the open one marked, credits and settings", () => {
+  it("has a new chat, the history with the open one marked, reports left and settings", () => {
     render(<Sidebar />);
     expect(screen.getByRole("link", { name: "New case" }).getAttribute("href")).toBe("/home");
     expect(screen.getByRole("link", { name: /Knee pain/ }).getAttribute("href")).toBe("/cases/c1");
     expect(screen.getByRole("link", { name: /Blood sugar report/ }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: /Settings/ }).getAttribute("href")).toBe("/profile");
-    expect(screen.getByTestId("credits-button").textContent).toContain("1 credit");
+    expect(screen.getByTestId("credits-button").textContent).toContain("1 report left");
   });
 
-  it("opens the add-credits window from the credits button, and closes the drawer", async () => {
+  it("opens the plans window from the reports button, and closes the drawer", async () => {
     const onNavigate = vi.fn();
     render(<Sidebar onNavigate={onNavigate} />);
     await userEvent.setup().click(screen.getByTestId("credits-button"));
@@ -45,10 +45,10 @@ describe("the left pane", () => {
     expect(onNavigate).toHaveBeenCalled();
   });
 
-  it("says plainly when there are no credits", () => {
+  it("says plainly when there are no reports left", () => {
     state.balance = 0;
     render(<Sidebar />);
-    expect(screen.getByTestId("credits-button").textContent).toContain("No credits");
+    expect(screen.getByTestId("credits-button").textContent).toContain("No reports left");
     state.balance = 1;
   });
 });

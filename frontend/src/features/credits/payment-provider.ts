@@ -7,14 +7,19 @@
  */
 export type PurchaseResult =
   | { status: "paid"; added: number }
+  | { status: "currency_unavailable" } // the payment provider cannot take this currency right now
   | { status: "closed" } // the person closed the provider's window without paying
   | { status: "failed" }
   | { status: "pending" } // paid, but not confirmed yet; the provider's own notice may still add the credits
   | { status: "unavailable" };
 
+import type { Currency } from "./currency";
+
 export interface PurchaseRequest {
   /** One of the packs the server lists (its price is set on the server, never here). */
   packId: string;
+  /** The currency the person chose; the plan's own fixed price in it is charged. */
+  currency: Currency;
   email?: string;
   /** Called with true when the provider opens its own window (hide ours), false when it closes. */
   onExternalWindow?: (open: boolean) => void;

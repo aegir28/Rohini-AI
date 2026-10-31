@@ -700,12 +700,18 @@ export const ErrorEnvelopeSchema = z.object({
   }),
 });
 
-/** One credit pack on sale. Prices come from the server (credit_settings), never from the app. */
+/** The currencies reports are sold in. */
+export const CreditCurrencySchema = z.enum(["INR", "USD"]);
+
+/**
+ * One plan on sale: how many reports (`credits` in code) and its own fixed price in each currency, in minor units (paise,
+ * cents). Prices come from the server (credit_settings), never from the app, and are never converted by a rate.
+ */
 export const CreditPackSchema = z.object({
   id: z.string().min(1),
   credits: z.number().int().min(1),
-  pricePaise: z.number().int().min(1),
   label: z.string().min(1),
+  prices: z.object({ INR: z.number().int().min(1), USD: z.number().int().min(1) }),
 });
 
 /**
@@ -730,8 +736,8 @@ export const CreditsSummarySchema = z.object({
 export const CreditOrderSchema = z.object({
   orderId: z.string().min(1),
   keyId: z.string().min(1),
-  amountPaise: z.number().int().min(1),
-  currency: z.literal("INR"),
+  amountMinor: z.number().int().min(1),
+  currency: CreditCurrencySchema,
   quantity: z.number().int().min(1),
 });
 

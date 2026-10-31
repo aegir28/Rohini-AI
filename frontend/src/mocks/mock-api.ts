@@ -301,7 +301,16 @@ export const mockApi: AdvisorApi = {
   // Offline developer mode has no payments: one credit, and buying is switched off.
   async getCredits() {
     await delay();
-    return { balance: 1, canBuy: false, packs: [], recent: [] };
+    return {
+      balance: 1,
+      canBuy: true,
+      packs: [
+        { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
+        { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
+        { id: "pack_20", credits: 20, label: "Care", prices: { INR: 149900, USD: 7999 } },
+      ],
+      recent: [],
+    };
   },
 
   async createCreditOrder() {

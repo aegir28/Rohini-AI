@@ -4,6 +4,7 @@ import type {
   CaseOverview,
   CaseSummary,
   Comparison,
+  CreditCurrency,
   CreditOrder,
   CreditPaid,
   CreditPaymentProof,
@@ -208,8 +209,8 @@ export interface AdvisorApi {
   askAboutCase(caseId: string, message: string, language?: ReportLanguage): Promise<ChatHistory>;
   /** GET /credits: how many credits the person has, the packs on sale, and whether buying is available. */
   getCredits(): Promise<CreditsSummary>;
-  /** POST /credits/orders: start buying one pack (the server sets the price); resolves with what the payment window needs. */
-  createCreditOrder(packId: string): Promise<CreditOrder>;
+  /** POST /credits/orders: start buying one plan in a currency (the server sets the price); resolves with what the payment window needs. */
+  createCreditOrder(packId: string, currency: CreditCurrency): Promise<CreditOrder>;
   /** POST /credits/confirm: after the payment window, prove the payment so the credits are added (once). */
   confirmCreditPayment(proof: CreditPaymentProof): Promise<CreditPaid>;
   /** GET /people: the owner and the family members the account looks after. */
