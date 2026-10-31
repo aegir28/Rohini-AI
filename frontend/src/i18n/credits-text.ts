@@ -16,8 +16,12 @@ export const CREDITS: Record<string, Entry> = {
     hi: "एक क्रेडिट से आपके केस का एक विश्लेषण होता है। अगर विश्लेषण पूरा न हो तो क्रेडिट वापस मिल जाता है।",
     hinglish: "Ek credit se aapke case ka ek analysis hota hai. Agar analysis poora na ho to credit wapas mil jaata hai.",
   },
-  "credits.price": { en: "₹{price} per credit", hi: "₹{price} प्रति क्रेडिट", hinglish: "₹{price} per credit" },
-  "credits.quantity": { en: "How many credits?", hi: "कितने क्रेडिट?", hinglish: "Kitne credits?" },
+  "credits.choose": { en: "Choose a pack", hi: "एक पैक चुनें", hinglish: "Ek pack chunein" },
+  "credits.addToContinue": {
+    en: "Add credits to continue.",
+    hi: "जारी रखने के लिए क्रेडिट जोड़ें।",
+    hinglish: "Jaari rakhne ke liye credits jodein.",
+  },
   "credits.total": { en: "Total: ₹{total}", hi: "कुल: ₹{total}", hinglish: "Total: ₹{total}" },
   "credits.pay": { en: "Pay ₹{total}", hi: "₹{total} चुकाएँ", hinglish: "₹{total} chukayein" },
   "credits.paying": { en: "Opening the payment window…", hi: "भुगतान विंडो खुल रही है…", hinglish: "Payment window khul rahi hai…" },
@@ -49,8 +53,6 @@ export const CREDITS: Record<string, Entry> = {
     hinglish: "Aapke paas koi credit nahin bacha. Naya analysis shuru karne ke liye credit jodein.",
   },
   "credits.close": { en: "Close", hi: "बंद करें", hinglish: "Band karein" },
-  "credits.minus": { en: "Fewer", hi: "कम", hinglish: "Kam" },
-  "credits.plus": { en: "More", hi: "ज़्यादा", hinglish: "Zyada" },
 };
 
 export function tcr(key: string, vars: Record<string, string | number> = {}, lang: Lang = "en"): string {

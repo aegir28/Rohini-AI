@@ -146,7 +146,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
       {
         heading: "Credits, pricing and refunds",
         paragraphs: [
-          "Each account starts with 1 free credit. One credit pays for one analysis of a case. More credits can be bought at ₹50 each, paid through Razorpay.",
+          "Each account starts with 1 free credit. One credit pays for one analysis of a case. More credits can be bought in packs, paid through Razorpay. The price is shown before you pay.",
           "If an analysis does not finish, the credit for it is returned automatically. Credits are not money and cannot be withdrawn.",
           "Taxes and invoicing details will be shown here once the business owner has confirmed them.",
         ],
@@ -162,7 +162,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
         heading: "Common questions",
         paragraphs: [
           "Is this a doctor? No. It helps you prepare for one.",
-          "Does it cost anything? Every account starts with 1 free credit. One credit pays for one analysis, and more can be bought at ₹50 each.",
+          "Does it cost anything? Every account starts with 1 free credit. One credit pays for one analysis, and more can be bought in packs; the price is shown before you pay.",
           "What if a document cannot be read? The report says which one, and asks for a clearer copy. It does not guess.",
           "Does it prescribe? No. It never tells you to start, stop or change a medicine.",
           "Is the report always right? No. Please check it with a qualified doctor.",

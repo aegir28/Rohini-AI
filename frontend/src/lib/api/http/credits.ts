@@ -5,11 +5,17 @@ import type { CreditOrder, CreditPaid, CreditPaymentProof, CreditsSummary } from
 /** Wire <-> domain for /credits. The wire is snake_case and STRICT; optional means ABSENT, never null. */
 const Reason = z.enum(["signup", "purchase", "analysis", "refund", "admin_grant", "admin_adjust"]);
 
+const PackWire = z.strictObject({
+  id: z.string(),
+  credits: z.number().int(),
+  price_paise: z.number().int(),
+  label: z.string(),
+});
+
 const SummaryWire = z.strictObject({
   balance: z.number().int(),
-  price_inr: z.number().int(),
-  max_per_order: z.number().int(),
   can_buy: z.boolean(),
+  packs: z.array(PackWire).default([]),
   recent: z.array(z.strictObject({ delta: z.number().int(), reason: Reason, created_at: z.string() })),
 });
 
@@ -27,9 +33,8 @@ export function decodeCredits(wire: unknown): CreditsSummary {
   const w = SummaryWire.parse(wire);
   return CreditsSummarySchema.parse({
     balance: w.balance,
-    priceInr: w.price_inr,
-    maxPerOrder: w.max_per_order,
     canBuy: w.can_buy,
+    packs: w.packs.map((p) => ({ id: p.id, credits: p.credits, pricePaise: p.price_paise, label: p.label })),
     recent: w.recent.map((r) => ({ delta: r.delta, reason: r.reason, createdAt: r.created_at })),
   });
 }

@@ -6,6 +6,7 @@ import { CreditCard, Settings, SquarePen } from "lucide-react";
 import { caseTitle } from "@/components/case/case-row";
 import { LoadingState } from "@/components/medical/states";
 import { useCases } from "@/features/case/hooks";
+import { buyCreditsEnabled } from "@/features/credits/buy-flag";
 import { openBuyCredits, useCredits } from "@/features/credits/hooks";
 import { useUiLang } from "@/features/family/language";
 import { creditsLabel, tcr } from "@/i18n/credits-text";
@@ -68,13 +69,22 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="space-y-1 border-t pt-3">
-        <button type="button" onClick={() => { openBuyCredits(); onNavigate?.(); }} className={cn(item, "justify-between")} data-testid="credits-button">
-          <span className="flex items-center gap-3">
-            <CreditCard aria-hidden className="size-4" />
-            <span>{balance === undefined ? tcr("credits.add", {}, lang) : creditsLabel(balance, lang)}</span>
-          </span>
-          <span className="text-xs font-normal text-primary">{tcr("credits.add", {}, lang)}</span>
-        </button>
+        {buyCreditsEnabled() ? (
+          <button type="button" onClick={() => { openBuyCredits(); onNavigate?.(); }} className={cn(item, "justify-between")} data-testid="credits-button">
+            <span className="flex items-center gap-3">
+              <CreditCard aria-hidden className="size-4" />
+              <span>{balance === undefined ? tcr("credits.add", {}, lang) : creditsLabel(balance, lang)}</span>
+            </span>
+            <span className="text-xs font-normal text-primary">{tcr("credits.add", {}, lang)}</span>
+          </button>
+        ) : (
+          balance !== undefined && (
+            <p className={cn(item, "cursor-default")} data-testid="credits-balance">
+              <CreditCard aria-hidden className="size-4" />
+              <span>{creditsLabel(balance, lang)}</span>
+            </p>
+          )
+        )}
         <Link
           href="/profile"
           onClick={onNavigate}

@@ -4,6 +4,7 @@
 Every call is idempotent by its `ref`: asking twice charges, grants or refunds once. Nothing here logs a name,
 an email or a payment detail; logs carry counts and ids only."""
 
+import json
 import logging
 import uuid
 from dataclasses import dataclass
@@ -33,6 +34,21 @@ class PaidOrder:
     owner: uuid.UUID
     quantity: int
     newly_paid: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Pack:
+    id: str
+    credits: int
+    price_paise: int
+    label: str
+
+
+@dataclass(frozen=True, slots=True)
+class Refunded:
+    owner: uuid.UUID
+    credits_removed: int
+    newly_refunded: bool
 
 
 def insufficient() -> AppError:
@@ -142,6 +158,61 @@ class CreditLedger:
         if paid.newly_paid:
             logger.info("credits_purchased credits=%d", paid.quantity)
         return paid
+
+    async def packs(self) -> list[Pack]:
+        """The packs on sale, from credit_settings (the database validates their shape)."""
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            raw = (await conn.execute(text("select public.credit_packs_get()"))).scalar_one()
+        items = json.loads(raw) if isinstance(raw, str) else raw
+        return [Pack(str(i["id"]), int(i["credits"]), int(i["price_paise"]), str(i["label"])) for i in items]
+
+    async def create_pack_order(self, owner: uuid.UUID, provider_order_id: str, pack: Pack) -> None:
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            await conn.execute(
+                text("select public.credit_order_create_pack(:o, :p, :k, :q, :a)"),
+                {"o": owner, "p": provider_order_id, "k": pack.id, "q": pack.credits, "a": pack.price_paise},
+            )
+
+    async def refund_order(
+        self, provider_order_id: str, refund_id: str, amount_paise: int
+    ) -> Refunded | None:
+        """Takes back the credits a Razorpay refund pays for, once per refund id. The balance may go below
+        zero (a debt: new spends are refused until a purchase pays it off). None when the order is unknown
+        or was never paid."""
+        try:
+            async with self._db.system_session(SystemOperation.CREDITS) as conn:
+                row: Any = (
+                    (
+                        await conn.execute(
+                            text("select * from public.credit_order_refund(:p, :r, :a)"),
+                            {"p": provider_order_id, "r": refund_id, "a": amount_paise},
+                        )
+                    )
+                    .mappings()
+                    .one()
+                )
+        except DBAPIError as exc:
+            if _is(exc, "order_not_found") or _is(exc, "order_not_paid"):
+                return None
+            raise
+        refunded = Refunded(row["o_owner"], int(row["o_removed"]), bool(row["o_new"]))
+        if refunded.newly_refunded:
+            logger.info("credits_refunded credits=%d", refunded.credits_removed)
+        return refunded
+
+    async def record_event(
+        self, event_id: str, event_type: str, provider_order_id: str | None, payment_id: str | None
+    ) -> bool:
+        """Writes the audit row for a payment notice (ids only). True when the notice is new."""
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            return bool(
+                (
+                    await conn.execute(
+                        text("select public.credit_event_record(:e, :t, :o, :p)"),
+                        {"e": event_id[:200], "t": event_type[:80], "o": provider_order_id, "p": payment_id},
+                    )
+                ).scalar_one()
+            )
 
     async def signup_credits(self) -> int:
         async with self._db.system_session(SystemOperation.CREDITS) as conn:

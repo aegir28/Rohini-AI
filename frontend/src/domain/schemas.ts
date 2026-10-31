@@ -700,12 +700,23 @@ export const ErrorEnvelopeSchema = z.object({
   }),
 });
 
-/** The caller's credits: one pays for one analysis. `recent` is the last few ledger lines, newest first. */
+/** One credit pack on sale. Prices come from the server (credit_settings), never from the app. */
+export const CreditPackSchema = z.object({
+  id: z.string().min(1),
+  credits: z.number().int().min(1),
+  pricePaise: z.number().int().min(1),
+  label: z.string().min(1),
+});
+
+/**
+ * The caller's credits: one pays for one analysis. `recent` is the last few ledger lines, newest first. `balance` is
+ * never negative (after a refund of spent credits the account may owe some; the person sees 0). `packs` is empty when
+ * buying is off.
+ */
 export const CreditsSummarySchema = z.object({
   balance: z.number().int().min(0),
-  priceInr: z.number().int().min(1),
-  maxPerOrder: z.number().int().min(1),
   canBuy: z.boolean(),
+  packs: z.array(CreditPackSchema),
   recent: z.array(
     z.object({
       delta: z.number().int(),

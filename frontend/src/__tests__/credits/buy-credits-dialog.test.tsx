@@ -19,44 +19,59 @@ vi.mock("@/features/credits/checkout", () => ({ openCheckout: mocks.openCheckout
 vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ user: { email: "me@example.test" } }) }));
 
 import { BuyCreditsDialog } from "@/components/credits/buy-credits-dialog";
-import { openBuyCredits, isOutOfCredits } from "@/features/credits/hooks";
+import { afterStart, isOutOfCredits, openBuyCredits } from "@/features/credits/hooks";
 
-const summary = { balance: 0, priceInr: 50, maxPerOrder: 20, canBuy: true, recent: [] };
-const order = { orderId: "order_A1", keyId: "rzp_test_x", amountPaise: 10000, currency: "INR" as const, quantity: 2 };
+const PACKS = [
+  { id: "pack_1", credits: 1, pricePaise: 5000, label: "1 credit" },
+  { id: "pack_5", credits: 5, pricePaise: 22500, label: "5 credits" },
+];
+const summary = { balance: 0, canBuy: true, packs: PACKS, recent: [] };
+const order = { orderId: "order_A1", keyId: "rzp_test_x", amountPaise: 22500, currency: "INR" as const, quantity: 5 };
+const proof = { razorpayOrderId: "order_A1", razorpayPaymentId: "pay_1", razorpaySignature: "sig" };
 
 beforeEach(() => {
   mocks.getCredits.mockReset().mockResolvedValue(summary);
   mocks.createCreditOrder.mockReset().mockResolvedValue(order);
-  mocks.confirmCreditPayment.mockReset().mockResolvedValue({ balance: 2, added: 2 });
+  mocks.confirmCreditPayment.mockReset().mockResolvedValue({ balance: 5, added: 5 });
   mocks.openCheckout.mockReset();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 const open = async () => {
   render(<BuyCreditsDialog />);
   await act(async () => openBuyCredits());
-  await screen.findByText("Add credits", { selector: "[data-slot=dialog-title]" }).catch(() => screen.findByRole("dialog"));
+  await screen.findByRole("dialog");
 };
 
 describe("buying credits", () => {
-  it("shows the price at ₹50 a credit and the total for the quantity", async () => {
+  it("lists the packs the server sells with the server's prices, and the total follows the pick", async () => {
     const user = userEvent.setup();
     await open();
-    expect(await screen.findByText("₹50 per credit")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Pay ₹50" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "More" }));
-    expect(screen.getByRole("button", { name: "Pay ₹100" })).toBeTruthy();
+    expect(await screen.findByRole("radio", { name: /1 credit/ })).toBeTruthy();
+    expect(screen.getByText("₹50")).toBeTruthy();
+    expect(screen.getByText("₹225")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pay ₹50" })).toBeTruthy(); // the first pack is picked
+    await user.click(screen.getByRole("radio", { name: /5 credits/ }));
+    expect(screen.getByRole("button", { name: "Pay ₹225" })).toBeTruthy();
   });
 
-  it("creates the order, opens the payment window, then asks the server to confirm with the proof", async () => {
-    const user = userEvent.setup();
-    mocks.openCheckout.mockResolvedValue({ status: "paid", proof: { razorpayOrderId: "order_A1", razorpayPaymentId: "pay_1", razorpaySignature: "sig" } });
+  it("says calmly to add credits when the balance is zero", async () => {
     await open();
-    await user.click(await screen.findByRole("button", { name: "More" }));
-    await user.click(screen.getByRole("button", { name: "Pay ₹100" }));
-    await waitFor(() => expect(mocks.confirmCreditPayment).toHaveBeenCalledWith({ razorpayOrderId: "order_A1", razorpayPaymentId: "pay_1", razorpaySignature: "sig" }));
-    expect(mocks.createCreditOrder).toHaveBeenCalledWith(2);
-    expect(await screen.findByText("Done. 2 added.")).toBeTruthy();
+    expect(await screen.findByText("Add credits to continue.")).toBeTruthy();
+  });
+
+  it("asks for the picked pack by id, opens the payment window, then asks the server to confirm with the proof", async () => {
+    const user = userEvent.setup();
+    mocks.openCheckout.mockResolvedValue({ status: "paid", proof });
+    await open();
+    await user.click(await screen.findByRole("radio", { name: /5 credits/ }));
+    await user.click(screen.getByRole("button", { name: "Pay ₹225" }));
+    await waitFor(() => expect(mocks.confirmCreditPayment).toHaveBeenCalledWith(proof));
+    expect(mocks.createCreditOrder).toHaveBeenCalledWith("pack_5"); // an id, never an amount
+    expect(await screen.findByText("Done. 5 added.")).toBeTruthy();
   });
 
   it("adds nothing when the payment window is closed without paying", async () => {
@@ -79,10 +94,67 @@ describe("buying credits", () => {
     expect(mocks.confirmCreditPayment).not.toHaveBeenCalled();
   });
 
-  it("does not offer paying when buying is not available", async () => {
-    mocks.getCredits.mockResolvedValue({ ...summary, canBuy: false });
+  it("says it is still confirming (never an error) when the server could not confirm yet", async () => {
+    const user = userEvent.setup();
+    mocks.openCheckout.mockResolvedValue({ status: "paid", proof });
+    mocks.confirmCreditPayment.mockRejectedValue({ status: 400, code: "PAYMENT_INVALID", message: "We could not confirm this payment." });
     await open();
-    await waitFor(() => expect((screen.getByRole("button", { name: "Pay ₹50" }) as HTMLButtonElement).disabled).toBe(true));
+    await user.click(await screen.findByRole("button", { name: "Pay ₹50" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/could not confirm your payment yet/i);
+    expect(alert.textContent).not.toMatch(/PAYMENT_INVALID|400/);
+  });
+
+  it.each([
+    ["an unknown pack", { status: 422, code: "VALIDATION_ERROR", message: "That option is not available." }],
+    ["a server problem", { status: 500, code: "INTERNAL_ERROR", message: "boom" }],
+  ])("shows a calm sentence, never a code, for %s", async (_name, error) => {
+    const user = userEvent.setup();
+    mocks.createCreditOrder.mockRejectedValue(error);
+    await open();
+    await user.click(await screen.findByRole("button", { name: "Pay ₹50" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/did not go through/i);
+    expect(alert.textContent).not.toMatch(/VALIDATION_ERROR|INTERNAL_ERROR|422|500|boom/);
+  });
+
+  it("says buying is unavailable (calmly) when the server answers 503", async () => {
+    const user = userEvent.setup();
+    mocks.createCreditOrder.mockRejectedValue({ status: 503, code: "PAYMENTS_UNAVAILABLE", message: "Payments are not available right now." });
+    await open();
+    await user.click(await screen.findByRole("button", { name: "Pay ₹50" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/not available right now/i);
+    expect(alert.textContent).not.toMatch(/PAYMENTS_UNAVAILABLE|503/);
+  });
+
+  it.each([
+    ["the server says buying is off", { ...summary, canBuy: false, packs: [] }],
+    ["no packs are on sale", { ...summary, packs: [] }],
+  ])("does not offer paying when %s", async (_name, data) => {
+    mocks.getCredits.mockResolvedValue(data);
+    await open();
+    await waitFor(() => expect((screen.getByRole("button", { name: /^Pay/ }) as HTMLButtonElement).disabled).toBe(true));
+    expect(screen.getByRole("alert").textContent).toMatch(/not available right now/i);
+    expect(screen.queryByRole("radio")).toBeNull();
+  });
+});
+
+describe("a build that cannot sell credits", () => {
+  it.each([
+    ["the app build", { NEXT_PUBLIC_TARGET: "app" }],
+    ["a build with the buy flag off", { NEXT_PUBLIC_BUY_CREDITS: "false" }],
+  ])("%s renders no buying window, even when asked to open one", async (_name, env) => {
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
+    render(<BuyCreditsDialog />);
+    await act(async () => openBuyCredits());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mocks.getCredits).not.toHaveBeenCalled();
+  });
+
+  it("does not claim to have opened a buying window when out of credits (the caller shows its own message)", () => {
+    vi.stubEnv("NEXT_PUBLIC_TARGET", "app");
+    expect(afterStart({ code: "INSUFFICIENT_CREDITS", status: 402 })).toBe(false);
   });
 });
 
@@ -91,5 +163,13 @@ describe("running out of credits", () => {
     expect(isOutOfCredits({ code: "INSUFFICIENT_CREDITS", status: 402 })).toBe(true);
     expect(isOutOfCredits({ code: "CONFLICT" })).toBe(false);
     expect(isOutOfCredits(null)).toBe(false);
+  });
+
+  it("opens the buying window on the website", async () => {
+    render(<BuyCreditsDialog />);
+    await act(async () => {
+      expect(afterStart({ code: "INSUFFICIENT_CREDITS", status: 402 })).toBe(true);
+    });
+    expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 });

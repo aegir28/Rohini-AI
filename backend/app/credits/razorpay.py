@@ -5,6 +5,7 @@ are never logged."""
 import hashlib
 import hmac
 import logging
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 import httpx
@@ -17,8 +18,19 @@ logger = logging.getLogger("advisorai.payments")
 API = "https://api.razorpay.com/v1"
 
 
+@dataclass(frozen=True, slots=True)
+class PaymentInfo:
+    """What Razorpay itself says about a payment (never what the browser says)."""
+
+    status: str  # created | authorized | captured | refunded | failed
+    amount_paise: int
+    order_id: str | None
+
+
 class OrderGateway(Protocol):
     async def create_order(self, amount_paise: int, receipt: str) -> str: ...
+
+    async def fetch_payment(self, payment_id: str) -> PaymentInfo: ...
 
 
 def checkout_signature_ok(order_id: str, payment_id: str, signature: str, secret: SecretStr) -> bool:
@@ -62,3 +74,25 @@ class RazorpayOrders:
         if not isinstance(order_id, str) or not order_id:
             raise unavailable()
         return order_id
+
+    async def fetch_payment(self, payment_id: str) -> PaymentInfo:
+        """Asks Razorpay for the payment, so a credit is never added on the browser's word alone."""
+        try:
+            if self._client is not None:
+                response = await self._client.get(
+                    f"{API}/payments/{payment_id}", auth=self._auth, timeout=15.0
+                )
+            else:
+                async with httpx.AsyncClient() as client:
+                    response = await client.get(f"{API}/payments/{payment_id}", auth=self._auth, timeout=15.0)
+            if response.status_code != 200:
+                logger.warning("razorpay_payment_lookup_failed status=%d", response.status_code)
+                raise unavailable()
+            data = response.json()
+        except (httpx.HTTPError, ValueError):
+            logger.warning("razorpay_payment_lookup_unreachable")
+            raise unavailable() from None
+        status, amount, order_id = data.get("status"), data.get("amount"), data.get("order_id")
+        if not isinstance(status, str) or not isinstance(amount, int):
+            raise unavailable()
+        return PaymentInfo(status, amount, order_id if isinstance(order_id, str) else None)

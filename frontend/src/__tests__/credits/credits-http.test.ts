@@ -20,36 +20,61 @@ function setup(handler: (method: string, path: string, body: unknown) => Respons
   return { api: withValidation(createHttpApi(client)), calls };
 }
 
+const packs = [
+  { id: "pack_1", credits: 1, price_paise: 5000, label: "1 credit" },
+  { id: "pack_5", credits: 5, price_paise: 22500, label: "5 credits" },
+];
+
 describe("credits over HTTP", () => {
-  it("reads the balance, the price and whether buying is available", async () => {
+  it("reads the balance, the packs on sale and whether buying is available", async () => {
     const { api } = setup(() =>
-      json(200, { balance: 1, price_inr: 50, max_per_order: 20, can_buy: true, recent: [{ delta: 1, reason: "signup", created_at: "2026-10-19T10:00:00Z" }] }),
+      json(200, { balance: 1, can_buy: true, packs, recent: [{ delta: 1, reason: "signup", created_at: "2026-10-19T10:00:00Z" }] }),
     );
     expect(await api.getCredits()).toEqual({
       balance: 1,
-      priceInr: 50,
-      maxPerOrder: 20,
       canBuy: true,
+      packs: [
+        { id: "pack_1", credits: 1, pricePaise: 5000, label: "1 credit" },
+        { id: "pack_5", credits: 5, pricePaise: 22500, label: "5 credits" },
+      ],
       recent: [{ delta: 1, reason: "signup", createdAt: "2026-10-19T10:00:00Z" }],
     });
   });
 
+  it("reads a summary with buying off (no packs listed)", async () => {
+    const { api } = setup(() => json(200, { balance: 0, can_buy: false, recent: [] }));
+    expect(await api.getCredits()).toEqual({ balance: 0, canBuy: false, packs: [], recent: [] });
+  });
+
   it("rejects a response with a key the contract does not have", async () => {
-    const { api } = setup(() => json(200, { balance: 1, price_inr: 50, max_per_order: 20, can_buy: true, recent: [], secret: "x" }));
+    const { api } = setup(() => json(200, { balance: 1, can_buy: true, packs, recent: [], secret: "x" }));
     await expect(api.getCredits()).rejects.toThrow();
   });
 
-  it("creates an order for a quantity and sends the proof back in the server's names", async () => {
+  it("rejects the old price fields and a pack with an unexpected key", async () => {
+    const old = setup(() => json(200, { balance: 1, price_inr: 50, max_per_order: 20, can_buy: true, recent: [] }));
+    await expect(old.api.getCredits()).rejects.toThrow();
+    const odd = setup(() => json(200, { balance: 1, can_buy: true, packs: [{ ...packs[0], extra: 1 }], recent: [] }));
+    await expect(odd.api.getCredits()).rejects.toThrow();
+  });
+
+  it("never lets a negative balance through", async () => {
+    const { api } = setup(() => json(200, { balance: -5, can_buy: true, packs, recent: [] }));
+    await expect(api.getCredits()).rejects.toThrow();
+  });
+
+  it("creates an order for a pack id (never an amount) and sends the proof back in the server's names", async () => {
     const { api, calls } = setup((_m, path) =>
       path === "/credits/orders"
-        ? json(201, { order_id: "order_A1", key_id: "rzp_live_x", amount_paise: 15000, currency: "INR", quantity: 3 })
-        : json(200, { balance: 4, added: 3 }),
+        ? json(201, { order_id: "order_A1", key_id: "rzp_test_x", amount_paise: 22500, currency: "INR", quantity: 5 })
+        : json(200, { balance: 6, added: 5 }),
     );
-    const order = await api.createCreditOrder(3);
-    expect(order).toEqual({ orderId: "order_A1", keyId: "rzp_live_x", amountPaise: 15000, currency: "INR", quantity: 3 });
-    expect(calls[0]).toMatchObject({ method: "POST", path: "/credits/orders", body: { quantity: 3 } });
+    const order = await api.createCreditOrder("pack_5");
+    expect(order).toEqual({ orderId: "order_A1", keyId: "rzp_test_x", amountPaise: 22500, currency: "INR", quantity: 5 });
+    expect(calls[0]).toMatchObject({ method: "POST", path: "/credits/orders", body: { pack_id: "pack_5" } });
+    expect(Object.keys(calls[0].body as object)).toEqual(["pack_id"]);
     const paid = await api.confirmCreditPayment({ razorpayOrderId: "order_A1", razorpayPaymentId: "pay_B2", razorpaySignature: "ab12" });
-    expect(paid).toEqual({ balance: 4, added: 3 });
+    expect(paid).toEqual({ balance: 6, added: 5 });
     expect(calls[1]).toMatchObject({
       path: "/credits/confirm",
       body: { razorpay_order_id: "order_A1", razorpay_payment_id: "pay_B2", razorpay_signature: "ab12" },
