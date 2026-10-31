@@ -7,18 +7,47 @@ code, tables and functions. The plans, their reports, their prices in each curre
 
 ## The plans (final prices, one-time payments, no subscription)
 
+One structure for everyone: India sees the same plan in rupees, everyone else in dollars.
+
 | Plan (id) | Reports | India (INR, GST included) | International (USD) | Per report (shown on the card) |
 | --- | --- | --- | --- | --- |
 | Free | 1 on signup | ₹0 | $0 | - |
-| Single (`pack_1`) | 1 | ₹99 (9900 paise) | $6.99 (699 cents) | - |
-| Family (`pack_5`, "Most popular") | 5 | ₹449 (44900 paise) | $24.99 (2499 cents) | ₹90 / $5.00 |
-| Care (`pack_20`) | 20 | ₹1,499 (149900 paise) | $79.99 (7999 cents) | ₹75 / $4.00 |
+| Single (`pack_1`) | 1 | ₹199 (19900 paise) | $1.99 (199 cents) | ₹199 / $1.99 |
+| Family (`pack_5`, "Most popular") | 5 | ₹799 (79900 paise) | $7.99 (799 cents) | ₹160 / $1.60 |
+| Care (`pack_20`) | 20 | ₹2,499 (249900 paise) | $24.99 (2499 cents) | ₹125 / $1.25 |
 
 * Each price is its own fixed number. **Nothing is converted between currencies by a rate.**
-* "Per report" is only a display (INR rounded to whole rupees, USD to cents).
+* "Per report" is only a display: the plan price divided by its reports, rounded to the nearest paisa or cent, then shown as
+  whole rupees (₹159.80 shows as ₹160, ₹124.95 as ₹125) or dollars and cents ($1.598 shows as $1.60, $1.2495 as $1.25).
 * Currency shown: INR when the phone's time zone is India, the screen language is Hindi, or the browser region is India;
   USD otherwise. A small "Change currency" link flips it and remembers the choice. The exact price and currency are always
   on the card before paying; INR shows "Prices include GST."; USD has no GST wording.
+
+### What every plan includes (shown under the cards)
+
+Only things the app really does today; each line has a test that reads the code behind it
+(`frontend/src/__tests__/credits/included-features.test.tsx`), so a claim cannot outlive its feature.
+
+| Line on the screen | Where it lives |
+| --- | --- |
+| Reports in English and Hindi (Hinglish also exists, not advertised) | `frontend/src/domain/case-report.ts` (`LANGS`), the report language setting |
+| Upload prescriptions, lab reports and scan reports (PDF or photo) | `frontend/src/lib/upload-rules.ts` (PDF, JPG, PNG, WebP, HEIC), `backend/app/casemodel/classify.py` (prescription, lab, imaging report) |
+| A plain-language summary | `CaseReport.in_short` / `understanding` ("in simple words") |
+| Questions to ask your doctor | the "5 + 5 questions" in the report (`printable-report.tsx`, `report.questions.*`) |
+| Warning signs to watch for | `CaseReport.red_flags` and the urgent banner |
+| Save your report as a PDF (website only) | report menu "Download report (PDF)" opens the print view, which the browser saves as a PDF; not verified inside the phone app's web view, so the app does not list it |
+| A report comes back automatically if an analysis does not finish | `credits_refund_run` (once per run) |
+
+Under the list: "Preparation for your doctor visit, not a diagnosis. Rohini AI does not diagnose, prescribe or give
+treatment advice." No line promises a diagnosis, a prescription, treatment advice, accuracy figures or response times.
+
+**Patient profiles are deliberately NOT on the cards.** The app has one limit for every account (the owner plus
+`ADVISORAI_MAX_FAMILY_MEMBERS` others, default 4, so 5 people; `PERSON_LIMIT_REACHED` in `backend/app/services/people.py`).
+There is no per-plan limit (Single 1 / Family 5 / Care 10), because a plan is not stored on an account (reports are one-time
+purchases). Building it needs: a rule that turns paid orders into a limit (for example the largest pack ever bought), the
+limit applied in `PeopleService` instead of the global setting, a decision for the Free plan and for existing accounts that
+already hold more profiles than their new limit, and screens that explain a refusal. Until then no card or list line states a
+profile count.
 
 ## How it works
 
@@ -93,7 +122,12 @@ balance is positive again, and the next purchase pays the debt first (the balanc
 4. Apply the migrations in this order (through the `supabase-cloud-deploy` workflow), **before** deploying the backend:
    1. `20261103000001_razorpay_credit_packs_and_refunds.sql` (rollback: `supabase/rollback/20261103000001_*.down.sql`)
    2. `20261104000001_credit_pack_currencies.sql` (rollback: `supabase/rollback/20261104000001_*.down.sql`; it refuses to run if
-      any USD order exists). It installs the six prices above.
+      any USD order exists). It seeds the EARLIER prices; the final ones come from the next step.
+   3. `20261105000001_credit_pack_final_prices.sql` (rollback: `supabase/rollback/20261105000001_*.down.sql`). It moves a
+      database that still holds that earlier seed to the final prices, and only then (it never overwrites prices set with
+      `credit_packs_set`). It exists so a database built from the migrations (CI, a new environment) starts with the final
+      prices. The live project gets its prices through `credit_packs_set` (below); applying this migration afterwards changes
+      no price, it only moves the column default.
 5. Try a test payment with Razorpay's test UPI id / test cards, then a refund from the dashboard, and watch the balance.
 6. For live: replace the three variables with live-mode values and re-create the webhook in Live Mode. Nothing else changes.
 
@@ -111,6 +145,23 @@ Rupee payments work out of the box. Dollars need **international payments** swit
 
 [TO CONFIRM with Razorpay and your accountant: the exact dashboard wording, the approval time, fees, and tax treatment.]
 
+### Setting the final prices on the live project (one step)
+
+Run this as the database owner, once, after you approve it. It changes only the six prices: the ids, the reports and the
+labels are written exactly as they are today, and nothing else is touched.
+
+```sql
+select public.credit_packs_set('[
+  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":19900,"USD":199}},
+  {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":79900,"USD":799}},
+  {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":249900,"USD":2499}}
+]'::jsonb);
+```
+
+Before: `select public.credit_packs_get();` shows the earlier prices (Single 9900 / 699, Family 44900 / 2499, Care 149900 /
+7999). After: the same call shows the prices in the table above, with the same ids, reports and labels. The real balances
+are not touched. New orders use the new prices at once; orders already created keep the price they were created with.
+
 ### Changing the plans or prices later
 
 The plans are one JSON list; the database validates it (1-10 plans; `id` lowercase slug, `credits` 1-100, `label` 1-40
@@ -119,9 +170,9 @@ database owner:
 
 ```sql
 select public.credit_packs_set('[
-  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":699}},
-  {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":44900,"USD":2499}},
-  {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":149900,"USD":7999}}
+  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":19900,"USD":199}},
+  {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":79900,"USD":799}},
+  {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":249900,"USD":2499}}
 ]'::jsonb);
 ```
 

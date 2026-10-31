@@ -8,9 +8,9 @@ import type { CreditPack } from "@/domain/types";
 afterEach(cleanup);
 
 const PACKS: CreditPack[] = [
-  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
-  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
-  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 149900, USD: 7999 } },
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
+  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
+  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 249900, USD: 2499 } },
 ];
 const card = (id: string) => within(screen.getByTestId(id));
 
@@ -30,25 +30,25 @@ describe("the four plan cards", () => {
     render(<PlanCards packs={PACKS} currency="INR" lang="en" onBuy={() => {}} buyLabel="Buy" />);
     expect(card("plan-free").getByText("₹0")).toBeTruthy();
     expect(card("plan-free").getByText("1 report on signup")).toBeTruthy();
-    expect(card("plan-pack_1").getByText("₹99")).toBeTruthy();
+    expect(card("plan-pack_1").getByText("₹199")).toBeTruthy();
     expect(card("plan-pack_1").getByText("1 report")).toBeTruthy();
-    expect(card("plan-pack_1").queryByText(/per report/)).toBeNull(); // one report: no per-report line
-    expect(card("plan-pack_5").getByText("₹449")).toBeTruthy();
+    expect(card("plan-pack_1").getByText("₹199 per report")).toBeTruthy(); // every paid plan shows its per-report price
+    expect(card("plan-pack_5").getByText("₹799")).toBeTruthy();
     expect(card("plan-pack_5").getByText("5 reports")).toBeTruthy();
-    expect(card("plan-pack_5").getByText("₹90 per report")).toBeTruthy();
-    expect(card("plan-pack_20").getByText("₹1,499")).toBeTruthy();
+    expect(card("plan-pack_5").getByText("₹160 per report")).toBeTruthy();
+    expect(card("plan-pack_20").getByText("₹2,499")).toBeTruthy();
     expect(card("plan-pack_20").getByText("20 reports")).toBeTruthy();
-    expect(card("plan-pack_20").getByText("₹75 per report")).toBeTruthy();
+    expect(card("plan-pack_20").getByText("₹125 per report")).toBeTruthy();
   });
 
   it("international: exact dollar prices and no rupee sign or GST wording anywhere", () => {
     const { container } = render(<PlanCards packs={PACKS} currency="USD" lang="en" onBuy={() => {}} buyLabel="Buy" />);
     expect(card("plan-free").getByText("$0")).toBeTruthy();
-    expect(card("plan-pack_1").getByText("$6.99")).toBeTruthy();
-    expect(card("plan-pack_5").getByText("$24.99")).toBeTruthy();
-    expect(card("plan-pack_5").getByText("$5.00 per report")).toBeTruthy();
-    expect(card("plan-pack_20").getByText("$79.99")).toBeTruthy();
-    expect(card("plan-pack_20").getByText("$4.00 per report")).toBeTruthy();
+    expect(card("plan-pack_1").getByText("$1.99")).toBeTruthy();
+    expect(card("plan-pack_5").getByText("$7.99")).toBeTruthy();
+    expect(card("plan-pack_5").getByText("$1.60 per report")).toBeTruthy();
+    expect(card("plan-pack_20").getByText("$24.99")).toBeTruthy();
+    expect(card("plan-pack_20").getByText("$1.25 per report")).toBeTruthy();
     expect(container.textContent).not.toMatch(/₹|GST/);
   });
 
@@ -84,7 +84,7 @@ describe("the four plan cards", () => {
     render(<PlanCards packs={PACKS} currency="INR" lang="en" />);
     expect(screen.queryAllByRole("button", { name: /buy/i })).toHaveLength(0);
     expect(screen.queryAllByRole("link")).toHaveLength(0);
-    expect(card("plan-pack_5").getByText("₹449")).toBeTruthy(); // the plans and prices are still shown
+    expect(card("plan-pack_5").getByText("₹799")).toBeTruthy(); // the plans and prices are still shown
   });
 
   it("stacks on a phone and goes to four in a row only when there is room (container queries)", () => {
@@ -115,9 +115,9 @@ describe("the words", () => {
     expect(card("plan-pack_5").getByText("फ़ैमिली")).toBeTruthy();
     expect(card("plan-pack_5").getByText("सबसे लोकप्रिय")).toBeTruthy();
     expect(card("plan-pack_5").getByText("5 रिपोर्ट")).toBeTruthy();
-    expect(card("plan-pack_5").getByText("₹90 प्रति रिपोर्ट")).toBeTruthy();
+    expect(card("plan-pack_5").getByText("₹160 प्रति रिपोर्ट")).toBeTruthy();
     expect(card("plan-pack_1").getByText("एक बार का भुगतान")).toBeTruthy();
-    expect(container.textContent).toContain("₹1,499");
+    expect(container.textContent).toContain("₹2,499");
   });
 
   it("let every card show all of its text (nothing is truncated or clipped)", () => {

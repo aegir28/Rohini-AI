@@ -65,11 +65,9 @@ export function PlanCards({ packs, currency, lang, onBuy, buyLabel, disabled }: 
                 <p className="mt-4 text-3xl font-semibold tabular-nums">{formatMoney(minor, currency)}</p>
                 <p className="text-sm text-muted-foreground">{tcr("plan.oneTime", {}, lang)}</p>
                 <p className="mt-3 text-sm font-medium">{reportsText(pack.credits, lang)}</p>
-                {pack.credits > 1 && (
-                  <p className="text-sm text-muted-foreground">
-                    {tcr("plan.perReport", { price: perReport(minor, pack.credits, currency) }, lang)}
-                  </p>
-                )}
+                <p className="text-sm text-muted-foreground">
+                  {tcr("plan.perReport", { price: perReport(minor, pack.credits, currency) }, lang)}
+                </p>
                 {onBuy && (
                   <Button
                     type="button"

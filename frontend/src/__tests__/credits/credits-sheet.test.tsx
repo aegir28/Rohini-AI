@@ -17,9 +17,9 @@ import { CreditsSheet } from "@/components/credits/credits-info-dialog";
 import { openBuyCredits } from "@/features/credits/hooks";
 
 const PACKS = [
-  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
-  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
-  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 149900, USD: 7999 } },
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
+  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
+  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 249900, USD: 2499 } },
 ];
 
 beforeEach(() => {
@@ -47,7 +47,7 @@ describe("the phone app's reports sheet (information only)", () => {
     const sheet = within(await open());
     expect(sheet.getByText("No reports left")).toBeTruthy();
     expect(sheet.getAllByRole("article")).toHaveLength(4);
-    for (const price of ["₹0", "₹99", "₹449", "₹1,499"]) expect(sheet.getByText(price)).toBeTruthy();
+    for (const price of ["₹0", "₹199", "₹799", "₹2,499"]) expect(sheet.getByText(price)).toBeTruthy();
     expect(sheet.getByText("Most popular")).toBeTruthy();
   });
 
@@ -61,6 +61,14 @@ describe("the phone app's reports sheet (information only)", () => {
     // the only buttons are Change currency, the (disabled) Free "Included", and the two ways to close the sheet
     const names = sheet.getAllByRole("button").map((b) => b.textContent);
     expect(names.sort()).toEqual(["Change currency", "Close", "Close", "Included"].sort());
+  });
+
+  it("lists what every plan includes, without the PDF line, and keeps the preparation-not-diagnosis line", async () => {
+    const sheet = within(await open());
+    expect(sheet.getByRole("heading", { name: "Included in every plan" })).toBeTruthy();
+    expect(sheet.queryByText("Save your report as a PDF")).toBeNull();
+    expect(sheet.getByText(/not a diagnosis/)).toBeTruthy();
+    for (const line of ["₹199 per report", "₹160 per report", "₹125 per report"]) expect(sheet.getByText(line)).toBeTruthy();
   });
 
   it("shows the balance as a plain count when reports are left", async () => {

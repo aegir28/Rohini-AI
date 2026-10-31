@@ -7,24 +7,26 @@ afterEach(() => vi.restoreAllMocks());
 describe("showing an exact price", () => {
   it.each([
     [0, "INR", "₹0"],
-    [9900, "INR", "₹99"],
-    [44900, "INR", "₹449"],
-    [149900, "INR", "₹1,499"],
+    [19900, "INR", "₹199"],
+    [79900, "INR", "₹799"],
+    [249900, "INR", "₹2,499"],
     [4950, "INR", "₹49.50"],
     [0, "USD", "$0"],
-    [699, "USD", "$6.99"],
+    [199, "USD", "$1.99"],
+    [799, "USD", "$7.99"],
     [2499, "USD", "$24.99"],
-    [7999, "USD", "$79.99"],
     [100000, "USD", "$1,000.00"],
   ] as const)("%i in %s is %s", (minor, currency, shown) => {
     expect(formatMoney(minor, currency)).toBe(shown);
   });
 
   it("shows the price of one report in a plan", () => {
-    expect(perReport(44900, 5, "INR")).toBe("₹90"); // 89.80 rounds to whole rupees
-    expect(perReport(149900, 20, "INR")).toBe("₹75"); // 74.95
-    expect(perReport(2499, 5, "USD")).toBe("$5.00"); // 4.998
-    expect(perReport(7999, 20, "USD")).toBe("$4.00"); // 3.9995
+    expect(perReport(19900, 1, "INR")).toBe("₹199"); // one report: the plan price
+    expect(perReport(199, 1, "USD")).toBe("$1.99");
+    expect(perReport(79900, 5, "INR")).toBe("₹160"); // 159.80 rounds to whole rupees
+    expect(perReport(249900, 20, "INR")).toBe("₹125"); // 124.95
+    expect(perReport(799, 5, "USD")).toBe("$1.60"); // 159.8 cents
+    expect(perReport(2499, 20, "USD")).toBe("$1.25"); // 124.95 cents rounds up, never to $1.24
   });
 });
 

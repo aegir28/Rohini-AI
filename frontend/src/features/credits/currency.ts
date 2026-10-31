@@ -8,7 +8,7 @@ export type Currency = "INR" | "USD";
 
 const KEY = "jenny:currency";
 
-/** "₹1,499", "₹99", "$6.99", "$79.99". Amounts are in minor units (paise, cents). Zero is "₹0" / "$0". */
+/** "₹2,499", "₹199", "$1.99", "$24.99". Amounts are in minor units (paise, cents). Zero is "₹0" / "$0". */
 export function formatMoney(minor: number, currency: Currency): string {
   if (currency === "INR") {
     const whole = minor % 100 === 0;
@@ -18,10 +18,14 @@ export function formatMoney(minor: number, currency: Currency): string {
   return `$${(minor / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/** The price of one report in a plan: whole rupees ("₹90") or dollars and cents ("$5.00"). */
+/**
+ * The price of one report in a plan, as shown on its card: whole rupees ("₹160") or dollars and cents ("$1.60"). The plan's
+ * price is divided by its reports and rounded to the nearest paisa or cent first, so the shown value never depends on
+ * floating-point luck (for example $24.99 / 20 reports is 124.95 cents, which shows as $1.25).
+ */
 export function perReport(minor: number, reports: number, currency: Currency): string {
-  const each = minor / reports / 100;
-  return currency === "INR" ? `₹${Math.round(each)}` : `$${each.toFixed(2)}`;
+  const eachMinor = Math.round(minor / reports);
+  return currency === "INR" ? `₹${Math.round(eachMinor / 100)}` : `$${(eachMinor / 100).toFixed(2)}`;
 }
 
 /** A plain-language guess for a first visit: India (time zone, region or Hindi) pays in rupees, everyone else in dollars. */

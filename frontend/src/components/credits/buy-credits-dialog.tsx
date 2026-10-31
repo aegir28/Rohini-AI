@@ -11,6 +11,7 @@ import { onOpenBuyCredits, useCredits } from "@/features/credits/hooks";
 import { useUiLang } from "@/features/family/language";
 import { tcr } from "@/i18n/credits-text";
 import { tcb } from "@/i18n/credits-buy-text";
+import { IncludedFeatures } from "./included-features";
 import { PlanCards } from "./plan-cards";
 
 type Phase = "idle" | "paying" | "confirming" | "done" | "failed" | "pending" | "unavailable" | "currency_unavailable";
@@ -100,6 +101,7 @@ export function BuyCreditsDialog() {
                 disabled={busy || cannotBuy}
               />
             )}
+            {packs.length > 0 && <IncludedFeatures lang={lang} web />}
             {shown !== "idle" && message[shown] && (
               <p role={isAlert ? "alert" : "status"} className="flex items-center gap-2 text-sm text-muted-foreground">
                 {busy && <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />}

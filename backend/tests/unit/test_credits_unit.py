@@ -33,9 +33,9 @@ SECRET = SecretStr("unit-secret-0123456789")
 WEBHOOK = SecretStr("unit-webhook-0123456789")
 # The final prices: minor units (paise, cents), each pack with its own fixed price per currency.
 PACKS = [
-    Pack("pack_1", 1, "Single", {"INR": 9900, "USD": 699}),
-    Pack("pack_5", 5, "Family", {"INR": 44900, "USD": 2499}),
-    Pack("pack_20", 20, "Care", {"INR": 149900, "USD": 7999}),
+    Pack("pack_1", 1, "Single", {"INR": 19900, "USD": 199}),
+    Pack("pack_5", 5, "Family", {"INR": 79900, "USD": 799}),
+    Pack("pack_20", 20, "Care", {"INR": 249900, "USD": 2499}),
 ]
 
 
@@ -57,7 +57,7 @@ def test_the_webhook_signature_covers_the_raw_body() -> None:
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize(("amount", "currency"), [(9900, "INR"), (699, "USD")])
+@pytest.mark.parametrize(("amount", "currency"), [(19900, "INR"), (199, "USD")])
 async def test_an_order_is_created_with_basic_auth_the_amount_and_the_currency(
     amount: int, currency: str
 ) -> None:
@@ -83,7 +83,7 @@ async def test_a_provider_failure_is_a_calm_503() -> None:
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(AppError) as failed:
-            await RazorpayOrders("rzp_test_abcdef", SECRET, client).create_order(9900, "INR", "r")
+            await RazorpayOrders("rzp_test_abcdef", SECRET, client).create_order(19900, "INR", "r")
     assert failed.value.status_code == 503 and failed.value.code == ErrorCode.PAYMENTS_UNAVAILABLE
     assert "secret" not in str(failed.value)
 
@@ -101,13 +101,13 @@ async def test_when_razorpay_refuses_a_usd_order_the_message_is_about_the_curren
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         gateway = RazorpayOrders("rzp_test_abcdef", SECRET, client)
         with pytest.raises(AppError) as refused:
-            await gateway.create_order(699, "USD", "r")
+            await gateway.create_order(199, "USD", "r")
         assert refused.value.code == ErrorCode.PAYMENTS_CURRENCY_UNAVAILABLE
         assert refused.value.message == "Payments in this currency are not available right now."
         assert "nternational" not in refused.value.message and "Razorpay" not in refused.value.message
         # the same 400 for an INR order is not a currency problem
         with pytest.raises(AppError) as other:
-            await gateway.create_order(9900, "INR", "r")
+            await gateway.create_order(19900, "INR", "r")
         assert other.value.code == ErrorCode.PAYMENTS_UNAVAILABLE
 
 
@@ -118,12 +118,12 @@ async def test_a_payment_is_looked_up_at_razorpay_with_basic_auth() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         seen["path"], seen["auth"] = request.url.path, request.headers["authorization"].startswith("Basic ")
         return httpx.Response(
-            200, json={"status": "captured", "amount": 2499, "currency": "USD", "order_id": "order_A"}
+            200, json={"status": "captured", "amount": 799, "currency": "USD", "order_id": "order_A"}
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         info = await RazorpayOrders("rzp_test_abcdef", SECRET, client).fetch_payment("pay_Z1")
-    assert info == PaymentInfo("captured", 2499, "USD", "order_A")
+    assert info == PaymentInfo("captured", 799, "USD", "order_A")
     assert seen == {"path": "/v1/payments/pay_Z1", "auth": True}
 
 
@@ -351,9 +351,9 @@ async def test_the_summary_lists_both_price_lists_from_the_ledger() -> None:
     summary = await service.summary(user)
     got = [(p.id, p.credits, p.label, p.prices.INR, p.prices.USD) for p in summary.packs]
     assert got == [
-        ("pack_1", 1, "Single", 9900, 699),
-        ("pack_5", 5, "Family", 44900, 2499),
-        ("pack_20", 20, "Care", 149900, 7999),
+        ("pack_1", 1, "Single", 19900, 199),
+        ("pack_5", 5, "Family", 79900, 799),
+        ("pack_20", 20, "Care", 249900, 2499),
     ]
 
 
@@ -361,12 +361,12 @@ async def test_the_summary_lists_both_price_lists_from_the_ledger() -> None:
 @pytest.mark.parametrize(
     ("pack_id", "currency", "amount", "credits"),
     [
-        ("pack_1", "INR", 9900, 1),
-        ("pack_5", "INR", 44900, 5),
-        ("pack_20", "INR", 149900, 20),
-        ("pack_1", "USD", 699, 1),
-        ("pack_5", "USD", 2499, 5),
-        ("pack_20", "USD", 7999, 20),
+        ("pack_1", "INR", 19900, 1),
+        ("pack_5", "INR", 79900, 5),
+        ("pack_20", "INR", 249900, 20),
+        ("pack_1", "USD", 199, 1),
+        ("pack_5", "USD", 799, 5),
+        ("pack_20", "USD", 2499, 20),
     ],
 )
 async def test_each_of_the_six_prices_is_the_amount_razorpay_is_asked_for(
@@ -427,7 +427,7 @@ async def test_confirm_adds_credits_only_when_razorpay_says_captured_and_only_on
 async def test_confirm_adds_nothing_when_the_payment_is_not_captured(status: str) -> None:
     service, ledger, razor, user = shop()
     order_id, payment = await bought(service, razor, user)
-    razor.payments[payment] = PaymentInfo(status, 44900, "INR", order_id)
+    razor.payments[payment] = PaymentInfo(status, 79900, "INR", order_id)
     with pytest.raises(AppError) as refused:
         await service.confirm(user, confirm_body(order_id, payment))
     assert refused.value.status_code == 400 and await ledger.balance(user.user_id) == 1
@@ -447,7 +447,7 @@ async def test_confirm_adds_nothing_for_a_wrong_signature_another_persons_order_
     assert razor.lookups == 0  # a bad signature is refused before Razorpay is asked anything
     with pytest.raises(AppError):
         await service.confirm(CurrentUser(uuid.uuid4()), confirm_body(order_id, payment))
-    razor.payments[payment] = PaymentInfo("captured", 44900, "INR", "order_SOMEONEELSE")
+    razor.payments[payment] = PaymentInfo("captured", 79900, "INR", "order_SOMEONEELSE")
     with pytest.raises(AppError):
         await service.confirm(user, confirm_body(order_id, payment))
     assert await ledger.balance(user.user_id) == 1
@@ -458,10 +458,10 @@ async def test_confirm_adds_nothing_for_a_wrong_signature_another_persons_order_
     ("pack_id", "ordered", "paid_amount", "paid_currency"),
     [
         ("pack_5", "INR", 100, "INR"),  # a smaller amount
-        ("pack_5", "INR", 2499, "USD"),  # the USD price, in the other currency
-        ("pack_5", "INR", 44900, "USD"),  # the right number, the wrong currency
-        ("pack_5", "USD", 2499, "INR"),  # the USD number paid as rupees
-        ("pack_5", "USD", 44900, "USD"),  # the INR number paid as dollars
+        ("pack_5", "INR", 799, "USD"),  # the USD price, in the other currency
+        ("pack_5", "INR", 79900, "USD"),  # the right number, the wrong currency
+        ("pack_5", "USD", 799, "INR"),  # the USD number paid as rupees
+        ("pack_5", "USD", 79900, "USD"),  # the INR number paid as dollars
     ],
 )
 async def test_confirm_refuses_a_wrong_amount_or_a_wrong_currency(
@@ -497,7 +497,7 @@ async def test_confirm_still_works_after_the_switch_is_turned_off_for_a_payment_
 async def test_a_forged_or_unsigned_webhook_changes_nothing() -> None:
     service, ledger, razor, user = shop()
     order_id, payment = await bought(service, razor, user)
-    raw = hook("payment.captured", order_id, payment, 44900)
+    raw = hook("payment.captured", order_id, payment, 79900)
     assert await service.webhook(raw, "0" * 64) is False
     assert await service.webhook(raw, None) is False
     assert await service.webhook(b"not json", mac(WEBHOOK, b"not json")) is False
@@ -505,7 +505,7 @@ async def test_a_forged_or_unsigned_webhook_changes_nothing() -> None:
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize(("currency", "amount"), [("INR", 44900), ("USD", 2499)])
+@pytest.mark.parametrize(("currency", "amount"), [("INR", 79900), ("USD", 799)])
 async def test_a_captured_notice_and_the_browser_confirmation_credit_once_in_either_order(
     currency: str, amount: int
 ) -> None:
@@ -522,13 +522,13 @@ async def test_a_captured_notice_and_the_browser_confirmation_credit_once_in_eit
 @pytest.mark.anyio
 @pytest.mark.parametrize(
     ("amount", "currency"),
-    [(100, "INR"), (2499, "INR"), (44900, "USD"), (2499, "EUR"), (44900, "")],
+    [(100, "INR"), (799, "INR"), (79900, "USD"), (799, "EUR"), (79900, "")],
 )
 async def test_a_notice_with_the_wrong_amount_or_currency_adds_nothing_but_is_acknowledged(
     amount: int, currency: str
 ) -> None:
     service, ledger, razor, user = shop()
-    order_id, payment = await bought(service, razor, user)  # an INR order of 44900 paise
+    order_id, payment = await bought(service, razor, user)  # an INR order of 79900 paise
     # acknowledged (200), so Razorpay does not retry something that can never succeed
     assert await send(
         service, hook("payment.captured", order_id, payment, amount, currency=currency), "evt_x"
@@ -539,7 +539,7 @@ async def test_a_notice_with_the_wrong_amount_or_currency_adds_nothing_but_is_ac
 @pytest.mark.anyio
 async def test_a_notice_for_an_unknown_order_is_acknowledged_and_ignored() -> None:
     service, ledger, _, user = shop()
-    assert await send(service, hook("payment.captured", "order_NOPE12", "pay_X12345", 9900), "evt_x") is True
+    assert await send(service, hook("payment.captured", "order_NOPE12", "pay_X12345", 19900), "evt_x") is True
     assert await ledger.balance(user.user_id) == 1
 
 
@@ -547,7 +547,7 @@ async def test_a_notice_for_an_unknown_order_is_acknowledged_and_ignored() -> No
 async def test_a_failed_or_cancelled_payment_adds_nothing_and_is_only_recorded() -> None:
     service, ledger, razor, user = shop()
     order_id, _ = await bought(service, razor, user)
-    assert await send(service, hook("payment.failed", order_id, "pay_FAILED12", 44900), "evt_f") is True
+    assert await send(service, hook("payment.failed", order_id, "pay_FAILED12", 79900), "evt_f") is True
     assert await ledger.balance(user.user_id) == 1 and ledger.orders[order_id].paid is False
     assert ledger.events == [("evt_f", "payment.failed")]
 
@@ -563,12 +563,12 @@ async def test_events_the_service_does_not_handle_are_acknowledged_without_a_tra
 async def test_a_notice_without_an_event_id_is_recorded_under_a_hash_of_its_body() -> None:
     service, ledger, razor, user = shop()
     order_id, payment = await bought(service, razor, user)
-    await send(service, hook("payment.captured", order_id, payment, 44900))
+    await send(service, hook("payment.captured", order_id, payment, 79900))
     assert len(ledger.events) == 1 and ledger.events[0][0].startswith("body:")
 
 
 # ── refunds and debt (INR and USD) ──────────────────────────────────────────────────────────────
-PRICE = {"INR": 44900, "USD": 2499}
+PRICE = {"INR": 79900, "USD": 799}
 
 
 async def paid_and_spent(
@@ -621,17 +621,17 @@ async def test_a_purchase_pays_the_debt_first_and_spending_resumes_when_it_is_po
 async def test_partial_and_repeated_inr_refunds_add_up_and_never_take_more_than_the_order() -> None:
     service, ledger, razor, user = shop()
     order_id, payment = await bought(service, razor, user)
-    await send(service, hook("payment.captured", order_id, payment, 44900), "evt_pay")
+    await send(service, hook("payment.captured", order_id, payment, 79900), "evt_pay")
     steps = [
-        ("r1", 8980, 5),
-        ("r2", 8980, 4),
-        ("r2", 8980, 4),
-        ("r3", 4000, 4),
+        ("r1", 15980, 5),
+        ("r2", 15980, 4),
+        ("r2", 15980, 4),
+        ("r3", 7000, 4),
         ("r4", 999999, 1),
         ("r5", 100, 1),
     ]
     for refund_id, amount, expected_balance in steps:  # r2 arrives twice: the second one changes nothing
-        raw = hook("refund.processed", order_id, payment, 44900, (refund_id, amount))
+        raw = hook("refund.processed", order_id, payment, 79900, (refund_id, amount))
         await send(service, raw, f"evt_{refund_id}")
         assert await ledger.balance(user.user_id) == expected_balance, refund_id
     assert ledger.orders[order_id].credits_taken == 5  # never more than the order's reports
@@ -641,11 +641,11 @@ async def test_partial_and_repeated_inr_refunds_add_up_and_never_take_more_than_
 async def test_partial_and_repeated_usd_refunds_add_up_and_never_take_more_than_the_order() -> None:
     service, ledger, razor, user = shop()
     order_id, payment = await bought(service, razor, user, currency="USD")
-    await send(service, hook("payment.captured", order_id, payment, 2499, currency="USD"), "evt_pay")
-    # $5.00 -> 1 report; the same refund again -> nothing; $3.00 more -> still 1; $4.00 more -> 2; the rest -> 5
-    steps = [("u1", 500, 5), ("u1", 500, 5), ("u2", 300, 5), ("u3", 400, 4), ("u4", 999999, 1), ("u5", 50, 1)]
+    await send(service, hook("payment.captured", order_id, payment, 799, currency="USD"), "evt_pay")
+    # $1.60 -> 1 report; the same refund again -> nothing; $1.00 more -> still 1; $1.50 more -> 2; the rest -> 5
+    steps = [("u1", 160, 5), ("u1", 160, 5), ("u2", 100, 5), ("u3", 150, 4), ("u4", 999999, 1), ("u5", 50, 1)]
     for refund_id, amount, expected_balance in steps:
-        raw = hook("refund.processed", order_id, payment, 2499, (refund_id, amount), "USD")
+        raw = hook("refund.processed", order_id, payment, 799, (refund_id, amount), "USD")
         await send(service, raw, f"evt_{refund_id}")
         assert await ledger.balance(user.user_id) == expected_balance, (refund_id, amount)
     assert ledger.orders[order_id].credits_taken == 5
@@ -655,8 +655,8 @@ async def test_partial_and_repeated_usd_refunds_add_up_and_never_take_more_than_
 async def test_a_refund_in_the_wrong_currency_takes_nothing() -> None:
     service, ledger, razor, user = shop()
     order_id, payment = await bought(service, razor, user, currency="USD")
-    await send(service, hook("payment.captured", order_id, payment, 2499, currency="USD"), "evt_pay")
-    raw = hook("refund.processed", order_id, payment, 2499, ("rfnd_wrong", 2499), "INR")
+    await send(service, hook("payment.captured", order_id, payment, 799, currency="USD"), "evt_pay")
+    raw = hook("refund.processed", order_id, payment, 799, ("rfnd_wrong", 799), "INR")
     assert await send(service, raw, "evt_wrong") is True
     assert await ledger.balance(user.user_id) == 6
 
@@ -665,7 +665,7 @@ async def test_a_refund_in_the_wrong_currency_takes_nothing() -> None:
 async def test_a_refund_for_an_unpaid_or_unknown_order_takes_nothing() -> None:
     service, ledger, razor, user = shop()
     order_id, payment = await bought(service, razor, user)  # created, never paid
-    await send(service, hook("refund.processed", order_id, payment, 44900, ("rfnd_x", 44900)), "evt_a")
+    await send(service, hook("refund.processed", order_id, payment, 79900, ("rfnd_x", 79900)), "evt_a")
     await send(service, hook("refund.processed", "order_NOPE12", "pay_X12345", 100, ("rfnd_y", 100)), "evt_b")
     assert await ledger.balance(user.user_id) == 1
 
@@ -684,7 +684,7 @@ async def test_every_refusal_a_person_can_trigger_is_a_calm_sentence_without_cod
     forged = ConfirmPayment(
         razorpay_order_id=order_id, razorpay_payment_id=payment, razorpay_signature="0" * 64
     )
-    razor.payments["pay_WRONGCUR1"] = PaymentInfo("captured", 44900, "USD", order_id)
+    razor.payments["pay_WRONGCUR1"] = PaymentInfo("captured", 79900, "USD", order_id)
     attempts = [
         service.create_order(user, NewOrder(pack_id="pack_999", currency="INR")),
         off.create_order(off_user, NewOrder(pack_id="pack_1", currency="USD")),
@@ -709,7 +709,7 @@ async def _currency_refusal_message() -> str:
         transport=httpx.MockTransport(lambda r: httpx.Response(400, json={}))
     ) as client:
         with pytest.raises(AppError) as refused:
-            await RazorpayOrders("rzp_test_abcdef", SECRET, client).create_order(699, "USD", "r")
+            await RazorpayOrders("rzp_test_abcdef", SECRET, client).create_order(199, "USD", "r")
     return refused.value.message
 
 
@@ -725,7 +725,7 @@ async def test_a_whole_purchase_and_refund_logs_no_secret_and_no_signature(
     with pytest.raises(AppError):
         await service.confirm(user, bad)
     await service.confirm(user, good)
-    raw = hook("refund.processed", order_id, payment, 2499, ("rfnd_1", 2499), "USD")
+    raw = hook("refund.processed", order_id, payment, 799, ("rfnd_1", 799), "USD")
     await send(service, raw, "evt_1")
     await service.webhook(raw, "f" * 64)
     seen = caplog.text

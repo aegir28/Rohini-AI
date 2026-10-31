@@ -35,6 +35,28 @@ export const CREDITS: Record<string, Entry> = {
   "plan.perReport": { en: "{price} per report", hi: "{price} प्रति रिपोर्ट", hinglish: "{price} per report" },
   "plan.oneTime": { en: "One-time payment", hi: "एक बार का भुगतान", hinglish: "Ek baar ka payment" },
   "plan.popular": { en: "Most popular", hi: "सबसे लोकप्रिय", hinglish: "Sabse popular" },
+  // What every plan includes: only things the app really does (see docs/credits.md for where each one lives).
+  "plan.included.title": { en: "Included in every plan", hi: "हर प्लान में शामिल", hinglish: "Har plan mein shaamil" },
+  "plan.feature.languages": { en: "Reports in English and Hindi", hi: "अंग्रेज़ी और हिन्दी में रिपोर्ट", hinglish: "English aur Hindi mein report" },
+  "plan.feature.upload": {
+    en: "Upload prescriptions, lab reports and scan reports (PDF or photo)",
+    hi: "पर्चे, लैब रिपोर्ट और स्कैन रिपोर्ट अपलोड करें (PDF या फ़ोटो)",
+    hinglish: "Prescription, lab report aur scan report upload karein (PDF ya photo)",
+  },
+  "plan.feature.summary": { en: "A plain-language summary", hi: "आसान भाषा में सारांश", hinglish: "Aasaan bhasha mein summary" },
+  "plan.feature.questions": { en: "Questions to ask your doctor", hi: "डॉक्टर से पूछने के लिए सवाल", hinglish: "Doctor se poochne ke liye sawaal" },
+  "plan.feature.warnings": { en: "Warning signs to watch for", hi: "ध्यान रखने वाले ख़तरे के संकेत", hinglish: "Dhyaan rakhne wale khatre ke sanket" },
+  "plan.feature.pdf": { en: "Save your report as a PDF", hi: "अपनी रिपोर्ट PDF के रूप में सहेजें", hinglish: "Apni report PDF ke roop mein save karein" },
+  "plan.feature.refund": {
+    en: "A report comes back automatically if an analysis does not finish",
+    hi: "अगर विश्लेषण पूरा न हो तो रिपोर्ट अपने-आप वापस मिल जाती है",
+    hinglish: "Agar analysis poora na ho to report apne-aap wapas mil jaati hai",
+  },
+  "plan.prepNote": {
+    en: "Preparation for your doctor visit, not a diagnosis. Rohini AI does not diagnose, prescribe or give treatment advice.",
+    hi: "यह आपकी डॉक्टर से मुलाक़ात की तैयारी के लिए है, निदान नहीं। Rohini AI निदान नहीं करता, दवा नहीं लिखता और इलाज की सलाह नहीं देता।",
+    hinglish: "Yeh aapki doctor se mulaqat ki taiyaari ke liye hai, diagnosis nahin. Rohini AI diagnose nahin karta, prescribe nahin karta aur ilaaj ki salah nahin deta.",
+  },
   "plan.currency.INR": { en: "Indian rupees (₹)", hi: "भारतीय रुपये (₹)", hinglish: "Indian rupees (₹)" },
   "plan.currency.USD": { en: "US dollars ($)", hi: "अमेरिकी डॉलर ($)", hinglish: "US dollars ($)" },
   "plan.currency.line": { en: "Prices in {name}", hi: "कीमतें {name} में", hinglish: "Keemat {name} mein" },

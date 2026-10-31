@@ -12,7 +12,7 @@ REVIEW: confirm the current Play payments policy and any India-specific alternat
 | `credits_5` | 5 credits | |
 | `credits_20` | 20 credits | max per order today is 20 |
 
-Prices are set in Play Console per country [TO CONFIRM: ₹ price; the website used ₹50 per credit]. Purchases are
+Prices are set in Play Console per country [TO CONFIRM: the ₹ prices; the website sells Single ₹199, Family ₹799 and Care ₹2,499 (see docs/credits.md)]. Purchases are
 **consumable**: after the backend adds credits the app calls `consume` so the person can buy the same product again.
 
 ## Adding it later (no screen changes)

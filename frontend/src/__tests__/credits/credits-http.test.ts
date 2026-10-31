@@ -21,8 +21,8 @@ function setup(handler: (method: string, path: string, body: unknown) => Respons
 }
 
 const packs = [
-  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
-  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
+  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
 ];
 
 describe("credits over HTTP", () => {
@@ -34,8 +34,8 @@ describe("credits over HTTP", () => {
       balance: 1,
       canBuy: true,
       packs: [
-        { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
-        { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
+        { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
+        { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
       ],
       recent: [{ delta: 1, reason: "signup", createdAt: "2026-10-19T10:00:00Z" }],
     });
@@ -59,9 +59,9 @@ describe("credits over HTTP", () => {
   });
 
   it("rejects a pack priced in only one currency or in a third one", async () => {
-    const one = setup(() => json(200, { balance: 1, can_buy: true, packs: [{ ...packs[0], prices: { INR: 9900 } }], recent: [] }));
+    const one = setup(() => json(200, { balance: 1, can_buy: true, packs: [{ ...packs[0], prices: { INR: 19900 } }], recent: [] }));
     await expect(one.api.getCredits()).rejects.toThrow();
-    const three = setup(() => json(200, { balance: 1, can_buy: true, packs: [{ ...packs[0], prices: { INR: 9900, USD: 699, EUR: 600 } }], recent: [] }));
+    const three = setup(() => json(200, { balance: 1, can_buy: true, packs: [{ ...packs[0], prices: { INR: 19900, USD: 199, EUR: 600 } }], recent: [] }));
     await expect(three.api.getCredits()).rejects.toThrow();
   });
 
@@ -71,8 +71,8 @@ describe("credits over HTTP", () => {
   });
 
   it.each([
-    ["INR", 44900],
-    ["USD", 2499],
+    ["INR", 79900],
+    ["USD", 799],
   ] as const)("creates an order for a plan id and a currency (never an amount) in %s", async (currency, amount) => {
     const { api, calls } = setup((_m, path) =>
       path === "/credits/orders"

@@ -8,6 +8,7 @@ import { onOpenBuyCredits, useCredits } from "@/features/credits/hooks";
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { creditsLabel, tcr } from "@/i18n/credits-text";
+import { IncludedFeatures } from "./included-features";
 import { PlanCards } from "./plan-cards";
 
 /**
@@ -44,6 +45,7 @@ export function CreditsSheet() {
               </button>
             </p>
             <PlanCards packs={packs} currency={currency} lang={lang} />
+            <IncludedFeatures lang={lang} web={false} />
           </div>
         )}
         <p className="px-5 pt-2 text-base text-muted-foreground">{tcr("credits.soon.explain", {}, lang)}</p>

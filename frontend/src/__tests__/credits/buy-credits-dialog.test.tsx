@@ -22,15 +22,15 @@ import { BuyCreditsDialog } from "@/components/credits/buy-credits-dialog";
 import { afterStart, isOutOfCredits, openBuyCredits } from "@/features/credits/hooks";
 
 const PACKS = [
-  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 699 } },
-  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 44900, USD: 2499 } },
-  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 149900, USD: 7999 } },
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
+  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
+  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 249900, USD: 2499 } },
 ];
 const summary = { balance: 3, canBuy: true, packs: PACKS, recent: [] };
 const orderOf = (currency: "INR" | "USD") => ({
   orderId: "order_A1",
   keyId: "rzp_test_x",
-  amountMinor: currency === "INR" ? 44900 : 2499,
+  amountMinor: currency === "INR" ? 79900 : 799,
   currency,
   quantity: 5,
 });
@@ -75,7 +75,7 @@ describe("the plans window", () => {
     await open();
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getAllByRole("article")).toHaveLength(4);
-    for (const price of ["₹0", "₹99", "₹449", "₹1,499"]) expect(dialog.getByText(price)).toBeTruthy();
+    for (const price of ["₹0", "₹199", "₹799", "₹2,499"]) expect(dialog.getByText(price)).toBeTruthy();
     expect(dialog.getByText(/Prices in Indian rupees \(₹\)/)).toBeTruthy();
     expect(dialog.getByText("Prices include GST.")).toBeTruthy();
   });
@@ -87,7 +87,7 @@ describe("the plans window", () => {
     vi.spyOn(window.navigator, "languages", "get").mockReturnValue(["en-US"]);
     await open();
     const dialog = screen.getByRole("dialog");
-    for (const price of ["$0", "$6.99", "$24.99", "$79.99"]) expect(within(dialog).getByText(price)).toBeTruthy();
+    for (const price of ["$0", "$1.99", "$7.99", "$24.99"]) expect(within(dialog).getByText(price)).toBeTruthy();
     expect(within(dialog).getByText(/Prices in US dollars \(\$\)/)).toBeTruthy();
     expect(dialog.textContent).not.toMatch(/GST|₹/);
   });
@@ -95,13 +95,22 @@ describe("the plans window", () => {
   it("changes currency with the small link and shows the exact price in the other one", async () => {
     const user = userEvent.setup();
     await open();
-    expect(screen.getByText("₹449")).toBeTruthy();
+    expect(screen.getByText("₹799")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Change currency" }));
-    expect(screen.getByText("$24.99")).toBeTruthy();
-    expect(screen.queryByText("₹449")).toBeNull();
+    expect(screen.getByText("$7.99")).toBeTruthy();
+    expect(screen.queryByText("₹799")).toBeNull();
     expect(screen.queryByText("Prices include GST.")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Change currency" }));
-    expect(screen.getByText("₹449")).toBeTruthy();
+    expect(screen.getByText("₹799")).toBeTruthy();
+  });
+
+  it("shows what every plan includes, with the preparation-not-diagnosis line, and a per-report price on each paid card", async () => {
+    await open();
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("heading", { name: "Included in every plan" })).toBeTruthy();
+    expect(dialog.getByText("Save your report as a PDF")).toBeTruthy(); // the website lists the PDF download
+    expect(dialog.getByText(/not a diagnosis/)).toBeTruthy();
+    for (const line of ["₹199 per report", "₹160 per report", "₹125 per report"]) expect(dialog.getByText(line)).toBeTruthy();
   });
 
   it("says calmly to buy more reports when the balance is zero", async () => {
