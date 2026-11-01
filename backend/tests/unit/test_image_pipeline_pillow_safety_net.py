@@ -117,7 +117,7 @@ CASES = {
 @pytest.mark.parametrize("name", list(CASES))
 def test_quality_numbers_have_not_moved(name: str) -> None:
     build, issues, severe, sharp, bright, tilt, _, _ = CASES[name]
-    q = imagequality.assess(_bytes(build()))
+    q = imagequality.assess(_bytes(build()))   # type: ignore[no-untyped-call]
     assert q.judged and q.issues == issues and q.severe == severe
     assert q.metrics["sharpness"] == pytest.approx(sharp, abs=max(0.0005, sharp * 0.1))
     assert q.metrics["brightness"] == pytest.approx(bright, abs=1.5)
@@ -127,7 +127,7 @@ def test_quality_numbers_have_not_moved(name: str) -> None:
 @pytest.mark.parametrize("name", list(CASES))
 def test_repair_choices_and_sizes_have_not_moved(name: str) -> None:
     build, *_, repairs, size = CASES[name]
-    r = imagerepair.repair(_bytes(build()))
+    r = imagerepair.repair(_bytes(build()))   # type: ignore[no-untyped-call]
     assert r is not None and r.repairs == repairs
     assert abs(r.width - size[0]) <= 3 and abs(r.height - size[1]) <= 3
     with Image.open(io.BytesIO(r.data)) as out:
@@ -135,7 +135,7 @@ def test_repair_choices_and_sizes_have_not_moved(name: str) -> None:
 
 
 def test_repair_makes_the_dark_page_as_bright_as_a_good_one() -> None:
-    r = imagerepair.repair(_bytes(CASES["dark"][0]()))
+    r = imagerepair.repair(_bytes(CASES["dark"][0]()))   # type: ignore[no-untyped-call]
     assert r is not None and r.after["brightness"] == pytest.approx(207.4, abs=3) and r.after["severe"] == 0.0
 
 
@@ -147,7 +147,7 @@ def test_the_whole_image_pipeline_raises_no_deprecation_warning() -> None:
         warnings.simplefilter("error", DeprecationWarning)
         warnings.simplefilter("error", PendingDeprecationWarning)
         for build, *_ in CASES.values():
-            data = _bytes(build())
+            data = _bytes(build())   # type: ignore[no-untyped-call]
             imagequality.assess(data)
             imagerepair.repair(data)
             build_bundle_sync("d1", data, ocr=None)
