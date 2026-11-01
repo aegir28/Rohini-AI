@@ -13,9 +13,9 @@ import { PlanCards } from "./plan-cards";
 
 /**
  * The phone app's reports sheet. It opens from the drawer, and when a review needs a report and there is none. It shows
- * the balance and the plans for information only: the app sells nothing inside itself (Google Play Billing replaces the
- * website's payment window before release), so there is no Buy button, no payment and no link that sends the person to
- * pay somewhere else.
+ * the balance only. The Android app build (NEXT_PUBLIC_TARGET=app) sells nothing and shows NO price, no plan card, no
+ * Buy button, no payment and no link that sends the person to pay somewhere else (paid plans are a second-release task:
+ * docs/launch/android-second-release.md). A website build with the buy flag off still shows the plans for information.
  */
 export function CreditsSheet() {
   const lang = useUiLang();
@@ -25,7 +25,7 @@ export function CreditsSheet() {
   useEffect(() => onOpenBuyCredits(() => setOpen(true)), []);
   const balance = credits.data?.balance;
   const out = balance !== undefined && balance <= 0;
-  const packs = credits.data?.packs ?? [];
+  const packs = process.env.NEXT_PUBLIC_TARGET === "app" ? [] : (credits.data?.packs ?? []);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent side="bottom" className="mx-auto max-h-[90vh] max-w-lg gap-0 overflow-y-auto p-0" data-testid="credits-sheet">

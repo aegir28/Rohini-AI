@@ -42,7 +42,7 @@ const open = async () => {
   return await screen.findByTestId("credits-sheet");
 };
 
-describe("the phone app's reports sheet (information only)", () => {
+describe("the reports sheet when the plans are shown for information (a website build with buying off)", () => {
   it("shows the balance and the four plans with their prices", async () => {
     const sheet = within(await open());
     expect(sheet.getByText("No reports left")).toBeTruthy();
@@ -81,6 +81,22 @@ describe("the phone app's reports sheet (information only)", () => {
     const sheet = within(await open());
     expect(sheet.queryAllByRole("article")).toHaveLength(0);
     expect(sheet.getAllByRole("button", { name: "Close" }).length).toBeGreaterThan(0);
+  });
+});
+
+describe("the Android app build shows no price at all", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_TARGET", "app"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("shows only the balance: no plan card, no price, no currency switch, no Buy button, no link", async () => {
+    const sheetEl = await open();
+    const sheet = within(sheetEl);
+    expect(sheet.getByText("No reports left")).toBeTruthy();
+    expect(sheet.queryAllByRole("article")).toHaveLength(0);
+    expect(sheetEl.textContent).not.toMatch(/[₹$]|INR|USD|per report|most popular/i);
+    expect(sheet.queryAllByRole("button", { name: /buy|currency/i })).toHaveLength(0);
+    expect(sheet.queryAllByRole("link")).toHaveLength(0);
+    expect(sheetEl.querySelector("a[href]")).toBeNull();
   });
 });
 
