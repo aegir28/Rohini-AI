@@ -48,7 +48,13 @@ def test_a_wrong_switch_fails(name: str, value: str) -> None:
 
 def test_cors_rules() -> None:
     assert all(ok for _l, ok in preflight.check_cors("https://app.example.com,https://www.example.com"))
-    for bad in ("*", "https://app.example.com/", "http://app.example.com", "https://a.com,http://localhost:3000", ""):
+    for bad in (
+        "*",
+        "https://app.example.com/",
+        "http://app.example.com",
+        "https://a.com,http://localhost:3000",
+        "",
+    ):
         assert not all(ok for _l, ok in preflight.check_cors(bad)), bad
 
 

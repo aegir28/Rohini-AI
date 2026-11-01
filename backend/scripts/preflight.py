@@ -57,7 +57,11 @@ def check_switches(env: dict[str, str]) -> list[tuple[str, bool, str]]:
     payments = truthy(env.get("ADVISORAI_PAYMENTS_ENABLED"))
     return [
         ("AI provider is openai", env.get("ADVISORAI_AI_PROVIDER", "").strip() == "openai", ""),
-        ("data mode is synthetic_only", env.get("ADVISORAI_DATA_MODE", "synthetic_only").strip() == "synthetic_only", ""),
+        (
+            "data mode is synthetic_only",
+            env.get("ADVISORAI_DATA_MODE", "synthetic_only").strip() == "synthetic_only",
+            "",
+        ),
         ("OpenAI synthetic-only opt-in is on", truthy(env.get("ADVISORAI_OPENAI_SYNTHETIC_ONLY")), ""),
         ("API docs are off", not truthy(env.get("ADVISORAI_DOCS_ENABLED", "true")), ""),
         ("environment is production", env.get("ADVISORAI_ENVIRONMENT", "").strip() == "production", ""),
@@ -76,12 +80,21 @@ def check_cors(raw: str) -> list[tuple[str, bool]]:
         if urlparse(o).scheme != "https" and urlparse(o).hostname not in {"localhost", "127.0.0.1"}
     ]
     out.append(("every origin is https (localhost excepted)", not bad))
-    out.append(("no localhost origin in production", not any(urlparse(o).hostname in {"localhost", "127.0.0.1"} for o in origins)))
+    out.append(
+        (
+            "no localhost origin in production",
+            not any(urlparse(o).hostname in {"localhost", "127.0.0.1"} for o in origins),
+        )
+    )
     return out
 
 
 def migration_versions() -> list[str]:
-    return sorted(re.match(r"(\d+)_", p.name).group(1) for p in (ROOT / "supabase" / "migrations").glob("*.sql") if re.match(r"\d+_", p.name))  # type: ignore[union-attr]
+    return sorted(
+        re.match(r"(\d+)_", p.name).group(1)
+        for p in (ROOT / "supabase" / "migrations").glob("*.sql")
+        if re.match(r"\d+_", p.name)
+    )  # type: ignore[union-attr]
 
 
 def luna_model() -> str:
@@ -131,7 +144,11 @@ def main() -> int:
             try:
                 resp = httpx.options(
                     f"{base}/me",
-                    headers={"Origin": origin, "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization"},
+                    headers={
+                        "Origin": origin,
+                        "Access-Control-Request-Method": "GET",
+                        "Access-Control-Request-Headers": "authorization",
+                    },
                     timeout=20,
                 )
                 ok = resp.headers.get("access-control-allow-origin") == origin
@@ -147,8 +164,17 @@ def main() -> int:
         try:
             applied = asyncio.run(applied_versions(db))
             missing = [v for v in migration_versions() if v not in applied]
-            r.line("PASS" if not missing else "FAIL", "every migration file is recorded as applied", f"{len(missing)} missing" if missing else "")
-        except (OSError, ValueError, TimeoutError, asyncpg.PostgresError):  # a FAIL line, never a stack trace that might echo the URL
+            r.line(
+                "PASS" if not missing else "FAIL",
+                "every migration file is recorded as applied",
+                f"{len(missing)} missing" if missing else "",
+            )
+        except (
+            OSError,
+            ValueError,
+            TimeoutError,
+            asyncpg.PostgresError,
+        ):  # a FAIL line, never a stack trace that might echo the URL
             r.line("FAIL", "could not read the applied migrations", "connection failed")
     else:
         r.line("SKIP", "applied migrations", "set ROHINI_PREFLIGHT_DATABASE_URL to enable")
@@ -162,11 +188,19 @@ def main() -> int:
             resp = httpx.post(
                 "https://api.openai.com/v1/chat/completions",
                 headers={"Authorization": f"Bearer {key}"},
-                json={"model": luna_model(), "messages": [{"role": "user", "content": "Reply with the single word: ping"}], "max_completion_tokens": 64},
+                json={
+                    "model": luna_model(),
+                    "messages": [{"role": "user", "content": "Reply with the single word: ping"}],
+                    "max_completion_tokens": 64,
+                },
                 timeout=60,
             )
             ok = resp.status_code == 200 and bool(resp.json().get("choices"))
-            r.line("PASS" if ok else "FAIL", "the key works for the Luna model", "" if ok else f"HTTP {resp.status_code}")
+            r.line(
+                "PASS" if ok else "FAIL",
+                "the key works for the Luna model",
+                "" if ok else f"HTTP {resp.status_code}",
+            )
         except (httpx.HTTPError, ValueError):
             r.line("FAIL", "the key works for the Luna model", "no answer")
 

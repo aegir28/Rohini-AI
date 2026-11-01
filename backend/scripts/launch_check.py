@@ -43,7 +43,13 @@ from tests.docs_support import make_pdf  # noqa: E402
 GOLD = BACKEND.parent / "evals" / "gold" / "cases"
 MIN_ACCURACY = 0.98
 MIN_COMPLETENESS = 0.95
-DOC_TYPES = {"lab": "lab", "prescription": "prescription", "imaging_report": "imaging", "note": "consult", "discharge": "discharge"}
+DOC_TYPES = {
+    "lab": "lab",
+    "prescription": "prescription",
+    "imaging_report": "imaging",
+    "note": "consult",
+    "discharge": "discharge",
+}
 
 
 def micro_usd_to_inr(micro_usd: int, inr_per_usd: float) -> float:
@@ -61,7 +67,9 @@ def run_cost_micro(rows: list[dict[str, Any]], run_ids: list[str]) -> dict[str, 
 
 
 def gold_cases(limit: int) -> list[Path]:
-    return [d for d in sorted(GOLD.iterdir()) if (d / "input.json").exists() and (d / "expected.json").exists()][:limit]
+    return [
+        d for d in sorted(GOLD.iterdir()) if (d / "input.json").exists() and (d / "expected.json").exists()
+    ][:limit]
 
 
 class Runner:
@@ -88,14 +96,28 @@ class Runner:
             pdf = make_pdf(list(doc["pages"]))
             up = self.http.post(
                 f"/cases/{case_id}/documents/upload-url",
-                json={"name": f"{doc['doc_id']}.pdf", "type": DOC_TYPES.get(doc["kind"], "other"), "mime_type": "application/pdf", "size_bytes": len(pdf)},
+                json={
+                    "name": f"{doc['doc_id']}.pdf",
+                    "type": DOC_TYPES.get(doc["kind"], "other"),
+                    "mime_type": "application/pdf",
+                    "size_bytes": len(pdf),
+                },
             )
             up.raise_for_status()
-            put = httpx.put(up.json()["upload_url"], content=pdf, headers={"Content-Type": "application/pdf"}, timeout=60.0)
+            put = httpx.put(
+                up.json()["upload_url"],
+                content=pdf,
+                headers={"Content-Type": "application/pdf"},
+                timeout=60.0,
+            )
             put.raise_for_status()
-            self.http.post(f"/cases/{case_id}/documents/{up.json()['document_id']}/complete").raise_for_status()
+            self.http.post(
+                f"/cases/{case_id}/documents/{up.json()['document_id']}/complete"
+            ).raise_for_status()
         started_at = time.perf_counter()
-        start = self.http.post(f"/cases/{case_id}/analysis", headers={"Idempotency-Key": f"launch-{uuid.uuid4().hex}"})
+        start = self.http.post(
+            f"/cases/{case_id}/analysis", headers={"Idempotency-Key": f"launch-{uuid.uuid4().hex}"}
+        )
         start.raise_for_status()
         run_id = start.json()["run_id"]
         status = "running"
@@ -110,7 +132,13 @@ class Runner:
             got = self.http.get(f"/analysis/{run_id}/case-report")
             report = got.json() if got.status_code == 200 else None
         score = score_case(expected, report) if report else None
-        return {"case": folder.name, "run_id": run_id, "status": status, "seconds": round(seconds, 1), "score": score}
+        return {
+            "case": folder.name,
+            "run_id": run_id,
+            "status": status,
+            "seconds": round(seconds, 1),
+            "score": score,
+        }
 
 
 def main(argv: list[str]) -> int:
@@ -137,7 +165,9 @@ def main(argv: list[str]) -> int:
             print(f"  {r['case']}: {r['status']} in {r['seconds']} s")
         except httpx.HTTPError as exc:
             print(f"  {folder.name}: FAILED ({type(exc).__name__})")
-            results.append({"case": folder.name, "run_id": None, "status": "error", "seconds": 0.0, "score": None})
+            results.append(
+                {"case": folder.name, "run_id": None, "status": "error", "seconds": 0.0, "score": None}
+            )
 
     finished = [r for r in results if r["score"] is not None]
     summary = summarize([r["score"] for r in finished]) if finished else None
@@ -148,7 +178,12 @@ def main(argv: list[str]) -> int:
 
     cost_inr: float | None = None
     if admin and finished:
-        rows = httpx.get(f"{base}/admin/costs/runs", params={"limit": 200}, headers={"Authorization": f"Bearer {admin}"}, timeout=60.0)
+        rows = httpx.get(
+            f"{base}/admin/costs/runs",
+            params={"limit": 200},
+            headers={"Authorization": f"Bearer {admin}"},
+            timeout=60.0,
+        )
         if rows.status_code == 200:
             per_run = run_cost_micro(rows.json(), [r["run_id"] for r in finished])
             if per_run:
@@ -165,13 +200,35 @@ def main(argv: list[str]) -> int:
     print(f"Completeness  : {fmt(coverage, pct=True)}   (gate {MIN_COMPLETENESS * 100:.0f} %)")
     print(f"Hallucinations: {halluc if halluc is not None else 'not measured'}   (gate 0)")
     print(f"Avg time/report: {fmt(avg_seconds, unit=' s')}")
-    print(f"Real cost/report: {('Rs ' + format(cost_inr, '.2f')) if cost_inr is not None else 'not measured (set ROHINI_TEST_ADMIN_JWT)'}   (rate used: Rs {rate:g} per USD)")
+    print(
+        f"Real cost/report: {('Rs ' + format(cost_inr, '.2f')) if cost_inr is not None else 'not measured (set ROHINI_TEST_ADMIN_JWT)'}   (rate used: Rs {rate:g} per USD)"
+    )
     print("Synthetic documents only: these are pipeline scores, not medical accuracy.")
-    ok = bool(finished) and len(finished) == len(results) and accuracy is not None and accuracy >= MIN_ACCURACY and coverage is not None and coverage >= MIN_COMPLETENESS and not halluc
+    ok = (
+        bool(finished)
+        and len(finished) == len(results)
+        and accuracy is not None
+        and accuracy >= MIN_ACCURACY
+        and coverage is not None
+        and coverage >= MIN_COMPLETENESS
+        and not halluc
+    )
     print("RESULT: " + ("PASS" if ok else "FAIL"))
     if args.json:
         args.json.write_text(
-            json.dumps({"cases": len(results), "finished": len(finished), "accuracy": accuracy, "completeness": coverage, "hallucinations": halluc, "avg_seconds": avg_seconds, "cost_inr_per_report": cost_inr, "inr_per_usd": rate}, indent=2),
+            json.dumps(
+                {
+                    "cases": len(results),
+                    "finished": len(finished),
+                    "accuracy": accuracy,
+                    "completeness": coverage,
+                    "hallucinations": halluc,
+                    "avg_seconds": avg_seconds,
+                    "cost_inr_per_report": cost_inr,
+                    "inr_per_usd": rate,
+                },
+                indent=2,
+            ),
             encoding="utf-8",
         )
     return 0 if ok else 1
