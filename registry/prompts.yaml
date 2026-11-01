@@ -238,13 +238,13 @@ entries:
       - A side with no evidence behind it is marked unresolved.
 
   - id: case_chat
-    version: 1
+    version: 2
     kind: model_prompt
     purpose: Answer one short question about the person's own case from that case's report, fact ledger and prescription review only (plus general background passages), in their language.
     files: [backend/app/orchestration/prompts/case_chat_v1.md]
     input_schema: The question, the case context (report sections, verified facts, reviewed prescription lines) and background passages with ids
     output_schema: CaseChatModelOutput
-    sha256: e7814f05f6f5c10a9e72942c59f1c3d5e05127b11b0b45a0d063679ae6bb6efa
+    sha256: a948b926e5d36f99b8b81cf69efbc51193b4a593e1904c3633fafc68fd5e43c3
     safety_requirements:
       - Answers only from the person's own case; when the case does not say, it says so plainly and never guesses.
       - Never diagnoses, prescribes, or tells the person to start, stop or change a medicine; a prescription mark is never proof of taking a medicine.
