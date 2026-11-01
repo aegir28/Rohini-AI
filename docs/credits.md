@@ -147,6 +147,8 @@ Rupee payments work out of the box. Dollars need **international payments** swit
 
 ### Setting the final prices on the live project (one step)
 
+The guarded, ready-to-run version of this step (refuses to run unless the live packs are exactly the earlier prices, reads the result back and rolls back on any difference) is `supabase/ops/credit_packs_final_prices.sql`, with `supabase/ops/credit_packs_final_prices.rollback.sql` to undo it. It is run only after the owner says "apply prices".
+
 Run this as the database owner, once, after you approve it. It changes only the six prices: the ids, the reports and the
 labels are written exactly as they are today, and nothing else is touched.
 
