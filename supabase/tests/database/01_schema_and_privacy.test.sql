@@ -9,7 +9,8 @@ select tables_are(
   array['profiles', 'patients', 'cases', 'documents', 'document_pages', 'medical_records', 'facts',
         'timeline_events', 'medications', 'lab_results', 'diagnoses', 'procedures',
         'workflow_runs', 'workflow_steps', 'model_usage', 'analysis_artifacts', 'ai_budget_reservations', 'question_states', 'reference_chunks', 'audit_logs', 'eval_runs',
-        'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'evidence_reviews', 'people', 'case_chat_messages', 'credit_settings', 'credit_orders', 'credit_ledger'],
+        'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'evidence_reviews', 'people', 'case_chat_messages', 'credit_settings', 'credit_orders', 'credit_ledger',
+        'account_erasure_orders', 'credit_payment_events', 'credit_refunds'],
   'public schema has exactly the expected tables'
 );
 
@@ -135,9 +136,9 @@ select is(
 -- ── Every non-audit table has at least one policy; audit_logs has no client policy ──────────────
 select is(
   (select count(*)::int from pg_tables t
-    where t.schemaname = 'public' and t.tablename not in ('audit_logs', 'reference_chunks', 'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'credit_settings')
+    where t.schemaname = 'public' and t.tablename not in ('audit_logs', 'reference_chunks', 'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'credit_settings', 'account_erasure_orders', 'credit_payment_events', 'credit_refunds')
       and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename)),
-  0, 'every table except the deny-all ones (audit_logs, reference_chunks, error_reports, report_downloads, registry_reviews, sample_ratings, credit_settings; SECURITY DEFINER access only) has an RLS policy'
+  0, 'every table except the deny-all ones (audit_logs, reference_chunks, error_reports, report_downloads, registry_reviews, sample_ratings, credit_settings, account_erasure_orders, credit_payment_events, credit_refunds; SECURITY DEFINER access only) has an RLS policy'
 );
 select is(
   (select count(*)::int from pg_policies
