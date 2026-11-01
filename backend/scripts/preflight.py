@@ -32,7 +32,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 
 REQUIRED = (
-    "OPENAI_API_KEY",
     "ADVISORAI_DATABASE_URL",
     "ADVISORAI_SYSTEM_DATABASE_URL",
     "ADVISORAI_SUPABASE_URL",
@@ -122,6 +121,44 @@ async def applied_versions(url: str) -> set[str]:
     return {str(r["version"]) for r in rows}
 
 
+async def model_call() -> tuple[str, str, str]:
+    """(status, label, note). Uses the backend's own Settings (which read the provider key) and provider adapter; the key
+    is never read here by name, shown, logged or written, and an error shows only a short code."""
+    from pydantic import ValidationError
+
+    from app.ai.providers.openai import OpenAIChatProvider, OpenAIProvider
+    from app.ai.types import AIError, ChatMessage, ModelRequest
+    from app.core.config import Settings
+
+    label = "the key works for the Luna model"
+    try:
+        settings = Settings(_env_file=None)
+    except ValidationError as exc:
+        fields = sorted({".".join(str(p) for p in e["loc"]) for e in exc.errors()})
+        return "FAIL", "the backend settings load", "invalid: " + ", ".join(fields)[:120]
+    if settings.openai_api_key is None:
+        return "FAIL", label, "no key"
+    provider_cls = (
+        OpenAIChatProvider if getattr(settings, "openai_api", "responses") == "chat" else OpenAIProvider
+    )
+    provider = provider_cls(settings.openai_api_key)
+    request = ModelRequest(
+        model=luna_model(),
+        messages=(ChatMessage("user", "Reply with the single word: ping"),),
+        max_output_tokens=64,
+        timeout_s=60.0,
+    )
+    try:
+        answer = await provider.complete(request)
+    except AIError as exc:
+        return "FAIL", label, f"code {exc.code}"
+    return (
+        ("PASS", label, "")
+        if answer.finish_reason in {"stop", "length"}
+        else ("FAIL", label, "no usable answer")
+    )
+
+
 def main() -> int:
     env = dict(os.environ)
     r = Report()
@@ -179,30 +216,8 @@ def main() -> int:
     else:
         r.line("SKIP", "applied migrations", "set ROHINI_PREFLIGHT_DATABASE_URL to enable")
 
-    print("5. One tiny synthetic call to the model")
-    key = env.get("OPENAI_API_KEY", "").strip()
-    if not key:
-        r.line("FAIL", "model call", "no key")
-    else:
-        try:
-            resp = httpx.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {key}"},
-                json={
-                    "model": luna_model(),
-                    "messages": [{"role": "user", "content": "Reply with the single word: ping"}],
-                    "max_completion_tokens": 64,
-                },
-                timeout=60,
-            )
-            ok = resp.status_code == 200 and bool(resp.json().get("choices"))
-            r.line(
-                "PASS" if ok else "FAIL",
-                "the key works for the Luna model",
-                "" if ok else f"HTTP {resp.status_code}",
-            )
-        except (httpx.HTTPError, ValueError):
-            r.line("FAIL", "the key works for the Luna model", "no answer")
+    print("5. One tiny synthetic call to the model (through the app's own settings and provider adapter)")
+    r.line(*asyncio.run(model_call()))
 
     print("RESULT: " + ("PASS" if not r.failed else f"FAIL ({r.failed} check(s))"))
     return 1 if r.failed else 0

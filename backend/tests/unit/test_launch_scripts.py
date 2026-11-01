@@ -59,8 +59,12 @@ def test_cors_rules() -> None:
 
 
 def test_name_check_reports_yes_or_no_never_a_value() -> None:
-    results = preflight.check_names({"OPENAI_API_KEY": "sk-secret-value", "ADVISORAI_DATABASE_URL": "  "})
-    assert dict(results)["OPENAI_API_KEY"] is True and dict(results)["ADVISORAI_DATABASE_URL"] is False
+    results = preflight.check_names(
+        {"ADVISORAI_SUPABASE_URL": "https://secret.example", "ADVISORAI_DATABASE_URL": "  "}
+    )
+    assert (
+        dict(results)["ADVISORAI_SUPABASE_URL"] is True and dict(results)["ADVISORAI_DATABASE_URL"] is False
+    )
     assert all(isinstance(v, bool) for _n, v in results)
 
 
