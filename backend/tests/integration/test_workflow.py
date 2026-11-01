@@ -566,6 +566,7 @@ async def test_the_internal_orchestrator_api_is_never_in_the_public_openapi(api:
         "/api/v1/runs/{run_id}/trace/{item_id}",
         "/api/v1/admin/runs/{run_id}/diagnostics",  # administrators only (404 for everyone else)
         "/api/v1/admin/runs/{run_id}/full-analysis",  # administrators only (404 for everyone else)
+        "/api/v1/admin/runs/{run_id}/cost",  # administrators only (404 for everyone else)
     }
     assert not [p for p in spec["paths"] if "/internal/" in p or ("/runs/" in p and p not in public_runs)]
 
