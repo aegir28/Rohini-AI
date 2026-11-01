@@ -116,6 +116,11 @@ export const APP: Record<string, Entry> = {
     hi: "आप ऑफ़लाइन हैं। आपका संदेश यहीं सुरक्षित है। वापस आने पर भेज दीजिए।",
     hinglish: "Aap offline hain. Aapka sandesh yahin surakshit hai. Wapas aane par bhej dijiye.",
   },
+  "state.waking": {
+    en: "Starting up, please wait. This can take a minute.",
+    hi: "शुरू हो रहा है, कृपया प्रतीक्षा कीजिए। इसमें एक मिनट लग सकता है।",
+    hinglish: "Shuru ho raha hai, kripya pratiksha kijiye. Isme ek minute lag sakta hai.",
+  },
   "state.slow": { en: "Taking a little longer. Still working.", hi: "थोड़ा और समय लग रहा है। काम जारी है।", hinglish: "Thoda aur samay lag raha hai. Kaam jaari hai." },
   "state.reviewFailed": {
     en: "We couldn't finish this review. Your credit is back.",

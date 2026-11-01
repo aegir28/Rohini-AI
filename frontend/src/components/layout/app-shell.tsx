@@ -15,7 +15,6 @@ import { CreditsSheet } from "@/components/credits/credits-info-dialog";
 import { LoadingState } from "@/components/medical/states";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/features/auth/auth-context";
-import { STARTING_MESSAGE } from "@/features/auth/load-me";
 import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
 import { Onboarding } from "@/components/profile/onboarding";
@@ -71,7 +70,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main id="main" className="mx-auto max-w-2xl p-6">
         {wakeup !== "idle" && (
           <div role="status" className="mb-4 space-y-3 text-center">
-            <p className="text-base text-muted-foreground">{STARTING_MESSAGE}</p>
+            <p className="text-base text-muted-foreground">{ta("state.waking", {}, lang)}</p>
             {wakeup === "failed" && (
               <button type="button" onClick={retry} className="min-h-12 rounded-full border px-6 py-2 text-base font-medium hover:bg-secondary">
                 {ta("state.tryAgain", {}, lang)}
