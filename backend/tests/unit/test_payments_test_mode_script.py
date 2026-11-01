@@ -9,7 +9,9 @@ from pydantic import SecretStr
 
 from app.credits.razorpay import webhook_signature_ok
 
-SPEC = importlib.util.spec_from_file_location("payments_check", Path(__file__).parents[2] / "scripts/payments_test_mode_check.py")
+SPEC = importlib.util.spec_from_file_location(
+    "payments_check", Path(__file__).parents[2] / "scripts/payments_test_mode_check.py"
+)
 assert SPEC and SPEC.loader
 check = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(check)
@@ -28,7 +30,9 @@ def test_a_refund_notice_carries_the_refund_entity() -> None:
     assert event["payload"]["refund"]["entity"]["id"] == "rfnd_x"
 
 
-def test_it_stops_when_the_environment_is_missing(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_it_stops_when_the_environment_is_missing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     for name in ("ROHINI_API_BASE_URL", "ROHINI_TEST_USER_JWT", "ADVISORAI_RAZORPAY_WEBHOOK_SECRET"):
         monkeypatch.delenv(name, raising=False)
     assert check.main() == 2

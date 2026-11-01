@@ -36,7 +36,9 @@ def sign(body: bytes, secret: str) -> str:
     return hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
 
 
-def notice(kind: str, order_id: str, payment_id: str, amount: int, currency: str, refund_id: str | None = None) -> bytes:
+def notice(
+    kind: str, order_id: str, payment_id: str, amount: int, currency: str, refund_id: str | None = None
+) -> bytes:
     payment = {"entity": {"id": payment_id, "order_id": order_id, "amount": amount, "currency": currency}}
     payload: dict[str, Any] = {"payment": payment}
     if refund_id:
@@ -58,7 +60,15 @@ def main() -> int:
     base = os.environ.get("ROHINI_API_BASE_URL", "").rstrip("/")
     jwt = os.environ.get("ROHINI_TEST_USER_JWT", "")
     secret = os.environ.get("ADVISORAI_RAZORPAY_WEBHOOK_SECRET", "")
-    missing = [n for n, v in (("ROHINI_API_BASE_URL", base), ("ROHINI_TEST_USER_JWT", jwt), ("ADVISORAI_RAZORPAY_WEBHOOK_SECRET", secret)) if not v]
+    missing = [
+        n
+        for n, v in (
+            ("ROHINI_API_BASE_URL", base),
+            ("ROHINI_TEST_USER_JWT", jwt),
+            ("ADVISORAI_RAZORPAY_WEBHOOK_SECRET", secret),
+        )
+        if not v
+    ]
     if missing:
         print("FAIL  environment variables not set: " + ", ".join(missing))
         return 2
@@ -73,10 +83,14 @@ def main() -> int:
     def new_order() -> dict[str, Any]:
         r = http.post("/credits/orders", json={"pack_id": PACK, "currency": CURRENCY})
         if r.status_code != 201:
-            raise SystemExit(f"FAIL  could not create an order (HTTP {r.status_code}): is the buy switch on in test mode?")
+            raise SystemExit(
+                f"FAIL  could not create an order (HTTP {r.status_code}): is the buy switch on in test mode?"
+            )
         order: dict[str, Any] = r.json()
         if not str(order.get("key_id", "")).startswith("rzp_test_"):
-            raise SystemExit("STOP  the backend returned a key that is not a test key: nothing was sent. Use test mode only.")
+            raise SystemExit(
+                "STOP  the backend returned a key that is not a test key: nothing was sent. Use test mode only."
+            )
         return order
 
     def send(body: bytes, event_id: str, good_signature: bool = True) -> int:
@@ -84,7 +98,11 @@ def main() -> int:
         return http.post(
             "/payments/razorpay/webhook",
             content=body,
-            headers={"X-Razorpay-Signature": sig, "X-Razorpay-Event-Id": event_id, "Content-Type": "application/json"},
+            headers={
+                "X-Razorpay-Signature": sig,
+                "X-Razorpay-Event-Id": event_id,
+                "Content-Type": "application/json",
+            },
         ).status_code
 
     start = balance()
@@ -106,7 +124,13 @@ def main() -> int:
 
     # 3. failure: a failed payment adds nothing
     o2 = new_order()
-    failed = notice("payment.failed", o2["order_id"], f"pay_test{uuid.uuid4().hex[:14]}", int(o2["amount_minor"]), o2["currency"])
+    failed = notice(
+        "payment.failed",
+        o2["order_id"],
+        f"pay_test{uuid.uuid4().hex[:14]}",
+        int(o2["amount_minor"]),
+        o2["currency"],
+    )
     c.step("failure: payment.failed accepted", send(failed, f"evt_test_{uuid.uuid4().hex[:12]}") == 200)
     c.step("failure: balance unchanged", balance() == again)
 
@@ -116,12 +140,24 @@ def main() -> int:
     c.step("cancel: an unpaid order adds nothing", balance() == again)
 
     # 5. refund: the pack's reports are taken back
-    refund = notice("refund.processed", o1["order_id"], pay1, int(o1["amount_minor"]), o1["currency"], f"rfnd_test{uuid.uuid4().hex[:12]}")
-    c.step("refund: signed refund.processed accepted", send(refund, f"evt_test_{uuid.uuid4().hex[:12]}") == 200)
+    refund = notice(
+        "refund.processed",
+        o1["order_id"],
+        pay1,
+        int(o1["amount_minor"]),
+        o1["currency"],
+        f"rfnd_test{uuid.uuid4().hex[:12]}",
+    )
+    c.step(
+        "refund: signed refund.processed accepted", send(refund, f"evt_test_{uuid.uuid4().hex[:12]}") == 200
+    )
     c.step("refund: balance back to the start", balance() == start, f"expected {start}")
 
     # 6. a notice with a wrong signature is refused and changes nothing
-    c.step("bad signature: refused with 400", send(cap, f"evt_test_{uuid.uuid4().hex[:12]}", good_signature=False) == 400)
+    c.step(
+        "bad signature: refused with 400",
+        send(cap, f"evt_test_{uuid.uuid4().hex[:12]}", good_signature=False) == 400,
+    )
     c.step("bad signature: balance unchanged", balance() == start)
 
     print("RESULT: " + ("PASS" if not c.failed else f"FAIL ({c.failed} step(s))"))
