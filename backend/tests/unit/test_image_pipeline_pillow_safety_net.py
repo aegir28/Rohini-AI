@@ -50,7 +50,12 @@ def _png_header_only(width: int, height: int) -> bytes:
         return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
 
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)  # 8-bit greyscale
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(b"\x00" * 16)) + chunk(b"IEND", b"")
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(b"\x00" * 16))
+        + chunk(b"IEND", b"")
+    )
 
 
 def _heic(img: Image.Image, **kw: object) -> bytes:
@@ -65,10 +70,46 @@ def _heic(img: Image.Image, **kw: object) -> bytes:
 CASES = {
     # name: (builder, issues, severe, sharpness, brightness, tilt, repairs, repaired size)
     "clean": (lambda: _page(), [], [], 0.00837, 207.4, 0.0, [], (1400, 1800)),
-    "blur": (lambda: _page().filter(ImageFilter.GaussianBlur(9)), ["blur"], ["blur"], 0.00002, 207.4, 0.0, ["sharpened"], (1400, 1800)),
-    "dark": (lambda: Image.eval(_page(), lambda v: v // 6), ["dark"], ["dark"], 0.00967, 34.2, 0.0, ["brightened", "contrast", "denoised"], (1400, 1800)),
-    "tilt": (lambda: _page().rotate(6, expand=True, fillcolor="white"), [], [], 0.01024, 215.9, 6.0, ["deskewed"], (1776, 2094)),
-    "huge": (lambda: _page(5200, 6700), [], [], 0.02315, 251.6, 0.0, ["downscaled", "contrast"], (1707, 2200)),
+    "blur": (
+        lambda: _page().filter(ImageFilter.GaussianBlur(9)),
+        ["blur"],
+        ["blur"],
+        0.00002,
+        207.4,
+        0.0,
+        ["sharpened"],
+        (1400, 1800),
+    ),
+    "dark": (
+        lambda: Image.eval(_page(), lambda v: v // 6),
+        ["dark"],
+        ["dark"],
+        0.00967,
+        34.2,
+        0.0,
+        ["brightened", "contrast", "denoised"],
+        (1400, 1800),
+    ),
+    "tilt": (
+        lambda: _page().rotate(6, expand=True, fillcolor="white"),
+        [],
+        [],
+        0.01024,
+        215.9,
+        6.0,
+        ["deskewed"],
+        (1776, 2094),
+    ),
+    "huge": (
+        lambda: _page(5200, 6700),
+        [],
+        [],
+        0.02315,
+        251.6,
+        0.0,
+        ["downscaled", "contrast"],
+        (1707, 2200),
+    ),
     "small": (lambda: _page(500, 650), [], [], 0.0162, 179.2, 0.0, ["upscaled", "denoised"], (900, 1170)),
 }
 
