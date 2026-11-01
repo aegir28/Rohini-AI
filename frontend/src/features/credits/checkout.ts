@@ -43,10 +43,10 @@ export async function openCheckout(order: CreditOrder, prefill: { email?: string
     const checkout = new Razorpay({
       key: order.keyId,
       order_id: order.orderId,
-      amount: order.amountPaise,
+      amount: order.amountMinor,
       currency: order.currency,
       name: "Rohini AI",
-      description: order.quantity === 1 ? "1 credit" : `${order.quantity} credits`,
+      description: order.quantity === 1 ? "1 report" : `${order.quantity} reports`,
       prefill: prefill.email ? { email: prefill.email } : undefined,
       theme: { color: "#14171c" },
       handler: (r: RazorpayResponse) =>

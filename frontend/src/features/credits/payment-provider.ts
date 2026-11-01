@@ -7,13 +7,19 @@
  */
 export type PurchaseResult =
   | { status: "paid"; added: number }
+  | { status: "currency_unavailable" } // the payment provider cannot take this currency right now
   | { status: "closed" } // the person closed the provider's window without paying
   | { status: "failed" }
   | { status: "pending" } // paid, but not confirmed yet; the provider's own notice may still add the credits
   | { status: "unavailable" };
 
+import type { Currency } from "./currency";
+
 export interface PurchaseRequest {
-  quantity: number;
+  /** One of the packs the server lists (its price is set on the server, never here). */
+  packId: string;
+  /** The currency the person chose; the plan's own fixed price in it is charged. */
+  currency: Currency;
   email?: string;
   /** Called with true when the provider opens its own window (hide ours), false when it closes. */
   onExternalWindow?: (open: boolean) => void;
@@ -36,7 +42,9 @@ export const noPurchase: PaymentProvider = {
 
 /** The provider for this build. The app never gets a money-taking provider until Play Billing is implemented. */
 export async function chooseProvider(): Promise<PaymentProvider> {
-  // The literal comparison is what lets the app build drop the import below (a shared constant is not folded).
+  // The literal comparisons are what let the app build drop the import below (a shared constant is not folded).
+  // NEXT_PUBLIC_BUY_CREDITS=false turns buying off in any build (the same switch app-shell uses to show the info sheet).
   if (process.env.NEXT_PUBLIC_TARGET === "app") return noPurchase;
+  if (process.env.NEXT_PUBLIC_BUY_CREDITS === "false") return noPurchase;
   return (await import("./razorpay-provider")).razorpayProvider;
 }

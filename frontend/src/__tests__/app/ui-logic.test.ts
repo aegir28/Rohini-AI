@@ -132,7 +132,7 @@ describe("app text", () => {
     }
   });
   it("fills placeholders and falls back to the key", () => {
-    expect(ta("credits.count.many", { n: 12 }, "en")).toBe("12 credits");
+    expect(ta("credits.count.many", { n: 12 }, "en")).toBe("12 reports left");
     expect(ta("nope.nothing")).toBe("nope.nothing");
   });
 });

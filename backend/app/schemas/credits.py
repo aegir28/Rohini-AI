@@ -17,26 +17,44 @@ class CreditEntry(WireModel):
     created_at: str
 
 
+Currency = Literal["INR", "USD"]
+
+
+class PackPrices(WireModel):
+    # The pack's own fixed price in each currency, in minor units (paise, cents). Never converted by a rate.
+    INR: Annotated[int, Field(ge=1)]
+    USD: Annotated[int, Field(ge=1)]
+
+
+class PackOut(WireModel):
+    # One credit pack on sale. Read from the database (credit_settings.packs); nothing about it is hard-coded.
+    id: str
+    credits: Annotated[int, Field(ge=1)]
+    label: str
+    prices: PackPrices
+
+
 class CreditsSummary(WireModel):
+    # Never negative: after a refund the account may owe credits, which the person sees as 0.
     balance: Annotated[int, Field(ge=0)]
-    # What one credit costs in rupees, and the most that can be bought in one go.
-    price_inr: Annotated[int, Field(ge=1)]
-    max_per_order: Annotated[int, Field(ge=1)]
-    # False when payments are not set up: the buy button is hidden, nothing else changes.
+    # False when payments are switched off or not set up: the buy button is hidden, nothing else changes.
     can_buy: bool
+    # The packs on sale with their prices (listed even when buying is off, so a screen can show them).
+    packs: list[PackOut] = Field(default_factory=list)
     recent: list[CreditEntry] = Field(default_factory=list)
 
 
 class NewOrder(WireModel):
-    quantity: Annotated[int, Field(ge=1, le=100)]
+    pack_id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{1,30}$")]
+    currency: Currency
 
 
 class OrderOut(WireModel):
     # Everything Razorpay Checkout needs in the browser. The key id is public; the secret stays on the server.
     order_id: str
     key_id: str
-    amount_paise: Annotated[int, Field(ge=1)]
-    currency: Literal["INR"]
+    amount_minor: Annotated[int, Field(ge=1)]  # paise for INR, cents for USD
+    currency: Currency
     quantity: Annotated[int, Field(ge=1)]
 
 

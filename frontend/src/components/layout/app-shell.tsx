@@ -25,7 +25,8 @@ import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
 
 // The website's "Add credits" window. The app build removes this branch, so no payment code or text is shipped in it.
-const BuyCreditsDialog = process.env.NEXT_PUBLIC_TARGET === "app"
+// A build with NEXT_PUBLIC_BUY_CREDITS=false does the same: it shows the information sheet and sells nothing.
+const BuyCreditsDialog = process.env.NEXT_PUBLIC_TARGET === "app" || process.env.NEXT_PUBLIC_BUY_CREDITS === "false"
   ? () => null
   : dynamic(() => import("@/components/credits/buy-credits-dialog").then((m) => m.BuyCreditsDialog));
 
@@ -117,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
         <DisclaimerNote />
       </div>
-      {process.env.NEXT_PUBLIC_TARGET === "app" ? <CreditsSheet /> : <BuyCreditsDialog />}
+      {process.env.NEXT_PUBLIC_TARGET === "app" || process.env.NEXT_PUBLIC_BUY_CREDITS === "false" ? <CreditsSheet /> : <BuyCreditsDialog />}
     </div>
   );
 }

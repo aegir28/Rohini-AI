@@ -68,7 +68,7 @@ describe("the wait screen", () => {
   it("tells the person the credit is back when it fails, and offers Try again", () => {
     const retry = vi.fn();
     render(<ReviewWait progress={0.4} failed lang="en" onRetry={retry} />);
-    expect(screen.getByRole("alert").textContent).toContain("We couldn't finish this review. Your credit is back.");
+    expect(screen.getByRole("alert").textContent).toContain("We couldn't finish this review. Your report is back.");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledTimes(1);
     expect(document.body.textContent).not.toMatch(/error|exception|\b5\d\d\b/i);

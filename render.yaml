@@ -19,9 +19,9 @@ services:
       - {key: ADVISORAI_STORAGE_BUCKET, value: case-documents}
       - {key: FORWARDED_ALLOW_IPS, value: "10.0.0.0/8"}   # Render's internal proxy range; confirm for your region
       - {key: ADVISORAI_ADMIN_USER_IDS, sync: false}            # optional: admin user ids for GET /api/v1/admin/metrics
-      # Credits: one per analysis, ₹50 each. Razorpay keys come from the Razorpay dashboard (never commit them).
+      # Credits: one per analysis; the packs and prices are in the database (credit_settings.packs). Razorpay keys come from the Razorpay dashboard (never commit them).
       - {key: ADVISORAI_CREDITS_ENABLED, value: "true"}
-      - {key: ADVISORAI_CREDIT_PRICE_INR, value: "50"}
+      - {key: ADVISORAI_PAYMENTS_ENABLED, value: "false"}   # the buy switch; set "true" when you are ready to sell
       - {key: ADVISORAI_RAZORPAY_KEY_ID, sync: false}
       - {key: ADVISORAI_RAZORPAY_KEY_SECRET, sync: false}
       - {key: ADVISORAI_RAZORPAY_WEBHOOK_SECRET, sync: false}

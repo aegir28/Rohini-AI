@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,77 +19,220 @@ vi.mock("@/features/credits/checkout", () => ({ openCheckout: mocks.openCheckout
 vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ user: { email: "me@example.test" } }) }));
 
 import { BuyCreditsDialog } from "@/components/credits/buy-credits-dialog";
-import { openBuyCredits, isOutOfCredits } from "@/features/credits/hooks";
+import { afterStart, isOutOfCredits, openBuyCredits } from "@/features/credits/hooks";
 
-const summary = { balance: 0, priceInr: 50, maxPerOrder: 20, canBuy: true, recent: [] };
-const order = { orderId: "order_A1", keyId: "rzp_test_x", amountPaise: 10000, currency: "INR" as const, quantity: 2 };
+const PACKS = [
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
+  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
+  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 249900, USD: 2499 } },
+];
+const summary = { balance: 3, canBuy: true, packs: PACKS, recent: [] };
+const orderOf = (currency: "INR" | "USD") => ({
+  orderId: "order_A1",
+  keyId: "rzp_test_x",
+  amountMinor: currency === "INR" ? 79900 : 799,
+  currency,
+  quantity: 5,
+});
+const proof = { razorpayOrderId: "order_A1", razorpayPaymentId: "pay_1", razorpaySignature: "sig" };
+
+/** Where the phone is: India pays in rupees, anywhere else in dollars. */
+const placeIn = (timeZone: string) =>
+  vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({ timeZone } as Intl.ResolvedDateTimeFormatOptions);
+const forgetCurrency = () => {
+  try {
+    window.localStorage.removeItem("jenny:currency");
+  } catch {
+    /* no storage here */
+  }
+};
 
 beforeEach(() => {
+  forgetCurrency();
+  placeIn("Asia/Kolkata");
   mocks.getCredits.mockReset().mockResolvedValue(summary);
-  mocks.createCreditOrder.mockReset().mockResolvedValue(order);
-  mocks.confirmCreditPayment.mockReset().mockResolvedValue({ balance: 2, added: 2 });
+  mocks.createCreditOrder.mockReset().mockResolvedValue(orderOf("INR"));
+  mocks.confirmCreditPayment.mockReset().mockResolvedValue({ balance: 8, added: 5 });
   mocks.openCheckout.mockReset();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  forgetCurrency();
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const open = async () => {
   render(<BuyCreditsDialog />);
   await act(async () => openBuyCredits());
-  await screen.findByText("Add credits", { selector: "[data-slot=dialog-title]" }).catch(() => screen.findByRole("dialog"));
+  await screen.findByRole("dialog");
+  await screen.findByTestId("plan-cards");
 };
+const buy = async (name: string) => userEvent.setup().click(await screen.findByRole("button", { name: `Buy ${name}` }));
 
-describe("buying credits", () => {
-  it("shows the price at ₹50 a credit and the total for the quantity", async () => {
-    const user = userEvent.setup();
+describe("the plans window", () => {
+  it("in India shows the four cards in rupees with the exact prices and says GST is included", async () => {
     await open();
-    expect(await screen.findByText("₹50 per credit")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Pay ₹50" })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "More" }));
-    expect(screen.getByRole("button", { name: "Pay ₹100" })).toBeTruthy();
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getAllByRole("article")).toHaveLength(4);
+    for (const price of ["₹0", "₹199", "₹799", "₹2,499"]) expect(dialog.getByText(price)).toBeTruthy();
+    expect(dialog.getByText(/Prices in Indian rupees \(₹\)/)).toBeTruthy();
+    expect(dialog.getByText("Prices include GST.")).toBeTruthy();
   });
 
-  it("creates the order, opens the payment window, then asks the server to confirm with the proof", async () => {
-    const user = userEvent.setup();
-    mocks.openCheckout.mockResolvedValue({ status: "paid", proof: { razorpayOrderId: "order_A1", razorpayPaymentId: "pay_1", razorpaySignature: "sig" } });
+  it("elsewhere shows dollars, with no GST wording and no rupee sign", async () => {
+    vi.restoreAllMocks();
+    placeIn("America/New_York");
+    vi.spyOn(window.navigator, "language", "get").mockReturnValue("en-US");
+    vi.spyOn(window.navigator, "languages", "get").mockReturnValue(["en-US"]);
     await open();
-    await user.click(await screen.findByRole("button", { name: "More" }));
-    await user.click(screen.getByRole("button", { name: "Pay ₹100" }));
-    await waitFor(() => expect(mocks.confirmCreditPayment).toHaveBeenCalledWith({ razorpayOrderId: "order_A1", razorpayPaymentId: "pay_1", razorpaySignature: "sig" }));
-    expect(mocks.createCreditOrder).toHaveBeenCalledWith(2);
-    expect(await screen.findByText("Done. 2 added.")).toBeTruthy();
+    const dialog = screen.getByRole("dialog");
+    for (const price of ["$0", "$1.99", "$7.99", "$24.99"]) expect(within(dialog).getByText(price)).toBeTruthy();
+    expect(within(dialog).getByText(/Prices in US dollars \(\$\)/)).toBeTruthy();
+    expect(dialog.textContent).not.toMatch(/GST|₹/);
+  });
+
+  it("changes currency with the small link and shows the exact price in the other one", async () => {
+    const user = userEvent.setup();
+    await open();
+    expect(screen.getByText("₹799")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Change currency" }));
+    expect(screen.getByText("$7.99")).toBeTruthy();
+    expect(screen.queryByText("₹799")).toBeNull();
+    expect(screen.queryByText("Prices include GST.")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Change currency" }));
+    expect(screen.getByText("₹799")).toBeTruthy();
+  });
+
+  it("shows what every plan includes, with the preparation-not-diagnosis line, and a per-report price on each paid card", async () => {
+    await open();
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("heading", { name: "Included in every plan" })).toBeTruthy();
+    expect(dialog.getByText("Save your report as a PDF")).toBeTruthy(); // the website lists the PDF download
+    expect(dialog.getByText(/not a diagnosis/)).toBeTruthy();
+    for (const line of ["₹199 per report", "₹160 per report", "₹125 per report"]) expect(dialog.getByText(line)).toBeTruthy();
+  });
+
+  it("says calmly to buy more reports when the balance is zero", async () => {
+    mocks.getCredits.mockResolvedValue({ ...summary, balance: 0 });
+    await open();
+    expect(await screen.findByText("Buy more reports to continue.")).toBeTruthy();
+  });
+
+  it("never uses the word credit", async () => {
+    mocks.getCredits.mockResolvedValue({ ...summary, balance: 0 });
+    await open();
+    expect(screen.getByRole("dialog").textContent).not.toMatch(/credit/i);
+  });
+});
+
+describe("buying", () => {
+  it.each([
+    ["INR", "Asia/Kolkata"],
+    ["USD", "America/New_York"],
+  ] as const)("asks for the plan by id and the chosen currency (%s), never an amount, then confirms with the proof", async (currency, zone) => {
+    vi.restoreAllMocks();
+    placeIn(zone);
+    vi.spyOn(window.navigator, "language", "get").mockReturnValue(currency === "INR" ? "en-IN" : "en-US");
+    vi.spyOn(window.navigator, "languages", "get").mockReturnValue([currency === "INR" ? "en-IN" : "en-US"]);
+    mocks.createCreditOrder.mockResolvedValue(orderOf(currency));
+    mocks.openCheckout.mockResolvedValue({ status: "paid", proof });
+    await open();
+    await buy("Family");
+    await waitFor(() => expect(mocks.confirmCreditPayment).toHaveBeenCalledWith(proof));
+    expect(mocks.createCreditOrder).toHaveBeenCalledWith("pack_5", currency);
+    expect(await screen.findByText("Done. 5 reports added.")).toBeTruthy();
   });
 
   it("adds nothing when the payment window is closed without paying", async () => {
-    const user = userEvent.setup();
     mocks.openCheckout.mockResolvedValue({ status: "closed" });
     await open();
-    await user.click(await screen.findByRole("button", { name: "Pay ₹50" }));
+    await buy("Single");
     await waitFor(() => expect(mocks.openCheckout).toHaveBeenCalled());
     expect(mocks.confirmCreditPayment).not.toHaveBeenCalled();
-    expect(await screen.findByRole("button", { name: "Pay ₹50" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Buy Single" })).toBeTruthy();
   });
 
   it("says so calmly when a payment fails, with no code or provider words", async () => {
-    const user = userEvent.setup();
     mocks.openCheckout.mockResolvedValue({ status: "failed" });
     await open();
-    await user.click(await screen.findByRole("button", { name: "Pay ₹50" }));
+    await buy("Single");
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toMatch(/did not go through/i);
     expect(mocks.confirmCreditPayment).not.toHaveBeenCalled();
   });
 
-  it("does not offer paying when buying is not available", async () => {
-    mocks.getCredits.mockResolvedValue({ ...summary, canBuy: false });
+  it("says it is still confirming (never an error) when the server could not confirm yet", async () => {
+    mocks.openCheckout.mockResolvedValue({ status: "paid", proof });
+    mocks.confirmCreditPayment.mockRejectedValue({ status: 400, code: "PAYMENT_INVALID", message: "We could not confirm this payment." });
     await open();
-    await waitFor(() => expect((screen.getByRole("button", { name: "Pay ₹50" }) as HTMLButtonElement).disabled).toBe(true));
+    await buy("Single");
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/could not confirm your payment yet/i);
+    expect(alert.textContent).not.toMatch(/PAYMENT_INVALID|400/);
+  });
+
+  it.each([
+    ["an unknown plan", { status: 422, code: "VALIDATION_ERROR", message: "That option is not available." }],
+    ["a server problem", { status: 500, code: "INTERNAL_ERROR", message: "boom" }],
+  ])("shows a calm sentence, never a code, for %s", async (_name, error) => {
+    mocks.createCreditOrder.mockRejectedValue(error);
+    await open();
+    await buy("Single");
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/did not go through/i);
+    expect(alert.textContent).not.toMatch(/VALIDATION_ERROR|INTERNAL_ERROR|422|500|boom/);
+  });
+
+  it("says buying is unavailable (calmly) when the server answers 503", async () => {
+    mocks.createCreditOrder.mockRejectedValue({ status: 503, code: "PAYMENTS_UNAVAILABLE", message: "Payments are not available right now." });
+    await open();
+    await buy("Single");
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/not available right now/i);
+    expect(alert.textContent).not.toMatch(/PAYMENTS_UNAVAILABLE|503/);
+  });
+
+  it("says plainly that this currency is not available when the payment provider refuses it (no provider names)", async () => {
+    const user = userEvent.setup();
+    mocks.createCreditOrder.mockRejectedValue({ status: 503, code: "PAYMENTS_CURRENCY_UNAVAILABLE", message: "Payments in this currency are not available right now." });
+    await open();
+    await user.click(screen.getByRole("button", { name: "Change currency" })); // dollars
+    await user.click(await screen.findByRole("button", { name: "Buy Single" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("Payments in this currency are not available right now.");
+    expect(alert.textContent).not.toMatch(/PAYMENTS_|503|razorpay|international/i);
+    expect(mocks.createCreditOrder).toHaveBeenCalledWith("pack_1", "USD");
+    // rupees still work: switching back is possible and the buttons are usable again
+    await user.click(screen.getByRole("button", { name: "Change currency" }));
+    expect((screen.getByRole("button", { name: "Buy Single" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it.each([
+    ["the server says buying is off", { ...summary, canBuy: false }],
+    ["no plans are on sale", { ...summary, packs: [] }],
+  ])("does not let anyone buy when %s", async (_name, data) => {
+    mocks.getCredits.mockResolvedValue(data);
+    render(<BuyCreditsDialog />);
+    await act(async () => openBuyCredits());
+    await screen.findByRole("dialog");
+    expect((await screen.findByRole("alert")).textContent).toMatch(/not available right now/i);
+    for (const b of screen.queryAllByRole("button", { name: /^Buy / })) expect((b as HTMLButtonElement).disabled).toBe(true);
   });
 });
 
-describe("running out of credits", () => {
+describe("running out of reports", () => {
   it("is recognised from the server's error code", () => {
     expect(isOutOfCredits({ code: "INSUFFICIENT_CREDITS", status: 402 })).toBe(true);
     expect(isOutOfCredits({ code: "CONFLICT" })).toBe(false);
     expect(isOutOfCredits(null)).toBe(false);
+  });
+
+  it("opens the plans window on the website", async () => {
+    render(<BuyCreditsDialog />);
+    await act(async () => {
+      expect(afterStart({ code: "INSUFFICIENT_CREDITS", status: 402 })).toBe(true);
+    });
+    expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 });

@@ -156,8 +156,7 @@ def create_app(
     credits = (
         CreditService(
             credit_ledger,
-            price_inr=settings.credit_price_inr,
-            max_per_order=settings.max_credits_per_order,
+            payments_enabled=settings.payments_enabled,
             key_id=settings.razorpay_key_id,
             key_secret=settings.razorpay_key_secret,
             webhook_secret=settings.razorpay_webhook_secret,

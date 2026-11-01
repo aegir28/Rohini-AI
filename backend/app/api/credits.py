@@ -45,7 +45,7 @@ async def get_credits(user: CurrentUserDep, credits: CreditServiceDep) -> Credit
     response_model_exclude_none=True,
     status_code=201,
     operation_id="createCreditOrder",
-    summary="Start buying credits (returns what Razorpay Checkout needs)",
+    summary="Start buying a credit pack (returns what Razorpay Checkout needs)",
     responses=_AUTH | {503: {"description": "Payments are not available."}},
 )
 async def create_order(body: NewOrder, user: CurrentUserDep, credits: CreditServiceDep) -> OrderOut:
@@ -75,8 +75,9 @@ async def razorpay_webhook(
     request: Request,
     credits: CreditServiceDep,
     signature: Annotated[str | None, Header(alias="X-Razorpay-Signature")] = None,
+    event_id: Annotated[str | None, Header(alias="X-Razorpay-Event-Id")] = None,
 ) -> Response:
-    ok = await credits.webhook(await request.body(), signature)
+    ok = await credits.webhook(await request.body(), signature, event_id)
     if not ok:
         raise AppError(ErrorCode.BAD_REQUEST, "Bad request.", status_code=400)
     return Response(status_code=200)

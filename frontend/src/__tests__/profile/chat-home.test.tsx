@@ -156,7 +156,7 @@ describe("sending starts the review by itself", () => {
   });
 
   it("still opens the case when the review cannot start (for example no credits)", async () => {
-    m.startAnalysis.mockRejectedValue(Object.assign(new Error("You need a credit"), { code: "INSUFFICIENT_CREDITS", status: 402 }));
+    m.startAnalysis.mockRejectedValue(Object.assign(new Error("You are out of reports"), { code: "INSUFFICIENT_CREDITS", status: 402 }));
     await send();
     await waitFor(() => expect(m.push).toHaveBeenCalledWith("/cases/case-1"));
   });

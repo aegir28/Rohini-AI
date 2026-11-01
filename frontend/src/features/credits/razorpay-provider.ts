@@ -7,9 +7,9 @@ import type { PaymentProvider } from "./payment-provider";
 export const razorpayProvider: PaymentProvider = {
   id: "razorpay",
   canPurchase: true,
-  async purchase({ quantity, email, onExternalWindow }) {
+  async purchase({ packId, currency, email, onExternalWindow }) {
     try {
-      const order = await api.createCreditOrder(quantity);
+      const order = await api.createCreditOrder(packId, currency);
       onExternalWindow?.(true);
       const outcome = await openCheckout(order, { email });
       onExternalWindow?.(false);
@@ -17,7 +17,7 @@ export const razorpayProvider: PaymentProvider = {
       if (outcome.status === "failed") return { status: "failed" };
       try {
         const paid = await api.confirmCreditPayment(outcome.proof);
-        return { status: "paid", added: paid.added || quantity };
+        return { status: "paid", added: paid.added || order.quantity };
       } catch {
         return { status: "pending" };
       } finally {
@@ -25,6 +25,8 @@ export const razorpayProvider: PaymentProvider = {
       }
     } catch (e) {
       onExternalWindow?.(false);
+      const code = (e as { code?: string }).code;
+      if (code === "PAYMENTS_CURRENCY_UNAVAILABLE") return { status: "currency_unavailable" };
       const unavailable = (e as { status?: number }).status === 503 || (e as Error).message === "PAYMENTS_UNAVAILABLE";
       return { status: unavailable ? "unavailable" : "failed" };
     }

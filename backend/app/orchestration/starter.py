@@ -155,8 +155,8 @@ class AnalysisStarter:
                     "failed",
                     {
                         "code": "insufficient_credits",
-                        "title": "No credits left",
-                        "body": "Add a credit to start a new analysis.",
+                        "title": "No reports left",
+                        "body": "You are out of reports. Your case is saved.",
                     },
                     [],
                 )
