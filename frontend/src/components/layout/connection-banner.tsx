@@ -27,7 +27,7 @@ export function ConnectionBanner() {
       {state === "waking" ? (
         <>
           <LoaderCircle aria-hidden className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
-          Starting up, please wait. This can take a minute.
+          {ta("state.waking", {}, lang)}
         </>
       ) : (
         <>
