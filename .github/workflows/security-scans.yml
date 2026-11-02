@@ -1,47 +1,25 @@
 name: security-scans
 
-# Dependency and secret scans. pip-audit and npm audit fail on known vulnerabilities in what is installed (npm: critical
-# only, see docs/security-scans.md for the accepted high ones); gitleaks scans the FULL git history for secrets.
+# Secret scan. gitleaks scans the FULL git history for secrets, on every pull request into develop, on every push to
+# develop and weekly. The dependency audits (pip-audit, npm audit) are in dependency-audits.yml and only run when a
+# dependency file changes, plus weekly.
 
 on:
   pull_request:
+    branches: [develop]
   push:
     branches: [develop]
   schedule:
     - cron: "23 4 * * 1"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  pip-audit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with:
-          version: "0.12.22"
-      - name: Audit the locked backend dependencies
-        working-directory: backend
-        run: |
-          uv export --locked --no-hashes --no-emit-project -o /tmp/requirements.txt
-          uvx pip-audit -r /tmp/requirements.txt --disable-pip --no-deps
-
-  npm-audit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Audit production dependencies (fail on critical)
-        working-directory: frontend
-        run: |
-          npm audit --omit=dev --audit-level=high || true   # listed, not failing: see docs/security-scans.md
-          npm audit --omit=dev --audit-level=critical
-
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10

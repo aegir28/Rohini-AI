@@ -1,21 +1,21 @@
 name: frontend
 
 on:
-  push:
+  pull_request:
     branches: [develop]
     paths:
       - "frontend/**"
       - "backend/tests/fixtures/**"
       - ".github/workflows/frontend.yml"
-  pull_request:
-    paths:
-      - "frontend/**"
-      - "backend/tests/fixtures/**"
-      - ".github/workflows/frontend.yml"
+  # Not on every push to develop: the pull request already ran this on the same code. A weekly run keeps develop (and
+  # the dependency caches that pull requests start from) honest, and it can be started by hand.
+  schedule:
+    - cron: "41 2 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true   # a newer push to the same branch makes the older run pointless
 
 permissions:
   contents: read
@@ -40,5 +40,12 @@ jobs:
       # Includes the wire-parity test against backend/tests/fixtures/api-surface.json, the safety-rule parity test
       # and the "no secrets in the frontend" hygiene tests.
       - run: npm test
+      # Next.js keeps its build cache in .next/cache; restoring it makes the production build faster.
+      - uses: actions/cache@v4
+        with:
+          path: frontend/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}-${{ hashFiles('frontend/src/**', 'frontend/next.config.ts') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}-
       # The default (mock) configuration builds with no environment variables at all.
       - run: npm run build

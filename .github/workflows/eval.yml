@@ -6,6 +6,7 @@ name: case-model-eval
 
 on:
   pull_request:
+    branches: [develop]
     paths:
       - "backend/app/casemodel/**"
       - "backend/app/orchestration/**"
@@ -22,7 +23,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true   # a newer push to the same branch makes the older run pointless
 
 permissions:
   contents: read

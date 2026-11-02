@@ -7,10 +7,11 @@ on:
   push:
     branches: [develop]
   pull_request:
+    branches: [develop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true   # a newer push to the same branch makes the older run pointless
 
 permissions:
   contents: read

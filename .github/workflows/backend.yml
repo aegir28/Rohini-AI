@@ -1,7 +1,7 @@
 name: backend
 
 on:
-  push:
+  pull_request:
     branches: [develop]
     paths:
       - "backend/**"
@@ -14,22 +14,15 @@ on:
       - "frontend/src/lib/api/http/**"
       - "frontend/src/__tests__/fixtures/**"
       - ".github/workflows/backend.yml"
-  pull_request:
-    paths:
-      - "backend/**"
-      - "workflows/**"
-      - "registry/**"
-      - "n8n/**"
-      - "scripts/**"
-      - "frontend/src/domain/**"
-      - "frontend/src/mocks/**"
-      - "frontend/src/lib/api/http/**"
-      - "frontend/src/__tests__/fixtures/**"
-      - ".github/workflows/backend.yml"
+  # Not on every push to develop: the pull request already ran this on the same code. A weekly run keeps develop (and
+  # the dependency caches that pull requests start from) honest, and it can be started by hand.
+  schedule:
+    - cron: "11 2 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true   # a newer push to the same branch makes the older run pointless
 
 permissions:
   contents: read
@@ -38,6 +31,7 @@ jobs:
   backend:
     name: backend (python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # a hung run must not burn the 6-hour default
     strategy:
       fail-fast: false
       matrix:
@@ -67,6 +61,7 @@ jobs:
   # `npm run export:fixtures` in frontend/ and commit the result).
   fixtures-in-sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend
