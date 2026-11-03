@@ -3,7 +3,7 @@
  *
  * Website: the print page opens in a new tab and the browser's print dialog ("Save as PDF") makes the file.
  * Phone app: a new tab would open the phone's browser (no sign-in, other colours), and an Android WebView ignores
- * window.print(). So in the app the print page opens INSIDE the app (same sign-in, same dark theme around the light
+ * the browser's print call. So in the app the print page opens INSIDE the app (same sign-in, same dark theme around the light
  * page) and hands the page to Android's own print service through `RohiniNative.printPage` (MainActivity.java), whose
  * dialog saves a real PDF or shares it. No plugin and no permission is involved.
  */
