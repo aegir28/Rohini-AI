@@ -290,3 +290,34 @@ depends on the previous step's answer, plus fact extraction, structuring and int
 2.5 minutes cannot be reached without removing a step, using a faster model or less reasoning, which were ruled out. The
 limit is the sequential model chain: review, then comparison (it reads the review), then the questions (they read the
 comparison), then the report (it reads the questions).
+
+## Round 4: why a database call costs ~0.5 s, and what was changed (no change to what the model sees)
+
+Measured on the live run `274edabf` (3 Nov): a stage spent about 4.2 s outside its own work while it made 8 database calls
+one after the other, so one call costs about 0.5 s. The backend (Render, Singapore) and the database (Supabase, Tokyo,
+`ap-northeast-1`) are about 90 ms apart, and each call needed about 5 round trips: check the pooled connection
+(`pool_pre_ping`), BEGIN, prepare, execute, COMMIT (the pooler is in transaction mode, so prepared statements are
+off). A call with two statements needed about 7.
+
+| Call (per use) | Round trips before | After | What changed |
+|---|---|---|---|
+| read a run / the steps / a stored result / the list of results (one statement) | 5 | 3 | `Database.system_statement`: autocommit, no BEGIN/COMMIT |
+| mark a step (`set_step`, two statements) | 7 | 3 | one statement (data-modifying WITH) + autocommit; the progress number is the same (checked on the live database inside a transaction that was rolled back) |
+| the "running" mark of a stage | on the stage's path | off the path | written while the stage works; always finished before the step's end is written |
+| store a stage result (`put_artifact`, two statements) | 7 | 7 | unchanged: the new SQL could not be checked against the live database from here |
+
+Pool: `pool_size`/`max_overflow` 5 + 5 to 10 + 10, because a stage reads with four calls at once and stages run side by side.
+
+What was NOT changed, and why
+* The model steps (interim assessment 33 s, interim review 34 s, interim comparison 45 s, final report 21 s). The accuracy gate,
+  the gold set and the regression library need the real model and its key, which must not be copied to a laptop, so a
+  shorter prompt, a lower reasoning effort or fewer output tokens could not be proved safe here. They stay as they are.
+* The chain review -> comparison -> questions -> report cannot run at the same time: the questions and the report read the
+  comparison (`_journey` loads `interim_comparison`), the comparison reads the review. Running them together would change
+  what they are given.
+* The wait screen shows the calm star animation driven by the run's `progress` (pinned by `review-wait.test.tsx`: no
+  step names, no percentages). Showing the running step would reverse that decision, so it is left to the owner.
+
+The structural fix is the database region. The 90 ms is the Singapore to Tokyo distance. A Supabase project in Singapore
+(`ap-southeast-1`) would cut every round trip to about 2 ms: the whole database share of a run (about 55 s before Round 3)
+would become a few seconds. That is a new project and a data move, so it is an owner decision.

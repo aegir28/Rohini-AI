@@ -549,7 +549,24 @@ class OrchestrationService:
         flags = await self._flags(run, wf, stage_artifacts)
         if spec.when is not None and not flags.get(spec.when, False):
             return await self._record_skip(run_id, spec)
-        await self._store.set_step(run_id, stage_id, "running")
+        # "running" is written while the stage works instead of before it (one database trip off every stage's path).
+        # It is always finished before anything else is written for this step.
+        running = asyncio.ensure_future(self._store.set_step(run_id, stage_id, "running"))
+        try:
+            return await self._run_handler(run, run_id, stage_id, spec, running)
+        finally:
+            if not running.done():
+                running.cancel()
+            await asyncio.gather(running, return_exceptions=True)
+
+    async def _run_handler(
+        self,
+        run: RunRecord,
+        run_id: uuid.UUID,
+        stage_id: str,
+        spec: StageDef,
+        running: "asyncio.Future[None]",
+    ) -> StageResult:
         handler = self._handlers[spec.handler]
         try:
             if spec.kind == "fanout":
@@ -562,16 +579,20 @@ class OrchestrationService:
                 assert handler.single is not None
                 status, code, counts, set_flags = await handler.single(run, spec)
         except StageError as exc:
+            await running
             return await self._failed(run_id, stage_id, spec.critical, exc.code, exc.retryable)
         except GatewayError as exc:
+            await running
             return await self._failed(run_id, stage_id, spec.critical, exc.args[0], exc.retryable)
         except (ValidationError, KeyError, ValueError) as exc:
             # The type and the code location only: a validation error's message quotes the data that failed.
             logger.error("orchestration stage failed stage=%s error=%s", stage_id, exception_summary(exc))
+            await running
             return await self._failed(run_id, stage_id, spec.critical, "stage_internal_error", False)
         # A stage may only set flags it declared: an undeclared flag would be invisible to `when` checks.
         set_flags = {k: v for k, v in set_flags.items() if k in spec.flags}
         result = self._result(run_id, stage_id, status, code, counts=counts, flags=set_flags)
+        await running
         # The step's end and the stage result are independent writes: one round of database trips, not two.
         await asyncio.gather(
             self._store.set_step(
@@ -620,7 +641,13 @@ class OrchestrationService:
         await asyncio.gather(
             self._store.set_step(run_id, spec.id, "skipped", note=f"condition_not_met:{spec.when}"),
             self._store.put_artifact(
-                run_id, "stage", spec.id, "stage_result.v1", "ok", _dump(result), reason_code="condition_not_met"
+                run_id,
+                "stage",
+                spec.id,
+                "stage_result.v1",
+                "ok",
+                _dump(result),
+                reason_code="condition_not_met",
             ),
         )
         return result
