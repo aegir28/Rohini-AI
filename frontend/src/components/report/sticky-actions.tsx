@@ -8,7 +8,7 @@ import { useCase } from "@/features/case/hooks";
 import { useUiLang } from "@/features/family/language";
 import { tc } from "@/i18n/chat-text";
 import { cn } from "@/lib/utils";
-import { caseHref } from "@/lib/case-routes";
+import { PrintLink } from "@/components/report/print-link";
 
 export function StickyActions({ caseId }: { caseId: string }) {
   const [visible, setVisible] = useState(true);
@@ -42,11 +42,11 @@ export function StickyActions({ caseId }: { caseId: string }) {
         !visible && "translate-y-[calc(100%+1rem)] sm:translate-y-0 sm:opacity-60",
       )}
     >
-      <a href={caseHref(caseId, "/print")} target="_blank" rel="noopener" data-testid="sticky-download" className={cn(buttonVariants({ size: "sm" }), "min-h-11 flex-1 rounded-xl sm:flex-none")}>
+      <PrintLink caseId={caseId} testId="sticky-download" className={cn(buttonVariants({ size: "sm" }), "min-h-11 flex-1 rounded-xl sm:flex-none")}>
         <Download aria-hidden data-icon="inline-start" />
         <span className="hidden sm:inline">Download PDF</span>
         <span className="sm:hidden">PDF</span>
-      </a>
+      </PrintLink>
       <Button type="button" size="sm" variant="outline" onClick={share} className="min-h-11 flex-1 rounded-xl sm:flex-none" aria-label="Share report">
         <Share2 aria-hidden data-icon="inline-start" />
         <span className="hidden sm:inline">Share</span>

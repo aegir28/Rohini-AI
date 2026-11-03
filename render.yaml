@@ -55,7 +55,7 @@ services:
       # Luna test runs used without throttling; the OpenAI account's real limits are NOT verified here. Set both to the
       # account's real tier (and raise registry/orchestration.yaml limits.max_parallel_agents with them).
       - {key: ADVISORAI_AI_PROVIDER_REQUESTS_PER_MINUTE, value: "300"}
-      - {key: ADVISORAI_AI_MAX_CONCURRENT_REQUESTS, value: "26"}
+      - {key: ADVISORAI_AI_MAX_CONCURRENT_REQUESTS, value: "51"}   # = limits.max_parallel_agents: all 51 specialists in one batch (the Interim Doctor's pass A is finished or nearly so when they start)
       - {key: ADVISORAI_AI_REQUEST_TIMEOUT_SECONDS, value: "45"}
       - {key: ADVISORAI_AI_RUN_BUDGET_USD, value: "1.00"}       # per analysis run, paid-price accounting (see the doc)
       - {key: ADVISORAI_AI_DAILY_BUDGET_INR, value: "500"}      # per UTC day, on top of the cumulative ADVISORAI_AI_TOTAL_BUDGET_INR

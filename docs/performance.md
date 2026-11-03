@@ -54,7 +54,7 @@ recovery from the last round retries.
 
 ## What changed
 
-1. **Specialists run in two waves, not nine.** `limits.max_parallel_agents` 6 to 26 (n8n reads it from the plan, so the
+1. **Specialists run in ONE wave (51 at once; it was two waves of 26 and 25, before that nine).** `limits.max_parallel_agents` 6 to 26 (n8n reads it from the plan, so the
    workflow is unchanged) and `ADVISORAI_AI_MAX_CONCURRENT_REQUESTS` 6 to 26, `..._REQUESTS_PER_MINUTE` 60 to 300.
    51 items become batches of 26 and 25. Expected: about 2 x 30 s instead of about 270 s.
 2. **Rate-limit handling.** When the provider answers 429, the gateway now pauses every new request for the provider's
@@ -230,3 +230,63 @@ a row. No 429 / rate-limit lines were found in the logs of that run. Earlier run
   95 s of document reading are the remaining large blocks; the expected path to 3 minutes is a paid always-on Render
   instance in the same region as Supabase plus the local runner (no n8n hops).
 - Per-specialist output caps were not lowered: the live accuracy effect is unmeasured and a cut answer would be invalid.
+
+## Round 3 (2026-11-03): where a 4 min 59 s run went, and what changed
+
+Source: the last live run (`workflow_runs` / `workflow_steps` / `model_usage` of run `274edabf`, plus the Render
+`stage_timing` lines of 15:29-15:34 UTC). Timings only; no case content was read.
+
+| Stage (live run) | Work inside the stage | Time the stage took in the log | Extra spent outside the work |
+|---|---|---|---|
+| intake_safety | 1.7 s | 5.9 s | 4.2 s |
+| document_text | 4.7 s | 9.1 s | 4.4 s |
+| fact_extraction | 21.9 s | 26.1 s | 4.2 s |
+| case_structuring | 4.7 s | 8.9 s | 4.2 s |
+| evidence_retrieval | 26.0 s | 30.3 s | 4.3 s |
+| interim_assessment (own view, parallel) | 33.3 s | 37.5 s | 4.2 s |
+| routing | 2.4 s | 6.6 s | 4.2 s |
+| specialist_fanout + the 5 specialists | model calls 20-37 s | fan-out 6.6 s, collect 8.0 s, about 66 s from dispatch to collect | |
+| evidence_verification | 6.3 s | 10.5 s | 4.2 s |
+| challenger (skipped, disabled) | 0 s | 6.1 s | 6.1 s |
+| cross_review (parallel with interim_review) | 4.0 s | 8.3 s | 4.3 s |
+| interim_review | 34.0 s | 38.3 s | 4.3 s |
+| interim_comparison | 44.9 s | 49.1 s | 4.2 s |
+| personalized_questions | 9.9 s | 14.2 s | 4.3 s |
+| final_report | 21.0 s | 25.3 s | 4.3 s |
+| case_report | 4.9 s | 9.1 s | 4.2 s |
+
+Findings
+
+1. The whole run took 299 s and finished its last stage at 296 s: it ended 4 s before the 300 s hard deadline
+   (`ADVISORAI_RUN_HARD_DEADLINE_SECONDS`), it did not hit it. The run is `partial` because the final report missed the
+   reading-level check once (`quality_check_not_met`); nothing was cut by a deadline.
+2. The slowest stage is `interim_comparison` (45 s, two sequential model calls, one of 38 s), then `interim_review`
+   (34 s), `interim_assessment` (33 s) and `final_report` (21 s). These are model time (medium reasoning, the final model).
+3. Every stage spends about 4.2 s OUTSIDE its own work. That is the database: each trip from the backend (Render,
+   Singapore) to the database (Supabase "Rohini AI", Tokyo) costs about 0.7 s, and a stage made 5 to 8 of them in a row
+   (read the run, read the stage result, read the steps, read the flags, mark running, mark done, store the result).
+   Across the 13 stages on the longest path this is about 55 s of a 299 s run.
+4. Only 5 specialists ran (3 routed + Medication Safety, plus a second Medication Safety call), all `ok`: the deployed
+   plan is `SEVOAI_SPECIALIST_PLAN=routed` (the default in `backend/app/core/config.py`), not all 51. The two waves of 26
+   therefore never applied to this run. The specialists took about 66 s from dispatch to collect: the slowest model call
+   was 37 s and Medication Safety made two calls one after the other.
+
+What changed (no step, check, model, reasoning effort or specialist was removed)
+
+* `OrchestrationService._run_stage`: the four independent reads at the start of a stage (the run, its stored result, the
+  step list, the stage results used for the flags) now run at the same time, and the two writes at the end (mark the step
+  done, store the stage result) run at the same time; a skipped stage does the same. That is 3 fewer sequential database
+  trips for a normal stage and 3 fewer for a skipped one (about 2 to 3 s each time, about 25 to 35 s per run).
+* `registry/orchestration.yaml` `max_parallel_agents` 26 to 51 and `render.yaml` `ADVISORAI_AI_MAX_CONCURRENT_REQUESTS`
+  26 to 51: if the plan is ever `all_enabled`, all 51 specialists go in ONE batch. Retry with backoff is unchanged. The
+  OpenAI account's real rate limits are not verified from this repository; if a 429 appears, lower both together.
+  Note: with 51 at once the database pool (`pool_size` 5 + `max_overflow` 5 in `app/db/database.py`) also becomes a
+  bottleneck, so raise it first if the plan is switched to all 51.
+
+Expected after the change (estimate from the live timings, NOT yet measured on a live run): about 299 s to about 245 s.
+The model chain that remains is `evidence_retrieval` -> specialists -> verification -> interim review (34 s) ->
+interim comparison (45 s) -> questions (10 s) -> final report (21 s) -> case report, about 150 s of model time that
+depends on the previous step's answer, plus fact extraction, structuring and intake (about 35 s) before it. 1.5 to
+2.5 minutes cannot be reached without removing a step, using a faster model or less reasoning, which were ruled out. The
+limit is the sequential model chain: review, then comparison (it reads the review), then the questions (they read the
+comparison), then the report (it reads the questions).

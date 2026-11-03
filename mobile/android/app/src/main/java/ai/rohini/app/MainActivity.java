@@ -4,9 +4,13 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.net.Uri;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
@@ -18,6 +22,28 @@ import com.getcapacitor.BridgeActivity;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+  /**
+   * "Save as PDF" inside the app. An Android WebView ignores window.print(), so the report's print page calls this
+   * (window.RohiniNative.printPage) and Android's own print service opens: the person saves a real PDF or shares it.
+   * It needs no permission and no plugin. Only the app's own pages are ever loaded in this WebView (every link to
+   * another site opens in the phone's browser), so only they can reach it.
+   */
+  private final class NativePrintBridge {
+    @JavascriptInterface
+    public void printPage(final String jobName) {
+      final String name =
+          (jobName == null || jobName.trim().isEmpty()) ? "Rohini AI report" : jobName.trim();
+      runOnUiThread(
+          () -> {
+            WebView view = getBridge() != null ? getBridge().getWebView() : null;
+            PrintManager printManager = (PrintManager) getSystemService(PRINT_SERVICE);
+            if (view == null || printManager == null) return;
+            PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(name);
+            printManager.print(name, adapter, new PrintAttributes.Builder().build());
+          });
+    }
+  }
+
   /** Hands Google's return link (ai.rohini.app://auth/callback?code=...) to the page, which finishes the sign-in. */
   private void deliverAuthLink(Intent intent) {
     if (intent == null || intent.getData() == null) return;
@@ -58,6 +84,7 @@ public class MainActivity extends BridgeActivity {
       float fontScale = getResources().getConfiguration().fontScale;
       webView.getSettings().setTextZoom(Math.round(Math.max(0.85f, Math.min(fontScale, 1.6f)) * 100));
       webView.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+      webView.addJavascriptInterface(new NativePrintBridge(), "RohiniNative");
     }
 
     // Draw behind the bars (Android 15+ does this anyway) and give the page exactly the room that is left: below the
