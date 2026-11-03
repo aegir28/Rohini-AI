@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronLeft, CircleHelp, FileText, ListChecks, MessageSquare, Scale, type LucideIcon } from "lucide-react";
 import { EmptyState, LoadingState } from "@/components/medical/states";
 import { useCase } from "@/features/case/hooks";
-import { CASE_TABS, activeTabKey } from "@/features/case/stages";
+import { CASE_TABS, activeTabKey, tabHref } from "@/features/case/stages";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { caseStatusLine } from "./case-row";
@@ -77,7 +77,7 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
               return (
                 <li key={tab.key} className="min-w-0 sm:shrink-0">
                   <Link
-                    href={started && tab.key !== "overview" ? `${href("/report")}#${tab.key}` : href(tab.path)}
+                    href={tabHref(caseId, tab, started)}
                     aria-current={on ? "page" : undefined}
                     aria-label={t(tab.label)}
                     className={cn(

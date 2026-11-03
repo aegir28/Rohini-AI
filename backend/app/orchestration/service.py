@@ -121,7 +121,7 @@ from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.promptstore import PromptError, load, specialist_prompt, specialist_prompt_parts
 from app.orchestration.results import RunResults, parse_results, trace_sources
 from app.orchestration.specialist_context import build_specialist_context, render_segments
-from app.orchestration.store import CaseInputs, DocInfo, OrchestrationStore, RunRecord
+from app.orchestration.store import Artifact, CaseInputs, DocInfo, OrchestrationStore, RunRecord
 from app.orchestration.trace import Tracer, TraceSources
 from app.orchestration.trace import enforce as enforce_traceability
 from app.orchestration.trace import fact_ids as trace_fact_ids
@@ -469,12 +469,15 @@ class OrchestrationService:
             timeout_seconds=timeout,
         )
 
-    async def _flags(self, run: RunRecord, wf: WorkflowDef) -> dict[str, bool]:
-        """Every flag set by a stage that has finished, in workflow order (a later stage may overwrite)."""
+    async def _flags(
+        self, run: RunRecord, wf: WorkflowDef, stage_artifacts: list[Artifact] | None = None
+    ) -> dict[str, bool]:
+        """Every flag set by a stage that has finished, in workflow order (a later stage may overwrite).
+        `stage_artifacts` is the run's stage results when the caller already read them (saves one database trip)."""
         flags: dict[str, bool] = {}
-        done = {
-            a.key: a for a in await self._store.list_artifacts(run.id, "stage")
-        }  # one query, not one per stage
+        if stage_artifacts is None:
+            stage_artifacts = await self._store.list_artifacts(run.id, "stage")
+        done = {a.key: a for a in stage_artifacts}  # one query, not one per stage
         for stage in wf.stages:
             art = done.get(stage.id)
             if art is not None:
@@ -521,13 +524,19 @@ class OrchestrationService:
         )
 
     async def _run_stage(self, run_id: uuid.UUID, stage_id: str) -> StageResult:
-        run = await self._run(run_id)
+        # Four independent reads at once: every database trip costs about 0.7 s from the Singapore backend to the Tokyo
+        # database, and run after run they made up most of the 4-6 s a stage spent outside its own work (live stage_timing).
+        run, cached, steps, stage_artifacts = await asyncio.gather(
+            self._run(run_id),
+            self._store.get_artifact(run_id, "stage", stage_id),
+            self._store.step_statuses(run_id),
+            self._store.list_artifacts(run_id, "stage"),
+        )
         wf = await self._definition(run)
         try:
             spec = wf.stage(stage_id)
         except KeyError:
             raise StageError("unknown_stage") from None
-        cached = await self._store.get_artifact(run_id, "stage", stage_id)
         if cached is not None:
             return StageResult.model_validate({**cached.payload, "cached": True})
         if run.cancel_requested or run.status not in ("queued", "running"):
@@ -535,10 +544,9 @@ class OrchestrationService:
             return self._result(
                 run_id, stage_id, "cancelled", "run_cancelled" if run.cancel_requested else "run_not_active"
             )
-        steps = await self._store.step_statuses(run_id)
         if any(steps.get(dep, ("pending", None, None))[0] not in _FINISHED for dep in spec.depends_on):
             return await self._failed(run_id, stage_id, spec.critical, "dependency_not_met", False)
-        flags = await self._flags(run, wf)
+        flags = await self._flags(run, wf, stage_artifacts)
         if spec.when is not None and not flags.get(spec.when, False):
             return await self._record_skip(run_id, spec)
         await self._store.set_step(run_id, stage_id, "running")
@@ -564,14 +572,17 @@ class OrchestrationService:
         # A stage may only set flags it declared: an undeclared flag would be invisible to `when` checks.
         set_flags = {k: v for k, v in set_flags.items() if k in spec.flags}
         result = self._result(run_id, stage_id, status, code, counts=counts, flags=set_flags)
-        await self._store.set_step(
-            run_id,
-            stage_id,
-            {"ok": "done", "skipped": "skipped", "unavailable": "warning"}[status],
-            note=code,
-        )
-        await self._store.put_artifact(
-            run_id, "stage", stage_id, "stage_result.v1", "ok", _dump(result), reason_code=code
+        # The step's end and the stage result are independent writes: one round of database trips, not two.
+        await asyncio.gather(
+            self._store.set_step(
+                run_id,
+                stage_id,
+                {"ok": "done", "skipped": "skipped", "unavailable": "warning"}[status],
+                note=code,
+            ),
+            self._store.put_artifact(
+                run_id, "stage", stage_id, "stage_result.v1", "ok", _dump(result), reason_code=code
+            ),
         )
         return result
 
@@ -606,9 +617,11 @@ class OrchestrationService:
             flags={},
             condition=spec.when,
         )
-        await self._store.set_step(run_id, spec.id, "skipped", note=f"condition_not_met:{spec.when}")
-        await self._store.put_artifact(
-            run_id, "stage", spec.id, "stage_result.v1", "ok", _dump(result), reason_code="condition_not_met"
+        await asyncio.gather(
+            self._store.set_step(run_id, spec.id, "skipped", note=f"condition_not_met:{spec.when}"),
+            self._store.put_artifact(
+                run_id, "stage", spec.id, "stage_result.v1", "ok", _dump(result), reason_code="condition_not_met"
+            ),
         )
         return result
 

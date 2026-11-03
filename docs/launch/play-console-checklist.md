@@ -14,7 +14,7 @@ In this order. The code, the listing text and the answer sheets are ready; these
 5. **Store listing**: paste `play-store-listing.md` for English and Hindi; icon, feature graphic, phone screenshots
    (from a debug build: the release build blocks screenshots on purpose).
 6. **Play App Signing**: choose "Use Play App Signing" when you upload the first bundle.
-7. **Upload**: Testing -> Closed testing -> Create release -> upload `app-release.aab` (versionCode 2, versionName 1.0.1).
+7. **Upload**: Testing -> Closed testing -> Create release -> upload `app-release.aab` (versionCode 3, versionName 1.0.2).
    Add testers (an email list). Release notes from the listing file.
 8. **Pre-launch report**: read what Google's automatic test finds; fix crashes.
 9. **Production**: after the closed test and your own checks, promote the release. Choose a staged rollout (for example 10%).

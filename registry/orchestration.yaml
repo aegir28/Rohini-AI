@@ -22,12 +22,13 @@ limits:
   # 50+ specialists and the router selects only the relevant ones; this cap, not a constant in code, bounds a run's
   # cost and size. Mandatory candidates are never dropped silently: more of them than the cap fails routing loudly.
   max_active_agents: 8
-  # n8n runs this many specialist items at once, in batches (all of them still run). 26 makes the 51 items two
-  # batches of 26 and 25 (it was 6: nine waves of about 30 s each, which is what the live stage_timing logs showed).
-  # It is bounded by the gateway's own limiter (render.yaml: 300 requests/minute, 26 in flight); a rate-limited
-  # call makes the limiter pause every new request for the provider's own wait, and the item is retried with
-  # backoff, never dropped. Lower both together if the OpenAI account's real limits are smaller.
-  max_parallel_agents: 26
+  # n8n (or the in-process runner) runs this many specialist items at once. 51 = ALL specialists in ONE parallel batch
+  # (it was 26: two batches of 26 and 25; before that 6: nine waves of about 30 s each, which the live stage_timing logs
+  # showed). It is bounded by the gateway's own limiter (render.yaml: 300 requests/minute, 51 in flight = the 51
+  # specialists); a rate-limited call makes the limiter pause every new request for the
+  # provider's own wait, and the item is retried with backoff, never dropped. The OpenAI account's real tier limits are
+  # NOT verified from this repository: if the provider answers 429 at this width, lower BOTH values together.
+  max_parallel_agents: 51
   # Cross-agent review needs at least this many usable specialist reports; fewer skips it with a note.
   min_specialists_for_cross_review: 2
   max_documents: 30
@@ -47,7 +48,7 @@ specialists:
   # One specialist work item. n8n waits `item_timeout_seconds`; the backend stops itself 20 s earlier, so it always
   # answers first. A transient provider failure (429, unavailable, timeout) is retried for the same specialist after
   # 15 s, 30 s (at most 2 more rounds) and only while a whole 45 s attempt still fits; it is stored only when the
-  # retries are used up. The fan-out as a whole gets 900 s (51 items in waves of max_parallel_agents; shortened from 1200 s to make room for the Interim Doctor's two stages inside n8n's execution limit): items that would start later are recorded
+  # retries are used up. The fan-out as a whole gets 900 s (51 items in one batch of max_parallel_agents; shortened from 1200 s to make room for the Interim Doctor's two stages inside n8n's execution limit): items that would start later are recorded
   # `stage_time_budget_exceeded` (no model call) so the run ends well inside n8n's 3600 s execution limit.
   item_timeout_seconds: 60
   item_deadline_margin_seconds: 10

@@ -66,3 +66,18 @@ when asked. See `docs/app-release-checklist.md` for the full list.
 - No backup of app data, no http traffic, https only.
 - Target Android version 36 (API 36): Google Play requires new apps and updates to target the newest release (API 36
   from 31 August 2026). This rule changes every year; check the notice in Play Console before each release.
+
+## Release notes
+
+### 1.0.2 (versionCode 3)
+- **Save as PDF** opens inside the app (no browser, no new sign-in, the app stays dark). Android's own print dialog then
+  saves a real PDF or shares it. `FLAG_SECURE` is unchanged. No new plugin and no new permission (a small bridge in
+  `MainActivity.java`, `RohiniNative.printPage`).
+- **Case screen:** the *Questions* and *Second opinion* icons open their own pages (they used to send you back to the
+  report section).
+- **Speed:** fewer database round trips per analysis stage and all specialists allowed in one parallel batch
+  (`registry/orchestration.yaml`, `render.yaml`); no step, check or model was removed.
+- Play "What's new" text: `docs/launch/play-store-listing.md`.
+
+### 1.0.1 (versionCode 2)
+- Hindi/English fixes and release preparation.

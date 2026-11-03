@@ -38,7 +38,7 @@ before you add anything. [OWNER: privacy policy URL]
 
 Contact: [OWNER: support email]
 
-**What's new (500) for 1.0.1:** Smaller fixes, clearer messages in Hindi and English, and improved stability.
+**What's new (500) for 1.0.2:** Save as PDF now opens inside the app, so you stay signed in and can save or share a real PDF. The Questions and Second opinion buttons on a case now open their own pages. Faster reports, plus smaller fixes and improved stability.
 
 ## हिन्दी (hi-IN)
 
@@ -75,7 +75,7 @@ Rohini AI तैयारी का साधन है। यह डॉक्�
 
 संपर्क: [OWNER: support email]
 
-**नया क्या है (500), 1.0.1:** छोटे सुधार, हिन्दी और अंग्रेज़ी में और साफ़ संदेश, और बेहतर स्थिरता।
+**नया क्या है (500), 1.0.2:** PDF सेव करना अब ऐप के अंदर खुलता है, इसलिए आप साइन-इन रहते हैं और असली PDF सेव या शेयर कर सकते हैं। केस पर "सवाल" और "दूसरी राय" के बटन अब अपने पन्ने खोलते हैं। रिपोर्ट अब तेज़ है, साथ में छोटे सुधार और बेहतर स्थिरता।
 
 ## Other fields
 
