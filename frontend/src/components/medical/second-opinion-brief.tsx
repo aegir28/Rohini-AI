@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { ReportItem } from "@/domain/types";
 import { EvidenceChip } from "./evidence-chip";
+import { t } from "@/i18n";
 
 /**
  * The neutral case summary written for a second-opinion clinician: only what the records establish (the problem, the
@@ -22,15 +23,15 @@ export function SecondOpinionBrief({ item }: { item: Pick<ReportItem, "text" | "
     }
   };
   return (
-    <aside aria-label="Summary for a second-opinion doctor" data-testid="second-opinion-brief" className="space-y-2 rounded-2xl border bg-secondary/40 p-4">
+    <aside aria-label={t("brief.aria")} data-testid="second-opinion-brief" className="space-y-2 rounded-2xl border bg-secondary/40 p-4">
       <div className="flex items-start justify-between gap-3">
-        <h4 className="font-medium">Summary to give a second-opinion doctor</h4>
-        <button type="button" onClick={copy} aria-label="Copy this summary" data-no-print className="no-print text-muted-foreground hover:text-foreground">
+        <h4 className="font-medium">{t("brief.title")}</h4>
+        <button type="button" onClick={copy} aria-label={t("brief.copy")} data-no-print className="no-print text-muted-foreground hover:text-foreground">
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
         </button>
       </div>
       <p className="text-sm leading-relaxed">{item.text}</p>
-      <p className="text-xs text-muted-foreground">Only what your records establish. Anything the records do not show is said so, not assumed.</p>
+      <p className="text-xs text-muted-foreground">{t("brief.note")}</p>
       <div className="flex flex-wrap gap-1.5">
         {item.evidenceIds.slice(0, 4).map((id) => <EvidenceChip key={id} itemId={id} describes={item.text} />)}
       </div>

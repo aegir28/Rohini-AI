@@ -10,6 +10,7 @@ import { DashboardProvider, useDashboard } from "./filter";
 import { ui } from "./ui-text";
 import { NextStepsSimple, PrescriptionDetails, SimpleView, TeamFindings, TestsDetails, UrgentHelp } from "./simple-view";
 import { VisualCard } from "./visual";
+import { t } from "@/i18n";
 
 /** The design's motion: one ease, 40 ms stagger, cards rise 8 px. */
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -28,7 +29,7 @@ export function Dashboard({ report, caseId, viewerName = "You", imageUrls = {}, 
   if (report.blocked || report.guard.status === "blocked") {
     return (
       <p role="alert" className="rounded-xl border border-watch/50/40 bg-[var(--uncertain-soft)] p-4 text-sm" data-testid="case-report-blocked">
-        This review is taking a little longer than usual. We’ll have it ready shortly.
+        {t("dash.slow")}
       </p>
     );
   }
@@ -130,7 +131,7 @@ function Checks({ initiallyOpen }: { initiallyOpen?: boolean }) {
 function Cards() {
   const { report, lang, select, selection, matches } = useDashboard();
   return (
-    <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-testid="summary-cards">
+    <section aria-label={t("dash.summary")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-testid="summary-cards">
       {report.cards.map((c, i) => {
         const label = pick(c.label, lang);
         const value = c.value === null ? null : typeof c.value === "string" ? c.value : pick(c.value, lang);

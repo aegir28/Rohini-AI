@@ -23,6 +23,7 @@ import { NextStepsPanel } from "./next-steps-panel";
 import { ReviewStatusChart } from "./review-status-chart";
 import { JourneyTimelineStrip } from "./timeline-strip";
 import { caseHref } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 function Panel({ title, children, open }: { title: string; children: ReactNode; open?: boolean }) {
   return (
@@ -70,53 +71,53 @@ export function VisualSummary({ report, caseId }: { report: PatientReport; caseI
     steps.questions.length > 0 || steps.warnings.length > 0 || (timelineModel?.points.length ?? 0) > 1 || docRows.length > 0;
   if (!hasAny) return null;
   return (
-    <section aria-label="Charts and pictures" className="mb-6 space-y-3" data-testid="visual-summary">
-      <h2 className="font-heading text-2xl text-ink">Charts and pictures</h2>
-      <p className="text-sm text-muted-foreground">Each part is drawn from your own records and the reviews of them. Where the records do not support a chart, none is drawn.</p>
+    <section aria-label={t("vs.title")} className="mb-6 space-y-3" data-testid="visual-summary">
+      <h2 className="font-heading text-2xl text-ink">{t("vs.title")}</h2>
+      <p className="text-sm text-muted-foreground">{t("vs.intro")}</p>
       {charts.length === 0 && (
         <p className="text-sm text-muted-foreground" data-testid="no-chart-note">
-          No test-result chart is drawn: your records have no repeated, dated results that can be compared over time.
+          {t("vs.noLab")}
         </p>
       )}
       {hasFindings && (
-        <Panel title="Where things stand" open>
+        <Panel title={t("vs.stand")} open>
           <KeyFindingsBoard model={findings} onRetry={() => void retry()} retryBusy={retrying} />
         </Panel>
       )}
       {steps.warnings.length > 0 && (
-        <Panel title="What to do next" open>
+        <Panel title={t("vs.next")} open>
           {/* The questions themselves are shown once, in their own part of the report and in the question tracker. */}
           <NextStepsPanel steps={{ questions: [], warnings: steps.warnings }} />
         </Panel>
       )}
       {timelineModel && timelineModel.points.length > 1 && (
-        <Panel title="Your time line" open>
+        <Panel title={t("vs.timeline")} open>
           <JourneyTimelineStrip model={timelineModel} />
         </Panel>
       )}
       {medication && (
-        <Panel title="Your medicines and their review" open>
+        <Panel title={t("vs.meds")} open>
           <MedicationStatus model={medication} />
         </Panel>
       )}
       {labs.length > 0 && (
-        <Panel title="Test results over time">
+        <Panel title={t("vs.labs")}>
           {charts.map((s) => <LabTrendChart key={s.key} series={s} />)}
           <LabSingles series={labs} />
         </Panel>
       )}
       {(review.outcomes || review.stances) && (
-        <Panel title="How the reviews fit together">
+        <Panel title={t("vs.fit")}>
           <ReviewStatusChart status={review} />
         </Panel>
       )}
       {cards.length > 0 && (
-        <Panel title="The evidence behind key points">
+        <Panel title={t("vs.evidence")}>
           <EvidenceCards cards={cards} />
         </Panel>
       )}
       {docRows.length > 0 && (
-        <Panel title="Your files and what was read">
+        <Panel title={t("vs.files")}>
           <DocumentStatusPanel rows={docRows} />
         </Panel>
       )}

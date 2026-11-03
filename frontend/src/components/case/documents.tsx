@@ -10,10 +10,11 @@ import type { DocumentItem, DocumentStatus } from "@/domain/types";
 import { formatSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } from "@/lib/upload-rules";
+import { t, tr } from "@/i18n";
 
 export { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILES_AT_ONCE, MAX_FILE_MB, validateFiles, type FileCheck } from "@/lib/upload-rules";
 
-export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { onFiles: (check: FileCheck) => void; busy?: boolean; prompt?: string }) {
+export function UploadDropzone({ onFiles, busy, prompt = tr("Drop files here") }: { onFiles: (check: FileCheck) => void; busy?: boolean; prompt?: string }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -40,7 +41,7 @@ export function UploadDropzone({ onFiles, busy, prompt = "Drop files here" }: { 
       <Upload aria-hidden className="size-7 text-primary" />
       <div className="space-y-1">
         <p className="text-xl font-heading text-ink">{prompt}</p>
-        <p className="text-sm text-muted-foreground">{ACCEPT_HINT} · Up to {MAX_FILE_MB} MB each</p>
+        <p className="text-sm text-muted-foreground">{tr(ACCEPT_HINT)} {t("upl.upTo", { mb: MAX_FILE_MB })}</p>
       </div>
       <input
         ref={inputRef} id={inputId} type="file" multiple accept={ACCEPT_ATTR}
@@ -85,23 +86,23 @@ export function DocumentList({ documents, onRemove }: { documents: DocumentItem[
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{displayName(d.name)}</span>
                 {fileKind(d.name) === "photo" && (
-                  <span className="block text-xs font-medium text-photo">Photo{formatLabel(d.name) ? ` · ${formatLabel(d.name)}` : ""}</span>
+                  <span className="block text-xs font-medium text-photo">{t("dl.photo")}{formatLabel(d.name) ? ` · ${formatLabel(d.name)}` : ""}</span>
                 )}
               </span>
-              <span className={cn("shrink-0 text-sm", docStatusCls[d.status])}>{docStatusText[d.status]}</span>
+              <span className={cn("shrink-0 text-sm", docStatusCls[d.status])}>{tr(docStatusText[d.status])}</span>
               <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
             </summary>
             <dl className="mt-3 space-y-1 pl-12 text-sm text-muted-foreground">
-              <div className="flex gap-2"><dt>File</dt><dd className="break-all text-foreground">{d.name}</dd></div>
-              <div className="flex gap-2"><dt>Size</dt><dd className="text-foreground">{d.pages !== undefined ? `${d.pages} ${d.pages === 1 ? "page" : "pages"} · ` : ""}{formatSize(d.sizeKb)}</dd></div>
+              <div className="flex gap-2"><dt>{t("dl.file")}</dt><dd className="break-all text-foreground">{d.name}</dd></div>
+              <div className="flex gap-2"><dt>{t("dl.size")}</dt><dd className="text-foreground">{d.pages !== undefined ? `${d.pages === 1 ? t("dl.pageOne") : t("dl.pages", { n: d.pages })} · ` : ""}{formatSize(d.sizeKb)}</dd></div>
               {d.ocrConfidence !== undefined && (
-                <div className="flex gap-2"><dt>How clearly we could read it</dt><dd className="text-foreground">{Math.round(d.ocrConfidence * 100)}%</dd></div>
+                <div className="flex gap-2"><dt>{t("dl.clarity")}</dt><dd className="text-foreground">{Math.round(d.ocrConfidence * 100)}%</dd></div>
               )}
               {d.note && <p className="pt-1">{d.note}</p>}
             </dl>
           </details>
           {onRemove && (
-            <Button variant="ghost" size="icon-sm" aria-label={`Remove ${d.name}`} onClick={() => onRemove(d.id)}>
+            <Button variant="ghost" size="icon-sm" aria-label={t("dl.remove", { name: d.name })} onClick={() => onRemove(d.id)}>
               <Trash2 aria-hidden />
             </Button>
           )}

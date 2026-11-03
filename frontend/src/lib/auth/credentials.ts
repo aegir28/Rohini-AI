@@ -1,3 +1,4 @@
+import { tr, t } from "@/i18n";
 /**
  * Rules and wording for email-and-password sign-in. Pure functions with no browser or network access, so the
  * behaviour is testable and the same everywhere. A password is never trimmed, logged, stored or echoed.
@@ -16,10 +17,10 @@ export const MAX_PASSWORD_CHARS = 256;
 export function validateCredentials(rawEmail: string, rawPassword: string): CredentialErrors {
   const errors: CredentialErrors = {};
   const email = rawEmail.trim();
-  if (!email) errors.email = "Enter your email address.";
-  else if (email.length > MAX_EMAIL_CHARS || !EMAIL_SHAPE.test(email)) errors.email = "That doesn’t look like an email address.";
-  if (!rawPassword) errors.password = "Enter your password.";
-  else if (rawPassword.length > MAX_PASSWORD_CHARS) errors.password = "That password is too long.";
+  if (!email) errors.email = t("authmsg.enterEmail");
+  else if (email.length > MAX_EMAIL_CHARS || !EMAIL_SHAPE.test(email)) errors.email = t("authmsg.notEmail");
+  if (!rawPassword) errors.password = t("authmsg.enterPassword");
+  else if (rawPassword.length > MAX_PASSWORD_CHARS) errors.password = t("authmsg.tooLong");
   return errors;
 }
 
@@ -39,24 +40,24 @@ export const GENERIC_SIGN_IN_ERROR = "We couldn’t sign you in. Please try agai
 export const WRONG_CREDENTIALS = "Email or password is incorrect.";
 
 export function friendlyAuthError(failure: AuthFailure | null | undefined): string {
-  if (!failure) return GENERIC_SIGN_IN_ERROR;
+  if (!failure) return tr(GENERIC_SIGN_IN_ERROR);
   const { code, status, name } = failure;
-  if (code === "invalid_credentials") return WRONG_CREDENTIALS;
-  if (code === "email_not_confirmed") return "Please confirm your email first (check your inbox).";
+  if (code === "invalid_credentials") return tr(WRONG_CREDENTIALS);
+  if (code === "email_not_confirmed") return t("authmsg.confirmFirst");
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || status === 429) {
-    return "Too many attempts. Please wait a minute and try again.";
+    return t("authmsg.tooMany");
   }
   if (code === "email_provider_disabled" || code === "provider_disabled") {
-    return "Email sign-in isn’t turned on for this site. Use Continue with Google instead.";
+    return t("authmsg.emailOff");
   }
-  if (code === "user_banned") return "This account isn’t available.";
+  if (code === "user_banned") return t("authmsg.banned");
   if (name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
-    return "Starting Rohini AI… this can take up to a minute the first time. Please try again in a moment.";
+    return t("authmsg.starting");
   }
   if (code === "validation_failed" || status === 400 || status === 401 || status === 422) {
-    return WRONG_CREDENTIALS;
+    return tr(WRONG_CREDENTIALS);
   }
-  return GENERIC_SIGN_IN_ERROR;
+  return tr(GENERIC_SIGN_IN_ERROR);
 }
 
 export const MIN_NEW_PASSWORD_CHARS = 12;
@@ -78,21 +79,21 @@ export function friendlyCodeError(failure: AuthFailure | null | undefined): stri
   const code = failure?.code;
   const status = failure?.status;
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || status === 429) {
-    return "Too many tries. Please wait a minute, then try again.";
+    return t("authmsg.tooManyTries");
   }
   if (failure?.name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
-    return "We couldn’t reach Rohini AI just now. Please try again in a moment.";
+    return t("authmsg.unreachable");
   }
-  return "That code didn’t work, or it has expired. Check it, or ask for a new one.";
+  return t("authmsg.badCode");
 }
 
 export const NEW_PASSWORD_MISMATCH = "The two passwords don’t match.";
 
 /** Problem with a new password chosen after a reset, or null when it is fine. */
 export function validateNewPassword(password: string, confirm: string): string | null {
-  if (password.length < MIN_NEW_PASSWORD_CHARS) return `Choose a password of at least ${MIN_NEW_PASSWORD_CHARS} characters.`;
-  if (password.length > MAX_PASSWORD_CHARS) return "That password is too long.";
-  if (password !== confirm) return NEW_PASSWORD_MISMATCH;
+  if (password.length < MIN_NEW_PASSWORD_CHARS) return t("authmsg.pwShort", { n: MIN_NEW_PASSWORD_CHARS });
+  if (password.length > MAX_PASSWORD_CHARS) return t("authmsg.tooLong");
+  if (password !== confirm) return tr(NEW_PASSWORD_MISMATCH);
   return null;
 }
 
@@ -104,9 +105,9 @@ export interface SignUpErrors extends CredentialErrors {
 export function validateSignUp(rawEmail: string, rawPassword: string, consented: boolean): SignUpErrors {
   const errors: SignUpErrors = validateCredentials(rawEmail, rawPassword);
   if (!errors.password && rawPassword.length < MIN_NEW_PASSWORD_CHARS) {
-    errors.password = `Choose a password of at least ${MIN_NEW_PASSWORD_CHARS} characters.`;
+    errors.password = t("authmsg.pwShort", { n: MIN_NEW_PASSWORD_CHARS });
   }
-  if (!consented) errors.consent = "Please tick the box to continue.";
+  if (!consented) errors.consent = t("authmsg.tick");
   return errors;
 }
 
@@ -117,16 +118,16 @@ export function validateSignUp(rawEmail: string, rawPassword: string, consented:
 export function friendlySignUpError(failure: AuthFailure | null | undefined): string {
   const code = failure?.code;
   const status = failure?.status;
-  if (code === "weak_password") return `Choose a stronger password of at least ${MIN_NEW_PASSWORD_CHARS} characters.`;
-  if (code === "signup_disabled") return "New accounts can’t be created on this site right now.";
+  if (code === "weak_password") return t("authmsg.pwStronger", { n: MIN_NEW_PASSWORD_CHARS });
+  if (code === "signup_disabled") return t("authmsg.signupOff");
   if (code === "email_provider_disabled" || code === "provider_disabled") {
-    return "Email sign-up isn’t turned on for this site. Use Continue with Google instead.";
+    return t("authmsg.emailSignupOff");
   }
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || status === 429) {
-    return "Too many attempts. Please wait a minute and try again.";
+    return t("authmsg.tooMany");
   }
   if (failure?.name === "AuthRetryableFetchError" || status === 0 || (typeof status === "number" && status >= 500)) {
-    return "Starting Rohini AI… this can take up to a minute the first time. Please try again in a moment.";
+    return t("authmsg.starting");
   }
-  return "We couldn’t create that account. If you already have one, sign in instead.";
+  return t("authmsg.createFailed");
 }

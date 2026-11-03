@@ -27,6 +27,7 @@ import { ta } from "@/i18n/app-text";
 import { creditsLabel } from "@/i18n/credits-text";
 import { detailsLine } from "@/lib/profile/details";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 const SIZES: { value: TextSize; label: string }[] = [
   { value: "normal", label: "16" },
@@ -139,11 +140,11 @@ export default function ProfilePage() {
 
       {prototype && (
         <section aria-labelledby="data" className="space-y-3">
-          <h2 id="data" className="text-xl">Local test data</h2>
+          <h2 id="data" className="text-xl">{t("profile.localData")}</h2>
           <p className="max-w-lg text-sm text-muted-foreground">
-            Everything here lives only in this browser. Reset to remove cases you created, notes and sign-in.
+            {t("profile.localDataBody")}
           </p>
-          <Button variant="destructive" onClick={() => setConfirm(true)}>Reset local test data</Button>
+          <Button variant="destructive" onClick={() => setConfirm(true)}>{t("profile.resetLocal")}</Button>
         </section>
       )}
 
@@ -205,12 +206,12 @@ export default function ProfilePage() {
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="text-xl">Reset all local test data?</DialogTitle>
-            <DialogDescription>This clears your created cases, question notes and sign-in on this device.</DialogDescription>
+            <DialogTitle className="text-xl">{t("profile.resetQ")}</DialogTitle>
+            <DialogDescription>{t("profile.resetBody")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={resetPrototype}>Reset everything</Button>
+            <Button variant="outline" onClick={() => setConfirm(false)}>{t("common.cancel")}</Button>
+            <Button variant="destructive" onClick={resetPrototype}>{t("profile.resetAll")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

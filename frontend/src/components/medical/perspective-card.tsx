@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
 import { ConfidenceBadge, FlagMarker, KindTag, flagSurface } from "./markers";
 import { ImageText } from "./image-evidence";
+import { t } from "@/i18n";
 
 /** One finding from a specialist: a sentence, where it comes from, and its Source. */
 export function FindingCard({ finding }: { finding: Finding }) {
@@ -20,7 +21,7 @@ export function FindingCard({ finding }: { finding: Finding }) {
 
 /** Short, plain one-liner shown on the closed row. */
 export function perspectiveSummary(report: SpecialistReport): string {
-  if (report.status !== "complete") return "This view couldn’t be completed.";
+  if (report.status !== "complete") return t("persp.incomplete");
   const top = report.findings.find((f) => f.importance === "high") ?? report.findings[0];
   return top ? top.statement : report.confidence.reason;
 }
@@ -42,10 +43,10 @@ export function PerspectiveCard({ report, defaultOpen }: { report: SpecialistRep
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {incomplete && <TriangleAlert aria-hidden className="size-5 shrink-0 text-uncertain" />}
             <h3 className="text-xl">{report.name}</h3>
-            {incomplete && <FlagMarker flag="uncertain" label="Couldn’t be completed" />}
+            {incomplete && <FlagMarker flag="uncertain" label={t("cards.incompleteLabel")} />}
           </div>
           <p className={cn("line-clamp-2 group-open:hidden", incomplete ? "text-foreground" : "text-muted-foreground")}>
-            {incomplete ? "This view is not part of your report. Nothing was guessed in its place." : perspectiveSummary(report)}
+            {incomplete ? t("persp.notPart") : perspectiveSummary(report)}
           </p>
         </div>
         <ChevronDown aria-hidden className="mt-1.5 size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -55,27 +56,27 @@ export function PerspectiveCard({ report, defaultOpen }: { report: SpecialistRep
         {incomplete && (
           <div role="note" className={cn("flex gap-3 rounded-2xl border p-4 text-sm", flagSurface.uncertain)}>
             <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-uncertain" />
-            <p>{report.statusNote ?? "This view did not finish."}</p>
+            <p>{report.statusNote ?? t("persp.didNotFinish")}</p>
           </div>
         )}
 
         {report.findings.length > 0 && (
           <section className="space-y-4">
-            <h4 className="font-medium">What this view noticed</h4>
+            <h4 className="font-medium">{t("persp.noticed")}</h4>
             <ul className="space-y-5">{report.findings.map((f) => <FindingCard key={f.id} finding={f} />)}</ul>
           </section>
         )}
 
         {report.considerations.length > 0 && (
           <section className="space-y-4">
-            <h4 className="font-medium">Worth discussing</h4>
+            <h4 className="font-medium">{t("persp.discuss")}</h4>
             <ul className="space-y-5">{report.considerations.map((f) => <FindingCard key={f.id} finding={f} />)}</ul>
           </section>
         )}
 
         {report.contradictions.length > 0 && (
           <section className="space-y-3">
-            <h4 className="font-medium">Where your records disagree</h4>
+            <h4 className="font-medium">{t("persp.disagree")}</h4>
             <ul className="space-y-3">
               {report.contradictions.map((c) => (
                 <li key={c.id} className={cn("space-y-2 rounded-2xl border p-4", flagSurface.disagreement)}>
@@ -90,13 +91,13 @@ export function PerspectiveCard({ report, defaultOpen }: { report: SpecialistRep
 
         {report.uncertainties.length > 0 && (
           <section className="space-y-3">
-            <h4 className="font-medium">What this view is unsure about</h4>
+            <h4 className="font-medium">{t("persp.unsure")}</h4>
             <ul className="space-y-3">
               {report.uncertainties.map((u) => (
                 <li key={u.id} className={cn("space-y-2 rounded-2xl border p-4", flagSurface.uncertain)}>
                   <FlagMarker flag="uncertain" />
                   <p>{u.text}</p>
-                  {u.resolvableBy && <p className="text-sm text-muted-foreground">Could be clarified by: {u.resolvableBy}</p>}
+                  {u.resolvableBy && <p className="text-sm text-muted-foreground">{t("persp.clarifiedBy")} {u.resolvableBy}</p>}
                   <EvidenceChip itemId={u.id} describes={u.text} />
                 </li>
               ))}
@@ -106,7 +107,7 @@ export function PerspectiveCard({ report, defaultOpen }: { report: SpecialistRep
 
         {report.missing_info.length > 0 && (
           <section className="space-y-3">
-            <h4 className="font-medium">What this view couldn’t find</h4>
+            <h4 className="font-medium">{t("persp.notFound")}</h4>
             <ul className="space-y-3">
               {report.missing_info.map((m) => (
                 <li key={m.id} className={cn("space-y-2 rounded-2xl border p-4", flagSurface.missing)}>
@@ -121,15 +122,15 @@ export function PerspectiveCard({ report, defaultOpen }: { report: SpecialistRep
         )}
 
         <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">About this view</summary>
+          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{t("persp.about")}</summary>
           <div className="mt-3 space-y-2 text-muted-foreground">
             <div className="flex flex-wrap items-center gap-2">
               <ConfidenceBadge confidence={report.confidence.overall} />
               <span>{report.confidence.reason}</span>
             </div>
-            <p>Included because: {report.routingReason}</p>
-            {report.limitations.length > 0 && <p>Limits: {report.limitations.join(" ")}</p>}
-            <p className="text-xs">Version {report.version} · reasoning tier {report.tier} · {report.priority}</p>
+            <p>{t("persp.included")} {report.routingReason}</p>
+            {report.limitations.length > 0 && <p>{t("persp.limits")} {report.limitations.join(" ")}</p>}
+            <p className="text-xs">{t("persp.version")} {report.version} {t("persp.tier")} {report.tier} · {report.priority}</p>
           </div>
         </details>
       </div>

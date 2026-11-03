@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, MoreHorizontal } from "lucide-react";
 import { useIsAdmin } from "@/features/case/hooks";
 import { caseHref } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 /** A small "⋯" menu on the report page: Download report (PDF), and for an administrator the full analysis. */
 export function ReportMenu({ caseId, runId }: { caseId: string; runId?: string | null }) {
@@ -29,7 +30,7 @@ export function ReportMenu({ caseId, runId }: { caseId: string; runId?: string |
     <div ref={box} className="no-print relative" data-testid="report-menu">
       <button
         type="button"
-        aria-label="More"
+        aria-label={t("menu.more")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -40,11 +41,11 @@ export function ReportMenu({ caseId, runId }: { caseId: string; runId?: string |
       {open && (
         <div role="menu" className="surface absolute right-0 z-30 mt-2 w-64 p-1 shadow-[var(--popover-shadow)]">
           <a role="menuitem" href={base} target="_blank" rel="noopener" className={item} onClick={() => setOpen(false)} data-testid="download-report">
-            <Download aria-hidden className="size-4" /> Download report (PDF)
+            <Download aria-hidden className="size-4" /> {t("menu.download")}
           </a>
           {admin && (
             <a role="menuitem" href={full} target="_blank" rel="noopener" className={item} onClick={() => setOpen(false)} data-testid="download-full">
-              <Download aria-hidden className="size-4" /> Download full analysis (admin)
+              <Download aria-hidden className="size-4" /> {t("menu.downloadAdmin")}
             </a>
           )}
         </div>

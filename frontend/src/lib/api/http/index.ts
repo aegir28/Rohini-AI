@@ -43,6 +43,7 @@ import type { DocumentItem } from "@/domain/types";
 import { decodeChat } from "./chat";
 import { decodeCreditOrder, decodeCreditPaid, decodeCredits, encodePaymentProof } from "./credits";
 import { decodePeople, decodePerson, encodeNewPerson, encodePersonPatch } from "./people";
+import { t } from "@/i18n";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
 export { fromWire, toWire } from "./casing";
@@ -406,11 +407,11 @@ async function uploadDocument(
 ): Promise<DocumentItem> {
   const mime = resolveUploadType(name, blob.type);
   if (!(ALLOWED_UPLOAD_TYPES as readonly string[]).includes(mime)) {
-    throw new ApiError(0, "UNSUPPORTED_FILE_TYPE", "Only PDF reports and JPG, PNG, WEBP, HEIC or HEIF photos can be added.", "req_local");
+    throw new ApiError(0, "UNSUPPORTED_FILE_TYPE", t("apimsg.fileType"), "req_local");
   }
   if (mime !== blob.type) blob = new Blob([blob], { type: mime });
   if (blob.size === 0 || blob.size > MAX_UPLOAD_BYTES) {
-    throw new ApiError(0, "FILE_SIZE_NOT_ALLOWED", "Files must be between 1 byte and 20 MB.", "req_local");
+    throw new ApiError(0, "FILE_SIZE_NOT_ALLOWED", t("apimsg.fileSize"), "req_local");
   }
   const slot = UploadUrlWireSchema.parse(
     await client.request(
@@ -428,9 +429,9 @@ async function uploadDocument(
   try {
     put = await fetch(slot.upload_url, { method: "PUT", body: form });
   } catch {
-    throw new ApiError(0, "UPLOAD_FAILED", "The file could not be sent. Please try again.", "req_local");
+    throw new ApiError(0, "UPLOAD_FAILED", t("apimsg.fileSend"), "req_local");
   }
-  if (!put.ok) throw new ApiError(put.status, "UPLOAD_FAILED", "The file could not be sent. Please try again.", "req_local");
+  if (!put.ok) throw new ApiError(put.status, "UPLOAD_FAILED", t("apimsg.fileSend"), "req_local");
 
   return decodeDocumentItem(
     await client.request("POST", `/cases/${enc(caseId)}/documents/${enc(slot.document_id)}/complete`),

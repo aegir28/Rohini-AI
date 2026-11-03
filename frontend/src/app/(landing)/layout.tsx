@@ -24,7 +24,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
             © {new Date().getFullYear()} {BRAND.name}.
           </p>
           <p className="max-w-md">{t("disclaimer.short")}</p>
-          <nav aria-label="Information" className="flex w-full flex-wrap gap-x-5 gap-y-2">
+          <nav aria-label={t("nav.information")} className="flex w-full flex-wrap gap-x-5 gap-y-2">
             {PUBLIC_PAGES.map((p) => (
               <Link key={p.slug} href={`/${p.slug}`} className="underline-offset-4 hover:underline">
                 {p.title}

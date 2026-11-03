@@ -1,6 +1,6 @@
 import { ArrowRightLeft, CircleDashed, CircleHelp, Flag, Pill, Plus, Split, Check, type LucideIcon } from "lucide-react";
 import type { CellStance, CrossReviewData, MatrixRow, Relationship } from "@/domain/types";
-import { tk } from "@/i18n";
+import { tk, t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
 
@@ -68,8 +68,8 @@ function Row({ row, specialists }: { row: MatrixRow; specialists: CrossReviewDat
 
       <details className="group rounded-xl bg-muted/50 px-3 py-2">
         <summary className="cursor-pointer list-none text-sm font-medium">
-          <span className="group-open:hidden">See each perspective’s reasoning</span>
-          <span className="hidden group-open:inline">Hide reasoning</span>
+          <span className="group-open:hidden">{t("matrix.show")}</span>
+          <span className="hidden group-open:inline">{t("matrix.hide")}</span>
         </summary>
         <ul className="mt-3 space-y-2 text-sm">
           {row.perspectives.map((p) => (
@@ -82,7 +82,7 @@ function Row({ row, specialists }: { row: MatrixRow; specialists: CrossReviewDat
       </details>
 
       <div className="flex flex-wrap items-center gap-2">
-        <EvidenceChip itemId={row.id} label="Trace this row" describes={row.topic} />
+        <EvidenceChip itemId={row.id} label={t("matrix.trace")} describes={row.topic} />
       </div>
     </li>
   );

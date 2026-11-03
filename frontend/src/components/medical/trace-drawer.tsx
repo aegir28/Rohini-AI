@@ -8,7 +8,7 @@ import { useDocuments, useTrace } from "@/features/case/hooks";
 import { useTraceContext } from "@/features/trace/trace-context";
 import type { ExternalSource, SourceRef, Trace, TraceNode } from "@/domain/types";
 import { useUiLang } from "@/features/family/language";
-import { tk } from "@/i18n";
+import { tk, t } from "@/i18n";
 import { ta } from "@/i18n/app-text";
 import { api } from "@/lib/api";
 import { IS_APP } from "@/lib/case-paths";
@@ -69,7 +69,7 @@ export function TraceDrawer() {
   const lang = useUiLang();
 
   const docName = (id: string) =>
-    (docs.data?.find((d) => d.id === id)?.name ?? (id === "d_so" ? "Second-opinion note" : `Document ${id}`)).replace(/\.(pdf|jpe?g|png)$/i, "");
+    (docs.data?.find((d) => d.id === id)?.name ?? (id === "d_so" ? t("trace.soNote") : t("trace.docId", { id }))).replace(/\.(pdf|jpe?g|png)$/i, "");
 
   const copyLink = async () => {
     try {
@@ -96,12 +96,12 @@ export function TraceDrawer() {
           {trace.status === "loading" && <LoadingState rows={2} />}
           {trace.status === "error" && <ErrorState onRetry={trace.reload} />}
           {trace.status === "success" && !data && (
-            <ErrorState title="We couldn’t find that item" body="The link may be out of date. Close this panel and try another source." />
+            <ErrorState title={t("trace.notFound")} body={t("trace.notFoundBody")} />
           )}
 
           {data && s && (
             <>
-              <section aria-label="This statement" className="space-y-2">
+              <section aria-label={t("trace.statement")} className="space-y-2">
                 <p className="text-lg leading-relaxed"><ImageText text={data.root.text} /></p>
                 <div className="flex flex-wrap items-center gap-2">
                   {data.root.kind && <KindTag kind={data.root.kind} plain />}
@@ -111,15 +111,15 @@ export function TraceDrawer() {
               </section>
 
               {s.sources.length > 0 && (
-                <section aria-label="From your documents" className="space-y-3">
-                  <h3 className="font-heading text-lg">From your documents</h3>
+                <section aria-label={t("trace.fromDocs")} className="space-y-3">
+                  <h3 className="font-heading text-lg">{t("trace.fromDocs")}</h3>
                   {s.sources.map((src) => <SourceCard key={`${src.docId}${src.page}${src.snippet}`} source={src} name={docName(src.docId)} caseId={caseId} fileName={docs.data?.find((d) => d.id === src.docId)?.name} lang={lang} />)}
                 </section>
               )}
 
               {s.findings.length > 0 && (
-                <section aria-label="Related findings" className="space-y-3">
-                  <h3 className="font-heading text-lg">Related findings</h3>
+                <section aria-label={t("trace.related")} className="space-y-3">
+                  <h3 className="font-heading text-lg">{t("trace.related")}</h3>
                   <ul className="space-y-3">
                     {s.findings.slice(0, 4).map((f) => (
                       <li key={f.id} className="space-y-0.5">
@@ -132,8 +132,8 @@ export function TraceDrawer() {
               )}
 
               {(s.checks.length > 0 || s.references.length > 0) && (
-                <section aria-label="How it was checked" className="space-y-3">
-                  <h3 className="font-heading text-lg">How it was checked</h3>
+                <section aria-label={t("trace.checked")} className="space-y-3">
+                  <h3 className="font-heading text-lg">{t("trace.checked")}</h3>
                   <ul className="space-y-3">
                     {s.checks.map((c) => (
                       <li key={c.id} className="space-y-1.5">
@@ -158,17 +158,17 @@ export function TraceDrawer() {
               )}
 
               <details className="text-sm">
-                <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Show the full trail</summary>
+                <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{t("trace.full")}</summary>
                 <ol className="mt-4 space-y-3"><TraceNodeView node={data.root} docName={docName} top /></ol>
               </details>
 
               <div className="flex flex-wrap items-center gap-3 border-t pt-4">
                 <Button variant="outline" size="sm" onClick={copyLink}>
                   {copied ? <Check aria-hidden data-icon="inline-start" /> : <Copy aria-hidden data-icon="inline-start" />}
-                  {copied ? "Link copied" : "Copy link"}
+                  {copied ? t("trace.linkCopied") : t("trace.copyLink")}
                 </Button>
-                <span role="status" aria-live="polite" className="sr-only">{copied ? "Link copied to clipboard" : ""}</span>
-                <span className="text-xs text-muted-foreground">Item {data.itemId}</span>
+                <span role="status" aria-live="polite" className="sr-only">{copied ? t("trace.linkClip") : ""}</span>
+                <span className="text-xs text-muted-foreground">{t("trace.item")} {data.itemId}</span>
               </div>
             </>
           )}
@@ -217,7 +217,7 @@ function SourceCard({ source, name, caseId, fileName, lang }: { source: SourceRe
       <blockquote className="mx-4 my-2.5 rounded-lg border-l-4 border-primary bg-accent px-3 py-2.5 font-mono text-sm leading-relaxed text-ink">
         {source.snippet}
       </blockquote>
-      {source.section && <p className="px-4 pb-3 text-sm text-muted-foreground">Section: {source.section}</p>}
+      {source.section && <p className="px-4 pb-3 text-sm text-muted-foreground">{t("trace.section")} {source.section}</p>}
     </figure>
   );
 }
@@ -232,7 +232,7 @@ function TraceNodeView({ node, docName, top }: { node: TraceNode; docName: (id: 
           {node.status && <VerificationBadge status={node.status} />}
         </div>
         <p className="text-sm leading-relaxed"><ImageText text={node.text} /></p>
-        {node.source && <p className="mt-1.5 text-xs text-muted-foreground">{docName(node.source.docId)} · page {node.source.page}</p>}
+        {node.source && <p className="mt-1.5 text-xs text-muted-foreground">{docName(node.source.docId)} {t("trace.page")} {node.source.page}</p>}
       </div>
       {node.children.length > 0 && (
         <ol className="ml-3 mt-2 space-y-2 border-l-2 border-dashed pl-3">

@@ -1,6 +1,7 @@
 import { FileText, ImageIcon } from "lucide-react";
 import { canPreview, fileKind, formatLabel, previewFor } from "@/lib/file-kind";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 /**
  * The leading mark of a file: a document icon for a PDF, and for a photo or scan a picture icon on the photo colour
@@ -27,7 +28,7 @@ export function FileKindIcon({ name, mimeType, className, withLabel, size = "md"
       )}
       {withLabel && (
         <span className="text-xs font-medium text-photo">
-          Photo{label && !thumb ? ` · ${label}` : ""}
+          {t("composer.photo")}{label && !thumb ? ` · ${label}` : ""}
         </span>
       )}
     </span>

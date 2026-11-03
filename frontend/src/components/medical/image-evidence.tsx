@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
 import { FlagMarker } from "./markers";
+import { t, tr } from "@/i18n";
 
 /**
  * Everything that comes from an uploaded photo or scan has its own look: a picture icon, the photo colour, and the words
@@ -27,7 +28,7 @@ export function ImageIdChip({ id, className }: { id: string; className?: string 
         "inline-flex shrink-0 items-center gap-1 rounded-md border border-photo/30 bg-photo-soft px-1.5 py-0.5 align-baseline font-mono text-[0.75rem] font-semibold leading-4 whitespace-nowrap text-photo",
         className,
       )}
-      title={`Photo or scan ${id}`}
+      title={t("img.photoOrScan", { id })}
     >
       <ImageIcon aria-hidden className="size-3" />
       {id}
@@ -57,13 +58,13 @@ function QualityBadge({ quality }: { quality: ImageQuality }) {
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap", cls)}>
       <Icon aria-hidden className="size-3.5" />
-      {QUALITY_TEXT[quality]}
+      {tr(QUALITY_TEXT[quality])}
     </span>
   );
 }
 
 const PhotoSources: FC<{ item: ReportItem }> = ({ item }) => (
-  <>{item.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} label="Photo source" describes={item.text} />)}</>
+  <>{item.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} label={t("imgev.source")} describes={item.text} />)}</>
 );
 
 /**
@@ -72,7 +73,7 @@ const PhotoSources: FC<{ item: ReportItem }> = ({ item }) => (
  */
 export function ImageGroupCard({ imageId, summary, observations }: { imageId: string; summary?: ReportItem; observations: ReportItem[] }) {
   const quality = summary ? imageQuality(summary) : null;
-  const type = imageTypeLabel(summary?.meta?.image_type ?? observations[0]?.meta?.image_type);
+  const type = tr(imageTypeLabel(summary?.meta?.image_type ?? observations[0]?.meta?.image_type));
   return (
     <article
       className="space-y-3 rounded-2xl border border-photo/25 border-l-4 border-l-photo bg-photo-soft/50 p-4"
@@ -93,15 +94,15 @@ export function ImageGroupCard({ imageId, summary, observations }: { imageId: st
       {summary && quality && quality !== "adequate" && (
         <p className="text-sm text-muted-foreground">
           {quality === "insufficient"
-            ? "This image is too unclear to say anything reliable about it."
-            : "The image is not clear everywhere, so what can be seen is limited too."}
+            ? t("imgev.tooUnclear")
+            : t("imgev.notClear")}
         </p>
       )}
 
       {observations.length > 0 && (
         <div className="space-y-2">
           <p className="flex items-center gap-1.5 text-sm font-medium text-photo">
-            <Eye aria-hidden className="size-4" /> What the image appears to show
+            <Eye aria-hidden className="size-4" /> {t("imgev.shows")}
           </p>
           <ul className="space-y-2">
             {observations.map((o) => (
@@ -116,12 +117,12 @@ export function ImageGroupCard({ imageId, summary, observations }: { imageId: st
         </div>
       )}
       {observations.length === 0 && quality && quality !== "insufficient" && (
-        <p className="text-sm text-muted-foreground">Nothing could be described from this image with enough care.</p>
+        <p className="text-sm text-muted-foreground">{t("imgev.nothing")}</p>
       )}
 
       <p className="flex items-start gap-2 rounded-xl bg-card/70 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
         <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-photo" />
-        {IMAGE_LIMIT_NOTE}
+        {tr(IMAGE_LIMIT_NOTE)}
       </p>
     </article>
   );
@@ -138,18 +139,18 @@ export function ImageCrosscheckCard({ item }: { item: ReportItem }) {
     >
       <header className="flex flex-wrap items-center gap-2">
         {disagree ? <Split aria-hidden className="size-4 text-disagree" /> : <ImageIcon aria-hidden className="size-4 text-photo" />}
-        <span className="font-medium">{disagree ? "Your words and the image differ" : "Your words and the image point the same way"}</span>
+        <span className="font-medium">{disagree ? t("imgev.differ") : t("imgev.same")}</span>
         {item.meta?.image_id && <ImageIdChip id={item.meta.image_id} />}
-        <FlagMarker flag={flag} label={disagree ? "Not assumed wrong" : "Same direction"} />
+        <FlagMarker flag={flag} label={disagree ? t("imgev.notWrong") : t("imgev.sameDir")} />
       </header>
       <p className="text-[1.02rem] leading-relaxed"><ImageText text={item.text} /></p>
       {item.meta?.patient_says && (
         <p className="rounded-xl bg-card/70 px-3 py-2 text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">You wrote: </span>“{item.meta.patient_says}”
+          <span className="font-medium text-foreground">{t("imgev.youWrote")} </span>“{item.meta.patient_says}”
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {item.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} label="Photo source" describes={item.text} />)}
+        {item.evidenceIds.map((id) => <EvidenceChip key={id} itemId={id} label={t("imgev.source")} describes={item.text} />)}
       </div>
     </article>
   );
@@ -162,7 +163,7 @@ export function ImageFailedNote({ item }: { item: ReportItem }) {
       <ImageOff aria-hidden className="mt-0.5 size-5 shrink-0 text-uncertain" />
       <div className="space-y-1.5">
         <p className="flex flex-wrap items-center gap-2 font-medium">
-          {item.meta?.image_id && <ImageIdChip id={item.meta.image_id} />} This image could not be analysed
+          {item.meta?.image_id && <ImageIdChip id={item.meta.image_id} />} {t("imgev.failed")}
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground"><ImageText text={item.text} /></p>
       </div>

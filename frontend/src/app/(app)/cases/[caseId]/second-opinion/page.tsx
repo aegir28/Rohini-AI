@@ -11,6 +11,7 @@ import { useCase, useComparison, useQuestions, useSecondOpinion } from "@/featur
 import { api, ApiError } from "@/lib/api";
 import { prototype } from "@/lib/prototype";
 import { useCaseId } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 const SAMPLE_NAME = "Second-opinion consultation note (synthetic).pdf";
 
@@ -35,7 +36,7 @@ export default function SecondOpinionPage() {
     try {
       await api.submitSecondOpinion(caseId, { name, blob });
     } catch (e) {
-      setErrors([e instanceof ApiError ? e.message : "We couldn’t add that document. Please try again."]);
+      setErrors([e instanceof ApiError ? e.message : t("so.addFailed")]);
     }
     setBusy(false);
   };
@@ -52,8 +53,8 @@ export default function SecondOpinionPage() {
   if (state.status === "ready") {
     return (
       <>
-        <PageIntro title="Your comparison">
-          What each doctor said, side by side. Added: {state.documentName}.
+        <PageIntro title={t("so.compareTitle")}>
+          {t("so.compareIntro")} {state.documentName}.
         </PageIntro>
         <ResultsGate query={comparison} caseId={caseId}>
           {(cmp) => <ComparisonView comparison={cmp} caseId={caseId} questions={questions.data ?? []} />}
@@ -66,10 +67,10 @@ export default function SecondOpinionPage() {
   if (state.status === "processing") {
     return (
       <>
-        <PageIntro title="We’re reviewing it">Reading the doctor’s opinion and lining it up with your case. Only the new document is read.</PageIntro>
+        <PageIntro title={t("so.reviewingTitle")}>{t("so.reviewingBody")}</PageIntro>
         <div role="status" aria-live="polite" className="flex items-center gap-3 text-lg">
           <span aria-hidden className="size-3 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
-          Comparing…
+          {t("so.comparing")}
         </div>
       </>
     );
@@ -79,21 +80,21 @@ export default function SecondOpinionPage() {
   const hasResults = c.data?.status === "complete" || c.data?.status === "partial";
   return (
     <>
-      <PageIntro title="Compare a doctor’s opinion">
-        Saw another doctor? Add what they said. We’ll show what agrees, what differs, what’s new and what’s still unresolved. We never pick a winner.
+      <PageIntro title={t("so.addTitle")}>
+        {t("so.addBody")}
       </PageIntro>
       {!hasResults ? (
-        <p className="text-muted-foreground">Once your case has been reviewed, you can add a second opinion here.</p>
+        <p className="text-muted-foreground">{t("so.afterReview")}</p>
       ) : (
         <div className="space-y-8">
-          <UploadDropzone onFiles={onFiles} busy={busy} prompt="Upload the doctor’s opinion" />
+          <UploadDropzone onFiles={onFiles} busy={busy} prompt={t("so.upload")} />
           {errors.length > 0 && (
             <ul role="alert" className="space-y-1 rounded-2xl bg-uncertain-soft/70 p-4 text-sm">{errors.map((e) => <li key={e}>{e}</li>)}</ul>
           )}
           {prototype && (
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <span>Prototype: files aren’t read.</span>
-              <Button variant="outline" disabled={busy} onClick={() => submit(SAMPLE_NAME)}>Use a sample doctor’s opinion</Button>
+              <span>{"Prototype: files aren’t read."}</span>
+              <Button variant="outline" disabled={busy} onClick={() => submit(SAMPLE_NAME)}>{t("so.useSample")}</Button>
             </div>
           )}
         </div>

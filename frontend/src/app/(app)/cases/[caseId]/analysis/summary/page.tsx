@@ -10,16 +10,17 @@ import type { SynthesisItem } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { caseHref } from "@/lib/case-routes";
 import { useCaseId } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
-const GROUPS: { title: string; groups: SynthesisItem["group"][] }[] = [
-  { title: "What your reports state", groups: ["fact", "proposal"] },
-  { title: "Where views agree", groups: ["agreement"] },
-  { title: "Where views differ", groups: ["disagreement"] },
-  { title: "What we couldn’t find", groups: ["missing"] },
-  { title: "What is uncertain", groups: ["uncertainty"] },
-  { title: "Medicines to review", groups: ["medication"] },
-  { title: "Our reading of it", groups: ["interpretation"] },
-  { title: "Worth clarifying", groups: ["clarification"] },
+const groups = (): { title: string; groups: SynthesisItem["group"][] }[] => [
+  { title: t("sum.g1"), groups: ["fact", "proposal"] },
+  { title: t("diff.agree"), groups: ["agreement"] },
+  { title: t("sum.g3"), groups: ["disagreement"] },
+  { title: t("sum.g4"), groups: ["missing"] },
+  { title: t("sum.g5"), groups: ["uncertainty"] },
+  { title: t("sum.g6"), groups: ["medication"] },
+  { title: t("sum.g7"), groups: ["interpretation"] },
+  { title: t("sum.g8"), groups: ["clarification"] },
 ];
 
 const impactRank = { high: 0, medium: 1, low: 2 } as const;
@@ -42,18 +43,18 @@ export default function SummaryPage() {
   const q = useSynthesis(caseId);
   return (
     <>
-      <BackLink href={caseHref(caseId, "/analysis")}>Analysis</BackLink>
-      <PageIntro title="How we pulled it together">
-        This is the combined view your report is written from. It keeps genuine disagreements and says plainly when something is uncertain.
+      <BackLink href={caseHref(caseId, "/analysis")}>{t("tab.analysis")}</BackLink>
+      <PageIntro title={t("sum.title")}>
+        {t("sum.intro")}
       </PageIntro>
       <ResultsGate query={q} caseId={caseId}>
         {(s) => (
           <div className="space-y-12">
             <p className="text-sm text-muted-foreground">
-              Prepared by an AI reviewer. <strong className="font-medium text-foreground">It is not a doctor</strong> and doesn’t make treatment decisions.
+              {t("sum.preparedBy")} <strong className="font-medium text-foreground">{t("sum.notDoctor")}</strong> {t("sum.noDecisions")}
             </p>
 
-            {GROUPS.map((g) => {
+            {groups().map((g) => {
               const items = s.items
                 .filter((i) => g.groups.includes(i.group))
                 .sort((a, b) => impactRank[a.impact ?? "low"] - impactRank[b.impact ?? "low"]);
@@ -67,10 +68,10 @@ export default function SummaryPage() {
             })}
 
             <details className="text-sm">
-              <summary className="cursor-pointer text-muted-foreground hover:text-foreground">How the reviewer weighs things</summary>
+              <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{t("sum.weighs")}</summary>
               <div className="mt-4 space-y-3 text-muted-foreground">
                 <p>
-                  A weighted rubric, not a vote. How many perspectives agree is only ever used to break a tie.
+                  {t("sum.rubric")}
                   {s.reviewer.escalated && ` ${s.reviewer.escalationReason ?? ""}`}
                 </p>
                 <ul className="space-y-1">

@@ -7,6 +7,7 @@ import { ConnectionBanner } from "@/components/layout/connection-banner";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
 import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
+import { LocaleBoundary } from "@/i18n/locale-boundary";
 import "./globals.css";
 
 // Instrument Sans for everything, Newsreader 400 for greetings and report titles only, Noto Sans Devanagari for Hindi.
@@ -54,9 +55,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <div className="app-scroll">
           <AuthProvider>
-            <ConnectionBanner />
-            {children}
-            <DisclaimerBar />
+            <LocaleBoundary>
+              <ConnectionBanner />
+              {children}
+              <DisclaimerBar />
+            </LocaleBoundary>
           </AuthProvider>
         </div>
       </body>

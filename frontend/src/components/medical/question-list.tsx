@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import type { Question, QuestionAudience, QuestionStatus } from "@/domain/types";
-import { tk } from "@/i18n";
+import { tk, t } from "@/i18n";
 import { createDebouncedSaver } from "@/lib/debounced-saver";
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
@@ -77,10 +77,10 @@ export function QuestionItem({ question, onChange, index, startHere }: { questio
       <div className="flex items-start gap-4">
         <span aria-hidden className="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-secondary font-heading text-secondary-foreground">{index}</span>
         <div className="min-w-0 flex-1 space-y-1.5">
-          {startHere && <p className="text-xs font-medium uppercase tracking-wide text-primary">Start here</p>}
+          {startHere && <p className="text-xs font-medium uppercase tracking-wide text-primary">{t("ql.startHere")}</p>}
           <p className={cn("text-xl leading-snug", question.status === "answered" && "text-muted-foreground")}><ImageText text={question.text} /></p>
         </div>
-        <button type="button" onClick={copy} aria-label="Copy this question" data-no-print className="no-print mt-1 text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={copy} aria-label={t("ql.copy")} data-no-print className="no-print mt-1 text-muted-foreground hover:text-foreground">
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
         </button>
       </div>
@@ -89,10 +89,10 @@ export function QuestionItem({ question, onChange, index, startHere }: { questio
         <StatusControl question={question} onChange={onChange} />
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           <button type="button" aria-expanded={why} onClick={() => setWhy((w) => !w)} className="text-primary underline-offset-4 hover:underline">
-            {why ? "Hide evidence" : "Show evidence"}
+            {why ? t("ql.hideEv") : t("ql.showEv")}
           </button>
           <button type="button" aria-expanded={noteOpen} onClick={() => setNoteOpen((o) => !o)} className="text-primary underline-offset-4 hover:underline">
-            {noteOpen ? "Hide note" : question.note ? "Your note" : "Add a note"}
+            {noteOpen ? t("ql.hideNote") : question.note ? t("ql.yourNote") : "Add a note"}
           </button>
         </div>
         {why && (
@@ -105,8 +105,8 @@ export function QuestionItem({ question, onChange, index, startHere }: { questio
         )}
         {noteOpen && (
           <Textarea
-            aria-label="Your note about this question"
-            placeholder="What did the doctor say?"
+            aria-label={t("ql.noteAria")}
+            placeholder={t("ql.notePlaceholder")}
             value={note}
             onChange={(e) => { setNote(e.target.value); saver.schedule(e.target.value); }}
             onBlur={() => saver.flush()}
@@ -124,7 +124,7 @@ export function QuestionList({ questions, onChange, secondOpinionBrief }: { ques
 
   return (
     <div className="space-y-8">
-      <div role="tablist" aria-label="Who are these questions for?" data-no-print className="no-print grid grid-cols-2 gap-1 rounded-full bg-card-raised p-1 sm:inline-grid">
+      <div role="tablist" aria-label={t("ql.who")} data-no-print className="no-print grid grid-cols-2 gap-1 rounded-full bg-card-raised p-1 sm:inline-grid">
         {AUDIENCES.map((a) => {
           const on = a === audience;
           const mine = questions.filter((q) => q.audience === a);

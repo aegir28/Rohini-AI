@@ -32,6 +32,7 @@ import { ReanalyseDialog } from "@/components/report/reanalyse";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 import { caseHref } from "@/lib/case-routes";
+import { t, tr } from "@/i18n";
 
 const SEX_LABEL = { F: "Female", M: "Male", X: "Other" } as const;
 
@@ -190,10 +191,10 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       // The backend's own person-safe words (for example "Add at least one document").
       setNotes([
         e instanceof ApiNotAvailableError
-          ? "Reviewing your case isn't available in this version yet. Your reports are saved."
+          ? t("up.noReview")
           : e instanceof ApiError
             ? e.message
-            : "I couldn't start the review. Please try again.",
+            : t("conv.startFailed"),
       ]);
     } finally {
       setBusy(false);
@@ -221,20 +222,20 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       <div className="flex-1 space-y-6 py-4">
         <header className="space-y-0.5">
           <CaseTitleEditor c={c} className="text-2xl text-ink" />
-          <p className="text-sm text-muted-foreground">Case {c.code} · {caseStatusLine[c.status]}</p>
+          <p className="text-sm text-muted-foreground">{t("case.word")} {c.code} · {tr(caseStatusLine[c.status])}</p>
         </header>
 
         <Thread>
           <UserMessage>
             <p className="whitespace-pre-wrap">{c.concern}</p>
-            <p className="text-sm text-muted-foreground">Age {c.ageYears} · {SEX_LABEL[c.sex]}</p>
+            <p className="text-sm text-muted-foreground">{t("new.age")} {c.ageYears} · {SEX_LABEL[c.sex]}</p>
           </UserMessage>
 
           <AssistantMessage>
             {documents.length > 0 ? (
               <details className="group">
                 <summary className="flex min-h-12 cursor-pointer items-center text-base font-medium">
-                  {documents.length === 1 ? "1 report added" : `${documents.length} reports added`} · show
+                  {documents.length === 1 ? t("conv.addedOne") : t("conv.addedMany", { n: documents.length })}
                 </summary>
                 <div className="mt-3">
                   <DocumentList
@@ -249,13 +250,13 @@ export function CaseConversation({ caseId }: { caseId: string }) {
             {stage.canAddReports && prototype && (
               <details className="no-print rounded-xl border border-dashed p-4 text-sm" open={documents.length === 0}>
                 <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-medium">
-                  <FlaskConical aria-hidden className="size-4" /> No reports handy? Try a sample case (prototype)
+                  <FlaskConical aria-hidden className="size-4" /> {"No reports handy? Try a sample case (prototype)"}
                 </summary>
                 <div className="mt-4 space-y-4">
                   <p className="text-muted-foreground">
-                    This prototype can’t read real files, and should never receive real medical information. Pick a fictional sample.
+                    {"This prototype can’t read real files, and should never receive real medical information. Pick a fictional sample."}
                   </p>
-                  <RadioGroup value={selected} onValueChange={(v) => setScenario(v as ScenarioId)} className="grid gap-2" aria-label="Sample case">
+                  <RadioGroup value={selected} onValueChange={(v) => setScenario(v as ScenarioId)} className="grid gap-2" aria-label={t("upload.sampleCase")}>
                     {samples.map((s) => (
                       <label key={s.id} className="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3.5 has-data-checked:border-primary has-data-checked:bg-accent/40">
                         <RadioGroupItem value={s.id} className="mt-1" />
@@ -271,12 +272,12 @@ export function CaseConversation({ caseId }: { caseId: string }) {
                     disabled={busy || !selected}
                     onClick={async () => { if (!selected) return; setBusy(true); await prototype?.attachSampleRecords(caseId, selected); setBusy(false); }}
                   >
-                    Add these sample reports
+                    {t("upload.sampleAdd")}
                   </Button>
                   <div className="space-y-2 border-t pt-4">
-                    <p className="font-medium">How should the simulated review end?</p>
-                    <RadioGroup value={simulate} onValueChange={(v) => setSimulate(v as RunOutcome | "auto")} className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Simulated outcome">
-                      {([["auto", "As the sample would"], ["complete", "All goes well"], ["partial", "Finishes with gaps"], ["failed", "Something fails"]] as const).map(([v, l]) => (
+                    <p className="font-medium">{"How should the simulated review end?"}</p>
+                    <RadioGroup value={simulate} onValueChange={(v) => setSimulate(v as RunOutcome | "auto")} className="flex flex-wrap gap-x-5 gap-y-2" aria-label={"Simulated outcome"}>
+                      {([["auto", t("up.simSample")], ["complete", t("up.simGood")], ["partial", t("up.simGaps")], ["failed", t("up.simFail")]] as const).map(([v, l]) => (
                         <label key={v} className="flex cursor-pointer items-center gap-2"><RadioGroupItem value={v} /> {l}</label>
                       ))}
                     </RadioGroup>
@@ -290,7 +291,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
             <AssistantMessage>
               <div role="status" className="space-y-2 rounded-xl bg-uncertain-soft/70 p-4 text-base">
                 {issues.processing.length > 0 && (
-                  <p>I’m still reading {issues.processing.length === 1 ? "one report" : `${issues.processing.length} reports`}.</p>
+                  <p>{t("conv.stillReading")} {issues.processing.length === 1 ? "one report" : `${issues.processing.length} reports`}.</p>
                 )}
                 {issues.unreadable.map((d) => (
                   <p key={d.id}>
@@ -299,15 +300,15 @@ export function CaseConversation({ caseId }: { caseId: string }) {
                 ))}
                 {issues.partial.map((d) => (
                   <p key={d.id}>
-                    I could only read part of “{d.name}”. What I could read is in your summary; the rest is not.{" "}
-                    {d.note ?? "A clearer copy of the other pages would help."}
+                    {t("conv.partial", { name: d.name })}{" "}
+                    {d.note ?? t("conv.clearerCopy")}
                   </p>
                 ))}
                 {issues.duplicates.length > 0 && (
-                  <p>{issues.duplicates.length === 1 ? "One report was" : `${issues.duplicates.length} reports were`} already added, so I kept just one copy.</p>
+                  <p>{issues.duplicates.length === 1 ? t("conv.dupOne") : t("conv.dupMany", { n: issues.duplicates.length })}</p>
                 )}
                 {(issues.unreadable.length > 0 || issues.partial.length > 0) && stage.canAddReports && (
-                  <p className="text-sm text-muted-foreground">You can attach another copy below, or remove this one and carry on.</p>
+                  <p className="text-sm text-muted-foreground">{t("conv.attachOrRemove")}</p>
                 )}
               </div>
             </AssistantMessage>
@@ -396,12 +397,12 @@ export function CaseConversation({ caseId }: { caseId: string }) {
         </Thread>
 
         <details className="no-print text-sm">
-          <summary className="flex min-h-12 cursor-pointer items-center text-muted-foreground hover:text-foreground">More about this case</summary>
+          <summary className="flex min-h-12 cursor-pointer items-center text-muted-foreground hover:text-foreground">{t("conv.more")}</summary>
           <div className="mt-2 space-y-3">
             <p>
-              <Link href={caseHref(caseId, "/documents")} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">Your reports ({documents.length})</Link>
+              <Link href={caseHref(caseId, "/documents")} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">{t("conv.yourReports", { n: documents.length })}</Link>
             </p>
-            <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>Delete this case</Button>
+            <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)}>{t("conv.delete")}</Button>
           </div>
         </details>
         <div ref={tail} className="scroll-mb-44" />
@@ -417,7 +418,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           onSend={send}
           busy={busy}
           canSendEmpty
-          label="Message"
+          label={t("conv.message")}
           placeholder={ta("composer.reply", {}, lang)}
           onFiles={stage.canAddReports ? addFiles : undefined}
           files={staged}
@@ -429,12 +430,12 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="text-xl">Delete this case?</DialogTitle>
-            <DialogDescription>This removes the case, its reports and everything we prepared. It can’t be undone.</DialogDescription>
+            <DialogTitle className="text-xl">{t("conv.deleteQ")}</DialogTitle>
+            <DialogDescription>{t("conv.deleteBody")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmDelete(false)}>Keep it</Button>
-            <Button variant="destructive" onClick={async () => { await api.deleteCase(caseId); router.push("/home"); }}>Delete everything</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(false)}>{t("conv.keep")}</Button>
+            <Button variant="destructive" onClick={async () => { await api.deleteCase(caseId); router.push("/home"); }}>{t("conv.deleteAll")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

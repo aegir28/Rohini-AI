@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ImageText } from "@/components/medical/image-evidence";
 import { caseHref } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -34,13 +35,13 @@ function CardState({ query, title, rows = 1 }: { query: QueryResult<unknown>; ti
   return (
     <section aria-label={title} role="alert" className="space-y-3 rounded-2xl border border-uncertain/40 bg-uncertain-soft/60 p-4 sm:p-5">
       <h2 className="font-heading text-xl text-ink">{title}</h2>
-      <p>I couldn’t load this part just now. Your case is safe.</p>
+      <p>{t("cards.loadFailed")}</p>
       <button
         type="button"
         onClick={query.reload}
         className="inline-flex items-center gap-1 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
       >
-        Try again
+        {t("common.retry")}
       </button>
     </section>
   );
@@ -95,7 +96,7 @@ function Sentence({ item }: { item: ReportItem }) {
 /** What was found, and what is still unclear. */
 export function SummaryCard({ caseId }: { caseId: string }) {
   const report = useReport(caseId);
-  if (report.status !== "success") return <CardState query={report} title="What I found" rows={2} />;
+  if (report.status !== "success") return <CardState query={report} title={t("cards.found")} rows={2} />;
   const section = (n: number) => report.data?.sections.find((s) => s.number === n)?.items.filter((i) => i.kind !== "template") ?? [];
   const yourCase = section(1);
   const found = section(2);
@@ -103,26 +104,26 @@ export function SummaryCard({ caseId }: { caseId: string }) {
   return (
     <div className="space-y-4">
       {yourCase.length > 0 && (
-        <Card title="Your case" icon={FileText}>
+        <Card title={t("cards.yourCase")} icon={FileText}>
           <ul className="space-y-3">{yourCase.slice(0, 2).map((i) => <Sentence key={i.id} item={i} />)}</ul>
         </Card>
       )}
       <Card
-        title="What I found"
+        title={t("cards.found")}
         icon={BookOpenCheck}
         href={caseHref(caseId, "/analysis")}
-        hrefLabel="See the full analysis"
+        hrefLabel={t("cards.seeFull")}
       >
         {found.length ? (
           <>
             <p className="text-sm text-muted-foreground">{plural(found.length, "important finding", "important findings")}</p>
             <ul className="space-y-4">{found.slice(0, 3).map((i) => <Sentence key={i.id} item={i} />)}</ul>
           </>
-        ) : <p className="text-muted-foreground">Nothing stood out in the reports you added.</p>}
+        ) : <p className="text-muted-foreground">{t("cards.nothingStood")}</p>}
       </Card>
       {unclear.length > 0 && (
-        <Card title="What is still unclear" icon={Scale}>
-          <p className="text-sm text-muted-foreground">{plural(unclear.length, "thing needs", "things need")} clarification</p>
+        <Card title={t("cards.unclear")} icon={Scale}>
+          <p className="text-sm text-muted-foreground">{unclear.length === 1 ? t("cards.unclearOne") : t("cards.unclearMany", { n: unclear.length })}</p>
           <ul className="space-y-4">{unclear.slice(0, 3).map((i) => <Sentence key={i.id} item={i} />)}</ul>
         </Card>
       )}
@@ -133,24 +134,24 @@ export function SummaryCard({ caseId }: { caseId: string }) {
 /** How much of what was said is backed by the records and by references. */
 export function EvidenceCard({ caseId }: { caseId: string }) {
   const evidence = useEvidence(caseId);
-  if (evidence.status !== "success") return <CardState query={evidence} title="The evidence behind this" />;
+  if (evidence.status !== "success") return <CardState query={evidence} title={t("cards.evidence")} />;
   const claims = (evidence.data?.claims ?? []).filter((c) => !c.removed);
   const supported = claims.filter((c) => c.status === "supported" || c.status === "partially_supported");
   const removed = (evidence.data?.claims ?? []).filter((c) => c.removed).length;
   return (
-    <Card title="The evidence behind this" icon={BookOpenCheck} href={caseHref(caseId, "/analysis/evidence")} hrefLabel="See every source">
+    <Card title={t("cards.evidence")} icon={BookOpenCheck} href={caseHref(caseId, "/analysis/evidence")} hrefLabel={t("cards.seeSources")}>
       {claims.length ? (
         <>
           <p>
-            I checked {plural(claims.length, "statement", "statements")} against your reports and published references.{" "}
-            {supported.length} {supported.length === 1 ? "is" : "are"} supported at least in part
-            {removed ? `, and ${plural(removed, "was", "were")} taken out because the evidence did not hold up` : ""}.
+            {claims.length === 1 ? t("cards.checkedOne") : t("cards.checkedMany", { n: claims.length })}{" "}
+            {t("cards.supportedN", { n: supported.length })}
+            {removed ? ` ${t("cards.removedN", { n: removed })}` : ""}
           </p>
           <p className="text-sm text-muted-foreground">
-            Every sentence in the summary has a <span className="font-medium">Source</span> chip that shows where it came from.
+            {t("cards.srcA")} <span className="font-medium">{t("cards.srcWord")}</span> {t("cards.srcB")}
           </p>
         </>
-      ) : <p className="text-muted-foreground">No statements needed outside evidence for this case.</p>}
+      ) : <p className="text-muted-foreground">{t("cards.noOutside")}</p>}
     </Card>
   );
 }
@@ -158,10 +159,10 @@ export function EvidenceCard({ caseId }: { caseId: string }) {
 /** The full report. */
 export function ReportCard({ caseId }: { caseId: string }) {
   return (
-    <Card title="Your report" icon={FileText}>
-      <p>A clear, written summary you can read here and take to your appointment.</p>
+    <Card title={t("cards.yourReport")} icon={FileText}>
+      <p>{t("cards.reportBody")}</p>
       <Link href={caseHref(caseId, "/report")} className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>
-        Read my report <ArrowRight aria-hidden data-icon="inline-end" />
+        {t("cards.readReport")} <ArrowRight aria-hidden data-icon="inline-end" />
       </Link>
     </Card>
   );
@@ -170,12 +171,12 @@ export function ReportCard({ caseId }: { caseId: string }) {
 /** The personalised questions to ask the doctor. */
 export function QuestionsCard({ caseId }: { caseId: string }) {
   const questions = useQuestions(caseId);
-  if (questions.status !== "success") return <CardState query={questions} title="Questions worth asking" />;
+  if (questions.status !== "success") return <CardState query={questions} title={t("cards.questions")} />;
   const all = questions.data ?? [];
   const first = all.filter((q) => q.priority === 1);
   const shown = (first.length ? first : all).slice(0, 3);
   return (
-    <Card title="Questions worth asking" icon={Files} href={caseHref(caseId, "/questions")} hrefLabel="See all questions">
+    <Card title={t("cards.questions")} icon={Files} href={caseHref(caseId, "/questions")} hrefLabel={t("cards.seeQ")}>
       {shown.length ? (
         <>
           <p className="text-sm text-muted-foreground">
@@ -186,7 +187,7 @@ export function QuestionsCard({ caseId }: { caseId: string }) {
             {shown.map((q) => <li key={q.id} className="border-l-2 border-primary/40 pl-4"><ImageText text={q.text} /></li>)}
           </ul>
         </>
-      ) : <p className="text-muted-foreground">No questions came up for this case.</p>}
+      ) : <p className="text-muted-foreground">{t("cards.noQuestions")}</p>}
     </Card>
   );
 }
@@ -195,18 +196,18 @@ export function QuestionsCard({ caseId }: { caseId: string }) {
 export function SecondOpinionCard({ caseId }: { caseId: string }) {
   const so = useSecondOpinion(caseId);
   const comparison = useComparison(caseId);
-  if (so.status !== "success") return <CardState query={so} title="Second opinion" />;
+  if (so.status !== "success") return <CardState query={so} title={t("tab.secondOpinion")} />;
   const state = so.data?.status ?? "none";
   const rows = comparison.data?.rows ?? [];
   const differs = rows.filter((r) => r.relationship === "differs" || r.relationship === "changed" || r.relationship === "unresolved").length;
   return (
-    <Card title="Second opinion" icon={Scale} href={caseHref(caseId, "/second-opinion")} hrefLabel={state === "ready" ? "See the comparison" : "Add a second opinion"}>
-      {state === "none" && <p>Saw another doctor? Add their note and I’ll show where the two opinions agree and where they differ.</p>}
-      {state === "processing" && <p role="status">Comparing the two opinions… this takes a moment.</p>}
+    <Card title={t("tab.secondOpinion")} icon={Scale} href={caseHref(caseId, "/second-opinion")} hrefLabel={state === "ready" ? t("cards.seeCmp") : t("reportpage.addSo")}>
+      {state === "none" && <p>{t("cards.soBody")}</p>}
+      {state === "processing" && <p role="status">{t("cards.soComparing")}</p>}
       {state === "ready" && (
         <p>
-          Compared {so.data?.documentName ? `“${so.data.documentName}”` : "the second opinion"} with the first:{" "}
-          {rows.length ? `${plural(rows.length, "topic", "topics")}, ${differs} where they differ or are unresolved.` : "no topics to compare."}
+          {so.data?.documentName ? t("cards.cmpDoc", { name: so.data.documentName }) : t("cards.cmpSecond")}{" "}
+          {rows.length ? (rows.length === 1 ? t("cards.topicsOne", { d: differs }) : t("cards.topicsMany", { n: rows.length, d: differs })) : t("cards.noTopics")}
         </p>
       )}
     </Card>
@@ -216,15 +217,15 @@ export function SecondOpinionCard({ caseId }: { caseId: string }) {
 /** The specialist viewpoints that were consulted, and how many findings each raised. */
 export function SpecialistsCard({ caseId }: { caseId: string }) {
   const perspectives = usePerspectives(caseId);
-  if (perspectives.status !== "success") return <CardState query={perspectives} title="Specialist viewpoints" />;
+  if (perspectives.status !== "success") return <CardState query={perspectives} title={t("cards.viewpoints")} />;
   const reports = perspectives.data?.reports ?? [];
   const incomplete = reports.filter((r) => r.status !== "complete").length;
   return (
-    <Card title="Specialist viewpoints" icon={Files} href={caseHref(caseId, "/analysis/perspectives")} hrefLabel="Read each viewpoint">
+    <Card title={t("cards.viewpoints")} icon={Files} href={caseHref(caseId, "/analysis/perspectives")} hrefLabel={t("cards.readViewpoints")}>
       {reports.length ? (
         <>
           <p>
-            {plural(reports.length, "specialist looked", "specialists looked")} at your case from their own angle:
+            {reports.length === 1 ? t("cards.lookedOne") : t("cards.lookedMany", { n: reports.length })}
           </p>
           <ul className="space-y-1">
             {/* A viewpoint that could not be completed is listed first and marked, so it is never lost behind the others. */}
@@ -232,7 +233,7 @@ export function SpecialistsCard({ caseId }: { caseId: string }) {
               <li key={r.id} className="flex flex-wrap items-baseline gap-x-2">
                 <span className="font-medium">{r.name}</span>
                 {r.status !== "complete" ? (
-                  <FlagMarker flag="uncertain" label="Couldn’t be completed" />
+                  <FlagMarker flag="uncertain" label={t("cards.incompleteLabel")} />
                 ) : (
                   <span className="text-sm text-muted-foreground">{plural(r.findings.length, "finding", "findings")}</span>
                 )}
@@ -241,11 +242,11 @@ export function SpecialistsCard({ caseId }: { caseId: string }) {
           </ul>
           {incomplete > 0 && (
             <p className="text-sm text-muted-foreground">
-              {plural(incomplete, "viewpoint is", "viewpoints are")} incomplete because some information was missing.
+              {incomplete === 1 ? t("cards.incompleteOne") : t("cards.incompleteMany", { n: incomplete })}
             </p>
           )}
         </>
-      ) : <p className="text-muted-foreground">No specialist viewpoints were needed for this case.</p>}
+      ) : <p className="text-muted-foreground">{t("cards.noViewpoints")}</p>}
     </Card>
   );
 }
@@ -254,7 +255,7 @@ export function SpecialistsCard({ caseId }: { caseId: string }) {
 export function ReviewerCard({ caseId }: { caseId: string }) {
   const synthesis = useSynthesis(caseId);
   const cross = useCrossReview(caseId);
-  if (synthesis.status !== "success") return <CardState query={synthesis} title="Putting it together" />;
+  if (synthesis.status !== "success") return <CardState query={synthesis} title={t("cards.together")} />;
   const items = synthesis.data?.items ?? [];
   const rows = cross.data?.rows ?? [];
   // Counts come from defined categories only: two perspectives resting on the same record line (agreement), a real
@@ -270,18 +271,17 @@ export function ReviewerCard({ caseId }: { caseId: string }) {
     gaps ? plural(gaps, "gap", "gaps") + " in the records" : null,
   ].filter((x): x is string => x !== null);
   return (
-    <Card title="Putting it together" icon={Scale} href={caseHref(caseId, "/analysis/summary")} hrefLabel="See the full summary">
+    <Card title={t("cards.together")} icon={Scale} href={caseHref(caseId, "/analysis/summary")} hrefLabel={t("cards.seeSummary")}>
       {items.length ? (
         <>
           <p>
-            An AI reviewer read all the viewpoints and the evidence together. It is not a doctor, and it does not diagnose or
-            advise treatment.
+            {t("cards.togetherBody")}
           </p>
           <p className="text-sm text-muted-foreground">
-            {parts.length ? `${parts.join("; ")}.` : "No clear agreement or conflict between viewpoints was found; some points need a doctor's view."}
+            {parts.length ? `${parts.join("; ")}.` : t("cards.noClear")}
           </p>
         </>
-      ) : <p className="text-muted-foreground">Nothing was left to put together for this case.</p>}
+      ) : <p className="text-muted-foreground">{t("cards.nothingTogether")}</p>}
     </Card>
   );
 }

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PageIntro } from "@/components/layout/page-intro";
 import { AdminNav } from "@/components/layout/admin-nav";
 import { useIsAdmin } from "@/features/case/hooks";
+import { t } from "@/i18n";
 
 const DAYS = 30;
 
@@ -20,7 +21,7 @@ export default function AdminErrorsPage() {
   const [result, setResult] = useState<string | null>(null);
 
   if (admin.status === "loading") return null;
-  if (admin.data !== true) return <p className="py-10 text-sm text-muted-foreground">This page is not available.</p>;
+  if (admin.data !== true) return <p className="py-10 text-sm text-muted-foreground">{t("admin.unavailable")}</p>;
 
   const rows = new Map<string, { corrected: number; reported: number }>();
   for (const r of stats.data?.auto_corrected ?? []) {
@@ -43,38 +44,38 @@ export default function AdminErrorsPage() {
     if (!list.length) return;
     try {
       const out = await api.adminReanalyze(list, mode);
-      setResult(`Started ${Object.keys(out).length} of ${list.length}.`);
+      setResult(t("aerr.started", { n: Object.keys(out).length, m: list.length }));
     } catch {
-      setResult("Could not start. Please try again.");
+      setResult(t("aerr.startFailed"));
     }
   };
 
   return (
     <div className="space-y-10" data-testid="admin-errors">
       <AdminNav current="/admin/errors" />
-      <PageIntro title="Error dashboard">Mistakes found in the last {DAYS} days.</PageIntro>
+      <PageIntro title={t("aerr.title")}>{t("aerr.mistakesLast")} {DAYS} {t("aerr.daysSuffix")}</PageIntro>
       <section>
-        <h2 className="mb-2 text-base font-medium">By kind</h2>
+        <h2 className="mb-2 text-base font-medium">{t("aerr.byKind")}</h2>
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-muted-foreground"><th>Kind</th><th>Fixed automatically</th><th>Reported</th></tr></thead>
+          <thead><tr className="text-left text-muted-foreground"><th>{t("aerr.kind")}</th><th>{t("aerr.fixed")}</th><th>{t("aerr.reported")}</th></tr></thead>
           <tbody>
             {[...rows.entries()].map(([code, v]) => (
               <tr key={code} className="border-t"><td className="py-1.5">{code}</td><td>{v.corrected}</td><td>{v.reported}</td></tr>
             ))}
-            {rows.size === 0 && <tr><td colSpan={3} className="py-3 text-muted-foreground">Nothing recorded.</td></tr>}
+            {rows.size === 0 && <tr><td colSpan={3} className="py-3 text-muted-foreground">{t("aerr.nothing")}</td></tr>}
           </tbody>
         </table>
       </section>
       <section>
-        <h2 className="mb-2 text-base font-medium">Over time</h2>
-        <div className="flex h-24 items-end gap-1" aria-label="Mistakes per day">
+        <h2 className="mb-2 text-base font-medium">{t("aerr.overTime")}</h2>
+        <div className="flex h-24 items-end gap-1" aria-label={t("aerr.perDay")}>
           {days.map(([day, n]) => (
             <div key={day} title={`${day}: ${n}`} className="w-3 rounded-t bg-primary" style={{ height: `${(n / peak) * 100}%` }} />
           ))}
         </div>
       </section>
       <section>
-        <h2 className="mb-2 text-base font-medium">Recent reports</h2>
+        <h2 className="mb-2 text-base font-medium">{t("aerr.recent")}</h2>
         <ul className="space-y-2 text-sm">
           {(reports.data ?? []).map((r) => (
             <li key={r.id} className="rounded-xl border p-3">
@@ -85,12 +86,12 @@ export default function AdminErrorsPage() {
         </ul>
       </section>
       <section className="space-y-2">
-        <h2 className="text-base font-medium">Re-analyse several cases</h2>
-        <textarea value={ids} onChange={(e) => setIds(e.target.value)} rows={3} placeholder="Case ids, separated by spaces or commas" className="w-full rounded-xl border bg-background p-2 text-sm" />
+        <h2 className="text-base font-medium">{t("aerr.reanalyseMany")}</h2>
+        <textarea value={ids} onChange={(e) => setIds(e.target.value)} rows={3} placeholder={t("aerr.ids")} className="w-full rounded-xl border bg-background p-2 text-sm" />
         <div className="flex items-center gap-3 text-sm">
-          <label><input type="radio" checked={mode === "quick"} onChange={() => setMode("quick")} /> Quick</label>
-          <label><input type="radio" checked={mode === "full"} onChange={() => setMode("full")} /> Full</label>
-          <Button onClick={reanalyse}>Re-analyse</Button>
+          <label><input type="radio" checked={mode === "quick"} onChange={() => setMode("quick")} /> {t("aerr.quick")}</label>
+          <label><input type="radio" checked={mode === "full"} onChange={() => setMode("full")} /> {t("aerr.full")}</label>
+          <Button onClick={reanalyse}>{t("reanalyse.go")}</Button>
         </div>
         {result && <p role="status" className="text-sm">{result}</p>}
       </section>

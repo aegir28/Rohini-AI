@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import type { VizSpec } from "@/domain/case-report";
 import { useDashboard } from "./filter";
 import { ImageData, parseData } from "./viz-data";
+import { t } from "@/i18n";
 
 const MIN = 1;
 const MAX = 6;
@@ -109,17 +110,17 @@ export function ImageViewer({ spec }: { spec: VizSpec }) {
             </div>
           </div>
           <div className="flex max-w-xl items-center gap-2">
-            <button type="button" aria-label="Zoom out" onClick={() => setZoom((z) => clamp(z - 0.5))} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><Minus aria-hidden className="size-4" /></button>
-            <input type="range" min={MIN} max={MAX} step={0.1} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Zoom" className="flex-1" />
-            <button type="button" aria-label="Zoom in" onClick={() => setZoom((z) => clamp(z + 0.5))} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><Plus aria-hidden className="size-4" /></button>
-            <button type="button" aria-label="Reset zoom" onClick={reset} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><RotateCcw aria-hidden className="size-4" /></button>
+            <button type="button" aria-label={t("iv.zoomOut")} onClick={() => setZoom((z) => clamp(z - 0.5))} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><Minus aria-hidden className="size-4" /></button>
+            <input type="range" min={MIN} max={MAX} step={0.1} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label={t("iv.zoom")} className="flex-1" />
+            <button type="button" aria-label={t("iv.zoomIn")} onClick={() => setZoom((z) => clamp(z + 0.5))} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><Plus aria-hidden className="size-4" /></button>
+            <button type="button" aria-label={t("iv.reset")} onClick={reset} className="grid size-11 place-items-center rounded-full border border-foreground/40 hover:bg-foreground/5"><RotateCcw aria-hidden className="size-4" /></button>
           </div>
         </div>
       ) : (
-        <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">Your picture could not be shown here. What the AI said it appears to show is below.</p>
+        <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">{t("iv.failed")}</p>
       )}
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={boxes} onChange={(e) => setBoxes(e.target.checked)} /> Show AI observations
+        <input type="checkbox" checked={boxes} onChange={(e) => setBoxes(e.target.checked)} /> {t("iv.observations")}
       </label>
       {boxes && (
         <ul className="list-disc space-y-1 pl-5 text-base" data-testid="image-observations">

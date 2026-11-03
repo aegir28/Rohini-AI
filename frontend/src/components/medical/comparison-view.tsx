@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Comparison, ComparisonRow, Question } from "@/domain/types";
 import { api } from "@/lib/api";
 import { EvidenceChip } from "./evidence-chip";
+import { t } from "@/i18n";
 
 /**
  * Side-by-side doctor-opinion comparison, grouped the way a person thinks:
@@ -16,9 +17,9 @@ import { EvidenceChip } from "./evidence-chip";
 
 /** Friendlier chip text than a raw item ID. */
 function evidenceLabel(id: string): string {
-  if (id.startsWith("so_")) return "Second opinion";
-  if (id.startsWith("f_")) return "Your report";
-  return "Source";
+  if (id.startsWith("so_")) return t("tab.secondOpinion");
+  if (id.startsWith("f_")) return t("cards.yourReport");
+  return t("cmpv.chipSource");
 }
 
 function Side({ label, text, evidence }: { label: string; text: string; evidence: string[] }) {
@@ -35,11 +36,11 @@ function Side({ label, text, evidence }: { label: string; text: string; evidence
   );
 }
 
-const GROUPS: { title: string; hint: string; match: ComparisonRow["relationship"][] }[] = [
-  { title: "What agrees", hint: "Both opinions line up here.", match: ["agreement"] },
-  { title: "What differs", hint: "The opinions say different things. Both are shown.", match: ["differs", "changed"] },
-  { title: "What’s new", hint: "Something the second opinion adds.", match: ["new_info"] },
-  { title: "What’s still unresolved", hint: "Neither opinion settles this yet.", match: ["unresolved"] },
+const groups = (): { title: string; hint: string; match: ComparisonRow["relationship"][] }[] => [
+  { title: t("cmpv.agrees"), hint: t("cmpv.agreesHint"), match: ["agreement"] },
+  { title: t("cmpv.differs"), hint: t("cmpv.differsHint"), match: ["differs", "changed"] },
+  { title: t("cmpv.new"), hint: t("cmpv.newHint"), match: ["new_info"] },
+  { title: t("cmpv.unresolved"), hint: t("cmpv.unresolvedHint"), match: ["unresolved"] },
 ];
 
 export function ComparisonView({ comparison, caseId, questions }: { comparison: Comparison; caseId: string; questions: Question[] }) {
@@ -53,7 +54,7 @@ export function ComparisonView({ comparison, caseId, questions }: { comparison: 
 
   return (
     <div className="space-y-14">
-      {GROUPS.map((g) => {
+      {groups().map((g) => {
         const rows = comparison.rows.filter((r) => g.match.includes(r.relationship));
         if (!rows.length) return null;
         return (
@@ -70,7 +71,7 @@ export function ComparisonView({ comparison, caseId, questions }: { comparison: 
                     <Side label={comparison.opinionALabel} text={row.opinionA} evidence={row.evidenceA} />
                     <Side label={comparison.opinionBLabel} text={row.opinionB} evidence={row.evidenceB} />
                   </div>
-                  <EvidenceChip itemId={row.id} label="Where this comes from" describes={row.topic} />
+                  <EvidenceChip itemId={row.id} label={t("cmpv.whereFrom")} describes={row.topic} />
                 </li>
               ))}
             </ul>
@@ -78,12 +79,12 @@ export function ComparisonView({ comparison, caseId, questions }: { comparison: 
         );
       })}
 
-      <section aria-label="What to ask next" className="space-y-5">
-        <h3 className="text-2xl">What to ask next</h3>
+      <section aria-label={t("cmpv.askNext")} className="space-y-5">
+        <h3 className="text-2xl">{t("cmpv.askNext")}</h3>
         <ul className="space-y-5">
           {comparison.nextQuestions.map((q) => (
             <li key={q.text} className="border-l-2 border-primary/40 pl-4">
-              <p className="text-sm text-muted-foreground">For {q.audience.toLowerCase()}</p>
+              <p className="text-sm text-muted-foreground">{t("cmpv.for")} {q.audience.toLowerCase()}</p>
               <p className="text-lg leading-snug">{q.text}</p>
             </li>
           ))}
@@ -91,8 +92,8 @@ export function ComparisonView({ comparison, caseId, questions }: { comparison: 
       </section>
 
       {comparison.answeredByOpinion.length > 0 && (
-        <section aria-label="Questions this may have answered" className="space-y-4 rounded-3xl bg-secondary/60 p-6">
-          <h3 className="text-xl">Questions this may have answered</h3>
+        <section aria-label={t("cmpv.maybeAnswered")} className="space-y-4 rounded-3xl bg-secondary/60 p-6">
+          <h3 className="text-xl">{t("cmpv.maybeAnswered")}</h3>
           <ul className="space-y-3">
             {comparison.answeredByOpinion.map((a) => (
               <li key={a.questionId}>
@@ -102,14 +103,13 @@ export function ComparisonView({ comparison, caseId, questions }: { comparison: 
             ))}
           </ul>
           <Button onClick={apply} disabled={applied} variant={applied ? "secondary" : "default"} className="rounded-xl">
-            {applied ? <><Check aria-hidden data-icon="inline-start" /> Your questions are updated</> : "Update my questions"}
+            {applied ? <><Check aria-hidden data-icon="inline-start" /> {t("cmpv.updated")}</> : t("cmpv.update")}
           </Button>
         </section>
       )}
 
       <p className="text-sm text-muted-foreground">
-        We don’t say which doctor is right, give a score, or suggest switching doctors. Differences are here to help you ask better questions.
-        Decisions stay with you and your doctors.
+        {t("cmpv.note")}
       </p>
     </div>
   );

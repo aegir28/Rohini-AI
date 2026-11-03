@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { rememberPreview } from "@/lib/file-kind";
 import { validateFiles, type FileCheck } from "@/lib/upload-rules";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 /**
  * "Take a photo": opens the phone's camera app and hands the picture back like any other file (so the same size and type
@@ -40,15 +41,15 @@ export function CameraCapture({ onFiles, disabled, compact, className }: { onFil
           type="button"
           disabled={disabled}
           onClick={() => input.current?.click()}
-          aria-label="Take a photo of a report"
+          aria-label={t("camera.aria")}
           className={cn("inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50", className)}
         >
           <Camera aria-hidden className="size-5" />
-          <span className="hidden sm:inline">Take a photo</span>
+          <span className="hidden sm:inline">{t("camera.take")}</span>
         </button>
       ) : (
         <Button type="button" size="lg" variant="outline" className={cn("px-7", className)} disabled={disabled} onClick={() => input.current?.click()}>
-          <Camera aria-hidden className="size-5" /> Take a photo
+          <Camera aria-hidden className="size-5" /> {t("camera.take")}
         </Button>
       )}
     </>

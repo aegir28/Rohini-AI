@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import type { CaseStatus, CaseSummary } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { caseHref } from "@/lib/case-routes";
+import { tr } from "@/i18n";
 
 /** Plain-language status line shown under a case title. */
 export const caseStatusLine: Record<CaseStatus, string> = {
@@ -40,7 +41,7 @@ export function CaseRow({ c }: { c: CaseSummary }) {
         <p className="truncate font-heading text-xl text-ink">{caseTitle(c)}</p>
         <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
           <span aria-hidden className={cn("size-2 rounded-full", dot[c.status])} />
-          {caseStatusLine[c.status]}
+          {tr(caseStatusLine[c.status])}
           {c.personName && c.personRelation !== "self" && <span className="truncate"> · {c.personName}</span>}
         </p>
       </div>
