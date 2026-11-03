@@ -33,11 +33,11 @@ export function UrgentCareScreen({ result }: { result: SafetyCheckResult }) {
       <div className="flex flex-wrap gap-3">
         {EMERGENCY_NUMBERS.map((n) => (
           <a key={n} href={`tel:${n}`} className={cn(buttonVariants({ size: "lg" }), "bg-urgent text-urgent-foreground hover:bg-urgent/90")}>
-            <Phone aria-hidden data-icon="inline-start" /> Call {n}
+            <Phone aria-hidden data-icon="inline-start" /> {t("urgent.call")} {n}
           </a>
         ))}
         <Link href="/home" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
-          Back to home
+          {t("urgent.backHome")}
         </Link>
       </div>
       <p className="border-t border-urgent/20 pt-4 text-sm text-muted-foreground">{t("urgent.note")}</p>

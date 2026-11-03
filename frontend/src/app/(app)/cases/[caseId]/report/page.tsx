@@ -47,39 +47,39 @@ export default function ReportPage() {
         <ReportMenu caseId={caseId} runId={pickedRun} />
       </div>
       <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
-      <nav aria-label="Report sections" className="no-print flex flex-wrap gap-2 border-y py-3 text-sm">
-        <a href="#analysis" className="rounded-full border px-3 py-1.5 hover:bg-accent">Analysis</a>
-        <a href="#questions" className="rounded-full border px-3 py-1.5 hover:bg-accent">Questions</a>
-        <a href="#second-opinion" className="rounded-full border px-3 py-1.5 hover:bg-accent">Second opinion</a>
+      <nav aria-label={t("reportpage.sections")} className="no-print flex flex-wrap gap-2 border-y py-3 text-sm">
+        <a href="#analysis" className="rounded-full border px-3 py-1.5 hover:bg-accent">{t("tab.analysis")}</a>
+        <a href="#questions" className="rounded-full border px-3 py-1.5 hover:bg-accent">{t("tab.questions")}</a>
+        <a href="#second-opinion" className="rounded-full border px-3 py-1.5 hover:bg-accent">{t("tab.secondOpinion")}</a>
       </nav>
       {dashboard ? (
         <section id="analysis" aria-labelledby="analysis-heading" className="scroll-mt-28">
-          <h2 id="analysis-heading" className="sr-only">Analysis and report</h2>
+          <h2 id="analysis-heading" className="sr-only">{t("reportpage.analysisAndReport")}</h2>
           <Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
         </section>
       ) : r ? (
         <section id="analysis" aria-labelledby="analysis-heading" className="scroll-mt-28">
-          <h2 id="analysis-heading" className="sr-only">Analysis and report</h2>
+          <h2 id="analysis-heading" className="sr-only">{t("reportpage.analysisAndReport")}</h2>
           <ReportView report={r} caseId={caseId} />
           <Legend />
         </section>
       ) : null}
       {hasPrescription && (
-        <section id="prescription-evidence" aria-label="Prescription evidence" className="no-print scroll-mt-28 border-t pt-10">
+        <section id="prescription-evidence" aria-label={t("reportpage.prescription")} className="no-print scroll-mt-28 border-t pt-10">
           <EvidenceReview caseId={caseId} />
         </section>
       )}
       <section id="questions" aria-labelledby="questions-heading" className="no-print scroll-mt-28 border-t pt-10">
-        <h2 id="questions-heading" className="sr-only">Questions for your doctors</h2>
+        <h2 id="questions-heading" className="sr-only">{t("reportpage.qForDoctors")}</h2>
         <Link href={caseHref(caseId, "/questions")} className={cn(buttonVariants({ size: "lg" }), "h-14 rounded-2xl px-8 text-base")}>
-          See what to ask your doctors <ArrowRight aria-hidden data-icon="inline-end" />
+          {t("reportpage.seeQ")} <ArrowRight aria-hidden data-icon="inline-end" />
         </Link>
       </section>
       <section id="second-opinion" aria-labelledby="second-opinion-heading" className="no-print scroll-mt-28 border-t pt-10">
-        <h2 id="second-opinion-heading" className="text-xl font-semibold">Second opinion</h2>
-        <p className="mt-2 text-muted-foreground">Compare another doctor&apos;s opinion with this review without losing your place.</p>
+        <h2 id="second-opinion-heading" className="text-xl font-semibold">{t("tab.secondOpinion")}</h2>
+        <p className="mt-2 text-muted-foreground">{t("reportpage.soBody")}</p>
         <Link href={caseHref(caseId, "/second-opinion")} className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>
-          Add a second opinion <ArrowRight aria-hidden data-icon="inline-end" />
+          {t("reportpage.addSo")} <ArrowRight aria-hidden data-icon="inline-end" />
         </Link>
       </section>
       <StickyActions caseId={caseId} />
@@ -87,7 +87,7 @@ export default function ReportPage() {
   );
   return (
     <>
-      <PageIntro title={t("report.title")}>A short, simple picture of your case.</PageIntro>
+      <PageIntro title={t("report.title")}>{t("reportpage.simple")}</PageIntro>
       {/* The dashboard (case_report) is the report. A run that ended at its deadline can have it without the older
           written report, so the dashboard alone is enough to show the page; the written report is only the fallback
           for runs made before the dashboard existed. */}

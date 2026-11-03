@@ -6,6 +6,7 @@ import { useCases } from "@/features/case/hooks";
 import { LANGUAGE_EVENT, readDefaultLanguage, REPORT_LANGUAGE_PREFERENCES, REPORT_LANGUAGES, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { api } from "@/lib/api";
 import { invalidateQueries } from "@/lib/use-query";
+import { t, tr } from "@/i18n";
 
 /** Profile settings for the report language: the default for new cases, and each existing case. */
 export function ProfileLanguage() {
@@ -35,11 +36,11 @@ export function ProfileLanguage() {
 
   return (
     <section aria-labelledby="lang" className="space-y-4" data-testid="profile-language">
-      <h2 id="lang" className="text-xl">Report language</h2>
+      <h2 id="lang" className="text-xl">{t("rl.title")}</h2>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Response Language</legend>
+        <legend className="text-sm font-medium">{t("rl.response")}</legend>
         <select
-          aria-label="Response Language"
+          aria-label={t("rl.response")}
           value={def}
           onChange={(e) => {
             const value = e.target.value as ReportLanguagePreference;
@@ -49,19 +50,19 @@ export function ProfileLanguage() {
           className="h-12 rounded-lg border bg-background px-3 text-base"
         >
           {REPORT_LANGUAGE_PREFERENCES.map((language) => (
-            <option key={language.value} value={language.value}>{language.label} — {language.hint}</option>
+            <option key={language.value} value={language.value}>{tr(language.label)} — {tr(language.hint)}</option>
           ))}
         </select>
       </fieldset>
       {cases.data && cases.data.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm font-medium">Your cases</p>
+          <p className="text-sm font-medium">{t("cases.title")}</p>
           <ul className="divide-y rounded-2xl border">
             {cases.data.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
                 <span className="min-w-0 truncate text-sm">{c.title ?? c.code}</span>
                 <span className="flex items-center gap-2">
-                  <label className="sr-only" htmlFor={`lang-${c.id}`}>Report language for {c.title ?? c.code}</label>
+                  <label className="sr-only" htmlFor={`lang-${c.id}`}>{t("rl.for", { name: c.title ?? c.code })}</label>
                   <select
                     id={`lang-${c.id}`}
                     value={c.reportLanguage ?? "en"}
@@ -73,12 +74,12 @@ export function ProfileLanguage() {
                       <option key={l.value} value={l.value}>{l.label}</option>
                     ))}
                   </select>
-                  {saved === c.id && <span role="status" className="text-xs text-muted-foreground">Saved</span>}
+                  {saved === c.id && <span role="status" className="text-xs text-muted-foreground">{t("common.saved")}</span>}
                 </span>
               </li>
             ))}
           </ul>
-          <p className="text-sm text-muted-foreground">A new language applies the next time the review is run. A finished report keeps the language it was made in.</p>
+          <p className="text-sm text-muted-foreground">{t("rl.note")}</p>
         </div>
       )}
     </section>

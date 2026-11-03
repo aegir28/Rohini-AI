@@ -7,15 +7,16 @@ import { PerspectiveCard } from "@/components/medical/perspective-card";
 import { usePerspectives } from "@/features/case/hooks";
 import { caseHref } from "@/lib/case-routes";
 import { useCaseId } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 export default function PerspectivesPage() {
   const caseId = useCaseId();
   const q = usePerspectives(caseId);
   return (
     <>
-      <BackLink href={caseHref(caseId, "/analysis")}>Analysis</BackLink>
-      <PageIntro title="Specialist perspectives">
-        We looked at your case from several medical perspectives. Open any one to read it. They are kept separate, so differences stay visible.
+      <BackLink href={caseHref(caseId, "/analysis")}>{t("tab.analysis")}</BackLink>
+      <PageIntro title={t("cards.viewpoints")}>
+        {t("persp.intro")}
       </PageIntro>
       <ResultsGate query={q} caseId={caseId}>
         {(data) => (
@@ -25,7 +26,7 @@ export default function PerspectivesPage() {
             </div>
 
             <details className="text-sm">
-              <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Why these perspectives?</summary>
+              <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{t("persp.why")}</summary>
               <div className="mt-4 space-y-4 text-muted-foreground">
                 <ul className="space-y-2">
                   {data.routing.selected.map((s) => (
@@ -33,9 +34,9 @@ export default function PerspectivesPage() {
                   ))}
                 </ul>
                 {data.routing.notSelected.length > 0 && (
-                  <p>Not needed here: {data.routing.notSelected.map((n) => `${n.name} (${n.why.toLowerCase().replace(/\.$/, "")})`).join("; ")}.</p>
+                  <p>{t("persp.notNeeded")} {data.routing.notSelected.map((n) => `${n.name} (${n.why.toLowerCase().replace(/\.$/, "")})`).join("; ")}.</p>
                 )}
-                {data.routing.missingForRouting.length > 0 && <p>Would help us choose better: {data.routing.missingForRouting.join(", ")}.</p>}
+                {data.routing.missingForRouting.length > 0 && <p>{t("persp.wouldHelp")} {data.routing.missingForRouting.join(", ")}.</p>}
               </div>
             </details>
           </div>

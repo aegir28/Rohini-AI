@@ -1,6 +1,5 @@
 import {
   CODE_LENGTH,
-  CODE_PROBLEM,
   friendlyAuthError,
   friendlyCodeError,
   friendlySignUpError,
@@ -14,6 +13,7 @@ import {
   type CredentialErrors,
   type SignUpErrors,
 } from "@/lib/auth/credentials";
+import { t, tr } from "@/i18n";
 
 /**
  * Everything the e-mail flows use, written against the smallest part of the Supabase client they need. The real client
@@ -48,12 +48,12 @@ export async function requestPasswordReset(client: PasswordAuthClient, rawEmail:
   } catch {
     // Keep account existence private and give callers the same calm response.
   }
-  return PASSWORD_RESET_MESSAGE;
+  return tr(PASSWORD_RESET_MESSAGE);
 }
 
 async function verifyCode(client: PasswordAuthClient, rawEmail: string, rawCode: string, type: "signup" | "recovery"): Promise<CodeResult> {
   const token = normalizeCode(rawCode);
-  if (token.length !== CODE_LENGTH) return { ok: false, message: CODE_PROBLEM };
+  if (token.length !== CODE_LENGTH) return { ok: false, message: t("authmsg.codeProblem") };
   try {
     const { error } = (await client.auth.verifyOtp?.({ email: rawEmail.trim(), token, type })) ?? { error: {} as AuthFailure };
     return error ? { ok: false, message: friendlyCodeError(error) } : { ok: true };
@@ -84,9 +84,9 @@ export async function updatePassword(client: PasswordAuthClient, password: strin
   try {
     const { error } = (await client.auth.updateUser?.({ password })) ?? { error: {} as AuthFailure };
     if (!error) return { ok: true };
-    return { ok: false, message: error.code === "same_password" ? "Please choose a password you haven’t used before." : RESET_FAILED };
+    return { ok: false, message: error.code === "same_password" ? t("authmsg.pwReused") : tr(RESET_FAILED) };
   } catch {
-    return { ok: false, message: RESET_FAILED };
+    return { ok: false, message: tr(RESET_FAILED) };
   }
 }
 
@@ -100,7 +100,7 @@ export async function signInWithEmailPassword(
   rawPassword: string,
 ): Promise<PasswordSignInResult> {
   const fields = validateCredentials(rawEmail, rawPassword);
-  if (fields.email || fields.password) return { ok: false, message: "Please check the highlighted fields.", fields };
+  if (fields.email || fields.password) return { ok: false, message: t("authmsg.checkFields"), fields };
   try {
     const { error } = await client.auth.signInWithPassword({ email: rawEmail.trim(), password: rawPassword });
     if (error) return { ok: false, message: friendlyAuthError(error) };
@@ -127,7 +127,7 @@ export async function signUpWithEmailPassword(
 ): Promise<SignUpResult> {
   const fields = validateSignUp(rawEmail, rawPassword, consented);
   if (fields.email || fields.password || fields.consent) {
-    return { ok: false, message: "Please check the highlighted fields.", fields };
+    return { ok: false, message: t("authmsg.checkFields"), fields };
   }
   try {
     const { data, error } = await client.auth.signUp({ email: rawEmail.trim(), password: rawPassword });

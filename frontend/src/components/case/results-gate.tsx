@@ -5,6 +5,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/medical/state
 import { useCase } from "@/features/case/hooks";
 import type { QueryResult } from "@/lib/use-query";
 import { caseHref } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 /**
  * Wraps every results screen: loading, error and "not ready yet" are handled
@@ -30,18 +31,18 @@ export function ResultsGate<T>({
       return (
         <EmptyState
           icon={FileSearch}
-          title="Your review hasn’t started"
-          body="Add your reports first. This page fills in once we’ve reviewed them."
-          action={{ label: "Add your reports", href: caseHref(caseId, "/upload") }}
+          title={t("gate.notStartedTitle")}
+          body={t("gate.notStartedBody")}
+          action={{ label: t("gate.addReports"), href: caseHref(caseId, "/upload") }}
         />
       );
     }
     return (
       <EmptyState
         icon={FileSearch}
-        title={c?.status === "processing" ? "Still being prepared" : "This isn’t ready yet"}
-        body="This fills in once we’ve reviewed your reports. You can see where things stand on the Analysis page."
-        action={{ label: "See progress", href: caseHref(caseId, "/analysis") }}
+        title={c?.status === "processing" ? t("gate.preparing") : t("gate.notReady")}
+        body={t("gate.waitBody")}
+        action={{ label: t("gate.seeProgress"), href: caseHref(caseId, "/analysis") }}
       />
     );
   }

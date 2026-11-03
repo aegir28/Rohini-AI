@@ -1,4 +1,5 @@
 import type { TimelineModel } from "@/lib/visuals/timeline";
+import { t } from "@/i18n";
 
 const W = 420;
 const H = 170;
@@ -26,11 +27,11 @@ export function JourneyTimelineStrip({ model }: { model: TimelineModel }) {
   });
   return (
     <figure className="space-y-2" data-testid="timeline-strip">
-      <figcaption className="font-medium">Your records on a time line</figcaption>
+      <figcaption className="font-medium">{t("ts.title")}</figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Time line from ${model.from} to ${model.to}: ${model.points.map((p) => `${p.date} ${p.title}`).join("; ")}`}
+        aria-label={t("ts.aria", { from: model.from ?? "", to: model.to ?? "", events: model.points.map((p) => `${p.date} ${p.title}`).join("; ") })}
         className="h-auto w-full max-w-xl text-foreground"
       >
         <line x1={PAD} x2={W - PAD} y1={H / 2} y2={H / 2} strokeWidth={2} className="stroke-current text-border" />
@@ -60,13 +61,13 @@ export function JourneyTimelineStrip({ model }: { model: TimelineModel }) {
           );
         })}
       </svg>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label="How to read the markers">
-        <li>● exact day</li>
-        <li>○ month or approximate date</li>
-        <li>◆ two versions of this date in your records</li>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label={t("mark.how")}>
+        <li>{t("ts.exact")}</li>
+        <li>{t("ts.approx")}</li>
+        <li>{t("ts.two")}</li>
       </ul>
       <details className="text-sm">
-        <summary className="cursor-pointer text-primary">Show the events as a list</summary>
+        <summary className="cursor-pointer text-primary">{t("ts.list")}</summary>
         <ol className="mt-2 space-y-1">
           {model.points.map((p) => (
             <li key={p.id}>
@@ -76,8 +77,8 @@ export function JourneyTimelineStrip({ model }: { model: TimelineModel }) {
           ))}
         </ol>
       </details>
-      {model.gaps > 0 && <p className="text-xs text-muted-foreground">{model.gaps} possible gap{model.gaps === 1 ? "" : "s"} in the records are listed in the full time line.</p>}
-      <p className="text-xs text-muted-foreground">Source: dates written in your uploaded documents. Events without a readable date are not placed.</p>
+      {model.gaps > 0 && <p className="text-xs text-muted-foreground">{model.gaps === 1 ? t("ts.gapOne") : t("ts.gapMany", { n: model.gaps })}</p>}
+      <p className="text-xs text-muted-foreground">{t("ts.source")}</p>
     </figure>
   );
 }

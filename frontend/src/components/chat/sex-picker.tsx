@@ -2,6 +2,7 @@
 
 import type { Sex } from "@/domain/types";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 const OPTIONS: readonly (readonly [Sex, string])[] = [["F", "Female"], ["M", "Male"], ["X", "Other"]];
 
@@ -12,8 +13,8 @@ const OPTIONS: readonly (readonly [Sex, string])[] = [["F", "Female"], ["M", "Ma
 export function SexPicker({ value, onChange, invalid, describedBy }: { value: Sex | null; onChange: (v: Sex) => void; invalid?: boolean; describedBy?: string }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm leading-none font-medium">Sex</legend>
-      <div role="radiogroup" aria-label="Sex" aria-required="true" aria-invalid={invalid || undefined} aria-describedby={describedBy} className="flex gap-2">
+      <legend className="mb-2 text-sm leading-none font-medium">{t("sex.label")}</legend>
+      <div role="radiogroup" aria-label={t("sex.label")} aria-required="true" aria-invalid={invalid || undefined} aria-describedby={describedBy} className="flex gap-2">
         {OPTIONS.map(([v, label]) => (
           <button
             key={v}

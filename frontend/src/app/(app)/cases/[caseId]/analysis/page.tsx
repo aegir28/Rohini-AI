@@ -16,6 +16,7 @@ import { invalidateQueries } from "@/lib/use-query";
 import { cn } from "@/lib/utils";
 import { caseHref } from "@/lib/case-routes";
 import { useCaseId } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 const bigCta = "h-14 rounded-2xl px-8 text-base";
 
@@ -50,7 +51,7 @@ export default function AnalysisPage() {
 
   if (!c.data?.runId || !run.data) {
     return (
-      <EmptyState title="Your review hasn’t started" body="Add your reports first, then we’ll review your case and prepare a clear summary." action={{ label: "Add reports", href: caseHref(caseId, "/upload") }} />
+      <EmptyState title={t("gate.notStartedTitle")} body={t("an.addFirst")} action={{ label: t("docs.add"), href: caseHref(caseId, "/upload") }} />
     );
   }
 
@@ -79,14 +80,14 @@ export default function AnalysisPage() {
     return (
       <>
         <PageIntro
-          title="Reviewing your case"
-          action={r.status === "running" && prototype ? <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => void prototype?.skipToResults(r.id)}><FastForward aria-hidden className="size-4" /> Skip ahead (prototype)</Button> : undefined}
+          title={t("an.reviewing")}
+          action={r.status === "running" && prototype ? <Button variant="outline" size="sm" className="gap-1.5 rounded-full" onClick={() => void prototype?.skipToResults(r.id)}><FastForward aria-hidden className="size-4" /> {"Skip ahead (prototype)"}</Button> : undefined}
         >
-          Usually takes a few minutes. You can leave this page. We’ll keep going.
+          {t("an.takesMinutes")}
         </PageIntro>
 
         <ReviewWait progress={r.progress} startedAt={r.startedAt} failed={r.status === "failed"} lang={lang} onRetry={busy ? undefined : () => void retry()} />
-        {r.status === "running" && prototype && <p className="mt-10 text-sm text-muted-foreground">Prototype: this takes about 20 seconds instead of a few minutes.</p>}
+        {r.status === "running" && prototype && <p className="mt-10 text-sm text-muted-foreground">{"Prototype: this takes about 20 seconds instead of a few minutes."}</p>}
       </>
     );
   }
@@ -94,26 +95,26 @@ export default function AnalysisPage() {
   // ── Finished: a quiet hub for the details ──
   return (
     <>
-      <PageIntro title="Your analysis is ready">
-        Here’s what we looked at. Open any part when you want more detail.
+      <PageIntro title={t("an.ready")}>
+        {t("an.readyBody")}
       </PageIntro>
 
       <Link href={at("/report")} className={cn(buttonVariants({ size: "lg" }), bigCta)}>
-        Read your report <ArrowRight aria-hidden data-icon="inline-end" />
+        {t("an.read")} <ArrowRight aria-hidden data-icon="inline-end" />
       </Link>
 
       <section aria-labelledby="explore-h" className="mt-14">
-        <h3 id="explore-h" className="mb-1 text-lg text-muted-foreground">Explore the details</h3>
+        <h3 id="explore-h" className="mb-1 text-lg text-muted-foreground">{t("an.explore")}</h3>
         <div className="divide-y border-y">
-          <HubRow href={at("/analysis/timeline")} title="Your medical timeline" body="Your history in order, with gaps marked." />
-          <HubRow href={at("/analysis/perspectives")} title="Specialist perspectives" body="We looked at your case from several medical perspectives." />
-          <HubRow href={at("/analysis/evidence")} title="Supporting evidence" body="How we checked what we found." />
+          <HubRow href={at("/analysis/timeline")} title={t("an.timeline")} body={t("an.timelineBody")} />
+          <HubRow href={at("/analysis/perspectives")} title={t("cards.viewpoints")} body={t("an.perspBody")} />
+          <HubRow href={at("/analysis/evidence")} title={t("ev.title")} body={t("an.evBody")} />
           <HubRow
             href={at("/analysis/differences")}
-            title="Where information differs"
-            body={differing > 0 ? `${differing} ${differing === 1 ? "area" : "areas"} where the information doesn’t fully agree.` : "Where views agree, and where they don’t."}
+            title={t("diff.title")}
+            body={differing > 0 ? (differing === 1 ? t("an.differOne") : t("an.differMany", { n: differing })) : t("an.agreeAndNot")}
           />
-          <HubRow href={at("/analysis/summary")} title="How we pulled it together" body="The combined view your report is written from." />
+          <HubRow href={at("/analysis/summary")} title={t("sum.title")} body={t("an.sumBody")} />
         </div>
       </section>
 

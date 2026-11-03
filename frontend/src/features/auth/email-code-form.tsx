@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CODE_LENGTH, normalizeCode, RESEND_WAIT_SECONDS } from "@/lib/auth/credentials";
 import { CODE_SENT_MESSAGE, type CodeResult } from "./password-auth";
+import { t, tr } from "@/i18n";
 
 /**
  * The screen where the 6-digit code from the email is typed. Used for confirming a new account and for resetting a
@@ -15,8 +16,8 @@ import { CODE_SENT_MESSAGE, type CodeResult } from "./password-auth";
  */
 export function EmailCodeForm({
   email,
-  heading = "Check your email",
-  submitLabel = "Confirm",
+  heading = t("auth.checkEmail"),
+  submitLabel = t("auth.confirm"),
   verify,
   resend,
 }: {
@@ -60,24 +61,24 @@ export function EmailCodeForm({
     setBusy(false);
     if (result.ok) {
       setWait(RESEND_WAIT_SECONDS);
-      setMessage({ text: CODE_SENT_MESSAGE, kind: "info" });
+      setMessage({ text: tr(CODE_SENT_MESSAGE), kind: "info" });
     } else {
       setMessage({ text: result.message, kind: "error" });
     }
   };
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Enter your code" className="space-y-4 text-left">
+    <form onSubmit={submit} noValidate aria-label={t("auth.enterCode")} className="space-y-4 text-left">
       <div className="space-y-2 rounded-2xl bg-secondary/60 p-5">
         <p className="flex items-center gap-2 font-heading text-xl">
           <MailCheck aria-hidden className="size-5 text-primary" /> {heading}
         </p>
         <p className="text-muted-foreground">
-          We sent a {CODE_LENGTH}-digit code to <span className="font-medium text-foreground">{email}</span>. Type it below.
+          {t("auth.sentCodeA", { n: CODE_LENGTH })} <span className="font-medium text-foreground">{email}</span>{t("auth.sentCodeB")}
         </p>
       </div>
       <div className="space-y-2">
-        <Label htmlFor={id}>Code</Label>
+        <Label htmlFor={id}>{t("auth.code")}</Label>
         <Input
           id={id}
           name="one-time-code"
@@ -96,10 +97,10 @@ export function EmailCodeForm({
         </p>
       )}
       <Button type="submit" size="lg" className="h-14 w-full rounded-2xl text-base" disabled={busy || code.length !== CODE_LENGTH}>
-        {busy ? "Checking…" : submitLabel}
+        {busy ? t("auth.checking") : submitLabel}
       </Button>
       <Button type="button" variant="ghost" className="h-12 w-full rounded-2xl text-base" disabled={busy || wait > 0} onClick={() => void sendAgain()}>
-        {wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
+        {wait > 0 ? t("auth.sendAgainIn", { n: wait }) : t("auth.sendAgain")}
       </Button>
     </form>
   );

@@ -1,5 +1,6 @@
 import type { DocumentRow } from "@/lib/visuals/documents";
 import { documentSummary } from "@/lib/visuals/documents";
+import { t } from "@/i18n";
 
 const MARK: Record<DocumentRow["outcome"], string> = { read: "✔", reading: "…", partially_read: "◐", needs_attention: "!", failed: "✖", duplicate: "=" };
 
@@ -9,11 +10,11 @@ export function DocumentStatusPanel({ rows }: { rows: DocumentRow[] }) {
   return (
     <div className="space-y-3" data-testid="document-status">
       <p className="text-sm">
-        {s.read} of {rows.length} file{rows.length === 1 ? "" : "s"} read
-        {s.partially_read ? `, ${s.partially_read} only partly read` : ""}
-        {s.needs_attention + s.failed ? `, ${s.needs_attention + s.failed} could not be read` : ""}
-        {s.reading ? `, ${s.reading} still being read` : ""}
-        {s.duplicate ? `, ${s.duplicate} duplicate` : ""}.
+        {rows.length === 1 ? t("dstat.readOne", { read: s.read }) : t("dstat.readMany", { read: s.read, n: rows.length })}
+        {s.partially_read ? t("dstat.partly", { n: s.partially_read }) : ""}
+        {s.needs_attention + s.failed ? t("dstat.unreadable", { n: s.needs_attention + s.failed }) : ""}
+        {s.reading ? t("dstat.reading", { n: s.reading }) : ""}
+        {s.duplicate ? t("dstat.dup", { n: s.duplicate }) : ""}{t("common.stop")}
       </p>
       <ul className="space-y-2">
         {rows.map((r) => (

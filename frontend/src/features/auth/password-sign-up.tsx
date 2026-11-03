@@ -10,6 +10,7 @@ import { useAuth } from "./auth-context";
 import { EmailCodeForm } from "./email-code-form";
 import { resendSignUpCode, verifySignUpCode } from "./password-auth";
 import { supabase } from "./supabase";
+import { t } from "@/i18n";
 
 /**
  * Create an account with email and password. Needs the consent box to be ticked on the page first (the same notice
@@ -33,8 +34,8 @@ export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) 
     return (
       <EmailCodeForm
         email={sentTo}
-        heading="Check your email"
-        submitLabel="Confirm my email"
+        heading={t("auth.checkEmail")}
+        submitLabel={t("auth.confirmMy")}
         verify={(code) => confirmSignUpCode(sentTo, code)}
         resend={() => resendSignUpCode(sentTo)}
       />
@@ -64,9 +65,9 @@ export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) 
   };
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Create an account with email" className="space-y-4 text-left">
+    <form onSubmit={submit} noValidate aria-label={t("auth.createWithEmail")} className="space-y-4 text-left">
       <div className="space-y-2">
-        <Label htmlFor={ids.email}>Email</Label>
+        <Label htmlFor={ids.email}>{t("auth.email")}</Label>
         <Input
           id={ids.email}
           type="email"
@@ -84,7 +85,7 @@ export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) 
         {fields.email && <p id={ids.emailErr} className="text-sm font-medium text-destructive">{fields.email}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor={ids.password}>Choose a password</Label>
+        <Label htmlFor={ids.password}>{t("auth.choosePassword")}</Label>
         <div className="relative">
           <Input
             id={ids.password}
@@ -97,17 +98,17 @@ export function PasswordSignUpForm({ consentGiven }: { consentGiven: boolean }) 
             aria-describedby={`${ids.hint}${fields.password ? ` ${ids.passwordErr}` : ""}`}
             className="h-12 rounded-xl bg-card px-4 pr-12 text-base"
           />
-          <button type="button" onClick={() => setReveal((value) => !value)} aria-pressed={reveal} aria-label={reveal ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+          <button type="button" onClick={() => setReveal((value) => !value)} aria-pressed={reveal} aria-label={reveal ? t("auth.hidePw") : t("auth.showPw")} className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
             {reveal ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
           </button>
         </div>
-        <p id={ids.hint} className="text-sm text-muted-foreground">At least {MIN_NEW_PASSWORD_CHARS} characters. A passphrase works well.</p>
+        <p id={ids.hint} className="text-sm text-muted-foreground">{t("auth.atLeast", { n: MIN_NEW_PASSWORD_CHARS })}</p>
         {fields.password && <p id={ids.passwordErr} className="text-sm font-medium text-destructive">{fields.password}</p>}
       </div>
-      {fields.consent && <p role="alert" className="text-sm font-medium text-destructive">Tick the box above first. {fields.consent}</p>}
+      {fields.consent && <p role="alert" className="text-sm font-medium text-destructive">{t("auth.tickFirst")} {fields.consent}</p>}
       {message && <p role="alert" className="rounded-xl bg-urgent-soft px-4 py-3 text-sm font-medium">{message}</p>}
       <Button type="submit" size="lg" className="h-14 w-full rounded-2xl text-base" disabled={busy || !consentGiven}>
-        {busy ? "Creating…" : "Create my space"}
+        {busy ? t("auth.creating") : t("auth.createSpace")}
       </Button>
     </form>
   );

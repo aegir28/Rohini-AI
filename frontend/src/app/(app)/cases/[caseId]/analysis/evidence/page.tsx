@@ -9,11 +9,12 @@ import { useEvidence } from "@/features/case/hooks";
 import type { VerificationStatus } from "@/domain/types";
 import { caseHref } from "@/lib/case-routes";
 import { useCaseId } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
-const GROUPS: { title: string; hint: string; statuses: VerificationStatus[]; open?: boolean }[] = [
-  { title: "Confirmed", hint: "Your reports and the references agree.", statuses: ["supported"], open: true },
-  { title: "Partly confirmed", hint: "Some support, with gaps remaining.", statuses: ["partially_supported"] },
-  { title: "Couldn’t be confirmed", hint: "Not enough evidence, unclear, or your records say something different.", statuses: ["unclear", "contradicted", "insufficient_evidence"], open: true },
+const groups = (): { title: string; hint: string; statuses: VerificationStatus[]; open?: boolean }[] => [
+  { title: t("ev.confirmed"), hint: t("ev.confirmedHint"), statuses: ["supported"], open: true },
+  { title: t("ev.partly"), hint: t("ev.partlyHint"), statuses: ["partially_supported"] },
+  { title: t("ev.notConfirmed"), hint: t("ev.notConfirmedHint"), statuses: ["unclear", "contradicted", "insufficient_evidence"], open: true },
 ];
 
 export default function EvidencePage() {
@@ -21,9 +22,9 @@ export default function EvidencePage() {
   const q = useEvidence(caseId);
   return (
     <>
-      <BackLink href={caseHref(caseId, "/analysis")}>Analysis</BackLink>
-      <PageIntro title="Supporting evidence">
-        Before anything reached your report, each important statement was checked against your own reports and a reference library. Anything we couldn’t trace was removed.
+      <BackLink href={caseHref(caseId, "/analysis")}>{t("tab.analysis")}</BackLink>
+      <PageIntro title={t("ev.title")}>
+        {t("ev.intro")}
       </PageIntro>
       <ResultsGate query={q} caseId={caseId}>
         {(data) => {
@@ -32,12 +33,12 @@ export default function EvidencePage() {
           return (
             <div className="space-y-10">
               <p className="text-lg">
-                We checked {data.claims.length} statements.
-                {removed > 0 && ` ${removed} couldn’t be traced to a source, so we removed ${removed === 1 ? "it" : "them"} before writing your report.`}
+                {t("ev.weChecked")} {data.claims.length} {t("ev.statements")}
+                {removed > 0 && (removed === 1 ? t("ev.removedOne") : t("ev.removedMany", { n: removed }))}
               </p>
 
               <div className="divide-y border-y">
-                {GROUPS.map((g) => {
+                {groups().map((g) => {
                   const claims = data.claims.filter((c) => g.statuses.includes(c.status));
                   if (!claims.length) return null;
                   return (
@@ -58,7 +59,7 @@ export default function EvidencePage() {
               </div>
 
               <details className="text-sm">
-                <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Reference library we used</summary>
+                <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{t("ev.library")}</summary>
                 <ul className="mt-4 space-y-3 text-muted-foreground">
                   {data.sources.map((s) => (
                     <li key={s.id}>

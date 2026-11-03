@@ -22,6 +22,7 @@ import { useSelfProfile } from "@/features/profile/hooks";
 import { DisclaimerNote } from "./disclaimer-bar";
 import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
+import { t } from "@/i18n";
 
 // The website's "Add credits" window. The app build removes this branch, so no payment code or text is shipped in it.
 // A build with NEXT_PUBLIC_BUY_CREDITS=false does the same: it shows the information sheet and sells nothing.
@@ -86,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
-      <aside data-no-print aria-label="Sidebar" className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 border-r bg-sidebar md:block">
+      <aside data-no-print aria-label={t("nav.sidebar")} className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 border-r bg-sidebar md:block">
         <Sidebar />
       </aside>
 

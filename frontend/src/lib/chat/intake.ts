@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 /**
  * Plain, UI-free rules for starting a conversation. Nothing here talks to the backend: it only decides what the
  * person may send.
@@ -26,7 +27,7 @@ export const MIN_CONCERN_CHARS = 8;
 /** A message that starts a case needs a little substance. Returns the message to show, or null when it is fine. */
 export function concernError(text: string): string | null {
   return text.trim().length < MIN_CONCERN_CHARS
-    ? "Tell me a little more, in your own words. A sentence or two is plenty."
+    ? t("intake.moreWords")
     : null;
 }
 

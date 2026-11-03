@@ -4,6 +4,7 @@ import type { CaseReport, Text4 } from "@/domain/case-report";
 import { pick, trStr } from "@/domain/case-report";
 import type { AdminFullAnalysis } from "@/lib/api/types";
 import { ui } from "@/components/dashboard/ui-text";
+import { t as tt } from "@/i18n";
 
 /**
  * The report as a clean, printable document: the simple view (symptoms, what doctors usually consider, prescription,
@@ -128,19 +129,19 @@ function FullAnalysis({ report, full }: { report: CaseReport; full: AdminFullAna
   const changed = full.artifacts.find((a) => a.kind === "what_changed");
   return (
     <section className="space-y-4 border-t-2 pt-6" data-testid="full-analysis">
-      <h2 className="font-heading text-2xl font-medium text-ink">Full analysis (internal, administrators only)</h2>
-      <Block title="Consistency checks">
+      <h2 className="font-heading text-2xl font-medium text-ink">{tt("print.fullAdmin")}</h2>
+      <Block title={tt("print.consistency")}>
         <ul className="list-disc pl-5 text-sm">
           {[...report.alerts, ...report.gaps].map((a, i) => <li key={i}>{a.text.en}</li>)}
-          {!report.alerts.length && !report.gaps.length && <li>None.</li>}
+          {!report.alerts.length && !report.gaps.length && <li>{tt("print.none")}</li>}
         </ul>
         <p className="text-sm">Safety guard: {report.guard.status}; removed {JSON.stringify(report.guard.removed)}; fixed {report.guard.fixed.join(", ") || "none"}.</p>
       </Block>
-      <Block title="Final quality checker log">
+      <Block title={tt("print.qlog")}>
         <pre className="whitespace-pre-wrap text-xs">{JSON.stringify(quality?.payload ?? {}, null, 2)}</pre>
       </Block>
-      {changed && <Block title="What changed"><pre className="whitespace-pre-wrap text-xs">{JSON.stringify(changed.payload, null, 2)}</pre></Block>}
-      <Block title={`Specialist findings (${specialists.length})`}>
+      {changed && <Block title={tt("print.changed")}><pre className="whitespace-pre-wrap text-xs">{JSON.stringify(changed.payload, null, 2)}</pre></Block>}
+      <Block title={tt("print.specialists", { n: specialists.length })}>
         <ul className="space-y-2 text-sm">
           {specialists.map((s) => {
             const rep = (s.payload.report ?? {}) as Payload;

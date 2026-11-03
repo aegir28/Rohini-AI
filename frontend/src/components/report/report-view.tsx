@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { PatientReport } from "@/domain/types";
-import { tk } from "@/i18n";
+import { tk, t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { VisualSummary } from "@/components/visuals/visual-summary";
 import { SectionRenderer } from "./section-renderer";
@@ -51,7 +51,7 @@ export function ReportView({ report, caseId }: { report: PatientReport; caseId: 
     <div>
       {report.review_status === "needs_review" && (
         <p role="note" data-testid="report-needs-review" className="mb-3 rounded-md border border-watch/50 bg-uncertain-soft p-3 text-sm text-foreground">
-          This report is marked for review: some of its wording is harder to read than we aim for. Please go through it with a person before you rely on it.
+          {t("rv.needsReview")}
         </p>
       )}
       <VisualSummary report={report} caseId={caseId} />
@@ -61,7 +61,7 @@ export function ReportView({ report, caseId }: { report: PatientReport; caseId: 
           onClick={() => setOpen(Object.fromEntries(REPORT_GROUPS.map((g) => [g.key, !allOpen])))}
           className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          {allOpen ? "Collapse all" : "Expand all"}
+          {allOpen ? t("rv.collapse") : t("rv.expand")}
         </button>
       </div>
       <div className="divide-y border-y">

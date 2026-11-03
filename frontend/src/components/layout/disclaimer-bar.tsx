@@ -39,7 +39,7 @@ export function DisclaimerBar() {
     <>
       <div
         role="region"
-        aria-label="Medical safety disclaimer"
+        aria-label={t("disc.aria")}
         className="no-print fixed inset-x-0 bottom-0 z-40 hidden bg-card/95 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-xs text-faint backdrop-blur-sm sm:block"
       >
         <div className={cn("mx-auto flex items-center gap-2 px-4", wide ? "max-w-6xl sm:px-6" : "max-w-3xl sm:px-5")}>
@@ -61,15 +61,14 @@ function DisclaimerDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-heading text-xl">What this is, and what it is not</DialogTitle>
+            <DialogTitle className="font-heading text-xl">{t("disc.title")}</DialogTitle>
             <DialogDescription className="space-y-3 text-sm leading-relaxed text-foreground">
               <span className="block">{t("disclaimer.long")}</span>
               <span className="block">
-                It never tells you to start, stop or change a medicine, never says a doctor is right or wrong, and never decides whether
-                you should have a procedure.
+                {t("disc.never")}
               </span>
               <span className="block font-medium">
-                If you have urgent symptoms, call {EMERGENCY_NUMBERS.join(" or ")} or go to the nearest emergency department.
+                {t("disc.urgent", { numbers: EMERGENCY_NUMBERS.join(` ${t("common.or")} `) })}
               </span>
             </DialogDescription>
           </DialogHeader>

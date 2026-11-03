@@ -3,6 +3,7 @@ import { formatDate, formatMonth } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { EvidenceChip } from "./evidence-chip";
 import { FlagMarker, flagSurface } from "./markers";
+import { t } from "@/i18n";
 
 /** A quiet vertical timeline. Gaps and conflicting dates are marked, never hidden. */
 export function TimelineView({ data }: { data: TimelineData }) {
@@ -29,14 +30,14 @@ export function TimelineView({ data }: { data: TimelineData }) {
               <EvidenceChip itemId={e.id} describes={e.title} />
               {e.conflict && (
                 <div className={cn("mt-3 space-y-1.5 rounded-2xl border p-4 text-sm", flagSurface.disagreement)}>
-                  <FlagMarker flag="disagreement" label="Two versions in your records" />
+                  <FlagMarker flag="disagreement" label={t("tl.twoVersions")} />
                   <p>{e.conflict}</p>
                 </div>
               )}
             </div>
             {gap && (
               <div className={cn("space-y-1.5 rounded-2xl border p-4 text-sm", flagSurface.missing)}>
-                <FlagMarker flag="missing" label="Possible gap" />
+                <FlagMarker flag="missing" label={t("tl.gap")} />
                 <p>{gap.text}</p>
                 <EvidenceChip itemId={gap.id} describes={gap.text} />
               </div>
@@ -51,7 +52,7 @@ export function TimelineView({ data }: { data: TimelineData }) {
 export function TimelineChecks({ checks }: { checks: string[] }) {
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-muted-foreground hover:text-foreground">How we checked this timeline</summary>
+      <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{t("tl.how")}</summary>
       <ul className="mt-3 space-y-1 text-muted-foreground">
         {checks.map((c) => <li key={c}>• {c}</li>)}
       </ul>

@@ -1,4 +1,5 @@
 import type { LabPoint, LabSeries, RangePosition } from "@/lib/visuals/labs";
+import { t, tr } from "@/i18n";
 
 // A narrow viewBox: it scales down less on a phone, so tick, value and date labels stay readable.
 const W = 420;
@@ -69,7 +70,7 @@ export function LabTrendChart({ series }: { series: LabSeries }) {
               className="fill-current text-primary/10"
             />
             <text x={W - M.right} y={(band.high !== undefined ? y(band.high) : M.top) - 4} textAnchor="end" className="fill-current text-[12px] text-muted-foreground">
-              Range stated in your document: {band.text}
+              {t("lab.range")} {band.text}
             </text>
           </g>
         )}
@@ -106,38 +107,38 @@ export function LabTrendChart({ series }: { series: LabSeries }) {
           </g>
         ))}
       </svg>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label="How to read the markers">
-        <li>● within the range stated in the document</li>
-        <li>▲ above it</li>
-        <li>▼ below it</li>
-        <li>■ no range stated</li>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label={t("mark.how")}>
+        <li>{t("lab.within")}</li>
+        <li>{t("lab.above")}</li>
+        <li>{t("lab.below")}</li>
+        <li>{t("lab.none")}</li>
       </ul>
       <p className="text-xs text-muted-foreground">
-        Source: results written in your uploaded documents, shown on a true date scale. This shows the numbers as written. It does not show why they changed.
+        {t("lab.source")}
       </p>
       <details className="text-sm">
-        <summary className="cursor-pointer text-primary">Show the values as a table</summary>
+        <summary className="cursor-pointer text-primary">{t("lab.table")}</summary>
         <table className="mt-2 w-full text-left text-sm">
           <thead>
             <tr>
-              <th scope="col" className="pr-4 font-medium">Date</th>
-              <th scope="col" className="pr-4 font-medium">Result</th>
-              <th scope="col" className="font-medium">Compared with the stated range</th>
+              <th scope="col" className="pr-4 font-medium">{t("sr.date")}</th>
+              <th scope="col" className="pr-4 font-medium">{t("lab.result")}</th>
+              <th scope="col" className="font-medium">{t("lab.compared")}</th>
             </tr>
           </thead>
           <tbody>
             {[...series.points, ...series.notPlotted].map((p) => (
               <tr key={p.itemId}>
                 <td className="pr-4">{p.date ?? "No date in the records"}</td>
-                <td className="pr-4">{p.valueText}{p.unit && !p.valueText.includes(p.unit) ? ` ${p.unit}` : ""}</td>
-                <td>{POSITION_TEXT[p.position]}{p.range ? ` (${p.range.text})` : ""}</td>
+                <td className="pr-4">{tr(p.valueText)}{p.unit && !p.valueText.includes(p.unit) ? ` ${p.unit}` : ""}</td>
+                <td>{tr(POSITION_TEXT[p.position])}{p.range ? ` (${p.range.text})` : ""}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </details>
       {series.notes.map((n) => (
-        <p key={n} className="text-xs text-muted-foreground">{n}</p>
+        <p key={n} className="text-xs text-muted-foreground">{tr(n)}</p>
       ))}
     </figure>
   );
@@ -151,8 +152,8 @@ export function LabSingles({ series }: { series: LabSeries[] }) {
     <ul className="space-y-1 text-sm" data-testid="lab-singles">
       {rows.map(({ s, p }) => (
         <li key={p.itemId}>
-          <span className="font-medium">{s.name}</span>: {p.valueText}
-          {p.unit && !p.valueText.includes(p.unit) ? ` ${p.unit}` : ""} · {p.date ?? "no date in the records"} · {POSITION_TEXT[p.position]}
+          <span className="font-medium">{s.name}</span>: {tr(p.valueText)}
+          {p.unit && !p.valueText.includes(p.unit) ? ` ${p.unit}` : ""} · {p.date ?? tr("no date in the records")} · {tr(POSITION_TEXT[p.position])}
           {p.range ? ` (${p.range.text})` : ""}
         </li>
       ))}

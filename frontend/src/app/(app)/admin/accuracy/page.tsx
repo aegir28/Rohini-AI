@@ -6,6 +6,7 @@ import { PageIntro } from "@/components/layout/page-intro";
 import { AdminNav } from "@/components/layout/admin-nav";
 import { useIsAdmin } from "@/features/case/hooks";
 import type { AccuracyField, AdminAccuracyRun } from "@/lib/api/types";
+import { t } from "@/i18n";
 
 const DAYS = 90;
 const pct = (x: number | null | undefined) => (x === null || x === undefined ? "–" : `${(x * 100).toFixed(2)} %`);
@@ -16,7 +17,7 @@ export default function AdminAccuracyPage() {
   const data = useQuery("admin-accuracy", () => api.getAdminAccuracy(DAYS), { enabled: admin.data === true });
 
   if (admin.status === "loading") return null;
-  if (admin.data !== true) return <p className="py-10 text-sm text-muted-foreground">This page is not available.</p>;
+  if (admin.data !== true) return <p className="py-10 text-sm text-muted-foreground">{t("admin.unavailable")}</p>;
 
   const runs: AdminAccuracyRun[] = data.data?.runs ?? [];
   const latest = runs[runs.length - 1];
@@ -29,25 +30,25 @@ export default function AdminAccuracyPage() {
   return (
     <div className="space-y-10" data-testid="admin-accuracy">
       <AdminNav current="/admin/accuracy" />
-      <PageIntro title="Accuracy">
-        Scores on the synthetic gold set, run by the release gate. They measure Rohini AI&apos;s own pipeline, not medical accuracy.
+      <PageIntro title={t("admin.accuracy")}>
+        {"Scores on the synthetic gold set, run by the release gate. They measure Rohini AI's own pipeline, not medical accuracy."}
       </PageIntro>
 
       {!latest ? (
-        <p className="text-sm text-muted-foreground">No gold-set run has been published yet. Run <code>accuracy_report.py --publish</code>.</p>
+        <p className="text-sm text-muted-foreground">{t("aacc.noRun")} <code>accuracy_report.py --publish</code>.</p>
       ) : (
         <>
-          <section className="grid gap-3 sm:grid-cols-5" aria-label="Latest run">
-            <Stat label="Accuracy" value={pct(latest.scores.overall?.accuracy)} />
-            <Stat label="Completeness" value={pct(latest.scores.overall?.completeness ?? latest.scores.overall?.coverage)} />
-            <Stat label="Contradictions" value={String(latest.scores.overall?.contradictions ?? 0)} />
-            <Stat label="Hallucinations" value={String(latest.scores.hallucinations?.length ?? 0)} />
-            <Stat label="Gate" value={latest.passed ? "Passed" : "Failed"} />
+          <section className="grid gap-3 sm:grid-cols-5" aria-label={t("aacc.latest")}>
+            <Stat label={t("admin.accuracy")} value={pct(latest.scores.overall?.accuracy)} />
+            <Stat label={t("aacc.completeness")} value={pct(latest.scores.overall?.completeness ?? latest.scores.overall?.coverage)} />
+            <Stat label={t("aacc.contradictions")} value={String(latest.scores.overall?.contradictions ?? 0)} />
+            <Stat label={t("aacc.hallucinations")} value={String(latest.scores.hallucinations?.length ?? 0)} />
+            <Stat label={t("aacc.gate")} value={latest.passed ? "Passed" : "Failed"} />
           </section>
           <section>
-            <h2 className="mb-2 text-base font-medium">By field</h2>
+            <h2 className="mb-2 text-base font-medium">{t("aacc.byField")}</h2>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-muted-foreground"><th>Field</th><th>Shown</th><th>Accuracy</th><th>In the documents</th><th>Coverage</th></tr></thead>
+              <thead><tr className="text-left text-muted-foreground"><th>{t("aacc.field")}</th><th>{t("aacc.shown")}</th><th>{t("admin.accuracy")}</th><th>{t("aacc.inDocs")}</th><th>{t("aacc.coverage")}</th></tr></thead>
               <tbody>
                 {fields.map(([name, v]) => (
                   <tr key={name} className="border-t"><td className="py-1.5">{name}</td><td>{v.shown}</td><td>{pct(v.accuracy)}</td><td>{v.present}</td><td>{pct(v.coverage)}</td></tr>
@@ -56,9 +57,9 @@ export default function AdminAccuracyPage() {
             </table>
           </section>
           <section>
-            <h2 className="mb-2 text-base font-medium">By kind of case</h2>
+            <h2 className="mb-2 text-base font-medium">{t("aacc.byCase")}</h2>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-muted-foreground"><th>Kind</th><th>Cases</th><th>Accuracy</th><th>Completeness</th></tr></thead>
+              <thead><tr className="text-left text-muted-foreground"><th>{t("aerr.kind")}</th><th>{t("nav.cases")}</th><th>{t("admin.accuracy")}</th><th>{t("aacc.completeness")}</th></tr></thead>
               <tbody>
                 {types.map(([name, v]) => (
                   <tr key={name} className="border-t"><td className="py-1.5">{name}</td><td>{v.cases}</td><td>{pct(v.accuracy)}</td><td>{pct(v.completeness ?? v.coverage)}</td></tr>
@@ -68,35 +69,34 @@ export default function AdminAccuracyPage() {
           </section>
           {latest.scores.specialists && (
             <section data-testid="specialist-accuracy">
-              <h2 className="mb-2 text-base font-medium">Specialists</h2>
+              <h2 className="mb-2 text-base font-medium">{t("aacc.specialists")}</h2>
               <p className="mb-2 text-sm text-muted-foreground">
-                Right specialist for the case: recall {pct(latest.scores.specialists.recall)}, precision {pct(latest.scores.specialists.precision)} over {latest.scores.specialists.cases} gold cases.
-                A specialist below {pct(latest.scores.specialists.min_precision)} precision is flagged.
+                {t("aacc.specLine", { recall: pct(latest.scores.specialists.recall), precision: pct(latest.scores.specialists.precision), cases: latest.scores.specialists.cases, min: pct(latest.scores.specialists.min_precision) })}
               </p>
               {latest.scores.specialists.flagged.length === 0 ? (
-                <p className="text-sm">No specialist is flagged.</p>
+                <p className="text-sm">{t("aacc.noneFlagged")}</p>
               ) : (
                 <ul className="grid gap-x-6 text-sm sm:grid-cols-2">
                   {latest.scores.specialists.flagged.map((s) => (
-                    <li key={s}>{s.replaceAll("_", " ")}: precision {pct(latest.scores.specialists?.specialties[s]?.precision)}, recall {pct(latest.scores.specialists?.specialties[s]?.recall)}</li>
+                    <li key={s}>{t("aacc.flaggedLine", { name: s.replaceAll("_", " "), p: pct(latest.scores.specialists?.specialties[s]?.precision), r: pct(latest.scores.specialists?.specialties[s]?.recall) })}</li>
                   ))}
                 </ul>
               )}
             </section>
           )}
           <section>
-            <h2 className="mb-2 text-base font-medium">Over time</h2>
-            <div className="flex h-24 items-end gap-1" aria-label="Accuracy per run">
+            <h2 className="mb-2 text-base font-medium">{t("aerr.overTime")}</h2>
+            <div className="flex h-24 items-end gap-1" aria-label={t("aacc.perRun")}>
               {runs.map((r) => {
                 const a = r.scores.overall?.accuracy ?? 0;
                 return <div key={r.created_at} title={`${r.created_at.slice(0, 10)} ${r.git_sha}: ${pct(a)}`} className="w-3 rounded-t bg-primary" style={{ height: `${Math.max(2, (a - 0.9) * 1000)}%` }} />;
               })}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Each bar is one run, from 90 % (bottom) to 100 % (top).</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("aacc.bars")}</p>
           </section>
           {(latest.scores.top_errors?.length ?? 0) > 0 && (
             <section>
-              <h2 className="mb-2 text-base font-medium">Top error types</h2>
+              <h2 className="mb-2 text-base font-medium">{t("aacc.topErrors")}</h2>
               <ul className="text-sm">{latest.scores.top_errors?.map(([code, n]) => <li key={code}>{code}: {n}</li>)}</ul>
             </section>
           )}
@@ -104,11 +104,11 @@ export default function AdminAccuracyPage() {
       )}
 
       <section>
-        <h2 className="mb-2 text-base font-medium">Doctors&apos; ratings</h2>
+        <h2 className="mb-2 text-base font-medium">{t("aacc.ratings")}</h2>
         {rated === 0 ? (
-          <p className="text-sm text-muted-foreground">No report has been rated yet.</p>
+          <p className="text-sm text-muted-foreground">{t("aacc.noRated")}</p>
         ) : (
-          <p className="text-sm">{rated} rated: {total("correct")} correct, {total("minor_error")} minor error, {total("major_error")} major error.</p>
+          <p className="text-sm">{t("aacc.ratedLine", { n: rated, c: total("correct"), mi: total("minor_error"), ma: total("major_error") })}</p>
         )}
       </section>
     </div>

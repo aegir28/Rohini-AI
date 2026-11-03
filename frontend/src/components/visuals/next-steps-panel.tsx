@@ -1,4 +1,5 @@
 import type { NextSteps } from "@/lib/visuals/next-steps";
+import { t } from "@/i18n";
 
 export function NextStepsPanel({ steps }: { steps: NextSteps }) {
   if (!steps.questions.length && !steps.warnings.length) return null;
@@ -10,14 +11,14 @@ export function NextStepsPanel({ steps }: { steps: NextSteps }) {
           role={w.urgency === "urgent_review" ? "alert" : "note"}
           className="rounded-xl border border-watch/50 bg-uncertain-soft p-4 text-sm text-foreground"
         >
-          <p className="font-medium">{w.urgency === "urgent_review" ? "Please speak to a doctor soon about this" : "Worth raising with a doctor soon"}</p>
+          <p className="font-medium">{w.urgency === "urgent_review" ? t("next.urgent") : t("next.worth")}</p>
           <p>{w.text}</p>
-          <p className="mt-1 text-xs">Raised by the AI Interim Doctor from your records. It is not a diagnosis.</p>
+          <p className="mt-1 text-xs">{t("next.note")}</p>
         </div>
       ))}
       {steps.questions.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-medium">Questions worth asking</p>
+          <p className="mb-2 text-sm font-medium">{t("cards.questions")}</p>
           <ol className="list-decimal space-y-1.5 pl-5 text-sm">
             {steps.questions.map((q) => <li key={q.id}>{q.text}</li>)}
           </ol>

@@ -1,4 +1,5 @@
 import type { ReviewStatus } from "@/lib/visuals/review-status";
+import { t } from "@/i18n";
 
 interface Segment {
   label: string;
@@ -45,20 +46,20 @@ export function ReviewStatusChart({ status }: { status: ReviewStatus }) {
     <div className="space-y-6" data-testid="review-status">
       {outcomes && (
         <Bar
-          title={`Specialist reviews: ${outcomes.completed} of ${outcomes.asked} completed`}
+          title={t("rsc.specTitle", { c: outcomes.completed, a: outcomes.asked })}
           total={outcomes.asked}
           segments={[
-            { label: "raised a serious concern", value: outcomes.materialConcern, pattern: "solid", className: "bg-watch/40" },
-            { label: "raised a point to discuss", value: outcomes.discussionPoint, pattern: "stripe", className: "bg-watch/20" },
-            { label: "needed more information", value: outcomes.needsInformation, pattern: "dots", className: "bg-muted" },
-            { label: "found nothing to raise", value: outcomes.noMaterialConcern, pattern: "solid", className: "bg-primary/20" },
-            { label: "did not complete (no review)", value: outcomes.notCompleted, pattern: "empty", className: "bg-background" },
+            { label: t("rsc.s1"), value: outcomes.materialConcern, pattern: "solid", className: "bg-watch/40" },
+            { label: t("rsc.s2"), value: outcomes.discussionPoint, pattern: "stripe", className: "bg-watch/20" },
+            { label: t("rsc.s3"), value: outcomes.needsInformation, pattern: "dots", className: "bg-muted" },
+            { label: t("rsc.s4"), value: outcomes.noMaterialConcern, pattern: "solid", className: "bg-primary/20" },
+            { label: t("rsc.s5"), value: outcomes.notCompleted, pattern: "empty", className: "bg-background" },
           ]}
         />
       )}
       {stances && stances.total > 0 && (
         <Bar
-          title={`Interim Doctor compared with ${stances.total} specialist findings`}
+          title={t("rsc.interimTitle", { n: stances.total })}
           total={stances.total}
           segments={[
             { label: "agreed", value: stances.agrees, pattern: "solid", className: "bg-primary/25" },
@@ -72,11 +73,11 @@ export function ReviewStatusChart({ status }: { status: ReviewStatus }) {
       {status.notCompletedText && <p className="text-sm text-muted-foreground">{status.notCompletedText}</p>}
       {status.notCompletedNames && status.notCompletedNames.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-primary">Which reviews did not finish</summary>
+          <summary className="cursor-pointer text-primary">{t("rsc.notFinished")}</summary>
           <p className="mt-1 text-muted-foreground">{status.notCompletedNames.join(", ")}</p>
         </details>
       )}
-      <p className="text-xs text-muted-foreground">These are counts of actual reviews, not scores. More reviewers agreeing does not make a finding correct.</p>
+      <p className="text-xs text-muted-foreground">{t("rsc.note")}</p>
     </div>
   );
 }

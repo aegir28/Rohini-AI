@@ -17,6 +17,7 @@ import {
 } from "./password-auth";
 import { finishAppGoogleSignIn, startAppGoogleSignIn, startGoogleSignIn } from "./google-auth";
 import { AUTH_MODE, supabase, type AuthMode } from "./supabase";
+import { t } from "@/i18n";
 
 /**
  * Mock authentication. The product will use Google sign-in (OAuth) with no
@@ -264,22 +265,22 @@ function MockAuthProvider({ children }: { children: React.ReactNode }) {
 
   // The mock has no credential store, so it can never accept a password.
   const signInWithPassword = useCallback<AuthContextValue["signInWithPassword"]>(
-    async () => ({ ok: false, message: "Email sign-in needs the real sign-in service. Use Continue with Google." }),
+    async () => ({ ok: false, message: t("auth.previewSignIn") }),
     [],
   );
 
   const signUpWithPassword = useCallback<AuthContextValue["signUpWithPassword"]>(
-    async () => ({ ok: false, message: "Email sign-up needs the real sign-in service. Use Continue with Google." }),
+    async () => ({ ok: false, message: t("auth.previewSignUp") }),
     [],
   );
 
   const confirmSignUpCode = useCallback<AuthContextValue["confirmSignUpCode"]>(
-    async () => ({ ok: false, message: "Confirming an email needs the real sign-in service." }),
+    async () => ({ ok: false, message: t("auth.previewConfirm") }),
     [],
   );
 
   const resendSignUpCode = useCallback<AuthContextValue["resendSignUpCode"]>(
-    async () => ({ ok: false, message: "Confirming an email needs the real sign-in service." }),
+    async () => ({ ok: false, message: t("auth.previewConfirm") }),
     [],
   );
 

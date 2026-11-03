@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState, PartialNotice } from "@/component
 import { useDocuments } from "@/features/case/hooks";
 import { caseHref } from "@/lib/case-routes";
 import { useCaseId } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 export default function DocumentsPage() {
   const caseId = useCaseId();
@@ -22,23 +23,23 @@ export default function DocumentsPage() {
 
   return (
     <>
-      <PageIntro title="Your reports">The documents your case is based on.</PageIntro>
+      <PageIntro title={t("docs.title")}>{t("docs.intro")}</PageIntro>
       {attention.length > 0 && (
         <div className="mb-6">
           <PartialNotice title={`${attention.length} ${attention.length === 1 ? "report needs" : "reports need"} a clearer copy`}>
-            We marked anything uncertain rather than guessing. A clearer copy would make your summary more complete.
+            {t("docs.someUnclear")}
           </PartialNotice>
         </div>
       )}
       {partial.length > 0 && (
         <div className="mb-6">
           <PartialNotice title={`${partial.length} ${partial.length === 1 ? "report was" : "reports were"} only partly read`}>
-            What could be read is used. What is on the pages we could not read is not in your summary. A clearer copy of those pages would help.
+            {t("docs.partRead")}
           </PartialNotice>
         </div>
       )}
       {documents.length === 0 ? (
-        <EmptyState icon={FolderOpen} title="No reports yet" body="Add your reports to get started." action={{ label: "Add reports", href: caseHref(caseId, "/upload") }} />
+        <EmptyState icon={FolderOpen} title={t("docs.emptyTitle")} body={t("docs.emptyBody")} action={{ label: t("docs.add"), href: caseHref(caseId, "/upload") }} />
       ) : (
         <DocumentList documents={documents} />
       )}
@@ -48,7 +49,7 @@ export default function DocumentsPage() {
         </div>
       )}
       <p className="mt-6 text-sm">
-        <Link href={caseHref(caseId)} className="text-primary underline underline-offset-4">Back to overview</Link>
+        <Link href={caseHref(caseId)} className="text-primary underline underline-offset-4">{t("docs.backOverview")}</Link>
       </p>
     </>
   );
