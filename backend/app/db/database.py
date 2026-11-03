@@ -97,8 +97,10 @@ def connect_args() -> dict[str, Any]:
 def create_engine(database_url: SecretStr) -> AsyncEngine:
     return create_async_engine(
         database_url.get_secret_value(),
-        pool_size=5,
-        max_overflow=5,
+        # 10 + 10: a stage reads its rows with four calls at once and stages run side by side, so 5 + 5 could
+        # make a call wait for a connection. The pooler (transaction mode) shares the real server connections.
+        pool_size=10,
+        max_overflow=10,
         pool_pre_ping=True,
         connect_args=connect_args(),
     )
@@ -119,6 +121,17 @@ class Database:
             await connection.execute(_SET_USER_CONTEXT, {"claims": claims, "sub": subject})
             yield connection
 
+    async def _check_system_role(self, connection: AsyncConnection) -> None:
+        # Misconfiguration guard: the system URL must really log in as app_system, never as the
+        # user-path role or a more powerful one.
+        # The login is fixed by the configured URL, so one successful check holds for every later session
+        # of this engine (a database round-trip saved per system call). A failed check is never cached.
+        if not self._system_role_ok:
+            current = (await connection.execute(text("select current_user"))).scalar()
+            if current != SYSTEM_ROLE:
+                raise SystemPathUnavailableError("the system connection is not logged in as app_system")
+            self._system_role_ok = True
+
     @asynccontextmanager
     async def system_session(self, operation: SystemOperation) -> AsyncIterator[AsyncConnection]:
         """One transaction on the SYSTEM connection (login `app_system`), for an approved operation."""
@@ -127,15 +140,25 @@ class Database:
         if self._system_engine is None:
             raise SystemPathUnavailableError("the system database connection is not configured")
         async with self._system_engine.connect() as connection, connection.begin():
-            # Misconfiguration guard: the system URL must really log in as app_system, never as the
-            # user-path role or a more powerful one.
-            # The login is fixed by the configured URL, so one successful check holds for every later session
-            # of this engine (a database round-trip saved per system call). A failed check is never cached.
-            if not self._system_role_ok:
-                current = (await connection.execute(text("select current_user"))).scalar()
-                if current != SYSTEM_ROLE:
-                    raise SystemPathUnavailableError("the system connection is not logged in as app_system")
-                self._system_role_ok = True
+            await self._check_system_role(connection)
+            yield connection
+
+    @asynccontextmanager
+    async def system_statement(self, operation: SystemOperation) -> AsyncIterator[AsyncConnection]:
+        """ONE statement on the system connection, without a transaction around it (autocommit).
+
+        A single statement is atomic by itself, so BEGIN and COMMIT add nothing but two round trips. From the
+        Singapore backend to the Tokyo database every round trip costs about 90 ms, and these calls (reading a
+        run, its steps, a stored result; marking a step) are made dozens of times in a run. Use it ONLY for a
+        call that sends exactly one statement; anything that needs two statements to be atomic stays in
+        `system_session`."""
+        if not isinstance(operation, SystemOperation):
+            raise TypeError("system_statement requires a SystemOperation")
+        if self._system_engine is None:
+            raise SystemPathUnavailableError("the system database connection is not configured")
+        async with self._system_engine.connect() as connection:
+            connection = await connection.execution_options(isolation_level="AUTOCOMMIT")
+            await self._check_system_role(connection)
             yield connection
 
     async def ping(self) -> None:
