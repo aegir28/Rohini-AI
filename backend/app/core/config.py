@@ -207,6 +207,19 @@ class Settings(BaseSettings):
     razorpay_key_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]{6,64}$")
     razorpay_key_secret: SecretStr | None = None
     razorpay_webhook_secret: SecretStr | None = None
+    # Google Play Billing (the Android app). OFF by default; when off the purchase endpoint answers "not
+    # available"
+    # and adds nothing. The service-account JSON (a secret) comes from the environment only, never from the
+    # repo.
+    # ADVISORAI_GOOGLE_BILLING_ENABLED, ADVISORAI_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON,
+    # ADVISORAI_GOOGLE_PLAY_PACKAGE_NAME,
+    # ADVISORAI_GOOGLE_PLAY_VOIDED_CHECK_TOKEN (the shared secret of the scheduled voided-purchases check).
+    google_billing_enabled: bool = False
+    google_play_service_account_json: SecretStr | None = None
+    google_play_package_name: str = Field(
+        default="ai.rohini.app", pattern=r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$"
+    )
+    google_play_voided_check_token: SecretStr | None = Field(default=None)
     # Family members: how many people besides the owner one account may add (ADVISORAI_MAX_FAMILY_MEMBERS).
     max_family_members: int = Field(default=4, ge=0, le=10)
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend

@@ -34,6 +34,22 @@ class PackOut(WireModel):
     prices: PackPrices
 
 
+class PlayProduct(WireModel):
+    # Which Google Play product sells which pack (from credit_settings.play_products). No price: Play shows
+    # its own.
+    pack_id: str
+    product_id: str
+    credits: Annotated[int, Field(ge=1)]
+
+
+class PlayInfo(WireModel):
+    # Present only when Google Play Billing is switched on. `account_id` is the obfuscated account id the
+    # app attaches to
+    # every purchase (a hash of the user id); the server checks it again when the purchase is confirmed.
+    account_id: str
+    products: list[PlayProduct]
+
+
 class CreditsSummary(WireModel):
     # Never negative: after a refund the account may owe credits, which the person sees as 0.
     balance: Annotated[int, Field(ge=0)]
@@ -42,6 +58,7 @@ class CreditsSummary(WireModel):
     # The packs on sale with their prices (listed even when buying is off, so a screen can show them).
     packs: list[PackOut] = Field(default_factory=list)
     recent: list[CreditEntry] = Field(default_factory=list)
+    play: PlayInfo | None = None  # absent unless Google Play Billing is on
 
 
 class NewOrder(WireModel):
@@ -64,6 +81,27 @@ class ConfirmPayment(WireModel):
     razorpay_signature: Annotated[
         str, StringConstraints(min_length=16, max_length=128, pattern=r"^[A-Fa-f0-9]+$")
     ]
+
+
+class ConfirmPlayPurchase(WireModel):
+    product_id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{3,60}$")]
+    purchase_token: Annotated[
+        str, StringConstraints(min_length=10, max_length=2000, pattern=r"^[A-Za-z0-9_.:=+/-]+$")
+    ]
+
+
+class PlayConfirmed(WireModel):
+    # credited: reports were added now; already_credited: an earlier call added them; pending: Google has not
+    # completed the payment (nothing added yet); cancelled: the purchase was cancelled (nothing added).
+    status: Literal["credited", "already_credited", "pending", "cancelled"]
+    balance: Annotated[int, Field(ge=0)]
+    added: Annotated[int, Field(ge=0)]
+    consumed: bool
+
+
+class VoidedCheck(WireModel):
+    checked: int
+    reports_taken_back: int
 
 
 class Paid(WireModel):

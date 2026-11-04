@@ -44,6 +44,44 @@ public class MainActivity extends BridgeActivity {
     }
   }
 
+  private PlayBilling billing;
+
+  /**
+   * Google Play Billing for the report plans (see PlayBilling). The page calls window.RohiniBilling.request(id, method, json)
+   * and gets the answer back as window.__rohiniBillingReply(id, json). Only the app's own pages can reach it. It does
+   * nothing until the page asks, and the page asks only in a build made with Google Play Billing on.
+   */
+  private final class NativeBillingBridge {
+    @JavascriptInterface
+    public void request(final String id, final String method, final String argsJson) {
+      runOnUiThread(
+          () -> {
+            if (billing == null) {
+              billing = new PlayBilling(MainActivity.this, MainActivity.this::replyToPage);
+            }
+            billing.handle(id, method, argsJson);
+          });
+    }
+  }
+
+  private void replyToPage(String requestId, JSONObject answer) {
+    final WebView view = getBridge() != null ? getBridge().getWebView() : null;
+    if (view == null) return;
+    final String script =
+        "window.__rohiniBillingReply&&window.__rohiniBillingReply("
+            + JSONObject.quote(requestId)
+            + ","
+            + JSONObject.quote(answer.toString())
+            + ");";
+    runOnUiThread(() -> view.evaluateJavascript(script, null));
+  }
+
+  @Override
+  protected void onDestroy() {
+    if (billing != null) billing.destroy();
+    super.onDestroy();
+  }
+
   /** Hands Google's return link (ai.rohini.app://auth/callback?code=...) to the page, which finishes the sign-in. */
   private void deliverAuthLink(Intent intent) {
     if (intent == null || intent.getData() == null) return;
@@ -85,6 +123,7 @@ public class MainActivity extends BridgeActivity {
       webView.getSettings().setTextZoom(Math.round(Math.max(0.85f, Math.min(fontScale, 1.6f)) * 100));
       webView.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
       webView.addJavascriptInterface(new NativePrintBridge(), "RohiniNative");
+      webView.addJavascriptInterface(new NativeBillingBridge(), "RohiniBilling");
     }
 
     // Draw behind the bars (Android 15+ does this anyway) and give the page exactly the room that is left: below the

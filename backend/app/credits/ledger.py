@@ -57,6 +57,13 @@ class Refunded:
     newly_refunded: bool
 
 
+@dataclass(frozen=True, slots=True)
+class PlayCredited:
+    owner: uuid.UUID
+    quantity: int
+    newly_credited: bool
+
+
 def insufficient() -> AppError:
     return AppError(
         ErrorCode.INSUFFICIENT_CREDITS,
@@ -260,5 +267,84 @@ class CreditLedger:
             return int(
                 (
                     await conn.execute(text("select public.credit_settings_set(:c)"), {"c": credits})
+                ).scalar_one()
+            )
+
+    # ── Google Play ─────────────────────────────────────────────────────────────────────────────────
+    async def play_products(self) -> dict[str, str]:
+        """pack id -> Play product id, from credit_settings (the one place the mapping lives)."""
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            raw = (await conn.execute(text("select public.credit_play_products_get()"))).scalar_one()
+        items = json.loads(raw) if isinstance(raw, str) else raw
+        return {str(k): str(v) for k, v in items.items()}
+
+    async def play_apply(
+        self, owner: uuid.UUID, order_id: str, token_hash: str, pack_id: str, product_id: str
+    ) -> PlayCredited:
+        """Adds a Google purchase's reports once per Google order id and per token (a replay adds nothing).
+        A purchase
+        that belongs to another account, or reuses a token for another order, is refused."""
+        try:
+            async with self._db.system_session(SystemOperation.CREDITS) as conn:
+                row: Any = (
+                    (
+                        await conn.execute(
+                            text("select * from public.credit_play_purchase_apply(:o, :id, :h, :k, :p)"),
+                            {"o": owner, "id": order_id, "h": token_hash, "k": pack_id, "p": product_id},
+                        )
+                    )
+                    .mappings()
+                    .one()
+                )
+        except DBAPIError as exc:
+            if (
+                _is(exc, "order_owner_mismatch")
+                or _is(exc, "pack_unknown")
+                or _is(exc, "credit_orders_play_token_key")
+            ):
+                raise AppError(
+                    ErrorCode.PAYMENT_INVALID, "We could not confirm this purchase.", status_code=400
+                ) from None
+            raise
+        credited = PlayCredited(row["o_owner"], int(row["o_quantity"]), bool(row["o_new"]))
+        if credited.newly_credited:
+            logger.info("credits_purchased provider=google_play credits=%d", credited.quantity)
+        return credited
+
+    async def play_void(self, order_id: str, void_id: str) -> Refunded | None:
+        """Takes back the reports of a voided Google purchase, once per void id (same maths as a Razorpay
+        refund).
+        None when the order is unknown or was never paid."""
+        try:
+            async with self._db.system_session(SystemOperation.CREDITS) as conn:
+                row: Any = (
+                    (
+                        await conn.execute(
+                            text("select * from public.credit_play_purchase_void(:o, :v)"),
+                            {"o": order_id, "v": void_id},
+                        )
+                    )
+                    .mappings()
+                    .one()
+                )
+        except DBAPIError as exc:
+            if _is(exc, "order_not_found") or _is(exc, "order_not_paid"):
+                return None
+            raise
+        refunded = Refunded(row["o_owner"], int(row["o_removed"]), bool(row["o_new"]))
+        if refunded.newly_refunded:
+            logger.info("credits_refunded provider=google_play credits=%d", refunded.credits_removed)
+        return refunded
+
+    async def play_event(
+        self, event_id: str, event_type: str, order_id: str | None, token_hash: str | None
+    ) -> bool:
+        async with self._db.system_session(SystemOperation.CREDITS) as conn:
+            return bool(
+                (
+                    await conn.execute(
+                        text("select public.credit_play_event_record(:e, :t, :o, :h)"),
+                        {"e": event_id[:200], "t": event_type[:80], "o": order_id, "h": token_hash},
+                    )
                 ).scalar_one()
             )

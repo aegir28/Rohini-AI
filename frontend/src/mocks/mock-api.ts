@@ -321,6 +321,10 @@ export const mockApi: AdvisorApi = {
     throw new Error("PAYMENTS_UNAVAILABLE");
   },
 
+  async confirmPlayPurchase() {
+    throw new Error("PAYMENTS_UNAVAILABLE");
+  },
+
   async listPeople() {
     await delay();
     const people = mockPeople();

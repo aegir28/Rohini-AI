@@ -1,4 +1,8 @@
-# Google Play Billing plan (NOT implemented)
+# Google Play Billing plan
+
+> **Implemented, switched OFF by default.** The working design, product ids (`rohini_single`, `rohini_family`, `rohini_care`) and
+> the Play Console / Render steps are in `docs/launch/google-play-billing.md`. The text below is the original plan and its product
+> table is superseded.
 
 Today the app build takes no payment. Credits show as **Included** or **Coming soon**; the website's Razorpay window is not
 in the app (`src/features/credits/payment-provider.ts` picks `noPurchase` there). Google Play's rules require that digital

@@ -31,7 +31,8 @@ API = "/api/v1"
 RULES: tuple[Rule, ...] = (
     Rule("upload", "POST", re.compile(rf"^{API}/cases/[^/]+/documents/(upload-url|[^/]+/complete)$"), 30, 60),
     Rule("chat", "POST", re.compile(rf"^{API}/cases/[^/]+/chat(/.*)?$"), 20, 60),
-    Rule("payment", "POST", re.compile(rf"^{API}/credits/(orders|confirm)$"), 10, 60),
+    Rule("payment", "POST", re.compile(rf"^{API}/credits/(orders|confirm|play/confirm)$"), 10, 60),
+    Rule("webhook", "POST", re.compile(rf"^{API}/payments/google-play/voided-check$"), 30, 60),
     Rule("webhook", "POST", re.compile(rf"^{API}/payments/razorpay/webhook$"), 120, 60),
     Rule("analysis", "POST", re.compile(rf"^{API}/cases/[^/]+/(analysis|runs).*$"), 10, 60),
 )
