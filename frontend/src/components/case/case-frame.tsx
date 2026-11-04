@@ -7,7 +7,7 @@ import { ChevronLeft, CircleHelp, FileText, ListChecks, MessageSquare, Scale, ty
 import { EmptyState, LoadingState } from "@/components/medical/states";
 import { useCase } from "@/features/case/hooks";
 import { CASE_TABS, activeTabKey, tabHref } from "@/features/case/stages";
-import { t } from "@/i18n";
+import { t, tr } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { caseStatusLine } from "./case-row";
 import { CaseTitleEditor } from "./case-title-editor";
@@ -41,9 +41,9 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
   if (!c) {
     return (
       <EmptyState
-        title="We couldn’t find that case"
-        body="It may have been deleted, or the link is out of date."
-        action={{ label: "Back to your cases", href: "/cases" }}
+        title={t("case.notFoundTitle")}
+        body={t("case.notFoundBody")}
+        action={{ label: t("case.backCases"), href: "/cases" }}
       />
     );
   }
@@ -59,16 +59,16 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
     <div>
       <div data-no-print className="no-print mb-6 space-y-2">
         <Link href={href("")} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeft aria-hidden className="size-4" /> Back to the conversation
+          <ChevronLeft aria-hidden className="size-4" /> {t("case.backConversation")}
         </Link>
         <CaseTitleEditor c={c} className="text-3xl sm:text-4xl" />
         <p className="text-sm text-muted-foreground">
-          Case {c.code} · {caseStatusLine[c.status]}
+          {t("case.word")} {c.code} · {tr(caseStatusLine[c.status])}
         </p>
       </div>
 
       {started && (
-        <nav aria-label="This case" data-no-print className="no-print sticky top-[4.4rem] z-20 -mx-5 mb-10 border-b bg-background/95 px-5 backdrop-blur">
+        <nav aria-label={t("case.navAria")} data-no-print className="no-print sticky top-[4.4rem] z-20 -mx-5 mb-10 border-b bg-background/95 px-5 backdrop-blur">
           <ol ref={navRef} className="grid grid-cols-5 sm:flex sm:gap-6 sm:overflow-x-auto sm:[scrollbar-width:none]">
             {CASE_TABS.map((tab) => {
               const on = tab.key === active;

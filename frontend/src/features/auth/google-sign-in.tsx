@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { useAuth } from "./auth-context";
+import { t } from "@/i18n";
 
 /** A neutral "G" mark. The real flow will use Google's official button. */
 function GMark() {
@@ -42,9 +43,9 @@ function GoogleSignInButtonInner({ consentGiven, disabled, label }: { consentGiv
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-heading text-xl">Choose an account</DialogTitle>
+            <DialogTitle className="font-heading text-xl">{t("auth.chooseAccount")}</DialogTitle>
             <DialogDescription>
-              Local test mode: no Google account is used and nothing is sent anywhere.
+              {t("auth.localTest")}
             </DialogDescription>
           </DialogHeader>
           <button

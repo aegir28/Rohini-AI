@@ -11,6 +11,7 @@ import type { Flag, MatrixRow } from "@/domain/types";
 import { cn } from "@/lib/utils";
 import { caseHref } from "@/lib/case-routes";
 import { useCaseId } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 /** One topic. The "See what differs" disclosure reveals each view's reasoning. */
 function DifferenceCard({ row, flag, nameOf }: { row: MatrixRow; flag?: Flag; nameOf: (id: string) => string }) {
@@ -21,8 +22,8 @@ function DifferenceCard({ row, flag, nameOf }: { row: MatrixRow; flag?: Flag; na
       <p className="leading-relaxed">{row.summary}</p>
       <details className="group">
         <summary className="cursor-pointer list-none text-sm font-medium text-primary underline-offset-4 hover:underline">
-          <span className="group-open:hidden">See what differs</span>
-          <span className="hidden group-open:inline">Hide</span>
+          <span className="group-open:hidden">{t("diff.see")}</span>
+          <span className="hidden group-open:inline">{t("diff.hide")}</span>
         </summary>
         <ul className="mt-4 space-y-4">
           {row.perspectives.map((p) => (
@@ -31,7 +32,7 @@ function DifferenceCard({ row, flag, nameOf }: { row: MatrixRow; flag?: Flag; na
               <p className="text-muted-foreground">{p.reasoning}</p>
             </li>
           ))}
-          <li><EvidenceChip itemId={row.id} label="Where this comes from" describes={row.topic} /></li>
+          <li><EvidenceChip itemId={row.id} label={t("cmpv.whereFrom")} describes={row.topic} /></li>
         </ul>
       </details>
     </li>
@@ -43,9 +44,9 @@ export default function DifferencesPage() {
   const q = useCrossReview(caseId);
   return (
     <>
-      <BackLink href={caseHref(caseId, "/analysis")}>Analysis</BackLink>
-      <PageIntro title="Where information differs">
-        Wherever the available information doesn’t fully agree, we show every view, with its reasoning. We don’t pick a side or count votes.
+      <BackLink href={caseHref(caseId, "/analysis")}>{t("tab.analysis")}</BackLink>
+      <PageIntro title={t("diff.title")}>
+        {t("diff.intro")}
       </PageIntro>
       <ResultsGate query={q} caseId={caseId}>
         {(data) => {
@@ -56,13 +57,13 @@ export default function DifferencesPage() {
           const nameOf = (id: string) => data.specialists.find((s) => s.id === id)?.name ?? id.replace(/_/g, " ");
           return (
             <div className="space-y-12">
-              <section aria-label="Where information differs" className="space-y-5">
+              <section aria-label={t("diff.title")} className="space-y-5">
                 <p className="text-lg">
                   {differ.length === 0
-                    ? "We didn’t find areas where the perspectives disagree."
+                    ? t("diff.none")
                     : differ.length === 1
-                      ? "We found one area where the available information does not fully agree."
-                      : `We found ${differ.length} areas where the available information does not fully agree.`}
+                      ? t("diff.one")
+                      : t("diff.many", { n: differ.length })}
                 </p>
                 <ul className="space-y-4">
                   {differ.map((r) => <DifferenceCard key={r.id} row={r} nameOf={nameOf} flag={r.relationship === "disagreement" ? "disagreement" : undefined} />)}
@@ -70,15 +71,15 @@ export default function DifferencesPage() {
               </section>
 
               {gaps.length > 0 && (
-                <section aria-label="Things we couldn’t find" className="space-y-4">
-                  <h3 className="text-2xl">Things we couldn’t find</h3>
+                <section aria-label={t("diff.notFound")} className="space-y-4">
+                  <h3 className="text-2xl">{t("diff.notFound")}</h3>
                   <ul className="space-y-4">{gaps.map((r) => <DifferenceCard key={r.id} row={r} nameOf={nameOf} flag="missing" />)}</ul>
                 </section>
               )}
 
               {worth.length > 0 && (
-                <section aria-label="Worth raising with your doctor" className="space-y-4">
-                  <h3 className="text-2xl">Worth raising with your doctor</h3>
+                <section aria-label={t("diff.raise")} className="space-y-4">
+                  <h3 className="text-2xl">{t("diff.raise")}</h3>
                   <ul className="space-y-4">{worth.map((r) => <DifferenceCard key={r.id} row={r} nameOf={nameOf} />)}</ul>
                 </section>
               )}
@@ -86,14 +87,14 @@ export default function DifferencesPage() {
               {agree.length > 0 && (
                 <details className="group">
                   <summary className="cursor-pointer list-none text-2xl font-heading text-ink">
-                    Where views agree <span className="text-muted-foreground">· {agree.length}</span>
+                    {t("diff.agree")} <span className="text-muted-foreground">· {agree.length}</span>
                   </summary>
                   <ul className="mt-5 space-y-4">{agree.map((r) => <DifferenceCard key={r.id} row={r} nameOf={nameOf} />)}</ul>
                 </details>
               )}
 
               <details className="text-sm">
-                <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Compare every perspective side by side</summary>
+                <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{t("diff.compare")}</summary>
                 <div className="mt-6"><DisagreementMatrix data={data} /></div>
               </details>
             </div>

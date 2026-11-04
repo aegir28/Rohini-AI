@@ -8,23 +8,24 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/medical/state
 import { buttonVariants } from "@/components/ui/button";
 import { useCases } from "@/features/case/hooks";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export default function CasesPage() {
   const cases = useCases();
   return (
     <>
       <PageHeader
-        title="Your cases"
+        title={t("cases.title")}
         actions={
           <Link href="/cases/new" className={cn(buttonVariants({ size: "lg" }), "rounded-2xl")}>
-            <Plus aria-hidden data-icon="inline-start" /> New case
+            <Plus aria-hidden data-icon="inline-start" /> {t("cases.new")}
           </Link>
         }
       />
       {cases.status === "loading" && <LoadingState rows={3} />}
       {cases.status === "error" && <ErrorState onRetry={cases.reload} />}
       {cases.data?.length === 0 && (
-        <EmptyState icon={FileText} title="No cases yet" body="Start a case to add your reports and get a clear summary." action={{ label: "Start a new case", href: "/cases/new" }} />
+        <EmptyState icon={FileText} title={t("cases.emptyTitle")} body={t("cases.emptyBody")} action={{ label: t("cases.start"), href: "/cases/new" }} />
       )}
       {cases.data && cases.data.length > 0 && (
         <div className="divide-y">{cases.data.map((c) => <CaseRow key={c.id} c={c} />)}</div>

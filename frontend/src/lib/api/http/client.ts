@@ -1,5 +1,6 @@
 import { ErrorEnvelopeSchema } from "@/domain/schemas";
 import { setConnection } from "@/lib/connectivity";
+import { t } from "@/i18n";
 
 export const API_PREFIX = "/api/v1";
 export const REQUEST_ID_HEADER = "X-Request-ID";
@@ -99,8 +100,8 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
-      if (timer?.signal.aborted) throw new ApiError(0, "TIMEOUT", "The service did not answer in time.", sentRequestId);
-      throw new ApiError(0, "NETWORK_ERROR", "We could not reach Rohini AI just now. Please check your connection and try again.", sentRequestId);
+      if (timer?.signal.aborted) throw new ApiError(0, "TIMEOUT", t("apimsg.timeout"), sentRequestId);
+      throw new ApiError(0, "NETWORK_ERROR", t("apimsg.unreachable"), sentRequestId);
     } finally {
       if (clock) clearTimeout(clock);
     }
@@ -114,14 +115,14 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
     try {
       payload = await response.json();
     } catch {
-      throw new ApiError(response.status, "UNEXPECTED_RESPONSE", "The service sent an unreadable response.", requestId);
+      throw new ApiError(response.status, "UNEXPECTED_RESPONSE", t("apimsg.unreadable"), requestId);
     }
     const envelope = ErrorEnvelopeSchema.safeParse(payload);
     if (envelope.success) {
       const { code, message, request_id, details } = envelope.data.error;
       throw new ApiError(response.status, code, message, request_id, details);
     }
-    throw new ApiError(response.status, "UNEXPECTED_RESPONSE", "The service sent an unexpected error.", requestId);
+    throw new ApiError(response.status, "UNEXPECTED_RESPONSE", t("apimsg.unexpected"), requestId);
   }
 
   const patience = patient === true ? {} : patient || null;
@@ -140,7 +141,7 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
     try {
       for (let attempt = 0; ; attempt++) {
         if (offline()) {
-          if (!safeToRepeat) throw new ApiError(0, "OFFLINE", "You are offline. Nothing was lost. Please try again when you are back online.", defaultRequestId());
+          if (!safeToRepeat) throw new ApiError(0, "OFFLINE", t("apimsg.offline"), defaultRequestId());
           waiting.add(me);
           setConnection("offline");
           await new Promise<void>((resolve) => {
@@ -148,7 +149,7 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
             const timer = setTimeout(done, 5000);
             window.addEventListener("online", done, { once: true });
           });
-          if (Date.now() - started >= totalMs) throw new ApiError(0, "OFFLINE", "You are offline. Nothing was lost. Please try again when you are back online.", defaultRequestId());
+          if (Date.now() - started >= totalMs) throw new ApiError(0, "OFFLINE", t("apimsg.offline"), defaultRequestId());
           continue;
         }
         let result: { response: Response; requestId: string } | undefined;
@@ -184,7 +185,7 @@ export function createHttpClient({ baseUrl, fetchImpl, newRequestId = defaultReq
       try {
         return await response.json();
       } catch {
-        throw new ApiError(response.status, "UNEXPECTED_RESPONSE", "The service sent an unreadable response.", requestId);
+        throw new ApiError(response.status, "UNEXPECTED_RESPONSE", t("apimsg.unreadable"), requestId);
       }
     },
     async requestBlob(method, path, options = {}) {

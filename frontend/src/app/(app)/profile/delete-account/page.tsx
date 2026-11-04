@@ -9,6 +9,7 @@ import { HistoryBack } from "@/components/layout/history-back";
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/features/auth/auth-context";
 import { api } from "@/lib/api";
+import { t } from "@/i18n";
 
 const WORD = "DELETE";
 
@@ -37,24 +38,24 @@ export default function DeleteAccountPage() {
   return (
     <div className="mx-auto max-w-lg space-y-8">
       <HistoryBack fallback="/profile" />
-      <PageHeader title="Delete my account" />
+      <PageHeader title={t("del.title")} />
 
       <section className="space-y-3">
-        <p>This removes your account and everything you stored in it:</p>
+        <p>{t("del.intro")}</p>
         <ul className="list-disc space-y-1 pl-5">
-          <li>your cases, reports and chat messages</li>
-          <li>the documents and photos you uploaded</li>
-          <li>your family members, notes and reports</li>
-          <li>your sign-in</li>
+          <li>{t("del.l1")}</li>
+          <li>{t("del.l2")}</li>
+          <li>{t("del.l3")}</li>
+          <li>{t("del.l4")}</li>
         </ul>
-        <p className="font-medium">This cannot be undone. We cannot bring any of it back.</p>
+        <p className="font-medium">{t("del.undone")}</p>
         <p className="text-sm text-muted-foreground">
-          Download any report you want to keep first. A record that a purchase was made may be kept without your name, for accounting.
+          {t("del.keep")}
         </p>
       </section>
 
       <section className="space-y-3">
-        <Label htmlFor="confirm-word">To go ahead, type {WORD} below.</Label>
+        <Label htmlFor="confirm-word">{t("del.type", { word: WORD })}</Label>
         <Input
           id="confirm-word"
           value={word}
@@ -67,15 +68,15 @@ export default function DeleteAccountPage() {
         />
         {failed && (
           <p role="alert" className="text-sm text-destructive">
-            We could not finish deleting your account. Nothing has been lost; please try again in a moment.
+            {t("del.failed")}
           </p>
         )}
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button variant="destructive" className="min-h-12" disabled={word !== WORD || busy} onClick={confirm}>
-            {busy ? "Deleting…" : "Delete my account"}
+            {busy ? "Deleting…" : t("del.title")}
           </Button>
           <Button variant="outline" className="min-h-12" disabled={busy} onClick={() => router.back()}>
-            Keep my account
+            {t("del.keepAccount")}
           </Button>
         </div>
       </section>

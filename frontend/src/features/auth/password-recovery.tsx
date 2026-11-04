@@ -9,6 +9,7 @@ import { MIN_NEW_PASSWORD_CHARS, validateNewPassword } from "@/lib/auth/credenti
 import { EmailCodeForm } from "./email-code-form";
 import { requestPasswordReset, updatePassword, verifyRecoveryCode } from "./password-auth";
 import { supabase } from "./supabase";
+import { t } from "@/i18n";
 
 type Step = "email" | "code" | "password" | "done";
 
@@ -61,8 +62,8 @@ export function PasswordRecoveryFlow({ onDone }: { onDone: () => void }) {
     return (
       <EmailCodeForm
         email={email.trim()}
-        heading="Check your email"
-        submitLabel="Continue"
+        heading={t("auth.checkEmail")}
+        submitLabel={t("auth.continue")}
         verify={async (code) => {
           const result = await verifyRecoveryCode(supabase(), email, code);
           if (result.ok) setStep("password");
@@ -78,42 +79,42 @@ export function PasswordRecoveryFlow({ onDone }: { onDone: () => void }) {
 
   if (step === "password") {
     return (
-      <form onSubmit={choosePassword} noValidate aria-label="Choose a new password" className="space-y-4 text-left">
+      <form onSubmit={choosePassword} noValidate aria-label={t("auth.newPasswordAria")} className="space-y-4 text-left">
         {[
-          { id: passwordId, label: "New password", value: password, set: setPassword },
-          { id: confirmId, label: "Type it again", value: confirm, set: setConfirm },
+          { id: passwordId, label: t("auth.newPassword"), value: password, set: setPassword },
+          { id: confirmId, label: t("auth.typeAgain"), value: confirm, set: setConfirm },
         ].map((field) => (
           <div key={field.id} className="space-y-2">
             <Label htmlFor={field.id}>{field.label}</Label>
             <div className="relative">
               <Input id={field.id} type={reveal ? "text" : "password"} value={field.value} onChange={(event) => field.set(event.target.value)} autoComplete="new-password" className="h-12 rounded-xl bg-card px-4 pr-12 text-base" />
-              <button type="button" onClick={() => setReveal((value) => !value)} aria-pressed={reveal} aria-label={reveal ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              <button type="button" onClick={() => setReveal((value) => !value)} aria-pressed={reveal} aria-label={reveal ? t("auth.hidePw") : t("auth.showPw")} className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring">
                 {reveal ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
               </button>
             </div>
           </div>
         ))}
-        <p className="text-sm text-muted-foreground">At least {MIN_NEW_PASSWORD_CHARS} characters. A passphrase works well.</p>
+        <p className="text-sm text-muted-foreground">{t("auth.atLeast", { n: MIN_NEW_PASSWORD_CHARS })}</p>
         {message && <p role="alert" className="rounded-xl bg-urgent-soft px-4 py-3 text-sm font-medium">{message}</p>}
         <Button type="submit" size="lg" className="h-14 w-full rounded-2xl text-base" disabled={busy}>
-          {busy ? "Saving…" : "Set new password"}
+          {busy ? t("auth.saving") : t("auth.setNew")}
         </Button>
       </form>
     );
   }
 
   if (step === "done") {
-    return <p role="status" className="w-full rounded-xl bg-secondary/60 px-4 py-3 font-medium">Password updated. Taking you to your space…</p>;
+    return <p role="status" className="w-full rounded-xl bg-secondary/60 px-4 py-3 font-medium">{t("auth.passwordUpdated")}</p>;
   }
 
   return (
-    <form onSubmit={sendCode} noValidate className="space-y-4 text-left" aria-label="Reset your password">
+    <form onSubmit={sendCode} noValidate className="space-y-4 text-left" aria-label={t("auth.resetTitle")}>
       <div className="space-y-2">
-        <Label htmlFor={emailId}>Email</Label>
+        <Label htmlFor={emailId}>{t("auth.email")}</Label>
         <Input id={emailId} type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 rounded-xl bg-card px-4 text-base" />
       </div>
       <Button type="submit" size="lg" className="h-14 w-full rounded-2xl text-base" disabled={busy || !email.trim()}>
-        {busy ? "Sending…" : "Send me a code"}
+        {busy ? t("auth.sending") : t("auth.sendCode")}
       </Button>
     </form>
   );

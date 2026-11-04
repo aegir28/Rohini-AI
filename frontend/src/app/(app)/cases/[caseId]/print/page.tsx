@@ -10,6 +10,9 @@ import { api } from "@/lib/api";
 import type { AdminFullAnalysis } from "@/lib/api/types";
 import { IS_APP, caseHref, useCaseId } from "@/lib/case-routes";
 import { nativePrint } from "@/lib/app/print";
+import { useUiLang } from "@/features/family/language";
+import { ta } from "@/i18n/app-text";
+import { t } from "@/i18n";
 
 /**
  * The printable page behind "Download report": the simple view on the light theme. It logs the download (case, version,
@@ -18,6 +21,7 @@ import { nativePrint } from "@/lib/app/print";
  */
 export default function PrintPage() {
   const caseId = useCaseId();
+  const uiLang = useUiLang();
   const params = useSearchParams();
   const wantFull = params.get("full") === "1";
   const pickedRun = params.get("run");
@@ -56,18 +60,18 @@ export default function PrintPage() {
   }, [ready, caseId, current?.runId, current?.version, wantFull, full, openPrintDialog]);
 
   if (!report || report.blocked) return <LoadingState rows={3} />;
-  const name = meta.data?.title || meta.data?.code || "Your case";
+  const name = meta.data?.title || meta.data?.code || t("cards.yourCase");
   return (
     <>
       <div className="no-print mb-4 space-y-3">
-        <p className="text-sm text-muted-foreground">Choose “Save as PDF” in the print window. {fullError && "The full analysis is not available for this account."}</p>
+        <p className="text-sm text-muted-foreground">{ta("print.choose", {}, uiLang)} {fullError && t("print.fullNA")}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={openPrintDialog} data-testid="print-again" className="inline-flex min-h-12 items-center rounded-full border border-border-strong bg-card px-5 text-base font-medium hover:bg-card-raised focus-visible:outline-2 focus-visible:outline-ring">
-            Save or share as PDF
+            {t("print.saveShare")}
           </button>
           {IS_APP && (
             <Link href={caseHref(caseId, "/report")} className="inline-flex min-h-12 items-center rounded-full border px-5 text-base font-medium hover:bg-card-raised">
-              Back to the report
+              {t("print.back")}
             </Link>
           )}
         </div>

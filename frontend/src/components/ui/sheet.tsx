@@ -7,6 +7,7 @@ import { useOverlayBack } from "@/lib/overlay-stack"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { t } from "@/i18n";
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   // The phone's Back button closes an open sheet before it leaves the screen.
@@ -76,7 +77,7 @@ function SheetContent({
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t("common.close")}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

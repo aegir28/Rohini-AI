@@ -457,7 +457,7 @@ class PostgresOrchestrationStore:
         )
 
     async def _run_where(self, where: str, params: dict[str, Any]) -> RunRecord | None:
-        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+        async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
             row = (
                 (
                     await conn.execute(
@@ -509,28 +509,27 @@ class PostgresOrchestrationStore:
         note: str | None = None,
         error_code: str | None = None,
     ) -> None:
-        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+        # ONE statement (a data-modifying WITH), so the step and the run's progress are written in one round trip and
+        # atomically. A statement cannot see its own WITH changes, so the progress counts the OTHER steps that are
+        # finished and adds this step when its new status is a finished one.
+        async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
             await conn.execute(
                 text(
-                    "update public.workflow_steps set status = :s, note = :n, error_code = :e,"
+                    "with step as (update public.workflow_steps set status = :s, note = :n, error_code = :e,"
                     " started_at = coalesce(started_at, now()),"
                     " finished_at = case when :s in ('done', 'warning', 'failed', 'skipped') then now() else null end,"
                     " attempts = attempts + case when :s = 'running' then 1 else 0 end"
-                    " where run_id = :r and node = :node"
+                    " where run_id = :r and node = :node returning 1)"
+                    " update public.workflow_runs set progress = least(1, (select"
+                    " (count(*) filter (where status in ('done', 'warning', 'skipped') and node <> :node)"
+                    " + case when :s in ('done', 'warning', 'skipped') then 1 else 0 end)::numeric"
+                    " / greatest(count(*), 1) from public.workflow_steps where run_id = :r)) where id = :r"
                 ),
                 {"r": run_id, "node": stage_id, "s": status, "n": note, "e": error_code},
             )
-            await conn.execute(
-                text(
-                    "update public.workflow_runs set progress = least(1, (select count(*) filter"
-                    " (where status in ('done', 'warning', 'skipped'))::numeric / greatest(count(*), 1)"
-                    " from public.workflow_steps where run_id = :r)) where id = :r"
-                ),
-                {"r": run_id},
-            )
 
     async def step_statuses(self, run_id: uuid.UUID) -> dict[str, tuple[str, str | None, str | None]]:
-        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+        async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
             rows = (
                 await conn.execute(
                     text(
@@ -588,7 +587,7 @@ class PostgresOrchestrationStore:
         return _artifact(row), inserted is not None
 
     async def get_artifact(self, run_id: uuid.UUID, kind: str, key: str = "-") -> Artifact | None:
-        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+        async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
             row = (
                 (
                     await conn.execute(
@@ -605,7 +604,7 @@ class PostgresOrchestrationStore:
         return _artifact(row) if row else None
 
     async def list_artifacts(self, run_id: uuid.UUID, kind: str) -> list[Artifact]:
-        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+        async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
             rows = (
                 (
                     await conn.execute(

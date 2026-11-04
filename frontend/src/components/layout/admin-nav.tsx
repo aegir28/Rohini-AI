@@ -1,16 +1,17 @@
 import Link from "next/link";
+import { t } from "@/i18n";
 
-const LINKS = [
-  { href: "/admin/errors", label: "Errors" },
-  { href: "/admin/accuracy", label: "Accuracy" },
-  { href: "/admin/clinical-review", label: "Clinical review" },
+const links = () => [
+  { href: "/admin/errors", label: t("admin.errors") },
+  { href: "/admin/accuracy", label: t("admin.accuracy") },
+  { href: "/admin/clinical-review", label: t("admin.clinicalReview") },
 ];
 
 /** The administrator's pages, one line (administrators only: each page checks this itself). */
 export function AdminNav({ current }: { current: string }) {
   return (
-    <nav aria-label="Administrator pages" className="flex flex-wrap gap-3 text-sm">
-      {LINKS.map((l) =>
+    <nav aria-label={t("admin.pages")} className="flex flex-wrap gap-3 text-sm">
+      {links().map((l) =>
         l.href === current ? (
           <span key={l.href} aria-current="page" className="font-medium">{l.label}</span>
         ) : (

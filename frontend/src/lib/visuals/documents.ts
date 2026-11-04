@@ -1,4 +1,5 @@
 import type { DocumentItem } from "@/domain/types";
+import { tr } from "@/i18n";
 
 /**
  * What the app can truthfully say about each uploaded file. The API reports four states; finer states
@@ -49,8 +50,8 @@ export function buildDocumentRows(docs: readonly DocumentItem[]): DocumentRow[] 
       id: d.id,
       name: d.name,
       outcome,
-      label: COPY[outcome].label,
-      explanation: d.note ? `${COPY[outcome].explanation} ${d.note}` : COPY[outcome].explanation,
+      label: tr(COPY[outcome].label),
+      explanation: d.note ? `${tr(COPY[outcome].explanation)} ${d.note}` : tr(COPY[outcome].explanation),
       pages: d.pages,
     };
   });

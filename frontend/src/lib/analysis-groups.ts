@@ -1,4 +1,5 @@
 import type { AnalysisRun, StepStatus } from "@/domain/types";
+import { tr } from "@/i18n";
 
 /**
  * The standard analysis has 14 internal steps (other workflows may have fewer). A patient sees five calm stages.
@@ -32,6 +33,6 @@ export function groupRun(run: AnalysisRun): AnalysisGroup[] {
     else if (has("running") || has("pending")) status = "running";
     else status = has("warning") ? "warning" : "done";
 
-    return { key: g.key, title: g.title, status, note: steps.find((s) => s.note && (s.status === "warning" || s.status === "failed"))?.note };
+    return { key: g.key, title: tr(g.title), status, note: steps.find((s) => s.note && (s.status === "warning" || s.status === "failed"))?.note };
   });
 }

@@ -9,6 +9,7 @@ import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } 
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { cn } from "@/lib/utils";
+import { t, tr } from "@/i18n";
 
 interface ComposerProps {
   value: string;
@@ -94,7 +95,7 @@ export function Composer({
               >
                 <FileKindIcon name={f.name} mimeType={f.type} size="sm" />
                 <span className="truncate">{f.name}</span>
-                {fileKind(f.name, f.type) === "photo" && <span className="shrink-0 text-xs font-medium text-photo">Photo</span>}
+                {fileKind(f.name, f.type) === "photo" && <span className="shrink-0 text-xs font-medium text-photo">{t("composer.photo")}</span>}
                 {onRemoveFile && (
                   <button
                     type="button"
@@ -128,7 +129,7 @@ export function Composer({
           }}
           className="block max-h-52 min-h-12 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground disabled:opacity-60"
         />
-        <p id={ids.hint} className="sr-only">Press Enter to send. Press Shift and Enter for a new line.</p>
+        <p id={ids.hint} className="sr-only">{t("composer.enterHint")}</p>
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           {onFiles ? (
             <div className="flex items-center gap-1">
@@ -154,7 +155,7 @@ export function Composer({
                 type="button"
                 disabled={disabled || busy}
                 onClick={() => picker.current?.click()}
-                aria-label={`Attach reports or medical photos. ${ACCEPT_HINT}, up to ${MAX_FILE_MB} MB each`}
+                aria-label={t("upl.attachAria", { hint: tr(ACCEPT_HINT), mb: MAX_FILE_MB })}
                 className="inline-flex h-12 items-center gap-2 rounded-full px-3 text-base font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
               >
                 <Paperclip aria-hidden className="size-5" />

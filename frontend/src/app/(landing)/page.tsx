@@ -3,11 +3,12 @@ import { CTA_HREF, CTA_LABEL, HEADLINE, SUBLINE } from "@/components/landing/con
 import { LogoMark } from "@/components/layout/logo";
 import { WakeBackend } from "@/components/layout/wake-backend";
 import { BRAND } from "@/config/brand";
+import { t } from "@/i18n";
 
-const STEPS = [
-  { title: "Tell us what you need", body: "A few simple questions about what you want to understand." },
-  { title: "Add your reports", body: "Upload what you have: reports, scans, prescriptions." },
-  { title: "Get a clear summary", body: "A plain-language report, and the questions worth asking your doctor." },
+const steps = () => [
+  { title: t("land.s1"), body: t("land.s1b") },
+  { title: t("upload.title"), body: t("land.s2b") },
+  { title: t("land.s3"), body: t("land.s3b") },
 ];
 
 /** The phone app's first screen: everything fits without moving. The longer story lives in "How it works" under Settings. */
@@ -20,10 +21,10 @@ function AppWelcome() {
       <p className="max-w-sm text-base text-[#b8b5a8]">{SUBLINE}</p>
       <div className="w-full max-w-sm space-y-3">
         <Link href={CTA_HREF} className="block w-full rounded-xl bg-[#faf9f5] px-5 py-3.5 text-base font-medium text-[#1f1e1d]">{CTA_LABEL}</Link>
-        <Link href="/login" className="block w-full rounded-xl border border-white/10 bg-white/5 px-5 py-3.5 text-base">Sign in</Link>
+        <Link href="/login" className="block w-full rounded-xl border border-white/10 bg-white/5 px-5 py-3.5 text-base">{t("nav.signIn")}</Link>
       </div>
       <p className="max-w-xs text-xs text-[#b8b5a8]">
-        Here to help you prepare. Not to replace your doctor. In an emergency call 112 or 108.
+        {t("land.top")}
       </p>
     </section>
   );
@@ -50,17 +51,17 @@ export default function LandingPage() {
             href="/login"
             className="mt-3 block w-full rounded-xl border border-white/10 bg-white/5 px-5 py-3.5 text-base transition-colors hover:bg-white/10"
           >
-            Sign in
+            {t("nav.signIn")}
           </Link>
-          <p className="mt-4 text-sm text-[#b8b5a8]">Your first review is free.</p>
+          <p className="mt-4 text-sm text-[#b8b5a8]">{t("land.free")}</p>
         </div>
       </section>
 
       <section id="how-it-works" className="border-t border-white/10">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <h2 className="mb-12 max-w-xl font-serif text-3xl font-normal sm:text-4xl">Simple on the surface. Careful underneath.</h2>
+          <h2 className="mb-12 max-w-xl font-serif text-3xl font-normal sm:text-4xl">{t("land.simple")}</h2>
           <ol className="grid gap-10 sm:grid-cols-3">
-            {STEPS.map((s, i) => (
+            {steps().map((s, i) => (
               <li key={s.title} className="space-y-2">
                 <p className="tabular font-serif text-4xl text-[#d97757]">{i + 1}</p>
                 <h3 className="text-xl">{s.title}</h3>
@@ -69,21 +70,19 @@ export default function LandingPage() {
             ))}
           </ol>
           <p className="mt-12 max-w-xl text-[#b8b5a8]">
-            51 specialist doctors review your case. One senior doctor brings it all together.
+            {t("land.51")}
           </p>
         </div>
       </section>
 
       <section id="safety" className="border-t border-white/10">
         <div className="mx-auto max-w-3xl space-y-6 px-5 py-20 text-center sm:px-8">
-          <h2 className="font-serif text-3xl font-normal sm:text-4xl">Here to help you prepare. Not to replace your doctor.</h2>
+          <h2 className="font-serif text-3xl font-normal sm:text-4xl">{t("land.help")}</h2>
           <p className="text-lg text-[#b8b5a8]">
-            {BRAND.name} doesn’t diagnose, prescribe, or tell you what to do. It shows you where things are clear, where they’re uncertain,
-            and where they differ, so you can ask better questions.
+            {BRAND.name} {t("land.doesnt")}
           </p>
           <p className="text-[#b8b5a8]">
-            If you ever have urgent symptoms, such as chest pain right now or trouble breathing, please call 112 or 108 or go to the nearest
-            emergency department. Don’t wait for an online tool.
+            {t("land.urgent")}
           </p>
         </div>
       </section>

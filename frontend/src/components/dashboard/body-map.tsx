@@ -4,6 +4,7 @@ import type { VizSpec } from "@/domain/case-report";
 import { useDashboard } from "./filter";
 import { usePalette } from "./palette";
 import { Body, parseData } from "./viz-data";
+import { t } from "@/i18n";
 
 /* A simple front-view figure. The person's right is on the left of the picture, as on a chart. Each region is a
    shape that fills when the records mention it; every named region is also listed in words, and a click filters the
@@ -47,7 +48,7 @@ export function BodyMap({ spec }: { spec: VizSpec }) {
         className: "cursor-pointer transition-opacity hover:opacity-100",
         onClick: () => select(label, a.entity_ids),
         role: "button" as const,
-        "aria-label": `Show what the records say about the ${label}`,
+        "aria-label": t("bodymap.aria", { label }),
       };
       if (def.c) {
         const [cx, cy, r] = def.c;

@@ -9,17 +9,17 @@ import { api, ApiError } from "@/lib/api";
 import type { ReanalysisMode } from "@/lib/api/types";
 import { afterStart } from "@/features/credits/hooks";
 import { caseHref } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 const MAX_NOTE = 1000;
-const FRIENDLY = "We couldn't start the new review just now. Please try again in a moment.";
 
 /** Plain words for a failed start. A request the server could not read is never shown as a technical message. */
 export function friendlyReanalysisMessage(e: unknown): string {
   if (e instanceof ApiError) {
-    if (/expected format|validation/i.test(`${e.code ?? ""} ${e.message}`)) return FRIENDLY;
+    if (/expected format|validation/i.test(`${e.code ?? ""} ${e.message}`)) return t("reanalyse.failed");
     if (e.message && e.message.length < 140) return e.message;
   }
-  return FRIENDLY;
+  return t("reanalyse.failed");
 }
 
 /** The dialog behind "Re-analyse": an optional note, a quick or full choice, then the same review animation as a normal run. */
@@ -51,27 +51,27 @@ export function ReanalyseDialog({ caseId, open, onOpenChange }: { caseId: string
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="reanalyse-dialog">
         <DialogHeader>
-          <DialogTitle>Re-analyse this case</DialogTitle>
-          <DialogDescription>Your earlier report is kept. The new one uses the latest checks.</DialogDescription>
+          <DialogTitle>{t("reanalyse.title")}</DialogTitle>
+          <DialogDescription>{t("reanalyse.note")}</DialogDescription>
         </DialogHeader>
         <label className="grid gap-1.5 text-sm">
-          <span>Anything new to tell us? (optional)</span>
+          <span>{t("reanalyse.anything")}</span>
           <textarea
             value={note}
             maxLength={MAX_NOTE}
             onChange={(e) => setNote(e.target.value)}
             rows={4}
             className="rounded-xl border bg-background p-3 text-sm"
-            placeholder="For example: the fever has now gone, or I started a new medicine."
+            placeholder={t("reanalyse.example")}
           />
           <span className="text-xs text-muted-foreground">{note.length}/{MAX_NOTE}</span>
         </label>
         <fieldset className="grid gap-1.5 text-sm">
-          <legend className="mb-1">How thorough?</legend>
+          <legend className="mb-1">{t("reanalyse.thorough")}</legend>
           {([
             ["auto", "Automatic (recommended)"],
-            ["quick", "Quick: reuse what was already read"],
-            ["full", "Full: read every document again"],
+            ["quick", t("reanalyse.quick")],
+            ["full", t("reanalyse.full")],
           ] as const).map(([v, label]) => (
             <label key={v} className="flex items-center gap-2">
               <input type="radio" name="reanalysis-mode" checked={mode === v} onChange={() => setMode(v)} />
@@ -91,7 +91,7 @@ export function ReanalyseButton({ caseId }: { caseId: string }) {
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)} data-testid="reanalyse-button" className="no-print">
-        <RefreshCw aria-hidden data-icon="inline-start" /> Re-analyse
+        <RefreshCw aria-hidden data-icon="inline-start" /> {t("reanalyse.go")}
       </Button>
       <ReanalyseDialog caseId={caseId} open={open} onOpenChange={setOpen} />
     </>

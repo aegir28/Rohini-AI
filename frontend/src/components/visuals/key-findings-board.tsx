@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, HelpCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
 import type { FindingRow, KeyFindingsModel } from "@/lib/visuals/key-findings";
+import { t } from "@/i18n";
 
 function Group({ title, hint, icon, rows, testId }: { title: string; hint: string; icon: ReactNode; rows: FindingRow[]; testId: string }) {
   if (!rows.length) return null;
@@ -16,7 +17,7 @@ function Group({ title, hint, icon, rows, testId }: { title: string; hint: strin
         {rows.map((r) => (
           <li key={r.id} className="rounded-xl border bg-card p-3 text-sm">
             <p>
-              {r.level && <span className="mr-2 rounded-full border px-2 py-0.5 text-xs">{r.level === "high" ? "Higher priority" : "Medium priority"}</span>}
+              {r.level && <span className="mr-2 rounded-full border px-2 py-0.5 text-xs">{r.level === "high" ? t("kfb.high") : t("kfb.medium")}</span>}
               {r.text}
             </p>
             {r.why && <p className="mt-1 text-muted-foreground">{r.why}</p>}
@@ -45,22 +46,22 @@ export function KeyFindingsBoard({ model, onRetry, retryBusy }: { model: KeyFind
           data-testid="review-completion"
           className={incomplete ? "rounded-xl border border-watch/50 bg-uncertain-soft p-3 text-sm text-foreground" : "text-sm text-muted-foreground"}
         >
-          {reviews.completed} of {reviews.asked} specialist reviews completed.
-          {incomplete && reviews.incomplete.length > 0 ? ` Not completed: ${reviews.incomplete.join(", ")}. They are not counted as reviews.` : ""}
+          {t("kfb.completedN", { c: reviews.completed, a: reviews.asked })}
+          {incomplete && reviews.incomplete.length > 0 ? t("kfb.notCompleted", { list: reviews.incomplete.join(", ") }) : ""}
           {incomplete && onRetry && (
             <>
               {" "}
               <button type="button" onClick={onRetry} disabled={retryBusy} className="font-medium underline underline-offset-4 disabled:opacity-60">
-                {retryBusy ? "Starting…" : "Run the review again"}
+                {retryBusy ? t("kfb.starting") : t("kfb.rerun")}
               </button>
             </>
           )}
         </p>
       )}
       <div className="grid gap-5 md:grid-cols-3">
-        <Group title="Documented" hint="what your records say" icon={<CheckCircle2 aria-hidden className="size-4 text-primary" />} rows={documented} testId="findings-documented" />
-        <Group title="Needs attention" hint="and why" icon={<AlertTriangle aria-hidden className="size-4 text-watch" />} rows={attention} testId="findings-attention" />
-        <Group title="Still unclear" hint="what could change the picture" icon={<HelpCircle aria-hidden className="size-4 text-muted-foreground" />} rows={unclear} testId="findings-unclear" />
+        <Group title={t("kfb.documented")} hint={t("kfb.documentedHint")} icon={<CheckCircle2 aria-hidden className="size-4 text-primary" />} rows={documented} testId="findings-documented" />
+        <Group title={t("kfb.attention")} hint={t("kfb.attentionHint")} icon={<AlertTriangle aria-hidden className="size-4 text-watch" />} rows={attention} testId="findings-attention" />
+        <Group title={t("kfb.unclear")} hint={t("kfb.unclearHint")} icon={<HelpCircle aria-hidden className="size-4 text-muted-foreground" />} rows={unclear} testId="findings-unclear" />
       </div>
     </div>
   );

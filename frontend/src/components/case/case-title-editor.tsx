@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { MAX_TITLE_CHARS } from "@/lib/case-title";
 import { caseTitle } from "./case-row";
+import { t } from "@/i18n";
 
 /**
  * The case's visible name with a small rename control. Only the name changes: the case id, link and everything
@@ -44,7 +45,7 @@ export function CaseTitleEditor({ c, className }: { c: Pick<CaseSummary, "id" | 
     return (
       <div className="flex min-w-0 items-center gap-2">
         <h1 className={cn("truncate", className)}>{caseTitle(c)}</h1>
-        <Button type="button" variant="ghost" size="icon" aria-label="Rename this case" onClick={start} className="no-print shrink-0">
+        <Button type="button" variant="ghost" size="icon" aria-label={t("case.rename")} onClick={start} className="no-print shrink-0">
           <Pencil aria-hidden className="size-4" />
         </Button>
       </div>
@@ -58,13 +59,13 @@ export function CaseTitleEditor({ c, className }: { c: Pick<CaseSummary, "id" | 
         void save();
       }}
     >
-      <label className="block text-sm text-muted-foreground" htmlFor={`case-name-${c.id}`}>Case name</label>
+      <label className="block text-sm text-muted-foreground" htmlFor={`case-name-${c.id}`}>{t("case.name")}</label>
       <div className="flex flex-wrap items-center gap-2">
         <Input id={`case-name-${c.id}`} value={value} maxLength={MAX_TITLE_CHARS} autoFocus onChange={(e) => setValue(e.target.value)} className="max-w-md" />
-        <Button type="submit" disabled={busy || !value.trim()}>Save</Button>
-        <Button type="button" variant="ghost" disabled={busy} onClick={() => setEditing(false)}>Cancel</Button>
+        <Button type="submit" disabled={busy || !value.trim()}>{t("common.save")}</Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={() => setEditing(false)}>{t("common.cancel")}</Button>
       </div>
-      {failed && <p role="alert" className="text-sm text-urgent">We couldn’t save the new name. Please try again.</p>}
+      {failed && <p role="alert" className="text-sm text-urgent">{t("case.renameFailed")}</p>}
     </form>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { t as tt } from "@/i18n";
 
 /**
  * The wait for a review. A soft heartbeat line crosses the screen, turns into chart bars, the bars become dashboard
@@ -66,7 +67,7 @@ export function ReviewAnimation({ ready = false }: { ready?: boolean }) {
       </div>
       <p role="status" className="flex items-center gap-2 text-muted-foreground">
         <motion.span aria-hidden className="size-2 rounded-full bg-[#2ec4b6]" animate={reduced ? undefined : { opacity: [0.35, 1, 0.35], scale: [0.9, 1.15, 0.9] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} />
-        Preparing your review…
+        {tt("anim.preparing")}
       </p>
     </div>
   );

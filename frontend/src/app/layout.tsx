@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Newsreader, Noto_Sans_Devanagari } from "next/font/google";
+import { Instrument_Sans, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import { BRAND } from "@/config/brand";
 import { appContentSecurityPolicy } from "@/config/csp";
 import { AuthProvider } from "@/features/auth/auth-context";
@@ -7,12 +8,14 @@ import { ConnectionBanner } from "@/components/layout/connection-banner";
 import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
 import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import { t } from "@/i18n";
+import { LocaleBoundary } from "@/i18n/locale-boundary";
 import "./globals.css";
 
 // Instrument Sans for everything, Newsreader 400 for greetings and report titles only, Noto Sans Devanagari for Hindi.
 const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"], weight: ["400", "500", "600"] });
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], weight: ["400"] });
-const devanagari = Noto_Sans_Devanagari({ variable: "--font-devanagari", subsets: ["devanagari"], weight: ["400", "500"] });
+// Self-hosted (OFL): Turbopack cannot resolve a multi-subset next/font/google family, and this also works offline in the phone app.
+const devanagari = localFont({ src: "./fonts/NotoSansDevanagari-var.woff2", variable: "--font-devanagari", weight: "400 500", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} — second-opinion preparation`, template: `%s · ${BRAND.name}` },
@@ -54,9 +57,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <div className="app-scroll">
           <AuthProvider>
-            <ConnectionBanner />
-            {children}
-            <DisclaimerBar />
+            <LocaleBoundary>
+              <ConnectionBanner />
+              {children}
+              <DisclaimerBar />
+            </LocaleBoundary>
           </AuthProvider>
         </div>
       </body>

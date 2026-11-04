@@ -6,6 +6,7 @@ import { QuestionList } from "@/components/medical/question-list";
 import { useQuestions, useReport } from "@/features/case/hooks";
 import { api } from "@/lib/api";
 import { useCaseId } from "@/lib/case-routes";
+import { t } from "@/i18n";
 
 export default function QuestionsPage() {
   const caseId = useCaseId();
@@ -16,15 +17,15 @@ export default function QuestionsPage() {
 
   return (
     <>
-      <PageIntro title="Questions to take to your doctor">
-        Made from your own reports: the gaps, the unclear parts and the treatment you were offered. Bring them to your visit and mark them off as you go.
+      <PageIntro title={t("questions.title")}>
+        {t("questions.intro")}
       </PageIntro>
       <ResultsGate query={q} caseId={caseId}>
         {(questions) => {
           const answered = questions.filter((x) => x.status === "answered").length;
           return (
             <div className="space-y-6">
-              <p className="text-muted-foreground" aria-live="polite">{answered} of {questions.length} answered</p>
+              <p className="text-muted-foreground" aria-live="polite">{t("questions.progress", { a: answered, n: questions.length })}</p>
               <QuestionList questions={questions} onChange={(id, patch) => void api.updateQuestion(caseId, id, patch)} secondOpinionBrief={brief ? { text: brief.text, evidenceIds: brief.evidenceIds } : undefined} />
             </div>
           );

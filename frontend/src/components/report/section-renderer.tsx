@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import Link from "next/link";
 import type { ReportItem, ReportSection, ReportSectionType } from "@/domain/types";
-import { tk } from "@/i18n";
+import { tk, t as tt } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { SecondOpinionBrief } from "@/components/medical/second-opinion-brief";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
@@ -103,25 +103,25 @@ const MedicinesSection: FC<{ section: ReportSection }> = ({ section }) => (
           <li key={m.id} className="space-y-2 rounded-2xl border p-4" data-testid="medicine-card">
             <p className="font-heading text-lg">{m.text.replace(/\.$/, "")}</p>
             <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
-              <Field label="Dose" value={m.meta?.dose} />
-              <Field label="How often" value={m.meta?.frequency} />
-              <Field label="How long" value={m.meta?.duration} />
-              <Field label="Documented reason" value={m.meta?.reason} tone={m.meta?.reason_documented === "no" ? "warn" : undefined} />
+              <Field label={tt("sr.dose")} value={m.meta?.dose} />
+              <Field label={tt("sr.often")} value={m.meta?.frequency} />
+              <Field label={tt("sr.long")} value={m.meta?.duration} />
+              <Field label={tt("sr.reason")} value={m.meta?.reason} tone={m.meta?.reason_documented === "no" ? "warn" : undefined} />
             </div>
-            <Field label="Response so far" value={m.meta?.response} tone={m.meta?.response_code === "safety_concern" ? "warn" : undefined} />
-            <Field label="What this is based on" value={m.meta?.response_basis} />
-            <Field label="Limit" value={m.meta?.response_limit} tone="warn" />
-            <Field label="Related results" value={m.meta?.related_results} />
-            <Field label="Missing" value={m.meta?.missing} tone="warn" />
-            <Field label="Points raised by the reviews" value={m.meta?.points_raised} />
-            <Field label="Note" value={m.meta?.note} />
-            {m.meta?.quote && <p className="text-xs italic text-muted-foreground">Your record says: “{m.meta.quote}”</p>}
+            <Field label={tt("sr.response")} value={m.meta?.response} tone={m.meta?.response_code === "safety_concern" ? "warn" : undefined} />
+            <Field label={tt("sr.basedOn")} value={m.meta?.response_basis} />
+            <Field label={tt("sr.limit")} value={m.meta?.response_limit} tone="warn" />
+            <Field label={tt("sr.related")} value={m.meta?.related_results} />
+            <Field label={tt("sr.missing")} value={m.meta?.missing} tone="warn" />
+            <Field label={tt("sr.points")} value={m.meta?.points_raised} />
+            <Field label={tt("sr.note")} value={m.meta?.note} />
+            {m.meta?.quote && <p className="text-xs italic text-muted-foreground">{tt("sr.recordSays")}{m.meta.quote}”</p>}
             <Sources item={m} />
           </li>
         ),
       )}
     </ul>
-    <p className="text-sm text-muted-foreground">This is only what your records list. Please don’t start, stop or change any medicine on your own. Your prescriber decides.</p>
+    <p className="text-sm text-muted-foreground">{tt("sr.medNote")}</p>
   </div>
 );
 
@@ -133,10 +133,10 @@ const TestsSection: FC<{ section: ReportSection }> = ({ section }) => (
       ) : (
         <li key={t.id} className="space-y-1.5 rounded-2xl border p-4" data-testid="test-card">
           <p className="font-heading text-lg">{t.text.replace(/\.$/, "")}</p>
-          <Field label="Why it is done" value={t.meta?.why} />
-          <Field label="How it relates to your treatment" value={t.meta?.relation} />
-          <Field label="Date" value={t.meta?.date} />
-          <Field label="Marked in the document" value={t.meta?.marked} tone="warn" />
+          <Field label={tt("sr.whyDone")} value={t.meta?.why} />
+          <Field label={tt("sr.relates")} value={t.meta?.relation} />
+          <Field label={tt("sr.date")} value={t.meta?.date} />
+          <Field label={tt("sr.marked")} value={t.meta?.marked} tone="warn" />
           <Sources item={t} />
         </li>
       ),
@@ -153,14 +153,14 @@ const MissingSection: FC<{ section: ReportSection }> = ({ section }) => (
         <li key={g.id} className={cn("space-y-1.5 rounded-2xl border p-4", flagSurface.missing)} data-testid="missing-card">
           {imageRole(g) === "image_gap" && (
             <p className="flex items-center gap-2 text-xs font-medium text-photo">
-              {imageIdsIn(g.text)[0] && <ImageIdChip id={imageIdsIn(g.text)[0]} />} About a photo you uploaded
+              {imageIdsIn(g.text)[0] && <ImageIdChip id={imageIdsIn(g.text)[0]} />} {tt("sr.photo")}
             </p>
           )}
           <p className="font-medium"><ImageText text={g.text} /></p>
-          <Field label="Why it matters" value={g.meta?.why} />
-          <Field label="What it could affect" value={g.meta?.decision} />
-          <Field label="Ask your doctor" value={g.meta?.question} />
-          <Field label="Raised by" value={g.meta?.raised_by} />
+          <Field label={tt("sr.matters")} value={g.meta?.why} />
+          <Field label={tt("sr.affect")} value={g.meta?.decision} />
+          <Field label={tt("sr.askDoctor")} value={g.meta?.question} />
+          <Field label={tt("sr.raisedBy")} value={g.meta?.raised_by} />
           <Sources item={g} />
         </li>
       ),
@@ -170,15 +170,15 @@ const MissingSection: FC<{ section: ReportSection }> = ({ section }) => (
 
 const SpecialistsSection: FC<{ section: ReportSection }> = ({ section }) => (
   <div className="space-y-4">
-    <p className="text-muted-foreground">Several medical perspectives looked at your case separately. We show what they found and how many finished, not a paragraph for each one.</p>
+    <p className="text-muted-foreground">{tt("sr.perspectives")}</p>
     <ul className="space-y-4">
       {section.items.map((it, i) => (
         <li key={it.id ?? i} className="space-y-1">
           <Sentence item={it} />
-          <Field label="Raised by" value={it.meta?.by} />
+          <Field label={tt("sr.raisedBy")} value={it.meta?.by} />
           {it.meta?.names && (
             <details className="text-sm">
-              <summary className="cursor-pointer text-primary">Which perspectives</summary>
+              <summary className="cursor-pointer text-primary">{tt("sr.whichPersp")}</summary>
               <p className="mt-1 text-muted-foreground">{it.meta.names}</p>
             </details>
           )}
@@ -197,12 +197,12 @@ const PrioritiesSection: FC<{ section: ReportSection }> = ({ section }) => (
       if (!items.length) return null;
       return (
         <div key={level} className="space-y-3">
-          <h4 className="font-heading text-lg">{PRIORITY_LABEL[level]} priority</h4>
+          <h4 className="font-heading text-lg">{PRIORITY_LABEL[level]} {tt("sr.priority")}</h4>
           <ul className="space-y-4">
             {items.map((it) => (
               <li key={it.id} className="space-y-1">
                 <Sentence item={it} />
-                <Field label="Why" value={it.meta?.why} />
+                <Field label={tt("sr.why")} value={it.meta?.why} />
               </li>
             ))}
           </ul>
@@ -227,7 +227,7 @@ const QuestionsSection: FC<{ section: ReportSection }> = ({ section }) => {
               <p className="text-[1.05rem] leading-snug"><ImageText text={q.text} /></p>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span>{q.meta?.category}</span>
-                {q.evidenceIds.slice(0, 1).map((id) => <EvidenceChip key={id} itemId={id} label="Evidence" describes={q.text} />)}
+                {q.evidenceIds.slice(0, 1).map((id) => <EvidenceChip key={id} itemId={id} label={tt("sr.evidence")} describes={q.text} />)}
               </div>
             </div>
           </li>
@@ -255,7 +255,7 @@ const DisclaimerSection: FC<{ section: ReportSection }> = ({ section }) => (
       const image = renderImageItem(it);
       return image ? <div key={it.id ?? i}>{image}</div> : <p key={it.id ?? i} className="leading-relaxed"><ImageText text={it.text} /></p>;
     })}
-    <p className="text-sm text-muted-foreground">If you have urgent symptoms, call 112 or 108, or go to the nearest emergency department.</p>
+    <p className="text-sm text-muted-foreground">{tt("sr.urgent")}</p>
   </div>
 );
 
@@ -291,7 +291,7 @@ export function SectionRenderer({ section, caseId, heading = "full" }: { section
       <Renderer section={section} />
       {section.type === "questions" && (
         <Link href={caseHref(caseId, "/questions")} data-no-print className="no-print inline-block text-sm font-medium text-primary underline underline-offset-4">
-          Open the question tracker
+          {tt("sr.tracker")}
         </Link>
       )}
     </section>

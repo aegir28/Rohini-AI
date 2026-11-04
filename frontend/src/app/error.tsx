@@ -4,13 +4,14 @@ import Link from "next/link";
 import { ErrorState } from "@/components/medical/states";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main id="main" className="mx-auto max-w-xl space-y-4 px-4 py-16">
       <ErrorState onRetry={reset} />
       <div className="text-center">
-        <Link href="/home" className={cn(buttonVariants({ variant: "ghost" }))}>Go to home</Link>
+        <Link href="/home" className={cn(buttonVariants({ variant: "ghost" }))}>{t("error.goHome")}</Link>
       </div>
     </main>
   );

@@ -17,7 +17,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <ScrollHeader className="sticky top-8 z-30">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Logo />
-          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
+          <nav aria-label={t("nav.primary")} className="flex items-center gap-1 sm:gap-2">
             <ThemeSwitch />
             <Link href="/#how-it-works" className="hidden rounded-full px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block">
               {t("nav.howItWorks")}
@@ -34,7 +34,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </nav>
         </div>
         {/* The two page sections have no room in the top bar on a phone, so they get their own slim row. */}
-        <nav aria-label="On this page" className="flex justify-center gap-6 px-4 py-1.5 sm:hidden">
+        <nav aria-label={t("nav.onThisPage")} className="flex justify-center gap-6 px-4 py-1.5 sm:hidden">
           <Link href="/#how-it-works" className="rounded-lg px-2 py-1.5 text-sm font-medium text-foreground/80 hover:bg-secondary">
             {t("nav.howItWorks")}
           </Link>
@@ -50,7 +50,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             © {new Date().getFullYear()} {BRAND.name}.
           </p>
           <p className="max-w-md">{t("disclaimer.short")}</p>
-          <nav aria-label="Information" className="flex w-full flex-wrap gap-x-5 gap-y-2">
+          <nav aria-label={t("nav.information")} className="flex w-full flex-wrap gap-x-5 gap-y-2">
             {PUBLIC_PAGES.map((p) => (
               <Link key={p.slug} href={`/${p.slug}`} className="underline-offset-4 hover:underline">
                 {p.title}
