@@ -77,7 +77,7 @@ public class MainActivity extends BridgeActivity {
   }
 
   @Override
-  protected void onDestroy() {
+  public void onDestroy() {
     if (billing != null) billing.destroy();
     super.onDestroy();
   }
