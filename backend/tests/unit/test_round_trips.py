@@ -10,6 +10,7 @@ import asyncio
 from typing import Any
 
 import pytest
+from sqlalchemy import text
 
 from app.db.database import Database, SystemOperation, SystemPathUnavailableError
 
@@ -67,7 +68,7 @@ async def test_a_single_statement_call_has_no_transaction_around_it() -> None:
     engine = FakeEngine()
     db = Database(engine=object(), system_engine=engine)  # type: ignore[arg-type]
     async with db.system_statement(SystemOperation.ORCHESTRATION) as conn:
-        await conn.execute("select 1")  # type: ignore[arg-type]
+        await conn.execute(text("select 1"))
     assert "BEGIN" not in engine.log and "COMMIT" not in engine.log
     assert "options:AUTOCOMMIT" in engine.log
 
