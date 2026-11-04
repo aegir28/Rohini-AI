@@ -14,11 +14,14 @@ from app.schemas.credits import (
     AdminBalance,
     AdminGrant,
     ConfirmPayment,
+    ConfirmPlayPurchase,
     CreditsSummary,
     NewOrder,
     OrderOut,
     Paid,
+    PlayConfirmed,
     SignupCredits,
+    VoidedCheck,
 )
 from app.schemas.errors import ErrorCode
 
@@ -62,6 +65,34 @@ async def create_order(body: NewOrder, user: CurrentUserDep, credits: CreditServ
 )
 async def confirm(body: ConfirmPayment, user: CurrentUserDep, credits: CreditServiceDep) -> Paid:
     return await credits.confirm(user, body)
+
+
+@router.post(
+    "/credits/play/confirm",
+    response_model=PlayConfirmed,
+    operation_id="confirmPlayPurchase",
+    summary="Confirm a Google Play purchase (Google is asked; reports are added once per purchase)",
+    responses=_AUTH
+    | {400: {"description": "The purchase could not be confirmed."}, 503: {"description": "Not available."}},
+)
+async def confirm_play(
+    body: ConfirmPlayPurchase, user: CurrentUserDep, credits: CreditServiceDep
+) -> PlayConfirmed:
+    return await credits.play_confirm(user, body)
+
+
+@router.post(
+    "/payments/google-play/voided-check",
+    response_model=VoidedCheck,
+    operation_id="googlePlayVoidedCheck",
+    summary="Scheduled check of Google's voided purchases (shared secret in X-Rohini-Cron-Token; no login)",
+    responses={404: {"description": "Not found (wrong secret)."}, 503: {"description": "Not available."}},
+)
+async def play_voided_check(
+    credits: CreditServiceDep,
+    token: Annotated[str | None, Header(alias="X-Rohini-Cron-Token")] = None,
+) -> VoidedCheck:
+    return await credits.play_check_voided(token)
 
 
 @router.post(

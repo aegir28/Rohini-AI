@@ -117,3 +117,4 @@ export type CreditPack = z.infer<typeof S.CreditPackSchema>;
 export type CreditCurrency = z.infer<typeof S.CreditCurrencySchema>;
 export type CreditPaymentProof = z.infer<typeof S.CreditPaymentProofSchema>;
 export type CreditPaid = z.infer<typeof S.CreditPaidSchema>;
+export type PlayConfirmed = z.infer<typeof S.PlayConfirmedSchema>;

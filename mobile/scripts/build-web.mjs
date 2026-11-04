@@ -47,6 +47,8 @@ const result = spawnSync("npm", ["run", "build"], {
   env: {
     ...process.env,
     NEXT_PUBLIC_TARGET: "app",
+    // Google Play Billing screens are compiled in only when asked for (ROHINI_GOOGLE_BILLING=1); the default is balance only.
+    NEXT_PUBLIC_GOOGLE_BILLING: process.env.ROHINI_GOOGLE_BILLING === "1" ? "1" : "",
     NEXT_PUBLIC_API_MODE: "http",
     NEXT_PUBLIC_AUTH_MODE: "supabase",
     NEXT_PUBLIC_API_BASE_URL: new URL(process.env.AGENT_JENNY_API_URL).origin,

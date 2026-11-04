@@ -41,7 +41,7 @@ import {
 } from "./wire";
 import type { DocumentItem } from "@/domain/types";
 import { decodeChat } from "./chat";
-import { decodeCreditOrder, decodeCreditPaid, decodeCredits, encodePaymentProof } from "./credits";
+import { decodeCreditOrder, decodeCreditPaid, decodeCredits, decodePlayConfirmed, encodePaymentProof } from "./credits";
 import { decodePeople, decodePerson, encodeNewPerson, encodePersonPatch } from "./people";
 import { t } from "@/i18n";
 
@@ -66,6 +66,7 @@ export const ADVISOR_API_METHODS = [
   "getCredits",
   "createCreditOrder",
   "confirmCreditPayment",
+  "confirmPlayPurchase",
   "listPeople",
   "addPerson",
   "updatePerson",
@@ -195,6 +196,11 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async createCreditOrder(packId, currency) {
       return decodeCreditOrder(await client.request("POST", "/credits/orders", { body: { pack_id: packId, currency } }));
+    },
+    async confirmPlayPurchase(productId, purchaseToken) {
+      return decodePlayConfirmed(
+        await client.request("POST", "/credits/play/confirm", { body: { product_id: productId, purchase_token: purchaseToken } }),
+      );
     },
     async confirmCreditPayment(proof) {
       return decodeCreditPaid(await client.request("POST", "/credits/confirm", { body: encodePaymentProof(proof) }));

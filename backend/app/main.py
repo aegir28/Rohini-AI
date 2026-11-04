@@ -44,6 +44,7 @@ from app.core.logging import configure_logging
 from app.core.ratelimit import RateLimitMiddleware
 from app.core.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
 from app.core.security import BodyLimitMiddleware, SecurityHeadersMiddleware
+from app.credits.google_play import GooglePlayApi
 from app.credits.ledger import CreditLedger
 from app.credits.razorpay import RazorpayOrders
 from app.credits.service import CreditService
@@ -165,6 +166,14 @@ def create_app(
                 if settings.razorpay_key_id and settings.razorpay_key_secret
                 else None
             ),
+            google=(
+                GooglePlayApi(settings.google_play_package_name, settings.google_play_service_account_json)
+                if settings.google_play_service_account_json
+                else None
+            ),
+            google_enabled=settings.google_billing_enabled,
+            google_package=settings.google_play_package_name,
+            google_voided_token=settings.google_play_voided_check_token,
         )
         if credit_ledger is not None
         else None

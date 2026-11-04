@@ -723,6 +723,13 @@ export const CreditsSummarySchema = z.object({
   balance: z.number().int().min(0),
   canBuy: z.boolean(),
   packs: z.array(CreditPackSchema),
+  /** Present only when Google Play Billing is on: which Play product sells which plan, and the obfuscated account id. */
+  play: z
+    .object({
+      accountId: z.string().min(1),
+      products: z.array(z.object({ packId: z.string(), productId: z.string(), credits: z.number().int().min(1) })),
+    })
+    .optional(),
   recent: z.array(
     z.object({
       delta: z.number().int(),
@@ -745,6 +752,14 @@ export const CreditPaymentProofSchema = z.object({
   razorpayOrderId: z.string().min(1),
   razorpayPaymentId: z.string().min(1),
   razorpaySignature: z.string().min(1),
+});
+
+/** What the server says after a Google Play purchase was sent to it. */
+export const PlayConfirmedSchema = z.object({
+  status: z.enum(["credited", "already_credited", "pending", "cancelled"]),
+  balance: z.number().int().min(0),
+  added: z.number().int().min(0),
+  consumed: z.boolean(),
 });
 
 export const CreditPaidSchema = z.object({ balance: z.number().int().min(0), added: z.number().int().min(0) });

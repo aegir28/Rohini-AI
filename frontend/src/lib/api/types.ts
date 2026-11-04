@@ -9,6 +9,7 @@ import type {
   CreditPaid,
   CreditPaymentProof,
   CreditsSummary,
+  PlayConfirmed,
   CrossReviewData,
   DocumentItem,
   EvidenceData,
@@ -213,6 +214,8 @@ export interface AdvisorApi {
   createCreditOrder(packId: string, currency: CreditCurrency): Promise<CreditOrder>;
   /** POST /credits/confirm: after the payment window, prove the payment so the credits are added (once). */
   confirmCreditPayment(proof: CreditPaymentProof): Promise<CreditPaid>;
+  /** POST /credits/play/confirm: the Android app reports a Google Play purchase; the server asks Google and adds the reports once. */
+  confirmPlayPurchase(productId: string, purchaseToken: string): Promise<PlayConfirmed>;
   /** GET /people: the owner and the family members the account looks after. */
   listPeople(): Promise<PeopleList>;
   /** POST /people: add a family member (needs the permission tick; adds once per key). */
