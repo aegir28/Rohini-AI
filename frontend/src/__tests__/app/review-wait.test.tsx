@@ -37,7 +37,7 @@ describe("the wait screen", () => {
   it("says one calm thing, the time, and a tip — and nothing about how the review works", () => {
     render(<ReviewWait progress={0.3} startedAt="2026-10-28T10:00:00Z" lang="en" />);
     expect(screen.getByText("Your summary is taking shape")).toBeTruthy();
-    expect(screen.getByText("About 2 minutes · You can close this page")).toBeTruthy();
+    expect(screen.getByText("About 3 to 4 minutes · You can close this page")).toBeTruthy();
     const text = document.body.textContent ?? "";
     for (const word of ["Reading", "Checking", "Specialist", "specialist", "agent", "%", "step", "model"]) expect(text).not.toContain(word);
   });

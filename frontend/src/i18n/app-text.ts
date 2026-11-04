@@ -138,7 +138,7 @@ export const APP: Record<string, Entry> = {
 
   // ── Review in progress (the constellation) ──
   "wait.title": { en: "Your summary is taking shape", hi: "आपका सार तैयार हो रहा है", hinglish: "Aapka saar taiyaar ho raha hai" },
-  "wait.time": { en: "About 2 minutes · You can close this page", hi: "लगभग 2 मिनट · आप यह पन्ना बंद कर सकते हैं", hinglish: "Lagbhag 2 minute · Aap yeh page band kar sakte hain" },
+  "wait.time": { en: "About 3 to 4 minutes · You can close this page", hi: "लगभग 3 से 4 मिनट · आप यह पन्ना बंद कर सकते हैं", hinglish: "Lagbhag 3 se 4 minute · Aap yeh page band kar sakte hain" },
   "wait.tipsTitle": { en: "While you wait", hi: "इंतज़ार के दौरान", hinglish: "Intezaar ke dauraan" },
   "wait.tip.1": {
     en: "Note the highest fever reading and when it began. Your doctor will ask.",
