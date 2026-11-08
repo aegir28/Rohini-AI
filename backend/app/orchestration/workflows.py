@@ -44,6 +44,9 @@ class StageDef(_Strict):
     retries: Annotated[int, Field(ge=0, le=5)] | None = None
     backoff_seconds: Annotated[int, Field(ge=0, le=300)] | None = None
     timeout_seconds: Annotated[int, Field(ge=10, le=900)] | None = None
+    # About how many seconds this stage adds to a typical run; 0 for a stage that runs alongside a longer one. Only the
+    # progress bar reads it (see progress.py); it changes nothing about what runs or when.
+    weight: Annotated[float, Field(ge=0, le=1000)] = 0
     params: Mapping[str, Param] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -122,6 +125,10 @@ class WorkflowRegistry:
                 detail = str(exc.errors()[0].get("msg", "invalid")).removeprefix("Value error, ")
                 raise WorkflowConfigError(f"workflow_config_invalid:{wf_id}:{detail}") from exc
         return cls(out)
+
+    def progress_weights(self) -> dict[str, dict[str, float]]:
+        """workflow id -> {stage id: weight}, what the store needs to write a time-weighted progress."""
+        return {wid: {s.id: s.weight for s in wf.stages} for wid, wf in self._workflows.items()}
 
     def ids(self) -> list[str]:
         return list(self._workflows)

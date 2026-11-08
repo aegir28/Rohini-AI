@@ -14,13 +14,14 @@ import json
 import logging
 import time
 import uuid
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
 from sqlalchemy import text
 
 from app.db.database import Database, SystemOperation
+from app.orchestration.progress import weighted_progress
 
 logger = logging.getLogger("advisorai.orchestration")
 
@@ -130,6 +131,10 @@ class OrchestrationStore(Protocol):
         """stage id -> (status, note, error_code)."""
         ...
 
+    async def raise_progress(self, run_id: uuid.UUID, progress: float) -> None:
+        """Raise the run's progress to `progress` (never lower it, never to 1: only finishing the run does that)."""
+        ...
+
     async def put_artifact(
         self,
         run_id: uuid.UUID,
@@ -184,6 +189,7 @@ class _MemRun:
     failure: dict[str, str] | None = None
     warnings: list[str] = field(default_factory=list)
     execution_id: str | None = None
+    progress: float = 0.0
 
 
 _NOT_RECOVERABLE = frozenset(
@@ -192,7 +198,9 @@ _NOT_RECOVERABLE = frozenset(
 
 
 class InMemoryOrchestrationStore:
-    def __init__(self) -> None:
+    def __init__(self, progress_weights: Mapping[str, Mapping[str, float]] | None = None) -> None:
+        # workflow id -> {stage id: weight}; none given: progress is the share of finished stages
+        self.progress_weights: Mapping[str, Mapping[str, float]] = progress_weights or {}
         self.runs: dict[uuid.UUID, _MemRun] = {}
         self.touched: dict[
             uuid.UUID, float
@@ -283,11 +291,23 @@ class InMemoryOrchestrationStore:
         note: str | None = None,
         error_code: str | None = None,
     ) -> None:
-        self.runs[run_id].steps[stage_id] = (status, note, error_code)
+        run = self.runs[run_id]
+        run.steps[stage_id] = (status, note, error_code)
+        weights = self.progress_weights.get(run.record.definition, {})
+        if (
+            weights
+        ):  # no weights for this workflow: progress is not tracked here (the database counts finished stages)
+            statuses = {node: step[0] for node, step in run.steps.items()}
+            run.progress = max(run.progress, weighted_progress(statuses, weights))
         self.touched[run_id] = time.time()
 
     async def step_statuses(self, run_id: uuid.UUID) -> dict[str, tuple[str, str | None, str | None]]:
         return dict(self.runs[run_id].steps)
+
+    async def raise_progress(self, run_id: uuid.UUID, progress: float) -> None:
+        run = self.runs[run_id]
+        if run.record.status in ("queued", "running"):
+            run.progress = max(run.progress, min(progress, 0.99))
 
     async def put_artifact(
         self,
@@ -390,9 +410,17 @@ class InMemoryOrchestrationStore:
 # ═══ Postgres, system path ═══════════════════════════════════════════════════════════════════════════
 class PostgresOrchestrationStore:
     def __init__(
-        self, database: Database, on_failed: Callable[[uuid.UUID], Awaitable[object]] | None = None
+        self,
+        database: Database,
+        on_failed: Callable[[uuid.UUID], Awaitable[object]] | None = None,
+        progress_weights: Mapping[str, Mapping[str, float]] | None = None,
     ) -> None:
         self._db = database
+        # workflow id -> {stage id: weight}, as JSON for the one statement that writes a step and the run's progress.
+        # None or empty: the progress is the share of finished stages (what it always was).
+        self._weights_json = (
+            json.dumps({k: dict(v) for k, v in progress_weights.items()}) if progress_weights else None
+        )
         self._on_failed = (
             on_failed  # gives the credit of a run that failed back (idempotent, a no-op when uncharged)
         )
@@ -515,6 +543,10 @@ class PostgresOrchestrationStore:
         # ONE statement (a data-modifying WITH), so the step and the run's progress are written in one round trip and
         # atomically. A statement cannot see its own WITH changes, so the progress counts the OTHER steps that are
         # finished and adds this step when its new status is a finished one.
+        # The progress is weighted by how long each stage takes (registry/workflows.yaml `weight`, see progress.py): the
+        # weights of this run's workflow are read from the JSON parameter by the run's own definition. A workflow with no
+        # weights falls back to counting finished stages. It never goes down (greatest): a stage that is run again, or a
+        # specialist's partial credit written by raise_progress, is not taken back by a later step.
         async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
             await conn.execute(
                 text(
@@ -522,13 +554,42 @@ class PostgresOrchestrationStore:
                     " started_at = coalesce(started_at, now()),"
                     " finished_at = case when :s in ('done', 'warning', 'failed', 'skipped') then now() else null end,"
                     " attempts = attempts + case when :s = 'running' then 1 else 0 end"
-                    " where run_id = :r and node = :node returning 1)"
-                    " update public.workflow_runs set progress = least(1, (select"
-                    " (count(*) filter (where status in ('done', 'warning', 'skipped') and node <> :node)"
+                    " where run_id = :r and node = :node returning 1),"
+                    " w as (select coalesce(cast(:w as jsonb) -> (select definition from public.workflow_runs"
+                    " where id = :r), '{}'::jsonb) as m)"
+                    " update public.workflow_runs set progress = greatest(progress, least(1, (select"
+                    " case when t.total > 0 then"
+                    " (coalesce(sum(coalesce((w.m ->> s.node)::numeric, 0))"
+                    " filter (where s.status in ('done', 'warning', 'skipped') and s.node <> :node), 0)"
+                    " + case when :s in ('done', 'warning', 'skipped') then coalesce((w.m ->> :node)::numeric, 0)"
+                    " else 0 end) / t.total"
+                    " else (count(*) filter (where s.status in ('done', 'warning', 'skipped') and s.node <> :node)"
                     " + case when :s in ('done', 'warning', 'skipped') then 1 else 0 end)::numeric"
-                    " / greatest(count(*), 1) from public.workflow_steps where run_id = :r)) where id = :r"
+                    " / greatest(count(*), 1) end"
+                    " from public.workflow_steps s, w,"
+                    " (select coalesce(sum(value::numeric), 0) as total from jsonb_each_text((select m from w))) t"
+                    " where s.run_id = :r group by t.total, w.m))) where id = :r"
                 ),
-                {"r": run_id, "node": stage_id, "s": status, "n": note, "e": error_code},
+                {
+                    "r": run_id,
+                    "node": stage_id,
+                    "s": status,
+                    "n": note,
+                    "e": error_code,
+                    "w": self._weights_json,
+                },
+            )
+
+    async def raise_progress(self, run_id: uuid.UUID, progress: float) -> None:
+        # Cosmetic and monotonic: only ever raises the number, never reaches 1 (finishing the run does that), and
+        # does nothing once the run is no longer active.
+        async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
+            await conn.execute(
+                text(
+                    "update public.workflow_runs set progress = greatest(progress, least(cast(:p as numeric), 0.99))"
+                    " where id = :r and status in ('queued', 'running')"
+                ),
+                {"r": run_id, "p": round(min(max(progress, 0.0), 0.99), 4)},
             )
 
     async def step_statuses(self, run_id: uuid.UUID) -> dict[str, tuple[str, str | None, str | None]]:

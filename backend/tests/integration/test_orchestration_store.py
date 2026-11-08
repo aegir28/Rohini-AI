@@ -89,3 +89,38 @@ async def test_the_owner_reads_their_artifacts_and_another_user_does_not(
         assert (await conn.execute(sql, {"r": run_id})).scalar_one() == 1
     async with database.user_session(other) as conn:
         assert (await conn.execute(sql, {"r": run_id})).scalar_one() == 0
+
+
+async def test_progress_is_weighted_by_stage_time_and_never_goes_down(
+    database: Database, make_user: MakeUser, admin: Admin
+) -> None:
+    """The one statement that writes a step also writes the run's progress; with weights it follows how long each stage
+    takes, a stage with weight 0 adds nothing, and nothing (a lower recount, a late partial credit) lowers it."""
+    weights = {"case_analysis": {"stage_01": 1, "stage_02": 3, "stage_03": 0, "stage_04": 6}}
+    store = PostgresOrchestrationStore(database, progress_weights=weights)
+    user = await make_user()
+    case_id = (await insert_case(database, user))["case"]
+    stages = ["stage_01", "stage_02", "stage_03", "stage_04"]
+    run_id, _ = await store.create_run(user.user_id, case_id, "key-weighted-1", "case_analysis", stages, 3)
+
+    async def progress() -> float:
+        rows = await admin("select progress from public.workflow_runs where id = :r", {"r": run_id})
+        return float(rows[0]["progress"])
+
+    await store.set_step(run_id, "stage_02", "done")
+    assert abs(await progress() - 0.3) < 1e-3  # 3 of 10, not 1 of 4
+    await store.set_step(run_id, "stage_03", "skipped")  # weight 0: the bar does not move
+    assert abs(await progress() - 0.3) < 1e-3
+    await store.raise_progress(run_id, 0.5)  # a specialist finished: partial credit
+    assert abs(await progress() - 0.5) < 1e-3
+    await store.set_step(run_id, "stage_01", "done")  # the recount is 0.4: lower than 0.5, so it stays
+    assert abs(await progress() - 0.5) < 1e-3
+    await store.raise_progress(run_id, 0.2)  # never lowered
+    assert abs(await progress() - 0.5) < 1e-3
+    await store.raise_progress(run_id, 7)  # never to 1: only finishing the run does that
+    assert abs(await progress() - 0.99) < 1e-3
+    await store.set_step(run_id, "stage_04", "done")
+    assert abs(await progress() - 1.0) < 1e-3
+    await store.finish_run(run_id, "complete", None, [])
+    await store.raise_progress(run_id, 0.1)  # a finished run is left alone
+    assert abs(await progress() - 1.0) < 1e-3

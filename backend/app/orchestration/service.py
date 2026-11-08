@@ -118,6 +118,7 @@ from app.orchestration.journey_models import JourneyAnalysis
 from app.orchestration.medication_shape import NO_MEDICINES_LIMITATION as NO_MEDICINES_LIMITATION
 from app.orchestration.medication_shape import normalize as normalize_medication_review
 from app.orchestration.policy import OrchestrationPolicy
+from app.orchestration.progress import weighted_progress
 from app.orchestration.promptstore import PromptError, load, specialist_prompt, specialist_prompt_parts
 from app.orchestration.results import RunResults, parse_results, trace_sources
 from app.orchestration.specialist_context import build_specialist_context, render_segments
@@ -333,6 +334,8 @@ class OrchestrationService:
         ] = []  # (run, stage, status, ms): numbers and codes only
         self._stage_locks: dict[tuple[uuid.UUID, str], list[Any]] = {}  # (lock, callers) per running stage
         self._fanout_started: dict[tuple[uuid.UUID, str], float] = {}
+        # Which specialists of a run's fan-out have finished (for the progress bar only; a retried item counts once).
+        self._fanout_done: dict[tuple[uuid.UUID, str], set[str]] = {}
         # run id -> the monotonic time by which the run must be finished (set by the runner; None = no deadline)
         self._deadlines: dict[uuid.UUID, float] = {}
         self._hard: dict[uuid.UUID, float] = {}
@@ -1629,6 +1632,7 @@ class OrchestrationService:
                 )
         finally:
             self._inflight.discard(key)
+        await self._show_specialist_progress(run, spec, agent_id)
         # One line per specialist: how long its whole item took (model calls, retries, validation, re-asks and the
         # save). Fixed codes and numbers only, so the bottleneck can be read from the log without any content.
         logger.info(
@@ -1642,6 +1646,31 @@ class OrchestrationService:
         if outcome.status != "ok":
             logger.warning("specialist unavailable", extra={"agent": agent_id, "code": outcome.reason_code})
         return outcome.status, outcome.reason_code, False
+
+    async def _show_specialist_progress(self, run: RunRecord, spec: StageDef, agent_id: str) -> None:
+        """The specialist wait is about a third of a run, so the progress bar gets a share of it as each specialist
+        finishes (the stage that closes the fan-out carries that weight, see progress.py). Cosmetic: it only ever raises
+        the number and can never fail a specialist or a run."""
+        try:
+            finished = self._fanout_done.setdefault((run.id, spec.id), set())
+            finished.add(agent_id)
+            wf = await self._definition(run)
+            weights = {s.id: s.weight for s in wf.stages}
+            closing = next((s.id for s in wf.stages if spec.id in s.depends_on), None)
+            if closing is None or weights.get(closing, 0) <= 0:
+                return
+            routing = await self._shared(run, "routing_plan", RoutingArtifact)
+            planned = len(routing.plan.selected)
+            if planned <= 0:
+                return
+            steps = await self._store.step_statuses(run.id)
+            value = weighted_progress(
+                {node: step[0] for node, step in steps.items()}, weights, {closing: len(finished) / planned}
+            )
+            await self._store.raise_progress(run.id, value)
+        # broad on purpose: a progress number is cosmetic; logged by type only and never fails a specialist or a run
+        except Exception as exc:
+            logger.warning("specialist progress not updated run=%s error=%s", run.id, type(exc).__name__)
 
     async def _invoke_before(self, deadline: float | None, request: GatewayRequest[Any]) -> Any:
         """A gateway call that may not run past `deadline` (a stage's own time budget; None = no budget)."""

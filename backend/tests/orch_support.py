@@ -298,6 +298,7 @@ async def make_rig(
         docs,
     )
     workflows = workflows or WorkflowRegistry.from_file()
+    store.progress_weights = workflows.progress_weights()  # the bar is time-weighted, as in production
     definition = workflows.get(workflow)
     run_id, _ = await store.create_run(
         OWNER, CASE, "test-key-0001", definition.id, definition.stage_ids, definition.version
