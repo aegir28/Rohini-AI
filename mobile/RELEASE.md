@@ -69,6 +69,13 @@ when asked. See `docs/app-release-checklist.md` for the full list.
 
 ## Release notes
 
+### 1.0.3 (versionCode 4)
+- **Progress bar** on the "your summary is taking shape" screen, under the stars. It shows the real progress of the review
+  (never a timer), shows no number or step name, and only moves forward. The progress itself is now weighted by how long
+  each part takes, so it keeps moving during the long specialist step instead of sitting still and then jumping (backend).
+- Documents are read from their text layer (PDFs) and by the vision model (photos); the OCR engine was removed from the
+  backend. A scanned PDF with no text layer is reported as not readable.
+
 ### 1.0.2 (versionCode 3)
 - **Save as PDF** opens inside the app (no browser, no new sign-in, the app stays dark). Android's own print dialog then
   saves a real PDF or shares it. `FLAG_SECURE` is unchanged. No new plugin and no new permission (a small bridge in
