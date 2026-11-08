@@ -16,12 +16,8 @@ COPY backend/app ./app
 RUN uv sync --locked --no-dev
 
 FROM python:3.12-slim
-# OCR for image uploads: the local tesseract engine (no network, no provider). `ADVISORAI_OCR_ENGINE=tesseract` makes
-# the app refuse to start if it is ever missing, so an image can never be read as an empty success.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin poppler-utils \
-    && rm -rf /var/lib/apt/lists/* \
-    && tesseract --list-langs | grep -qx hin && tesseract --version && pdftoppm -v
+# No OCR and no system packages: a PDF is read from its text layer and an image by the vision model. A scanned page
+# with neither is reported unreadable, never read as an empty success.
 RUN useradd --system --uid 10001 --no-create-home advisorai
 WORKDIR /app
 COPY --from=build /app /app

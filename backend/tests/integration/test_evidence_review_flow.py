@@ -4,6 +4,7 @@ the evidence and marks are stored, the owner reads and reviews them under RLS, a
 review is an appended row (never an update)."""
 
 import io
+import json
 import uuid
 from typing import Any
 
@@ -11,18 +12,25 @@ import pytest
 from PIL import Image, ImageDraw
 
 from app.docintel.evidence_stage import EvidenceBundle
-from app.docintel.extract import PypdfTextExtractor
-from app.docintel.ocr import OcrResult, OcrTextExtractor
+from tests.image_support import analysis
 from tests.integration.conftest import Admin
 from tests.integration.test_acceptance_e2e import build_rig, facts_json
 from tests.integration.test_cases_and_documents import Api
-from tests.integration.test_ocr_image_pipeline import SpyEngine, artifact
 from tests.integration.test_results_api import MakeUser, rig_api, seeded  # noqa: F401
 from tests.orch_support import drive
 from tests.specialist_support import specialist_responder
 
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
 PREFIX = "/api/v1"
+
+
+async def artifact(admin: Admin, run_id: uuid.UUID, kind: str, key: str = "-") -> dict[str, Any] | None:
+    """What the run stored (read as the database owner: the system path reads only while a run is active)."""
+    rows = await admin(
+        "select payload from public.analysis_artifacts where run_id = :r and kind = :k and key = :key",
+        {"r": run_id, "k": kind, "key": key},
+    )
+    return rows[0]["payload"] if rows else None
 
 
 def prescription_png() -> bytes:
@@ -57,14 +65,14 @@ async def rx_case(s: dict[str, Any], make_user: MakeUser) -> tuple[Any, str, str
     assert started.status_code == 202, started.text
     run_id = uuid.UUID(started.json()["run_id"])
     ctx = {**s, "owner": person, "case": case}
-    extractor = OcrTextExtractor(
-        PypdfTextExtractor(),
-        SpyEngine(OcrResult("Tab Paracetamol 500 mg BD x 5 days", 0.9)),
-        min_confidence=0.6,
-    )
+    # No OCR: the photo is read by the (scripted) vision model, which says what the image is.
+    vision = json.dumps(analysis("prescription_photo", transcribed_text="Tab Paracetamol 500 mg BD x 5 days"))
     facts = facts_json([("medication", "Tab Paracetamol 500 mg BD x 5 days", None)])
-    responders = {"FactsModelOutput": lambda request: facts} | specialist_responder(facts, doc_id[:8])
-    rig = await build_rig(ctx, run_id, responders, ("general_medicine",), text_extractor=extractor)
+    responders = {
+        "FactsModelOutput": lambda request: facts,
+        "ImageAnalysisOutput": lambda request: vision,
+    } | specialist_responder(facts, doc_id[:8])
+    rig = await build_rig(ctx, run_id, responders, ("general_medicine",))
     return person, case, doc_id, run_id, rig
 
 

@@ -157,21 +157,15 @@ def test_every_call_from_n8n_to_the_backend_was_signed(stack: Stack, happy: Happ
     assert all(r["status"] and r["status"] < 300 for r in log)
 
 
-def test_conditional_stage_is_skipped_by_n8n_with_the_reason_preserved(stack: Stack, happy: Happy) -> None:
+def test_a_conditional_stage_whose_flag_is_true_is_run_by_n8n_not_skipped(stack: Stack, happy: Happy) -> None:
+    """`cross_review` has `when: enough_specialists`; the happy run has enough, so n8n evaluates the flag from the
+    backend's result and runs the stage (no skip is asked for). The skipped-with-its-reason path is covered by the
+    unit tests (a run with too few specialists)."""
     steps = stack.steps(happy.run_id)
-    assert (
-        steps["vision_ocr"]["status"] == "skipped"
-        and steps["vision_ocr"]["note"] == "condition_not_met:needs_ocr"
-    )
-    skip_calls = [
-        r for r in stack.requests_for(happy.run_id) if r["path"].endswith("/stages/vision_ocr/skip")
-    ]
-    assert len(skip_calls) == 1, (
-        "n8n evaluated `when` from the flags and asked the backend to record the skip"
-    )
-    assert not any(r["path"].endswith("/stages/vision_ocr") for r in stack.requests_for(happy.run_id))
-    art = stack.artifacts(happy.run_id)["stage:vision_ocr"]
-    assert art["payload"]["status"] == "skipped" and art["payload"]["condition"] == "needs_ocr"
+    assert steps["cross_review"]["status"] != "skipped"
+    requests = stack.requests_for(happy.run_id)
+    assert not any(r["path"].endswith("/stages/cross_review/skip") for r in requests)
+    assert any(r["path"].endswith("/stages/cross_review") for r in requests)
 
 
 def test_generic_fanout_ran_a_plan_then_every_item_then_fanned_in(stack: Stack, happy: Happy) -> None:

@@ -219,7 +219,6 @@ def create_app(
     local = settings.orchestrator == "local"
     if database is not None and (local or (settings.n8n_enabled and settings.n8n_hmac_secret is not None)):
         from app.agents.registry import SpecialtyRegistry
-        from app.docintel.ocr import build_text_extractor
         from app.orchestration.n8n_client import HttpN8nClient
         from app.orchestration.policy import OrchestrationPolicy, with_overrides
         from app.orchestration.runner import LocalRunner, RunnerConfig, RunnerStarter
@@ -247,7 +246,6 @@ def create_app(
             SignalExtractor.from_file(),
             workflow_defs,
             storage=storage,
-            text_extractor=build_text_extractor(settings.ocr_engine, settings.ocr_min_confidence),
             **reference_kwargs,
         )
         if local:

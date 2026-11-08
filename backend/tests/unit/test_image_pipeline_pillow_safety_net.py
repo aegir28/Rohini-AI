@@ -150,7 +150,7 @@ def test_the_whole_image_pipeline_raises_no_deprecation_warning() -> None:
             data = _bytes(build())  # type: ignore[no-untyped-call]
             imagequality.assess(data)
             imagerepair.repair(data)
-            build_bundle_sync("d1", data, ocr=None)
+            build_bundle_sync("d1", data)
         for_vision_api("image/heic", HEIC)
 
 
@@ -190,7 +190,7 @@ def test_a_pixel_bomb_is_never_repaired_or_expanded() -> None:
     bomb = _png_header_only(30_000, 30_000)  # 900 million pixels declared
     assert imagerepair.repair(bomb) is None
     assert imagequality.assess(bomb).judged is False
-    bundle = build_bundle_sync("d1", bomb, ocr=None)
+    bundle = build_bundle_sync("d1", bomb)
     assert bundle.state == "unreadable"
 
 
@@ -200,7 +200,7 @@ def test_a_truncated_png_never_crashes_any_stage(cut: float) -> None:
     data = data[: int(len(data) * cut)]
     imagequality.assess(data)
     imagerepair.repair(data)
-    assert build_bundle_sync("d1", data, ocr=None).state in {"unreadable", "ok", "detector_unavailable"}
+    assert build_bundle_sync("d1", data).state in {"unreadable", "ok", "detector_unavailable"}
 
 
 @pytest.mark.parametrize(
@@ -224,14 +224,14 @@ def test_common_formats_and_modes_go_through_every_stage(make: object) -> None:
     assert r is not None
     with Image.open(io.BytesIO(r.data)) as out:
         out.load()
-    assert build_bundle_sync("d1", data, ocr=None).state in {"ok", "detector_unavailable"}
+    assert build_bundle_sync("d1", data).state in {"ok", "detector_unavailable"}
 
 
 def test_an_animated_image_is_read_as_its_first_frame() -> None:
     frames = [_page(600, 800), _page(600, 800).filter(ImageFilter.GaussianBlur(5))]
     data = _bytes(frames[0], "GIF", save_all=True, append_images=frames[1:], duration=100, loop=0)
     assert imagerepair.repair(data) is not None
-    assert build_bundle_sync("d1", data, ocr=None).state in {"ok", "detector_unavailable", "unreadable"}
+    assert build_bundle_sync("d1", data).state in {"ok", "detector_unavailable", "unreadable"}
 
 
 def test_a_camera_photo_with_orientation_is_turned_upright_by_repair() -> None:
