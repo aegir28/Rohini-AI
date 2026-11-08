@@ -12,6 +12,7 @@ import pytest
 
 from app.docintel.contracts import DocumentText, PageText
 from app.docintel.extract import ExtractionError
+from app.orchestration import image_evidence
 from app.orchestration import service as service_module
 from tests import image_cases as ic
 from tests.journey_support import run_case
@@ -24,7 +25,8 @@ class SlowOcr:
     """A text extractor that records when it ran, and returns fixed OCR text for an image."""
 
     def __init__(self, seconds: float, text: str | None = "Dr A. Patient. Tab ABC 10 mg daily.") -> None:
-        self.seconds, self.text, self.spans = seconds, text, []  # type: ignore[var-annotated]
+        self.seconds, self.text = seconds, text
+        self.spans: list[tuple[float, float]] = []
 
     async def extract(self, data: bytes, mime_type: str, doc_id: str) -> DocumentText:
         start = time.monotonic()
@@ -44,7 +46,7 @@ class SlowOcr:
 async def test_the_ocr_and_the_vision_reading_overlap_in_time(monkeypatch: pytest.MonkeyPatch) -> None:
     ocr = SlowOcr(0.4)
     reading: list[tuple[float, float]] = []
-    original = service_module.image_evidence.analyze
+    original = image_evidence.analyze
 
     async def slow_analyze(*args: Any, **kwargs: Any) -> Any:
         start = time.monotonic()
@@ -53,10 +55,10 @@ async def test_the_ocr_and_the_vision_reading_overlap_in_time(monkeypatch: pytes
         reading.append((start, time.monotonic()))
         return out
 
-    monkeypatch.setattr(service_module.image_evidence, "analyze", slow_analyze)
+    monkeypatch.setattr(image_evidence, "analyze", slow_analyze)
 
     def use_slow_ocr(rig: Rig) -> None:
-        rig.service._text = ocr  # type: ignore[assignment]
+        rig.service._text = ocr
 
     await run_case(ic.wound_case(), prepare=use_slow_ocr)
     assert ocr.spans and reading, "both ran"
@@ -102,7 +104,7 @@ async def test_a_failing_analysis_does_not_leave_the_ocr_running_or_unretrieved(
     class StageErrorLike(service_module.StageError):
         pass
 
-    monkeypatch.setattr(service_module.image_evidence, "analyze", boom)
+    monkeypatch.setattr(image_evidence, "analyze", boom)
     await run_case(ic.wound_case(), prepare=lambda r: setattr(r.service, "_text", ocr))
     # the run goes on without the image (the analysis failed), and no OCR task is left behind
     await asyncio.sleep(0.3)
