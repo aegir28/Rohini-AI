@@ -300,5 +300,27 @@ def chunked[T](items: Sequence[T], size: int) -> list[list[T]]:
     return [list(items[i : i + size]) for i in range(0, len(items), size)] or [[]]
 
 
+def balanced_chunks[T](items: Sequence[T], max_size: int, target_size: int, parallel: int) -> list[list[T]]:
+    """The items in order, split into evenly sized chunks for calls that run at the same time.
+
+    A chunk never has more than `max_size` items (the output budget of one call). A small case that would fit in one
+    call is still split into up to `parallel` chunks of about `target_size` items, because the time of a call grows with
+    what it has to write: three calls of 3-4 stances finish sooner than one call of 10. Every item is in exactly one
+    chunk and the order is kept; an empty list is one empty chunk (as `chunked` returns)."""
+    n = len(items)
+    if n == 0:
+        return [[]]
+    count = max(-(-n // max_size), min(parallel, -(-n // target_size)))
+    count = max(1, min(count, n))
+    base, extra = divmod(n, count)
+    out: list[list[T]] = []
+    start = 0
+    for index in range(count):
+        size = base + (1 if index < extra else 0)
+        out.append(list(items[start : start + size]))
+        start += size
+    return out
+
+
 def failed_specialists(execution: Iterable[ExecutionRecord]) -> list[ExecutionRecord]:
     return [e for e in execution if e.status != "completed"]

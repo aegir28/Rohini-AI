@@ -22,7 +22,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.agents.contracts import AgentSpec, SpecialtyInput
 from app.agents.prompts import PromptNotWrittenError, PromptStore
-from app.agents.registry import SpecialtyRegistry
+from app.agents.registry import RegistryError, SpecialtyRegistry
 from app.agents.validate import (
     Violation,
     allowed_references_text,
@@ -161,7 +161,10 @@ logger = logging.getLogger("advisorai.orchestration")
 
 ASSESSMENT_MAX_OUTPUT_TOKENS = 3500  # the independent assessment (ten parts)
 COMPARISON_MAX_OUTPUT_TOKENS = 3500  # one chunk of stances (COMPARISON_CHUNK_ITEMS) plus revisions
-COMPARISON_CHUNK_ITEMS = 12  # synthesis items reconciled per Interim Doctor call
+COMPARISON_CHUNK_ITEMS = 12  # the most synthesis items reconciled in one Interim Doctor call
+# A small case is still split across the parallel calls, about this many items each (set it to COMPARISON_CHUNK_ITEMS
+# to go back to one call per 12 items): the call that writes 10 stances took 51 s, three calls of 3-4 finish sooner.
+COMPARISON_TARGET_CHUNK_ITEMS = 4
 MAX_PARALLEL_COMPARISON_CHUNKS = 3
 REVIEW_MAX_OUTPUT_TOKENS = 3000  # per batch of review.REVIEW_BATCH_CLAIMS claims (see review.py)
 COLLECT_POLL_SECONDS = 0.25  # how often an in-process wait looks again
@@ -228,6 +231,7 @@ PARTIAL_READ = (
 # What reading one document ended in: `stored` (read in full), or (reason, OCR confidence) for anything else.
 ReadOutcome = tuple[str, float | None] | Literal["stored"]
 MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
+MAX_PARALLEL_RETRIEVALS = 8  # reference searches in flight at once (the database pool holds 20)
 SPECIALIST_KB_PASSAGES = 3  # knowledge-base passages added to ONE specialist's prompt (kept small)
 TEXT_ARTIFACT, FACTS_ARTIFACT = "document_text", "facts"
 _FINISHED = frozenset({"done", "warning", "skipped"})
@@ -421,8 +425,9 @@ class OrchestrationService:
                     note=reason,
                     error_code=reason,
                 )
-        have = await self._store.get_artifact(run_id, "case_report")
-        context = await self._store.get_artifact(run_id, "case_context")
+        have, context = await asyncio.gather(
+            self._store.get_artifact(run_id, "case_report"), self._store.get_artifact(run_id, "case_context")
+        )
         if have is None and context is not None and run.definition == "case_analysis":
             self.set_deadline(run_id, None)  # the report itself still gets its own short, bounded time
             try:
@@ -876,8 +881,11 @@ class OrchestrationService:
         out: dict[str, ReadOutcome] = {}
         images: list[DocInfo] = []
         files: list[DocInfo] = []
-        for doc in inputs.documents:
-            if await self._store.get_artifact(run.id, TEXT_ARTIFACT, doc.id) is not None:
+        stored_text = await asyncio.gather(
+            *(self._store.get_artifact(run.id, TEXT_ARTIFACT, d.id) for d in inputs.documents)
+        )
+        for doc, already in zip(inputs.documents, stored_text, strict=True):
+            if already is not None:
                 out[doc.id] = (
                     "stored"  # idempotent retry (also what makes a re-analysis reuse the cached reading)
                 )
@@ -975,14 +983,23 @@ class OrchestrationService:
         except StorageError:
             raise StageError("storage_unavailable", retryable=True) from None
         mime = doc.mime_type or "application/pdf"
-        try:
-            text = await extractor.extract(data, mime, doc.id)
-        except ExtractionError:
-            if image_label is None:
+        if image_label is None:
+            try:
+                text = await extractor.extract(data, mime, doc.id)
+            except ExtractionError:
                 return ("read_failed", None)  # the reader raised: a failed read, not a blurry one
-            text = DocumentText(doc_id=doc.id, pages=[], extractor="image-unreadable")
-        if image_label is not None:
-            text = await self._with_image_evidence(run, doc, data, mime, text, image_label)
+        else:
+            # The OCR (a local process, run in a worker thread) and the vision model's reading do not need each other:
+            # the OCR text is only combined with the reading afterwards. So they run at the same time, and the result
+            # is joined exactly where it was used before (same inputs, same output; only the waiting overlaps).
+            ocr = asyncio.ensure_future(self._ocr_image(extractor, data, mime, doc.id))
+            try:
+                text = await self._with_image_evidence(run, doc, data, mime, ocr, image_label)
+            finally:
+                if not ocr.done():
+                    ocr.cancel()
+                elif not ocr.cancelled():
+                    ocr.exception()  # retrieved, so a failure of an OCR nobody needed is not logged as forgotten
         if text.text_layer == "none" and PHOTO_REASON_MARK in text.extractor:
             return (text.extractor.split(PHOTO_REASON_MARK)[-1], None)
         if text.text_layer == "none" and text.extractor.endswith(READ_FAILED_MARK):
@@ -1036,8 +1053,22 @@ class OrchestrationService:
             )
         return evidence, transcript
 
+    @staticmethod
+    async def _ocr_image(extractor: TextExtractor, data: bytes, mime: str, doc_id: str) -> DocumentText:
+        """OCR of one image; a reader that raised leaves the image to the vision model alone (as it always did)."""
+        try:
+            return await extractor.extract(data, mime, doc_id)
+        except ExtractionError:
+            return DocumentText(doc_id=doc_id, pages=[], extractor="image-unreadable")
+
     async def _with_image_evidence(
-        self, run: RunRecord, doc: DocInfo, data: bytes, mime: str, ocr: DocumentText, label: str
+        self,
+        run: RunRecord,
+        doc: DocInfo,
+        data: bytes,
+        mime: str,
+        ocr_result: DocumentText | Awaitable[DocumentText],
+        label: str,
     ) -> DocumentText:
         """Read one image with the vision model and return its text: the observation page first (page 1), then any
         text OCR or a transcription found. The structured record is stored as an `image_evidence` artifact. A
@@ -1082,6 +1113,7 @@ class OrchestrationService:
                 image_id=label, doc_id=doc.id, mime_type=mime, code="image_reading_invalid"
             )
             transcript = ""
+        ocr = ocr_result if isinstance(ocr_result, DocumentText) else await ocr_result
         await self._store.put_artifact(
             run.id,
             image_evidence.ARTIFACT_KIND,
@@ -1211,11 +1243,11 @@ class OrchestrationService:
             async with gate:
                 return await self._extract_document(run, art, prompt.text)
 
-        pending = [
-            art
-            for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT)
-            if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is None
-        ]
+        texts = await self._store.list_artifacts(run.id, TEXT_ARTIFACT)
+        done_already = await asyncio.gather(
+            *(self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) for art in texts)
+        )
+        pending = [art for art, done in zip(texts, done_already, strict=True) if done is None]
         counts = await asyncio.gather(*(one(a) for a in pending))
         total, dropped, hits = sum(c[0] for c in counts), sum(c[1] for c in counts), sum(c[2] for c in counts)
         if total == 0 and not await self._store.list_artifacts(run.id, FACTS_ARTIFACT):
@@ -1331,8 +1363,7 @@ class OrchestrationService:
     async def _case_structuring(
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        inputs = await self._inputs(run)
-        facts = await self._facts(run)
+        inputs, facts = await asyncio.gather(self._inputs(run), self._facts(run))
         briefs: list[DocumentBrief] = []
         texts: dict[str, DocumentText] = {}
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
@@ -1537,13 +1568,24 @@ class OrchestrationService:
         return [FanoutItem(id=s.specialist, timeout_s=self._item_timeout(s.specialist)) for s in chosen]
 
     def _item_timeout(self, agent_id: str) -> int:
-        """What n8n waits for one specialist item: the policy's value, or the agent's own `timeout_s`."""
-        return self._policy.specialists.item_timeout_seconds or self._reg.spec(agent_id).timeout_s
+        """What n8n waits for one specialist item: this agent's own override, else the policy's value, else the
+        agent's own `timeout_s`."""
+        policy = self._policy.specialists
+        base = policy.item_timeout_seconds or self._reg.spec(agent_id).timeout_s
+        # An override only ever EXTENDS: a larger shared value (for example the environment setting) still wins.
+        return max(base, policy.item_timeout_overrides.get(agent_id, 0))
 
     def _bounded(self, run_id: uuid.UUID, seconds: float) -> float:
         """`seconds`, but never past the run's hard deadline."""
         left = self.time_left(run_id)
         return seconds if left is None else max(1.0, min(seconds, left - 2.0))
+
+    def _reviews_medicines(self, agent_id: str) -> bool:
+        """True for the specialist whose answer is the medication review (data from the registry, not a name)."""
+        try:
+            return self._reg.spec(agent_id).extension == "medication_review"
+        except RegistryError:
+            return False
 
     def _item_budget(self, agent_id: str) -> float:
         """How long the backend itself works on one item: always shorter than what n8n waits, so the item answers
@@ -2153,14 +2195,20 @@ class OrchestrationService:
         # One query per record item (not one blended query: a long concatenation dilutes every match). Each item
         # asks for its few best passages; the union is ranked by score and capped, so the specialists get the
         # passages that matched something in THIS record, never a generic search result.
+        # The queries do not depend on each other, so they are asked at the same time (a few at once: each is a database
+        # round trip), and merged in the order of the record items, exactly as when asked one after another.
+        refs = self._refs
+        queries = [i.snippet.strip()[:500] for i in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]]
+        gate = asyncio.Semaphore(MAX_PARALLEL_RETRIEVALS)
+
+        async def ask(query: str) -> list[Any]:
+            async with gate:
+                return list(await refs.retrieve(RetrievalQuery(text=query, k=3, origin="external_reference")))
+
+        answers = await asyncio.gather(*(ask(q) for q in queries if q))
         best: dict[str, Any] = {}
-        for item in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]:
-            query = item.snippet.strip()[:500]
-            if not query:
-                continue
-            for hit in await self._refs.retrieve(
-                RetrievalQuery(text=query, k=3, origin="external_reference")
-            ):
+        for hits in answers:
+            for hit in hits:
                 if hit.item.id not in best or hit.score > best[hit.item.id].score:
                     best[hit.item.id] = hit
         found = sorted(best.values(), key=lambda h: (-h.score, h.item.id))[:MAX_REFERENCE_PASSAGES]
@@ -2247,6 +2295,24 @@ class OrchestrationService:
             self._shared_cache[key] = await self._reference_sources(run)
         return cast("list[ExternalSource]", self._shared_cache[key])
 
+    async def _trace_references(
+        self, run: RunRecord, reports: Sequence[SpecialistReport]
+    ) -> list[ExternalSource]:
+        """Every reference a specialist could have cited: the passages retrieved for the run, the ones retrieved for a
+        single specialist, and each reporting specialist's own knowledge pack. The traceability gate resolves a cited
+        source id against these (a finding that cites a real reference is traceable; an invented id still is not)."""
+        shared, per_specialist = await asyncio.gather(
+            self._shared_references(run), self._store.list_artifacts(run.id, "specialist_references")
+        )
+        found: dict[str, ExternalSource] = {s.id: s for s in shared}
+        for art in per_specialist:
+            for s in ReferenceEvidenceArtifact.model_validate(art.payload).sources:
+                found.setdefault(s.id, s)
+        for r in reports:
+            for s in knowledge.sources_for(r.specialist):
+                found.setdefault(s.id, s)
+        return list(found.values())
+
     async def _reference_source_ids(self, run: RunRecord) -> set[str]:
         extra = {
             s.id
@@ -2256,8 +2322,9 @@ class OrchestrationService:
         return {s.id for s in await self._reference_sources(run)} | extra | knowledge.all_ids()
 
     async def _verification(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        ctx = await self._load(run, "case_context", CaseContext)
-        reports, _ = await self._reports(run)
+        ctx, (reports, _) = await asyncio.gather(
+            self._load(run, "case_context", CaseContext), self._reports(run)
+        )
         meds = self._medication(reports)
         concerns = {
             agent: [(c.id, c.statement, c.fact_refs, c.source_ids) for c in review_obj.concerns]
@@ -2334,8 +2401,10 @@ class OrchestrationService:
             return await skip("challenger_model_not_configured")
         if mine == self._gw.model_id_for("specialist"):
             return await skip("challenger_same_model")  # independence is the point: never reuse it
-        ctx = await self._load(run, "case_context", CaseContext)
-        ver = await self._load(run, "verification", VerificationArtifact)
+        ctx, ver = await asyncio.gather(
+            self._load(run, "case_context", CaseContext),
+            self._load(run, "verification", VerificationArtifact),
+        )
         try:
             result = await self._gw.invoke(
                 GatewayRequest(
@@ -2374,8 +2443,10 @@ class OrchestrationService:
         stored = await self._store.get_artifact(run.id, "claim_check")
         if stored is not None:
             return ClaimCheckArtifact.model_validate(stored.payload)
-        ver = await self._load(run, "verification", VerificationArtifact)
-        ch = await self._store.get_artifact(run.id, "challenger")
+        ver, ch = await asyncio.gather(
+            self._load(run, "verification", VerificationArtifact),
+            self._store.get_artifact(run.id, "challenger"),
+        )
         challenged = (
             {
                 str(f["claim_id"])
@@ -2392,8 +2463,10 @@ class OrchestrationService:
         return result
 
     async def _checked_verification(self, run: RunRecord) -> VerificationArtifact:
-        ver = await self._load(run, "verification", VerificationArtifact)
-        stored = await self._store.get_artifact(run.id, "claim_check")
+        ver, stored = await asyncio.gather(
+            self._load(run, "verification", VerificationArtifact),
+            self._store.get_artifact(run.id, "claim_check"),
+        )
         if stored is None:
             return ver
         return ver.model_copy(
@@ -2401,9 +2474,11 @@ class OrchestrationService:
         )
 
     async def _cross_review(self, run: RunRecord) -> Outcome:
-        ctx = await self._load(run, "case_context", CaseContext)
-        reports, _ = await self._reports(run)
-        ver = await self._load(run, "verification", VerificationArtifact)
+        ctx, (reports, _), ver = await asyncio.gather(
+            self._load(run, "case_context", CaseContext),
+            self._reports(run),
+            self._load(run, "verification", VerificationArtifact),
+        )
         data = crossreview.cross_review(reports, ver.claims, ctx.evidence_index, self._medication(reports))
         await self._save(run, "cross_review", data, "cross_review.v1")
         disagreements = sum(1 for r in data.rows if r.relationship in {"disagreement", "medication_conflict"})
@@ -2419,11 +2494,13 @@ class OrchestrationService:
     async def _interim_review(
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        reports, _ = await self._reports(run)
-        ver = await self._load(run, "verification", VerificationArtifact)
         # The cross-review stage may have been skipped by the workflow (`when: enough_specialists`): then
         # there are no cross-review rows, and the reviewer works from the verified claims alone.
-        cross_art = await self._store.get_artifact(run.id, "cross_review")
+        (reports, _), ver, cross_art = await asyncio.gather(
+            self._reports(run),
+            self._load(run, "verification", VerificationArtifact),
+            self._store.get_artifact(run.id, "cross_review"),
+        )
         cross = (
             CrossReviewData.model_validate(cross_art.payload)
             if cross_art is not None
@@ -2584,9 +2661,11 @@ class OrchestrationService:
         """PASS B. The recorded independent assessment, the execution record of EVERY enabled specialist (failures and
         timeouts included) and the verified synthesis go to the Interim Doctor. The execution record is stored even
         when the model call fails, so the report can always say which reviews completed."""
-        syn = await self._load(run, "synthesis", SynthesisArtifact)
-        ctx = await self._load(run, "case_context", CaseContext)
-        assessment_art = await self._store.get_artifact(run.id, "interim_assessment")
+        syn, ctx, assessment_art = await asyncio.gather(
+            self._load(run, "synthesis", SynthesisArtifact),
+            self._load(run, "case_context", CaseContext),
+            self._store.get_artifact(run.id, "interim_assessment"),
+        )
         assessment = (
             interim.InterimAssessmentArtifact.model_validate(assessment_art.payload)
             if assessment_art is not None
@@ -2613,7 +2692,9 @@ class OrchestrationService:
         # rejected three times in a row (`comparison_schema_validation_failed`, 137 s, no reconciliation at all).
         # Every chunk carries the same independent assessment and the same execution record of all specialists, at the
         # same high effort and model; no item is skipped and no stance is invented for a chunk that failed.
-        chunks = interim.chunked(items, COMPARISON_CHUNK_ITEMS)
+        chunks = interim.balanced_chunks(
+            items, COMPARISON_CHUNK_ITEMS, COMPARISON_TARGET_CHUNK_ITEMS, MAX_PARALLEL_COMPARISON_CHUNKS
+        )
         gate = asyncio.Semaphore(MAX_PARALLEL_COMPARISON_CHUNKS)
 
         async def ask(chunk: list[dict[str, Any]]) -> interim.ComparisonModelOutput:
@@ -2815,9 +2896,11 @@ class OrchestrationService:
             journey=journey,
             questions=qs,
             summary=summary,
+            medicines_not_reviewed=any(self._reviews_medicines(a) for a in down),
         )
         # Nothing reaches the person that cannot be traced to a verified fact on a page (ADR 0015).
         cross_art = await self._store.get_artifact(run.id, "cross_review")
+        trace_references = await self._trace_references(run, reports)
         tracer = Tracer(
             TraceSources(
                 contexts=[ctx],
@@ -2827,6 +2910,7 @@ class OrchestrationService:
                 synthesis=syn.synthesis,
                 questions=qs,
                 journey=journey,
+                references=trace_references,
             )
         )
         built, untraceable = enforce_traceability(built, tracer)
@@ -3108,8 +3192,7 @@ class OrchestrationService:
             self._report_tasks.pop(next(iter(self._report_tasks)))
 
     async def _build_case_report(self, run: RunRecord) -> tuple[dict[str, Any], dict[str, int]]:
-        ctx = await self._load(run, "case_context", CaseContext)
-        inputs = await self._inputs(run)
+        ctx, inputs = await asyncio.gather(self._load(run, "case_context", CaseContext), self._inputs(run))
         texts: dict[str, DocumentText] = {}
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
             texts[art.key] = DocumentText.model_validate(art.payload)

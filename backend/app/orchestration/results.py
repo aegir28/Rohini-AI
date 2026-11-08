@@ -14,11 +14,13 @@ from typing import Any, cast
 
 from pydantic import ValidationError
 
+from app.casemodel import knowledge
 from app.docintel.timeline import TimelineEvent as EvidenceEvent
 from app.orchestration import claimcheck
 from app.orchestration.contracts import (
     CaseContext,
     ClaimCheckArtifact,
+    ReferenceEvidenceArtifact,
     RoutingArtifact,
     SpecialistArtifact,
     SynthesisArtifact,
@@ -27,6 +29,7 @@ from app.orchestration.contracts import (
 from app.orchestration.journey_models import JourneyAnalysis
 from app.orchestration.trace import TraceSources
 from app.orchestration.wire import make
+from app.schemas.common import ExternalSource
 from app.schemas.comparison import Comparison
 from app.schemas.cross_review import CrossReviewData
 from app.schemas.evidence import Claim, EvidenceData
@@ -61,6 +64,8 @@ KINDS_FOR = {
         "questions",
         "comparison",
         "journey",
+        "reference_evidence",
+        "specialist_references",
     },
 }
 
@@ -81,6 +86,7 @@ class RunResults:
     report: PatientReport | None = None
     journey: JourneyAnalysis | None = None
     comparison: Comparison | None = None
+    references: list[ExternalSource] = field(default_factory=list)  # retrieved passages a finding may cite
     case_report: dict[str, Any] | None = None  # case_report.v3: plain JSON, checked by the safety guard
     # question id -> (status, note): the person's own edits, kept apart from the AI artifacts.
     states: dict[str, tuple[str, str | None]] = field(default_factory=dict)
@@ -124,6 +130,8 @@ def parse_results(
                     out.journey = JourneyAnalysis.model_validate(payload)
                 case "comparison":
                     out.comparison = Comparison.model_validate(payload)
+                case "reference_evidence" | "specialist_references":
+                    out.references += ReferenceEvidenceArtifact.model_validate(payload).sources
                 case "case_report":
                     out.case_report = dict(payload)
         except ValidationError:
@@ -232,6 +240,15 @@ def evidence_data(results: RunResults) -> EvidenceData | None:
     return EvidenceData(claims=results.claims, sources=[])
 
 
+def _references(results: RunResults) -> list[ExternalSource]:
+    """The references a finding of this run may cite: the retrieved passages, then each reporting specialist's pack."""
+    found: dict[str, ExternalSource] = {s.id: s for s in results.references}
+    for r in results.reports:
+        for s in knowledge.sources_for(r.specialist):
+            found.setdefault(s.id, s)
+    return list(found.values())
+
+
 def trace_sources(primary: RunResults, second: RunResults | None = None) -> TraceSources:
     if second is not None:
         return TraceSources(
@@ -243,6 +260,7 @@ def trace_sources(primary: RunResults, second: RunResults | None = None) -> Trac
             questions=primary.questions,
             comparison=second.comparison,
             journey=primary.journey,
+            references=_references(primary),
         )
     return TraceSources(
         contexts=[primary.context] if primary.context else [],
@@ -252,4 +270,5 @@ def trace_sources(primary: RunResults, second: RunResults | None = None) -> Trac
         synthesis=primary.synthesis,
         questions=primary.questions,
         journey=primary.journey,
+        references=_references(primary),
     )

@@ -17,7 +17,7 @@ from app.orchestration import report as report_module
 from app.orchestration.contracts import CaseContext
 from app.orchestration.journey_models import JourneyAnalysis
 from app.orchestration.wire import make
-from app.schemas.common import SourceRef
+from app.schemas.common import ExternalSource, SourceRef
 from app.schemas.comparison import Comparison
 from app.schemas.cross_review import CrossReviewData, MatrixPerspective
 from app.schemas.evidence import Claim
@@ -40,6 +40,9 @@ class TraceSources:
     questions: Sequence[Question] = ()
     comparison: Comparison | None = None
     journey: JourneyAnalysis | None = None
+    # Every reference a specialist or a claim may cite (retrieved passages and the specialists' knowledge packs). A cited
+    # id that is in none of these still does not resolve, so an invented source is untraceable exactly as before.
+    references: Sequence[ExternalSource] = ()
 
 
 _ALIAS_PREFIXES = ("ev_", "med_", "test_", "fact_")
@@ -78,6 +81,7 @@ class Tracer:
         self.questions = {q.id: q for q in s.questions}
         self.comparison = {r.id: r for r in s.comparison.rows} if s.comparison else {}
         self.journey = {n.id: n for n in s.journey.nodes} if s.journey else {}
+        self.references = {r.id: r for r in s.references}
 
     # ── resolution ──
     def resolve(
@@ -258,6 +262,18 @@ class Tracer:
                 else ("disagreement" if c2.relationship == "differs" else None),
                 label="Comparison",
                 children=kids([*c2.evidence_a, *c2.evidence_b, *c2.item_ids]),
+            )
+        if item_id in self.references:
+            ref = self.references[item_id]
+            return make(
+                TraceNode,
+                id=item_id,
+                level="evidence_source",
+                text=ref.title,
+                kind="external_evidence",
+                label="Reference evidence",
+                external_source=ref,
+                children=[],
             )
         # A report line about a medicine is the fact itself under another id.
         fact = self.facts.get(_bare(item_id))
