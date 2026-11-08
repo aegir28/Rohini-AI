@@ -7,6 +7,10 @@ small and are pinned here:
 """
 
 import asyncio
+import json
+import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 import pytest
@@ -110,3 +114,63 @@ async def test_a_running_mark_never_lands_after_the_end_of_the_step() -> None:
     await rig.service.run_stage(rig.run_id, "intake_safety")
     seen = [status for stage, status in order if stage == "intake_safety"]
     assert seen.index("running") < seen.index("done")
+
+
+class _StoredRow:
+    """Stands in for the `returning` row of the insert: it echoes back what the insert was given."""
+
+    def __init__(self, params: dict[str, Any]) -> None:
+        self.params = params
+
+    def mappings(self) -> "_StoredRow":
+        return self
+
+    def first(self) -> dict[str, Any]:
+        p = self.params
+        return {
+            "kind": p["k"],
+            "key": p["key"],
+            "schema_version": p["sv"],
+            "status": p["st"],
+            "reason_code": p["rc"],
+            "payload": json.loads(p["p"]),
+        }
+
+
+class _RecordingConnection:
+    def __init__(self, sent: list[dict[str, Any]]) -> None:
+        self.sent = sent
+
+    async def execute(self, statement: Any, params: dict[str, Any]) -> _StoredRow:
+        self.sent.append(params)
+        return _StoredRow(params)
+
+
+class _RecordingDatabase:
+    def __init__(self) -> None:
+        self.sent: list[dict[str, Any]] = []
+
+    @asynccontextmanager
+    async def system_statement(self, operation: SystemOperation) -> AsyncIterator[_RecordingConnection]:
+        yield _RecordingConnection(self.sent)
+
+
+async def test_a_specialist_with_nothing_to_review_is_saved_as_unavailable_with_its_reason_code() -> None:
+    from app.orchestration.store import PostgresOrchestrationStore
+
+    db = _RecordingDatabase()
+    store = PostgresOrchestrationStore(db)  # type: ignore[arg-type]
+    artifact, inserted = await store.put_artifact(
+        uuid.uuid4(),
+        "specialist_report",
+        "medication_safety",
+        "v1",
+        "skipped",
+        {"status": "skipped"},
+        "no_signal",
+    )
+    # The column only accepts ok / unavailable / failed, so "skipped" must never reach the database.
+    assert db.sent[0]["st"] == "unavailable"
+    assert db.sent[0]["rc"] == "no_signal"
+    assert (artifact.status, artifact.reason_code, inserted) == ("unavailable", "no_signal", True)
+    assert artifact.payload["status"] == "skipped"  # the payload keeps what readers use
