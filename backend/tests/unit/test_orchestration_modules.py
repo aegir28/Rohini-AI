@@ -492,3 +492,31 @@ async def test_the_store_is_idempotent_per_run_and_refuses_writes_after_the_run_
     assert await store.load_case_inputs(run) is None  # the system path loses read access when the run ends
     with pytest.raises(PermissionError):
         await store.put_artifact(run, "other", "-", "k.v1", "ok", {})
+
+
+def test_a_specialist_that_was_not_available_is_named_as_not_checked_where_the_report_states_its_limits() -> (
+    None
+):
+    built = build_report(unavailable=["medication_safety"])
+    for number in (7, 12):
+        notes = [i for i in built.sections[number - 1].items if "NOT checked" in i.text]
+        assert len(notes) == 1, f"section {number} must say it once"
+        note = notes[0]
+        assert note.kind == "template" and note.flag == "uncertain"
+        assert "Medication Safety" in note.text
+        assert "Your medicines were not reviewed for safety." in note.text
+        assert "This report does not cover them" in note.text
+    assert report.report_safety(built) == []
+
+
+def test_a_non_medication_specialist_that_was_not_available_does_not_claim_the_medicines_were_unreviewed() -> (
+    None
+):
+    built = build_report(unavailable=["cardiology"])
+    text = " ".join(i.text for s in built.sections for i in s.items)
+    assert "NOT checked" in text and "Cardiology" in text and "medicines were not reviewed" not in text
+
+
+def test_a_report_with_every_specialist_available_makes_no_not_checked_claim() -> None:
+    built = build_report()
+    assert not any("NOT checked" in i.text for s in built.sections for i in s.items)

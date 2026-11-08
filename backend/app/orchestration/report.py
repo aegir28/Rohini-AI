@@ -15,7 +15,7 @@ measured, so an unsafe or too-hard report is caught before anyone sees it.
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 
 from app.orchestration.contracts import RunSummary
@@ -109,6 +109,20 @@ def _item(node: JourneyNode) -> ReportItem:
     )
 
 
+def _not_checked_note(names: Sequence[str], *, medicines: bool) -> str:
+    text = (
+        "These parts of the review could not be completed, so they were NOT checked and are not included: "
+        + ", ".join(names)
+        + "."
+    )
+    if medicines:
+        text += " Your medicines were not reviewed for safety."
+    return (
+        text
+        + " This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at."
+    )
+
+
 def assemble_report(
     *,
     report_id: str,
@@ -138,14 +152,16 @@ def assemble_report(
             )
         )
     # A perspective that could not be completed is never hidden.
-    unable = [o.name for o in journey.outcomes if o.outcome == "unable_to_complete"]
+    unavailable_outcomes = [o for o in journey.outcomes if o.outcome == "unable_to_complete"]
+    unable = [o.name for o in unavailable_outcomes]
     if unable:
-        buckets[7].append(
-            _note(
-                "These perspectives could not be completed and are not included: " + ", ".join(unable) + ".",
-                flag="uncertain",
-            )
+        # Said where the perspectives are listed AND where the report states its limits, in plain words: the part was
+        # NOT checked, so the report must never read as if it had been.
+        note = _not_checked_note(
+            unable, medicines=any(o.specialist == "medication_safety" for o in unavailable_outcomes)
         )
+        buckets[7].append(_note(note, flag="uncertain"))
+        buckets[12].append(_note(note, flag="uncertain"))
     buckets[11].append(_note(BACKGROUND_NOTE))
     if summary.unreadable_documents:
         buckets[12].append(
