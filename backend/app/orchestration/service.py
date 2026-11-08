@@ -161,7 +161,10 @@ logger = logging.getLogger("advisorai.orchestration")
 
 ASSESSMENT_MAX_OUTPUT_TOKENS = 3500  # the independent assessment (ten parts)
 COMPARISON_MAX_OUTPUT_TOKENS = 3500  # one chunk of stances (COMPARISON_CHUNK_ITEMS) plus revisions
-COMPARISON_CHUNK_ITEMS = 12  # synthesis items reconciled per Interim Doctor call
+COMPARISON_CHUNK_ITEMS = 12  # the most synthesis items reconciled in one Interim Doctor call
+# A small case is still split across the parallel calls, about this many items each (set it to COMPARISON_CHUNK_ITEMS
+# to go back to one call per 12 items): the call that writes 10 stances took 51 s, three calls of 3-4 finish sooner.
+COMPARISON_TARGET_CHUNK_ITEMS = 4
 MAX_PARALLEL_COMPARISON_CHUNKS = 3
 REVIEW_MAX_OUTPUT_TOKENS = 3000  # per batch of review.REVIEW_BATCH_CLAIMS claims (see review.py)
 COLLECT_POLL_SECONDS = 0.25  # how often an in-process wait looks again
@@ -228,6 +231,7 @@ PARTIAL_READ = (
 # What reading one document ended in: `stored` (read in full), or (reason, OCR confidence) for anything else.
 ReadOutcome = tuple[str, float | None] | Literal["stored"]
 MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
+MAX_PARALLEL_RETRIEVALS = 8  # reference searches in flight at once (the database pool holds 20)
 SPECIALIST_KB_PASSAGES = 3  # knowledge-base passages added to ONE specialist's prompt (kept small)
 TEXT_ARTIFACT, FACTS_ARTIFACT = "document_text", "facts"
 _FINISHED = frozenset({"done", "warning", "skipped"})
@@ -2191,14 +2195,20 @@ class OrchestrationService:
         # One query per record item (not one blended query: a long concatenation dilutes every match). Each item
         # asks for its few best passages; the union is ranked by score and capped, so the specialists get the
         # passages that matched something in THIS record, never a generic search result.
+        # The queries do not depend on each other, so they are asked at the same time (a few at once: each is a database
+        # round trip), and merged in the order of the record items, exactly as when asked one after another.
+        refs = self._refs
+        queries = [i.snippet.strip()[:500] for i in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]]
+        gate = asyncio.Semaphore(MAX_PARALLEL_RETRIEVALS)
+
+        async def ask(query: str) -> list[Any]:
+            async with gate:
+                return list(await refs.retrieve(RetrievalQuery(text=query, k=3, origin="external_reference")))
+
+        answers = await asyncio.gather(*(ask(q) for q in queries if q))
         best: dict[str, Any] = {}
-        for item in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]:
-            query = item.snippet.strip()[:500]
-            if not query:
-                continue
-            for hit in await self._refs.retrieve(
-                RetrievalQuery(text=query, k=3, origin="external_reference")
-            ):
+        for hits in answers:
+            for hit in hits:
                 if hit.item.id not in best or hit.score > best[hit.item.id].score:
                     best[hit.item.id] = hit
         found = sorted(best.values(), key=lambda h: (-h.score, h.item.id))[:MAX_REFERENCE_PASSAGES]
@@ -2682,7 +2692,9 @@ class OrchestrationService:
         # rejected three times in a row (`comparison_schema_validation_failed`, 137 s, no reconciliation at all).
         # Every chunk carries the same independent assessment and the same execution record of all specialists, at the
         # same high effort and model; no item is skipped and no stance is invented for a chunk that failed.
-        chunks = interim.chunked(items, COMPARISON_CHUNK_ITEMS)
+        chunks = interim.balanced_chunks(
+            items, COMPARISON_CHUNK_ITEMS, COMPARISON_TARGET_CHUNK_ITEMS, MAX_PARALLEL_COMPARISON_CHUNKS
+        )
         gate = asyncio.Semaphore(MAX_PARALLEL_COMPARISON_CHUNKS)
 
         async def ask(chunk: list[dict[str, Any]]) -> interim.ComparisonModelOutput:
