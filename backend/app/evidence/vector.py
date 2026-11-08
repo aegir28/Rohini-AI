@@ -63,8 +63,7 @@ class PgVectorRetriever:
         (q,) = self._embedder.embed([query.text])
         if is_zero(q):
             return []
-        # ONE read-only statement: no BEGIN/COMMIT around it (two round trips fewer per search).
-        async with self._database.system_statement(SystemOperation.EVIDENCE_REFERENCE) as connection:
+        async with self._database.system_session(SystemOperation.EVIDENCE_REFERENCE) as connection:
             rows = (
                 await connection.execute(
                     text(

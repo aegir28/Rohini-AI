@@ -231,7 +231,6 @@ PARTIAL_READ = (
 # What reading one document ended in: `stored` (read in full), or (reason, confidence) for anything else.
 ReadOutcome = tuple[str, float | None] | Literal["stored"]
 MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
-MAX_PARALLEL_RETRIEVALS = 8  # reference searches in flight at once (the database pool holds 20)
 SPECIALIST_KB_PASSAGES = 3  # knowledge-base passages added to ONE specialist's prompt (kept small)
 TEXT_ARTIFACT, FACTS_ARTIFACT = "document_text", "facts"
 _FINISHED = frozenset({"done", "warning", "skipped"})
@@ -2162,20 +2161,14 @@ class OrchestrationService:
         # One query per record item (not one blended query: a long concatenation dilutes every match). Each item
         # asks for its few best passages; the union is ranked by score and capped, so the specialists get the
         # passages that matched something in THIS record, never a generic search result.
-        # The queries do not depend on each other, so they are asked at the same time (a few at once: each is a database
-        # round trip), and merged in the order of the record items, exactly as when asked one after another.
-        refs = self._refs
-        queries = [i.snippet.strip()[:500] for i in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]]
-        gate = asyncio.Semaphore(MAX_PARALLEL_RETRIEVALS)
-
-        async def ask(query: str) -> list[Any]:
-            async with gate:
-                return list(await refs.retrieve(RetrievalQuery(text=query, k=3, origin="external_reference")))
-
-        answers = await asyncio.gather(*(ask(q) for q in queries if q))
         best: dict[str, Any] = {}
-        for hits in answers:
-            for hit in hits:
+        for item in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]:
+            query = item.snippet.strip()[:500]
+            if not query:
+                continue
+            for hit in await self._refs.retrieve(
+                RetrievalQuery(text=query, k=3, origin="external_reference")
+            ):
                 if hit.item.id not in best or hit.score > best[hit.item.id].score:
                     best[hit.item.id] = hit
         found = sorted(best.values(), key=lambda h: (-h.score, h.item.id))[:MAX_REFERENCE_PASSAGES]
