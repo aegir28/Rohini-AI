@@ -33,7 +33,6 @@ services:
       - {key: ADVISORAI_SUPABASE_JWT_ISSUER, sync: false}        # https://<project>.supabase.co/auth/v1
       - {key: ADVISORAI_SUPABASE_SERVICE_ROLE_KEY, sync: false}  # backend only; Storage API; never the frontend
       - {key: ADVISORAI_AUDIT_IP_HMAC_SECRET, sync: false}       # >= 32 random characters
-      - {key: ADVISORAI_OCR_ENGINE, value: tesseract}            # installed by backend/Dockerfile; startup fails if missing
       - {key: ADVISORAI_EVIDENCE_RETRIEVAL, value: "off"}          # set to `pgvector` AFTER migration 20261013000001 is applied to Supabase (startup loads the synthetic library)
       # GPT-6 Luna (OpenAI) is the only AI provider. The app REFUSES TO START with this provider unless OPENAI_API_KEY (a
       # dashboard secret) is set, and it never falls back to Gemini or the offline `fake` provider. OpenAI is NOT

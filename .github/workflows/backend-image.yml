@@ -1,8 +1,8 @@
 name: backend-image
 
 # Builds the real production image (backend/Dockerfile, the file Render builds) and checks what the app needs from the
-# operating system: tesseract (OCR for images) and poppler's pdftoppm (scanned PDFs). Nothing is pushed or deployed,
-# no secret is read, and the container is never started with credentials: it only runs the tool version checks.
+# operating system (the app has no OCR or other system tools to check any more) and that it installs and runs as a
+# non-root user. Nothing is pushed or deployed, no secret is read, and the container is never started with credentials.
 
 on:
   push:
@@ -52,10 +52,6 @@ jobs:
           tags: sevoai-backend:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      # The Dockerfile's own RUN step already fails the build if either tool is missing; this checks the final image.
-      - name: OCR and PDF tools are in the image
-        run: |
-          docker run --rm --entrypoint sh sevoai-backend:ci -c 'tesseract --version && tesseract --list-langs && pdftoppm -v'
       - name: The app is installed and runs as a non-root user
         run: |
           docker run --rm --entrypoint sh sevoai-backend:ci -c 'python -c "import app" && test "$(id -u)" != 0 && echo "uid=$(id -u)"'

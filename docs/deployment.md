@@ -167,29 +167,20 @@ Cost controls, all enforced in the AI Gateway before a provider call: a per-run 
 the cumulative hard stop with atomic reservations (`ADVISORAI_AI_TOTAL_BUDGET_INR`), and an optional UTC-day cap
 (`ADVISORAI_AI_DAILY_BUDGET_INR`, 0 = off). The daily check reads the ledger and is not atomic across processes;
 the cumulative cap is. Retries are bounded by the gateway configuration, never unbounded.
-## OCR
+
+## Reading documents (no OCR)
 
 Uploaded images are also read by the vision model (see [`image-evidence.md`](image-evidence.md)): apply migration `20261015000001_image_mime_types.sql` before enabling WEBP/HEIC/HEIF uploads, and note that images are only ever sent while the deployment is `synthetic_only`.
 
-Text extraction reads PDF text layers. Every page without one (a scan, a photo, an image upload) goes to an `OcrEngine`
-(`app/docintel/ocr.py`); the OCR path is always present, so **an image is never read as an empty success**:
-
-- `ADVISORAI_OCR_ENGINE=tesseract` (the Render setting): the local `tesseract` binary is required. `backend/Dockerfile`
-  installs `tesseract-ocr` and `tesseract-ocr-eng`, and the app **refuses to start** if the binary is ever missing.
-- `auto` (the default for local development): tesseract if it is installed, otherwise images are reported as unreadable.
-- `none`: images are never read; they are reported as unreadable.
-
-OCR text is used only when its confidence is at least `ADVISORAI_OCR_MIN_CONFIDENCE` (0.6); lower-confidence text is
-discarded. A document that could not be read is shown on the document itself: its status becomes `needs_attention`
-with a fixed note (`ocr_unavailable`, `ocr_low_confidence`, `ocr_empty`, `ocr_failed` or `unreadable`) and the measured
-confidence, through `mark_document_unreadable` (migration `20261014000001`, active run and own case only). If no document
-of a run can be read the run fails with `no_readable_documents`; if some can, the rest continue and the unreadable ones
-stay visible as missing information. A page keeps its provenance: `ocr_status`, `ocr_confidence` and the extractor name
-(`...+tesseract`) are stored with the text, and extracted facts are still verified against that page text.
-
-The image build could not be exercised in the development sandbox (Docker base images were unreachable); the same
-`tesseract` 5.3 package was installed and run natively, and the OCR tests read a synthetic PNG with it. Confirm the first
-Render build prints the `tesseract --version` line.
+There is no OCR engine and no system package in the image. A PDF is read from its text layer; an image is read by the vision
+model. A page that has neither (a scanned PDF, or a photo the vision model could not read) is reported as unreadable and
+is never read as an empty success. A document that could not be read is shown on the document itself: its status becomes
+`needs_attention` with a fixed note and the measured confidence, through `mark_document_unreadable` (migration
+`20261014000001`, active run and own case only). If no document of a run can be read the run fails with
+`no_readable_documents`; if some can, the rest continue and the unreadable ones stay visible as missing information.
+The prescription evidence stage still finds marks on a prescription image, but without a printed-line reader it links no
+mark to a printed line. `ADVISORAI_OCR_ENGINE` and `ADVISORAI_OCR_MIN_CONFIDENCE` are no longer read; a leftover value is
+ignored.
 
 ## Reference evidence (pgvector)
 
