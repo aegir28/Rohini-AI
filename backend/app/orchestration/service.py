@@ -2696,28 +2696,25 @@ class OrchestrationService:
     async def _journey(self, run: RunRecord) -> JourneyAnalysis:
         """The patient-journey analysis, rebuilt from the stored artifacts (deterministic, so the questions stage and
         the report stage always agree)."""
-        # Nine independent reads: each is a database round trip, so they are asked for at the same time.
-        (
-            ctx,
-            syn,
-            ver,
-            (reports, down),
-            cross_art,
-            images,
-            own_art,
-            assess_art,
-            compare_art,
-        ) = await asyncio.gather(
-            self._load(run, "case_context", CaseContext),
-            self._load(run, "synthesis", SynthesisArtifact),
-            self._checked_verification(run),
-            self._reports(run),
-            self._store.get_artifact(run.id, "cross_review"),
-            self._images(run),
-            self._store.get_artifact(run.id, TEXT_ARTIFACT, own_description.OWN_DESCRIPTION_ID),
-            self._store.get_artifact(run.id, "interim_assessment"),
-            self._store.get_artifact(run.id, "interim_comparison"),
+        # Nine independent reads: each is a database round trip, so they are asked for at the same time. They are
+        # started as separate tasks (asyncio.gather is only typed for six awaitables, and a longer call loses the
+        # type of every result), then awaited together; each task keeps its own result type.
+        t_ctx = asyncio.ensure_future(self._load(run, "case_context", CaseContext))
+        t_syn = asyncio.ensure_future(self._load(run, "synthesis", SynthesisArtifact))
+        t_ver = asyncio.ensure_future(self._checked_verification(run))
+        t_reports = asyncio.ensure_future(self._reports(run))
+        t_cross = asyncio.ensure_future(self._store.get_artifact(run.id, "cross_review"))
+        t_images = asyncio.ensure_future(self._images(run))
+        t_own = asyncio.ensure_future(
+            self._store.get_artifact(run.id, TEXT_ARTIFACT, own_description.OWN_DESCRIPTION_ID)
         )
+        t_assess = asyncio.ensure_future(self._store.get_artifact(run.id, "interim_assessment"))
+        t_compare = asyncio.ensure_future(self._store.get_artifact(run.id, "interim_comparison"))
+        await asyncio.gather(t_ctx, t_syn, t_ver, t_reports, t_cross, t_images, t_own, t_assess, t_compare)
+        ctx, syn, ver = t_ctx.result(), t_syn.result(), t_ver.result()
+        reports, down = t_reports.result()
+        cross_art, images, own_art = t_cross.result(), t_images.result(), t_own.result()
+        assess_art, compare_art = t_assess.result(), t_compare.result()
         own_text = (
             "\n".join(p.text for p in DocumentText.model_validate(own_art.payload).pages) if own_art else ""
         )
