@@ -7,7 +7,6 @@ from PIL import Image, ImageDraw
 
 from app.docintel import evidence_stage as es
 from app.docintel import mark_detector
-from app.docintel.evidence import PrintedOcrSpan
 from app.docintel.evidence_stage import EvidenceBundle, build_bundle, build_bundle_sync
 
 pytestmark = pytest.mark.anyio
@@ -32,21 +31,8 @@ def page_png(marks: str = "strike", size: tuple[int, int] = (1200, 1600), angle:
     return out.getvalue()
 
 
-def span(i: int, y: float, conf: float) -> PrintedOcrSpan:
-    from app.docintel.evidence import EvidenceGeometry
-
-    return PrintedOcrSpan(
-        id=f"ocr_1_{i}",
-        page=1,
-        text=f"Tab Paracetamol 500 mg BD x 5 days {i}",
-        geometry=EvidenceGeometry(x=0.1, y=y, width=0.5, height=0.03),
-        confidence=conf,
-        source_ref="document:d1",
-    )
-
-
 def test_a_page_with_marks_is_ok_with_normalised_boxes_and_the_original_size() -> None:
-    b = build_bundle_sync("d1", page_png("strike"), ocr=None)
+    b = build_bundle_sync("d1", page_png("strike"))
     assert b.state == "ok" and b.evidence is not None and b.marks is not None
     assert (b.image_width, b.image_height) == (1200, 1600), "the stored size of the ORIGINAL"
     page = b.evidence.pages[0]
@@ -61,47 +47,48 @@ def test_a_page_with_marks_is_ok_with_normalised_boxes_and_the_original_size() -
 
 @pytest.mark.parametrize("marks", ["circle", "cross", "none"])
 def test_other_marks_and_no_marks_are_all_explicit(marks: str) -> None:
-    b = build_bundle_sync("d1", page_png(marks), ocr=None)
+    b = build_bundle_sync("d1", page_png(marks))
     assert b.state == "ok" and b.marks is not None, "no marks is a result (ok, zero marks), not a failure"
     assert b.evidence is not None and b.evidence.pages[0].dimensions.height == 1600
 
 
 def test_a_rotated_or_small_or_noisy_page_still_gives_a_valid_bundle() -> None:
     for data in (page_png("strike", angle=7), page_png("circle", size=(300, 400))):
-        b = build_bundle_sync("d1", data, ocr=None)
+        b = build_bundle_sync("d1", data)
         assert b.state == "ok" and EvidenceBundle.model_validate(b.model_dump(mode="json"))
 
 
 @pytest.mark.parametrize("data", [b"", b"not an image", b"\x89PNG\r\n\x1a\n" + b"\x00" * 40])
 def test_an_unreadable_file_is_unreadable_never_empty_evidence(data: bytes) -> None:
-    b = build_bundle_sync("d1", data, ocr=None)
+    b = build_bundle_sync("d1", data)
     assert b.state == "unreadable" and b.evidence is None and b.marks is None and b.reason_code
 
 
 def test_a_too_poor_photo_is_unreadable_with_its_size_kept() -> None:
-    b = build_bundle_sync("d1", page_png(), ocr=None, poor_quality=True)
+    b = build_bundle_sync("d1", page_png(), poor_quality=True)
     assert b.state == "unreadable" and b.reason_code == "image_quality_poor" and b.image_width == 1200
 
 
-def test_a_detector_failure_is_a_state_and_keeps_the_printed_lines(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_detector_failure_is_a_state_with_the_evidence_page_kept(monkeypatch: pytest.MonkeyPatch) -> None:
     def boom(*a: object, **k: object) -> None:
         raise RuntimeError("detector crashed")
 
     monkeypatch.setattr(mark_detector, "detect_evidence_marks", boom)
-    b = build_bundle_sync("d1", page_png(), ocr=([span(0, 0.12, 0.9)], 0.9))
-    assert b.state == "detector_unavailable" and b.marks is None
-    assert b.evidence is not None and b.evidence.pages[0].printed_ocr, "the printed lines are not lost"
-    assert b.evidence.detector_available is False
+    b = build_bundle_sync("d1", page_png())
+    assert b.state == "detector_unavailable" and b.marks is None and b.reason_code == "detector_failed"
+    assert b.evidence is not None and b.evidence.detector_available is False
 
 
-def test_a_low_confidence_reading_links_no_mark_to_a_line() -> None:
-    spans = [span(i, 0.12 + i * 0.075, 0.2) for i in range(6)]
-    b = build_bundle_sync("d1", page_png("strike"), ocr=(spans, 0.2))
-    assert b.state == "low_confidence" and b.reason_code == "ocr_low_confidence"
-    assert b.evidence is not None
-    for a in b.evidence.pages[0].annotations:
+def test_with_no_printed_line_reader_no_mark_is_linked_to_a_line() -> None:
+    """There is no OCR, so the evidence has no printed lines and the marks stay unassigned (a guess would look like
+    evidence)."""
+    b = build_bundle_sync("d1", page_png("strike"))
+    assert b.state == "ok" and b.evidence is not None
+    page = b.evidence.pages[0]
+    assert page.printed_ocr == [] and page.annotations
+    for a in page.annotations:
         assert a.association_state == "unassigned" and a.medication_row_id is None
-    assert not b.evidence.pages[0].medication_associations
+    assert not page.medication_associations
 
 
 async def test_the_async_builder_never_raises(monkeypatch: pytest.MonkeyPatch) -> None:
