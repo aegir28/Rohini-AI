@@ -54,3 +54,14 @@ def test_an_override_with_no_room_for_one_attempt_is_refused() -> None:
                 "item_timeout_overrides": {"x": 60},
             }
         )
+
+
+async def test_an_override_never_shortens_a_larger_shared_item_time() -> None:
+    rig = await make_rig()
+    rig.service._policy = rig.service._policy.model_copy(
+        update={
+            "specialists": rig.service._policy.specialists.model_copy(update={"item_timeout_seconds": 300})
+        }
+    )
+    assert rig.service._item_timeout("medication_safety") == 300  # the larger value wins
+    assert rig.service._item_timeout("cardiology") == 300

@@ -131,6 +131,7 @@ def assemble_report(
     journey: JourneyAnalysis,
     questions: list[Question],
     summary: RunSummary,
+    medicines_not_reviewed: bool = False,
     now: datetime | None = None,
 ) -> PatientReport:
     buckets: dict[int, list[ReportItem]] = {n: [] for n in range(1, 13)}
@@ -152,14 +153,11 @@ def assemble_report(
             )
         )
     # A perspective that could not be completed is never hidden.
-    unavailable_outcomes = [o for o in journey.outcomes if o.outcome == "unable_to_complete"]
-    unable = [o.name for o in unavailable_outcomes]
+    unable = [o.name for o in journey.outcomes if o.outcome == "unable_to_complete"]
     if unable:
         # Said where the perspectives are listed AND where the report states its limits, in plain words: the part was
         # NOT checked, so the report must never read as if it had been.
-        note = _not_checked_note(
-            unable, medicines=any(o.specialist == "medication_safety" for o in unavailable_outcomes)
-        )
+        note = _not_checked_note(unable, medicines=medicines_not_reviewed)
         buckets[7].append(_note(note, flag="uncertain"))
         buckets[12].append(_note(note, flag="uncertain"))
     buckets[11].append(_note(BACKGROUND_NOTE))

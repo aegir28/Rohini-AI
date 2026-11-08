@@ -22,7 +22,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.agents.contracts import AgentSpec, SpecialtyInput
 from app.agents.prompts import PromptNotWrittenError, PromptStore
-from app.agents.registry import SpecialtyRegistry
+from app.agents.registry import RegistryError, SpecialtyRegistry
 from app.agents.validate import (
     Violation,
     allowed_references_text,
@@ -1567,16 +1567,21 @@ class OrchestrationService:
         """What n8n waits for one specialist item: this agent's own override, else the policy's value, else the
         agent's own `timeout_s`."""
         policy = self._policy.specialists
-        return (
-            policy.item_timeout_overrides.get(agent_id)
-            or policy.item_timeout_seconds
-            or self._reg.spec(agent_id).timeout_s
-        )
+        base = policy.item_timeout_seconds or self._reg.spec(agent_id).timeout_s
+        # An override only ever EXTENDS: a larger shared value (for example the environment setting) still wins.
+        return max(base, policy.item_timeout_overrides.get(agent_id, 0))
 
     def _bounded(self, run_id: uuid.UUID, seconds: float) -> float:
         """`seconds`, but never past the run's hard deadline."""
         left = self.time_left(run_id)
         return seconds if left is None else max(1.0, min(seconds, left - 2.0))
+
+    def _reviews_medicines(self, agent_id: str) -> bool:
+        """True for the specialist whose answer is the medication review (data from the registry, not a name)."""
+        try:
+            return self._reg.spec(agent_id).extension == "medication_review"
+        except RegistryError:
+            return False
 
     def _item_budget(self, agent_id: str) -> float:
         """How long the backend itself works on one item: always shorter than what n8n waits, so the item answers
@@ -2879,6 +2884,7 @@ class OrchestrationService:
             journey=journey,
             questions=qs,
             summary=summary,
+            medicines_not_reviewed=any(self._reviews_medicines(a) for a in down),
         )
         # Nothing reaches the person that cannot be traced to a verified fact on a page (ADR 0015).
         cross_art = await self._store.get_artifact(run.id, "cross_review")
