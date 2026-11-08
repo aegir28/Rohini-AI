@@ -2696,18 +2696,28 @@ class OrchestrationService:
     async def _journey(self, run: RunRecord) -> JourneyAnalysis:
         """The patient-journey analysis, rebuilt from the stored artifacts (deterministic, so the questions stage and
         the report stage always agree)."""
-        ctx = await self._load(run, "case_context", CaseContext)
-        syn = await self._load(run, "synthesis", SynthesisArtifact)
-        ver = await self._checked_verification(run)
-        reports, down = await self._reports(run)
-        cross_art = await self._store.get_artifact(run.id, "cross_review")
-        images = await self._images(run)
-        own_art = await self._store.get_artifact(run.id, TEXT_ARTIFACT, own_description.OWN_DESCRIPTION_ID)
+        # Nine independent reads: each is a database round trip, so they are asked for at the same time. They are
+        # started as separate tasks (asyncio.gather is only typed for six awaitables, and a longer call loses the
+        # type of every result), then awaited together; each task keeps its own result type.
+        t_ctx = asyncio.ensure_future(self._load(run, "case_context", CaseContext))
+        t_syn = asyncio.ensure_future(self._load(run, "synthesis", SynthesisArtifact))
+        t_ver = asyncio.ensure_future(self._checked_verification(run))
+        t_reports = asyncio.ensure_future(self._reports(run))
+        t_cross = asyncio.ensure_future(self._store.get_artifact(run.id, "cross_review"))
+        t_images = asyncio.ensure_future(self._images(run))
+        t_own = asyncio.ensure_future(
+            self._store.get_artifact(run.id, TEXT_ARTIFACT, own_description.OWN_DESCRIPTION_ID)
+        )
+        t_assess = asyncio.ensure_future(self._store.get_artifact(run.id, "interim_assessment"))
+        t_compare = asyncio.ensure_future(self._store.get_artifact(run.id, "interim_comparison"))
+        await asyncio.gather(t_ctx, t_syn, t_ver, t_reports, t_cross, t_images, t_own, t_assess, t_compare)
+        ctx, syn, ver = t_ctx.result(), t_syn.result(), t_ver.result()
+        reports, down = t_reports.result()
+        cross_art, images, own_art = t_cross.result(), t_images.result(), t_own.result()
+        assess_art, compare_art = t_assess.result(), t_compare.result()
         own_text = (
             "\n".join(p.text for p in DocumentText.model_validate(own_art.payload).pages) if own_art else ""
         )
-        assess_art = await self._store.get_artifact(run.id, "interim_assessment")
-        compare_art = await self._store.get_artifact(run.id, "interim_comparison")
         return build_journey(
             JourneyInputs(
                 images=images,
@@ -2772,13 +2782,19 @@ class OrchestrationService:
 
     # ═══ stage 14: final report ══════════════════════════════════════════════════════════════════════
     async def _final_report(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        ctx = await self._load(run, "case_context", CaseContext)
-        syn = await self._load(run, "synthesis", SynthesisArtifact)
-        await self._run_claim_check(run, ctx)
-        ver = await self._checked_verification(run)
-        q_art = await self._store.get_artifact(run.id, "questions")
+        ctx, syn = await asyncio.gather(
+            self._load(run, "case_context", CaseContext), self._load(run, "synthesis", SynthesisArtifact)
+        )
+        await self._run_claim_check(
+            run, ctx
+        )  # stores the claim check that `_checked_verification` then applies
+        ver, q_art, (reports, down), not_verified = await asyncio.gather(
+            self._checked_verification(run),
+            self._store.get_artifact(run.id, "questions"),
+            self._reports(run),
+            self._facts_not_verified(run),
+        )
         qs = [Question.model_validate(q) for q in (q_art.payload["questions"] if q_art else [])]
-        reports, down = await self._reports(run)
         summary = RunSummary(
             schema_version="run_summary.v1",
             agents_ok=[r.specialist for r in reports],
@@ -2787,7 +2803,7 @@ class OrchestrationService:
             unreadable_documents=ctx.unreadable_documents,
             missing_info_branch=self._missing_info(ctx),
             removed_claims=sum(1 for c in ver.claims if c.removed),
-            facts_not_verified=await self._facts_not_verified(run) + ctx.unverified_facts_dropped,
+            facts_not_verified=not_verified + ctx.unverified_facts_dropped,
         )
         await self._save(run, "run_summary", summary, "run_summary.v1")
         journey = await self._journey(run)
@@ -2907,12 +2923,20 @@ class OrchestrationService:
         changed = False
         budget = self._policy.timeouts.report_simplify_seconds
         deadline = time.monotonic() + budget if budget else None
-        for number in targets:
-            if deadline is not None and time.monotonic() >= deadline:
-                logger.warning("report simplification stopped: its time budget is used up run=%s", run.id)
-                break
-            built, ok = await self._simplify_section(run, built, number, deadline)
-            changed = changed or ok
+        # The sections are independent (a rewrite touches only its own section's wording and is judged on that
+        # section alone), so they are rewritten at the same time and each accepted section is put back in turn.
+        # Same requests, same checks, same result as one after the other; only the waiting overlaps.
+        results = await asyncio.gather(
+            *(self._simplify_section(run, built, number, deadline) for number in targets)
+        )
+        for number, (rewritten, ok) in zip(targets, results, strict=True):
+            if not ok:
+                continue
+            section = next(sec for sec in rewritten.sections if sec.number == number)
+            built = built.model_copy(
+                update={"sections": [section if sec.number == number else sec for sec in built.sections]}
+            )
+            changed = True
         return built, changed
 
     async def _simplify_section(
@@ -2924,8 +2948,12 @@ class OrchestrationService:
             return built, False
         new: dict[str, str] = {}
         ids = list(items)
-        for start in range(0, len(ids), SIMPLIFY_BATCH_ITEMS):
-            batch = {i: items[i] for i in ids[start : start + SIMPLIFY_BATCH_ITEMS]}
+        batches = [
+            {i: items[i] for i in ids[start : start + SIMPLIFY_BATCH_ITEMS]}
+            for start in range(0, len(ids), SIMPLIFY_BATCH_ITEMS)
+        ]
+
+        async def rewrite(batch: dict[str, str]) -> dict[str, str]:
             try:
                 result = await self._invoke_before(
                     deadline,
@@ -2942,17 +2970,18 @@ class OrchestrationService:
                 logger.warning(
                     "report simplification unavailable run=%s section=%d code=%s", run.id, number, exc.detail
                 )
-                continue
+                return {}
             # A rewrite is kept per item and only if it stays faithful: every number and negation of the original
             # kept and none added, and not cut down to a stub. Anything else keeps the original wording (reading
             # level is never bought with a changed fact).
-            new.update(
-                {
-                    s.id: s.text
-                    for s in result.output.items
-                    if s.id in batch and _faithful_rewrite(batch[s.id], s.text)
-                }
-            )
+            return {
+                s.id: s.text
+                for s in result.output.items
+                if s.id in batch and _faithful_rewrite(batch[s.id], s.text)
+            }
+
+        for kept in await asyncio.gather(*(rewrite(b) for b in batches)):
+            new.update(kept)
         sections = [
             sec.model_copy(
                 update={

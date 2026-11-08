@@ -32,6 +32,9 @@ STEP_OF_STAGE_STATUS = {
     "cancelled": "skipped",
 }
 _TERMINAL_STEP = {"done", "warning", "failed", "skipped"}
+_ARTIFACT_COLUMN_STATUSES = frozenset(
+    {"ok", "unavailable", "failed"}
+)  # the CHECK on analysis_artifacts.status
 
 
 @dataclass(frozen=True, slots=True)
@@ -550,41 +553,57 @@ class PostgresOrchestrationStore:
         payload: dict[str, Any],
         reason_code: str | None = None,
     ) -> tuple[Artifact, bool]:
-        async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
-            inserted = (
-                await conn.execute(
-                    text(
-                        "insert into public.analysis_artifacts (owner_user_id, case_id, run_id, kind, key,"
-                        " schema_version, status, reason_code, payload)"
-                        " select r.owner_user_id, r.case_id, r.id, :k, :key, :sv, :st, :rc, cast(:p as jsonb)"
-                        " from public.workflow_runs r where r.id = :r"
-                        " on conflict (run_id, kind, key) do nothing returning 1"
-                    ),
-                    {
-                        "r": run_id,
-                        "k": kind,
-                        "key": key,
-                        "sv": schema_version,
-                        "st": status,
-                        "rc": reason_code,
-                        "p": json.dumps(payload),
-                    },
-                )
-            ).first()
+        # analysis_artifacts.status only accepts ok / unavailable / failed (a CHECK constraint). A specialist that nothing
+        # pointed to is "skipped" in its payload, which is what every reader uses; the column carries "unavailable" plus
+        # its reason code. Without this the insert raised IntegrityError and the item was lost (Medication Safety on a
+        # case with no medicines), which made the whole collect stage "some_specialists_unavailable".
+        if status not in _ARTIFACT_COLUMN_STATUSES:
+            status = "unavailable"
+        # ONE autocommit statement that returns the stored row: no BEGIN/COMMIT and no second read for a new row
+        # (about 5 fewer round trips on every stage). Only when the row already existed (conflict, nothing returned)
+        # is it read back, so the first write still wins and is what the caller gets.
+        async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
             row = (
                 (
                     await conn.execute(
                         text(
-                            "select kind, key, schema_version, status, reason_code, payload"
-                            " from public.analysis_artifacts where run_id = :r and kind = :k and key = :key"
+                            "insert into public.analysis_artifacts (owner_user_id, case_id, run_id, kind, key,"
+                            " schema_version, status, reason_code, payload)"
+                            " select r.owner_user_id, r.case_id, r.id, :k, :key, :sv, :st, :rc, cast(:p as jsonb)"
+                            " from public.workflow_runs r where r.id = :r"
+                            " on conflict (run_id, kind, key) do nothing"
+                            " returning kind, key, schema_version, status, reason_code, payload"
                         ),
-                        {"r": run_id, "k": kind, "key": key},
+                        {
+                            "r": run_id,
+                            "k": kind,
+                            "key": key,
+                            "sv": schema_version,
+                            "st": status,
+                            "rc": reason_code,
+                            "p": json.dumps(payload),
+                        },
                     )
                 )
                 .mappings()
-                .one()
+                .first()
             )
-        return _artifact(row), inserted is not None
+            inserted = row is not None
+            if row is None:
+                row = (
+                    (
+                        await conn.execute(
+                            text(
+                                "select kind, key, schema_version, status, reason_code, payload"
+                                " from public.analysis_artifacts where run_id = :r and kind = :k and key = :key"
+                            ),
+                            {"r": run_id, "k": kind, "key": key},
+                        )
+                    )
+                    .mappings()
+                    .one()
+                )
+        return _artifact(row), inserted
 
     async def get_artifact(self, run_id: uuid.UUID, kind: str, key: str = "-") -> Artifact | None:
         async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
