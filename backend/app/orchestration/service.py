@@ -216,7 +216,7 @@ QUESTIONS_MAX_OUTPUT_TOKENS = 3000
 MAX_PAGE_CHARS = 6000
 MAX_DOC_CHARS = 24000
 MAX_PARALLEL_IMAGES = 8
-MAX_PARALLEL_FILES = 4  # documents with no model call (text layer, OCR) are read at the same time too
+MAX_PARALLEL_FILES = 4  # documents with no model call (text layer) are read at the same time too
 FINALIZE_REPORT_SECONDS = 30  # the case report built at the deadline gets this long, no more
 PHOTO_FAULT_CODES = frozenset(
     {"image_quality_poor", "unsupported_image_type"}
@@ -228,7 +228,7 @@ MAX_PARALLEL_EXTRACTIONS = 3  # documents read for facts at the same time (indep
 PARTIAL_READ = (
     "partial_read"  # a document read in part: its text is used, its status says only some pages were read
 )
-# What reading one document ended in: `stored` (read in full), or (reason, OCR confidence) for anything else.
+# What reading one document ended in: `stored` (read in full), or (reason, confidence) for anything else.
 ReadOutcome = tuple[str, float | None] | Literal["stored"]
 MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
 MAX_PARALLEL_RETRIEVALS = 8  # reference searches in flight at once (the database pool holds 20)
@@ -349,7 +349,6 @@ class OrchestrationService:
         self._handlers: dict[str, Handler] = {
             "intake_safety": Handler(single=_plain(self._intake)),
             "document_text": Handler(single=_plain(self._document_text)),
-            "vision_ocr": Handler(single=_plain(self._vision_ocr)),
             "prescription_evidence": Handler(single=_plain(self._prescription_evidence)),
             "fact_extraction": Handler(single=_plain(self._fact_extraction)),
             "case_structuring": Handler(single=_plain(self._case_structuring)),
@@ -822,8 +821,8 @@ class OrchestrationService:
         if not inputs.documents:
             if own is not None:
                 # Only the person's own words: the run goes on, and the report says it rests on nothing else.
-                return "ok", None, {"documents": 0, "own_description": 1}, {"needs_ocr": False}
-            return "skipped", "no_documents", {"documents": 0}, {"needs_ocr": False}
+                return "ok", None, {"documents": 0, "own_description": 1}, {}
+            return "skipped", "no_documents", {"documents": 0}, {}
         if self._storage is None:
             raise StageError("storage_unavailable", retryable=True)
         extractor, readable, unreadable, partial = self._text, 0, 0, 0
@@ -864,7 +863,7 @@ class OrchestrationService:
             ("ok" if unreadable == 0 else "unavailable"),
             ("some_documents_unreadable" if unreadable else None),
             {"readable": readable, "unreadable": unreadable, "partially_read": partial},
-            {"needs_ocr": unreadable > 0},
+            {},
         )
 
     async def _read_documents(
@@ -874,7 +873,7 @@ class OrchestrationService:
         extractor: TextExtractor,
         labels: dict[str, str],
     ) -> dict[str, ReadOutcome]:
-        """Read every uploaded document. `stored` = its text is saved; a pair = unreadable (reason, OCR confidence).
+        """Read every uploaded document. `stored` = its text is saved; a pair = unreadable (reason, text-reading confidence).
 
         Documents that need no model are read one after another (as always). Images are read at the same time and
         share one time budget, so several photos cannot make this stage run past its timeout."""
@@ -983,23 +982,14 @@ class OrchestrationService:
         except StorageError:
             raise StageError("storage_unavailable", retryable=True) from None
         mime = doc.mime_type or "application/pdf"
-        if image_label is None:
-            try:
-                text = await extractor.extract(data, mime, doc.id)
-            except ExtractionError:
+        try:
+            text = await extractor.extract(data, mime, doc.id)
+        except ExtractionError:
+            if image_label is None:
                 return ("read_failed", None)  # the reader raised: a failed read, not a blurry one
-        else:
-            # The OCR (a local process, run in a worker thread) and the vision model's reading do not need each other:
-            # the OCR text is only combined with the reading afterwards. So they run at the same time, and the result
-            # is joined exactly where it was used before (same inputs, same output; only the waiting overlaps).
-            ocr = asyncio.ensure_future(self._ocr_image(extractor, data, mime, doc.id))
-            try:
-                text = await self._with_image_evidence(run, doc, data, mime, ocr, image_label)
-            finally:
-                if not ocr.done():
-                    ocr.cancel()
-                elif not ocr.cancelled():
-                    ocr.exception()  # retrieved, so a failure of an OCR nobody needed is not logged as forgotten
+            text = DocumentText(doc_id=doc.id, pages=[], extractor="image-unreadable")
+        if image_label is not None:
+            text = await self._with_image_evidence(run, doc, data, mime, text, image_label)
         if text.text_layer == "none" and PHOTO_REASON_MARK in text.extractor:
             return (text.extractor.split(PHOTO_REASON_MARK)[-1], None)
         if text.text_layer == "none" and text.extractor.endswith(READ_FAILED_MARK):
@@ -1053,25 +1043,11 @@ class OrchestrationService:
             )
         return evidence, transcript
 
-    @staticmethod
-    async def _ocr_image(extractor: TextExtractor, data: bytes, mime: str, doc_id: str) -> DocumentText:
-        """OCR of one image; a reader that raised leaves the image to the vision model alone (as it always did)."""
-        try:
-            return await extractor.extract(data, mime, doc_id)
-        except ExtractionError:
-            return DocumentText(doc_id=doc_id, pages=[], extractor="image-unreadable")
-
     async def _with_image_evidence(
-        self,
-        run: RunRecord,
-        doc: DocInfo,
-        data: bytes,
-        mime: str,
-        ocr_result: DocumentText | Awaitable[DocumentText],
-        label: str,
+        self, run: RunRecord, doc: DocInfo, data: bytes, mime: str, base: DocumentText, label: str
     ) -> DocumentText:
         """Read one image with the vision model and return its text: the observation page first (page 1), then any
-        text OCR or a transcription found. The structured record is stored as an `image_evidence` artifact. A
+        the text layer or a transcription found. The structured record is stored as an `image_evidence` artifact. A
         failure is recorded, never raised: the rest of the analysis goes on."""
         stamp = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
         # A cleaned copy (straightened, resized, lightened, sharpened) is what gets judged and read; the upload itself
@@ -1113,7 +1089,6 @@ class OrchestrationService:
                 image_id=label, doc_id=doc.id, mime_type=mime, code="image_reading_invalid"
             )
             transcript = ""
-        ocr = ocr_result if isinstance(ocr_result, DocumentText) else await ocr_result
         await self._store.put_artifact(
             run.id,
             image_evidence.ARTIFACT_KIND,
@@ -1123,20 +1098,24 @@ class OrchestrationService:
             _dump(evidence),
         )
         if evidence.status != "ok":
-            if evidence.reason_code not in PHOTO_FAULT_CODES and ocr.unreadable_reason == "unreadable":
+            if evidence.reason_code not in PHOTO_FAULT_CODES and base.unreadable_reason == "unreadable":
                 # The READING failed (time, provider, bad model answer), not the photo: it must never be called unclear.
-                return ocr.model_copy(update={"extractor": f"{ocr.extractor}{READ_FAILED_MARK}"})
-            if evidence.reason_code == "image_quality_poor" and not any(p.has_text_layer for p in ocr.pages):
+                return base.model_copy(update={"extractor": f"{base.extractor}{READ_FAILED_MARK}"})
+            if evidence.reason_code == "image_quality_poor" and not any(p.has_text_layer for p in base.pages):
                 # The photo itself is the problem: say which fault (too dark / blurry), so the note names the fix.
                 reason = imagequality.photo_reason(fixed.data if fixed is not None else data)
                 if reason:
-                    return ocr.model_copy(update={"extractor": f"{ocr.extractor}{PHOTO_REASON_MARK}{reason}"})
-            return ocr  # OCR text alone, if it found any; otherwise the document is unreadable, as before
+                    return base.model_copy(
+                        update={"extractor": f"{base.extractor}{PHOTO_REASON_MARK}{reason}"}
+                    )
+            return (
+                base  # the text layer alone, if it has any; otherwise the document is unreadable, as before
+            )
         pages = [PageText(page=1, text=image_evidence.render_page(evidence), has_text_layer=True)]
         if evidence.prescription is not None:
-            # A prescription is read into structured lines; handwriting OCR on top of it would only add noise.
-            return DocumentText(doc_id=doc.id, pages=pages, extractor=f"{ocr.extractor}+image-analysis")
-        read_pages = [p for p in ocr.pages if p.has_text_layer]
+            # A prescription is read into structured lines; a text layer on top of it would only add noise.
+            return DocumentText(doc_id=doc.id, pages=pages, extractor=f"{base.extractor}+image-analysis")
+        read_pages = [p for p in base.pages if p.has_text_layer]
         for p in read_pages:
             pages.append(p.model_copy(update={"page": len(pages) + 1}))
         if not read_pages and transcript:
@@ -1147,7 +1126,7 @@ class OrchestrationService:
                     has_text_layer=True,
                 )
             )
-        return DocumentText(doc_id=doc.id, pages=pages, extractor=f"{ocr.extractor}+image-analysis")
+        return DocumentText(doc_id=doc.id, pages=pages, extractor=f"{base.extractor}+image-analysis")
 
     async def _flag_unreadable(
         self, run: RunRecord, doc_id: str, reason: str, confidence: float | None
@@ -1218,18 +1197,6 @@ class OrchestrationService:
             )
         return "ok", None, counts, {}
 
-    async def _vision_ocr(self, run: RunRecord) -> Outcome:
-        # Runs only when the workflow's `when: needs_ocr` is true, i.e. some document could not be read. OCR itself
-        # ran inside document_text (the extractor tries the engine for every page without a text layer); this stage
-        # reports what happened, by fixed reason code, and never pretends an unreadable document was read.
-        issues = await self._store.get_artifact(run.id, "document_issues", "-")
-        reasons: dict[str, str] = dict(issues.payload.get("reasons", {})) if issues else {}
-        counts: dict[str, int] = {}
-        for code in reasons.values():
-            counts[code] = counts.get(code, 0) + 1
-        top = max(counts, key=lambda c: counts[c]) if counts else "unreadable"
-        return "unavailable", top, {"unreadable": len(reasons), **counts}, {}
-
     async def _fact_extraction(
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
@@ -1258,7 +1225,7 @@ class OrchestrationService:
         """Extract and verify the facts of ONE document; returns (kept, dropped_unverified, cache_hit 0/1)."""
         text = DocumentText.model_validate(art.payload)
         # An analysed image: its observations are already structured and quoted from page 1 (no second model
-        # call); only the pages after it (OCR or a transcription of a photographed report) go to extraction.
+        # call); only the pages after it (a transcription of a photographed report) go to extraction.
         evidence = await self._image_evidence_for(run, art.key)
         seeded: list[ExtractedFact] = (
             image_evidence.observation_facts(evidence, art.key, art.key[:8]) if evidence else []
@@ -2588,7 +2555,7 @@ class OrchestrationService:
         this stage before the specialist fan-out, so no specialist output can exist yet."""
         ctx = await self._load(run, "case_context", CaseContext)
         notes = [
-            f"{ctx.unreadable_documents} uploaded document(s) could not be read (no text layer or OCR result).",
+            f"{ctx.unreadable_documents} uploaded document(s) could not be read (no readable text).",
             f"{ctx.unverified_facts_dropped} detail(s) read from documents could not be matched to the page and were "
             "left out.",
             f"{len(ctx.conflicts)} conflict(s) between records were found and kept as found.",

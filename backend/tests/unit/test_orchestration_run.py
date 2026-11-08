@@ -348,7 +348,6 @@ async def test_two_overlapping_calls_for_one_stage_run_it_once_and_bill_it_once(
     await svc.begin(run_id)
     for stage in ("intake_safety", "document_text"):
         await svc.run_stage(run_id, stage)
-    await svc.skip_stage(run_id, "vision_ocr", "condition_not_met")
     first, second = await asyncio.gather(
         svc.run_stage(run_id, "fact_extraction"), svc.run_stage(run_id, "fact_extraction")
     )

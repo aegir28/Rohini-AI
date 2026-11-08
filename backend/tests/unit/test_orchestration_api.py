@@ -210,22 +210,20 @@ async def test_begin_returns_stage_descriptors_and_a_condition_is_skipped_or_ref
     ).json()
     by_id = {s["id"]: s for s in begin["stages"]}
     assert begin["workflow"] == "case_analysis" and by_id["specialist_fanout"]["kind"] == "fanout"
-    assert (
-        by_id["vision_ocr"]["when"] == "needs_ocr" and by_id["cross_review"]["when"] == "enough_specialists"
-    )
+    assert by_id["cross_review"]["when"] == "enough_specialists" and "vision_ocr" not in by_id
     assert all(
         {"retries", "backoff_seconds", "timeout_seconds", "critical", "depends_on"} <= set(s)
         for s in begin["stages"]
     )
     for stage in ("intake_safety", "document_text"):
         assert post(f"{PREFIX}/runs/{rid}/stages/{stage}").status_code == 200
-    skip = f"{PREFIX}/runs/{rid}/stages/vision_ocr/skip"
+    skip = f"{PREFIX}/runs/{rid}/stages/cross_review/skip"
     body = b'{"schema_version":"skip_request.v1","reason":"condition_not_met"}'
     done = post(skip, body)
     assert done.status_code == 200 and done.json()["status"] == "skipped"
-    assert done.json()["code"] == "condition_not_met" and done.json()["condition"] == "needs_ocr"
+    assert done.json()["code"] == "condition_not_met" and done.json()["condition"] == "enough_specialists"
     steps = await rig.store.step_statuses(rid)  # type: ignore[attr-defined]
-    assert steps["vision_ocr"] == ("skipped", "condition_not_met:needs_ocr", None)
+    assert steps["cross_review"] == ("skipped", "condition_not_met:enough_specialists", None)
     # A stage without a condition (or whose flag is true) cannot be skipped: the backend is the authority.
     refused = post(f"{PREFIX}/runs/{rid}/stages/fact_extraction/skip", body)
     assert refused.status_code == 409

@@ -45,7 +45,7 @@ def index(stages: list[dict[str, Any]], sid: str) -> int:
 def test_the_committed_definitions_load_and_every_handler_exists_at_service_start() -> None:
     reg = WorkflowRegistry.from_file()
     assert set(reg.ids()) == {"case_analysis", "second_opinion"}
-    assert len(reg.get("case_analysis").stages) == 19  # a property of THIS config, not of the engine
+    assert len(reg.get("case_analysis").stages) == 18  # a property of THIS config, not of the engine
 
 
 def test_the_stage_limit_matches_the_database_and_the_wire_contract() -> None:
@@ -63,7 +63,10 @@ def test_the_stage_limit_matches_the_database_and_the_wire_contract() -> None:
         (lambda s: s.insert(1, stage("gated", when="never_declared")), "when_flag_not_declared_earlier"),
         (lambda s: s.insert(0, stage("Bad-Name")), "bad_stage_name"),
         (lambda s: s.insert(0, stage("xx", flags=["Bad Flag"])), "bad_flag_name"),
-        (lambda s: s.insert(1, stage("late_flag", when="needs_ocr")), "when_flag_not_declared_earlier"),
+        (
+            lambda s: s.insert(1, stage("late_flag", when="missing_info_branch")),
+            "when_flag_not_declared_earlier",
+        ),
     ],
 )
 def test_a_malformed_graph_is_refused_with_a_fixed_code(edit: Any, code: str) -> None:
@@ -95,9 +98,9 @@ async def test_adding_a_stage_is_config_only() -> None:
     result = await drive(rig)
     assert result["extra_checkpoint"] == "ok" and result["finish"] in {"complete", "partial"}
     steps = await rig.store.step_statuses(rig.run_id)
-    assert len(steps) == 20 and "extra_checkpoint" in steps  # no 14-stage assumption anywhere
+    assert len(steps) == 19 and "extra_checkpoint" in steps  # no 14-stage assumption anywhere
     begin = await rig.service.begin(rig.run_id)
-    assert [s.id for s in begin.stages].index("extra_checkpoint") == 17
+    assert [s.id for s in begin.stages].index("extra_checkpoint") == 16
 
 
 async def test_adding_a_fanout_stage_is_config_only() -> None:
@@ -184,21 +187,31 @@ async def test_a_stage_runs_only_after_its_dependencies_finished() -> None:
 
 
 async def test_a_conditional_stage_is_skipped_with_its_reason_and_the_run_still_completes() -> None:
-    rig = await make_rig()
+    rig = await make_rig(enabled=("general_medicine",))  # too few specialists for a cross-review
     result = await drive(rig)
-    assert result["vision_ocr"] == "skipped"  # needs_ocr is false: every document had a text layer
+    assert result["cross_review"] == "skipped"
     steps = await rig.store.step_statuses(rig.run_id)
-    assert steps["vision_ocr"][0] == "skipped" and steps["vision_ocr"][1] == "condition_not_met:needs_ocr"
-    art = await rig.store.get_artifact(rig.run_id, "stage", "vision_ocr")
+    assert steps["cross_review"][0] == "skipped"
+    assert steps["cross_review"][1] == "condition_not_met:enough_specialists"
+    art = await rig.store.get_artifact(rig.run_id, "stage", "cross_review")
     assert (
         art is not None
-        and art.payload["condition"] == "needs_ocr"
+        and art.payload["condition"] == "enough_specialists"
         and art.payload["code"] == "condition_not_met"
     )
     assert result["finish"] in {"complete", "partial"}
 
 
 async def test_the_condition_is_met_when_the_flag_is_true_and_the_stage_then_runs() -> None:
+    rig = await make_rig()  # two specialists: enough_specialists is true
+    result = await drive(rig)
+    assert result["cross_review"] == "ok"
+    steps = await rig.store.step_statuses(rig.run_id)
+    assert steps["cross_review"][0] == "done" and steps["cross_review"][1] is None
+
+
+async def test_a_document_with_no_readable_text_is_reported_not_read_as_empty_success() -> None:
+    """No OCR: a page with no text layer is unreadable, said so by a fixed reason code, and the run is partial."""
     rig = await make_rig()
     scan = make_pdf([""])  # a second document with no text layer
     second = DOC.__class__("44444444-4444-4444-8444-444444444444")
@@ -213,9 +226,11 @@ async def test_the_condition_is_met_when_the_flag_is_true_and_the_stage_then_run
         documents=[*inputs.documents, DocInfo(str(second), "lab", "ready", "p", "application/pdf", 1, 1)],
     )
     result = await drive(rig)
-    assert result["document_text"] == "unavailable" and result["vision_ocr"] == "unavailable"
+    assert result["document_text"] == "unavailable"
     steps = await rig.store.step_statuses(rig.run_id)
-    assert steps["vision_ocr"][1] == "unreadable"  # a fixed reason code, never a silent success
+    assert (
+        steps["document_text"][1] == "some_documents_unreadable"
+    )  # a fixed reason code, never a silent success
     assert result["finish"] == "partial"
 
 
@@ -252,7 +267,7 @@ async def test_the_skip_endpoint_is_refused_when_the_backend_disagrees() -> None
     with pytest.raises(StageError, match="skip_condition_mismatch"):
         await rig.service.skip_stage(rig.run_id, "intake_safety", "condition_not_met")  # has no condition
     with pytest.raises(StageError, match="skip_condition_mismatch"):
-        await rig.service.skip_stage(rig.run_id, "vision_ocr", "because")  # wrong reason
+        await rig.service.skip_stage(rig.run_id, "cross_review", "because")  # wrong reason
 
 
 async def test_per_stage_retry_and_timeout_overrides_reach_the_descriptors() -> None:
@@ -280,9 +295,7 @@ async def test_a_resumed_run_starts_with_the_flags_and_finished_stages_it_alread
     await rig.service.run_stage(rig.run_id, "intake_safety")
     await rig.service.run_stage(rig.run_id, "document_text")
     again = await rig.service.begin(rig.run_id)
-    assert again.completed_stages == ["intake_safety", "document_text"] and again.flags == {
-        "needs_ocr": False
-    }
+    assert again.completed_stages == ["intake_safety", "document_text"] and again.flags == {}
 
 
 # ── a second workflow on the same machinery ──────────────────────────────────────────────────────
@@ -292,12 +305,12 @@ async def test_second_opinion_is_a_different_graph_on_the_same_engine_and_orches
     rig = await second_opinion_rig(first)
     begin = await rig.service.begin(rig.run_id)
     assert begin.workflow == "second_opinion" and [s.id for s in begin.stages][-1] == "comparison"
-    assert len(begin.stages) == 10 and "final_report" not in {s.id for s in begin.stages}
+    assert len(begin.stages) == 9 and "final_report" not in {s.id for s in begin.stages}
     assert "specialist_fanout" in {s.id for s in begin.stages}  # the same dynamic fan-out, in configuration
     result = await drive(rig)  # the very same reference orchestrator as case_analysis
     assert result["case_structuring"] == "ok" and result["comparison"] == "ok"
     steps = await rig.store.step_statuses(rig.run_id)
-    assert len(steps) == 10
+    assert len(steps) == 9
     assert await rig.service.final_report(rig.run_id) is None  # a comparison is not a patient report
 
 
