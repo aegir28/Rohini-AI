@@ -229,9 +229,13 @@ def create_app(
         from app.router.signals import SignalExtractor
 
         charging = credit_ledger if settings.credits_enabled else None
-        store = PostgresOrchestrationStore(database, charging.refund_run if charging else None)
-        registry = SpecialtyRegistry.from_file()
         workflow_defs = WorkflowRegistry.from_file()
+        store = PostgresOrchestrationStore(
+            database,
+            charging.refund_run if charging else None,
+            progress_weights=workflow_defs.progress_weights(),
+        )
+        registry = SpecialtyRegistry.from_file()
         orchestration = OrchestrationService(
             store,
             ai_gateway,
