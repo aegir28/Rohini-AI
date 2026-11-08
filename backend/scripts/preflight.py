@@ -90,10 +90,10 @@ def check_cors(raw: str) -> list[tuple[str, bool]]:
 
 def migration_versions() -> list[str]:
     return sorted(
-        re.match(r"(\d+)_", p.name).group(1)
+        match.group(1)
         for p in (ROOT / "supabase" / "migrations").glob("*.sql")
-        if re.match(r"\d+_", p.name)
-    )  # type: ignore[union-attr]
+        if (match := re.match(r"(\d+)_", p.name))
+    )
 
 
 def luna_model() -> str:
