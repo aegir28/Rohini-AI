@@ -975,14 +975,23 @@ class OrchestrationService:
         except StorageError:
             raise StageError("storage_unavailable", retryable=True) from None
         mime = doc.mime_type or "application/pdf"
-        try:
-            text = await extractor.extract(data, mime, doc.id)
-        except ExtractionError:
-            if image_label is None:
+        if image_label is None:
+            try:
+                text = await extractor.extract(data, mime, doc.id)
+            except ExtractionError:
                 return ("read_failed", None)  # the reader raised: a failed read, not a blurry one
-            text = DocumentText(doc_id=doc.id, pages=[], extractor="image-unreadable")
-        if image_label is not None:
-            text = await self._with_image_evidence(run, doc, data, mime, text, image_label)
+        else:
+            # The OCR (a local process, run in a worker thread) and the vision model's reading do not need each other:
+            # the OCR text is only combined with the reading afterwards. So they run at the same time, and the result
+            # is joined exactly where it was used before (same inputs, same output; only the waiting overlaps).
+            ocr = asyncio.ensure_future(self._ocr_image(extractor, data, mime, doc.id))
+            try:
+                text = await self._with_image_evidence(run, doc, data, mime, ocr, image_label)
+            finally:
+                if not ocr.done():
+                    ocr.cancel()
+                elif not ocr.cancelled():
+                    ocr.exception()  # retrieved, so a failure of an OCR nobody needed is not logged as forgotten
         if text.text_layer == "none" and PHOTO_REASON_MARK in text.extractor:
             return (text.extractor.split(PHOTO_REASON_MARK)[-1], None)
         if text.text_layer == "none" and text.extractor.endswith(READ_FAILED_MARK):
@@ -1036,8 +1045,22 @@ class OrchestrationService:
             )
         return evidence, transcript
 
+    @staticmethod
+    async def _ocr_image(extractor: TextExtractor, data: bytes, mime: str, doc_id: str) -> DocumentText:
+        """OCR of one image; a reader that raised leaves the image to the vision model alone (as it always did)."""
+        try:
+            return await extractor.extract(data, mime, doc_id)
+        except ExtractionError:
+            return DocumentText(doc_id=doc_id, pages=[], extractor="image-unreadable")
+
     async def _with_image_evidence(
-        self, run: RunRecord, doc: DocInfo, data: bytes, mime: str, ocr: DocumentText, label: str
+        self,
+        run: RunRecord,
+        doc: DocInfo,
+        data: bytes,
+        mime: str,
+        ocr_result: DocumentText | Awaitable[DocumentText],
+        label: str,
     ) -> DocumentText:
         """Read one image with the vision model and return its text: the observation page first (page 1), then any
         text OCR or a transcription found. The structured record is stored as an `image_evidence` artifact. A
@@ -1082,6 +1105,7 @@ class OrchestrationService:
                 image_id=label, doc_id=doc.id, mime_type=mime, code="image_reading_invalid"
             )
             transcript = ""
+        ocr = ocr_result if isinstance(ocr_result, DocumentText) else await ocr_result
         await self._store.put_artifact(
             run.id,
             image_evidence.ARTIFACT_KIND,
