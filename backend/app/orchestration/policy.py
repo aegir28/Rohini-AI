@@ -43,6 +43,9 @@ class Specialists(_Strict):
     # can never arrive after the item was written off.
     item_timeout_seconds: Annotated[int, Field(ge=30, le=900)] | None = None
     item_deadline_margin_seconds: Annotated[int, Field(ge=5, le=120)] = 20
+    # A specialist that needs longer than the rest (for example Medication Safety: a large strict answer and a
+    # validation re-ask) gets its own item time here, by agent id. Every other specialist keeps `item_timeout_seconds`.
+    item_timeout_overrides: dict[str, Annotated[int, Field(ge=30, le=900)]] = Field(default_factory=dict)
     # A transient provider failure (rate limit, unavailable, timeout) is not a result: the same specialist is tried
     # again, after a growing pause, up to this many more times and only while time is left for a whole attempt.
     max_transient_retries: Annotated[int, Field(ge=0, le=3)] = 2
@@ -67,6 +70,9 @@ class Specialists(_Strict):
             self.item_timeout_seconds - self.item_deadline_margin_seconds < self.min_attempt_window_seconds
         ):
             raise ValueError("item_timeout_seconds leaves no room for one attempt after the deadline margin")
+        for agent_id, seconds in self.item_timeout_overrides.items():
+            if seconds - self.item_deadline_margin_seconds < self.min_attempt_window_seconds:
+                raise ValueError(f"item_timeout_overrides[{agent_id}] leaves no room for one attempt")
         return self
 
 

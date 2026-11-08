@@ -52,6 +52,11 @@ specialists:
   # `stage_time_budget_exceeded` (no model call) so the run ends well inside n8n's 3600 s execution limit.
   item_timeout_seconds: 60
   item_deadline_margin_seconds: 10
+  # Medication Safety writes the largest strict answer (8192 output tokens, the medication-review contract) and is the one
+  # specialist most likely to need its single validation re-ask, so it gets 120 s (110 s of work). A run still ends
+  # inside its 300 s deadline: every item is also cut by the run's own clock (`time_left`), never later than before.
+  item_timeout_overrides:
+    medication_safety: 120
   max_transient_retries: 2
   transient_backoff_seconds: 8
   min_attempt_window_seconds: 25

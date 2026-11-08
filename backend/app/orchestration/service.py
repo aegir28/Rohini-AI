@@ -1537,8 +1537,14 @@ class OrchestrationService:
         return [FanoutItem(id=s.specialist, timeout_s=self._item_timeout(s.specialist)) for s in chosen]
 
     def _item_timeout(self, agent_id: str) -> int:
-        """What n8n waits for one specialist item: the policy's value, or the agent's own `timeout_s`."""
-        return self._policy.specialists.item_timeout_seconds or self._reg.spec(agent_id).timeout_s
+        """What n8n waits for one specialist item: this agent's own override, else the policy's value, else the
+        agent's own `timeout_s`."""
+        policy = self._policy.specialists
+        return (
+            policy.item_timeout_overrides.get(agent_id)
+            or policy.item_timeout_seconds
+            or self._reg.spec(agent_id).timeout_s
+        )
 
     def _bounded(self, run_id: uuid.UUID, seconds: float) -> float:
         """`seconds`, but never past the run's hard deadline."""

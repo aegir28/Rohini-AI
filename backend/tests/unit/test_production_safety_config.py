@@ -100,7 +100,9 @@ def stage_ceilings() -> dict[str, int]:
         out[stage.id] = timeout
     # The fan-out stage ends when its time budget is used up plus the item that started just before it.
     sp = POLICY.specialists
-    out["specialist_fanout"] = sp.stage_time_budget_seconds + (sp.item_timeout_seconds or 0)
+    out["specialist_fanout"] = sp.stage_time_budget_seconds + max(
+        [sp.item_timeout_seconds or 0, *sp.item_timeout_overrides.values()]
+    )
     return out
 
 
@@ -132,7 +134,8 @@ def test_the_model_heavy_stages_fit_inside_the_n8n_execution_limit_with_room_to_
     ceilings = stage_ceilings()
     heavy = sum(ceilings[s.id] for s in wf.stages if s.uses_model)
     assert heavy <= N8N_EXECUTION_LIMIT_S - 600, f"{heavy} s of model stages leaves too little for the rest"
-    assert ceilings["specialist_fanout"] == 150
+    # the fan-out budget (90 s) plus the longest item that can start just before it (Medication Safety, 120 s)
+    assert ceilings["specialist_fanout"] == 210
 
 
 def test_a_fan_out_budget_is_long_enough_for_every_specialist_at_the_configured_rate() -> None:
