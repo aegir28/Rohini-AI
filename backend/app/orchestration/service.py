@@ -421,8 +421,9 @@ class OrchestrationService:
                     note=reason,
                     error_code=reason,
                 )
-        have = await self._store.get_artifact(run_id, "case_report")
-        context = await self._store.get_artifact(run_id, "case_context")
+        have, context = await asyncio.gather(
+            self._store.get_artifact(run_id, "case_report"), self._store.get_artifact(run_id, "case_context")
+        )
         if have is None and context is not None and run.definition == "case_analysis":
             self.set_deadline(run_id, None)  # the report itself still gets its own short, bounded time
             try:
@@ -876,8 +877,11 @@ class OrchestrationService:
         out: dict[str, ReadOutcome] = {}
         images: list[DocInfo] = []
         files: list[DocInfo] = []
-        for doc in inputs.documents:
-            if await self._store.get_artifact(run.id, TEXT_ARTIFACT, doc.id) is not None:
+        stored_text = await asyncio.gather(
+            *(self._store.get_artifact(run.id, TEXT_ARTIFACT, d.id) for d in inputs.documents)
+        )
+        for doc, already in zip(inputs.documents, stored_text, strict=True):
+            if already is not None:
                 out[doc.id] = (
                     "stored"  # idempotent retry (also what makes a re-analysis reuse the cached reading)
                 )
@@ -1235,11 +1239,11 @@ class OrchestrationService:
             async with gate:
                 return await self._extract_document(run, art, prompt.text)
 
-        pending = [
-            art
-            for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT)
-            if await self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) is None
-        ]
+        texts = await self._store.list_artifacts(run.id, TEXT_ARTIFACT)
+        done_already = await asyncio.gather(
+            *(self._store.get_artifact(run.id, FACTS_ARTIFACT, art.key) for art in texts)
+        )
+        pending = [art for art, done in zip(texts, done_already, strict=True) if done is None]
         counts = await asyncio.gather(*(one(a) for a in pending))
         total, dropped, hits = sum(c[0] for c in counts), sum(c[1] for c in counts), sum(c[2] for c in counts)
         if total == 0 and not await self._store.list_artifacts(run.id, FACTS_ARTIFACT):
@@ -1355,8 +1359,7 @@ class OrchestrationService:
     async def _case_structuring(
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        inputs = await self._inputs(run)
-        facts = await self._facts(run)
+        inputs, facts = await asyncio.gather(self._inputs(run), self._facts(run))
         briefs: list[DocumentBrief] = []
         texts: dict[str, DocumentText] = {}
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
@@ -2304,8 +2307,9 @@ class OrchestrationService:
         return {s.id for s in await self._reference_sources(run)} | extra | knowledge.all_ids()
 
     async def _verification(self, run: RunRecord) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        ctx = await self._load(run, "case_context", CaseContext)
-        reports, _ = await self._reports(run)
+        ctx, (reports, _) = await asyncio.gather(
+            self._load(run, "case_context", CaseContext), self._reports(run)
+        )
         meds = self._medication(reports)
         concerns = {
             agent: [(c.id, c.statement, c.fact_refs, c.source_ids) for c in review_obj.concerns]
@@ -2382,8 +2386,10 @@ class OrchestrationService:
             return await skip("challenger_model_not_configured")
         if mine == self._gw.model_id_for("specialist"):
             return await skip("challenger_same_model")  # independence is the point: never reuse it
-        ctx = await self._load(run, "case_context", CaseContext)
-        ver = await self._load(run, "verification", VerificationArtifact)
+        ctx, ver = await asyncio.gather(
+            self._load(run, "case_context", CaseContext),
+            self._load(run, "verification", VerificationArtifact),
+        )
         try:
             result = await self._gw.invoke(
                 GatewayRequest(
@@ -2422,8 +2428,10 @@ class OrchestrationService:
         stored = await self._store.get_artifact(run.id, "claim_check")
         if stored is not None:
             return ClaimCheckArtifact.model_validate(stored.payload)
-        ver = await self._load(run, "verification", VerificationArtifact)
-        ch = await self._store.get_artifact(run.id, "challenger")
+        ver, ch = await asyncio.gather(
+            self._load(run, "verification", VerificationArtifact),
+            self._store.get_artifact(run.id, "challenger"),
+        )
         challenged = (
             {
                 str(f["claim_id"])
@@ -2440,8 +2448,10 @@ class OrchestrationService:
         return result
 
     async def _checked_verification(self, run: RunRecord) -> VerificationArtifact:
-        ver = await self._load(run, "verification", VerificationArtifact)
-        stored = await self._store.get_artifact(run.id, "claim_check")
+        ver, stored = await asyncio.gather(
+            self._load(run, "verification", VerificationArtifact),
+            self._store.get_artifact(run.id, "claim_check"),
+        )
         if stored is None:
             return ver
         return ver.model_copy(
@@ -2449,9 +2459,11 @@ class OrchestrationService:
         )
 
     async def _cross_review(self, run: RunRecord) -> Outcome:
-        ctx = await self._load(run, "case_context", CaseContext)
-        reports, _ = await self._reports(run)
-        ver = await self._load(run, "verification", VerificationArtifact)
+        ctx, (reports, _), ver = await asyncio.gather(
+            self._load(run, "case_context", CaseContext),
+            self._reports(run),
+            self._load(run, "verification", VerificationArtifact),
+        )
         data = crossreview.cross_review(reports, ver.claims, ctx.evidence_index, self._medication(reports))
         await self._save(run, "cross_review", data, "cross_review.v1")
         disagreements = sum(1 for r in data.rows if r.relationship in {"disagreement", "medication_conflict"})
@@ -2467,11 +2479,13 @@ class OrchestrationService:
     async def _interim_review(
         self, run: RunRecord
     ) -> tuple[str, str | None, dict[str, int], dict[str, bool]]:
-        reports, _ = await self._reports(run)
-        ver = await self._load(run, "verification", VerificationArtifact)
         # The cross-review stage may have been skipped by the workflow (`when: enough_specialists`): then
         # there are no cross-review rows, and the reviewer works from the verified claims alone.
-        cross_art = await self._store.get_artifact(run.id, "cross_review")
+        (reports, _), ver, cross_art = await asyncio.gather(
+            self._reports(run),
+            self._load(run, "verification", VerificationArtifact),
+            self._store.get_artifact(run.id, "cross_review"),
+        )
         cross = (
             CrossReviewData.model_validate(cross_art.payload)
             if cross_art is not None
@@ -2632,9 +2646,11 @@ class OrchestrationService:
         """PASS B. The recorded independent assessment, the execution record of EVERY enabled specialist (failures and
         timeouts included) and the verified synthesis go to the Interim Doctor. The execution record is stored even
         when the model call fails, so the report can always say which reviews completed."""
-        syn = await self._load(run, "synthesis", SynthesisArtifact)
-        ctx = await self._load(run, "case_context", CaseContext)
-        assessment_art = await self._store.get_artifact(run.id, "interim_assessment")
+        syn, ctx, assessment_art = await asyncio.gather(
+            self._load(run, "synthesis", SynthesisArtifact),
+            self._load(run, "case_context", CaseContext),
+            self._store.get_artifact(run.id, "interim_assessment"),
+        )
         assessment = (
             interim.InterimAssessmentArtifact.model_validate(assessment_art.payload)
             if assessment_art is not None
@@ -3158,8 +3174,7 @@ class OrchestrationService:
             self._report_tasks.pop(next(iter(self._report_tasks)))
 
     async def _build_case_report(self, run: RunRecord) -> tuple[dict[str, Any], dict[str, int]]:
-        ctx = await self._load(run, "case_context", CaseContext)
-        inputs = await self._inputs(run)
+        ctx, inputs = await asyncio.gather(self._load(run, "case_context", CaseContext), self._inputs(run))
         texts: dict[str, DocumentText] = {}
         for art in await self._store.list_artifacts(run.id, TEXT_ARTIFACT):
             texts[art.key] = DocumentText.model_validate(art.payload)
