@@ -5,6 +5,7 @@ import { useReducedMotion } from "framer-motion";
 import type { Lang } from "@/domain/case-report";
 import { ta } from "@/i18n/app-text";
 import { isSlow, litStars, tipIndex } from "@/lib/app/ui-logic";
+import { ReviewProgressBar } from "./review-progress-bar";
 import { cn } from "@/lib/utils";
 
 export type ConstellationState = "forming" | "slow" | "complete" | "failed";
@@ -127,6 +128,7 @@ export function ReviewWait({
   return (
     <div className="space-y-4 rounded-xl border bg-card p-5" data-testid="review-wait">
       <Constellation lit={lit} state={state} lang={lang} />
+      <ReviewProgressBar progress={progress} runKey={startedAt} lang={lang} />
       <div role="status" aria-live="polite" className="space-y-1">
         <p className="serif-title text-2xl text-ink">{ta("wait.title", {}, lang)}</p>
         <p className="text-sm text-muted-foreground">{ta("wait.time", {}, lang)}</p>
