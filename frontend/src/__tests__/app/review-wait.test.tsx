@@ -81,3 +81,60 @@ describe("the wait screen", () => {
     expect(screen.getByText("Aapka saar taiyaar ho raha hai")).toBeTruthy();
   });
 });
+
+describe("the progress bar", () => {
+  const bar = () => screen.getByRole("progressbar");
+  const value = () => Number(bar().getAttribute("aria-valuenow"));
+
+  it("shows the backend's progress as a standard progress bar", () => {
+    render(<ReviewWait progress={0.42} startedAt="2026-10-28T10:00:00Z" lang="en" />);
+    expect(bar().getAttribute("aria-valuemin")).toBe("0");
+    expect(bar().getAttribute("aria-valuemax")).toBe("100");
+    expect(value()).toBe(42);
+    expect(bar().getAttribute("aria-label")).toBe("Review progress");
+    expect(screen.getByTestId("review-progress").getAttribute("data-percent")).toBe("42");
+  });
+
+  it("follows the backend and never moves by itself", () => {
+    const { rerender } = render(<ReviewWait progress={0} startedAt="2026-10-28T10:00:00Z" lang="en" />);
+    expect(value()).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(60_000); // a minute passes with no news from the backend
+    });
+    expect(value()).toBe(0);
+    rerender(<ReviewWait progress={0.5} startedAt="2026-10-28T10:00:00Z" lang="en" />);
+    expect(value()).toBe(50);
+  });
+
+  it("only moves forward while one review runs, and starts again for a new review", () => {
+    const { rerender } = render(<ReviewWait progress={0.6} startedAt="2026-10-28T10:00:00Z" lang="en" />);
+    rerender(<ReviewWait progress={0.4} startedAt="2026-10-28T10:00:00Z" lang="en" />);
+    expect(value()).toBe(60); // a lower reading is not shown as the review going backwards
+    rerender(<ReviewWait progress={0.1} startedAt="2026-10-28T10:05:00Z" lang="en" />);
+    expect(value()).toBe(10); // a different start time is a new review
+  });
+
+  it("is safe for odd values", () => {
+    const { rerender } = render(<ReviewWait progress={Number.NaN} startedAt="2026-10-28T10:00:00Z" lang="en" />);
+    expect(value()).toBe(0);
+    rerender(<ReviewWait progress={7} startedAt="2026-10-28T10:01:00Z" lang="en" />);
+    expect(value()).toBe(100);
+    rerender(<ReviewWait progress={-3} startedAt="2026-10-28T10:02:00Z" lang="en" />);
+    expect(value()).toBe(0);
+  });
+
+  it("shows no number and no words of its own, and is named in Hindi and Hinglish", () => {
+    const { rerender } = render(<ReviewWait progress={0.42} startedAt="2026-10-28T10:00:00Z" lang="en" />);
+    expect(bar().textContent).toBe("");
+    expect(document.body.textContent).not.toMatch(/42|%/);
+    rerender(<ReviewWait progress={0.42} startedAt="2026-10-28T10:00:00Z" lang="hi" />);
+    expect(bar().getAttribute("aria-label")).toBe("समीक्षा की प्रगति");
+    rerender(<ReviewWait progress={0.42} startedAt="2026-10-28T10:00:00Z" lang="hinglish" />);
+    expect(bar().getAttribute("aria-label")).toBe("Review ki progress");
+  });
+
+  it("is not shown on the failed screen, which says what happened instead", () => {
+    render(<ReviewWait progress={0.4} failed lang="en" onRetry={() => undefined} />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+});
