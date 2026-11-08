@@ -326,3 +326,38 @@ def test_trace_sources_for_a_comparison_use_both_runs_facts() -> None:
     )
     tracer = Tracer(trace_sources(a, b))
     assert tracer.trace("a1") is not None and tracer.trace("b1") is not None
+
+
+# ══ a cited reference is evidence; an invented one still is not (run e2c949b4) ═════════════════════════
+async def _finding_citing(source_id: str) -> tuple[RunResults, str, str]:
+    """A finished run in which one specialist finding (kind interpretation, with its verified facts) cites `source_id`."""
+    from app.casemodel import knowledge
+
+    results, _ = await finished_run()
+    for n, r in enumerate(results.reports):
+        pack = knowledge.sources_for(r.specialist)
+        finding = next((f for f in r.findings if f.fact_refs and f.kind != "external_evidence"), None)
+        if pack and finding is not None:
+            cited = finding.model_copy(update={"source_ids": [source_id.replace("{pack}", pack[0].id)]})
+            findings = [cited if f.id == finding.id else f for f in r.findings]
+            results.reports[n] = r.model_copy(update={"findings": findings})
+            return results, f"persp_{r.specialist}_{finding.id}", pack[0].id
+    pytest.skip("no reporting specialist with a knowledge pack and a fact-backed finding in this fixture")
+
+
+async def test_a_finding_that_cites_its_specialists_knowledge_pack_is_traceable() -> None:
+    results, item_id, pack_id = await _finding_citing("{pack}")
+    results.journey = None  # the specialist finding itself is under test
+    tracer = Tracer(trace_sources(results))
+    assert tracer.problem(item_id, "interpretation") is None
+    node = tracer.trace(item_id)
+    assert node is not None
+    sources = [n for n in walk(node.root) if n.level == "evidence_source"]
+    assert [n.id for n in sources] == [pack_id] and sources[0].external_source is not None
+
+
+async def test_a_finding_that_cites_a_source_nobody_provided_is_still_untraceable() -> None:
+    results, item_id, _ = await _finding_citing("kp-invented-checklist#9")
+    results.journey = None
+    tracer = Tracer(trace_sources(results))
+    assert tracer.problem(item_id, "interpretation") == "untraceable_dangling_reference"

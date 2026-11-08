@@ -2253,6 +2253,24 @@ class OrchestrationService:
             self._shared_cache[key] = await self._reference_sources(run)
         return cast("list[ExternalSource]", self._shared_cache[key])
 
+    async def _trace_references(
+        self, run: RunRecord, reports: Sequence[SpecialistReport]
+    ) -> list[ExternalSource]:
+        """Every reference a specialist could have cited: the passages retrieved for the run, the ones retrieved for a
+        single specialist, and each reporting specialist's own knowledge pack. The traceability gate resolves a cited
+        source id against these (a finding that cites a real reference is traceable; an invented id still is not)."""
+        shared, per_specialist = await asyncio.gather(
+            self._shared_references(run), self._store.list_artifacts(run.id, "specialist_references")
+        )
+        found: dict[str, ExternalSource] = {s.id: s for s in shared}
+        for art in per_specialist:
+            for s in ReferenceEvidenceArtifact.model_validate(art.payload).sources:
+                found.setdefault(s.id, s)
+        for r in reports:
+            for s in knowledge.sources_for(r.specialist):
+                found.setdefault(s.id, s)
+        return list(found.values())
+
     async def _reference_source_ids(self, run: RunRecord) -> set[str]:
         extra = {
             s.id
@@ -2824,6 +2842,7 @@ class OrchestrationService:
         )
         # Nothing reaches the person that cannot be traced to a verified fact on a page (ADR 0015).
         cross_art = await self._store.get_artifact(run.id, "cross_review")
+        trace_references = await self._trace_references(run, reports)
         tracer = Tracer(
             TraceSources(
                 contexts=[ctx],
@@ -2833,6 +2852,7 @@ class OrchestrationService:
                 synthesis=syn.synthesis,
                 questions=qs,
                 journey=journey,
+                references=trace_references,
             )
         )
         built, untraceable = enforce_traceability(built, tracer)
