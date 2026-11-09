@@ -321,3 +321,19 @@ What was NOT changed, and why
 The structural fix is the database region. The 90 ms is the Singapore to Tokyo distance. A Supabase project in Singapore
 (`ap-southeast-1`) would cut every round trip to about 2 ms: the whole database share of a run (about 55 s before Round 3)
 would become a few seconds. That is a new project and a data move, so it is an owner decision.
+
+---
+
+# Round 12: three safe speed-ups (no prompt, model, check or reasoning change)
+
+| Change | Where | Why it is safe |
+| --- | --- | --- |
+| Evidence retrieval runs its (up to 24) searches together, 8 at a time (`RETRIEVAL_PARALLEL`) | `OrchestrationService._evidence_retrieval` | They were awaited one by one. The answers are merged in the original query order, so the chosen passages (ties included) are identical. |
+| The Interim review asks its batches of claims together, inside the same stage budget | `OrchestrationService._interim_review` | Each batch holds different claims, so they never depended on each other. Same prompts, same validation, merged in batch order. A batch that fails is still carried by the fallback synthesis. The gateway's limiter still caps how many run at once. |
+| Retry waits get random spread (`GatewayConfig.backoff_jitter`, 0.25 in the real app, 0 by default) | `AIGateway._delay`, `app/ai/factory.py` | It only ADDS time, so the provider's own "retry after" is never shortened and the 30 s cap still holds. Calls that failed together no longer retry together into the same rate limit. |
+
+Not done on purpose: **hedged (duplicate) requests.** A hedge pays for two calls and conflicts with the gateway's rule that a request
+whose outcome is unknown is never repeated (`provider_ambiguous`); it needs its own budget and ledger design first.
+
+Not measured live (no API key in the build environment). After deploying, run one case and compare the `stage_timing`
+lines of `evidence_retrieval` and `interim_review` with the table at the top of this file.

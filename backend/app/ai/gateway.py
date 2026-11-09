@@ -19,6 +19,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import random
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping, Sequence
@@ -120,6 +121,9 @@ class GatewayConfig:
     max_attempts: int = 3  # provider calls per invoke() for retryable failures
     schema_retries: int = 1  # extra provider calls when the output fails validation
     backoff_base_s: float = 1.0
+    # Random spread on each retry wait (0.25 = up to 25 % longer), so calls that failed together do not all
+    # retry together and hit the provider's limit again. 0 = exact waits (default; tests rely on it).
+    backoff_jitter: float = 0.0
     run_budget_micro_usd: int = 0  # 0 = no cap
     # `synthetic_only` (the prototype) or `real_data`. Real data is structurally stricter: see `_plan`.
     data_mode: str = "synthetic_only"
@@ -458,8 +462,12 @@ class AIGateway:
 
     def _delay(self, attempt: int, error: ProviderError) -> float:
         if isinstance(error, ProviderRateLimitedError) and error.retry_after_s is not None:
-            return min(error.retry_after_s, MAX_BACKOFF_S)
-        return min(float(self._config.backoff_base_s * 2 ** (attempt - 1)), MAX_BACKOFF_S)
+            base = error.retry_after_s
+        else:
+            base = float(self._config.backoff_base_s * 2 ** (attempt - 1))
+        # Jitter only ever ADDS time, so the provider's own "wait this long" is never shortened.
+        spread = base * self._config.backoff_jitter * random.random() if self._config.backoff_jitter else 0.0
+        return min(base + spread, MAX_BACKOFF_S)
 
     @staticmethod
     def _parse[T: BaseModel](schema: type[T], response: ModelResponse) -> T | None:

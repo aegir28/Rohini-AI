@@ -121,6 +121,7 @@ def build_gateway(
         config=GatewayConfig(
             request_timeout_s=settings.ai_request_timeout_seconds,
             max_attempts=settings.ai_max_attempts,
+            backoff_jitter=0.25,
             schema_retries=settings.ai_schema_retries,
             requests_per_minute=settings.ai_provider_requests_per_minute,
             max_concurrent_requests=settings.ai_max_concurrent_requests,
