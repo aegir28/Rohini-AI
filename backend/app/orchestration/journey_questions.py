@@ -362,6 +362,26 @@ def _status_question(b: Brief) -> tuple[str, list[str]] | None:
     return text, links
 
 
+_STATED_DURATION = re.compile(r"^(for|since)\b", re.I)
+
+
+def _response_question(b: Brief) -> tuple[str, str, list[str]] | None:
+    """The question a person asks when the treatment so far has not helped: after these medicines, why is it still
+    there? Only when the case names the medicines AND the person's symptom states how long it has lasted ("since
+    January", "for the past 3 months"). Returns (treating doctor's wording, second-opinion doctor's wording, links)."""
+    if not (b.cards and b.symptoms and b.symptom_when and _STATED_DURATION.match(b.symptom_when.strip())):
+        return None
+    names = _join([c.phrase for c in b.cards][:3])
+    sym = _join(b.symptoms[:2])
+    when = _cap(b.symptom_when.strip())
+    links = list(b.links.get("symptoms", [])) + [c.id for c in b.cards]
+    return (
+        f"{when}, I have had {sym}, and I have taken {names}. Why is it still not improving, and what should change?",
+        f"{when}, the patient has had {sym} despite {names}. What could explain this, and what would you change?",
+        links,
+    )
+
+
 def _medicine_question(b: Brief) -> tuple[str, list[str], str] | None:
     """Treating doctor: the medicines. With a readable prescription, a real safety and effect question; without one,
     a request to confirm what was prescribed (never a guess, never "none were prescribed")."""
@@ -568,6 +588,9 @@ def build_consult(
         add(current, 1, "symptoms_and_treatment", q[0], q[1])
     if (m := _medicine_question(b)) is not None:
         add(current, 1, m[2], m[0], m[1])
+    if (r := _response_question(b)) is not None:
+        add(current, 1, "symptoms_and_treatment", r[0], r[2])
+        add(second, 1, "general", r[1], r[2])
     # ── the second-opinion clinician ──
     if (s := _second_opinion_question(b)) is not None:
         add(second, 1, "general", s[0], s[1])

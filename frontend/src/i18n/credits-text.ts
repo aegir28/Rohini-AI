@@ -46,7 +46,6 @@ export const CREDITS: Record<string, Entry> = {
   "plan.feature.summary": { en: "A plain-language summary", hi: "आसान भाषा में सारांश", hinglish: "Aasaan bhasha mein summary" },
   "plan.feature.questions": { en: "Questions to ask your doctor", hi: "डॉक्टर से पूछने के लिए सवाल", hinglish: "Doctor se poochne ke liye sawaal" },
   "plan.feature.warnings": { en: "Warning signs to watch for", hi: "ध्यान रखने वाले ख़तरे के संकेत", hinglish: "Dhyaan rakhne wale khatre ke sanket" },
-  "plan.feature.pdf": { en: "Save your report as a PDF", hi: "अपनी रिपोर्ट PDF के रूप में सहेजें", hinglish: "Apni report PDF ke roop mein save karein" },
   "plan.feature.refund": {
     en: "A report comes back automatically if an analysis does not finish",
     hi: "अगर विश्लेषण पूरा न हो तो रिपोर्ट अपने-आप वापस मिल जाती है",

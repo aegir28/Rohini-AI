@@ -108,7 +108,7 @@ describe("the plans window", () => {
     await open();
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByRole("heading", { name: "Included in every plan" })).toBeTruthy();
-    expect(dialog.getByText("Save your report as a PDF")).toBeTruthy(); // the website lists the PDF download
+    expect(dialog.queryByText("Save your report as a PDF")).toBeNull(); // there is no PDF download // the website lists the PDF download
     expect(dialog.getByText(/not a diagnosis/)).toBeTruthy();
     for (const line of ["₹199 per report", "₹160 per report", "₹125 per report"]) expect(dialog.getByText(line)).toBeTruthy();
   });

@@ -605,6 +605,99 @@ def _symptom_course(case: CaseModel) -> list[_Cand]:
     ]
 
 
+def _treatment_response(case: CaseModel, adv: Advice) -> list[_Cand]:
+    """What a person asks a new doctor when the treatment so far has not helped: after these medicines, these tests,
+    this injection, why is it still there? Only when the case itself shows it (a prescribed medicine by name, a symptom
+    that has lasted at least a week and is not getting better, tests that are all normal, an injection on the record),
+    so nothing here is a guess. The number of days is the one the rest of the report uses."""
+    meds = sorted(
+        {m.name for m in case.medications if m.has_prescription and m.name != "UNREADABLE"}, key=str.casefold
+    )
+    med_ids = [m.id for m in case.medications if m.has_prescription and m.name != "UNREADABLE"]
+    lasting = [
+        s
+        for s in case.symptoms
+        if (s.duration_days or 0) >= 7 and s.pattern != "better" and s.ongoing is not False
+    ]
+    out: list[_Cand] = []
+    if lasting:
+        sym = max(lasting, key=lambda x: x.duration_days or 0)
+        name = _lc(sym.name.split(" since ")[0].split(" about ")[0].strip())
+        days = max(sym.duration_days or 0, adv.day_of_illness or 0)
+        if name and meds:
+            taken = " and ".join(meds[:2])
+            ev = [*med_ids[:2], sym.id]
+            out.append(
+                _Cand(
+                    f"I took {taken}, but my {name} has lasted {days} days. Why is it not improving?",
+                    "medicine",
+                    ev,
+                    3,
+                    3,
+                    key="not_improving",
+                    bonus=4,
+                )
+            )
+            out.append(
+                _Cand(
+                    f"{name[:1].upper() + name[1:]} has lasted {days} days despite {taken}. What could explain it?",
+                    "medicine",
+                    ev,
+                    3,
+                    3,
+                    audience="second",
+                    key="not_improving:2",
+                    bonus=4,
+                )
+            )
+        labs = [
+            o for o in case.observations if o.category == "lab" and not o.unreadable and o.value is not None
+        ]
+        if name and len(labs) >= 4 and all(o.status == "normal" for o in labs):
+            ev = [*(o.id for o in labs[:3]), sym.id]
+            out.append(
+                _Cand(
+                    f"All {len(labs)} test results are normal, but my {name} has lasted {days} days. What else could explain it?",
+                    "result",
+                    ev,
+                    3,
+                    3,
+                    key="normal_tests_still_ill",
+                    bonus=3,
+                )
+            )
+            out.append(
+                _Cand(
+                    f"With {len(labs)} normal tests and {days} days of {name}, what would you look into next?",
+                    "result",
+                    ev,
+                    3,
+                    3,
+                    audience="second",
+                    key="normal_tests_still_ill:2",
+                    bonus=3,
+                )
+            )
+    for m in case.medications:
+        if (
+            m.name != "UNREADABLE"
+            and m.has_prescription
+            and re.match(r"\s*inj\b|\s*injection\b", m.name, re.I)
+        ):
+            out.append(
+                _Cand(
+                    f"I was given {m.name}. What was it for, and how will we know it is working?",
+                    "medicine",
+                    [m.id],
+                    2,
+                    3,
+                    key=f"injection:{m.name.lower()}",
+                    bonus=1,
+                )
+            )
+    return out
+
+
 def _from_advice(adv: Advice, audience: str) -> list[_Cand]:
     out = []
     for s in adv.suggestions:
@@ -742,7 +835,7 @@ def build_questions(
             base += _from_discrepancy(d, case)
     for g in case.gaps:
         base += _from_gap(g, case)
-    base += _symptom_course(case) + _decisions(packs, case)
+    base += _symptom_course(case) + _decisions(packs, case) + _treatment_response(case, advice)
     cur_pool = [c for c in base if c.audience == "current"] + _from_advice(advice, "current")
     cur_pool += _results(case) + _medicines(case) + _med_checks(case) + _conditions(case)
     fill = _fillers(case)

@@ -69,6 +69,15 @@ when asked. See `docs/app-release-checklist.md` for the full list.
 
 ## Release notes
 
+### 1.0.6 (versionCode 7)
+- **Short result:** the Result screen opens with 4 to 8 plain lines (the case in one sentence, the main problems, what the
+  review team found, results that need attention, the medicines, what doctors usually consider, what to do next), then the
+  top questions. Everything else (all questions, share with a doctor, the full report) is behind one closed "More details".
+- **No download / PDF:** the Download button, "Save PDF", the report menu and the "Save your report as a PDF" line in the
+  credits list are gone.
+- Better questions (server side, no app change needed): "I took these medicines but it has lasted N days, why is it not
+  improving?", "all tests are normal but it is still there", and a question about an injection on the record.
+
 ### 1.0.3 (versionCode 4)
 - **Left pane back:** a permanent left sidebar on tablets (new case, history by date, credits, Settings) and a menu drawer
   on phones. Home is the greeting and one box, like a chat app.

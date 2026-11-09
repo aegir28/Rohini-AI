@@ -189,7 +189,6 @@ export const APP: Record<string, Entry> = {
   "report.copy": { en: "Copy", hi: "कॉपी", hinglish: "Copy" },
   "report.copied": { en: "Copied", hi: "कॉपी हो गया", hinglish: "Copy ho gaya" },
   "report.whatsapp": { en: "WhatsApp", hi: "WhatsApp", hinglish: "WhatsApp" },
-  "report.savePdf": { en: "Save PDF", hi: "PDF सहेजें", hinglish: "PDF save karein" },
   "print.choose": { en: "Choose “Save as PDF” in the print window.", hi: "प्रिंट विंडो में “PDF के रूप में सहेजें” चुनें।", hinglish: "Print window mein “Save as PDF” chuniye." },
   "report.shareTitle": { en: "Questions for my doctor", hi: "डॉक्टर के लिए मेरे सवाल", hinglish: "Doctor ke liye mere sawaal" },
 

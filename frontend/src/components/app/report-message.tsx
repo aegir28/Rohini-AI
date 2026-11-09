@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Copy, Download, MessageCircle } from "lucide-react";
+import { ArrowRight, Check, Copy, MessageCircle } from "lucide-react";
 import { FindingLabelPill, LabelLegend } from "@/components/app/finding-label";
 import { ImageText } from "@/components/medical/image-evidence";
-import { PrintLink } from "@/components/report/print-link";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
 import { LoadingState } from "@/components/medical/states";
 import { EMERGENCY_NUMBERS } from "@/config/brand";
@@ -111,9 +110,6 @@ export function QuestionsCard({ caseId, lang }: { caseId: string; lang: Lang }) 
         <a href={whatsappHref(text)} target="_blank" rel="noopener noreferrer" className={action}>
           <MessageCircle aria-hidden className="size-5" /> {ta("report.whatsapp", {}, lang)}
         </a>
-        <PrintLink caseId={caseId} className={action} testId="save-pdf">
-          <Download aria-hidden className="size-5" /> {ta("report.savePdf", {}, lang)}
-        </PrintLink>
       </div>
       <span role="status" aria-live="polite" className="sr-only">{copied ? ta("report.copied", {}, lang) : ""}</span>
     </section>

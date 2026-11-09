@@ -96,7 +96,8 @@ describe("the report as a message", () => {
     expect(writeText).toHaveBeenCalledWith("Questions for my doctor\n\n1. Do I need a chest X-ray now?\n2. Is a sputum test needed?");
     expect(await within(card).findByRole("button", { name: "Copied" })).toBeTruthy();
     expect(within(card).getByRole("link", { name: "WhatsApp" }).getAttribute("href")).toMatch(/^https:\/\/wa\.me\/\?text=/);
-    expect(within(card).getByTestId("save-pdf").getAttribute("href")).toContain("/print");
+    expect(within(card).queryByTestId("save-pdf")).toBeNull(); // no PDF button
+    expect(within(card).queryByText(/PDF/i)).toBeNull();
   });
 
   it("says there was nothing to find instead of showing an empty list", () => {
