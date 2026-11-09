@@ -210,14 +210,12 @@ def second_to_third_hi(text: str, relation: str | None, lang: str) -> str:
 
 
 def translation_hint(relation: str | None) -> str | None:
-    """A sentence for the translator: who the patient is, so "my parent" stays "my parent" in the other language and
-    nothing is turned back into "I" or "you". None for a case about oneself."""
-    subject = subject_for(relation)
-    if subject is None:
+    """A sentence for the translator: the lines are about a patient who is not the reader, so nothing is turned back
+    into "I", "me" or "you". It names no relation. None for a case about oneself."""
+    if subject_for(relation) is None:
         return None
     return (
-        f"The person who will read these lines is looking after {subject.replace('my ', 'their ', 1) if subject.startswith('my ') else 'the patient'} "
-        f'and is not the patient. Wherever a line says "{subject}", "{subject}\'s" or "the patient", keep that '
-        'meaning in the target language (for example "my parent" is "मेरे माता या पिता" in Hindi). '
-        'Never turn the patient into "I", "me" or "you".'
+        "The person who will read these lines is looking after the patient and is not the patient. Wherever a line "
+        'says "the patient" or "the patient\'s", keep that meaning in the target language (in Hindi, "the patient" is '
+        '"मरीज़"). Never turn the patient into "I", "me" or "you".'
     )

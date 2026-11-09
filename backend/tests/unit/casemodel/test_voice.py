@@ -102,8 +102,10 @@ def test_chat_is_told_who_the_patient_is():
     from app.chat.service import _about
 
     assert "Speak to them as" in _about(None) and "you" in _about("self")
-    about = _about("parent")
-    assert "their parent" in about and "not the patient" in about
+    about = _about("other")
+    assert "the patient" in about and "not the patient" in about
+    # the relation never reaches the prompt, whatever it is
+    assert "parent" not in _about("parent") and "spouse" not in _about("spouse")
 
 
 def test_hindi_and_hinglish_short_lines_speak_about_the_patient():
@@ -130,8 +132,8 @@ def test_translator_is_told_who_the_patient_is():
     from app.casemodel.voice import translation_hint
 
     assert translation_hint("self") is None and translation_hint(None) is None
-    hint = translation_hint("parent")
-    assert "my parent" in hint and "not the patient" in hint
+    hint = translation_hint("other")
+    assert "the patient" in hint and "not the patient" in hint and "parent" not in hint
 
 
 import re as _re  # noqa: E402

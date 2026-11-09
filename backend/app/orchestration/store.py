@@ -759,10 +759,25 @@ class PostgresOrchestrationStore:
             row["user_note"],
             None if row["age_months"] is None else int(row["age_months"]),
             row["age_group"],
-            # NOT read here: the system role has no access to public.people (names never leave the account), so a
-            # query joining it fails with "permission denied" and ends every run. See test_system_path_never_reads_people.
-            None,
+            # "other" when the case is for someone the owner looks after, else None. Only a yes/no is read (see
+            # for_someone_else); public.people is never touched by the system role. See test_system_path_never_reads_people.
+            "other" if await self._for_someone_else(row["case_id"]) else None,
         )
+
+    async def _for_someone_else(self, case_id: uuid.UUID) -> bool:
+        """Whether the case is for someone other than the account owner. Its own short session and never a reason to
+        fail a run: if the column is not there yet or the read fails for any reason, the wording stays as it was."""
+        try:
+            async with self._db.system_session(SystemOperation.ORCHESTRATION) as conn:
+                value = (
+                    await conn.execute(
+                        text("select for_someone_else from public.cases where id = :c"), {"c": case_id}
+                    )
+                ).scalar()
+            return bool(value)
+        except Exception as exc:  # broad on purpose: wording must never fail an analysis
+            logger.warning("for_someone_else_unavailable error=%s", type(exc).__name__)
+            return False
 
     async def copy_artifacts(
         self, from_run: uuid.UUID, to_run: uuid.UUID, kinds: Sequence[str], skip_keys: Sequence[str] = ()
