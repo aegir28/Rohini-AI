@@ -81,6 +81,14 @@ export const APP: Record<string, Entry> = {
 
   // ── Drawer and header ──
   "nav.home": { en: "Home", hi: "होम", hinglish: "Home" },
+  "nav.today": { en: "Today", hi: "आज", hinglish: "Aaj" },
+  "nav.earlier": { en: "Earlier", hi: "पहले के", hinglish: "Pehle ke" },
+  "nav.noCases": { en: "Your cases will appear here.", hi: "आपके केस यहाँ दिखेंगे।", hinglish: "Aapke cases yahaan dikhenge." },
+  "nav.menu": { en: "Open menu", hi: "मेनू खोलें", hinglish: "Menu kholein" },
+  "nav.menuTitle": { en: "Menu", hi: "मेनू", hinglish: "Menu" },
+  "nav.menuNote": { en: "Your cases, reports and settings", hi: "आपके केस, रिपोर्ट और सेटिंग", hinglish: "Aapke cases, reports aur settings" },
+  "nav.reviewing": { en: "Reviewing", hi: "समीक्षा चल रही है", hinglish: "Review chal raha hai" },
+  "nav.newResult": { en: "New result", hi: "नया नतीजा", hinglish: "Naya nateeja" },
   "nav.newCase": { en: "New case", hi: "नया केस", hinglish: "Naya case" },
   "nav.cases": { en: "Your cases", hi: "आपके केस", hinglish: "Aapke cases" },
   "nav.settings": { en: "Settings", hi: "सेटिंग", hinglish: "Settings" },

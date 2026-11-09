@@ -21,6 +21,7 @@ export const en = {
 
   // ── Navigation ─────────────────────────────────────
   "nav.home": "Home",
+  "nav.sidebar": "Sidebar",
   "nav.cases": "Cases",
   "nav.profile": "Profile",
   "nav.signIn": "Sign in",

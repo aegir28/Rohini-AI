@@ -23,6 +23,7 @@ export const hi: Record<MessageKey, string> = {
 
   // ── Navigation ──
   "nav.home": "होम",
+  "nav.sidebar": "साइडबार",
   "nav.cases": "केस",
   "nav.profile": "प्रोफ़ाइल",
   "nav.signIn": "साइन इन",
