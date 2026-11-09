@@ -168,14 +168,11 @@ async def create_case(
                 await connection.execute(
                     text(
                         "insert into public.cases (id, owner_user_id, patient_id, code, title, intent,"
-                        " concern, proposed_treatment, status, report_language, person_id, for_someone_else)"
+                        " concern, proposed_treatment, status, report_language, person_id)"
                         " values (:id, :owner, :patient, :code, :title, :intent, :concern, :treatment,"
                         " 'awaiting_upload', :lang, coalesce(cast(:person as uuid),"
                         " (select pe.id from public.people pe where pe.owner_user_id = :owner"
-                        " and pe.relation = 'self' and pe.deleted_at is null)),"
-                        # a yes/no only: the pipeline may read it, never the relation
-                        " coalesce((select pe.relation <> 'self' from public.people pe"
-                        " where pe.id = cast(:person as uuid) and pe.owner_user_id = :owner), false))"
+                        " and pe.relation = 'self' and pe.deleted_at is null)))"
                     ),
                     {
                         "id": case_id,
