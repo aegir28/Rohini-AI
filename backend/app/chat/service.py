@@ -409,14 +409,13 @@ class ChatService:
 
 
 def _about(relation: str | None) -> str:
-    """Who the case is about, so the reply speaks about the right person ("your mother", not "you")."""
-    subject = voice.subject_for(relation)
-    if subject is None:
+    """Who the case is about, so the reply speaks about the right person. Only "yourself or someone else" is told to
+    the model: the relation and the name never reach a prompt."""
+    if voice.subject_for(relation) is None:
         return 'WHO THE CASE IS ABOUT: the person asking. Speak to them as "you".'
-    patient = subject.replace("my ", "their ", 1) if subject.startswith("my ") else "the patient"
     return (
-        f"WHO THE CASE IS ABOUT: {patient} (the person asking is looking after them, they are not the patient). "
-        f'Never say "you" for the patient: say "{patient}" or "they". "You" is only the person asking.'
+        "WHO THE CASE IS ABOUT: someone the person asking looks after (the person asking is not the patient). "
+        'Never say "you" for the patient: say "the patient" or "they". "You" is only the person asking.'
     )
 
 

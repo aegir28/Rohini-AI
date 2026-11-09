@@ -15,7 +15,11 @@ maintainer, through the `supabase-cloud-deploy` workflow.
   information", or, for a minor, "I am their parent or guardian". The wording version and the time are stored and cannot be
   edited.
 * **Separation:** every query is keyed by the case, and RLS keys everything by owner. The system (pipeline) role has no
-  access to `people`: names and relations never reach a prompt. `tests/integration/test_family_people.py` and
+  access to `people`: names and relations never reach a prompt. The pipeline learns exactly one thing about the
+  person: `cases.for_someone_else`, a yes/no set when the case is created (never changed afterwards), so reports and
+  questions can say "the patient" instead of "I" for a family member's case. It is never the relation or the name, and
+  the chat is told only "yourself or someone else". Migration `20261109000001_case_for_someone_else.sql`; rollback
+  `supabase/rollback/20261109000001_case_for_someone_else.down.sql`. `tests/integration/test_family_people.py` and
   `tests/integration/test_case_chat.py` prove one person's data does not appear in another's case.
 * **API:** `GET/POST /api/v1/people`, `PATCH/DELETE /api/v1/people/{id}` (soft delete; earlier cases stay),
   `GET /api/v1/cases?person_id=`.

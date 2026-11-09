@@ -227,3 +227,40 @@ async def test_a_case_made_before_family_members_still_opens(
     assert case["id"] in [
         c["id"] for c in (await api.client.get("/api/v1/cases", headers=api.h(user))).json()
     ]
+
+
+async def test_the_pipeline_learns_only_whether_the_case_is_for_someone_else(
+    api: Api, make_user: MakeUser, database: Any, admin: Any
+) -> None:
+    """A case for a family member carries a yes/no flag the pipeline (system role) can read. The relation, the name and
+    people itself stay out of reach of that role, and the flag cannot be changed after the case is created."""
+    from app.orchestration.store import PostgresOrchestrationStore
+
+    user = await make_user()
+    papa = (await add(api, user, person())).json()
+    mine = await api.create_case(user)
+    his = await api.create_case(user, person_id=papa["id"])
+    rows = await admin(
+        "select id, for_someone_else from public.cases where owner_user_id = :o", {"o": user.user_id}
+    )
+    flag = {str(r["id"]): r["for_someone_else"] for r in rows}
+    assert flag[mine["id"]] is False and flag[his["id"]] is True
+
+    store = PostgresOrchestrationStore(database)
+    import uuid
+
+    seen = {}
+    for label, case in (("mine", mine), ("his", his)):
+        run_id, _ = await store.create_run(
+            user.user_id, uuid.UUID(case["id"]), f"key-flag-{label}", "case_analysis", ["only_stage"]
+        )
+        inputs = await store.load_case_inputs(run_id)
+        assert inputs is not None
+        seen[label] = inputs.person_relation
+    assert seen == {"mine": None, "his": "other"}  # a flag only: never "parent"
+
+    with pytest.raises(Exception, match="immutable"):  # the flag cannot be flipped afterwards, by anyone
+        await admin(
+            "update public.cases set for_someone_else = not for_someone_else where id = :c",
+            {"c": uuid.UUID(his["id"])},
+        )
