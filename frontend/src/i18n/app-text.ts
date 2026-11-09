@@ -77,16 +77,8 @@ export const APP: Record<string, Entry> = {
   // ── Drawer and header ──
   "nav.home": { en: "Home", hi: "होम", hinglish: "Home" },
   "nav.newCase": { en: "New case", hi: "नया केस", hinglish: "Naya case" },
-  "nav.today": { en: "Today", hi: "आज", hinglish: "Aaj" },
-  "nav.earlier": { en: "Earlier", hi: "पहले के", hinglish: "Pehle ke" },
-  "nav.noCases": { en: "Your cases will appear here.", hi: "आपके केस यहाँ दिखेंगे।", hinglish: "Aapke cases yahaan dikhenge." },
-  "nav.menu": { en: "Open menu", hi: "मेनू खोलें", hinglish: "Menu kholein" },
-  "nav.menuTitle": { en: "Menu", hi: "मेनू", hinglish: "Menu" },
-  "nav.menuNote": { en: "Your cases, reports and settings", hi: "आपके केस, रिपोर्ट और सेटिंग", hinglish: "Aapke cases, reports aur settings" },
   "nav.cases": { en: "Your cases", hi: "आपके केस", hinglish: "Aapke cases" },
   "nav.settings": { en: "Settings", hi: "सेटिंग", hinglish: "Settings" },
-  "nav.reviewing": { en: "Reviewing", hi: "समीक्षा चल रही है", hinglish: "Review chal raha hai" },
-  "nav.newResult": { en: "New result", hi: "नया नतीजा", hinglish: "Naya nateeja" },
   "credits.count.one": { en: "1 report left", hi: "1 रिपोर्ट बाकी", hinglish: "1 report baaki" },
   "credits.count.many": { en: "{n} reports left", hi: "{n} रिपोर्ट बाकी", hinglish: "{n} reports baaki" },
   "credits.add": { en: "Plans", hi: "प्लान", hinglish: "Plans" },
@@ -186,7 +178,6 @@ export const APP: Record<string, Entry> = {
   "report.whatsapp": { en: "WhatsApp", hi: "WhatsApp", hinglish: "WhatsApp" },
   "report.savePdf": { en: "Save PDF", hi: "PDF सहेजें", hinglish: "PDF save karein" },
   "print.choose": { en: "Choose “Save as PDF” in the print window.", hi: "प्रिंट विंडो में “PDF के रूप में सहेजें” चुनें।", hinglish: "Print window mein “Save as PDF” chuniye." },
-  "sticky.download": { en: "Download PDF", hi: "PDF डाउनलोड करें", hinglish: "PDF download karein" },
   "report.shareTitle": { en: "Questions for my doctor", hi: "डॉक्टर के लिए मेरे सवाल", hinglish: "Doctor ke liye mere sawaal" },
 
   // ── The six finding labels ──
