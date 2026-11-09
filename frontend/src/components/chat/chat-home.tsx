@@ -186,7 +186,6 @@ export function ChatHome() {
               {hour === null ? ta("nav.newCase", {}, uiLang) : greeting(name, hour, uiLang)}
             </h1>
             <p className="text-2xl leading-snug text-ink">{ta("new.ask", {}, uiLang)}</p>
-            <p className="text-base text-muted-foreground">{ta("new.hint", {}, uiLang)}</p>
           </div>
         ) : (
           <div className="py-6">

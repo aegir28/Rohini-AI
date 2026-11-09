@@ -6,6 +6,7 @@ import { EMERGENCY_NUMBERS } from "@/config/brand";
 import { ta } from "@/i18n/app-text";
 import { ResultSummary } from "@/components/report/result-summary";
 import { pick, type Lang } from "@/domain/case-report";
+import { DisclaimerNote } from "@/components/layout/disclaimer-bar";
 import { useCaseReport, useReport } from "@/features/case/hooks";
 
 /** The urgent note, only when the report has one. Always first, with 112 / 108. */
@@ -43,6 +44,7 @@ export function ResultMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
     <div className="space-y-5" data-testid="result-message">
       {urgent?.show && <UrgentNote text={urgentText} lang={lang} />}
       <ResultSummary report={report.data ?? null} caseReport={dashboard} />
+      <DisclaimerNote />
     </div>
   );
 }

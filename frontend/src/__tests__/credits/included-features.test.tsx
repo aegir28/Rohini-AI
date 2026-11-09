@@ -76,7 +76,6 @@ describe("each claim is backed by the code", () => {
 
   it("the report page has no download or PDF button", () => {
     expect(source("src/components/report/result-summary.tsx")).not.toMatch(/Download|PrintLink/);
-    expect(source("src/app/(app)/cases/[caseId]/report/page.tsx")).not.toContain("ReportMenu");
   });
 
   it("a report is returned automatically when an analysis fails", () => {

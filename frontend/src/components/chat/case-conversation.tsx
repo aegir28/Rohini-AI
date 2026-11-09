@@ -33,8 +33,6 @@ import { AssistantMessage, Thread, UserMessage } from "./messages";
 import { caseHref } from "@/lib/case-routes";
 import { t } from "@/i18n";
 
-const SEX_LABEL = { F: "Female", M: "Male", X: "Other" } as const;
-
 /** Where an answer's "From your case" line points. */
 const SECTION_LABEL: Partial<Record<string, string>> = {
   report: "chat.section.report",
@@ -43,7 +41,8 @@ const SECTION_LABEL: Partial<Record<string, string>> = {
   secondOpinion: "chat.section.secondOpinion",
   documents: "chat.section.documents",
 };
-const FALLBACK_PATH: Partial<Record<CaseSection, string>> = { report: "/report", summary: "/report", questions: "/questions", secondOpinion: "/second-opinion", documents: "/documents" };
+// The result and its questions are on the case's own page; only the reports have a page of their own.
+const FALLBACK_PATH: Partial<Record<CaseSection, string>> = { report: "", summary: "", questions: "", secondOpinion: "", documents: "/documents" };
 
 interface Local {
   id: string;
@@ -219,14 +218,9 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       <title>{`${caseTitle(c)} · Rohini AI`}</title>
       <ReanalyseDialog caseId={caseId} open={reanalyseOpen} onOpenChange={setReanalyseOpen} />
       <div className="flex-1 space-y-6 py-4">
-        <header className="space-y-0.5">
-          <CaseTitleEditor c={c} className="text-2xl text-ink" />
-        </header>
-
         <Thread>
           <UserMessage>
             <p className="whitespace-pre-wrap">{c.concern}</p>
-            <p className="text-sm text-muted-foreground">{t("new.age")} {c.ageYears} · {SEX_LABEL[c.sex]}</p>
           </UserMessage>
 
           <AssistantMessage>
@@ -396,6 +390,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
         <details className="no-print text-sm">
           <summary className="flex min-h-12 cursor-pointer items-center text-muted-foreground hover:text-foreground">{t("conv.more")}</summary>
           <div className="mt-2 space-y-3">
+            <CaseTitleEditor c={c} className="text-lg text-ink" />
             <p>
               <Link href={caseHref(caseId, "/documents")} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">{t("conv.yourReports", { n: documents.length })}</Link>
             </p>
@@ -406,7 +401,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       </div>
 
       <div className="sticky bottom-0 z-20 -mx-5 bg-gradient-to-t from-background via-background to-transparent px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 sm:bottom-10 sm:pb-3">
-        {stage.hasResults && remaining !== null && (
+        {stage.hasResults && remaining !== null && remaining <= 3 && (
           <p data-testid="chat-left" className="bg-background pb-1 text-center text-sm text-muted-foreground">{ta("ask.questionsLeft", { n: remaining }, lang)}</p>
         )}
         <Composer

@@ -42,7 +42,6 @@ describe("production-visible wording", () => {
     "app/welcome/page.tsx",
     "app/(public)/signup/page.tsx",
     "app/(public)/layout.tsx",
-    "app/(app)/cases/[caseId]/report/page.tsx",
     "components/chat/home-screen.tsx",
   ])("%s carries no developer wording", (file) => {
     expect(BANNED.test(src(file)), file).toBe(false);
