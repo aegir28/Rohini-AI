@@ -33,7 +33,7 @@ export function ResultsGate<T>({
           icon={FileSearch}
           title={t("gate.notStartedTitle")}
           body={t("gate.notStartedBody")}
-          action={{ label: t("gate.addReports"), href: caseHref(caseId, "/upload") }}
+          action={{ label: t("gate.addReports"), href: caseHref(caseId) }}
         />
       );
     }
@@ -42,7 +42,7 @@ export function ResultsGate<T>({
         icon={FileSearch}
         title={c?.status === "processing" ? t("gate.preparing") : t("gate.notReady")}
         body={t("gate.waitBody")}
-        action={{ label: t("gate.seeProgress"), href: caseHref(caseId, "/analysis") }}
+        action={{ label: t("gate.seeProgress"), href: caseHref(caseId) }}
       />
     );
   }

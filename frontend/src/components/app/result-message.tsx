@@ -1,10 +1,32 @@
 "use client";
 
 import { LoadingState } from "@/components/medical/states";
-import { UrgentNote } from "@/components/app/report-message";
+import { FindingLabelPill } from "@/components/app/finding-label";
+import { EMERGENCY_NUMBERS } from "@/config/brand";
+import { ta } from "@/i18n/app-text";
 import { ResultSummary } from "@/components/report/result-summary";
 import { pick, type Lang } from "@/domain/case-report";
 import { useCaseReport, useReport } from "@/features/case/hooks";
+
+/** The urgent note, only when the report has one. Always first, with 112 / 108. */
+export function UrgentNote({ text, lang }: { text: string | null; lang: Lang }) {
+  return (
+    <section role="alert" aria-label={ta("label.urgent", {}, lang)} data-testid="urgent-note" className="space-y-3 rounded-xl border-2 border-urgent/40 bg-urgent-soft p-4">
+      <FindingLabelPill label="urgent" lang={lang} />
+      {text && <p className="text-base">{text}</p>}
+      <p className="text-base font-medium">
+        {EMERGENCY_NUMBERS.map((n, i) => (
+          <span key={n}>
+            {i > 0 && " / "}
+            <a href={`tel:${n}`} className="underline underline-offset-4">{n}</a>
+          </span>
+        ))}
+        {" · "}
+        {ta("safety.call", {}, lang)}
+      </p>
+    </section>
+  );
+}
 
 /**
  * The finished review as one message in the case thread: the urgent note (only when there is one), the result in a few

@@ -20,7 +20,7 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
       <EmptyState
         title={t("case.notFoundTitle")}
         body={t("case.notFoundBody")}
-        action={{ label: t("case.backCases"), href: "/cases" }}
+        action={{ label: t("case.backCases"), href: "/home" }}
       />
     );
   }

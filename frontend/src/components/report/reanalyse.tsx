@@ -38,7 +38,7 @@ export function ReanalyseDialog({ caseId, open, onOpenChange }: { caseId: string
       afterStart();
       onOpenChange(false);
       setNote("");
-      router.push(caseHref(caseId, "/analysis"));
+      router.push(caseHref(caseId));
     } catch (e) {
       if (afterStart(e)) onOpenChange(false);
       else setProblem(friendlyReanalysisMessage(e));

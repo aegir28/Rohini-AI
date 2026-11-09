@@ -70,7 +70,7 @@ describe("each claim is backed by the code", () => {
     const report = source("src/domain/case-report.ts");
     expect(report).toMatch(/in_short:/);
     expect(report).toMatch(/red_flags:/);
-    expect(source("src/components/report/printable-report.tsx")).toMatch(/questions, warning signs/);
+    expect(source("src/components/report/top-questions.tsx")).toContain("rv.topQuestions");
     expect(source("src/i18n/app-text.ts")).toContain("questions to ask your doctor");
   });
 

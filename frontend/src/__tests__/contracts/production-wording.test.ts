@@ -33,8 +33,6 @@ describe("production-visible wording", () => {
       "components/layout/app-shell.tsx",
       "components/chat/home-screen.tsx",
       "components/layout/disclaimer-bar.tsx",
-      "components/report/printable-report.tsx",
-      "components/report/section-renderer.tsx",
       "content/public-pages.ts",
     ])
       expect(DEMO.test(src(file)), file).toBe(false);
@@ -45,9 +43,6 @@ describe("production-visible wording", () => {
     "app/(public)/signup/page.tsx",
     "app/(public)/layout.tsx",
     "app/(app)/cases/[caseId]/report/page.tsx",
-    "app/(app)/cases/[caseId]/analysis/evidence/page.tsx",
-    "components/report/section-renderer.tsx",
-    "components/medical/question-list.tsx",
     "components/chat/home-screen.tsx",
   ])("%s carries no developer wording", (file) => {
     expect(BANNED.test(src(file)), file).toBe(false);
@@ -55,9 +50,7 @@ describe("production-visible wording", () => {
 
   it("shows the mock-only controls only when no backend is configured", () => {
     // Every screen that offers a sample case, Skip ahead, the urgent-care demo button or the offline reset is guarded.
-    expect(src("app/(app)/cases/new/page.tsx")).toMatch(/\{prototype && \(/);
     expect(src("app/(app)/profile/page.tsx")).toMatch(/\{prototype && \(/);
-    expect(src("app/(app)/cases/[caseId]/analysis/page.tsx")).toMatch(/&& prototype \?/);
   });
 
   it("is called Rohini AI everywhere the person can see it", () => {

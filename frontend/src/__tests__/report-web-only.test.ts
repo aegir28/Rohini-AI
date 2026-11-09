@@ -27,9 +27,8 @@ describe("the report has no server-made file and one logged print view", () => {
     expect(en).not.toMatch(/save as PDF|Download PDF/i);
   });
 
-  it("prints only through its own print view: the one page that calls window.print() also logs the download", () => {
+  it("has no page that prints (there is no print view any more)", () => {
     const callers = all.filter(({ text }) => /window\.print\(/.test(text));
-    expect(callers.map(({ p }) => p.replace(SRC, "").replaceAll("\\", "/"))).toEqual(["/app/(app)/cases/[caseId]/print/page.tsx"]);
-    expect(callers[0].text).toContain("logReportDownload");
+    expect(callers.map(({ p }) => p.replace(SRC, "").replaceAll("\\", "/"))).toEqual([]);
   });
 });
