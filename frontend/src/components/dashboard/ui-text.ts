@@ -58,8 +58,6 @@ const T = {
   prescriptionDetails: { en: "Prescription details", hi: "पर्ची का ब्यौरा", hinglish: "Parchi ka byora" },
   allTests: { en: "All your test results", hi: "आपके सभी जाँच नतीजे", hinglish: "Aapke sabhi jaanch nateeje" },
   moreMenu: { en: "More", hi: "और", hinglish: "Aur" },
-  downloadReport: { en: "Download report (PDF)", hi: "रिपोर्ट डाउनलोड करें (PDF)", hinglish: "Report download karein (PDF)" },
-  downloadFull: { en: "Download full analysis (admin)", hi: "पूरा विश्लेषण डाउनलोड करें (एडमिन)", hinglish: "Poora analysis download karein (admin)" },
 } as const;
 
 export type UiKey = keyof typeof T;
