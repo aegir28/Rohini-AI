@@ -3225,7 +3225,9 @@ class OrchestrationService:
         await self._store.put_artifact(
             run.id, "case_report_preview", "-", "case_report.v3", "ok", dict(built)
         )
-        translated = await translate_report(built, lang, self._report_translator(run))
+        translated = await translate_report(
+            built, lang, self._report_translator(run, voice.translation_hint(inputs.person_relation))
+        )
         return built, translated
 
     async def _apply_evidence_reviews(self, run: RunRecord, facts: list[FactIn]) -> list[FactIn]:
@@ -3354,7 +3356,7 @@ class OrchestrationService:
             ],
         }
 
-    def _report_translator(self, run: RunRecord) -> Translator:
+    def _report_translator(self, run: RunRecord, hint: str | None = None) -> Translator:
         """One gateway call per batch of report lines. Any failure leaves the English in place (see translate.py)."""
 
         async def call(batch: dict[str, str], lang: str) -> dict[str, str]:
@@ -3365,6 +3367,7 @@ class OrchestrationService:
                     system=load("report_translate").text,
                     segments=[
                         PromptSegment(f"Target language: {name}", "template"),
+                        *([PromptSegment(hint, "template")] if hint else []),
                         PromptSegment(json.dumps(batch, ensure_ascii=False), "free_text"),
                     ],
                     task="report",
