@@ -107,12 +107,16 @@ public class MainActivity extends BridgeActivity {
   public void onCreate(Bundle savedInstanceState) {
     // Every screen can show health records, so the whole window is secure from the first frame: no screenshots, no screen
     // recording, and a blank preview in the recent-apps list. (The sign-in and information screens share the window.)
-    getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+    // Debug builds (testing only) leave the window capturable so testers can send screenshots; a release build is
+    // never debuggable, so it is always secure. (Read from the app's own flags: newer Android build tools no longer
+    // generate BuildConfig unless asked.)
+    boolean isDebugBuild = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    if (!isDebugBuild) {
+      getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+    }
     super.onCreate(savedInstanceState);
 
-    // WebView debugging only in debug builds; always off in release. (Read from the app's own flags: newer Android
-    // build tools no longer generate BuildConfig unless asked.)
-    boolean isDebugBuild = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    // WebView debugging only in debug builds; always off in release.
     WebView.setWebContentsDebuggingEnabled(isDebugBuild);
 
     // Text follows the phone's font size setting (capped so a huge setting does not break the layout). The activity is
