@@ -98,12 +98,19 @@ def stage_ceilings() -> dict[str, int]:
     for stage in wf.stages:
         _, _, timeout = resolved(stage, POLICY)
         out[stage.id] = timeout
-    # The fan-out stage ends when its time budget is used up plus the item that started just before it.
-    sp = POLICY.specialists
-    out["specialist_fanout"] = sp.stage_time_budget_seconds + max(
-        [sp.item_timeout_seconds or 0, *sp.item_timeout_overrides.values()]
-    )
     return out
+
+
+def test_the_fan_out_stage_outlasts_its_budget_plus_the_last_item_that_starts() -> None:
+    """The fan-out stage must end by itself when its time budget is used up (plus the item that started just before
+    it), never by its stage timeout: a critical stage that times out stops the run before the report is built. The
+    timeout is read from the real workflow file, so a missing `timeout_seconds` (the 90 s default) fails here."""
+    sp = POLICY.specialists
+    longest_item = max([sp.item_timeout_seconds or 0, *sp.item_timeout_overrides.values()])
+    wf = WorkflowRegistry.from_file().get("case_analysis")
+    stage = next(s for s in wf.stages if s.id == "specialist_fanout")
+    assert stage.timeout_seconds is not None, "the fan-out stage needs its own timeout_seconds"
+    assert stage.timeout_seconds >= sp.stage_time_budget_seconds + longest_item
 
 
 def test_interim_review_and_final_report_have_their_own_bounded_timeouts() -> None:
