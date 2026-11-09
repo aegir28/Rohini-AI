@@ -23,12 +23,12 @@ export function SafetyButton({ className }: { className?: string }) {
         aria-label={ta("safety.open", {}, lang)}
         data-testid="safety-button"
         className={cn(
-          "inline-flex h-12 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-urgent hover:bg-urgent-soft focus-visible:outline-2 focus-visible:outline-ring",
+          "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-urgent hover:bg-urgent-soft focus-visible:outline-2 focus-visible:outline-ring",
           className,
         )}
       >
         <ShieldAlert aria-hidden className="size-5" />
-        <span>{EMERGENCY_NUMBERS.join(" / ")}</span>
+        <span className="hidden sm:inline">{EMERGENCY_NUMBERS.join(" / ")}</span>
       </button>
       <SafetySheet open={open} onOpenChange={setOpen} />
     </>

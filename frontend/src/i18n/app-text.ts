@@ -75,6 +75,7 @@ export const APP: Record<string, Entry> = {
   "msg.said": { en: "Rohini AI said:", hi: "Rohini AI ने कहा:", hinglish: "Rohini AI ne kaha:" },
 
   // ── Drawer and header ──
+  "nav.home": { en: "Home", hi: "होम", hinglish: "Home" },
   "nav.newCase": { en: "New case", hi: "नया केस", hinglish: "Naya case" },
   "nav.today": { en: "Today", hi: "आज", hinglish: "Aaj" },
   "nav.earlier": { en: "Earlier", hi: "पहले के", hinglish: "Pehle ke" },
