@@ -69,6 +69,14 @@ when asked. See `docs/app-release-checklist.md` for the full list.
 
 ## Release notes
 
+### 1.0.3 (versionCode 4)
+- **Left pane back:** a permanent left sidebar on tablets (new case, history by date, credits, Settings) and a menu drawer
+  on phones. Home is the greeting and one box, like a chat app.
+- **Re-analyse** is a visible button on the Result screen.
+- **Debug builds only:** screenshots are allowed (`FLAG_SECURE` is skipped when the app is debuggable). Release builds
+  are unchanged and stay secure.
+- Google Play Billing code is unchanged and still OFF unless built with `ROHINI_GOOGLE_BILLING=1`.
+
 ### 1.0.2 (versionCode 3)
 - **Save as PDF** opens inside the app (no browser, no new sign-in, the app stays dark). Android's own print dialog then
   saves a real PDF or shares it. `FLAG_SECURE` is unchanged. No new plugin and no new permission (a small bridge in

@@ -86,11 +86,11 @@ export function ReanalyseDialog({ caseId, open, onOpenChange }: { caseId: string
   );
 }
 
-export function ReanalyseButton({ caseId }: { caseId: string }) {
+export function ReanalyseButton({ caseId, size, className }: { caseId: string; size?: "lg"; className?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)} data-testid="reanalyse-button" className="no-print">
+      <Button variant="outline" size={size} onClick={() => setOpen(true)} data-testid="reanalyse-button" className={`no-print ${className ?? ""}`}>
         <RefreshCw aria-hidden data-icon="inline-start" /> {t("reanalyse.go")}
       </Button>
       <ReanalyseDialog caseId={caseId} open={open} onOpenChange={setOpen} />

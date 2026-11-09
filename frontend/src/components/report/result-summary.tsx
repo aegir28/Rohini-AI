@@ -3,6 +3,7 @@
 import { Download, Share2 } from "lucide-react";
 import type { PatientReport } from "@/domain/types";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ReanalyseButton } from "@/components/report/reanalyse";
 import { PrintLink } from "@/components/report/print-link";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
@@ -36,6 +37,7 @@ export function ResultSummary({ report, caseId }: { report: PatientReport | null
         <Button type="button" size="lg" variant="outline" onClick={share} className="h-14 rounded-2xl px-6 text-base">
           <Share2 aria-hidden data-icon="inline-start" /> {t("sticky.share")}
         </Button>
+        <ReanalyseButton caseId={caseId} size="lg" className="h-14 rounded-2xl px-6 text-base" />
       </div>
     </div>
   );
