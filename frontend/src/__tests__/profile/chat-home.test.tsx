@@ -161,3 +161,44 @@ describe("sending starts the review by itself", () => {
     await waitFor(() => expect(m.push).toHaveBeenCalledWith("/cases/case-1"));
   });
 });
+
+describe("an age written in the story that is not the saved age", () => {
+  const story = "My father is a 52-year-old man with chest heaviness when he climbs stairs.";
+  const start = async () => {
+    m.listPeople.mockResolvedValue(list([{ ...me, ageYears: 25 }]));
+    render(<ChatHome />);
+    await userEvent.type(await screen.findByRole("textbox"), story);
+  };
+
+  it("asks which age to use and does not send until the person chooses", async () => {
+    await start();
+    expect((await screen.findByTestId("age-mismatch")).textContent).toContain("52");
+    expect(screen.getByTestId("age-mismatch").textContent).toContain("25");
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+    expect((await screen.findByRole("alert")).textContent).toContain("choose which age");
+    expect(m.createCase).not.toHaveBeenCalled();
+  });
+
+  it("uses the written age for this review when chosen, and the saved age otherwise", async () => {
+    await start();
+    await userEvent.click(await screen.findByRole("button", { name: "Use 52 for this review" }));
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+    await waitFor(() => expect(m.createCase).toHaveBeenCalled());
+    expect(m.createCase.mock.calls[0]![0]).toMatchObject({ ageYears: 52, personId: "p-me" });
+  });
+
+  it("keeps the saved age when asked to", async () => {
+    await start();
+    await userEvent.click(await screen.findByRole("button", { name: "Keep 25" }));
+    await userEvent.click(screen.getByRole("button", { name: /send/i }));
+    await waitFor(() => expect(m.createCase).toHaveBeenCalled());
+    expect(m.createCase.mock.calls[0]![0]).toMatchObject({ ageYears: 25 });
+  });
+
+  it("does not ask when the story gives only durations", async () => {
+    m.listPeople.mockResolvedValue(list([{ ...me, ageYears: 25 }]));
+    render(<ChatHome />);
+    await userEvent.type(await screen.findByRole("textbox"), "Diabetes for 8 years and knee pain for 3 weeks.");
+    expect(screen.queryByTestId("age-mismatch")).toBeNull();
+  });
+});

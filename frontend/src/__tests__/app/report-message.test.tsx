@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReportItem } from "@/domain/types";
 
 const h = vi.hoisted(() => ({
+  caseStatus: "complete" as string,
   report: { status: "success" as const, data: undefined as unknown, reload: vi.fn() },
   caseReport: { status: "success" as const, data: undefined as unknown, reload: vi.fn() },
   questions: { status: "success" as const, data: undefined as unknown, reload: vi.fn() },
@@ -13,6 +14,7 @@ vi.mock("@/features/case/hooks", () => ({
   useReport: () => h.report,
   useCaseReport: () => h.caseReport,
   useQuestions: () => h.questions,
+  useCase: () => ({ data: { status: h.caseStatus } }),
 }));
 vi.mock("@/features/trace/trace-context", () => ({
   useTraceContext: () => ({ caseId: "c1", activeId: null, hrefFor: (id: string) => `/cases/c1?evidence=${id}`, close: vi.fn() }),
@@ -102,6 +104,15 @@ describe("the report as a message", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
     expect(screen.getByText("Nothing stood out in the reports you added.")).toBeTruthy();
     expect(screen.queryByTestId("finding-row")).toBeNull();
+  });
+
+  it("does not claim nothing was found when the review did not finish", () => {
+    h.caseStatus = "partial";
+    h.report.data = { sections: [section(1, [item("s1", "Summary line.", "patient_fact")]), section(2, [])] };
+    render(<ReportMessage caseId="c1" lang="en" />);
+    expect(screen.getByTestId("report-incomplete").textContent).toContain("did not fully finish");
+    expect(screen.queryByText("Nothing stood out in the reports you added.")).toBeNull();
+    h.caseStatus = "complete";
   });
 
   it("writes its own words in Hindi", () => {

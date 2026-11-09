@@ -11,7 +11,7 @@ import { LoadingState } from "@/components/medical/states";
 import { EMERGENCY_NUMBERS } from "@/config/brand";
 import { pick, type Lang } from "@/domain/case-report";
 import type { ReportItem } from "@/domain/types";
-import { useCaseReport, useQuestions, useReport } from "@/features/case/hooks";
+import { useCase, useCaseReport, useQuestions, useReport } from "@/features/case/hooks";
 import { ta } from "@/i18n/app-text";
 import { findingLabel, questionsText, whatsappHref } from "@/lib/app/ui-logic";
 import { caseHref } from "@/lib/case-routes";
@@ -127,6 +127,7 @@ export function QuestionsCard({ caseId, lang }: { caseId: string; lang: Lang }) 
 export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) {
   const report = useReport(caseId);
   const caseReport = useCaseReport(caseId);
+  const partial = useCase(caseId).data?.status === "partial";
 
   if (report.status === "loading") return <LoadingState rows={3} />;
   if (report.status === "error") return <Failed lang={lang} onRetry={report.reload} />;
@@ -156,7 +157,7 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
         {findings.length > 0 ? (
           <ul className="space-y-3">{findings.slice(0, MAX_FINDINGS).map((i) => <FindingRow key={i.id} item={i} lang={lang} />)}</ul>
         ) : (
-          <p className="text-base text-muted-foreground">{ta("report.noFindings", {}, lang)}</p>
+          <p className="text-base text-muted-foreground" data-testid={partial ? "report-incomplete" : undefined}>{ta(partial ? "report.incomplete" : "report.noFindings", {}, lang)}</p>
         )}
         <LabelLegend lang={lang} />
       </section>

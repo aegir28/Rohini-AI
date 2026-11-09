@@ -410,7 +410,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
       <div className="sticky bottom-0 z-20 -mx-5 bg-gradient-to-t from-background via-background to-transparent px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 sm:bottom-10 sm:pb-3">
         {stage.hasResults && remaining !== null && (
-          <p data-testid="chat-left" className="pb-1 text-center text-sm text-muted-foreground">{ta("ask.questionsLeft", { n: remaining }, lang)}</p>
+          <p data-testid="chat-left" className="bg-background pb-1 text-center text-sm text-muted-foreground">{ta("ask.questionsLeft", { n: remaining }, lang)}</p>
         )}
         <Composer
           value={draft}

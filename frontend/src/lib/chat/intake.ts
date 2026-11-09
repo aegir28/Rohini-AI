@@ -38,3 +38,27 @@ export function parseAge(raw: string): number | null {
   const n = Number(s);
   return n >= 1 && n <= 120 ? n : null;
 }
+
+/**
+ * The age the person wrote about the patient ("52-year-old man", "aged 52", "52 साल का"), or null. It only reads an
+ * age written about the patient: durations such as "diabetes for 8 years" are never taken for an age.
+ */
+export function statedAge(text: string): number | null {
+  const patterns = [
+    /\b(\d{1,3})[\s-]*(?:years?|yrs?)[\s-]*old\b/i,
+    /\b(\d{1,3})\s*(?:y\/o|y\.o\.|yo)\b/i,
+    /\bage[d]?\s*(?:of|is|:)?\s*(\d{1,3})\b/i,
+    /(\d{1,3})\s*(?:साल|वर्ष)\s*(?:का|की|के)/,
+  ];
+  for (const re of patterns) {
+    const m = re.exec(text);
+    if (m) {
+      const n = Number(m[1]);
+      if (n >= 1 && n <= 120) return n;
+    }
+  }
+  return null;
+}
+
+/** An age in the text counts as different from the saved one when it is two or more years away (birthdays are not a mismatch). */
+export const ageDiffers = (stated: number | null, saved: number): stated is number => stated !== null && Math.abs(stated - saved) >= 2;

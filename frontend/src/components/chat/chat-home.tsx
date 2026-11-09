@@ -14,7 +14,7 @@ import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type Re
 import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
 import { api, ApiError } from "@/lib/api";
-import { concernError } from "@/lib/chat/intake";
+import { ageDiffers, concernError, statedAge } from "@/lib/chat/intake";
 import { PersonPicker } from "@/components/family/person-picker";
 import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
@@ -56,6 +56,7 @@ export function ChatHome() {
   const [error, setError] = useState<string | null>(null);
   const [urgent, setUrgent] = useState<SafetyCheckResult | null>(null);
   const [caseId, setCaseId] = useState<string | null>(null);
+  const [ageChoice, setAgeChoice] = useState<"text" | "saved" | null>(null);
   const [uploadProblems, setUploadProblems] = useState<string[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const tail = useRef<HTMLDivElement>(null);
@@ -77,6 +78,11 @@ export function ChatHome() {
   // Age and sex are asked once (sign-up, or "+ Add"); a case takes them from the chosen person's saved details.
   const known = person && isComplete(person) ? { ageYears: person.ageYears as number, ageMonths: person.ageMonths, sex: person.sex as Sex } : null;
 
+  // An age written in the story that is not the saved one: ask which to use, so a case is never reviewed for the wrong age.
+  const stated = statedAge(draft);
+  const mismatch = known && ageDiffers(stated, known.ageYears) ? { text: stated, saved: known.ageYears } : null;
+  useEffect(() => setAgeChoice(null), [stated]);
+
   const addFiles = ({ valid, errors }: FileCheck) => {
     setFileErrors(errors);
     if (valid.length) setStaged((prev) => [...prev, ...valid]);
@@ -85,8 +91,10 @@ export function ChatHome() {
   /** Create the case, add the reports and start the review. `knownSafe` is true once the person chose to continue. */
   const run = async (text: string, knownSafe: boolean) => {
     if (!known || !person) return;
-    const ageYears = known.ageYears;
-    const ageMonthsNum = known.ageYears < 2 ? known.ageMonths : undefined;
+    const written = statedAge(text);
+    const useWritten = ageChoice === "text" && written !== null && ageDiffers(written, known.ageYears);
+    const ageYears = useWritten ? written : known.ageYears;
+    const ageMonthsNum = !useWritten && known.ageYears < 2 ? known.ageMonths : undefined;
     const selectedSex = known.sex;
     setPhase("creating");
     setError(null);
@@ -148,6 +156,11 @@ export function ChatHome() {
       setFileErrors([problem]);
       return;
     }
+    if (mismatch && !ageChoice) {
+      setError(ta("age.choose", {}, uiLang));
+      return;
+    }
+    setError(null);
     setFileErrors([]);
     const text = draft.trim();
     setStory(text);
@@ -229,6 +242,19 @@ export function ChatHome() {
               canAdd={(family?.slotsLeft ?? 0) > 0}
               maxOthers={family?.maxOthers ?? 0}
             />
+          )}
+          {mismatch && (
+            <div role="group" data-testid="age-mismatch" className="space-y-3 rounded-2xl border border-watch/50 bg-uncertain-soft/70 p-4 text-base">
+              <p>{ta("age.mismatch", { text: String(mismatch.text), saved: String(mismatch.saved) }, uiLang)}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="lg" variant={ageChoice === "text" ? "default" : "outline"} aria-pressed={ageChoice === "text"} className="h-12 rounded-full px-5" onClick={() => { setAgeChoice("text"); setError(null); }}>
+                  {ta("age.useText", { text: String(mismatch.text) }, uiLang)}
+                </Button>
+                <Button type="button" size="lg" variant={ageChoice === "saved" ? "default" : "outline"} aria-pressed={ageChoice === "saved"} className="h-12 rounded-full px-5" onClick={() => { setAgeChoice("saved"); setError(null); }}>
+                  {ta("age.keepSaved", { saved: String(mismatch.saved) }, uiLang)}
+                </Button>
+              </div>
+            </div>
           )}
           {error && <p role="alert" className="text-base font-medium text-destructive">{error}</p>}
           <Composer

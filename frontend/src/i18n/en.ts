@@ -306,6 +306,7 @@ export const en = {
   "cards.loadFailed": "I couldn’t load this part just now. Your case is safe.",
   "cards.found": "What I found",
   "cards.yourCase": "Your case",
+  "cards.incomplete": "This review did not fully finish, so we cannot say nothing was found. Open the full report to see what was completed, or run the review again.",
   "cards.nothingStood": "Nothing stood out in the reports you added.",
   "cards.unclear": "What is still unclear",
   "cards.evidence": "The evidence behind this",

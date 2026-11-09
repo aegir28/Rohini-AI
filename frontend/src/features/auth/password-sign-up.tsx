@@ -8,8 +8,6 @@ import { Label } from "@/components/ui/label";
 import { MIN_NEW_PASSWORD_CHARS, validateSignUp, type SignUpErrors } from "@/lib/auth/credentials";
 import { useAuth } from "./auth-context";
 import { EmailCodeForm } from "./email-code-form";
-import { resendSignUpCode, verifySignUpCode } from "./password-auth";
-import { supabase } from "./supabase";
 import { t } from "@/i18n";
 
 /**

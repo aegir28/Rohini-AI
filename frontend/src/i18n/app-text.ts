@@ -68,6 +68,11 @@ export const APP: Record<string, Entry> = {
   "new.addingReports": { en: "Adding your reports ({done} of {total})…", hi: "आपकी रिपोर्ट जोड़ी जा रही हैं ({done}/{total})…", hinglish: "Aapki reports jodi ja rahi hain ({done}/{total})…" },
   "new.caseReady": { en: "Your case is set up.", hi: "आपका केस तैयार है।", hinglish: "Aapka case taiyaar hai." },
   "new.continueCase": { en: "Continue to my case", hi: "मेरे केस पर जाएँ", hinglish: "Mere case par jayein" },
+  "report.incomplete": { en: "This review did not fully finish, so we cannot say nothing was found. Open the full report to see what was completed, or run the review again.", hi: "यह समीक्षा पूरी नहीं हो पाई, इसलिए हम यह नहीं कह सकते कि कुछ नहीं मिला। जो पूरा हुआ वह देखने के लिए पूरी रिपोर्ट खोलें, या समीक्षा दोबारा चलाएँ।", hinglish: "Yeh review poori nahin ho paayi, isliye hum yeh nahin keh sakte ki kuch nahin mila. Jo poora hua woh dekhne ke liye poori report kholein, ya review dobara chalayein." },
+  "age.mismatch": { en: "You wrote that the patient is {text}, but the saved details say {saved}. Which age should we use?", hi: "आपने लिखा है कि मरीज़ {text} साल का है, पर सहेजी गई जानकारी में {saved} साल है। हम कौन सी उम्र इस्तेमाल करें?", hinglish: "Aapne likha hai ki patient {text} saal ka hai, par saved details mein {saved} saal hai. Hum kaun si umar use karein?" },
+  "age.useText": { en: "Use {text} for this review", hi: "इस समीक्षा के लिए {text} रखें", hinglish: "Is review ke liye {text} rakhein" },
+  "age.keepSaved": { en: "Keep {saved}", hi: "{saved} ही रखें", hinglish: "{saved} hi rakhein" },
+  "age.choose": { en: "Please choose which age to use.", hi: "कृपया चुनें कि कौन सी उम्र इस्तेमाल करें।", hinglish: "Kripya chunein ki kaun si umar use karein." },
   "new.saveFailed": { en: "I couldn't save this. Please try again.", hi: "मैं इसे सहेज नहीं पाया। कृपया फिर कोशिश करें।", hinglish: "Main ise save nahin kar paaya. Kripya phir koshish karein." },
 
   "msg.thread": { en: "Conversation", hi: "बातचीत", hinglish: "Baatcheet" },
