@@ -22,12 +22,11 @@ describe("Included in every plan", () => {
       "A plain-language summary",
       "Questions to ask your doctor",
       "Warning signs to watch for",
-      "Save your report as a PDF",
       "A report comes back automatically if an analysis does not finish",
     ]);
   });
 
-  it("leaves out the PDF line in the phone app (not verified there) and keeps the rest", () => {
+  it("does not promise a PDF download anywhere (there is none) and is the same in the phone app", () => {
     render(<IncludedFeatures lang="en" web={false} />);
     expect(items()).toHaveLength(6);
     expect(items().join("|")).not.toMatch(/PDF as a|Save your report/);
@@ -75,9 +74,9 @@ describe("each claim is backed by the code", () => {
     expect(source("src/i18n/app-text.ts")).toContain("questions to ask your doctor");
   });
 
-  it("the report page offers 'Download report (PDF)', which opens the print view", () => {
-    expect(source("src/components/report/report-menu.tsx")).toContain("Download report (PDF)");
-    expect(source("src/app/(app)/cases/[caseId]/print/page.tsx")).toContain("window.print()");
+  it("the report page has no download or PDF button", () => {
+    expect(source("src/components/report/result-summary.tsx")).not.toMatch(/Download|PrintLink/);
+    expect(source("src/app/(app)/cases/[caseId]/report/page.tsx")).not.toContain("ReportMenu");
   });
 
   it("a report is returned automatically when an analysis fails", () => {

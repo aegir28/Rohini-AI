@@ -142,10 +142,10 @@ describe("the printable report", () => {
     expect(text(withFull)).toContain("Cardiology");
     expect(text(withFull)).toContain("A finding");
   });
-  it("is reached from a small menu, logs the download, and is admin-gated for the full analysis", () => {
-    expect(src("components/report/report-menu.tsx")).toMatch(/useIsAdmin[\s\S]*download-full/);
-    expect(src("app/(app)/cases/[caseId]/print/page.tsx")).toContain("logReportDownload");
-    expect(src("app/(app)/cases/[caseId]/report/page.tsx")).toContain("ReportMenu");
+  it("has no download menu on the report page (nothing links to the print view any more)", () => {
+    expect(src("app/(app)/cases/[caseId]/report/page.tsx")).not.toContain("ReportMenu");
+    expect(src("components/report/result-summary.tsx")).not.toContain("PrintLink");
+    expect(src("components/app/report-message.tsx")).not.toContain("PrintLink");
   });
 });
 

@@ -10,7 +10,6 @@ import { BRAND } from "@/config/brand";
 import { Legend } from "@/components/medical/legend";
 import { LoadingState } from "@/components/medical/states";
 import { ReportErrorButton } from "@/components/report/report-error-button";
-import { ReportMenu } from "@/components/report/report-menu";
 import { ResultSummary } from "@/components/report/result-summary";
 import { QuestionsPanel } from "@/components/case/questions-panel";
 import { SecondOpinionBrief } from "@/components/medical/second-opinion-brief";
@@ -26,10 +25,10 @@ import { caseHref } from "@/lib/case-routes";
 import { useCaseId } from "@/lib/case-routes";
 
 /**
- * The Result screen: one page with a short summary, the top questions, one big Download button, then (all below, all
+ * The Result screen: one page with a short summary, the top questions, Share and Re-analyse, then (all below, all
  * optional) every question, "Share with a doctor", the full report and a "How we got this" link to the analysis.
- * Old addresses (/questions, /second-opinion, /analysis) still work. The report was a dashboard. The simple view shows results and outcomes; the checks are behind one toggle. A small menu
- * downloads the report (the print view, saved as a PDF), and printing works normally. Runs made before the dashboard existed have no dashboard data
+ * Old addresses (/questions, /second-opinion, /analysis) still work. The report was a dashboard. The simple view shows results and outcomes; the checks are behind one toggle.
+ * There is no download or PDF button. Runs made before the dashboard existed have no dashboard data
  * and keep the earlier written report. Older versions (v1, v2 ...) are read by run id; the newest is the default.
  */
 export default function ReportPage() {
@@ -56,7 +55,11 @@ export default function ReportPage() {
     const brief = r?.sections.find((s) => s.number === 10)?.items.find((i) => i.meta?.role === "second_opinion_brief");
     return (
       <div className="space-y-10">
-        <ResultSummary report={r} caseId={caseId} />
+        <ResultSummary report={r} caseId={caseId} caseReport={dashboard} />
+
+        <details className="no-print group/more rounded-2xl border bg-card" data-testid="more-details">
+          <summary className="cursor-pointer list-none px-5 py-4 font-heading text-xl text-ink">{t("rs.moreDetails")}</summary>
+          <div className="space-y-10 px-5 pb-6">
 
         <section id="questions" aria-labelledby="questions-heading" className="no-print scroll-mt-28 border-t pt-8">
           <details>
@@ -80,7 +83,6 @@ export default function ReportPage() {
             <div className="mt-6 space-y-8">
               <div className="no-print flex flex-wrap gap-2">
                 <ReportErrorButton caseId={caseId} runId={pickedRun ?? undefined} />
-                <ReportMenu caseId={caseId} runId={pickedRun} />
               </div>
               <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
               {dashboard ? (
@@ -102,6 +104,9 @@ export default function ReportPage() {
             <Link href={caseHref(caseId, "/analysis")} className="text-sm font-medium text-primary underline underline-offset-4">{t("rs.howWeGotThis")}</Link>
           </p>
         </section>
+
+          </div>
+        </details>
 
         <DisclaimerNote />
       </div>
