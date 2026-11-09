@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import type { PatientReport } from "@/domain/types";
+import type { PatientReport, ReportSection } from "@/domain/types";
 import { tk, t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { VisualSummary } from "@/components/visuals/visual-summary";
@@ -17,14 +17,21 @@ import { SectionRenderer } from "./section-renderer";
  */
 export const REPORT_GROUPS: { key: string; sections: number[]; open?: boolean }[] = [
   { key: "reportGroup.1", sections: [1, 2, 4], open: true },
-  { key: "reportGroup.2", sections: [8], open: true },
-  { key: "reportGroup.3", sections: [3], open: true },
-  { key: "reportGroup.4", sections: [5], open: true },
+  { key: "reportGroup.2", sections: [8] },
+  { key: "reportGroup.3", sections: [3] },
+  { key: "reportGroup.4", sections: [5] },
   { key: "reportGroup.5", sections: [9, 10], open: true },
   { key: "reportGroup.6", sections: [6, 7, 11, 12] },
 ];
 
-export function ReportView({ report, caseId }: { report: PatientReport; caseId: string }) {
+/** Real findings in a group (fixed template lines are not counted), and the first one as a one-line summary. */
+function groupPreview(sections: ReportSection[]) {
+  const items = sections.flatMap((s) => s.items).filter((i) => i.kind !== "template" && i.meta?.role !== "second_opinion_brief");
+  const first = items[0]?.text?.trim() ?? "";
+  return { count: items.length, summary: first.length > 110 ? `${first.slice(0, 107).trimEnd()}…` : first };
+}
+
+export function ReportView({ report, caseId, hideQuestions }: { report: PatientReport; caseId: string; hideQuestions?: boolean }) {
   const baseId = useId();
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(REPORT_GROUPS.map((g) => [g.key, !!g.open])));
   const allOpen = REPORT_GROUPS.every((g) => open[g.key]);
@@ -66,9 +73,10 @@ export function ReportView({ report, caseId }: { report: PatientReport; caseId: 
       </div>
       <div className="divide-y border-y">
         {REPORT_GROUPS.map((g, i) => {
-          const sections = g.sections.map((n) => report.sections.find((s) => s.number === n)).filter((s) => !!s);
+          const sections = g.sections.filter((n) => !(hideQuestions && n === 9)).map((n) => report.sections.find((s) => s.number === n)).filter((s) => !!s);
           if (!sections.length) return null;
           const isOpen = !!open[g.key];
+          const { count, summary } = groupPreview(sections as ReportSection[]);
           const panelId = `${baseId}-p${i}`;
           return (
             <section key={g.key} aria-label={tk(g.key)}>
@@ -80,7 +88,13 @@ export function ReportView({ report, caseId }: { report: PatientReport; caseId: 
                   onClick={() => setOpen((cur) => ({ ...cur, [g.key]: !cur[g.key] }))}
                   className="flex w-full items-center gap-4 py-5 text-left"
                 >
-                  <span className="flex-1 font-heading text-2xl text-ink">{tk(g.key)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-heading text-2xl text-ink">{tk(g.key)}</span>
+                    {!isOpen && summary && <span className="mt-1 block truncate text-sm font-normal text-muted-foreground">{summary}</span>}
+                  </span>
+                  {count > 0 && (
+                    <span data-testid="group-count" className="rounded-full bg-secondary px-2.5 py-0.5 text-sm text-secondary-foreground">{count}</span>
+                  )}
                   <ChevronDown aria-hidden className={cn("size-5 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
                 </button>
               </h2>

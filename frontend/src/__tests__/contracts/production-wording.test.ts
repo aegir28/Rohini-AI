@@ -31,7 +31,7 @@ describe("production-visible wording", () => {
       "components/chat/composer.tsx",
       "components/case/documents.tsx",
       "components/layout/app-shell.tsx",
-      "components/layout/sidebar.tsx",
+      "components/chat/home-screen.tsx",
       "components/layout/disclaimer-bar.tsx",
       "components/report/printable-report.tsx",
       "components/report/section-renderer.tsx",
@@ -48,7 +48,7 @@ describe("production-visible wording", () => {
     "app/(app)/cases/[caseId]/analysis/evidence/page.tsx",
     "components/report/section-renderer.tsx",
     "components/medical/question-list.tsx",
-    "components/layout/sidebar.tsx",
+    "components/chat/home-screen.tsx",
   ])("%s carries no developer wording", (file) => {
     expect(BANNED.test(src(file)), file).toBe(false);
   });

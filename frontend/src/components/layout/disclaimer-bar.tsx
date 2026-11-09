@@ -13,12 +13,12 @@ import { cn } from "@/lib/utils";
 /** The marketing pages use the wide column; every signed-in screen uses the narrow reading column. */
 const isPublicPath = (p: string) => p === "/" || p === "/welcome" || p === "/login" || p === "/signup";
 
-/** The one quiet line under the conversation in the app: what this is, with the longer text one tap away. */
+/** The one disclaimer of the signed-in app: shown once, on the Result screen (the print view and exports carry their own). */
 export function DisclaimerNote() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div data-no-print className="no-print flex items-center justify-center gap-2 px-4 pb-3 pt-1 text-xs text-faint">
+      <div data-no-print className="no-print flex items-center justify-center gap-2 border-t px-4 pt-6 text-sm text-muted-foreground">
         <p className="text-center">{t("disclaimer.short")}</p>
         <Button variant="ghost" size="xs" onClick={() => setOpen(true)}>
           {t("disclaimer.learnMore")}

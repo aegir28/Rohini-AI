@@ -1,7 +1,7 @@
 "use client";
 
-import { ChatHome } from "@/components/chat/chat-home";
+import { HomeScreen } from "@/components/chat/home-screen";
 
 export default function HomePage() {
-  return <ChatHome />;
+  return <HomeScreen />;
 }
