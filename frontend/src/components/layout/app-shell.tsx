@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { House, Settings } from "lucide-react";
+import { Menu, SquarePen } from "lucide-react";
 import { SafetyButton } from "@/components/app/safety-sheet";
 import { caseTitle } from "@/components/case/case-row";
 import { useCases } from "@/features/case/hooks";
@@ -12,13 +12,16 @@ import { ta } from "@/i18n/app-text";
 import { useCurrentCaseId } from "@/lib/case-routes";
 import dynamic from "next/dynamic";
 import { CreditsSheet } from "@/components/credits/credits-info-dialog";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { LoadingState } from "@/components/medical/states";
 import { useAuth } from "@/features/auth/auth-context";
 import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
 import { Onboarding } from "@/components/profile/onboarding";
 import { useSelfProfile } from "@/features/profile/hooks";
+import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
+import { t } from "@/i18n";
 
 // The website's "Add credits" window. The app build removes this branch, so no payment code or text is shipped in it.
 // A build with NEXT_PUBLIC_BUY_CREDITS=false does the same: it shows the information sheet and sells nothing.
@@ -34,14 +37,23 @@ function HeaderTitle() {
   return current ? <>{caseTitle(current)}</> : <Logo href="/home" />;
 }
 
+/** The open case's title in the page's top bar on a computer; nothing on Home. */
+function DesktopTitle() {
+  const cases = useCases();
+  const currentCase = useCurrentCaseId();
+  const current = currentCase ? cases.data?.find((c) => c.id === currentCase) : undefined;
+  return current ? <>{caseTitle(current)}</> : null;
+}
+
 /**
- * The signed-in frame: one slim header (the open case's title, Home, Settings and the small safety button) over one
- * centred column. There is no history pane: recent reviews are on Home. The disclaimer is shown once, on the Result.
+ * The signed-in frame, laid out like any chat product: a left pane (new case, history, credits, settings) and one
+ * centred column. On a phone the pane is a drawer behind the menu button. The disclaimer is shown once, on the Result.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { status, user, wakeup, retry } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [drawer, setDrawer] = useState(false);
   const profile = useSelfProfile(status === "authed");
   const lang = useUiLang();
 
@@ -53,6 +65,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     applyTextSize(readTextSize());
   }, []);
+
+  useEffect(() => setDrawer(false), [pathname]);
 
   // First sign-in, or an account whose own age and sex are still missing: the one "about you" screen, in place. It never
   // shows again once saved, and a failed read of the profile never locks anyone out.
@@ -79,26 +93,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header data-no-print className="no-print sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-3xl items-center gap-1 px-2 py-1">
-          <p className="min-w-0 flex-1 truncate px-2 text-lg font-medium text-ink" data-testid="header-title">
+    <div className="flex min-h-dvh">
+      <aside data-no-print aria-label={t("nav.sidebar")} className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 border-r bg-sidebar md:block">
+        <Sidebar />
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header data-no-print className="no-print sticky top-0 z-30 flex items-center gap-1 border-b bg-background/95 px-1 py-1 backdrop-blur md:hidden">
+          <Sheet open={drawer} onOpenChange={setDrawer}>
+            <SheetTrigger className="inline-flex size-12 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring" aria-label={ta("nav.menu", {}, lang)}>
+              <Menu aria-hidden className="size-6" />
+            </SheetTrigger>
+            <SheetContent side="left" showCloseButton={false} className="w-[85%] gap-0 bg-sidebar p-0 sm:max-w-xs" data-testid="drawer">
+              <SheetTitle className="sr-only">{ta("nav.menuTitle", {}, lang)}</SheetTitle>
+              <SheetDescription className="sr-only">{ta("nav.menuNote", {}, lang)}</SheetDescription>
+              <Sidebar onNavigate={() => setDrawer(false)} />
+            </SheetContent>
+          </Sheet>
+          <p className="min-w-0 flex-1 truncate px-1 text-lg font-medium text-ink" data-testid="header-title">
             {/* Reading the open case from the address needs a Suspense boundary in the app's static export. */}
             <Suspense fallback={<Logo href="/home" />}><HeaderTitle /></Suspense>
           </p>
-          <Link href="/home" aria-label={ta("nav.home", {}, lang)} className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
-            <House aria-hidden className="size-5" />
+          <SafetyButton />
+          <Link href="/home" aria-label={ta("nav.newCase", {}, lang)} className="inline-flex size-12 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
+            <SquarePen aria-hidden className="size-5" />
           </Link>
-          <Link href="/profile" aria-label={ta("nav.settings", {}, lang)} className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
-            <Settings aria-hidden className="size-5" />
-          </Link>
+        </header>
+
+        {/* On a computer the safety button sits top-right of the page, like the account menu in a chat product. */}
+        <div data-no-print className="no-print sticky top-0 z-20 hidden justify-between px-4 py-2 md:flex">
+          <p className="min-w-0 truncate pt-1 text-base font-medium text-ink" data-testid="header-title-desktop">
+            <Suspense fallback={null}><DesktopTitle /></Suspense>
+          </p>
           <SafetyButton />
         </div>
-      </header>
 
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-8 pt-4 sm:pt-6">
-        {children}
-      </main>
+        <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-8 pt-4 sm:pt-6">
+          {children}
+        </main>
+      </div>
       {process.env.NEXT_PUBLIC_TARGET === "app" || process.env.NEXT_PUBLIC_BUY_CREDITS === "false" ? <CreditsSheet /> : <BuyCreditsDialog />}
     </div>
   );

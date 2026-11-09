@@ -9,7 +9,6 @@ import { Dashboard } from "@/components/dashboard/dashboard";
 import { BRAND } from "@/config/brand";
 import { Legend } from "@/components/medical/legend";
 import { LoadingState } from "@/components/medical/states";
-import { ReanalyseButton } from "@/components/report/reanalyse";
 import { ReportErrorButton } from "@/components/report/report-error-button";
 import { ReportMenu } from "@/components/report/report-menu";
 import { ResultSummary } from "@/components/report/result-summary";
@@ -80,7 +79,6 @@ export default function ReportPage() {
             <summary id="analysis-heading" className="cursor-pointer font-heading text-xl text-ink">{t("rs.fullReport")}</summary>
             <div className="mt-6 space-y-8">
               <div className="no-print flex flex-wrap gap-2">
-                <ReanalyseButton caseId={caseId} />
                 <ReportErrorButton caseId={caseId} runId={pickedRun ?? undefined} />
                 <ReportMenu caseId={caseId} runId={pickedRun} />
               </div>
