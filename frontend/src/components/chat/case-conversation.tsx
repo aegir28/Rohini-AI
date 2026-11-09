@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FlaskConical, ShieldAlert } from "lucide-react";
-import { ReportMessage } from "@/components/app/report-message";
+import { ResultMessage } from "@/components/app/result-message";
 import { ReviewWait } from "@/components/app/constellation";
-import { caseStatusLine, caseTitle } from "@/components/case/case-row";
+import { caseTitle } from "@/components/case/case-row";
 import { CaseTitleEditor } from "@/components/case/case-title-editor";
 import { DocumentList, type FileCheck } from "@/components/case/documents";
 import { ErrorState, LoadingState } from "@/components/medical/states";
@@ -27,12 +27,11 @@ import { conversationStage, documentIssues } from "@/lib/chat/stages";
 import { prototype } from "@/lib/prototype";
 import { invalidateQueries } from "@/lib/use-query";
 import { cn } from "@/lib/utils";
-import { SecondOpinionCard } from "./cards";
 import { ReanalyseDialog } from "@/components/report/reanalyse";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
 import { caseHref } from "@/lib/case-routes";
-import { t, tr } from "@/i18n";
+import { t } from "@/i18n";
 
 const SEX_LABEL = { F: "Female", M: "Male", X: "Other" } as const;
 
@@ -222,7 +221,6 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       <div className="flex-1 space-y-6 py-4">
         <header className="space-y-0.5">
           <CaseTitleEditor c={c} className="text-2xl text-ink" />
-          <p className="text-sm text-muted-foreground">{t("case.word")} {c.code} · {tr(caseStatusLine[c.status])}</p>
         </header>
 
         <Thread>
@@ -347,8 +345,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
           {stage.hasResults && (
             <AssistantMessage>
-              <ReportMessage caseId={caseId} lang={lang} />
-              <SecondOpinionCard caseId={caseId} />
+              <ResultMessage caseId={caseId} lang={lang} />
             </AssistantMessage>
           )}
 

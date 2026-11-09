@@ -41,7 +41,7 @@ export function FindingRow({ item, lang }: { item: ReportItem; lang: Lang }) {
 }
 
 /** The urgent note, only when the report has one. Always first, with 112 / 108. */
-function UrgentNote({ text, lang }: { text: string | null; lang: Lang }) {
+export function UrgentNote({ text, lang }: { text: string | null; lang: Lang }) {
   return (
     <section role="alert" aria-label={ta("label.urgent", {}, lang)} data-testid="urgent-note" className="space-y-3 rounded-xl border-2 border-urgent/40 bg-urgent-soft p-4">
       <FindingLabelPill label="urgent" lang={lang} />

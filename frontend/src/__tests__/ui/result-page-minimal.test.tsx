@@ -20,3 +20,11 @@ describe("the Result screen shows only the result and the top questions", () => 
     expect(summary).not.toMatch(/<Button|Share|Reanalyse|Download|PrintLink/);
   });
 });
+
+describe("the case chat shows the same minimal result", () => {
+  const chat = src("components/chat/case-conversation.tsx");
+  it("uses the result message, with no findings list, second-opinion card or case code line", () => {
+    expect(chat).toContain("<ResultMessage");
+    for (const gone of ["<ReportMessage", "<SecondOpinionCard", "caseStatusLine"]) expect(chat).not.toContain(gone);
+  });
+});
