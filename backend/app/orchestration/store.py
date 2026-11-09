@@ -720,11 +720,9 @@ class PostgresOrchestrationStore:
                     await conn.execute(
                         text(
                             "select c.id as case_id, c.owner_user_id, c.concern, c.proposed_treatment, c.intent,"
-                            " c.report_language, r.user_note, p.age_years, p.age_months, p.age_group, p.sex,"
-                            " pe.relation as person_relation from public.workflow_runs r"
+                            " c.report_language, r.user_note, p.age_years, p.age_months, p.age_group, p.sex from public.workflow_runs r"
                             " join public.cases c on c.id = r.case_id and c.owner_user_id = r.owner_user_id"
                             " join public.patients p on p.id = c.patient_id and p.owner_user_id = c.owner_user_id"
-                            " left join public.people pe on pe.id = c.person_id and pe.owner_user_id = c.owner_user_id"
                             " where r.id = :r"
                         ),
                         {"r": run_id},
@@ -761,7 +759,9 @@ class PostgresOrchestrationStore:
             row["user_note"],
             None if row["age_months"] is None else int(row["age_months"]),
             row["age_group"],
-            row["person_relation"],
+            # NOT read here: the system role has no access to public.people (names never leave the account), so a
+            # query joining it fails with "permission denied" and ends every run. See test_system_path_never_reads_people.
+            None,
         )
 
     async def copy_artifacts(
