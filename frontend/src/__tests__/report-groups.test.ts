@@ -9,7 +9,9 @@ describe("report groups", () => {
   });
   it("lead with the five patient-facing parts in order", () => {
     expect(REPORT_GROUPS.slice(0, 5).map((g) => g.key)).toEqual([1, 2, 3, 4, 5].map((n) => `reportGroup.${n}`));
-    expect(REPORT_GROUPS.slice(0, 5).every((g) => g.open)).toBe(true);
+  });
+  it("open only what was found and what to discuss; the rest start collapsed", () => {
+    expect(REPORT_GROUPS.filter((g) => g.open).map((g) => g.key)).toEqual(["reportGroup.1", "reportGroup.5"]);
   });
   it("are named for what the person needs: found, attention, medicines, unclear, discuss next", () => {
     expect(REPORT_GROUPS.slice(0, 5).map((g) => tk(g.key))).toEqual([
