@@ -69,6 +69,14 @@ when asked. See `docs/app-release-checklist.md` for the full list.
 
 ## Release notes
 
+### 1.0.7 (versionCode 8)
+- **Simpler app, like a chat app:** the finished review is a short result and the top questions for the doctor, inside the
+  case conversation. Nothing else is on it (no buttons, no folds, no findings list).
+- **Fewer screens:** the separate result, all-questions, second-opinion, analysis (6 screens), print, upload, cases-list and
+  new-case screens are removed. What is left: Home (new case), the case conversation, the case's reports, Profile.
+- The case title and the case code line no longer repeat at the top of the conversation; rename is under "More about this case".
+- The "questions left" line shows only when 3 or fewer are left.
+
 ### 1.0.6 (versionCode 7)
 - **Short result:** the Result screen opens with 4 to 8 plain lines (the case in one sentence, the main problems, what the
   review team found, results that need attention, the medicines, what doctors usually consider, what to do next), then the
