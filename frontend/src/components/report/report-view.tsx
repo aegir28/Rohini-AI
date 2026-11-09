@@ -31,7 +31,7 @@ function groupPreview(sections: ReportSection[]) {
   return { count: items.length, summary: first.length > 110 ? `${first.slice(0, 107).trimEnd()}…` : first };
 }
 
-export function ReportView({ report, caseId }: { report: PatientReport; caseId: string }) {
+export function ReportView({ report, caseId, hideQuestions }: { report: PatientReport; caseId: string; hideQuestions?: boolean }) {
   const baseId = useId();
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(REPORT_GROUPS.map((g) => [g.key, !!g.open])));
   const allOpen = REPORT_GROUPS.every((g) => open[g.key]);
@@ -73,7 +73,7 @@ export function ReportView({ report, caseId }: { report: PatientReport; caseId: 
       </div>
       <div className="divide-y border-y">
         {REPORT_GROUPS.map((g, i) => {
-          const sections = g.sections.map((n) => report.sections.find((s) => s.number === n)).filter((s) => !!s);
+          const sections = g.sections.filter((n) => !(hideQuestions && n === 9)).map((n) => report.sections.find((s) => s.number === n)).filter((s) => !!s);
           if (!sections.length) return null;
           const isOpen = !!open[g.key];
           const { count, summary } = groupPreview(sections as ReportSection[]);

@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { EvidenceReview } from "@/components/case/evidence-review";
 import { ResultsGate } from "@/components/case/results-gate";
 import { Dashboard } from "@/components/dashboard/dashboard";
-import { PageIntro } from "@/components/layout/page-intro";
+import { BRAND } from "@/config/brand";
 import { Legend } from "@/components/medical/legend";
 import { LoadingState } from "@/components/medical/states";
 import { ReanalyseButton } from "@/components/report/reanalyse";
@@ -86,10 +86,10 @@ export default function ReportPage() {
               </div>
               <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
               {dashboard ? (
-                <Dashboard report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
+                <Dashboard hideQuestions report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
               ) : r ? (
                 <>
-                  <ReportView report={r} caseId={caseId} />
+                  <ReportView report={r} caseId={caseId} hideQuestions />
                   <Legend />
                 </>
               ) : null}
@@ -111,7 +111,7 @@ export default function ReportPage() {
   };
   return (
     <>
-      <PageIntro title={t("rs.title")}>{t("rs.intro")}</PageIntro>
+      <title>{`${t("rs.title")} · ${BRAND.name}`}</title>
       {/* The dashboard (case_report) is the report. A run that ended at its deadline can have it without the older
           written report, so the dashboard alone is enough to show the page; the written report is only the fallback
           for runs made before the dashboard existed. */}

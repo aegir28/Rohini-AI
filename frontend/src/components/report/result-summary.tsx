@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 import { TopQuestions } from "./top-questions";
 
-/** Two plain sentences: the start of "your case summary" (section 1). Nothing is shown when the report has none. */
+/** One plain sentence: the start of "your case summary" (section 1). Nothing is shown when the report has none. */
 function summaryText(report: PatientReport): string {
   const items = report.sections.find((s) => s.number === 1)?.items ?? [];
-  return items.filter((i) => i.kind !== "template").slice(0, 2).map((i) => i.text.trim()).join(" ");
+  return items.filter((i) => i.kind !== "template").slice(0, 1).map((i) => i.text.trim()).join(" ");
 }
 
 /**
@@ -27,7 +27,7 @@ export function ResultSummary({ report, caseId }: { report: PatientReport | null
   const summary = report ? summaryText(report) : "";
   return (
     <div className="space-y-5" data-testid="result-summary">
-      {summary && <p className="text-xl leading-relaxed text-ink">{summary}</p>}
+      {summary && <p className="text-lg leading-relaxed text-ink">{summary}</p>}
       {report && <TopQuestions report={report} />}
       <div className="no-print flex flex-wrap gap-3">
         <PrintLink caseId={caseId} testId="result-share" className={cn(buttonVariants({ size: "lg" }), "h-14 flex-1 rounded-2xl px-8 text-base sm:flex-none")}>
