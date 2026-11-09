@@ -243,3 +243,25 @@ async def test_metrics_count_calls_tokens_and_cost() -> None:
     snap = gateway.metrics.snapshot()
     assert snap["calls_ok"] == 1 and snap["input_tokens"] == 10 and snap["output_tokens"] == 20
     assert "cost_micro_usd" in snap
+
+
+async def test_jitter_only_adds_time_and_never_shortens_the_providers_wait() -> None:
+    script = [
+        FakeStep(error=ProviderUnavailableError()),
+        FakeStep(error=ProviderRateLimitedError(retry_after_s=7)),
+        step(),
+    ]
+    gateway, _, _, sleeper = make_gateway(
+        FakeProvider(script), config=GatewayConfig(backoff_base_s=2.0, backoff_jitter=0.25)
+    )
+    await gateway.invoke(request())
+    first, second = sleeper.delays
+    assert 2.0 <= first <= 2.5  # base 2 s plus at most 25 %
+    assert 7.0 <= second <= 8.75  # the provider's own 7 s is a floor
+
+
+async def test_jitter_still_respects_the_cap() -> None:
+    script = [FakeStep(error=ProviderRateLimitedError(retry_after_s=9999)), step()]
+    gateway, _, _, sleeper = make_gateway(FakeProvider(script), config=GatewayConfig(backoff_jitter=0.25))
+    await gateway.invoke(request())
+    assert sleeper.delays == [30.0]

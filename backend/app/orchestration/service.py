@@ -232,6 +232,7 @@ PARTIAL_READ = (
 # What reading one document ended in: `stored` (read in full), or (reason, confidence) for anything else.
 ReadOutcome = tuple[str, float | None] | Literal["stored"]
 MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
+RETRIEVAL_PARALLEL = 8  # searches in flight at once during evidence retrieval
 SPECIALIST_KB_PASSAGES = 3  # knowledge-base passages added to ONE specialist's prompt (kept small)
 TEXT_ARTIFACT, FACTS_ARTIFACT = "document_text", "facts"
 _FINISHED = frozenset({"done", "warning", "skipped"})
@@ -2191,13 +2192,20 @@ class OrchestrationService:
         # asks for its few best passages; the union is ranked by score and capped, so the specialists get the
         # passages that matched something in THIS record, never a generic search result.
         best: dict[str, Any] = {}
-        for item in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]:
-            query = item.snippet.strip()[:500]
-            if not query:
-                continue
-            for hit in await self._refs.retrieve(
-                RetrievalQuery(text=query, k=3, origin="external_reference")
-            ):
+        queries = [
+            q for q in (i.snippet.strip()[:500] for i in ctx.evidence_index[:MAX_RETRIEVAL_QUERIES]) if q
+        ]
+        refs = self._refs
+        gate = asyncio.Semaphore(RETRIEVAL_PARALLEL)
+
+        async def search(text: str) -> list[Any]:
+            async with gate:
+                return list(await refs.retrieve(RetrievalQuery(text=text, k=3, origin="external_reference")))
+
+        # The searches run together (they were one after another: up to 24 round trips). The answers are merged in
+        # the ORIGINAL query order, so the result is identical to the sequential version, ties included.
+        for hits in await asyncio.gather(*(search(q) for q in queries)):
+            for hit in hits:
                 if hit.item.id not in best or hit.score > best[hit.item.id].score:
                     best[hit.item.id] = hit
         found = sorted(best.values(), key=lambda h: (-h.score, h.item.id))[:MAX_REFERENCE_PASSAGES]
@@ -2517,25 +2525,33 @@ class OrchestrationService:
         dropped: dict[str, int] = {}
         raw_items: list[ReviewItem] = []
         carried: list[Claim] = [c for b in batches[review.MAX_REVIEW_BATCHES :] for c in b]
-        for batch, rows in zip(run_now, rows_for, strict=False):
-            try:
-                result = await self._invoke_before(
-                    deadline,
-                    GatewayRequest(
-                        schema=ReviewModelOutput,
-                        system=load("interim_review").text,
-                        segments=[PromptSegment(review.batch_body(batch, rows), "free_text")],
-                        tier=tier,
-                        task="review",
-                        max_output_tokens=REVIEW_MAX_OUTPUT_TOKENS,
-                        context=self._ctx(run, "interim_review", "review.interim"),
-                    ),
-                )
-            except GatewayError as exc:
-                key = f"reviewer_{exc.args[0]}"
+        pairs = list(zip(run_now, rows_for, strict=False))
+
+        async def ask(batch: list[Claim], rows: Any) -> Any:
+            return await self._invoke_before(
+                deadline,
+                GatewayRequest(
+                    schema=ReviewModelOutput,
+                    system=load("interim_review").text,
+                    segments=[PromptSegment(review.batch_body(batch, rows), "free_text")],
+                    tier=tier,
+                    task="review",
+                    max_output_tokens=REVIEW_MAX_OUTPUT_TOKENS,
+                    context=self._ctx(run, "interim_review", "review.interim"),
+                ),
+            )
+
+        # The batches are independent (each holds different claims), so they are asked TOGETHER inside the same stage
+        # budget instead of one after another. Same prompts, same validation; answers are merged in batch order.
+        answers = await asyncio.gather(*(ask(b, r) for b, r in pairs), return_exceptions=True)
+        for (batch, _rows), result in zip(pairs, answers, strict=True):
+            if isinstance(result, GatewayError):
+                key = f"reviewer_{result.args[0]}"
                 dropped[key] = dropped.get(key, 0) + 1
                 carried.extend(batch)
                 continue
+            if isinstance(result, BaseException):
+                raise result
             raw_items.extend(review.model_output_items(result.output))
         produced, items = "fallback", review.fallback_items(ver.claims)
         if raw_items:
