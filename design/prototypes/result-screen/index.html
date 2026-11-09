@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rohini AI - One-screen Result (prototype)</title>
+<style>
+  /* Tokens copied from frontend/src/app/globals.css (light theme). Synthetic data only. */
+  :root{
+    --canvas:#f6f8f7; --card:#fff; --text:#16201f; --muted:#5b6866; --border:#d9e0de;
+    --brand:#0e7c74; --star:#f0b44c; --watch:#86560a; --info:#2a559f; --interp:#7a4fb5; --ok:#17754a;
+    --card-raised:color-mix(in srgb,var(--border) 45%,var(--card));
+    --accent-soft:color-mix(in srgb,var(--brand) 10%,transparent);
+    --uncertain-soft:color-mix(in srgb,var(--watch) 14%,transparent);
+    --disagree:#8e2f12; --disagree-soft:color-mix(in srgb,var(--disagree) 10%,transparent);
+    --missing-soft:color-mix(in srgb,var(--muted) 10%,transparent);
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--canvas);color:var(--text);font:16px/1.6 "Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--canvas);position:relative;padding-bottom:132px}
+  header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--canvas) 92%,transparent);backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
+  header .t{flex:1;min-width:0}
+  header .t b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .t span{font-size:13px;color:var(--muted)}
+  .iconbtn{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:var(--text);cursor:pointer}
+  .iconbtn svg{width:22px;height:22px}
+  main{padding:16px 16px 0;display:grid;gap:14px}
+  .status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ok);font-weight:500}
+  .status i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+  h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:30px;line-height:1.2;margin:2px 0 0}
+  .sub{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+  .card h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .found li{list-style:none;display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
+  .found li:first-child{border-top:0;padding-top:0}
+  .found ul{padding:0}
+  .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:10px}
+  .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+  .tag.unc{background:var(--uncertain-soft);color:var(--watch)}
+  .tag.miss{background:var(--missing-soft);color:var(--muted);border:1px dashed var(--muted)}
+  .ask{border:1.5px solid var(--brand);background:var(--card)}
+  .ask h2{color:var(--brand)}
+  .q{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+  .q:first-of-type{border-top:0;padding-top:2px}
+  .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--brand);font-weight:600;display:grid;place-items:center;font-size:14px}
+  .q p{flex:1;font-size:17px;line-height:1.45}
+  .copy{flex:none;align-self:flex-start;border:0;background:transparent;color:var(--brand);font:inherit;font-size:14px;font-weight:500;min-height:44px;padding:0 4px;cursor:pointer}
+  .more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;background:transparent;color:var(--brand);font:inherit;font-weight:500;font-size:15px;border-top:1px solid var(--border);margin-top:4px;padding:0;cursor:pointer}
+  details{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;cursor:pointer}
+  summary::-webkit-details-marker{display:none}
+  summary .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+  summary .ic svg{width:18px;height:18px}
+  summary .lbl{flex:1;min-width:0}
+  summary .lbl b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+  summary .lbl span{font-size:13px;color:var(--muted);line-height:1.3;display:block}
+  .badge{flex:none;min-width:26px;height:26px;border-radius:13px;padding:0 8px;display:grid;place-items:center;font-size:13px;font-weight:600}
+  .chev{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .2s}
+  details[open] .chev{transform:rotate(180deg)}
+  .body{padding:2px 16px 16px;font-size:15px;color:var(--text);display:grid;gap:10px}
+  .body div{padding-left:12px;border-left:3px solid var(--border)}
+  .body small{display:block;color:var(--muted);font-size:13px}
+  .how{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:16px;border:1px dashed var(--border);color:var(--muted);text-decoration:none;font-size:15px}
+  .how b{color:var(--text);font-weight:500}
+  .how svg{width:18px;height:18px;flex:none}
+  .how .sp{flex:1}
+  .disc{font-size:13px;color:var(--muted);text-align:center;padding:4px 8px 0}
+  .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:color-mix(in srgb,var(--canvas) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:10px;z-index:6}
+  .btn{min-height:52px;border-radius:14px;border:0;font:inherit;font-weight:600;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px}
+  .btn svg{width:20px;height:20px}
+  .btn.p{background:var(--brand);color:#fff}
+  .btn.s{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .sos{position:absolute;right:0}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="iconbtn" aria-label="Back to cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="t"><b>Chest discomfort and angioplasty</b><span>For Asha (example) · 3 reports</span></div>
+    <button class="iconbtn" aria-label="Safety: need urgent help?"><svg viewBox="0 0 24 24" fill="none" stroke="#8e2f12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg></button>
+    <button class="iconbtn" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
+  </header>
+
+  <main>
+    <div>
+      <span class="status"><i></i>Review complete</span>
+      <h1>Here is what to ask your doctor</h1>
+      <p class="sub">We read your reports and checked the key points. This is not a diagnosis.</p>
+    </div>
+
+    <section class="card ask" aria-labelledby="ask-h">
+      <h2 id="ask-h">Your top questions</h2>
+      <div class="q"><span class="n">1</span><p>What specific findings show that angioplasty is needed <em style="font-style:normal;font-weight:600">now</em>?</p><button class="copy">Copy</button></div>
+      <div class="q"><span class="n">2</span><p>Has a heart ultrasound (echocardiogram) been done, and could its result change the timing?</p><button class="copy">Copy</button></div>
+      <div class="q"><span class="n">3</span><p>Is it safe to take my blood-thinning medicines together with diclofenac around the procedure?</p><button class="copy">Copy</button></div>
+      <button class="more">See all 9 questions <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </section>
+
+    <section class="card found" aria-labelledby="found-h">
+      <h2 id="found-h">What we found</h2>
+      <ul>
+        <li><span class="dot"></span><span>Your reports describe a narrowing in one heart artery, and your doctor has advised a procedure.</span></li>
+        <li><span class="dot"></span><span>Your sugar level was higher than usual in the latest test.<span class="tag unc">Uncertain</span></span></li>
+        <li><span class="dot"></span><span>No heart ultrasound result was in the files you added.<span class="tag miss">Missing</span></span></li>
+      </ul>
+    </section>
+
+    <details>
+      <summary>
+        <span class="ic" style="background:color-mix(in srgb,var(--info) 12%,transparent);color:var(--info)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></svg></span>
+        <span class="lbl"><b>Medicines to mention</b><span>2 worth a second look</span></span>
+        <span class="badge" style="background:color-mix(in srgb,var(--info) 12%,transparent);color:var(--info)">2</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="body">
+        <div>Diclofenac with blood thinners<small>Can raise bleeding risk. Ask whether it should continue.</small></div>
+        <div>Metformin around the procedure<small>Your doctor may adjust it. Do not change it on your own.</small></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="ic" style="background:var(--missing-soft);color:var(--muted)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span>
+        <span class="lbl"><b>What is unclear or missing</b><span>Add a report to improve this</span></span>
+        <span class="badge" style="background:var(--missing-soft);color:var(--muted)">3</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="body">
+        <div>Heart ultrasound result</div><div>Kidney function test</div><div>Dates of the last two scans</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="ic" style="background:var(--disagree-soft);color:var(--disagree)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6M14 12h6M10 7l-4 5 4 5M14 7l4 5-4 5"/></svg></span>
+        <span class="lbl"><b>Where doctors might differ</b><span>Both views are reasonable</span></span>
+        <span class="badge" style="background:var(--disagree-soft);color:var(--disagree)">1</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="body">
+        <div>Timing of the procedure<small>One view: proceed soon. Another: adjust medicines first and re-check. This is a question for your doctor, not a verdict.</small></div>
+      </div>
+    </details>
+
+    <a class="how" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span><b>How we got this</b> · evidence and timeline</span><span class="sp"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></a>
+
+    <p class="disc">Rohini AI helps you prepare for a doctor's visit. It does not diagnose or replace medical advice. Example data only.</p>
+  </main>
+
+  <div class="bar">
+    <button class="btn p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>Share with a doctor</button>
+    <button class="btn s" aria-label="Download PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>PDF</button>
+  </div>
+</div>
+</body>
+</html>
