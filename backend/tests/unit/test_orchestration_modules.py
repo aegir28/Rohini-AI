@@ -525,3 +525,17 @@ def test_a_non_medication_specialist_that_was_not_available_does_not_claim_the_m
 def test_a_report_with_every_specialist_available_makes_no_not_checked_claim() -> None:
     built = build_report()
     assert not any("NOT checked" in i.text for s in built.sections for i in s.items)
+
+
+def test_system_path_never_reads_people() -> None:
+    """The orchestration (system) role has no grant on public.people. A query that joins it fails with 'permission
+    denied' (ProgrammingError) and ends every analysis run, which unit tests with a fake store cannot show."""
+    import pathlib
+    import re
+
+    import app.orchestration.store as store_module
+
+    source = pathlib.Path(store_module.__file__).read_text()
+    sql_strings = re.findall(r'"([^"\n]*\b(?:from|join|update|into)\b[^"\n]*)"', source, flags=re.I)
+    assert sql_strings, "the pattern must find the store's SQL"
+    assert not [q for q in sql_strings if "people" in q.lower()]
