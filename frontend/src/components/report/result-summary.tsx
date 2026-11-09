@@ -1,11 +1,7 @@
 "use client";
 
-import { Share2 } from "lucide-react";
 import type { PatientReport } from "@/domain/types";
 import type { CaseReport } from "@/domain/case-report";
-import { Button } from "@/components/ui/button";
-import { ReanalyseButton } from "@/components/report/reanalyse";
-import { t } from "@/i18n";
 import { TopQuestions } from "./top-questions";
 import { buildOverview } from "./overview";
 
@@ -16,18 +12,12 @@ function summaryText(report: PatientReport): string {
 }
 
 /**
- * The top of the Result screen: a short summary, the top questions for the doctor, and Share and Re-analyse. There is
- * no download or PDF: the result is read on the screen. Everything else on the screen is below this and optional.
+ * The top of the Result screen: the result in a few plain lines and the top questions for the doctor. Nothing else.
  */
-export function ResultSummary({ report, caseId, caseReport }: { report: PatientReport | null; caseId: string; caseReport?: CaseReport | null }) {
-  const share = async () => {
-    const data = { title: t("rs.shareTitle"), text: t("rs.shareText"), url: window.location.href };
-    if (navigator.share) await navigator.share(data).catch(() => undefined);
-    else await navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
-  };
+export function ResultSummary({ report, caseReport }: { report: PatientReport | null; caseReport?: CaseReport | null }) {
   const overview = buildOverview(caseReport ?? null, report ? summaryText(report) : "", caseReport?.lang ?? "en");
   return (
-    <div className="space-y-5" data-testid="result-summary">
+    <div className="space-y-6" data-testid="result-summary">
       {overview.length > 0 && (
         <ul className="space-y-3 text-lg leading-snug text-ink" data-testid="result-overview">
           {overview.map((line, i) => (
@@ -39,12 +29,6 @@ export function ResultSummary({ report, caseId, caseReport }: { report: PatientR
         </ul>
       )}
       {report && <TopQuestions report={report} />}
-      <div className="no-print flex flex-wrap gap-3">
-        <Button type="button" size="lg" onClick={share} className="h-14 flex-1 rounded-2xl px-8 text-base sm:flex-none">
-          <Share2 aria-hidden data-icon="inline-start" /> {t("sticky.share")}
-        </Button>
-        <ReanalyseButton caseId={caseId} size="lg" className="h-14 rounded-2xl px-6 text-base" />
-      </div>
     </div>
   );
 }

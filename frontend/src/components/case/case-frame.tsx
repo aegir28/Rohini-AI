@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { EmptyState, LoadingState } from "@/components/medical/states";
 import { useCase } from "@/features/case/hooks";
-import { t, tr } from "@/i18n";
-import { caseStatusLine } from "./case-row";
+import { t } from "@/i18n";
 import { CaseTitleEditor } from "./case-title-editor";
 import { caseHref, caseSection } from "@/lib/case-routes";
 
@@ -39,9 +38,6 @@ export function CaseFrame({ caseId, children }: { caseId: string; children: Reac
           <ChevronLeft aria-hidden className="size-4" /> {t("case.backConversation")}
         </Link>
         <CaseTitleEditor c={c} className="text-3xl sm:text-4xl" />
-        <p className="text-sm text-muted-foreground">
-          {t("case.word")} {c.code} · {tr(caseStatusLine[c.status])}
-        </p>
       </div>
 
       {children}
