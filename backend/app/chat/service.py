@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
 from app.auth.dependencies import CurrentUser
+from app.casemodel import voice
 from app.chat import context as case_context
 from app.chat import safety
 from app.chat.contracts import CaseChatModelOutput
@@ -243,6 +244,8 @@ class ChatService:
         try:
             async with self._db.user_session(user) as conn:
                 ctx = await case_context.load_context(conn, user, case_id)
+                case_row = await case_repo.get_case(conn, user.user_id, case_id)
+            relation = getattr(case_row, "person_relation", None)
             if ctx is None or ctx.empty:
                 return Draft("not_in_case", pick(NOT_READY, lang)), False
             ctx = replace(ctx, reviewed_lines=await self._reviewed_lines(user, case_id))
@@ -255,6 +258,7 @@ class ChatService:
             system = load("case_chat").text.replace("{{language}}", LANGUAGE_NAMES.get(lang, "English"))
             earlier = "\n".join(recent) or "(none)"
             prompt = (
+                f"{_about(relation)}\n\n"
                 f"EARLIER IN THIS CHAT (oldest first):\n{earlier}\n\nQUESTION:\n{message}\n\n"
                 f"CASE CONTEXT:\n{ctx.render()}\n\nBACKGROUND (general, draft):\n{background}"
             )
@@ -402,6 +406,18 @@ class ChatService:
             used = used + (1 if counted else 0)
         logger.info("chat_asked kinds=%s counted=%s", ",".join(d.kind for d in drafts), counted)
         return ChatReply(messages=thread, remaining=max(0, self._limit - used), limit=self._limit)
+
+
+def _about(relation: str | None) -> str:
+    """Who the case is about, so the reply speaks about the right person ("your mother", not "you")."""
+    subject = voice.subject_for(relation)
+    if subject is None:
+        return 'WHO THE CASE IS ABOUT: the person asking. Speak to them as "you".'
+    patient = subject.replace("my ", "their ", 1) if subject.startswith("my ") else "the patient"
+    return (
+        f"WHO THE CASE IS ABOUT: {patient} (the person asking is looking after them, they are not the patient). "
+        f'Never say "you" for the patient: say "{patient}" or "they". "You" is only the person asking.'
+    )
 
 
 def _json(value: Any) -> str:

@@ -420,6 +420,12 @@ def in_short(
         unread_en = f" {unreadable} could not be read clearly." if unreadable else ""
         unread_hi = f" {unreadable} साफ़ नहीं पढ़ी जा सकी।" if unreadable else ""
         unread_hing = f" {unreadable} saaf nahin padhi ja saki." if unreadable else ""
+        names = [str(c.get("name") or "").strip() for c in rx_lines[:3] if c.get("name")]
+        named = (
+            f": {', '.join(names)}" + (f" and {n - len(names)} more" if n > len(names) else "")
+            if names
+            else ""
+        )
         tail = ""
         if rx_status:
             tail = (
@@ -434,7 +440,7 @@ def in_short(
         lines.append(
             {
                 "text": tx(
-                    f"Your prescription has {n} medicine{'s' if n != 1 else ''}.{tail}{unread_en}",
+                    f"Your prescription has {n} medicine{'s' if n != 1 else ''}{named}.{tail}{unread_en}",
                     f"आपकी पर्ची में {n} दवाइयाँ हैं।{unread_hi}",
                     f"Aapki parchi mein {n} dawaiyan hain.{unread_hing}",
                 ),
