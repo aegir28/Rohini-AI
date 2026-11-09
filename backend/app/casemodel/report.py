@@ -21,6 +21,7 @@ from app.casemodel import (
     quality,
     registries,
     sections,
+    voice,
 )
 from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.dates import day_month
@@ -489,6 +490,7 @@ def build_report(
     lang: str = "en",
     today: date | None = None,
     interim: dict[str, Any] | None = None,
+    relation: str | None = None,
 ) -> dict[str, Any]:
     """The checked report for one case. `case` must already have been through `run_rules`.
     `lang` is the language the person chose for this case (en, hi, hinglish); the report carries it."""
@@ -500,6 +502,12 @@ def build_report(
     # no gap that does not belong to this kind of case (an ECG is not a gap in a fever case)
     case.gaps = [g for g in case.gaps if g.rule_id != "R10" or registries.gap_is_relevant(kinds, g.text)]
     questions = build_questions(case, packs, adv, today, interim_notes["questions"])
+    if (
+        voice.subject_for(relation) is not None
+    ):  # a case about a family member: the questions speak about them
+        questions = [
+            q.model_copy(update={"text": voice.to_patient_voice(q.text, relation)}) for q in questions
+        ]
     visuals = select_visuals(case)
     flags = find_red_flags(case)
     synthetic = any(a.flag == "synthetic_label" for a in case.authenticity)
@@ -791,6 +799,12 @@ def build_report(
     fixes += _verify_whole(
         report, case, source_text
     )  # ledger, consistency and completeness (never fails the report)
+    if voice.subject_for(relation) is not None:  # a family member's case: the short lines speak about them
+        for key in ("in_short", "next_steps_short"):
+            for item in report.get(key) or []:
+                for reg in ("en", "simple"):
+                    if isinstance(item.get("text"), dict) and isinstance(item["text"].get(reg), str):
+                        item["text"][reg] = voice.second_to_third(item["text"][reg], relation)
     report["title_suggestion"] = brief.title_for(report, today)
     lead = (report["profile"]["types"] or ["general"])[0]
     if lead in ("infection", "general", "child", "skin", "mental_health") and not report[

@@ -35,7 +35,7 @@ from app.agents.validate import (
 )
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
-from app.casemodel import imagequality, knowledge
+from app.casemodel import imagequality, knowledge, voice
 from app.casemodel import profiles as case_profiles
 from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import FactIn, build_case
@@ -2845,6 +2845,11 @@ class OrchestrationService:
         final = questions.combine(
             journey.questions, kept, syn.synthesis, str(run.id), [m.name for m in ctx.case.medications]
         )
+        # Questions are written in the patient's own voice ("should I take..."). When the case is about a family
+        # member, the person asking is not the patient, so the wording is turned to the patient's side.
+        relation = (await self._inputs(run)).person_relation
+        if voice.subject_for(relation) is not None:
+            final = [q.model_copy(update={"text": voice.to_patient_voice(q.text, relation)}) for q in final]
         await self._store.put_artifact(
             run.id, "questions", "-", "questions.v1", "ok", {"questions": [_dump(q) for q in final]}
         )
@@ -3200,6 +3205,7 @@ class OrchestrationService:
             lang=lang,
             today=datetime.now(UTC).date(),
             interim=await self._interim_hints(run),
+            relation=inputs.person_relation,
         )
         quality_log = [
             *cross.as_log(),
