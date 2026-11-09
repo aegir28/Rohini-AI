@@ -758,7 +758,7 @@ def build_report(
         "questions": {
             "current": qlist("current_doctor"),
             "second": qlist("second_opinion_doctor"),
-            "second_opener": SECOND_OPINION_OPENER,
+            "second_opener": voice.to_patient_voice(SECOND_OPINION_OPENER, relation),
             "second_opener_i18n": {},
         },
         "seek_help": t4(seek_help_for(simple["profile"]["types"])["en"]),
@@ -802,9 +802,15 @@ def build_report(
     if voice.subject_for(relation) is not None:  # a family member's case: the short lines speak about them
         for key in ("in_short", "next_steps_short"):
             for item in report.get(key) or []:
+                text = item.get("text")
+                if not isinstance(text, dict):
+                    continue
                 for reg in ("en", "simple"):
-                    if isinstance(item.get("text"), dict) and isinstance(item["text"].get(reg), str):
-                        item["text"][reg] = voice.second_to_third(item["text"][reg], relation)
+                    if isinstance(text.get(reg), str):
+                        text[reg] = voice.second_to_third(text[reg], relation)
+                for reg in ("hi", "hinglish"):
+                    if isinstance(text.get(reg), str):
+                        text[reg] = voice.second_to_third_hi(text[reg], relation, reg)
     report["title_suggestion"] = brief.title_for(report, today)
     lead = (report["profile"]["types"] or ["general"])[0]
     if lead in ("infection", "general", "child", "skin", "mental_health") and not report[

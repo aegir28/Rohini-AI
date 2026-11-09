@@ -104,3 +104,76 @@ def test_chat_is_told_who_the_patient_is():
     assert "Speak to them as" in _about(None) and "you" in _about("self")
     about = _about("parent")
     assert "their parent" in about and "not the patient" in about
+
+
+def test_hindi_and_hinglish_short_lines_speak_about_the_patient():
+    from app.casemodel.voice import second_to_third_hi
+
+    assert second_to_third_hi("आपकी मुख्य परेशानियाँ: बुखार, 5 दिन से।", "parent", "hi") == (
+        "उनकी मुख्य परेशानियाँ: बुखार, 5 दिन से।"
+    )
+    assert second_to_third_hi("आपके 9 में से 2 नतीजों पर ध्यान चाहिए", "child", "hi") == (
+        "उनके 9 में से 2 नतीजों पर ध्यान चाहिए"
+    )
+    assert second_to_third_hi("Aapki parchi mein 3 dawaiyan hain.", "spouse", "hinglish") == (
+        "Unki parchi mein 3 dawaiyan hain."
+    )
+    assert second_to_third_hi("Sabse pehle apne doctor se milein.", "parent", "hinglish") == (
+        "Sabse pehle unke doctor se milein."
+    )
+    assert second_to_third_hi("आपकी पर्ची", "self", "hi") == "आपकी पर्ची"
+    # a longer word that merely starts with the pronoun is not touched
+    assert second_to_third_hi("आपातकाल", "parent", "hi") == "आपातकाल"
+
+
+def test_translator_is_told_who_the_patient_is():
+    from app.casemodel.voice import translation_hint
+
+    assert translation_hint("self") is None and translation_hint(None) is None
+    hint = translation_hint("parent")
+    assert "my parent" in hint and "not the patient" in hint
+
+
+import re as _re  # noqa: E402
+
+_REG = __import__("pathlib").Path(__file__).resolve().parents[4] / "evals" / "regressions"
+
+
+def _shown_texts(report):
+    """(text, addressed_to_the_doctor): short lines speak about the patient; questions speak to a doctor."""
+    out = []
+    for key in ("in_short", "next_steps_short"):
+        for item in report.get(key) or []:
+            t = item["text"]
+            # a Hindi/Hinglish slot flagged translated=False still holds English: the translator fills it later
+            # from the (already converted) English line
+            keep = ("en", "simple") if t.get("translated") is False else ("en", "simple", "hi", "hinglish")
+            out += [(v, False) for k, v in t.items() if k in keep]
+    q = report["questions"]
+    out += [(x["text"], True) for k in ("current", "second") for x in q[k]] + [(q["second_opener"], True)]
+    return out
+
+
+def test_every_regression_case_for_a_family_member_has_no_you_or_i_left():
+    from datetime import date
+
+    from app.casemodel import regress
+    from app.casemodel.fixture import case_from_input, read_input
+    from app.casemodel.report import build_report
+
+    checked = 0
+    for d in sorted(_REG.iterdir()):
+        if not (d / "regression.yaml").is_file():
+            continue
+        spec = regress.load(d)
+        case, src = case_from_input(read_input((d / spec.get("input", "input.json")).resolve()))
+        report = build_report(case, source_text=src, lang="en", today=date(2026, 10, 13), relation="parent")
+        for text, to_doctor in _shown_texts(report):
+            if text.startswith("I have all the records from my parent"):
+                continue  # the caregiver's own sentence
+            bare = text.replace("my parent's", "").replace("my parent", "")
+            banned = r"\b(I|me|my|mine)\b" if to_doctor else r"\b(you|your|yours|I|me|my|mine)\b"
+            assert not _re.search(banned, bare), (d.name, text)
+            assert not _re.search(r"आप|\baap|\bapne|\bapni", text, _re.I), (d.name, text)
+        checked += 1
+    assert checked >= 3

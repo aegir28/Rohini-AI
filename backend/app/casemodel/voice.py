@@ -160,3 +160,64 @@ def second_to_third(text: str, relation: str | None) -> str:
     out = re.sub(r"\byou(?:'ve)\b", "they have", out, flags=re.I)
     out = re.sub(r"\byou\b", "they", out, flags=re.I)
     return _capitalise_sentences(out)
+
+
+# ── Hindi and Hinglish ──────────────────────────────────────────────────────────────────────────────────
+# The rule-written short lines exist in Hindi and Hinglish already and speak to the patient ("आपकी पर्ची", "Aapki
+# parchi"). For a family member's case they must speak about the patient ("उनकी पर्ची", "Unki parchi"). The honorific
+# plural used for "you" (आप ... हैं) is the same verb form as for "they" (वे ... हैं), so only the pronouns change.
+_DEV = "\u0900-\u097f"
+_HI: Final[tuple[tuple[str, str], ...]] = (
+    ("आपके", "उनके"),
+    ("आपकी", "उनकी"),
+    ("आपका", "उनका"),
+    ("आपको", "उनको"),
+    ("आपसे", "उनसे"),
+    ("आपने", "उन्होंने"),
+    ("आपमें", "उनमें"),
+    ("आप", "वे"),
+    ("अपने", "उनके"),
+    ("अपनी", "उनकी"),
+    ("अपना", "उनका"),
+)
+_HING: Final[tuple[tuple[str, str], ...]] = (
+    ("aapke", "unke"),
+    ("aapki", "unki"),
+    ("aapka", "unka"),
+    ("aapko", "unko"),
+    ("aapse", "unse"),
+    ("aapne", "unhone"),
+    ("aap", "ve"),
+    ("apne", "unke"),
+    ("apni", "unki"),
+    ("apna", "unka"),
+)
+
+
+def second_to_third_hi(text: str, relation: str | None, lang: str) -> str:
+    """Hindi (`hi`) or Hinglish (`hinglish`) report wording about "you" turned into wording about the patient."""
+    if subject_for(relation) is None or not text:
+        return text
+    out = text
+    if lang == "hi":
+        for old, new in _HI:
+            out = re.sub(rf"(?<![{_DEV}]){old}(?![{_DEV}])", new, out)
+    elif lang == "hinglish":
+        for old, new in _HING:
+            out = re.sub(rf"\b{old.capitalize()}\b", new.capitalize(), out)  # a sentence start first
+            out = re.sub(rf"\b{old}\b", new, out)
+    return out
+
+
+def translation_hint(relation: str | None) -> str | None:
+    """A sentence for the translator: who the patient is, so "my parent" stays "my parent" in the other language and
+    nothing is turned back into "I" or "you". None for a case about oneself."""
+    subject = subject_for(relation)
+    if subject is None:
+        return None
+    return (
+        f"The person who will read these lines is looking after {subject.replace('my ', 'their ', 1) if subject.startswith('my ') else 'the patient'} "
+        f'and is not the patient. Wherever a line says "{subject}", "{subject}\'s" or "the patient", keep that '
+        'meaning in the target language (for example "my parent" is "मेरे माता या पिता" in Hindi). '
+        'Never turn the patient into "I", "me" or "you".'
+    )
