@@ -68,6 +68,11 @@ export const APP: Record<string, Entry> = {
   "new.addingReports": { en: "Adding your reports ({done} of {total})…", hi: "आपकी रिपोर्ट जोड़ी जा रही हैं ({done}/{total})…", hinglish: "Aapki reports jodi ja rahi hain ({done}/{total})…" },
   "new.caseReady": { en: "Your case is set up.", hi: "आपका केस तैयार है।", hinglish: "Aapka case taiyaar hai." },
   "new.continueCase": { en: "Continue to my case", hi: "मेरे केस पर जाएँ", hinglish: "Mere case par jayein" },
+  "report.incomplete": { en: "This review did not fully finish, so we cannot say nothing was found. Open the full report to see what was completed, or run the review again.", hi: "यह समीक्षा पूरी नहीं हो पाई, इसलिए हम यह नहीं कह सकते कि कुछ नहीं मिला। जो पूरा हुआ वह देखने के लिए पूरी रिपोर्ट खोलें, या समीक्षा दोबारा चलाएँ।", hinglish: "Yeh review poori nahin ho paayi, isliye hum yeh nahin keh sakte ki kuch nahin mila. Jo poora hua woh dekhne ke liye poori report kholein, ya review dobara chalayein." },
+  "age.mismatch": { en: "You wrote that the patient is {text}, but the saved details say {saved}. Which age should we use?", hi: "आपने लिखा है कि मरीज़ {text} साल का है, पर सहेजी गई जानकारी में {saved} साल है। हम कौन सी उम्र इस्तेमाल करें?", hinglish: "Aapne likha hai ki patient {text} saal ka hai, par saved details mein {saved} saal hai. Hum kaun si umar use karein?" },
+  "age.useText": { en: "Use {text} for this review", hi: "इस समीक्षा के लिए {text} रखें", hinglish: "Is review ke liye {text} rakhein" },
+  "age.keepSaved": { en: "Keep {saved}", hi: "{saved} ही रखें", hinglish: "{saved} hi rakhein" },
+  "age.choose": { en: "Please choose which age to use.", hi: "कृपया चुनें कि कौन सी उम्र इस्तेमाल करें।", hinglish: "Kripya chunein ki kaun si umar use karein." },
   "new.saveFailed": { en: "I couldn't save this. Please try again.", hi: "मैं इसे सहेज नहीं पाया। कृपया फिर कोशिश करें।", hinglish: "Main ise save nahin kar paaya. Kripya phir koshish karein." },
 
   "msg.thread": { en: "Conversation", hi: "बातचीत", hinglish: "Baatcheet" },
@@ -76,17 +81,17 @@ export const APP: Record<string, Entry> = {
 
   // ── Drawer and header ──
   "nav.home": { en: "Home", hi: "होम", hinglish: "Home" },
-  "nav.newCase": { en: "New case", hi: "नया केस", hinglish: "Naya case" },
   "nav.today": { en: "Today", hi: "आज", hinglish: "Aaj" },
   "nav.earlier": { en: "Earlier", hi: "पहले के", hinglish: "Pehle ke" },
   "nav.noCases": { en: "Your cases will appear here.", hi: "आपके केस यहाँ दिखेंगे।", hinglish: "Aapke cases yahaan dikhenge." },
   "nav.menu": { en: "Open menu", hi: "मेनू खोलें", hinglish: "Menu kholein" },
   "nav.menuTitle": { en: "Menu", hi: "मेनू", hinglish: "Menu" },
   "nav.menuNote": { en: "Your cases, reports and settings", hi: "आपके केस, रिपोर्ट और सेटिंग", hinglish: "Aapke cases, reports aur settings" },
-  "nav.cases": { en: "Your cases", hi: "आपके केस", hinglish: "Aapke cases" },
-  "nav.settings": { en: "Settings", hi: "सेटिंग", hinglish: "Settings" },
   "nav.reviewing": { en: "Reviewing", hi: "समीक्षा चल रही है", hinglish: "Review chal raha hai" },
   "nav.newResult": { en: "New result", hi: "नया नतीजा", hinglish: "Naya nateeja" },
+  "nav.newCase": { en: "New case", hi: "नया केस", hinglish: "Naya case" },
+  "nav.cases": { en: "Your cases", hi: "आपके केस", hinglish: "Aapke cases" },
+  "nav.settings": { en: "Settings", hi: "सेटिंग", hinglish: "Settings" },
   "credits.count.one": { en: "1 report left", hi: "1 रिपोर्ट बाकी", hinglish: "1 report baaki" },
   "credits.count.many": { en: "{n} reports left", hi: "{n} रिपोर्ट बाकी", hinglish: "{n} reports baaki" },
   "credits.add": { en: "Plans", hi: "प्लान", hinglish: "Plans" },
@@ -186,7 +191,6 @@ export const APP: Record<string, Entry> = {
   "report.whatsapp": { en: "WhatsApp", hi: "WhatsApp", hinglish: "WhatsApp" },
   "report.savePdf": { en: "Save PDF", hi: "PDF सहेजें", hinglish: "PDF save karein" },
   "print.choose": { en: "Choose “Save as PDF” in the print window.", hi: "प्रिंट विंडो में “PDF के रूप में सहेजें” चुनें।", hinglish: "Print window mein “Save as PDF” chuniye." },
-  "sticky.download": { en: "Download PDF", hi: "PDF डाउनलोड करें", hinglish: "PDF download karein" },
   "report.shareTitle": { en: "Questions for my doctor", hi: "डॉक्टर के लिए मेरे सवाल", hinglish: "Doctor ke liye mere sawaal" },
 
   // ── The six finding labels ──

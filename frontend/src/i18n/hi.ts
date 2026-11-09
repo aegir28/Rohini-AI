@@ -23,6 +23,7 @@ export const hi: Record<MessageKey, string> = {
 
   // ── Navigation ──
   "nav.home": "होम",
+  "nav.sidebar": "साइडबार",
   "nav.cases": "केस",
   "nav.profile": "प्रोफ़ाइल",
   "nav.signIn": "साइन इन",
@@ -31,10 +32,8 @@ export const hi: Record<MessageKey, string> = {
   "nav.safety": "सुरक्षा",
 
   // ── Case tabs ──
-  "tab.overview": "बातचीत",
   "tab.analysis": "विश्लेषण",
   "tab.report": "रिपोर्ट",
-  "tab.questions": "सवाल",
   "tab.secondOpinion": "दूसरी राय",
 
   // ── Statuses ──
@@ -283,7 +282,6 @@ export const hi: Record<MessageKey, string> = {
   "case.backCases": "अपने केसों पर लौटें",
   "case.backConversation": "बातचीत पर लौटें",
   "case.word": "केस",
-  "case.navAria": "यह केस",
   "case.rename": "इस केस का नाम बदलें",
   "case.name": "केस का नाम",
   "common.save": "सहेजें",
@@ -312,6 +310,7 @@ export const hi: Record<MessageKey, string> = {
   "cards.loadFailed": "मैं अभी यह हिस्सा लोड नहीं कर सका। आपका केस सुरक्षित है।",
   "cards.found": "मुझे क्या मिला",
   "cards.yourCase": "आपका केस",
+  "cards.incomplete": "यह समीक्षा पूरी नहीं हो पाई, इसलिए हम यह नहीं कह सकते कि कुछ नहीं मिला। जो पूरा हुआ वह देखने के लिए पूरी रिपोर्ट खोलें, या समीक्षा दोबारा चलाएँ।",
   "cards.nothingStood": "आपकी जोड़ी हुई रिपोर्टों में कुछ खास नहीं दिखा।",
   "cards.unclear": "अभी क्या साफ़ नहीं है",
   "cards.evidence": "इसके पीछे का प्रमाण",
@@ -343,7 +342,6 @@ export const hi: Record<MessageKey, string> = {
   "sex.label": "लिंग",
   "admin.clinicalReview": "क्लिनिकल समीक्षा",
   "admin.pages": "एडमिन के पन्ने",
-  "nav.sidebar": "साइडबार",
   "disc.aria": "मेडिकल सुरक्षा सूचना",
   "disc.title": "यह क्या है, और क्या नहीं है",
   "disc.never": "यह कभी नहीं कहता कि कोई दवा शुरू करें, बंद करें या बदलें; कभी नहीं कहता कि कोई डॉक्टर सही है या ग़लत; और यह कभी तय नहीं करता कि आपको कोई प्रक्रिया करवानी चाहिए या नहीं।",
@@ -382,14 +380,8 @@ export const hi: Record<MessageKey, string> = {
   "profile.resetAll": "सब रीसेट करें",
   "print.saveShare": "PDF के रूप में सहेजें या शेयर करें",
   "print.back": "रिपोर्ट पर लौटें",
-  "reportpage.sections": "रिपोर्ट के हिस्से",
-  "reportpage.analysisAndReport": "विश्लेषण और रिपोर्ट",
   "reportpage.prescription": "पर्ची का प्रमाण",
-  "reportpage.qForDoctors": "आपके डॉक्टरों के लिए सवाल",
-  "reportpage.seeQ": "देखें डॉक्टरों से क्या पूछना है",
-  "reportpage.soBody": "किसी और डॉक्टर की राय की इस समीक्षा से तुलना करें, और आपकी जगह भी नहीं छूटेगी।",
   "reportpage.addSo": "दूसरी राय जोड़ें",
-  "reportpage.simple": "आपके केस की छोटी और सरल तस्वीर।",
   "claim.removed": "आपकी रिपोर्ट से पहले हटा दिया गया",
   "cmpv.agrees": "क्या मिलता है",
   "cmpv.agreesHint": "यहाँ दोनों राय मिलती हैं।",
@@ -500,9 +492,6 @@ export const hi: Record<MessageKey, string> = {
   "sr.evidence": "हम ऐसा क्यों कहते हैं",
   "sr.urgent": "अगर आपको ज़रूरी लक्षण हैं, तो 112 या 108 पर कॉल करें, या सबसे पास के इमरजेंसी विभाग में जाएँ।",
   "sr.tracker": "सवालों का ट्रैकर खोलें",
-  "sticky.aria": "रिपोर्ट के विकल्प",
-  "sticky.pdf": "PDF",
-  "sticky.shareAria": "रिपोर्ट शेयर करें",
   "sticky.share": "शेयर करें",
   "vb.version": "रिपोर्ट का संस्करण",
   "admin.errors": "त्रुटियाँ",

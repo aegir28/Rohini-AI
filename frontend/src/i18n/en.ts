@@ -21,6 +21,7 @@ export const en = {
 
   // ── Navigation ─────────────────────────────────────
   "nav.home": "Home",
+  "nav.sidebar": "Sidebar",
   "nav.cases": "Cases",
   "nav.profile": "Profile",
   "nav.signIn": "Sign in",
@@ -29,10 +30,8 @@ export const en = {
   "nav.safety": "Safety",
 
   // ── Case tabs ──────────────────────────────────────
-  "tab.overview": "Conversation",
   "tab.analysis": "Analysis",
   "tab.report": "Report",
-  "tab.questions": "Questions",
   "tab.secondOpinion": "Second opinion",
 
   // ── Statuses ─────────────────────────────────────
@@ -280,7 +279,6 @@ export const en = {
   "case.backCases": "Back to your cases",
   "case.backConversation": "Back to the conversation",
   "case.word": "Case",
-  "case.navAria": "This case",
   "case.rename": "Rename this case",
   "case.name": "Case name",
   "common.save": "Save",
@@ -309,6 +307,7 @@ export const en = {
   "cards.loadFailed": "I couldn’t load this part just now. Your case is safe.",
   "cards.found": "What I found",
   "cards.yourCase": "Your case",
+  "cards.incomplete": "This review did not fully finish, so we cannot say nothing was found. Open the full report to see what was completed, or run the review again.",
   "cards.nothingStood": "Nothing stood out in the reports you added.",
   "cards.unclear": "What is still unclear",
   "cards.evidence": "The evidence behind this",
@@ -340,7 +339,6 @@ export const en = {
   "sex.label": "Sex",
   "admin.clinicalReview": "Clinical review",
   "admin.pages": "Administrator pages",
-  "nav.sidebar": "Sidebar",
   "disc.aria": "Medical safety disclaimer",
   "disc.title": "What this is, and what it is not",
   "disc.never": "It never tells you to start, stop or change a medicine, never says a doctor is right or wrong, and never decides whether you should have a procedure.",
@@ -379,14 +377,8 @@ export const en = {
   "profile.resetAll": "Reset everything",
   "print.saveShare": "Save or share as PDF",
   "print.back": "Back to the report",
-  "reportpage.sections": "Report sections",
-  "reportpage.analysisAndReport": "Analysis and report",
   "reportpage.prescription": "Prescription evidence",
-  "reportpage.qForDoctors": "Questions for your doctors",
-  "reportpage.seeQ": "See what to ask your doctors",
-  "reportpage.soBody": "Compare another doctor's opinion with this review without losing your place.",
   "reportpage.addSo": "Add a second opinion",
-  "reportpage.simple": "A short, simple picture of your case.",
   "claim.removed": "Removed before your report",
   "cmpv.agrees": "What agrees",
   "cmpv.agreesHint": "Both opinions line up here.",
@@ -497,9 +489,6 @@ export const en = {
   "sr.evidence": "Why we say this",
   "sr.urgent": "If you have urgent symptoms, call 112 or 108, or go to the nearest emergency department.",
   "sr.tracker": "Open the question tracker",
-  "sticky.aria": "Report actions",
-  "sticky.pdf": "PDF",
-  "sticky.shareAria": "Share report",
   "sticky.share": "Share",
   "vb.version": "Report version",
   "admin.errors": "Errors",

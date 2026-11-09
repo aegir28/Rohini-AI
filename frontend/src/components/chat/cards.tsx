@@ -9,6 +9,7 @@ import type { QueryResult } from "@/lib/use-query";
 import { buttonVariants } from "@/components/ui/button";
 import type { ReportItem } from "@/domain/types";
 import {
+  useCase,
   useComparison,
   useCrossReview,
   useEvidence,
@@ -96,6 +97,7 @@ function Sentence({ item }: { item: ReportItem }) {
 /** What was found, and what is still unclear. */
 export function SummaryCard({ caseId }: { caseId: string }) {
   const report = useReport(caseId);
+  const partial = useCase(caseId).data?.status === "partial";
   if (report.status !== "success") return <CardState query={report} title={t("cards.found")} rows={2} />;
   const section = (n: number) => report.data?.sections.find((s) => s.number === n)?.items.filter((i) => i.kind !== "template") ?? [];
   const yourCase = section(1);
@@ -119,7 +121,7 @@ export function SummaryCard({ caseId }: { caseId: string }) {
             <p className="text-sm text-muted-foreground">{plural(found.length, "important finding", "important findings")}</p>
             <ul className="space-y-4">{found.slice(0, 3).map((i) => <Sentence key={i.id} item={i} />)}</ul>
           </>
-        ) : <p className="text-muted-foreground">{t("cards.nothingStood")}</p>}
+        ) : <p className="text-muted-foreground" data-testid={partial ? "found-incomplete" : undefined}>{t(partial ? "cards.incomplete" : "cards.nothingStood")}</p>}
       </Card>
       {unclear.length > 0 && (
         <Card title={t("cards.unclear")} icon={Scale}>
