@@ -9,7 +9,7 @@ vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ user: { email
 import { Composer } from "@/components/chat/composer";
 import { Switch } from "@/components/ui/switch";
 import { AuthTabs } from "@/features/auth/auth-tabs";
-import { NOTIFY_KEY, readNotify, saveNotify } from "@/features/settings/notify";
+import { NOTIFY_KEY_PREFIX, readNotify, saveNotify } from "@/features/settings/notify";
 
 afterEach(() => {
   cleanup();
@@ -84,14 +84,21 @@ describe("the notifications switch", () => {
     expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("true");
   });
 
-  it("remembers the choice on this device, on unless turned off, without touching other preferences", () => {
+  it("remembers the choice per account on this phone, and a new account has not been asked", () => {
     window.localStorage.setItem("advisorai.prefs.v1", '{"textSize":"large"}');
-    expect(readNotify()).toBe(true);
-    saveNotify(false);
-    expect(readNotify()).toBe(false);
-    expect(window.localStorage.getItem(NOTIFY_KEY)).toBe("off");
-    saveNotify(true);
-    expect(readNotify()).toBe(true);
+    expect(readNotify("ravi@example.com")).toBe("unset");
+    saveNotify("Ravi@Example.com", "on");
+    expect(readNotify("ravi@example.com")).toBe("on");
+    expect(readNotify("asha@example.com")).toBe("unset"); // a second person on this phone is never registered for them
+    saveNotify("ravi@example.com", "off");
+    expect(readNotify("ravi@example.com")).toBe("off");
+    expect(window.localStorage.getItem(`${NOTIFY_KEY_PREFIX}ravi@example.com`)).toBe("off");
     expect(window.localStorage.getItem("advisorai.prefs.v1")).toBe('{"textSize":"large"}');
+  });
+
+  it("has no choice without an account", () => {
+    saveNotify(null, "on");
+    expect(readNotify(null)).toBe("unset");
+    expect(window.localStorage.length).toBe(0);
   });
 });

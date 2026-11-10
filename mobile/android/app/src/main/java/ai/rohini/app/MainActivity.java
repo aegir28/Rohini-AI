@@ -13,12 +13,15 @@ import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import java.util.regex.Pattern;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
@@ -64,6 +67,76 @@ public class MainActivity extends BridgeActivity {
     }
   }
 
+  private PushNotifications push;
+
+  /** Android's own "allow notifications?" dialog (Android 13+). Its answer goes straight to PushNotifications. */
+  private final ActivityResultLauncher<String> notificationPermission =
+      registerForActivityResult(
+          new ActivityResultContracts.RequestPermission(),
+          granted -> {
+            if (push != null) push.onPermissionResult(granted);
+          });
+
+  /**
+   * "Your summary is ready" notifications (see PushNotifications). The page calls window.RohiniPush.request(id, method,
+   * json) and gets the answer back as window.__rohiniPushReply(id, json). Only the app's own pages can reach it. It does
+   * nothing until the page asks, and the page asks only when the person turns notifications on (or at start, silently,
+   * if they already did).
+   */
+  private final class NativePushBridge {
+    @JavascriptInterface
+    public void request(final String id, final String method, final String argsJson) {
+      runOnUiThread(
+          () -> {
+            if (push == null) {
+              push =
+                  new PushNotifications(
+                      MainActivity.this,
+                      MainActivity.this::replyToPush,
+                      () -> notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS));
+            }
+            push.handle(id, method, argsJson);
+          });
+    }
+  }
+
+  private void replyToPush(String requestId, JSONObject answer) {
+    final WebView view = getBridge() != null ? getBridge().getWebView() : null;
+    if (view == null) return;
+    final String script =
+        "window.__rohiniPushReply&&window.__rohiniPushReply("
+            + JSONObject.quote(requestId)
+            + ","
+            + JSONObject.quote(answer.toString())
+            + ");";
+    runOnUiThread(() -> view.evaluateJavascript(script, null));
+  }
+
+  private static final Pattern CASE_ID =
+      Pattern.compile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
+
+  /**
+   * Opens the case a "summary is ready" notice is about. Firebase puts the notice's data in the intent extras when the
+   * person taps it. Only a well-formed case id is handed to the page (which still checks it belongs to the signed-in
+   * account), and the extra is removed so it is used once.
+   */
+  private void deliverPushOpen(Intent intent) {
+    if (intent == null || intent.getExtras() == null) return;
+    final String caseId = intent.getStringExtra("case_id");
+    if (caseId == null || !"summary_ready".equals(intent.getStringExtra("kind")) || !CASE_ID.matcher(caseId).matches()) {
+      return;
+    }
+    intent.removeExtra("case_id");
+    final String script =
+        "window.__rohiniOpenCaseId=" + JSONObject.quote(caseId) + ";window.dispatchEvent(new Event('rohini-open-case'));";
+    final WebView view = getBridge() != null ? getBridge().getWebView() : null;
+    if (view == null) return;
+    // The page may still be loading when the app is started by the tap, so the hand-over is repeated; the page uses it once.
+    for (long delay : new long[] {0, 1500, 4000}) {
+      view.postDelayed(() -> view.evaluateJavascript(script, null), delay);
+    }
+  }
+
   private void replyToPage(String requestId, JSONObject answer) {
     final WebView view = getBridge() != null ? getBridge().getWebView() : null;
     if (view == null) return;
@@ -101,6 +174,7 @@ public class MainActivity extends BridgeActivity {
   protected void onNewIntent(Intent intent) {
     super.onNewIntent(intent);
     deliverAuthLink(intent);
+    deliverPushOpen(intent);
   }
 
   @Override
@@ -128,6 +202,7 @@ public class MainActivity extends BridgeActivity {
       webView.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
       webView.addJavascriptInterface(new NativePrintBridge(), "RohiniNative");
       webView.addJavascriptInterface(new NativeBillingBridge(), "RohiniBilling");
+      webView.addJavascriptInterface(new NativePushBridge(), "RohiniPush");
     }
 
     // Draw behind the bars (Android 15+ does this anyway) and give the page exactly the room that is left: below the
@@ -150,6 +225,7 @@ public class MainActivity extends BridgeActivity {
     bars.setAppearanceLightNavigationBars(false);
 
     deliverAuthLink(getIntent());
+    deliverPushOpen(getIntent());
 
     // Back closes an open dialog or sheet first (the page knows which are open), then goes back in history, and exits
     // only from the first screen.

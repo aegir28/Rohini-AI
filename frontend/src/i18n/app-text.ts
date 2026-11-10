@@ -287,7 +287,10 @@ export const APP: Record<string, Entry> = {
   "attach.files": { en: "Files", hi: "फ़ाइलें", hinglish: "Files" },
   "attach.hint": { en: "Photos and PDFs both work.", hi: "फ़ोटो और PDF, दोनों चलते हैं।", hinglish: "Photos aur PDF, dono chalte hain." },
   "set.notify": { en: "Tell me when a summary is ready", hi: "सार तैयार होने पर मुझे बताइए", hinglish: "Saar taiyaar hone par mujhe batayiye" },
-  "set.notifyNote": { en: "Alerts arrive in a coming update. Your choice is saved on this phone.", hi: "अलर्ट एक आने वाले अपडेट में मिलेंगे। आपकी पसंद इस फ़ोन में सहेजी गई है।", hinglish: "Alerts ek aane wale update mein milenge. Aapki pasand is phone mein saheji gayi hai." },
+  "set.notifyNote": { en: "We tell this phone. The message never includes health details.", hi: "हम इस फ़ोन को बताएँगे। संदेश में सेहत की कोई जानकारी नहीं होती।", hinglish: "Hum is phone ko batayenge. Message mein sehat ki koi jaankari nahi hoti." },
+  "set.notifyDenied": { en: "Notifications are blocked for this app. Turn them on in your phone's settings.", hi: "इस ऐप के लिए सूचनाएँ बंद हैं। उन्हें फ़ोन की सेटिंग में चालू कीजिए।", hinglish: "Is app ke liye notifications band hain. Unhe phone ki settings mein chalu kijiye." },
+  "set.notifyUnavailable": { en: "Notifications are not available in this version of the app.", hi: "ऐप के इस संस्करण में सूचनाएँ उपलब्ध नहीं हैं।", hinglish: "App ke is version mein notifications available nahi hain." },
+  "set.notifyError": { en: "We could not turn this on. Please try again.", hi: "हम इसे चालू नहीं कर सके। कृपया फिर से कोशिश कीजिए।", hinglish: "Hum ise chalu nahi kar sake. Kripya phir se koshish kijiye." },
   "auth.new": { en: "New here?", hi: "नए हैं?", hinglish: "Naye hain?" },
   "auth.create": { en: "Create an account", hi: "खाता बनाइए", hinglish: "Account banaiye" },
 };

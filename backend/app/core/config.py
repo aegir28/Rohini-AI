@@ -215,6 +215,12 @@ class Settings(BaseSettings):
         default="ai.rohini.app", pattern=r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$"
     )
     google_play_voided_check_token: SecretStr | None = Field(default=None)
+    # Push notifications (the Android app, Firebase Cloud Messaging). OFF by default; when off, phones can
+    # still be registered but nothing is sent. The service-account JSON (a secret) comes from the
+    # environment only.
+    # ADVISORAI_PUSH_ENABLED, ADVISORAI_FCM_SERVICE_ACCOUNT_JSON (the Firebase project's service-account key).
+    push_enabled: bool = False
+    fcm_service_account_json: SecretStr | None = None
     # Family members: how many people besides the owner one account may add (ADVISORAI_MAX_FAMILY_MEMBERS).
     max_family_members: int = Field(default=4, ge=0, le=10)
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend

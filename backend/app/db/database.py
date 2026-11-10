@@ -67,6 +67,9 @@ class SystemOperation(StrEnum):
     CREDITS = "credits.ledger"
     # Account deletion (migration 20261102000001): EXECUTE on one SECURITY DEFINER function, no table access.
     ACCOUNT_ERASE = "account.erase"
+    # Push notifications (migration 20261110000001): EXECUTE on two SECURITY DEFINER functions (read an
+    # owner's phones, forget a dead one), no table privilege.
+    PUSH = "push.notify"
 
 
 def _unique_statement_name() -> str:

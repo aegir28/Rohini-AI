@@ -191,6 +191,10 @@ export interface AdvisorApi {
   deleteCase(caseId: string): Promise<void>;
   /** POST /me/account-deletion: removes the signed-in person's account and everything stored (Google Play requires this). */
   deleteAccount(): Promise<void>;
+  /** POST /me/push-devices: this phone gets a "your summary is ready" notice. `locale` picks the notice's language. */
+  registerPushDevice(token: string, locale: "en" | "hi" | "hinglish"): Promise<void>;
+  /** POST /me/push-devices/remove: this phone stops getting notices (the token is in the body, never the URL). */
+  unregisterPushDevice(token: string): Promise<void>;
   /** PUT /cases/{id}/report-language: the language of the next report. */
   setReportLanguage(caseId: string, language: ReportLanguage): Promise<CaseSummary>;
   safetyCheck(input: SafetyCheckInput): Promise<SafetyCheckResult>;

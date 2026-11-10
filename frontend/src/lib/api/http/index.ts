@@ -59,6 +59,8 @@ export const ADVISOR_API_METHODS = [
   "renameCase",
   "deleteCase",
   "deleteAccount",
+  "registerPushDevice",
+  "unregisterPushDevice",
   "setReportLanguage",
   "getDocumentViewUrl",
   "getCaseChat",
@@ -240,6 +242,12 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async deleteAccount() {
       await client.request("POST", "/me/account-deletion", { body: { confirm: "DELETE" } });
+    },
+    async registerPushDevice(token, locale) {
+      await client.request("POST", "/me/push-devices", { body: { token, locale } });
+    },
+    async unregisterPushDevice(token) {
+      await client.request("POST", "/me/push-devices/remove", { body: { token } });
     },
     async safetyCheck(input) {
       const body = { text: input.text, current_symptoms: input.currentSymptoms };

@@ -119,6 +119,19 @@ def create_app(
         if database is not None and audit is not None
         else None
     )
+    from app.push.fcm import FcmGateway
+    from app.push.service import PushService
+
+    push = (
+        PushService(
+            database,
+            FcmGateway(settings.fcm_service_account_json, http)
+            if settings.push_enabled and settings.fcm_service_account_json is not None
+            else None,
+        )
+        if database is not None
+        else None
+    )
     documents = (
         DocumentService(database, audit, storage, settings)
         if database is not None and audit is not None and storage is not None
@@ -272,6 +285,8 @@ def create_app(
                 settings.credits_per_analysis,
             )
             runner.set_recovery(analysis_starter.recover_failed_runs)
+            if push is not None:
+                runner.set_finished_hook(push.notify_summary_ready)
         elif settings.n8n_webhook_url is not None and settings.n8n_hmac_secret is not None:
             analysis_starter = AnalysisStarter(
                 database,
@@ -347,6 +362,7 @@ def create_app(
     app.state.chat = chat
     app.state.credits = credits
     app.state.accounts = accounts
+    app.state.push = push
     app.state.documents = documents
     app.state.workflows = workflows
     app.state.node_registry = node_registry

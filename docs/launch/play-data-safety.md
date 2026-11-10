@@ -11,6 +11,18 @@ own use does. Confirm with your lawyer that the AI provider and Supabase/Render 
   Photos/PDFs come from the system picker or camera app the person opens.
 * Cleartext traffic off, backup off, screenshots blocked (FLAG_SECURE) in release.
 
+## OWNER REVIEW REQUIRED: push notifications change this sheet
+The Android app can now register for "your summary is ready" notices through **Firebase Cloud Messaging**
+(`docs/push-notifications.md`). That adds, when a person turns notifications on:
+* the permission `POST_NOTIFICATIONS` (Android 13+), and the Firebase Messaging SDK (a Google SDK; the "no SDK" line above is
+  true for analytics, crash-reporting, advertising and social SDKs, not for this one);
+* a Firebase registration token stored on the server against the account, which Play counts as **Device or other IDs**.
+  **[OWNER + counsel: this sheet currently says Device or other IDs are "not collected". If push ships in the Play build,
+  change that row to Collected = Yes, Shared = No (Google acts as processor for delivery), Optional = Yes, Purpose = App
+  functionality, and update `docs/legal/privacy-policy.md`. Until then, ship the build without `google-services.json`: the
+  Firebase SDK stays unconfigured and nothing is collected.]**
+The notice's text never carries health details (`backend/app/push/service.py`).
+
 ## Section 1: Data collection and security
 
 | Question | Answer |

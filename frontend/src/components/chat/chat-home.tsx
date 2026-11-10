@@ -13,6 +13,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type ReportLanguagePreference } from "@/features/settings/report-language";
 import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
+import { offerPushAfterFirstReview } from "@/features/push/push";
 import { api, ApiError } from "@/lib/api";
 import { ageDiffers, concernError, statedAge } from "@/lib/chat/intake";
 import { PersonPicker } from "@/components/family/person-picker";
@@ -134,6 +135,8 @@ export function ChatHome() {
       try {
         await api.startAnalysis(created.id);
         afterStart();
+        // Once, at the moment it is useful: "tell me when it is ready?" (Android only; never asks twice).
+        if (user?.email) void offerPushAfterFirstReview(user.email, uiLang);
       } catch (e) {
         afterStart(e);
       }

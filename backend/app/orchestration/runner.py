@@ -54,6 +54,7 @@ class LocalRunner:
         self._resumed: set[uuid.UUID] = set()
         self._watch: asyncio.Task[None] | None = None
         self._recovery: Callable[[], Awaitable[int]] | None = None
+        self._finished: Callable[[uuid.UUID, uuid.UUID], Awaitable[object]] | None = None
 
     # ── starting ─────────────────────────────────────────────────────────────────────────────────────
     async def start(self, run_id: uuid.UUID, *, resume: bool = False) -> None:
@@ -112,6 +113,23 @@ class LocalRunner:
             await self._svc.finish(run_id)
         else:
             await self._svc.finalize(run_id, reason)
+        await self._tell_finished(run_id)
+
+    def set_finished_hook(self, hook: Callable[[uuid.UUID, uuid.UUID], Awaitable[object]]) -> None:
+        """`hook(owner, case_id)` is called after a review ends with a summary (complete, or partial with a report). It is a
+        courtesy such as a notification: it can never change or fail the run."""
+        self._finished = hook
+
+    async def _tell_finished(self, run_id: uuid.UUID) -> None:
+        if self._finished is None:
+            return
+        try:
+            run = await self._store.get_run(run_id)
+            if run is not None and run.status in ("complete", "partial"):
+                await self._finished(run.owner_user_id, run.case_id)
+        # broad on purpose: a notification must never fail or delay a finished run; logged by type only
+        except Exception as exc:
+            logger.warning("run_finished_hook_error run=%s error=%s", run_id, type(exc).__name__)
 
     async def _execute(self, run_id: uuid.UUID) -> str:
         begin = await self._svc.begin(run_id)
