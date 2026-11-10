@@ -9,9 +9,9 @@ declare
   v_previous constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":19900,"USD":199}},
                                 {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":79900,"USD":799}},
                                 {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":249900,"USD":2499}}]'::jsonb;
-  v_final   constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":199}},
-                                {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":799}},
-                                {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":2499}}]'::jsonb;
+  v_final   constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":99}},
+                                {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":599}},
+                                {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":1899}}]'::jsonb;
   v_now jsonb := public.credit_packs_get();
 begin
   if v_now = v_previous then

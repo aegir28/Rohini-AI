@@ -35,9 +35,9 @@ select is((select string_agg((e ->> 'id') || ':' || (e ->> 'credits') || ':' || 
 select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_1'), 9900, 'Single is 9900 paise');
 select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_5'), 49900, 'Family is 49900 paise');
 select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_20'), 159900, 'Care is 159900 paise');
-select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_1'), 199, 'Single is 199 cents');
-select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_5'), 799, 'Family is 799 cents');
-select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_20'), 2499, 'Care is 2499 cents');
+select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_1'), 99, 'Single is 99 cents');
+select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_5'), 599, 'Family is 599 cents');
+select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_20'), 1899, 'Care is 1899 cents');
 
 -- ── strict validation ───────────────────────────────────────────────────────────────────────────
 select throws_ok($$select public.credit_packs_set('[]'::jsonb)$$, '23514', null, 'an empty list is refused');
@@ -62,53 +62,53 @@ select throws_ok($$insert into public.credit_orders (owner_user_id, provider_ord
 
 -- ── orders are priced from the packs ────────────────────────────────────────────────────────────
 select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000001', 'pack_5', 'INR', 5, 49900) is not null, 'an INR order at the pack price is created');
-select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000002', 'pack_5', 'USD', 5, 799) is not null, 'a USD order at the pack price is created');
-select is((select currency || ':' || amount_paise from public.credit_orders where provider_order_id = 'order_pq0000002'), 'USD:799', 'and records its currency and amount');
-select throws_ok($$select public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000003', 'pack_5', 'USD', 5, 79900)$$, 'CR005', 'pack_price_mismatch', 'an INR amount cannot be used for a USD order');
+select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000002', 'pack_5', 'USD', 5, 599) is not null, 'a USD order at the pack price is created');
+select is((select currency || ':' || amount_paise from public.credit_orders where provider_order_id = 'order_pq0000002'), 'USD:599', 'and records its currency and amount');
+select throws_ok($$select public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000003', 'pack_5', 'USD', 5, 49900)$$, 'CR005', 'pack_price_mismatch', 'an INR amount cannot be used for a USD order');
 select throws_ok($$select public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000004', 'pack_5', 'INR', 5, 100)$$, 'CR005', 'pack_price_mismatch', 'a cheaper amount is refused');
 select throws_ok($$select public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000005', 'pack_5', 'INR', 20, 79900)$$, 'CR005', 'pack_price_mismatch', 'more reports than the pack gives are refused');
 select throws_ok($$select public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000006', 'pack_999', 'INR', 1, 19900)$$, 'CR005', 'pack_price_mismatch', 'an unknown pack is refused');
 select throws_ok($$select public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000007', 'pack_1', 'EUR', 1, 600)$$, 'CR005', 'pack_price_mismatch', 'an unknown currency is refused');
 
 -- ── a payment must match the order's amount AND currency ────────────────────────────────────────
-select throws_ok($$select * from public.credit_order_mark_paid_checked('order_pq0000002', 'pay_pq0000002', 799, 'INR')$$, 'CR006', 'currency_mismatch', 'a payment in the wrong currency is refused');
+select throws_ok($$select * from public.credit_order_mark_paid_checked('order_pq0000002', 'pay_pq0000002', 599, 'INR')$$, 'CR006', 'currency_mismatch', 'a payment in the wrong currency is refused');
 select throws_ok($$select * from public.credit_order_mark_paid_checked('order_pq0000002', 'pay_pq0000002', 79900, 'USD')$$, 'CR003', 'amount_mismatch', 'a wrong amount is refused');
-select throws_ok($$select * from public.credit_order_mark_paid_checked('order_unknown000', 'pay_pq0000009', 799, 'USD')$$, 'CR002', 'order_not_found', 'an unknown order is refused');
+select throws_ok($$select * from public.credit_order_mark_paid_checked('order_unknown000', 'pay_pq0000009', 599, 'USD')$$, 'CR002', 'order_not_found', 'an unknown order is refused');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), 1, 'and none of that added anything');
-select is((select newly_paid from public.credit_order_mark_paid_checked('order_pq0000002', 'pay_pq0000002', 799, 'USD')), true, 'the right USD payment is credited');
+select is((select newly_paid from public.credit_order_mark_paid_checked('order_pq0000002', 'pay_pq0000002', 599, 'USD')), true, 'the right USD payment is credited');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), 6, 'with 5 reports');
-select is((select newly_paid from public.credit_order_mark_paid_checked('order_pq0000002', 'pay_pq0000002', 799, 'USD')), false, 'a repeat adds nothing');
+select is((select newly_paid from public.credit_order_mark_paid_checked('order_pq0000002', 'pay_pq0000002', 599, 'USD')), false, 'a repeat adds nothing');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), 6, 'and the balance stays');
 
 -- ── USD refunds: partial, repeated, capped, and a debt ──────────────────────────────────────────
 select throws_ok($$select * from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0001', 500, 'INR')$$, 'CR006', 'currency_mismatch', 'a refund in the wrong currency takes nothing');
-select is((select o_removed from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0002', 160, 'USD')), 1, '$1.60 of $7.99 takes back 1 report (floor of 5 x 160/799)');
+select is((select o_removed from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0002', 120, 'USD')), 1, '$1.20 of $5.99 takes back 1 report (floor of 5 x 120/599)');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), 5, 'leaving 5');
-select is((select o_new from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0002', 160, 'USD')), false, 'the same refund id again is not new');
+select is((select o_new from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0002', 120, 'USD')), false, 'the same refund id again is not new');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), 5, 'and changes nothing');
-select is((select o_removed from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0003', 100, 'USD')), 0, '$1.00 more (cumulative $2.60 of $7.99) does not reach the next report');
-select is((select o_removed from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0004', 150, 'USD')), 1, '$1.50 more (cumulative $4.10) takes the second report');
+select is((select o_removed from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0003', 75, 'USD')), 0, '$0.75 more (cumulative $1.95 of $5.99) does not reach the next report');
+select is((select o_removed from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0004', 112, 'USD')), 1, '$1.12 more (cumulative $3.07) takes the second report');
 select public.credits_apply('c6c6c6c6-0000-4000-8000-000000000001', -4, 'analysis', 'run:99999999-9999-4999-8999-999999999999');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), 0, 'the rest is spent');
 select is((select o_removed from public.credit_order_refund_checked('order_pq0000002', 'rfnd_pq0005', 999999, 'USD')), 3, 'refunding the rest (capped at the order) takes the remaining 3');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), -3, 'which leaves a debt of 3');
 select throws_ok($$select public.credits_apply('c6c6c6c6-0000-4000-8000-000000000001', -1, 'analysis', 'run:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')$$, 'CR001', 'insufficient_credits', 'a spend is refused while in debt');
-select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000010', 'pack_1', 'USD', 1, 199) is not null, 'a Single report is ordered in USD');
-select * from public.credit_order_mark_paid_checked('order_pq0000010', 'pay_pq0000010', 199, 'USD');
+select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000010', 'pack_1', 'USD', 1, 99) is not null, 'a Single report is ordered in USD');
+select * from public.credit_order_mark_paid_checked('order_pq0000010', 'pay_pq0000010', 99, 'USD');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), -2, 'a purchase pays the debt first (-3 + 1)');
 select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000011', 'pack_5', 'INR', 5, 49900) is not null, 'a Family pack is ordered in INR');
-select * from public.credit_order_mark_paid_checked('order_pq0000011', 'pay_pq0000011', 79900, 'INR');
+select * from public.credit_order_mark_paid_checked('order_pq0000011', 'pay_pq0000011', 49900, 'INR');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), 3, 'and clears it (-2 + 5)');
 select is(public.credits_apply('c6c6c6c6-0000-4000-8000-000000000001', -1, 'analysis', 'run:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'), 2, 'spending works again');
 
 -- ── INR refunds still behave as before ──────────────────────────────────────────────────────────
-select throws_ok($$select * from public.credit_order_refund_checked('order_pq0000001', 'rfnd_pq0006', 15980, 'INR')$$, 'CR004', 'order_not_paid', 'refunding an unpaid order is refused');
-select * from public.credit_order_mark_paid_checked('order_pq0000001', 'pay_pq0000001', 79900, 'INR');
-select is((select o_removed from public.credit_order_refund_checked('order_pq0000001', 'rfnd_pq0007', 15980, 'INR')), 1, 'Rs 159.80 of Rs 799 (20%) takes back 1 report');
+select throws_ok($$select * from public.credit_order_refund_checked('order_pq0000001', 'rfnd_pq0006', 9980, 'INR')$$, 'CR004', 'order_not_paid', 'refunding an unpaid order is refused');
+select * from public.credit_order_mark_paid_checked('order_pq0000001', 'pay_pq0000001', 49900, 'INR');
+select is((select o_removed from public.credit_order_refund_checked('order_pq0000001', 'rfnd_pq0007', 9980, 'INR')), 1, 'Rs 99.80 of Rs 499 (20%) takes back 1 report');
 
 -- ── who may do what ─────────────────────────────────────────────────────────────────────────────
 select is(tests.try_as('c6c6c6c6-0000-4000-8000-000000000001', $$select public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_x', 'pack_1', 'INR', 1, 19900)$$), 'err:42501', 'a person cannot create priced orders');
-select is(tests.try_as('c6c6c6c6-0000-4000-8000-000000000001', $$select * from public.credit_order_mark_paid_checked('order_pq0000001', 'p', 79900, 'INR')$$), 'err:42501', 'nor mark one paid');
+select is(tests.try_as('c6c6c6c6-0000-4000-8000-000000000001', $$select * from public.credit_order_mark_paid_checked('order_pq0000001', 'p', 49900, 'INR')$$), 'err:42501', 'nor mark one paid');
 select is(tests.try_as('c6c6c6c6-0000-4000-8000-000000000001', $$select * from public.credit_order_refund_checked('order_pq0000001', 'r', 1, 'INR')$$), 'err:42501', 'nor refund one');
 select is(tests.try_as(null, $$select * from public.credit_order_refund_checked('order_pq0000001', 'r', 1, 'INR')$$, 'anon'), 'err:42501', 'anonymous callers cannot either');
 select is(tests.try_as(null, $$select public.credit_packs_get()$$, 'app_system'), 'ok:1', 'the system role reads the packs');

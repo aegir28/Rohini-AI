@@ -33,9 +33,9 @@ WEBHOOK_SECRET = SecretStr("test-webhook-secret-0123456789")
 HOOK = "/api/v1/payments/razorpay/webhook"
 # The packs the migrations install (the final prices): id -> (reports, {currency: price in minor units})
 PACKS = {
-    "pack_1": (1, {"INR": 9900, "USD": 199}),
-    "pack_5": (5, {"INR": 49900, "USD": 799}),
-    "pack_20": (20, {"INR": 159900, "USD": 2499}),
+    "pack_1": (1, {"INR": 9900, "USD": 99}),
+    "pack_5": (5, {"INR": 49900, "USD": 599}),
+    "pack_20": (20, {"INR": 159900, "USD": 1899}),
 }
 CODE_LIKE = re.compile(r"[A-Z]{2,}_[A-Z_]{2,}|\b[A-Z]{2}\d{3}\b|rzp_|order_|pay_|Traceback|SQL")
 
@@ -632,14 +632,14 @@ async def test_a_usd_purchase_is_priced_from_the_pack_and_credits_once(
 ) -> None:
     user = await make_user()
     order = await shop.order(user, "pack_5", "USD")
-    assert (order["amount_minor"], order["currency"], order["quantity"]) == (799, "USD", 5)
+    assert (order["amount_minor"], order["currency"], order["quantity"]) == (599, "USD", 5)
     rows = await admin(
         "select currency, amount_paise from public.credit_orders where provider_order_id = :o",
         {"o": order["order_id"]},
     )
-    assert (rows[0]["currency"], rows[0]["amount_paise"]) == ("USD", 799)
+    assert (rows[0]["currency"], rows[0]["amount_paise"]) == ("USD", 599)
     payment = shop.capture(order)
-    done = await shop.hook("payment.captured", order["order_id"], payment, 799, currency="USD")
+    done = await shop.hook("payment.captured", order["order_id"], payment, 599, currency="USD")
     assert done.status_code == 200 and await shop.balance(user) == 6
     again = await shop.confirm(user, order, payment)
     assert again.status_code == 200 and again.json() == {"balance": 6, "added": 0}
@@ -649,8 +649,8 @@ async def test_a_payment_in_the_wrong_currency_or_amount_adds_nothing(
     shop: Shop, make_user: MakeUser
 ) -> None:
     user = await make_user()
-    order = await shop.order(user, "pack_5", "USD")  # $24.99
-    for amount, currency in ((799, "INR"), (49900, "USD"), (49900, "INR"), (100, "USD")):
+    order = await shop.order(user, "pack_5", "USD")  # $5.99
+    for amount, currency in ((599, "INR"), (49900, "USD"), (49900, "INR"), (100, "USD")):
         hook = await shop.hook(
             "payment.captured", order["order_id"], "pay_MIX0000001", amount, currency=currency
         )
@@ -667,18 +667,18 @@ async def test_usd_refunds_add_up_repeat_safely_and_can_leave_a_debt(shop: Shop,
     order, payment = await shop.pay(user, "pack_5", "USD")
     assert await shop.raw_balance(user) == 6
     tag = uuid.uuid4().hex[:8]
-    steps = [("u1", 160, 5), ("u1", 160, 5), ("u2", 100, 5), ("u3", 150, 4)]  # u1 arrives twice
+    steps = [("u1", 120, 5), ("u1", 120, 5), ("u2", 75, 5), ("u3", 112, 4)]  # u1 arrives twice
     for refund_id, amount, expected in steps:
         refund = (f"rfnd_{tag}_{refund_id}", amount)
         done = await shop.hook(
-            "refund.processed", order["order_id"], payment, 799, refund=refund, currency="USD"
+            "refund.processed", order["order_id"], payment, 599, refund=refund, currency="USD"
         )
         assert done.status_code == 200
         assert await shop.raw_balance(user) == expected, (refund_id, amount)
     for _ in range(4):
         await shop.ledger.spend(user.user_id, uuid.uuid4(), 1)
     rest = (f"rfnd_{tag}_rest", 999999)
-    await shop.hook("refund.processed", order["order_id"], payment, 799, refund=rest, currency="USD")
+    await shop.hook("refund.processed", order["order_id"], payment, 599, refund=rest, currency="USD")
     assert await shop.raw_balance(user) == -3 and await shop.balance(user) == 0
     with pytest.raises(AppError) as blocked:
         await shop.ledger.spend(user.user_id, uuid.uuid4(), 1)
@@ -699,8 +699,8 @@ async def test_a_refund_in_another_currency_than_the_order_takes_nothing(
         "refund.processed",
         order["order_id"],
         payment,
-        799,
-        refund=(f"rfnd_{uuid.uuid4().hex[:10]}", 799),
+        599,
+        refund=(f"rfnd_{uuid.uuid4().hex[:10]}", 599),
         currency="INR",
     )
     assert wrong.status_code == 200 and await shop.raw_balance(user) == 6
@@ -736,6 +736,6 @@ async def test_the_database_refuses_an_order_whose_amount_is_not_the_packs_price
     with pytest.raises(AppError) as refused:
         await shop.ledger.create_pack_order(user.user_id, "order_cheat0000001", cheat, "INR")
     assert refused.value.status_code == 422
-    more = Pack("pack_5", 50, "Family", {"INR": 49900, "USD": 799})  # more reports than the pack gives
+    more = Pack("pack_5", 50, "Family", {"INR": 49900, "USD": 599})  # more reports than the pack gives
     with pytest.raises(AppError):
         await shop.ledger.create_pack_order(user.user_id, "order_cheat0000002", more, "INR")

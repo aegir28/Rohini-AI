@@ -12,9 +12,9 @@ One structure for everyone: India sees the same plan in rupees, everyone else in
 | Plan (id) | Reports | India (INR, GST included) | International (USD) | Per report (shown on the card) |
 | --- | --- | --- | --- | --- |
 | Free | 1 on signup | ₹0 | $0 | - |
-| Single (`pack_1`) | 1 | ₹99 (9900 paise) | $1.99 (199 cents) | ₹99 / $1.99 |
-| Family (`pack_5`, "Most popular") | 5 | ₹499 (49900 paise) | $7.99 (799 cents) | ₹100 / $1.60 |
-| Care (`pack_20`) | 20 | ₹1,599 (159900 paise) | $24.99 (2499 cents) | ₹80 / $1.25 |
+| Single (`pack_1`) | 1 | ₹99 (9900 paise) | $0.99 (99 cents) | ₹99 / $0.99 |
+| Family (`pack_5`, "Most popular") | 5 | ₹499 (49900 paise) | $5.99 (599 cents) | ₹100 / $1.20 |
+| Care (`pack_20`) | 20 | ₹1,599 (159900 paise) | $18.99 (1899 cents) | ₹80 / $0.95 |
 
 * Each price is its own fixed number. **Nothing is converted between currencies by a rate.**
 * "Per report" is only a display: the plan price divided by its reports, rounded to the nearest paisa or cent, then shown as
@@ -147,16 +147,16 @@ Rupee payments work out of the box. Dollars need **international payments** swit
 
 ### Setting the final prices on the live project (one step)
 
-The guarded, ready-to-run version of this step (refuses to run unless the live packs are exactly the previous prices (₹199 / ₹799 / ₹2,499), reads the result back and rolls back on any difference) is `supabase/ops/credit_packs_prices_v3.sql`, with `supabase/ops/credit_packs_prices_v3.rollback.sql` to undo it. It is run only after the owner says "apply prices".
+The guarded, ready-to-run version of this step (refuses to run unless the live packs are exactly the previous prices (₹199 / ₹799 / ₹2,499 and $1.99 / $7.99 / $24.99), reads the result back and rolls back on any difference) is `supabase/ops/credit_packs_prices_v3.sql`, with `supabase/ops/credit_packs_prices_v3.rollback.sql` to undo it. It is run only after the owner says "apply prices".
 
-Run this as the database owner, once, after you approve it. It changes only the three INR prices (USD stays): the ids, the reports and the
+Run this as the database owner, once, after you approve it. It changes only the six prices: the ids, the reports and the
 labels are written exactly as they are today, and nothing else is touched.
 
 ```sql
 select public.credit_packs_set('[
-  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":199}},
-  {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":799}},
-  {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":2499}}
+  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":99}},
+  {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":599}},
+  {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":1899}}
 ]'::jsonb);
 ```
 
@@ -172,9 +172,9 @@ database owner:
 
 ```sql
 select public.credit_packs_set('[
-  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":199}},
-  {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":799}},
-  {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":2499}}
+  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":99}},
+  {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":599}},
+  {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":1899}}
 ]'::jsonb);
 ```
 

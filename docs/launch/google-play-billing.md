@@ -6,9 +6,9 @@ Android build never calls or shows Razorpay. Everything here is **OFF by default
 
 | Pack | Reports | Play product id | Website price (Razorpay) | Play price (you set it in Play Console) |
 | --- | --- | --- | --- | --- |
-| Single | 1 | `rohini_single` | INR 99 / USD 1.99 | INR 99 / USD 1.99 |
-| Family ("Most popular") | 5 | `rohini_family` | INR 499 / USD 7.99 | INR 499 / USD 7.99 |
-| Care | 20 | `rohini_care` | INR 1,599 / USD 24.99 | INR 1,599 / USD 24.99 |
+| Single | 1 | `rohini_single` | INR 99 / USD 0.99 | INR 99 / USD 0.99 |
+| Family ("Most popular") | 5 | `rohini_family` | INR 499 / USD 5.99 | INR 499 / USD 5.99 |
+| Care | 20 | `rohini_care` | INR 1,599 / USD 18.99 | INR 1,599 / USD 18.99 |
 
 The app shows the price text Google Play gives for the person's country. No price is written in the app.
 The product id -> pack mapping lives in one place: the database table `credit_settings`, column `play_products`
@@ -53,7 +53,7 @@ Do this three times:
    Do not use the word "credits".
 3. Buy option -> **Purchase option** type **Buy**; leave **multi-quantity off** (the backend refuses quantity above 1).
 4. **Price**: set the default price for India (INR 99 / 499 / 1,599), then add the other countries or let Play convert, and
-   set USD 1.99 / 7.99 / 24.99 for the United States. Play shows each person their own country's price.
+   set USD 0.99 / 5.99 / 18.99 for the United States. Play shows each person their own country's price.
 5. **Activate** each product.
 
 The app is a *consumable* flow: the backend consumes a purchase after crediting it, so the same product can be bought again.

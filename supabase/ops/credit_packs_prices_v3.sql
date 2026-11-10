@@ -1,7 +1,7 @@
 -- ONE-TIME OPERATIONS STEP (not a migration): move the LIVE project to the v3 report-plan prices.
---   Single  1 report : INR 9900 paise (Rs 99)      USD 199 cents  ($1.99)
---   Family  5 reports: INR 49900 paise (Rs 499)    USD 799 cents  ($7.99)
---   Care   20 reports: INR 159900 paise (Rs 1,599) USD 2499 cents ($24.99)
+--   Single  1 report : INR 9900 paise (Rs 99)      USD 99 cents   ($0.99)
+--   Family  5 reports: INR 49900 paise (Rs 499)    USD 599 cents  ($5.99)
+--   Care   20 reports: INR 159900 paise (Rs 1,599) USD 1899 cents ($18.99)
 -- Ids, report counts and labels are unchanged. Only the six prices change. Balances and old orders are not touched.
 --
 -- Run as the database owner, ONLY after the owner has said "apply prices". It is one transaction:
@@ -17,9 +17,9 @@ declare
   v_before constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":19900,"USD":199}},
                                {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":79900,"USD":799}},
                                {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":249900,"USD":2499}}]'::jsonb;
-  v_final  constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":199}},
-                               {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":799}},
-                               {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":2499}}]'::jsonb;
+  v_final  constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":99}},
+                               {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":599}},
+                               {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":1899}}]'::jsonb;
   v_now jsonb := public.credit_packs_get();
   v_after jsonb;
 begin
