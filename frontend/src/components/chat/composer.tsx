@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
-import { ArrowUp, Paperclip, X } from "lucide-react";
-import { CameraCapture } from "@/components/case/camera-capture";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowUp, Camera, Files, Image as ImageIcon, Plus, X } from "lucide-react";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { FileKindIcon } from "@/components/medical/file-kind-icon";
 import { fileKind, rememberPreview } from "@/lib/file-kind";
 import { ACCEPT_ATTR, ACCEPT_HINT, MAX_FILE_MB, validateFiles, type FileCheck } from "@/components/case/documents";
@@ -54,7 +54,10 @@ export function Composer({
   const ids = { hint: useId(), err: useId(), file: useId() };
   const lang = useUiLang();
   const area = useRef<HTMLTextAreaElement>(null);
-  const picker = useRef<HTMLInputElement>(null);
+  const filePicker = useRef<HTMLInputElement>(null);
+  const photoPicker = useRef<HTMLInputElement>(null);
+  const scanPicker = useRef<HTMLInputElement>(null);
+  const [sheet, setSheet] = useState(false);
 
   // Grow with the text, up to about eight lines.
   useEffect(() => {
@@ -133,35 +136,72 @@ export function Composer({
         <div className="flex items-center justify-between gap-2 px-1 pt-1">
           {onFiles ? (
             <div className="flex items-center gap-1">
-              <input
-                ref={picker}
-                type="file"
-                multiple
-                tabIndex={-1}
-                aria-hidden
-                accept={ACCEPT_ATTR}
-                className="sr-only"
-                onChange={(e) => {
-                  const list = e.target.files;
-                  if (list && list.length) {
-                    const check = validateFiles(Array.from(list));
-                    check.valid.forEach(rememberPreview);
-                    onFiles(check);
-                  }
-                  e.target.value = "";
-                }}
-              />
+              {/* The three pickers stay mounted here, so a chosen file arrives even after the sheet has closed. */}
+              {([
+                [filePicker, ACCEPT_ATTR, undefined],
+                [photoPicker, "image/*", undefined],
+                [scanPicker, "image/*", "environment"],
+              ] as const).map(([ref, accept, capture], i) => (
+                <input
+                  key={i}
+                  ref={ref}
+                  type="file"
+                  multiple={!capture}
+                  capture={capture}
+                  tabIndex={-1}
+                  aria-hidden
+                  accept={accept}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const list = e.target.files;
+                    if (list && list.length) {
+                      const check = validateFiles(Array.from(list));
+                      check.valid.forEach(rememberPreview);
+                      onFiles(check);
+                    }
+                    e.target.value = "";
+                  }}
+                />
+              ))}
               <button
                 type="button"
                 disabled={disabled || busy}
-                onClick={() => picker.current?.click()}
+                onClick={() => setSheet(true)}
                 aria-label={t("upl.attachAria", { hint: tr(ACCEPT_HINT), mb: MAX_FILE_MB })}
-                className="inline-flex h-12 items-center gap-2 rounded-full px-3 text-base font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+                aria-haspopup="dialog"
+                data-testid="attach-button"
+                className="grid size-12 place-items-center rounded-full border border-border-strong text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
               >
-                <Paperclip aria-hidden className="size-5" />
-                <span>{ta("new.attach", {}, lang)}</span>
+                <Plus aria-hidden className="size-6" />
               </button>
-              <CameraCapture compact disabled={disabled || busy} onFiles={onFiles} />
+              <Sheet open={sheet} onOpenChange={setSheet}>
+                <SheetContent side="bottom" showCloseButton={false} className="gap-3 px-4 pb-5 pt-3" data-testid="attach-sheet">
+                  <span aria-hidden className="mx-auto h-1 w-9 rounded-full bg-border-strong" />
+                  <SheetTitle className="sr-only">{ta("attach.title", {}, lang)}</SheetTitle>
+                  <ul className="grid grid-cols-3 gap-2">
+                    {([
+                      [Camera, "attach.scan", scanPicker],
+                      [ImageIcon, "attach.photos", photoPicker],
+                      [Files, "attach.files", filePicker],
+                    ] as const).map(([Icon, key, ref]) => (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSheet(false);
+                            ref.current?.click();
+                          }}
+                          className="flex h-24 w-full flex-col items-start justify-between rounded-2xl border border-border-strong bg-card p-3 text-base font-bold transition-colors hover:bg-card-raised focus-visible:outline-2 focus-visible:outline-ring"
+                        >
+                          <Icon aria-hidden className="size-6 text-primary" />
+                          <span>{ta(key, {}, lang)}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <SheetDescription className="text-sm text-muted-foreground">{ta("attach.hint", {}, lang)}</SheetDescription>
+                </SheetContent>
+              </Sheet>
             </div>
           ) : <span />}
           <button

@@ -7,6 +7,7 @@ import { WakeBackend } from "@/components/layout/wake-backend";
 import { LogoFull } from "@/components/layout/logo";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
+import { AuthTabs } from "@/features/auth/auth-tabs";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
 import { PasswordSignInForm } from "@/features/auth/password-sign-in";
 import { useUiLang } from "@/features/family/language";
@@ -33,6 +34,7 @@ export default function LoginPage() {
         <h1 className="m-0 p-0">
           <LogoFull className="mx-auto max-w-xs" />
         </h1>
+        <AuthTabs current="login" />
         <div className="w-full space-y-4">
           <GoogleSignInButton />
           {mode === "supabase" && (
@@ -56,10 +58,6 @@ export default function LoginPage() {
               <span key={i}>{part}</span>
             ),
           )}
-        </p>
-        <p className="text-base">
-          {ta("auth.new", {}, lang)}{" "}
-          <Link href="/signup" className={`${link} inline-flex min-h-12 items-center`}>{ta("auth.create", {}, lang)}</Link>
         </p>
       </div>
     </div>

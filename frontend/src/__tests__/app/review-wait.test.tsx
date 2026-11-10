@@ -13,17 +13,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const lit = () => Number(screen.getByTestId("constellation").getAttribute("data-lit"));
-
 describe("the constellation", () => {
   it("lights stars for the backend's progress", () => {
-    const { rerender } = render(<ReviewWait progress={0} startedAt="2026-10-28T10:00:00Z" lang="en" />);
-    expect(lit()).toBe(0);
-    rerender(<ReviewWait progress={0.5} startedAt="2026-10-28T10:00:00Z" lang="en" />);
-    expect(lit()).toBe(Math.floor(0.5 * STAR_COUNT));
-    // Never complete while still running: the last star is the report.
-    rerender(<ReviewWait progress={1} startedAt="2026-10-28T10:00:00Z" lang="en" />);
-    expect(lit()).toBe(STAR_COUNT - 1);
+    render(<Constellation lit={3} state="forming" lang="en" />);
+    expect(Number(screen.getByTestId("constellation").getAttribute("data-lit"))).toBe(3);
   });
 
   it("completes the shape when the report is ready", () => {
@@ -34,25 +27,28 @@ describe("the constellation", () => {
 });
 
 describe("the wait screen", () => {
-  it("says one calm thing, the time, and a tip — and nothing about how the review works", () => {
+  it("shows the real percentage, the stage and the time, and nothing about how the review works", () => {
     render(<ReviewWait progress={0.3} startedAt="2026-10-28T10:00:00Z" lang="en" />);
-    expect(screen.getByText("Your summary is taking shape")).toBeTruthy();
+    expect(screen.getByText("30")).toBeTruthy();
+    expect(screen.getByText("Pulling out the facts…")).toBeTruthy();
     expect(screen.getByText("About 3 to 4 minutes · You can close this page")).toBeTruthy();
     const text = document.body.textContent ?? "";
-    for (const word of ["Reading", "Checking", "Specialist", "specialist", "agent", "%", "step", "model"]) expect(text).not.toContain(word);
+    for (const word of ["Specialist", "specialist", "agent", "model"]) expect(text).not.toContain(word);
   });
 
-  it("changes the tip every 15 seconds", () => {
-    render(<ReviewWait progress={0.3} startedAt="2026-10-28T10:00:00Z" lang="en" />);
-    const first = screen.getByTestId("wait-tip").textContent;
-    act(() => {
-      vi.advanceTimersByTime(14_000);
-    });
-    expect(screen.getByTestId("wait-tip").textContent).toBe(first);
-    act(() => {
-      vi.advanceTimersByTime(2_000);
-    });
-    expect(screen.getByTestId("wait-tip").textContent).not.toBe(first);
+  it("names the stage from the quarter the progress is in", () => {
+    const names = ["Reading documents…", "Pulling out the facts…", "Checking against evidence…", "Writing your summary…"];
+    for (const [p, i] of [[0, 0], [0.24, 0], [0.25, 1], [0.5, 2], [0.75, 3], [1, 3]] as const) {
+      const { unmount } = render(<ReviewWait progress={p} startedAt={`2026-10-28T10:00:0${i}Z`} lang="en" />);
+      expect(screen.getByText(names[i])).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it("fills the four segments from the same progress", () => {
+    render(<ReviewWait progress={0.62} startedAt="2026-10-28T10:00:00Z" lang="en" />);
+    const fills = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="review-progress"] .grid-cols-4 > div > div')).map((e) => e.style.width);
+    expect(fills).toEqual(["100%", "100%", "48%", "0%"]);
   });
 
   it("says it is still working when it takes a while", () => {
@@ -62,7 +58,6 @@ describe("the wait screen", () => {
       vi.advanceTimersByTime(5 * 60 * 1000);
     });
     expect(screen.getByText("Taking a little longer. Still working.")).toBeTruthy();
-    expect(screen.getByTestId("constellation").getAttribute("data-state")).toBe("slow");
   });
 
   it("tells the person the credit is back when it fails, and offers Try again", () => {
@@ -76,13 +71,13 @@ describe("the wait screen", () => {
 
   it("speaks Hindi and Hinglish", () => {
     const { rerender } = render(<ReviewWait progress={0.3} startedAt="2026-10-28T10:00:00Z" lang="hi" />);
-    expect(screen.getByText("आपका सार तैयार हो रहा है")).toBeTruthy();
+    expect(screen.getByText("तथ्य निकाल रहे हैं…")).toBeTruthy();
     rerender(<ReviewWait progress={0.3} startedAt="2026-10-28T10:00:00Z" lang="hinglish" />);
-    expect(screen.getByText("Aapka saar taiyaar ho raha hai")).toBeTruthy();
+    expect(screen.getByText("Tathya nikaal rahe hain…")).toBeTruthy();
   });
 });
 
-describe("the progress bar", () => {
+describe("the progress ring", () => {
   const bar = () => screen.getByRole("progressbar");
   const value = () => Number(bar().getAttribute("aria-valuenow"));
 
@@ -123,10 +118,10 @@ describe("the progress bar", () => {
     expect(value()).toBe(0);
   });
 
-  it("shows no number and no words of its own, and is named in Hindi and Hinglish", () => {
+  it("shows the number inside the ring, and is named in Hindi and Hinglish", () => {
     const { rerender } = render(<ReviewWait progress={0.42} startedAt="2026-10-28T10:00:00Z" lang="en" />);
-    expect(bar().textContent).toBe("");
-    expect(document.body.textContent).not.toMatch(/42|%/);
+    expect(bar().textContent).toContain("42%");
+    expect(bar().getAttribute("aria-valuetext")).toBe("42%, Pulling out the facts");
     rerender(<ReviewWait progress={0.42} startedAt="2026-10-28T10:00:00Z" lang="hi" />);
     expect(bar().getAttribute("aria-label")).toBe("समीक्षा की प्रगति");
     rerender(<ReviewWait progress={0.42} startedAt="2026-10-28T10:00:00Z" lang="hinglish" />);

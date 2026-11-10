@@ -51,12 +51,22 @@ export function LogoFull({ className }: { className?: string }) {
   );
 }
 
+/** The brand wordmark: "Rohini" in ink and "AI" in teal, set in Baloo 2. Sized by the parent's font size. */
+export function Wordmark({ className }: { className?: string }) {
+  const [first, ...rest] = BRAND.name.split(" ");
+  return (
+    <span data-wordmark className={cn("font-brand font-bold leading-none tracking-[0.02em] text-ink", className)}>
+      {first} <span className="text-logo-ai">{rest.join(" ")}</span>
+    </span>
+  );
+}
+
 /** The top bar's logo: the R mark (28 px high) and the name, 8 px apart. */
 export function Logo({ href = "/", className }: { href?: string; className?: string }) {
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2 rounded-lg", className)} aria-label={`${BRAND.name} home`}>
       <LogoMark className="h-7" />
-      <span className="font-heading text-xl font-semibold tracking-tight text-ink">{BRAND.name}</span>
+      <Wordmark className="text-2xl" />
     </Link>
   );
 }
