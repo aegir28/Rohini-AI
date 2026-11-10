@@ -1,20 +1,31 @@
 # Credits (shown to people as "reports")
 
 One report pays for one analysis. Every account starts with **1 free report**; more are bought as **one-time plans**
-(Razorpay: UPI, cards, netbanking; rupees or dollars). People see the word **report**, never "credit": `credit` stays in
+(rupees only; Razorpay on a website, Google Play Billing in the Android app). People see the word **report**, never "credit": `credit` stays in
 code, tables and functions. The plans, their reports, their prices in each currency and their labels live in the database
 (`credit_settings.packs`), never in the code or the app.
 
-## The plans (final prices, one-time payments, no subscription)
+## The plans (current prices, one-time payments, no subscription)
 
-One structure for everyone: India sees the same plan in rupees, everyone else in dollars.
+**Rupees only.** The first report is free (the signup grant, `credit_settings.signup_credits` = 1). The app shows rupees
+everywhere and has no "Change currency" link (`CURRENCIES` in `frontend/src/features/credits/currency.ts`).
 
-| Plan (id) | Reports | India (INR, GST included) | International (USD) | Per report (shown on the card) |
+| Plan (id) | Reports | Price (INR, GST included) | Per report (shown on the card) | Play product |
 | --- | --- | --- | --- | --- |
-| Free | 1 on signup | ₹0 | $0 | - |
-| Single (`pack_1`) | 1 | ₹199 (19900 paise) | $1.99 (199 cents) | ₹199 / $1.99 |
-| Family (`pack_5`, "Most popular") | 5 | ₹799 (79900 paise) | $7.99 (799 cents) | ₹160 / $1.60 |
-| Care (`pack_20`) | 20 | ₹2,499 (249900 paise) | $24.99 (2499 cents) | ₹125 / $1.25 |
+| Free | 1 on signup | ₹0 | - | - |
+| Single (`pack_1`) | 1 | ₹99 (9900 paise) | ₹99 | `rohini_single` |
+| Family (`pack_3`, "Most popular") | 3 | ₹499 (49900 paise) | ₹166 | `rohini_family` |
+| Care (`pack_10`) | 10 | ₹1,399 (139900 paise) | ₹140 | `rohini_care` |
+
+The database requires a USD price on every plan, so each also holds one (119 / 599 / 1699 cents). It is **never shown** and
+only exists to satisfy the database rules; the Android app is priced by Google Play (you set rupee prices in Play Console).
+If a website with Razorpay is ever run, note that its order endpoint still accepts a currency: turn it into rupees-only
+there before enabling payments, or set USD figures you are happy to sell at.
+
+**Moving the live database to these plans** is one guarded, ready-to-run step (not run by anyone yet):
+`supabase/ops/credit_packs_new_prices.sql` (undo: `credit_packs_new_prices.rollback.sql`). It also moves the Google Play
+product mapping to the new ids. The plans of 2026-11-05 (1 / 5 / 20 reports, ₹199 / ₹799 / ₹2,499; ids `pack_5`, `pack_20`)
+are superseded; the text further down about them is kept only as history.
 
 * Each price is its own fixed number. **Nothing is converted between currencies by a rate.**
 * "Per report" is only a display: the plan price divided by its reports, rounded to the nearest paisa or cent, then shown as
@@ -131,7 +142,7 @@ balance is positive again, and the next purchase pays the debt first (the balanc
 5. Try a test payment with Razorpay's test UPI id / test cards, then a refund from the dashboard, and watch the balance.
 6. For live: replace the three variables with live-mode values and re-create the webhook in Live Mode. Nothing else changes.
 
-### International (USD) payments on Razorpay
+### International (USD) payments on Razorpay (not used: reports are sold in rupees only)
 
 Rupee payments work out of the box. Dollars need **international payments** switched on for your Razorpay account:
 
@@ -145,7 +156,7 @@ Rupee payments work out of the box. Dollars need **international payments** swit
 
 [TO CONFIRM with Razorpay and your accountant: the exact dashboard wording, the approval time, fees, and tax treatment.]
 
-### Setting the final prices on the live project (one step)
+### (Superseded) Setting the 2026-11-05 prices on the live project (one step)
 
 The guarded, ready-to-run version of this step (refuses to run unless the live packs are exactly the earlier prices, reads the result back and rolls back on any difference) is `supabase/ops/credit_packs_final_prices.sql`, with `supabase/ops/credit_packs_final_prices.rollback.sql` to undo it. It is run only after the owner says "apply prices".
 
@@ -172,14 +183,14 @@ database owner:
 
 ```sql
 select public.credit_packs_set('[
-  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":19900,"USD":199}},
-  {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":79900,"USD":799}},
-  {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":249900,"USD":2499}}
+  {"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":119}},
+  {"id":"pack_3","credits":3,"label":"Family","prices":{"INR":49900,"USD":599}},
+  {"id":"pack_10","credits":10,"label":"Care","prices":{"INR":139900,"USD":1699}}
 ]'::jsonb);
 ```
 
 A change applies to the next order; orders already created keep their price. The card names ("Single", "Family", "Care"), the
-taglines and the "Most popular" badge belong to the plan ids `pack_1`, `pack_5`, `pack_20` in the app; a new id is shown under
+taglines and the "Most popular" badge belong to the plan ids `pack_1`, `pack_3`, `pack_10` in the app (`POPULAR_PACK`, `plan.pack_*` in `credits-text.ts`); a new id is shown under
 its label with no tagline.
 
 ### Business / legal

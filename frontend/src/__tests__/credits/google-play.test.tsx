@@ -27,16 +27,16 @@ import { openBuyCredits } from "@/features/credits/hooks";
 import { chooseProvider } from "@/features/credits/payment-provider";
 
 const PACKS = [
-  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
-  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
-  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 249900, USD: 2499 } },
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 119 } },
+  { id: "pack_3", credits: 3, label: "Family", prices: { INR: 49900, USD: 599 } },
+  { id: "pack_10", credits: 10, label: "Care", prices: { INR: 139900, USD: 1699 } },
 ];
 const PLAY = {
   accountId: "a".repeat(64),
   products: [
     { packId: "pack_1", productId: "rohini_single", credits: 1 },
-    { packId: "pack_5", productId: "rohini_family", credits: 5 },
-    { packId: "pack_20", productId: "rohini_care", credits: 20 },
+    { packId: "pack_3", productId: "rohini_family", credits: 5 },
+    { packId: "pack_10", productId: "rohini_care", credits: 20 },
   ],
 };
 const PLAY_PRICES = { rohini_single: "₹189.00", rohini_family: "₹759.00", rohini_care: "₹2,399.00" }; // deliberately not the website's
@@ -203,10 +203,10 @@ describe("the plans in the app", () => {
     expect(plans.getByText("5 reports")).toBeTruthy();
     expect(plans.getByText("20 reports")).toBeTruthy();
     expect(plans.getAllByText("Most popular")).toHaveLength(1);
-    expect(within(screen.getByTestId("play-plan-pack_5")).getByText("Most popular")).toBeTruthy();
+    expect(within(screen.getByTestId("play-plan-pack_3")).getByText("Most popular")).toBeTruthy();
     const text = screen.getByTestId("play-plans").textContent ?? "";
     expect(text).not.toMatch(/credit|razorpay|upi|netbanking/i);
-    expect(text).not.toMatch(/₹199|₹799|₹2,499|\$/); // nothing from the website's price list
+    expect(text).not.toMatch(/₹99|₹499|₹1,399|\$/); // nothing from the website's price list
   });
 
   it("speak Hindi", async () => {

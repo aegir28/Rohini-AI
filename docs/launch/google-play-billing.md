@@ -4,15 +4,19 @@ Report packs in the **Android app** are bought with Google Play Billing. The **w
 Android build never calls or shows Razorpay. Everything here is **OFF by default**: until you switch it on in two places
 (the backend and the app build) the app shows the balance only, exactly as before.
 
-| Pack | Reports | Play product id | Website price (Razorpay) | Play price (you set it in Play Console) |
-| --- | --- | --- | --- | --- |
-| Single | 1 | `rohini_single` | INR 199 / USD 1.99 | INR 199 / USD 1.99 |
-| Family ("Most popular") | 5 | `rohini_family` | INR 799 / USD 7.99 | INR 799 / USD 7.99 |
-| Care | 20 | `rohini_care` | INR 2,499 / USD 24.99 | INR 2,499 / USD 24.99 |
+| Pack (id) | Reports | Play product id | Play price (you set it in Play Console, rupees) |
+| --- | --- | --- | --- |
+| Single (`pack_1`) | 1 | `rohini_single` | INR 99 |
+| Family, "Most popular" (`pack_3`) | 3 | `rohini_family` | INR 499 |
+| Care (`pack_10`) | 10 | `rohini_care` | INR 1,399 |
+
+Rupees only: in Play Console set these INR prices and release the app in India only (or set prices only for the countries you
+want). The first report is free. The database plans and this mapping are moved together by
+`supabase/ops/credit_packs_new_prices.sql`; apply it before you test purchases.
 
 The app shows the price text Google Play gives for the person's country. No price is written in the app.
 The product id -> pack mapping lives in one place: the database table `credit_settings`, column `play_products`
-(`{"pack_1":"rohini_single","pack_5":"rohini_family","pack_20":"rohini_care"}`), next to the packs.
+(`{"pack_1":"rohini_single","pack_3":"rohini_family","pack_10":"rohini_care"}` after the new-prices step), next to the packs.
 
 ## How a purchase works
 
@@ -49,11 +53,10 @@ Play Console -> your app **Rohini AI** -> **Monetize with Play** -> **Products**
 Do this three times:
 
 1. **Product ID** exactly `rohini_single` (then `rohini_family`, `rohini_care`). It cannot be changed later.
-2. **Name** "Single (1 report)", "Family (5 reports)", "Care (20 reports)". **Description**: "1 report" / "5 reports" / "20 reports".
+2. **Name** "Single (1 report)", "Family (3 reports)", "Care (10 reports)". **Description**: "1 report" / "3 reports" / "10 reports".
    Do not use the word "credits".
 3. Buy option -> **Purchase option** type **Buy**; leave **multi-quantity off** (the backend refuses quantity above 1).
-4. **Price**: set the default price for India (INR 199 / 799 / 2,499), then add the other countries or let Play convert, and
-   set USD 1.99 / 7.99 / 24.99 for the United States. Play shows each person their own country's price.
+4. **Price**: set the default price for India (INR 99 / 499 / 1,399). Rupees only: do not add other countries' prices.
 5. **Activate** each product.
 
 The app is a *consumable* flow: the backend consumes a purchase after crediting it, so the same product can be bought again.

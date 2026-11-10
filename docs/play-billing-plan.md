@@ -2,7 +2,7 @@
 
 > **Implemented, switched OFF by default.** The working design, product ids (`rohini_single`, `rohini_family`, `rohini_care`) and
 > the Play Console / Render steps are in `docs/launch/google-play-billing.md`. The text below is the original plan and its product
-> table is superseded.
+> table is superseded. Current plans: ₹99 / 1 report, ₹499 / 3, ₹1,399 / 10, rupees only (see `docs/credits.md`).
 
 Today the app build takes no payment. Credits show as **Included** or **Coming soon**; the website's Razorpay window is not
 in the app (`src/features/credits/payment-provider.ts` picks `noPurchase` there). Google Play's rules require that digital
@@ -16,7 +16,7 @@ REVIEW: confirm the current Play payments policy and any India-specific alternat
 | `credits_5` | 5 credits | |
 | `credits_20` | 20 credits | max per order today is 20 |
 
-Prices are set in Play Console per country [TO CONFIRM: the ₹ prices; the website sells Single ₹199, Family ₹799 and Care ₹2,499 (see docs/credits.md)]. Purchases are
+Prices are set in Play Console per country [Current plans, rupees only: ₹99, ₹499, ₹1,399 (see docs/credits.md)]. Purchases are
 **consumable**: after the backend adds credits the app calls `consume` so the person can buy the same product again.
 
 ## Adding it later (no screen changes)

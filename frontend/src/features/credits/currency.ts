@@ -6,6 +6,13 @@ import type { Lang } from "@/domain/case-report";
 /** The two currencies reports are sold in. Each plan has its own fixed price in each; nothing is converted by a rate. */
 export type Currency = "INR" | "USD";
 
+/**
+ * The currencies reports are sold in. Today: rupees only. With one entry the app always shows rupees and offers no
+ * "Change currency" link. (The database still stores a USD price for every plan, because its rules require one; it is
+ * never shown.) Add "USD" here, and nothing else in the app, to sell in dollars again.
+ */
+export const CURRENCIES: readonly Currency[] = ["INR"];
+
 const KEY = "jenny:currency";
 
 /** "₹2,499", "₹199", "$1.99", "$24.99". Amounts are in minor units (paise, cents). Zero is "₹0" / "$0". */
@@ -61,15 +68,20 @@ function saveCurrency(currency: Currency) {
   }
 }
 
-/** The currency shown: the person's saved choice, otherwise a guess. "Change currency" flips it and remembers it. */
-export function useCurrency(lang: Lang): [Currency, () => void] {
-  const [currency, setCurrency] = useState<Currency>(() => (typeof window === "undefined" ? "USD" : (readSavedCurrency() ?? guessCurrency(lang))));
+/**
+ * The currency shown. With one sold currency it is that one. With several: the person's saved choice, otherwise a guess,
+ * and "Change currency" flips it and remembers it.
+ */
+export function useCurrency(lang: Lang, sold: readonly Currency[] = CURRENCIES): [Currency, () => void] {
+  const only = sold.length === 1 ? sold[0] : null;
+  const [currency, setCurrency] = useState<Currency>(() => only ?? (typeof window === "undefined" ? "USD" : (readSavedCurrency() ?? guessCurrency(lang))));
   const change = useCallback(() => {
+    if (only) return;
     setCurrency((c) => {
       const next: Currency = c === "INR" ? "USD" : "INR";
       saveCurrency(next);
       return next;
     });
-  }, []);
+  }, [only]);
   return [currency, change];
 }

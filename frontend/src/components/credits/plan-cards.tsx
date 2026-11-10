@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { planWord, reportsText, tcr } from "@/i18n/credits-text";
 
 /** The plan that carries the "Most popular" badge. */
-export const POPULAR_PACK = "pack_5";
+export const POPULAR_PACK = "pack_3";
 
 interface PlanCardsProps {
   packs: CreditPack[];
