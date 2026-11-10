@@ -10,7 +10,7 @@
 -- Balances and old orders are not touched; orders already created keep their price and their old pack id.
 --
 -- Run as the database owner, ONLY after the owner says "apply prices". One transaction:
---   1. it refuses to run unless the live plans are one of the two KNOWN earlier states (so it never overwrites a deliberate change),
+--   1. it refuses to run unless the live plans are one of the three KNOWN earlier states A, B or C below (so it never overwrites a deliberate change),
 --   2. it sets the plans and the Play mapping, and
 --   3. it reads both back and raises an error (which rolls everything back) if anything differs.
 -- Undo: supabase/ops/credit_packs_new_prices.rollback.sql.
@@ -27,6 +27,10 @@ declare
   v_b constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":19900,"USD":199}},
                           {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":79900,"USD":799}},
                           {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":249900,"USD":2499}}]'::jsonb;
+  -- earlier state C: what the live project actually held on 2026-11-11 (1 / 5 / 20 reports at Rs 99 / 499 / 1,599)
+  v_c constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":99}},
+                          {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":599}},
+                          {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":1899}}]'::jsonb;
   v_new constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":119}},
                             {"id":"pack_3","credits":3,"label":"Family","prices":{"INR":49900,"USD":599}},
                             {"id":"pack_10","credits":10,"label":"Care","prices":{"INR":139900,"USD":1699}}]'::jsonb;
@@ -37,7 +41,7 @@ begin
     raise notice 'the new plans are already in place: nothing to do';
     return;
   end if;
-  if v_now is distinct from v_a and v_now is distinct from v_b then
+  if v_now is distinct from v_a and v_now is distinct from v_b and v_now is distinct from v_c then
     raise exception 'refusing to change plans: the live plans are not a known earlier state (%)', v_now;
   end if;
   perform public.credit_packs_set(v_new);

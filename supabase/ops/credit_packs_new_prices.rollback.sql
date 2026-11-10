@@ -1,4 +1,4 @@
--- Undo credit_packs_new_prices.sql: puts back the plans of 2026-11-05 (Single 1 / Family 5 / Care 20, Rs 199 / 799 / 2,499) and the
+-- Undo credit_packs_new_prices.sql: puts back the plans the live project held before it (Single 1 / Family 5 / Care 20, Rs 99 / 499 / 1,599) and the
 -- earlier Play mapping. Same guard and read-back. Run as the database owner. Balances and orders are not touched.
 begin;
 
@@ -7,9 +7,9 @@ declare
   v_new constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":119}},
                             {"id":"pack_3","credits":3,"label":"Family","prices":{"INR":49900,"USD":599}},
                             {"id":"pack_10","credits":10,"label":"Care","prices":{"INR":139900,"USD":1699}}]'::jsonb;
-  v_old constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":19900,"USD":199}},
-                            {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":79900,"USD":799}},
-                            {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":249900,"USD":2499}}]'::jsonb;
+  v_old constant jsonb := '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":99}},
+                            {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":599}},
+                            {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":1899}}]'::jsonb;
   v_old_play constant jsonb := '{"pack_1":"rohini_single","pack_5":"rohini_family","pack_20":"rohini_care"}'::jsonb;
 begin
   if public.credit_packs_get() = v_old then
