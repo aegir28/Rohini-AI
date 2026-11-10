@@ -1,21 +1,27 @@
 /**
- * "Tell me when a summary is ready". Kept in its own key (the text-size preference rewrites its whole object).
- * This stores the person's choice on this device only. Nothing is sent yet: the phone app has no push service and the
- * server has no notification sender, so the Settings row says so. Read this when that work lands.
+ * "Tell me when a summary is ready", saved per signed-in account on this phone (like the theme), so a second person who
+ * signs in on the same phone is never registered for notices they did not choose. The words are "on", "off", or nothing
+ * yet: nothing means the person has not been asked, and they are asked once, when they start their first review.
+ * Kept in its own key (the text-size preference rewrites its whole object).
  */
-export const NOTIFY_KEY = "rohini.notify-ready.v1";
+export type NotifyChoice = "on" | "off" | "unset";
+export const NOTIFY_KEY_PREFIX = "rohini.notify-ready.v2.";
+const keyOf = (user: string) => `${NOTIFY_KEY_PREFIX}${user.toLowerCase()}`;
 
-export function readNotify(): boolean {
+export function readNotify(user: string | null | undefined): NotifyChoice {
+  if (!user) return "unset";
   try {
-    return window.localStorage.getItem(NOTIFY_KEY) !== "off"; // on unless the person turned it off
+    const v = window.localStorage.getItem(keyOf(user));
+    return v === "on" || v === "off" ? v : "unset";
   } catch {
-    return true;
+    return "unset";
   }
 }
 
-export function saveNotify(on: boolean) {
+export function saveNotify(user: string | null | undefined, choice: "on" | "off") {
+  if (!user) return;
   try {
-    window.localStorage.setItem(NOTIFY_KEY, on ? "on" : "off");
+    window.localStorage.setItem(keyOf(user), choice);
   } catch {
     /* a preference only: it lasts for this page */
   }

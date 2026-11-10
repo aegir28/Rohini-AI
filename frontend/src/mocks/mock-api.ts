@@ -420,6 +420,14 @@ export const mockApi: AdvisorApi = {
     await delay();
   },
 
+  async registerPushDevice() {
+    await delay();
+  },
+
+  async unregisterPushDevice() {
+    await delay();
+  },
+
   async deleteCase(caseId) {
     await delay();
     const s = store();

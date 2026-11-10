@@ -9,7 +9,7 @@ import { caseTitle } from "@/components/case/case-row";
 import { useCases } from "@/features/case/hooks";
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
-import { useCurrentCaseId } from "@/lib/case-routes";
+import { caseHref, useCurrentCaseId } from "@/lib/case-routes";
 import dynamic from "next/dynamic";
 import { CreditsSheet } from "@/components/credits/credits-info-dialog";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -19,6 +19,7 @@ import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
 import { Onboarding } from "@/components/profile/onboarding";
 import { useSelfProfile } from "@/features/profile/hooks";
+import { refreshPush } from "@/features/push/push";
 import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
 import { t } from "@/i18n";
@@ -67,6 +68,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => setDrawer(false), [pathname]);
+
+  // Signed in on the phone app with notifications on: keep the server's copy of this phone's token current (silent).
+  const email = user?.email;
+  useEffect(() => {
+    if (status === "authed" && email) void refreshPush(email, lang);
+  }, [status, email, lang]);
+
+  // Tapping a "your summary is ready" notice opens that case. The shell hands over a case id (UUID only); the case page
+  // itself still checks it belongs to the signed-in account. Used once.
+  useEffect(() => {
+    if (status !== "authed") return;
+    const open = () => {
+      const w = window as unknown as { __rohiniOpenCaseId?: string };
+      const id = w.__rohiniOpenCaseId;
+      w.__rohiniOpenCaseId = undefined;
+      if (id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) router.push(caseHref(id));
+    };
+    open(); // the tap may have started the app before this screen was ready
+    window.addEventListener("rohini-open-case", open);
+    return () => window.removeEventListener("rohini-open-case", open);
+  }, [status, router]);
 
   // First sign-in, or an account whose own age and sex are still missing: the one "about you" screen, in place. It never
   // shows again once saved, and a failed read of the profile never locks anyone out.

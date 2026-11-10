@@ -22,7 +22,8 @@ import { useUiLang } from "@/features/family/language";
 import { useSelfProfile } from "@/features/profile/hooks";
 import { Avatar } from "@/components/layout/avatar";
 import { Switch } from "@/components/ui/switch";
-import { readNotify, saveNotify } from "@/features/settings/notify";
+import { readNotify } from "@/features/settings/notify";
+import { disablePush, enablePush, forgetThisPhone, pushSupported, type EnableResult } from "@/features/push/push";
 import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/preferences";
 import { readDefaultLanguage, REPORT_LANGUAGES, saveDefaultLanguage } from "@/features/settings/report-language";
 import { PUBLIC_PAGES } from "@/content/public-pages";
@@ -90,10 +91,30 @@ export default function ProfilePage() {
   const [size, setSize] = useState<TextSize>("normal");
   // Read the stored preference after mount to avoid a hydration mismatch.
   useEffect(() => setSize(readTextSize()), []);
-  const [notify, setNotify] = useState(true);
-  useEffect(() => setNotify(readNotify()), []);
+  const [notify, setNotify] = useState(false);
+  const [notifySupported, setNotifySupported] = useState(false);
+  const [notifyProblem, setNotifyProblem] = useState<Exclude<EnableResult, "ok"> | null>(null);
+  const account = user?.email ?? null;
+  useEffect(() => {
+    setNotifySupported(pushSupported());
+    setNotify(readNotify(account) === "on");
+  }, [account]);
+  const changeNotify = async (on: boolean) => {
+    if (!account) return;
+    setNotifyProblem(null);
+    if (!on) {
+      setNotify(false);
+      await disablePush(account);
+      return;
+    }
+    const result = await enablePush(account, lang);
+    setNotify(result === "ok");
+    if (result !== "ok") setNotifyProblem(result);
+  };
 
-  const leave = () => {
+  const leave = async () => {
+    // This phone must stop getting this person's notices before the session ends (the sign-in is still valid here).
+    await forgetThisPhone();
     signOut();
     router.push("/");
   };
@@ -134,13 +155,20 @@ export default function ProfilePage() {
           <ThemeSwitch />
         </li>
         <Row label={ta("set.textSize", {}, lang)} value={SIZES.find((s) => s.value === size)?.label} onClick={() => setPanel("size")} />
-        <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-2" data-testid="notify-row">
-          <span className="min-w-0 flex-1">
-            <span className="block font-medium">{ta("set.notify", {}, lang)}</span>
-            <span id="notify-note" className="block text-sm text-muted-foreground">{ta("set.notifyNote", {}, lang)}</span>
-          </span>
-          <Switch checked={notify} onCheckedChange={(on) => { setNotify(on); saveNotify(on); }} label={ta("set.notify", {}, lang)} describedBy="notify-note" />
-        </li>
+        {notifySupported && (
+          <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-2" data-testid="notify-row">
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{ta("set.notify", {}, lang)}</span>
+              <span id="notify-note" className="block text-sm text-muted-foreground">{ta("set.notifyNote", {}, lang)}</span>
+              {notifyProblem && (
+                <span role="alert" className="mt-1 block text-sm font-medium text-destructive">
+                  {ta(notifyProblem === "denied" ? "set.notifyDenied" : notifyProblem === "unavailable" ? "set.notifyUnavailable" : "set.notifyError", {}, lang)}
+                </span>
+              )}
+            </span>
+            <Switch checked={notify} onCheckedChange={(on) => void changeNotify(on)} label={ta("set.notify", {}, lang)} describedBy="notify-note" />
+          </li>
+        )}
         <Row label={ta("set.credits", {}, lang)} value={credits.data ? creditsLabel(credits.data.balance, lang) : undefined} onClick={() => openBuyCredits()} />
         <Row label={ta("set.legal", {}, lang)} onClick={() => setPanel("legal")} />
         <Row label={ta("set.signOut", {}, lang)} onClick={leave} />
