@@ -24,6 +24,10 @@ WARNING_CODES = frozenset({"limitations_missing"})
 class Violation:
     code: str
     ref: str = ""
+    # A fix specific to this violation, built from the case's own record (never from the rejected
+    # answer) and sent back to the model with the re-ask. Never logged: logs carry only the code
+    # and the id-shaped ref.
+    hint: str = ""
 
     @property
     def is_error(self) -> bool:
@@ -131,7 +135,8 @@ def correction_note(violations: Sequence[Violation]) -> str:
     lines = []
     for v in violations[:20]:
         ref = f" ({v.ref})" if v.ref and _ID_SHAPE.fullmatch(v.ref) else ""
-        lines.append(f"- {v.code}{ref}: {_CORRECTIONS.get(v.code, 'fix this rule')}")
+        hint = f". {v.hint}" if v.hint else ""
+        lines.append(f"- {v.code}{ref}: {_CORRECTIONS.get(v.code, 'fix this rule')}{hint}")
     return (
         "Your previous answer was rejected by an automatic check. Answer again, for the same perspective and "
         "the same case, using ONLY the allowed ids above. Do not change your role. Problems found:\n"

@@ -163,10 +163,12 @@ def _norm(text: str) -> str:
     return re.sub(r"(\d)\s+([a-zµ%])", r"\1\2", text)
 
 
-def conflicts_with_record(
+def conflict_details(
     review: MedicationReview, case: CaseV1, facts: Iterable[NormalizedFact]
-) -> list[str]:
-    """Ids of the review's medicines whose purpose / dose / frequency / duration contradict the record.
+) -> dict[str, list[str]]:
+    """For each of the review's medicines whose purpose / dose / frequency / duration contradict the record, one fix
+    per contradicting field, worded from the RECORD (never from the model's answer): what the record states, and
+    which status to use. Empty when nothing contradicts.
 
     The record is the case's Medication entries plus the text and quote of the facts the entry cites. A claim is
     grounded when:
@@ -179,24 +181,41 @@ def conflicts_with_record(
     records: dict[str, list[Medication]] = {}
     for m in case.medications:
         records.setdefault(m.fact_ref, []).append(m)
-    out: list[str] = []
+    out: dict[str, list[str]] = {}
     for medicine in review.medicines:
         meds = [m for ref in medicine.fact_refs for m in records.get(ref, [])]
         cited = [by_fact[ref] for ref in medicine.fact_refs if ref in by_fact]
         if not meds and not cited:
             continue
         texts = [_norm(t) for f in cited for t in (f.label, f.snippet)]
-        bad = False
+        fixes: list[str] = []
         for field in _RECORD_FIELD:
             claim: DocumentedValue = getattr(medicine, field)
-            recorded = {_norm(v) for v in _recorded(field, meds)}
+            shown = _recorded(field, meds)
+            recorded = {_norm(v) for v in shown}
+            stated = "; ".join(f'"{v}"' for v in shown)
             if claim.status == "documented":
                 value = _norm(claim.value or "")
-                bad |= not (value in recorded or any(value in t for t in texts))
+                if not (value in recorded or any(value in t for t in texts)):
+                    fixes.append(
+                        f"{field}: the record states {stated}; copy it exactly"
+                        if shown
+                        else f"{field}: the record does not state it; use status not_documented"
+                    )
             elif claim.status == "not_documented":
-                bad |= bool(recorded)
-            else:  # unclear
-                bad |= len(recorded) == 1
-        if bad:
-            out.append(medicine.id)
+                if shown:
+                    fixes.append(
+                        f"{field}: the record states {stated}; use status documented with that value"
+                    )
+            elif len(recorded) == 1:  # unclear, but the record gives one single value
+                fixes.append(f"{field}: the record gives one value, {stated}; use status documented with it")
+        if fixes:
+            out[medicine.id] = fixes
     return out
+
+
+def conflicts_with_record(
+    review: MedicationReview, case: CaseV1, facts: Iterable[NormalizedFact]
+) -> list[str]:
+    """Ids of the review's medicines whose purpose / dose / frequency / duration contradict the record."""
+    return list(conflict_details(review, case, facts))

@@ -13,7 +13,7 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Collection, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal, cast
@@ -197,6 +197,29 @@ def _lint_summary(found: list[tuple[str, Any]]) -> str:
     if len(found) > _MAX_LOGGED_VIOLATIONS:
         parts.append(f"+{len(found) - _MAX_LOGGED_VIOLATIONS}_more")
     return ",".join(parts)
+
+
+def _with_medication_hint(violation: Violation, case: CaseV1) -> Violation:
+    """A medication-review violation with the fix spelled out from the case's own medication record: which fact is
+    the medicine that was left out, or which facts are the medications a medicine entry may cite."""
+    if violation.code == "medication_not_reviewed":
+        for m in case.medications:
+            if m.fact_ref == violation.ref:
+                dose = f" {m.dose}" if m.dose else ""
+                return Violation(
+                    violation.code,
+                    violation.ref,
+                    f'it is "{m.name}{dose}"; add a medicines entry for it that cites {m.fact_ref} in fact_refs',
+                )
+    if violation.code == "medicine_fact_not_a_medication":
+        listed = "; ".join(f"{m.fact_ref} = {m.name}" for m in case.medications[:12])
+        if listed:
+            return Violation(
+                violation.code,
+                violation.ref,
+                f"only these facts are medications, so cite one of them in fact_refs: {listed}",
+            )
+    return violation
 
 
 def _violation_summary(violations: list[Violation]) -> str:
@@ -1868,7 +1891,7 @@ class OrchestrationService:
             medication_violations: list[Violation] = []
             if is_medication:
                 review_obj, medication_violations = self._check_medication_review(
-                    out.medication_review, ctx.case, ctx.facts
+                    out.medication_review, ctx.case, ctx.facts, {r.id for r in references}
                 )
             # The safety lint is part of the same bounded re-ask as every other check (it used to end the specialist
             # at once, which is how a whole perspective such as Anesthesiology could be lost to one over-certain
@@ -1919,19 +1942,27 @@ class OrchestrationService:
 
     @staticmethod
     def _check_medication_review(
-        raw: dict[str, Any] | None, case: CaseV1, facts: Sequence[NormalizedFact] = ()
+        raw: dict[str, Any] | None,
+        case: CaseV1,
+        facts: Sequence[NormalizedFact] = (),
+        source_ids: Collection[str] = (),
     ) -> tuple[MedicationReview | None, list[Violation]]:
         """The medication review, judged by the strict contract after the allowed shape repairs (see
-        medication_shape). Fixed codes only, so a failure can be sent back to the model as a correction."""
+        medication_shape). `source_ids` are the registered sources this specialist was given: a concern whose basis is
+        an external reference may cite those and no others. Fixed codes plus a hint built from the case's own record,
+        so a failure can be sent back to the model as a specific correction."""
         try:
             review = MedicationReview.model_validate(normalize_medication_review(raw, case) or {})
         except ValidationError:
             return None, [Violation("medication_review_invalid")]
-        found = errors(validate_medication_review(review, case, set()))
+        found = [
+            _with_medication_hint(v, case)
+            for v in errors(validate_medication_review(review, case, set(source_ids)))
+        ]
         # What the review says about each medicine must match what the record says (never silently accepted).
         found += [
-            Violation("medication_conflicts_record", medicine_id)
-            for medicine_id in medication_shape.conflicts_with_record(review, case, facts)
+            Violation("medication_conflicts_record", medicine_id, "; ".join(fixes))
+            for medicine_id, fixes in medication_shape.conflict_details(review, case, facts).items()
         ]
         return (None, found) if found else (review, [])
 
