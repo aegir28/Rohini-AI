@@ -5,7 +5,7 @@ const api = vi.hoisted(() => ({ registerPushDevice: vi.fn(), unregisterPushDevic
 vi.mock("@/lib/api", () => ({ api }));
 
 import { nativePush } from "@/features/push/native-push-bridge";
-import { disablePush, enablePush, forgetThisPhone, offerPushAfterFirstReview, refreshPush } from "@/features/push/push";
+import { disablePush, enablePush, forgetThisPhone, offerPushAfterFirstReview, pushSupported, refreshPush } from "@/features/push/push";
 import { readNotify, saveNotify } from "@/features/settings/notify";
 
 type Answer = Record<string, unknown> | undefined;
@@ -26,10 +26,12 @@ function shell(answers: Partial<Record<"enable" | "token" | "disable", Answer>>)
 }
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_PUSH", "1");
   api.registerPushDevice.mockReset().mockResolvedValue(undefined);
   api.unregisterPushDevice.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => {
+  vi.unstubAllEnvs();
   delete (window as unknown as { RohiniPush?: unknown }).RohiniPush;
   window.localStorage.clear();
   vi.useRealTimers();
@@ -147,5 +149,23 @@ describe("at app start and at the first review", () => {
     await offerPushAfterFirstReview(USER, "en");
     await refreshPush(USER, "en");
     expect(api.registerPushDevice).not.toHaveBeenCalled();
+  });
+});
+
+describe("when push is not built in (the default)", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_PUSH", ""));
+
+  it("shows no switch, asks nothing, and calls the server never", async () => {
+    const asked = shell({ enable: { status: "ok", token: "tok-1" }, token: { status: "ok", token: "tok-1" }, disable: { status: "ok" } });
+    expect(pushSupported()).toBe(false);
+    expect(await enablePush(USER, "en")).toBe("unavailable");
+    await offerPushAfterFirstReview(USER, "en");
+    saveNotify(USER, "on");
+    await refreshPush(USER, "en");
+    await forgetThisPhone();
+    await disablePush(USER);
+    expect(asked).toEqual([]); // the phone shell was never asked, so no permission dialog
+    expect(api.registerPushDevice).not.toHaveBeenCalled();
+    expect(api.unregisterPushDevice).not.toHaveBeenCalled();
   });
 });
