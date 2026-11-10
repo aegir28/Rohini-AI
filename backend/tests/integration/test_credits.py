@@ -33,9 +33,9 @@ WEBHOOK_SECRET = SecretStr("test-webhook-secret-0123456789")
 HOOK = "/api/v1/payments/razorpay/webhook"
 # The packs the migrations install (the final prices): id -> (reports, {currency: price in minor units})
 PACKS = {
-    "pack_1": (1, {"INR": 19900, "USD": 199}),
-    "pack_5": (5, {"INR": 79900, "USD": 799}),
-    "pack_20": (20, {"INR": 249900, "USD": 2499}),
+    "pack_1": (1, {"INR": 9900, "USD": 199}),
+    "pack_5": (5, {"INR": 49900, "USD": 799}),
+    "pack_20": (20, {"INR": 159900, "USD": 2499}),
 }
 CODE_LIKE = re.compile(r"[A-Z]{2,}_[A-Z_]{2,}|\b[A-Z]{2}\d{3}\b|rzp_|order_|pay_|Traceback|SQL")
 
@@ -265,13 +265,13 @@ async def test_a_paid_order_adds_credits_once_whichever_notice_arrives_first(
 ) -> None:
     user = await make_user()
     order = await shop.order(user, "pack_5")
-    assert order["amount_minor"] == 79900 and order["quantity"] == 5 and order["key_id"] == "rzp_test_abcdef"
+    assert order["amount_minor"] == 49900 and order["quantity"] == 5 and order["key_id"] == "rzp_test_abcdef"
     payment = shop.capture(order)
-    hook = await shop.hook("payment.captured", order["order_id"], payment, 79900, event_id="evt_cap_1")
+    hook = await shop.hook("payment.captured", order["order_id"], payment, 49900, event_id="evt_cap_1")
     assert hook.status_code == 200 and await shop.balance(user) == 1 + 5
     again = await shop.confirm(user, order, payment)
     assert again.status_code == 200 and again.json() == {"balance": 6, "added": 0}
-    hook2 = await shop.hook("payment.captured", order["order_id"], payment, 79900, event_id="evt_cap_1")
+    hook2 = await shop.hook("payment.captured", order["order_id"], payment, 49900, event_id="evt_cap_1")
     assert hook2.status_code == 200 and await shop.balance(user) == 6
     purchases = await admin(
         "select count(*) as n from public.credit_ledger where owner_user_id = :o and reason = 'purchase'",
@@ -313,11 +313,11 @@ async def test_the_browser_alone_can_never_add_credits_the_payment_must_be_captu
     nothing = await shop.confirm(user, order, payment)
     assert nothing.status_code == 400 and await shop.balance(user) == 1
     # authorized but not captured yet: still nothing
-    shop.razorpay.payments[payment] = PaymentInfo("authorized", 79900, "INR", order["order_id"])
+    shop.razorpay.payments[payment] = PaymentInfo("authorized", 49900, "INR", order["order_id"])
     waiting = await shop.confirm(user, order, payment)
     assert waiting.status_code == 400 and await shop.balance(user) == 1
     # a captured payment for ANOTHER order cannot be used for this one
-    shop.razorpay.payments[payment] = PaymentInfo("captured", 79900, "INR", "order_SOMEONEELSE")
+    shop.razorpay.payments[payment] = PaymentInfo("captured", 49900, "INR", "order_SOMEONEELSE")
     wrong = await shop.confirm(user, order, payment)
     assert wrong.status_code == 400 and await shop.balance(user) == 1
     # captured for a smaller amount: refused
@@ -325,7 +325,7 @@ async def test_the_browser_alone_can_never_add_credits_the_payment_must_be_captu
     small = await shop.confirm(user, order, payment)
     assert small.status_code == 400 and await shop.balance(user) == 1
     # once Razorpay says captured for the right amount, it counts
-    shop.razorpay.payments[payment] = PaymentInfo("captured", 79900, "INR", order["order_id"])
+    shop.razorpay.payments[payment] = PaymentInfo("captured", 49900, "INR", order["order_id"])
     ok = await shop.confirm(user, order, payment)
     assert ok.status_code == 200 and ok.json() == {"balance": 6, "added": 5}
 
@@ -362,11 +362,11 @@ async def test_a_failed_or_cancelled_payment_adds_nothing_and_is_recorded(
     user = await make_user()
     order = await shop.order(user)
     failed = await shop.hook(
-        "payment.failed", order["order_id"], "pay_FAILED000001", 79900, event_id="evt_fail_1"
+        "payment.failed", order["order_id"], "pay_FAILED000001", 49900, event_id="evt_fail_1"
     )
     assert failed.status_code == 200
     again = await shop.hook(
-        "payment.failed", order["order_id"], "pay_FAILED000001", 79900, event_id="evt_fail_1"
+        "payment.failed", order["order_id"], "pay_FAILED000001", 49900, event_id="evt_fail_1"
     )
     assert again.status_code == 200
     assert await shop.balance(user) == 1
@@ -391,13 +391,13 @@ async def test_a_refund_takes_the_credits_back_once_and_a_purchase_pays_off_the_
     for _ in range(6):
         await shop.ledger.spend(user.user_id, uuid.uuid4(), 1)
     assert await shop.raw_balance(user) == 0
-    refund = ("rfnd_" + uuid.uuid4().hex[:12], 79900)
+    refund = ("rfnd_" + uuid.uuid4().hex[:12], 49900)
     first = await shop.hook(
-        "refund.processed", order["order_id"], payment, 79900, refund=refund, event_id="evt_ref_1"
+        "refund.processed", order["order_id"], payment, 49900, refund=refund, event_id="evt_ref_1"
     )
     assert first.status_code == 200
     again = await shop.hook(
-        "refund.processed", order["order_id"], payment, 79900, refund=refund, event_id="evt_ref_1b"
+        "refund.processed", order["order_id"], payment, 49900, refund=refund, event_id="evt_ref_1b"
     )
     assert again.status_code == 200
     assert await shop.raw_balance(user) == -5  # a debt, taken once
@@ -425,7 +425,7 @@ async def test_partial_refunds_add_up_and_never_exceed_the_order(shop: Shop, mak
         ("rE", 50, 1),
     ]:
         refund = (f"rfnd_{uuid.uuid4().hex[:8]}{refund_id}", amount)
-        done = await shop.hook("refund.processed", order["order_id"], payment, 79900, refund=refund)
+        done = await shop.hook("refund.processed", order["order_id"], payment, 49900, refund=refund)
         assert done.status_code == 200
         assert await shop.raw_balance(user) == expected, refund_id
 
@@ -436,7 +436,7 @@ async def test_a_refund_for_an_unknown_or_unpaid_order_changes_nothing(
     user = await make_user()
     unpaid = await shop.order(user, "pack_1")  # created, never paid
     r1 = await shop.hook(
-        "refund.processed", unpaid["order_id"], "pay_X0000000001", 19900, refund=("rfnd_unpaid01", 19900)
+        "refund.processed", unpaid["order_id"], "pay_X0000000001", 9900, refund=("rfnd_unpaid01", 9900)
     )
     r2 = await shop.hook(
         "refund.processed", "order_DOESNOTEXIST", "pay_X0000000002", 100, refund=("rfnd_unknown01", 100)
@@ -460,7 +460,7 @@ async def test_the_buy_switch_stops_new_orders_but_not_payments_already_made(
     assert off.status_code == 503 and off.json()["error"]["code"] == "PAYMENTS_UNAVAILABLE"
     assert not CODE_LIKE.search(off.json()["error"]["message"])
     # the payment made before the switch still counts, by notice or by confirmation
-    done = await shop.hook("payment.captured", order["order_id"], payment, 79900)
+    done = await shop.hook("payment.captured", order["order_id"], payment, 49900)
     assert done.status_code == 200 and await shop.balance(user) == 6
     again = await shop.confirm(user, order, payment)
     assert again.status_code == 200 and again.json() == {"balance": 6, "added": 0}
@@ -553,9 +553,9 @@ async def test_the_same_refund_arriving_at_once_is_taken_back_once(shop: Shop, m
 
     user = await make_user()
     order, payment = await shop.pay(user, "pack_5")
-    refund = ("rfnd_" + uuid.uuid4().hex[:12], 79900)
+    refund = ("rfnd_" + uuid.uuid4().hex[:12], 49900)
     results = await asyncio.gather(
-        *(shop.hook("refund.processed", order["order_id"], payment, 79900, refund=refund) for _ in range(5))
+        *(shop.hook("refund.processed", order["order_id"], payment, 49900, refund=refund) for _ in range(5))
     )
     assert all(r.status_code == 200 for r in results)
     assert await shop.raw_balance(user) == 1  # 6 - 5, once
@@ -614,8 +614,8 @@ async def test_a_person_in_debt_cannot_start_an_analysis_until_a_purchase_clears
     case_id = (await insert_case(database, user, with_document=True))["case"]
     order, payment = await shop.pay(user, "pack_1")  # 1 + 1 = 2
     await shop.ledger.spend(user.user_id, uuid.uuid4(), 2)  # spent
-    refund = ("rfnd_" + uuid.uuid4().hex[:12], 19900)
-    await shop.hook("refund.processed", order["order_id"], payment, 19900, refund=refund)
+    refund = ("rfnd_" + uuid.uuid4().hex[:12], 9900)
+    await shop.hook("refund.processed", order["order_id"], payment, 9900, refund=refund)
     assert await shop.raw_balance(user) == -1
     with pytest.raises(AppError) as blocked:
         await starter.start(user, case_id, "debt-key-0001")
@@ -650,7 +650,7 @@ async def test_a_payment_in_the_wrong_currency_or_amount_adds_nothing(
 ) -> None:
     user = await make_user()
     order = await shop.order(user, "pack_5", "USD")  # $24.99
-    for amount, currency in ((799, "INR"), (79900, "USD"), (79900, "INR"), (100, "USD")):
+    for amount, currency in ((799, "INR"), (49900, "USD"), (49900, "INR"), (100, "USD")):
         hook = await shop.hook(
             "payment.captured", order["order_id"], "pay_MIX0000001", amount, currency=currency
         )
@@ -736,6 +736,6 @@ async def test_the_database_refuses_an_order_whose_amount_is_not_the_packs_price
     with pytest.raises(AppError) as refused:
         await shop.ledger.create_pack_order(user.user_id, "order_cheat0000001", cheat, "INR")
     assert refused.value.status_code == 422
-    more = Pack("pack_5", 50, "Family", {"INR": 79900, "USD": 799})  # more reports than the pack gives
+    more = Pack("pack_5", 50, "Family", {"INR": 49900, "USD": 799})  # more reports than the pack gives
     with pytest.raises(AppError):
         await shop.ledger.create_pack_order(user.user_id, "order_cheat0000002", more, "INR")

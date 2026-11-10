@@ -8,7 +8,7 @@ person sees that their case is saved. The website sells plans through Razorpay; 
 Razorpay must not be added to the app. Do these, in order. Full design: `docs/play-billing-plan.md`.
 
 - [ ] Confirm the current Google Play payments policy and any India-specific alternative-billing option (owner + counsel).
-- [ ] Decide the Play prices per country (the website's final prices are INR 199 / 799 / 2,499 and USD 1.99 / 7.99 / 24.99).
+- [ ] Decide the Play prices per country (the website's final prices are INR 99 / 499 / 1,599 and USD 1.99 / 7.99 / 24.99).
 - [ ] Create three consumable in-app products in Play Console (suggested ids `reports_1`, `reports_5`, `reports_20`).
 - [ ] Add a Capacitor plugin around Play Billing Library 7+ and `google-play-provider.ts` (`PaymentProvider`, `canPurchase: true`).
 - [ ] Backend: `POST /credits/play/confirm`, verify the purchase token with the Google Play Developer API using a service account

@@ -8,11 +8,11 @@ do $$ begin execute format('grant app_system, app_backend to %I', current_user);
 
 -- ── a database built from the migrations holds the final prices ─────────────────────────────────────────────────────────
 select is(public.credit_packs_get(),
-  '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":19900,"USD":199}},
-    {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":79900,"USD":799}},
-    {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":249900,"USD":2499}}]'::jsonb,
-  'Single 19900 / 199, Family 79900 / 799, Care 249900 / 2499 (paise / cents), same ids, reports and labels');
-select is((select (pg_get_expr(d.adbin, d.adrelid)) like '%249900%' and (pg_get_expr(d.adbin, d.adrelid)) not like '%149900%'
+  '[{"id":"pack_1","credits":1,"label":"Single","prices":{"INR":9900,"USD":199}},
+    {"id":"pack_5","credits":5,"label":"Family","prices":{"INR":49900,"USD":799}},
+    {"id":"pack_20","credits":20,"label":"Care","prices":{"INR":159900,"USD":2499}}]'::jsonb,
+  'Single 9900 / 199, Family 49900 / 799, Care 159900 / 2499 (paise / cents; migration 20261110000001), same ids, reports and labels');
+select is((select (pg_get_expr(d.adbin, d.adrelid)) like '%159900%' and (pg_get_expr(d.adbin, d.adrelid)) not like '%149900%'
              from pg_attrdef d join pg_attribute a on a.attrelid = d.adrelid and a.attnum = d.adnum
             where d.adrelid = 'public.credit_settings'::regclass and a.attname = 'packs'), true, 'the column default is the final prices');
 

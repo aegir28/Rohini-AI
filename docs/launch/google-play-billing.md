@@ -6,9 +6,9 @@ Android build never calls or shows Razorpay. Everything here is **OFF by default
 
 | Pack | Reports | Play product id | Website price (Razorpay) | Play price (you set it in Play Console) |
 | --- | --- | --- | --- | --- |
-| Single | 1 | `rohini_single` | INR 199 / USD 1.99 | INR 199 / USD 1.99 |
-| Family ("Most popular") | 5 | `rohini_family` | INR 799 / USD 7.99 | INR 799 / USD 7.99 |
-| Care | 20 | `rohini_care` | INR 2,499 / USD 24.99 | INR 2,499 / USD 24.99 |
+| Single | 1 | `rohini_single` | INR 99 / USD 1.99 | INR 99 / USD 1.99 |
+| Family ("Most popular") | 5 | `rohini_family` | INR 499 / USD 7.99 | INR 499 / USD 7.99 |
+| Care | 20 | `rohini_care` | INR 1,599 / USD 24.99 | INR 1,599 / USD 24.99 |
 
 The app shows the price text Google Play gives for the person's country. No price is written in the app.
 The product id -> pack mapping lives in one place: the database table `credit_settings`, column `play_products`
@@ -52,7 +52,7 @@ Do this three times:
 2. **Name** "Single (1 report)", "Family (5 reports)", "Care (20 reports)". **Description**: "1 report" / "5 reports" / "20 reports".
    Do not use the word "credits".
 3. Buy option -> **Purchase option** type **Buy**; leave **multi-quantity off** (the backend refuses quantity above 1).
-4. **Price**: set the default price for India (INR 199 / 799 / 2,499), then add the other countries or let Play convert, and
+4. **Price**: set the default price for India (INR 99 / 499 / 1,599), then add the other countries or let Play convert, and
    set USD 1.99 / 7.99 / 24.99 for the United States. Play shows each person their own country's price.
 5. **Activate** each product.
 

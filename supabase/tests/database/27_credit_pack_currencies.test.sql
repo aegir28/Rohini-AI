@@ -32,9 +32,9 @@ select is(jsonb_array_length(public.credit_packs_get()), 3, 'three packs are on 
 select is((select string_agg((e ->> 'id') || ':' || (e ->> 'credits') || ':' || (e ->> 'label'), ',' order by (e ->> 'credits')::int)
              from jsonb_array_elements(public.credit_packs_get()) e),
           'pack_1:1:Single,pack_5:5:Family,pack_20:20:Care', 'Single 1, Family 5, Care 20 reports');
-select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_1'), 19900, 'Single is 19900 paise');
-select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_5'), 79900, 'Family is 79900 paise');
-select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_20'), 249900, 'Care is 249900 paise');
+select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_1'), 9900, 'Single is 9900 paise');
+select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_5'), 49900, 'Family is 49900 paise');
+select is((select (e -> 'prices' ->> 'INR')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_20'), 159900, 'Care is 159900 paise');
 select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_1'), 199, 'Single is 199 cents');
 select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_5'), 799, 'Family is 799 cents');
 select is((select (e -> 'prices' ->> 'USD')::int from jsonb_array_elements(public.credit_packs_get()) e where e ->> 'id' = 'pack_20'), 2499, 'Care is 2499 cents');
@@ -61,7 +61,7 @@ select is(jsonb_array_length(public.credit_packs_get()), 3, 'the refusals change
 select throws_ok($$insert into public.credit_orders (owner_user_id, provider_order_id, quantity, amount_paise, currency) values ('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000000', 1, 199, 'EUR')$$, '23514', null, 'an order cannot be in a third currency');
 
 -- ── orders are priced from the packs ────────────────────────────────────────────────────────────
-select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000001', 'pack_5', 'INR', 5, 79900) is not null, 'an INR order at the pack price is created');
+select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000001', 'pack_5', 'INR', 5, 49900) is not null, 'an INR order at the pack price is created');
 select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000002', 'pack_5', 'USD', 5, 799) is not null, 'a USD order at the pack price is created');
 select is((select currency || ':' || amount_paise from public.credit_orders where provider_order_id = 'order_pq0000002'), 'USD:799', 'and records its currency and amount');
 select throws_ok($$select public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000003', 'pack_5', 'USD', 5, 79900)$$, 'CR005', 'pack_price_mismatch', 'an INR amount cannot be used for a USD order');
@@ -96,7 +96,7 @@ select throws_ok($$select public.credits_apply('c6c6c6c6-0000-4000-8000-00000000
 select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000010', 'pack_1', 'USD', 1, 199) is not null, 'a Single report is ordered in USD');
 select * from public.credit_order_mark_paid_checked('order_pq0000010', 'pay_pq0000010', 199, 'USD');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), -2, 'a purchase pays the debt first (-3 + 1)');
-select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000011', 'pack_5', 'INR', 5, 79900) is not null, 'a Family pack is ordered in INR');
+select ok(public.credit_order_create_priced('c6c6c6c6-0000-4000-8000-000000000001', 'order_pq0000011', 'pack_5', 'INR', 5, 49900) is not null, 'a Family pack is ordered in INR');
 select * from public.credit_order_mark_paid_checked('order_pq0000011', 'pay_pq0000011', 79900, 'INR');
 select is(public.credits_balance('c6c6c6c6-0000-4000-8000-000000000001'), 3, 'and clears it (-2 + 5)');
 select is(public.credits_apply('c6c6c6c6-0000-4000-8000-000000000001', -1, 'analysis', 'run:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'), 2, 'spending works again');
