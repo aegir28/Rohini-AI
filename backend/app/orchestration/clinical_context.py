@@ -9,8 +9,9 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.core.yamlfast import safe_load
 
 REGISTRY_PATH = Path(__file__).resolve().parents[3] / "registry" / "clinical_context.yaml"
 
@@ -48,7 +49,7 @@ class ClinicalContext(BaseModel):
 
 @lru_cache(maxsize=1)
 def load(path: Path = REGISTRY_PATH) -> ClinicalContext:
-    ctx = ClinicalContext.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    ctx = ClinicalContext.model_validate(safe_load(path.read_text(encoding="utf-8")))
     for key, tests in ctx.monitoring.items():
         unknown = [t for t in tests if t not in ctx.tests]
         if unknown or not (

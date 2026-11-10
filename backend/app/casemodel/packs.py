@@ -11,6 +11,8 @@ from typing import Annotated, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from app.core.yamlfast import safe_load
+
 PACK_DIR = Path(__file__).resolve().parents[3] / "registry" / "rulepacks"
 
 
@@ -90,7 +92,7 @@ def load_packs(directory: Path = PACK_DIR) -> tuple[RulePack, ...]:
     packs: list[RulePack] = []
     for path in sorted(directory.glob("*.yaml")):
         try:
-            packs.append(RulePack.model_validate(yaml.safe_load(path.read_text(encoding="utf-8"))))
+            packs.append(RulePack.model_validate(safe_load(path.read_text(encoding="utf-8"))))
         except (OSError, yaml.YAMLError, ValidationError) as exc:
             raise PackError("rulepack_invalid") from exc
     ids = [p.id for p in packs]

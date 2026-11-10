@@ -21,6 +21,8 @@ from typing import Annotated, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 
+from app.core.yamlfast import safe_load
+
 MAX_NODES = 14
 NodeId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,39}$")]
 NodeType = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")]
@@ -89,7 +91,7 @@ class WorkflowDefinition(BaseModel):
 
 def load_definition(path: Path) -> WorkflowDefinition:
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = safe_load(path.read_text(encoding="utf-8"))
         return WorkflowDefinition.model_validate(raw)
     except (OSError, yaml.YAMLError) as exc:
         raise DefinitionError(f"{path.name}: could not be read ({type(exc).__name__})") from None

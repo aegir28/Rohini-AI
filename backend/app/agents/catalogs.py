@@ -15,6 +15,7 @@ from typing import Literal
 import yaml
 from pydantic import ValidationError
 
+from app.core.yamlfast import safe_load
 from app.schemas.common import NonEmpty, WireModel
 
 REGISTRY_DIR = Path(__file__).resolve().parents[3] / "registry"
@@ -47,8 +48,8 @@ class Catalogs:
     @classmethod
     def from_files(cls, tools: Path = TOOLS_FILE, scopes: Path = SCOPES_FILE) -> "Catalogs":
         try:
-            raw_tools = yaml.safe_load(tools.read_text(encoding="utf-8"))
-            raw_scopes = yaml.safe_load(scopes.read_text(encoding="utf-8"))
+            raw_tools = safe_load(tools.read_text(encoding="utf-8"))
+            raw_scopes = safe_load(scopes.read_text(encoding="utf-8"))
             if raw_tools["version"] != 1 or raw_scopes["version"] != 1:
                 raise CatalogError("catalog_invalid")
             return cls(

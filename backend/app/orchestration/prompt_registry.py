@@ -13,9 +13,9 @@ import sys
 from pathlib import Path
 from typing import Annotated, Literal
 
-import yaml
 from pydantic import ConfigDict, Field, StringConstraints
 
+from app.core.yamlfast import safe_load
 from app.schemas.common import WireModel
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -47,7 +47,7 @@ class PromptRegistry(WireModel):
 
 
 def load_registry(path: Path = REGISTRY_PATH) -> PromptRegistry:
-    return PromptRegistry.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    return PromptRegistry.model_validate(safe_load(path.read_text(encoding="utf-8")))
 
 
 def fingerprint(entry: PromptEntry, root: Path = ROOT) -> str:

@@ -9,6 +9,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.core.yamlfast import safe_load
+
 LESSONS_FILE = Path(__file__).resolve().parents[3] / "registry" / "lessons.yaml"
 Role = Literal["specialist", "interim_doctor"]
 MAX_BLOCK_CHARS = 4000
@@ -31,7 +33,7 @@ class Lesson(BaseModel):
 @lru_cache(maxsize=1)
 def load_lessons(path: Path = LESSONS_FILE) -> tuple[Lesson, ...]:
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = safe_load(path.read_text(encoding="utf-8"))
         items = tuple(Lesson.model_validate(x) for x in raw["lessons"])
     except (OSError, yaml.YAMLError, ValidationError, KeyError, TypeError) as exc:
         raise LessonsError("lessons_invalid") from exc

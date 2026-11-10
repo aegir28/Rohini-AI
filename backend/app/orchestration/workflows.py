@@ -14,6 +14,7 @@ from typing import Annotated, Literal, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from app.core.yamlfast import safe_load
 from app.orchestration.policy import OrchestrationPolicy
 
 DEFAULT_FILE = Path(__file__).resolve().parents[3] / "registry" / "workflows.yaml"
@@ -106,7 +107,7 @@ class WorkflowRegistry:
     @classmethod
     def from_file(cls, path: Path = DEFAULT_FILE) -> "WorkflowRegistry":
         try:
-            raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+            raw = safe_load(path.read_text(encoding="utf-8"))
             if raw.get("version") != 1:
                 raise WorkflowConfigError("workflow_config_invalid")
             return cls.from_dict(raw["workflows"])

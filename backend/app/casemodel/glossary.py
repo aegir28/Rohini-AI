@@ -10,6 +10,7 @@ from typing import Any
 import yaml
 
 from app.casemodel.i18n import Say
+from app.core.yamlfast import safe_load
 
 REGISTRY = Path(__file__).resolve().parents[3] / "registry"
 _SECTIONS_WITH_PATTERNS = ("symptoms", "tests", "medicines")
@@ -21,7 +22,7 @@ class RegistryError(Exception):
 
 def _load(name: str) -> dict[str, Any]:
     try:
-        data = yaml.safe_load((REGISTRY / name).read_text(encoding="utf-8"))
+        data = safe_load((REGISTRY / name).read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         raise RegistryError(f"registry_invalid:{name}") from exc
     if not isinstance(data, dict):

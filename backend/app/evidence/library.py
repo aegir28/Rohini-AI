@@ -3,9 +3,9 @@
 from pathlib import Path
 from typing import Annotated
 
-import yaml
 from pydantic import Field, StringConstraints
 
+from app.core.yamlfast import safe_load
 from app.schemas.common import ExternalSource, WireModel
 
 LIBRARY_PATH = Path(__file__).resolve().parents[3] / "registry" / "evidence_library.yaml"
@@ -53,7 +53,7 @@ def load_library(path: Path = LIBRARY_PATH, *, packs: bool = False) -> Library:
     """The library file; with `packs=True` also the specialist knowledge packs (registry/specialists) as
     `specialist_pack` sources, so they are embedded, retrieved and cited like any reference. `packs=False`
     is the file alone."""
-    lib = Library.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    lib = Library.model_validate(safe_load(path.read_text(encoding="utf-8")))
     if packs:
         from app.casemodel import knowledge
 

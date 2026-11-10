@@ -6,6 +6,8 @@ from typing import Annotated, Literal, Self
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from app.core.yamlfast import safe_load
+
 DEFAULT_FILE = Path(__file__).resolve().parents[3] / "registry" / "orchestration.yaml"
 
 
@@ -129,7 +131,7 @@ class OrchestrationPolicy(_Strict):
     @classmethod
     def from_file(cls, path: Path = DEFAULT_FILE) -> "OrchestrationPolicy":
         try:
-            return cls.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+            return cls.model_validate(safe_load(path.read_text(encoding="utf-8")))
         except (OSError, yaml.YAMLError, ValidationError, TypeError) as exc:
             raise PolicyError("orchestration_policy_invalid") from exc
 

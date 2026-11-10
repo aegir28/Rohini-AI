@@ -9,6 +9,7 @@ import yaml
 from app.agents.catalogs import CatalogError, Catalogs
 from app.agents.contracts import AgentSpec, SpecialtyAgent
 from app.agents.prompts import PromptStore
+from app.core.yamlfast import safe_load
 
 DEFAULT_FILE = Path(__file__).resolve().parents[3] / "registry" / "agents.yaml"
 
@@ -63,7 +64,7 @@ class SpecialtyRegistry:
     @classmethod
     def from_file(cls, path: Path = DEFAULT_FILE) -> "SpecialtyRegistry":
         try:
-            raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+            raw = safe_load(path.read_text(encoding="utf-8"))
             if raw.get("version") != REGISTRY_VERSION:
                 raise RegistryError("agent_registry_invalid")
             tools, scopes = path.parent / "tools.yaml", path.parent / "evidence_scopes.yaml"

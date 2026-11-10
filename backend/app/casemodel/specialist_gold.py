@@ -18,10 +18,10 @@ from pathlib import Path
 from typing import Any
 
 import anyio
-import yaml
 
 from app.agents.registry import SpecialtyRegistry
 from app.casemodel import knowledge
+from app.core.yamlfast import safe_load
 from app.evidence.embedding import MIN_SIMILARITY, HashingEmbedder, cosine
 from app.router.contracts import RouterInput
 from app.router.signals import SignalExtractor
@@ -59,7 +59,7 @@ class SpecialtyScore:
 
 
 def load_cases(path: Path = CASES) -> list[dict[str, Any]]:
-    raw = yaml.safe_load(path.read_text(encoding="utf-8"))["cases"]
+    raw = safe_load(path.read_text(encoding="utf-8"))["cases"]
     return [{"specialty": s, **c} for s, rows in raw.items() for c in rows]
 
 

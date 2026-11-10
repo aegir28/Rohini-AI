@@ -11,11 +11,10 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from app.casemodel import brief
 from app.casemodel.fixture import case_from_input, read_input
 from app.casemodel.report import build_report
+from app.core.yamlfast import safe_load
 
 ROOT = Path(__file__).resolve().parents[3] / "evals" / "regressions"
 # Keys that hold ids, links or machine values, never words a person reads.
@@ -93,7 +92,7 @@ def case_dirs(root: Path = ROOT, *, drafts: bool = False) -> list[Path]:
 
 
 def load(case_dir: Path) -> dict[str, Any]:
-    spec: dict[str, Any] = yaml.safe_load((case_dir / "regression.yaml").read_text(encoding="utf-8"))
+    spec: dict[str, Any] = safe_load((case_dir / "regression.yaml").read_text(encoding="utf-8"))
     return spec
 
 

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+from app.core.yamlfast import safe_load
 from app.schemas.case import CaseV1
 
 DEFAULT_FILE = Path(__file__).resolve().parents[3] / "registry" / "signals.yaml"
@@ -73,7 +74,7 @@ class SignalExtractor:
     @classmethod
     def from_file(cls, path: Path = DEFAULT_FILE) -> "SignalExtractor":
         try:
-            raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+            raw = safe_load(path.read_text(encoding="utf-8"))
             if raw["version"] != 1:
                 raise SignalConfigError("signals_config_invalid")
             lexicons = {str(k): [str(t).lower() for t in v["terms"]] for k, v in raw["signals"].items()}

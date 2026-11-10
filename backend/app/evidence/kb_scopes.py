@@ -3,14 +3,14 @@
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
+from app.core.yamlfast import safe_load
 
 PATH = Path(__file__).resolve().parents[3] / "registry" / "kb_scopes.yaml"
 
 
 @lru_cache(maxsize=1)
 def _table() -> dict[str, list[str]]:
-    data = yaml.safe_load(PATH.read_text(encoding="utf-8")) or {}
+    data = safe_load(PATH.read_text(encoding="utf-8")) or {}
     return {k: [str(x) for x in v] for k, v in (data.get("specialists") or {}).items()}
 
 

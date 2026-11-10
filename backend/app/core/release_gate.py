@@ -10,13 +10,15 @@ from typing import Any
 
 import yaml
 
+from app.core.yamlfast import safe_load
+
 DEFAULT_FILE = Path(__file__).resolve().parents[3] / "registry" / "release_gates.yaml"
 STATUSES = ("PASS_WITH_EVIDENCE", "BLOCKED", "EXTERNAL_REVIEW_REQUIRED", "NOT_TESTED")
 
 
 def load(path: Path = DEFAULT_FILE) -> dict[str, Any] | None:
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = safe_load(path.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError):
         return None
     return data if isinstance(data, dict) else None

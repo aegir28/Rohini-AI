@@ -13,6 +13,7 @@ from typing import Any
 import yaml
 
 from app.ai.types import AIConfigError, GatewayError, Usage
+from app.core.yamlfast import safe_load
 
 PLACEHOLDER_PREFIX = "REPLACE_ME"
 MICROS = Decimal(1_000_000)
@@ -235,7 +236,7 @@ class ModelRegistry:
     @classmethod
     def from_file(cls, path: Path) -> "ModelRegistry":
         try:
-            raw: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+            raw: dict[str, Any] = safe_load(path.read_text(encoding="utf-8"))
         except (OSError, yaml.YAMLError) as exc:
             raise AIConfigError("model_registry_unreadable") from exc
         return cls.from_dict(raw)

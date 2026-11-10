@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-import yaml
+from app.core.yamlfast import safe_load
 
 KB_DIR = Path(__file__).resolve().parents[3] / "knowledge" / "medical"
 SOURCES_PATH = Path(__file__).resolve().parents[3] / "registry" / "sources.yaml"
@@ -34,13 +34,13 @@ _FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 
 def known_source_keys() -> set[str]:
-    return set((yaml.safe_load(SOURCES_PATH.read_text(encoding="utf-8")) or {}).get("sources", {}))
+    return set((safe_load(SOURCES_PATH.read_text(encoding="utf-8")) or {}).get("sources", {}))
 
 
 def kb_version(directory: Path = KB_DIR) -> str:
     text = (directory / "README.md").read_text(encoding="utf-8")
     m = _FRONT.match(text)
-    return str((yaml.safe_load(m.group(1)) if m else {}).get("version", "0"))
+    return str((safe_load(m.group(1)) if m else {}).get("version", "0"))
 
 
 def entry_scope(entry_id: str) -> str:

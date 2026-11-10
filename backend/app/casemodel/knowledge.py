@@ -16,9 +16,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from app.casemodel import registries
+from app.core.yamlfast import safe_load
 from app.schemas.common import ExternalSource
 
 DIR = Path(__file__).resolve().parents[3] / "registry" / "specialists"
@@ -79,12 +78,12 @@ def item_id(specialty: str, section: str, n: int) -> str:
 
 
 def _agent_names() -> dict[str, str]:
-    data = yaml.safe_load((DIR.parents[0] / "agents.yaml").read_text(encoding="utf-8"))
+    data = safe_load((DIR.parents[0] / "agents.yaml").read_text(encoding="utf-8"))
     return {a["id"]: a["name"] for a in data["agents"]}
 
 
 def _parse(path: Path, names: dict[str, str]) -> Pack:
-    raw: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+    raw: dict[str, Any] = safe_load(path.read_text(encoding="utf-8"))
     spec = path.parent.name
     if not _ID.fullmatch(spec) or raw.get("specialty") != spec:
         raise PackError(f"{spec}: the specialty must equal its folder name")
