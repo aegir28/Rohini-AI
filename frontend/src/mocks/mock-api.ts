@@ -305,9 +305,9 @@ export const mockApi: AdvisorApi = {
       balance: 1,
       canBuy: true,
       packs: [
-        { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
-        { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
-        { id: "pack_20", credits: 20, label: "Care", prices: { INR: 249900, USD: 2499 } },
+        { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 119 } },
+        { id: "pack_3", credits: 3, label: "Family", prices: { INR: 49900, USD: 599 } },
+        { id: "pack_10", credits: 10, label: "Care", prices: { INR: 139900, USD: 1699 } },
       ],
       recent: [],
     };

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Lang } from "@/domain/case-report";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { useCurrency } from "@/features/credits/currency";
+import { CURRENCIES, useCurrency } from "@/features/credits/currency";
 import { onOpenBuyCredits, useCredits } from "@/features/credits/hooks";
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
@@ -34,7 +34,7 @@ const PlayRestore = process.env.NEXT_PUBLIC_TARGET === "app" && process.env.NEXT
 export function CreditsSheet() {
   const lang = useUiLang();
   const credits = useCredits();
-  const [currency, changeCurrency] = useCurrency(lang);
+  const [currency, changeCurrency] = useCurrency(lang, CURRENCIES);
   const [open, setOpen] = useState(false);
   useEffect(() => onOpenBuyCredits(() => setOpen(true)), []);
   const balance = credits.data?.balance;
@@ -55,10 +55,14 @@ export function CreditsSheet() {
           <div className="space-y-3 px-5 pb-2">
             <p className="text-sm text-muted-foreground">
               {tcr("plan.currency.line", { name: tcr(`plan.currency.${currency}`, {}, lang) }, lang)}
-              {" · "}
-              <button type="button" onClick={changeCurrency} className="text-foreground underline underline-offset-4">
-                {tcr("plan.currency.change", {}, lang)}
-              </button>
+              {CURRENCIES.length > 1 && (
+                <>
+                  {" · "}
+                  <button type="button" onClick={changeCurrency} className="text-foreground underline underline-offset-4">
+                    {tcr("plan.currency.change", {}, lang)}
+                  </button>
+                </>
+              )}
             </p>
             <PlanCards packs={packs} currency={currency} lang={lang} />
             <IncludedFeatures lang={lang} web={false} />

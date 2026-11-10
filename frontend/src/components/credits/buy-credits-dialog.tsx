@@ -5,7 +5,7 @@ import { LoaderCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/features/auth/auth-context";
-import { useCurrency } from "@/features/credits/currency";
+import { CURRENCIES, useCurrency } from "@/features/credits/currency";
 import { razorpayProvider } from "@/features/credits/razorpay-provider";
 import { onOpenBuyCredits, useCredits } from "@/features/credits/hooks";
 import { useUiLang } from "@/features/family/language";
@@ -26,7 +26,7 @@ export function BuyCreditsDialog() {
   const { user } = useAuth();
   const credits = useCredits();
   const lang = useUiLang();
-  const [currency, changeCurrency] = useCurrency(lang);
+  const [currency, changeCurrency] = useCurrency(lang, CURRENCIES);
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [added, setAdded] = useState(0);
@@ -86,10 +86,14 @@ export function BuyCreditsDialog() {
             )}
             <p className="text-sm text-muted-foreground">
               {tcr("plan.currency.line", { name: tcr(`plan.currency.${currency}`, {}, lang) }, lang)}
-              {" · "}
-              <button type="button" onClick={changeCurrency} disabled={busy} className="text-foreground underline underline-offset-4 disabled:opacity-50">
-                {tcr("plan.currency.change", {}, lang)}
-              </button>
+              {CURRENCIES.length > 1 && (
+                <>
+                  {" · "}
+                  <button type="button" onClick={changeCurrency} disabled={busy} className="text-foreground underline underline-offset-4 disabled:opacity-50">
+                    {tcr("plan.currency.change", {}, lang)}
+                  </button>
+                </>
+              )}
             </p>
             {packs.length > 0 && (
               <PlanCards

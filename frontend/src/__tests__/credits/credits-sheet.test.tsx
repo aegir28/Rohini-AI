@@ -16,10 +16,14 @@ vi.mock("@/features/family/language", () => ({ useUiLang: () => "en" }));
 import { CreditsSheet } from "@/components/credits/credits-info-dialog";
 import { openBuyCredits } from "@/features/credits/hooks";
 
+
+// These tests cover switching currency, so they run with both currencies on sale (the app itself sells rupees only).
+vi.mock("@/features/credits/currency", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/features/credits/currency")>()), CURRENCIES: ["INR", "USD"] }));
+
 const PACKS = [
-  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 19900, USD: 199 } },
-  { id: "pack_5", credits: 5, label: "Family", prices: { INR: 79900, USD: 799 } },
-  { id: "pack_20", credits: 20, label: "Care", prices: { INR: 249900, USD: 2499 } },
+  { id: "pack_1", credits: 1, label: "Single", prices: { INR: 9900, USD: 119 } },
+  { id: "pack_3", credits: 3, label: "Family", prices: { INR: 49900, USD: 599 } },
+  { id: "pack_10", credits: 10, label: "Care", prices: { INR: 139900, USD: 1699 } },
 ];
 
 beforeEach(() => {
@@ -47,7 +51,7 @@ describe("the reports sheet when the plans are shown for information (a website 
     const sheet = within(await open());
     expect(sheet.getByText("No reports left")).toBeTruthy();
     expect(sheet.getAllByRole("article")).toHaveLength(4);
-    for (const price of ["₹0", "₹199", "₹799", "₹2,499"]) expect(sheet.getByText(price)).toBeTruthy();
+    for (const price of ["₹0", "₹99", "₹499", "₹1,399"]) expect(sheet.getByText(price)).toBeTruthy();
     expect(sheet.getByText("Most popular")).toBeTruthy();
   });
 
@@ -68,7 +72,7 @@ describe("the reports sheet when the plans are shown for information (a website 
     expect(sheet.getByRole("heading", { name: "Included in every plan" })).toBeTruthy();
     expect(sheet.queryByText("Save your report as a PDF")).toBeNull();
     expect(sheet.getByText(/not a diagnosis/)).toBeTruthy();
-    for (const line of ["₹199 per report", "₹160 per report", "₹125 per report"]) expect(sheet.getByText(line)).toBeTruthy();
+    for (const line of ["₹99 per report", "₹166 per report", "₹140 per report"]) expect(sheet.getByText(line)).toBeTruthy();
   });
 
   it("shows the balance as a plain count when reports are left", async () => {
