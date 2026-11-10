@@ -418,9 +418,9 @@ async def test_partial_refunds_add_up_and_never_exceed_the_order(shop: Shop, mak
     user = await make_user()
     order, payment = await shop.pay(user, "pack_5")
     for refund_id, amount, expected in [
-        ("rA", 15980, 5),
-        ("rB", 15980, 4),
-        ("rC", 7000, 4),
+        ("rA", 9980, 5),
+        ("rB", 9980, 4),
+        ("rC", 4370, 4),
         ("rD", 999999, 1),
         ("rE", 50, 1),
     ]:
