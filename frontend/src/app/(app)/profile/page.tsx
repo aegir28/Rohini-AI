@@ -20,6 +20,9 @@ import { openBuyCredits, useCredits } from "@/features/credits/hooks";
 import { usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
 import { useSelfProfile } from "@/features/profile/hooks";
+import { Avatar } from "@/components/layout/avatar";
+import { Switch } from "@/components/ui/switch";
+import { readNotify, saveNotify } from "@/features/settings/notify";
 import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/preferences";
 import { readDefaultLanguage, REPORT_LANGUAGES, saveDefaultLanguage } from "@/features/settings/report-language";
 import { PUBLIC_PAGES } from "@/content/public-pages";
@@ -87,6 +90,8 @@ export default function ProfilePage() {
   const [size, setSize] = useState<TextSize>("normal");
   // Read the stored preference after mount to avoid a hydration mismatch.
   useEffect(() => setSize(readTextSize()), []);
+  const [notify, setNotify] = useState(true);
+  useEffect(() => setNotify(readNotify()), []);
 
   const leave = () => {
     signOut();
@@ -113,9 +118,7 @@ export default function ProfilePage() {
       <PageHeader title={ta("set.title", {}, lang)} />
 
       <section aria-label={user?.displayName} className="flex items-center gap-4">
-        <span aria-hidden className="grid size-14 place-items-center rounded-full bg-card-raised text-2xl text-ink">
-          {(user?.displayName ?? "D").slice(0, 1).toUpperCase()}
-        </span>
+        <Avatar name={user?.displayName} email={user?.email} className="size-14 text-2xl" />
         <div className="min-w-0">
           <p className="font-medium">{user?.displayName}</p>
           <p className="truncate text-muted-foreground">{user?.email}</p>
@@ -131,6 +134,13 @@ export default function ProfilePage() {
           <ThemeSwitch />
         </li>
         <Row label={ta("set.textSize", {}, lang)} value={SIZES.find((s) => s.value === size)?.label} onClick={() => setPanel("size")} />
+        <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-2" data-testid="notify-row">
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium">{ta("set.notify", {}, lang)}</span>
+            <span id="notify-note" className="block text-sm text-muted-foreground">{ta("set.notifyNote", {}, lang)}</span>
+          </span>
+          <Switch checked={notify} onCheckedChange={(on) => { setNotify(on); saveNotify(on); }} label={ta("set.notify", {}, lang)} describedBy="notify-note" />
+        </li>
         <Row label={ta("set.credits", {}, lang)} value={credits.data ? creditsLabel(credits.data.balance, lang) : undefined} onClick={() => openBuyCredits()} />
         <Row label={ta("set.legal", {}, lang)} onClick={() => setPanel("legal")} />
         <Row label={ta("set.signOut", {}, lang)} onClick={leave} />

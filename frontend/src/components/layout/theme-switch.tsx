@@ -10,6 +10,41 @@ import { cn } from "@/lib/utils";
 
 const ICON = { light: Sun, dark: Moon, system: Monitor } as const;
 
+/** One tap between light and dark, for the side menu. The full choice (with System) stays in Settings. */
+export function ThemeFlip({ onChange }: { onChange?: () => void }) {
+  const { user } = useAuth();
+  const lang = useUiLang();
+  const key = user?.email ?? null;
+  const [dark, setDark] = useState(true);
+  useEffect(() => {
+    const read = () => setDark(document.documentElement.classList.contains("dark"));
+    read();
+    const obs = new MutationObserver(read);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
+  const flip = () => {
+    const next: Theme = dark ? "light" : "dark";
+    saveTheme(key, next);
+    applyTheme(next);
+    onChange?.();
+  };
+  const Icon = dark ? Sun : Moon;
+  const label = ta(dark ? "set.light" : "set.dark", {}, lang);
+  return (
+    <button
+      type="button"
+      onClick={flip}
+      aria-label={label}
+      title={label}
+      data-testid="theme-flip"
+      className="grid size-12 shrink-0 place-items-center rounded-full border text-foreground transition-colors hover:bg-card-raised focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      <Icon aria-hidden className="size-5" />
+    </button>
+  );
+}
+
 /** Light / Dark / System. The choice is saved for the signed-in user and applied at once. */
 export function ThemeSwitch() {
   const { user } = useAuth();

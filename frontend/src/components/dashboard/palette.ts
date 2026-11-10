@@ -31,23 +31,23 @@ export interface Palette {
 }
 
 export const DARK: Palette = {
-  text: "#e8eeec",
+  text: "#f4f7f6",
   muted: "#9aa8a5",
   faint: "#9aa8a5",
   grid: "#2a3432",
   band: "rgba(76,195,138,0.12)",
   ok: "#4cc38a",
   attention: "#ffb39a",
-  accent: "#3cc2b4",
+  accent: "#2ec4b6",
   info: "#7fa7e8",
   watch: "#e5b454",
   neutral: "#7f8894",
-  surface: "#19211f",
+  surface: "#132b2a",
   raised: "#222c2a",
-  series: ["#3cc2b4", "#7fa7e8", "#e5b454", "#c792ea", "#4cc38a", "#ffb39a"],
+  series: ["#2ec4b6", "#7fa7e8", "#e5b454", "#c792ea", "#4cc38a", "#ffb39a"],
 };
 export const LIGHT: Palette = {
-  text: "#16201f",
+  text: "#0e2523",
   muted: "#5b6866",
   faint: "#5b6866",
   grid: "#d9e0de",

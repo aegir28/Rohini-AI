@@ -1,7 +1,9 @@
 "use client";
 
 import { FileText } from "lucide-react";
-import { LogoMark } from "@/components/layout/logo";
+import { Avatar } from "@/components/layout/avatar";
+import { LogoMark, Wordmark } from "@/components/layout/logo";
+import { useAuth } from "@/features/auth/auth-context";
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { cn } from "@/lib/utils";
@@ -15,9 +17,10 @@ export function Thread({ children, label }: { children: React.ReactNode; label?:
 /** What the person said: a soft bubble on the right. */
 export function UserMessage({ children, files }: { children?: React.ReactNode; files?: string[] }) {
   const lang = useUiLang();
+  const { user } = useAuth();
   return (
-    <li className="flex justify-end">
-      <div className="max-w-[88%] space-y-2 rounded-[20px] rounded-br-md bg-card-raised px-4 py-3 text-base leading-relaxed">
+    <li className="flex items-start justify-end gap-2.5">
+      <div className="min-w-0 max-w-[80%] space-y-2 rounded-[20px] rounded-br-md bg-card-raised px-4 py-3 text-base leading-relaxed">
         <p className="sr-only">{ta("msg.youSaid", {}, lang)}</p>
         {children}
         {files && files.length > 0 && (
@@ -31,6 +34,7 @@ export function UserMessage({ children, files }: { children?: React.ReactNode; f
           </ul>
         )}
       </div>
+      <Avatar name={user?.displayName} email={user?.email} />
     </li>
   );
 }
@@ -40,8 +44,9 @@ export function AssistantMessage({ children, className }: { children: React.Reac
   const lang = useUiLang();
   return (
     <li className="flex gap-3">
-      <LogoMark className="mt-1 size-7 shrink-0" />
+      <LogoMark className="size-8 shrink-0" />
       <div className={cn("min-w-0 flex-1 space-y-4 text-base leading-relaxed", className)}>
+        <p aria-hidden className="-mb-2 flex h-8 items-center"><Wordmark className="text-base" /></p>
         <p className="sr-only">{ta("msg.said", {}, lang)}</p>
         {children}
       </div>

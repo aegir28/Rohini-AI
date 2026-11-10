@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { IS_APP } from "@/lib/case-paths";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
+import { AuthTabs } from "@/features/auth/auth-tabs";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
 import { PasswordSignUpForm } from "@/features/auth/password-sign-up";
 import { useUiLang } from "@/features/family/language";
@@ -44,6 +45,7 @@ export default function SignupPage() {
         <p className="text-lg text-muted-foreground">{mode === "supabase" ? ta("auth.signupSub", {}, lang) : ta("auth.google", {}, lang)}</p>
       </div>
 
+      <AuthTabs current="signup" />
       <div className="w-full space-y-5 text-left">
         <div className="flex items-start gap-3 rounded-xl bg-card-raised p-4">
           <Checkbox id={consentId} checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-1" />
@@ -72,10 +74,6 @@ export default function SignupPage() {
         )}
       </div>
 
-      <p className="text-base text-muted-foreground">
-        {ta("auth.have", {}, lang)}{" "}
-        <Link href="/login" className={cn(link, "inline-flex min-h-12 items-center")}>{ta("auth.signInWord", {}, lang)}</Link>
-      </p>
       </div>
     </div>
   );

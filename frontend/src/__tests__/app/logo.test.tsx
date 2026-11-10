@@ -80,7 +80,8 @@ describe("the logo in the app screens", () => {
     const html = renderToStaticMarkup(<Logo href="/home" />);
     expect(html).toContain("gap-2"); // 8 px
     expect(html).toMatch(/<svg[^>]*class="[^"]*\bh-7\b/); // 28 px
-    expect(html).toContain("Rohini AI");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Rohini AI"); // "AI" sits in its own teal span
+    expect(html).toContain("font-brand"); // Baloo 2
   });
 
   it("has the logo colours for light and dark, exactly as designed", () => {

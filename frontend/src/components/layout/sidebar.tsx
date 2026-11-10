@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CreditCard, Settings, SquarePen } from "lucide-react";
+import { FolderClosed, Package, Settings, SquarePen } from "lucide-react";
 import { caseTitle } from "@/components/case/case-row";
 import { LoadingState } from "@/components/medical/states";
 import type { CaseSummary } from "@/domain/types";
@@ -18,6 +18,9 @@ import { groupByDay } from "@/lib/app/ui-logic";
 import { readSeen, SEEN_EVENT } from "@/lib/app/seen";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
+import { Avatar } from "./avatar";
+import { ThemeFlip } from "./theme-switch";
+import { useAuth } from "@/features/auth/auth-context";
 import { caseHref, useCurrentCaseId } from "@/lib/case-routes";
 
 const item =
@@ -34,6 +37,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const credits = useCredits();
   const people = usePeople();
   const lang = useUiLang();
+  const { user } = useAuth();
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const balance = credits.data?.balance;
   // A tag on every case is only useful once the account looks after more than one person.
@@ -66,7 +70,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           )}
         >
           <span className="min-w-0 flex-1">
-            <span className="block truncate">{caseTitle(c)}</span>
+            <span className="flex items-center gap-2 truncate font-medium">
+              <FolderClosed aria-hidden className="size-4 shrink-0 text-primary" />
+              <span className="truncate">{caseTitle(c)}</span>
+            </span>
             {tag && <span className="block truncate text-sm text-muted-foreground">{tag}</span>}
           </span>
           {reviewing && (
@@ -108,12 +115,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="space-y-1 border-t pt-3">
         <button type="button" onClick={() => { openBuyCredits(); onNavigate?.(); }} className={cn(item, "justify-between")} data-testid="credits-button">
           <span className="flex items-center gap-3">
-            <CreditCard aria-hidden className="size-5" />
-            <span>
-              {balance === undefined ? "" : creditsLabel(balance, lang)}
-            </span>
+            <Package aria-hidden className="size-5" />
+            <span>{ta("credits.add", {}, lang)}</span>
           </span>
-          <span className="text-base font-medium text-primary">{ta("credits.add", {}, lang)}</span>
+          {balance !== undefined && (
+            <span className="min-w-0 truncate rounded-full bg-primary px-3 py-0.5 text-sm font-bold text-primary-foreground">{creditsLabel(balance, lang)}</span>
+          )}
         </button>
         <Link
           href="/profile"
@@ -123,6 +130,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         >
           <Settings aria-hidden className="size-5" /> {ta("nav.settings", {}, lang)}
         </Link>
+        {user && (
+          <div className="flex items-center gap-3 border-t px-3 pt-3" data-testid="drawer-profile">
+            <Avatar name={user.displayName} email={user.email} className="size-10 text-base" />
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-sm font-bold">{user.displayName || user.email}</span>
+              {user.displayName && <span className="block truncate text-xs text-muted-foreground">{user.email}</span>}
+            </span>
+            <ThemeFlip />
+          </div>
+        )}
       </div>
     </div>
   );

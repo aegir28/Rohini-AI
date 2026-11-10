@@ -22,12 +22,12 @@ const config: CapacitorConfig = {
     // Dark from the first frame (the dark page colour of the Rohini AI theme), hidden by itself once the page is ready.
     SplashScreen: { launchShowDuration: 300, launchAutoHide: true, backgroundColor: "#0B1A19", showSpinner: false },
     // Light icons on a dark bar; the page does not draw under it.
-    StatusBar: { style: "DARK", backgroundColor: "#111716", overlaysWebView: false },
+    StatusBar: { style: "DARK", backgroundColor: "#0B1A19", overlaysWebView: false },
   },
   android: {
     allowMixedContent: false,
     webContentsDebuggingEnabled: false,
-    backgroundColor: "#111716",
+    backgroundColor: "#0B1A19",
   },
 };
 
