@@ -22,6 +22,8 @@ from app.orchestration.journey_support import (
     _sym_label,
     _when,
     ev,
+    gap_question,
+    is_normal_finding,
     is_plural_noun_phrase,
     is_sentence_like,
     join,
@@ -126,7 +128,7 @@ class GapSections(BuilderBase):
                         f"{'Have' if plural else 'Has'} my {short} been checked recently, "
                         "and what did it show?"
                         if info
-                        else f"Is this available, and what does it show: {short}?"
+                        else gap_question(short)
                         if is_sentence_like(short)
                         else f"I could not find {short} in my records. "
                         + (
@@ -279,8 +281,10 @@ class GapSections(BuilderBase):
 
     # ═══ 6. symptoms and treatment ═══
     def symptoms_and_treatment(self) -> None:
-        sym_ids = [ev(f.fact_id) for f in self.symptoms]
-        if self.symptoms:
+        # A normal finding ("Fetal movements normal") stays in the summary as a record; it is not a symptom.
+        symptoms = [f for f in self.symptoms if not is_normal_finding(f.label)]
+        sym_ids = [ev(f.fact_id) for f in symptoms]
+        if symptoms:
             self.add(
                 _node(
                     "rel_symptoms",
@@ -290,7 +294,7 @@ class GapSections(BuilderBase):
                         + join(
                             [
                                 plain(([f for f in g if is_own_description(f.doc_id)] or g)[0].label)
-                                for g in group_by_meaning(self.symptoms, lambda f: f.label)
+                                for g in group_by_meaning(symptoms, lambda f: f.label)
                             ]
                         )
                     ),
@@ -330,7 +334,7 @@ class GapSections(BuilderBase):
                     priority="medium",
                 )
             )
-        if self.symptoms and listed:
+        if symptoms and listed:
             self.add(
                 _node(
                     "rel_cannot",
@@ -349,7 +353,7 @@ class GapSections(BuilderBase):
                 "Only a doctor who examines you can judge this.",
                 ["rel_cannot"],
             )
-        if self.symptoms and not listed:
+        if symptoms and not listed:
             said_prescribed = self._says_prescribed()
             if said_prescribed:
                 # The records themselves say medicines were prescribed: "no medicine" would be false. What is missing

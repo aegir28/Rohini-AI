@@ -213,8 +213,15 @@ _ACTIVE = re.compile(
     r"\b(?:currently (?:taking|on|using)|ongoing|is (?:taking|using)|has been (?:taking|using))\b", re.I
 )
 _FORM_WORDS = re.compile(r"^(?:tab(?:let)?s?|cap(?:sule)?s?|inj(?:ection)?|syrup|syp)\.?\s+", re.I)
+# A route word ends a medicine's name only where it is an administration route: before a dose, a form, a
+# frequency, a punctuation mark or the end. "Combined oral contraceptive" and "Oral rehydration salts"
+# keep the word: there it belongs to the name (a drug class), and cutting at it left the name "Combined".
+_ROUTE_ENDS_NAME = (
+    rf"(?:{_ROUTE_WORDS})\b(?=\s*(?:[,.;:()\d]|$)|\s+(?:{_FORM}|{_FREQ_SRC}|daily|weekly|via|route|started|since|stopped|"
+    r"discontinued|for|current|currently)\b)"
+)
 _NAME_END = re.compile(
-    rf"\s+(?:\d|{_FREQ.pattern}|{_ROUTE.pattern}|started|since|stopped|discontinued|for\b|current|currently)",
+    rf"\s+(?:\d|{_FREQ.pattern}|{_ROUTE_ENDS_NAME}|started|since|stopped|discontinued|for\b|current|currently)",
     re.I,
 )
 

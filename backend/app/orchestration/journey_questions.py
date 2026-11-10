@@ -42,6 +42,7 @@ from app.orchestration.journey_models import (
     JourneyNode,
     JourneyQuestion,
 )
+from app.orchestration.journey_support import is_normal_finding
 from app.schemas.common import Rank
 
 MIN_TOTAL = 3
@@ -196,10 +197,16 @@ def make_brief(nodes: Sequence[JourneyNode], cards: Sequence[MedCard], inp: obje
     # ── conditions and symptoms, once per meaning ──
     cond_nodes = [n for n in nodes if n.meta.get("role") == "condition"]
     b.conditions = [n.meta["label"] for n in cond_nodes if n.meta.get("label")]
-    sym_nodes = [n for n in nodes if n.meta.get("role") == "symptom" and n.meta.get("label")]
+    # A normal finding ("Fetal movements normal") stays in the report as a record, but is not a symptom the person has:
+    # it is never asked about as one and never listed as one.
+    sym_nodes = [
+        n
+        for n in nodes
+        if n.meta.get("role") == "symptom" and n.meta.get("label") and not is_normal_finding(n.meta["label"])
+    ]
     b.symptoms = [g[0].meta["label"] for g in group_by_meaning(sym_nodes, lambda n: n.meta["label"])]
     b.links["symptoms"] = [n.id for n in sym_nodes]
-    timed = [f for f in facts if f.category == "symptom" and f.date.text]
+    timed = [f for f in facts if f.category == "symptom" and f.date.text and not is_normal_finding(f.label)]
     if timed:
         b.symptom_when = timed[0].date.text
     for text in [*b.conditions, *(n.text for n in nodes if n.meta.get("role") == "imaging_report")]:

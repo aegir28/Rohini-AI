@@ -321,8 +321,56 @@ def _detail_start(f: NormalizedFact) -> str | None:
     return d.start.text if isinstance(d, MedicationDetail) and d.start is not None else None
 
 
+# Words that describe the form or kind of a medicine, not which medicine it is ("combined oral contraceptive" and
+# "contraceptive pill" are one medicine). Skipped when picking the word a medicine is matched by.
+_MED_DESCRIPTORS = frozenset(
+    [
+        "combined",
+        "oral",
+        "tablet",
+        "tablets",
+        "capsule",
+        "capsules",
+        "tab",
+        "cap",
+        "injection",
+        "syrup",
+        "topical",
+        "sublingual",
+        "inhaled",
+    ]
+)
+
+
 def _med_key(name: str) -> str:
-    return text_key(name).split(" ")[0] if text_key(name) else name.lower()
+    words = text_key(name).split(" ") if text_key(name) else []
+    if not words:
+        return name.lower()
+    return next((w for w in words if w not in _MED_DESCRIPTORS), words[0])
+
+
+# A finding that says something is normal is a result, not a symptom the person has ("Fetal movements normal",
+# "Neurological exam normal", "Fundal height appropriate"). Only wording that ends in the normal phrase counts, so
+# "unable to do normal activities" stays a symptom.
+_NORMAL_FINDING = re.compile(
+    r"(?:^normal\b|\b(?:normal|unremarkable|appropriate|unchanged)\s*[.;]?$|\bwithin normal (?:limits|range)\b|"
+    r"^no abnormalit\w+)",
+    re.I,
+)
+
+
+def is_normal_finding(label: str) -> bool:
+    return bool(_NORMAL_FINDING.search(label.strip()))
+
+
+def gap_question(short: str) -> str:
+    """The question about something missing from the records. A statement ("No medicines or other treatment history
+    are documented") is quoted as the statement it is; the name of a thing ("details of the procedure") follows the
+    colon. Never a statement pasted after "what does it show:"."""
+    if is_sentence_like(short):
+        text = short.strip().rstrip(".")
+        return f"{text[:1].upper()}{text[1:]}. Is that information available, and what does it show?"
+    return f"Is this available, and what does it show: {short}?"
 
 
 def _node(

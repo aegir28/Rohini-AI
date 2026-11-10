@@ -30,6 +30,7 @@ from app.orchestration.journey_support import (
     _sentence,
     covered_by,
     ev,
+    gap_question,
     join,
     lower_first,
     near_duplicate,
@@ -494,7 +495,7 @@ class PerspectiveSections(BuilderBase):
                     "short": lower_first(item.text.rstrip(".")),
                     "why": "A review of your records raised this as something that is not there.",
                     "decision": "How completely your doctor can review your case.",
-                    "question": f"Is this available, and what does it show: {lower_first(item.text.rstrip('.'))}?",
+                    "question": gap_question(lower_first(item.text.rstrip("."))),
                     "raised_by": "A review of your records",
                 }
             self.add(
