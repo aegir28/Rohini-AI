@@ -6,7 +6,12 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
 const OUT = path.join(__dirname, 'out2');
 const BRAND = '/home/user/sevoai/design/brand';
 const uri = f => 'data:image/svg+xml;base64,' + fs.readFileSync(`${BRAND}/${f}`).toString('base64');
-const LOGO = uri('rohini-logo-dark.svg'), MARK = uri('rohini-mark-dark.svg');
+const GRAIN = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'assets/grain.png')).toString('base64');
+const LN = [[250, 184, 525, 184], [199, 240, 199, 436], [240, 225, 392, 370], [545, 235, 466, 360], [470, 452, 565, 570]], ND = [[200, 185], [576, 185], [435, 408], [200, 495], [602, 616]];
+function logoIcon(size, { anim = false, mono = false, delay = 0 } = {}) {
+  const am = mono ? '#F7FAF9' : '#FDB93B';
+  return `<svg viewBox="110 110 580 580" width=${size} height=${size}>${LN.map((l, i) => `<line x1=${l[0]} y1=${l[1]} x2=${l[2]} y2=${l[3]} stroke="#F7FAF9" stroke-width=22 stroke-linecap=round pathLength=1 ${anim ? `style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw1 .5s ${delay + .3 + i * .12}s ease-out both"` : ''}/>`).join('')}${ND.map((n, i) => `<circle cx=${n[0]} cy=${n[1]} r=46 fill="${am}" ${anim ? `style="transform-box:fill-box;transform-origin:center;animation:pop .5s ${delay + i * .12}s cubic-bezier(.2,.9,.3,1.3) both"` : ''}/>`).join('')}</svg>`;
+}
 const WAITLIST = process.env.WAITLIST || '';
 const HANDLE = '@therohiniai';
 const FPS = 30;
@@ -59,23 +64,24 @@ body{font-family:Inter,FreeSans,'Noto Color Emoji',sans-serif;color:#F4F7F6;posi
 .glow1{position:absolute;width:1300px;height:1300px;left:-420px;top:-380px;border-radius:50%;background:radial-gradient(closest-side,rgba(46,196,182,.26),transparent)}
 .glow2{position:absolute;width:1100px;height:1100px;right:-480px;bottom:-250px;border-radius:50%;background:radial-gradient(closest-side,var(--ag),transparent)}
 .brand{position:absolute;top:130px;left:80px;right:80px;display:flex;align-items:center;gap:22px;font-weight:700;letter-spacing:.28em;font-size:40px}
-.brand img{height:96px;width:72px}.brand .ai{color:#2EC4B6}
+.brand svg{flex:none}.brand .ai{color:#2EC4B6}
 .brand .tag{margin-left:auto;font-size:30px;letter-spacing:.12em;opacity:.55;font-weight:500}
-.main{position:absolute;left:80px;right:80px;top:300px;height:1060px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.main{position:absolute;left:80px;right:80px;top:270px;height:950px;display:flex;flex-direction:column;justify-content:center;gap:40px}
 .disc{position:absolute;left:80px;right:80px;bottom:462px;display:flex;justify-content:center}
 .disc span{border:2px solid rgba(244,247,246,.28);background:rgba(11,26,25,.55);border-radius:100px;padding:16px 38px;font-size:32px;letter-spacing:.06em;font-weight:600;color:rgba(244,247,246,.85)}
-.h1{font-size:144px;line-height:1.03;font-weight:800;letter-spacing:-.035em}
+.h1{font-size:136px;line-height:1.03;font-weight:800;letter-spacing:-.035em}
 .h2{font-size:96px;line-height:1.08;font-weight:800;letter-spacing:-.03em}
 .h3{font-size:68px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
 .hi .h1{font-size:112px;line-height:1.25;letter-spacing:0}.hi .h2{font-size:86px;line-height:1.3;letter-spacing:0}.hi .sub{line-height:1.45}
 .sub{font-size:62px;line-height:1.3;font-weight:500;color:rgba(244,247,246,.8)}
 .kick{font-size:34px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:#2EC4B6}
-.a{color:var(--a)}.t{color:#2EC4B6}
+.t{color:#2EC4B6}.a{color:var(--a)}
 .card{background:rgba(244,247,246,.08);border:2px solid rgba(244,247,246,.18);border-radius:44px;padding:48px 52px;backdrop-filter:blur(2px)}
 .pill{display:inline-flex;align-items:center;gap:20px;border-radius:100px;padding:26px 52px;font-weight:800;font-size:56px}
 .pill.am{background:var(--a);color:#0B1A19}.pill.te{background:#2EC4B6;color:#0B1A19}.pill.gh{border:3px solid rgba(244,247,246,.35)}
 .row{display:flex;align-items:center;gap:36px}.ctr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:34px}
-.w{display:inline-block}
+.wm{display:inline-block;overflow:hidden;vertical-align:top;padding:.14em .06em .2em;margin:-.14em -.06em -.2em}
+.w{display:inline-block;transform:translateY(115%)}
 .phone{width:660px;height:960px;border-radius:84px;border:10px solid #2c4a47;background:#07110f;margin:0 auto;padding:90px 34px 40px;position:relative;box-shadow:0 0 120px rgba(46,196,182,.25)}
 .phone:before{content:'';position:absolute;top:26px;left:50%;margin-left:-70px;width:140px;height:30px;border-radius:20px;background:#2c4a47}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 20px}
@@ -104,11 +110,30 @@ body{font-family:Inter,FreeSans,'Noto Color Emoji',sans-serif;color:#F4F7F6;posi
 .spin{animation:spin 14s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
 .pulse{animation:pulse 1.6s ease-in-out infinite;transform-origin:50% 50%;transform-box:fill-box}
 .qm{position:absolute;font-weight:800;color:var(--a);animation:qm 2.6s ease-in-out infinite}
-.fx-rise{animation:rise .65s cubic-bezier(.2,.9,.2,1) both}
+.fx-rise{animation:rise .65s cubic-bezier(.16,1,.3,1) both}
 .fx-pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
 .fx-flip{animation:flip .8s cubic-bezier(.2,.9,.2,1) both}
 .fx-slide{animation:slide .7s cubic-bezier(.2,.9,.2,1) both}
 .fx-stamp{animation:stamp .55s cubic-bezier(.3,1.4,.5,1) both}
+.a{background:linear-gradient(var(--am),var(--am)) no-repeat 0 94%/0% .2em;animation:mark .6s ease-out both;border-radius:6px}
+.prog{position:absolute;left:80px;right:80px;top:244px;height:6px;border-radius:6px;background:rgba(244,247,246,.15)}.prog i{display:block;height:100%;width:0;border-radius:6px;background:var(--a)}
+.cap{position:absolute;left:50px;right:50px;top:1286px;height:132px}
+.cp{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:56px;font-weight:800;text-align:center;line-height:1.1;text-shadow:0 4px 18px rgba(0,0,0,.75)}
+.hi .cp{font-size:54px}
+.cp span{padding:2px 14px;border-radius:14px;color:#F4F7F6}.cp span.next{opacity:.5}.cp span.now{background:var(--a);color:#0B1A19;text-shadow:none}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.6) 100%);pointer-events:none}
+.grain{position:absolute;left:-200px;top:-200px;width:1480px;height:2320px;background:url(${GRAIN});opacity:.06;mix-blend-mode:overlay;pointer-events:none}
+.tr-panel{display:none;position:absolute;top:-200px;left:0;width:1700px;height:2320px;background:linear-gradient(90deg,#0B3C3A 0 70%,#0E7C74 70% 94%,var(--a) 94%)}
+.tr-iris{display:none;position:absolute;left:-960px;top:-540px;width:3000px;height:3000px;border-radius:50%;background:radial-gradient(circle,#0E7C74,#0B3C3A);border:34px solid var(--a)}
+.tr-bars{display:none;position:absolute;inset:0}.tr-bars i{position:absolute;left:0;width:1080px;height:385px;background:#0E7C74}.tr-bars i:nth-child(2n){background:#0B3C3A}.tr-bars i:nth-child(3){background:var(--a)}
+.tr-icon{position:absolute;left:340px;top:780px;opacity:0}
+.wordmark{font-size:92px;font-weight:800;letter-spacing:.22em;margin-right:-.22em;animation:rise .8s 1.1s cubic-bezier(.16,1,.3,1) both}
+.tagline{font-size:34px;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,247,246,.6);font-weight:500;animation:rise .8s 1.3s cubic-bezier(.16,1,.3,1) both}
+.ringp{position:absolute;inset:0;border-radius:50%;border:4px solid var(--a);animation:ringp 2.2s ease-out infinite}
+@keyframes ringp{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+@keyframes wrise{from{transform:translateY(115%)}to{transform:translateY(0)}}
+@keyframes mark{to{background-size:100% .2em}}
+@keyframes draw1{to{stroke-dashoffset:0}}
 @keyframes rise{from{opacity:0;transform:translateY(70px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes pop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.1)}100%{opacity:1;transform:scale(1)}}
 @keyframes flip{from{opacity:0;transform:perspective(900px) rotateX(-85deg) translateY(80px)}to{opacity:1;transform:perspective(900px) rotateX(0)}}
@@ -164,26 +189,39 @@ const THEMES = {
 };
 
 const SCRIPT = `
-function setT(t,T0,d,last){
+const E=x=>1-Math.pow(1-x,3),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+window.CAPS=[];
+function setCaps(pages){window.CAPS=pages;const box=document.querySelector('.cap');box.innerHTML='';pages.forEach(p=>{const d=document.createElement('div');d.className='cp';p.words.forEach(w=>{const s=document.createElement('span');s.textContent=w.w;d.appendChild(s);w.el=s;});box.appendChild(d);p.el=d;});}
+function setT(t,T0,d,o){
   document.getAnimations().forEach(a=>{a.pause();const el=a.effect&&a.effect.target;const bg=el&&el.closest&&el.closest('.bgfx');a.currentTime=(bg?T0*1000:0)+t*1000;});
   document.querySelectorAll('[data-count]').forEach(e=>{const f=+e.dataset.from||0,to=+e.dataset.count,dl=+e.dataset.delay||0,du=+e.dataset.dur||1;const k=Math.min(1,Math.max(0,(t-dl)/du));e.textContent=Math.round(f+(to-f)*(1-Math.pow(1-k,3)))+(e.dataset.suffix||'');});
-  const k=last?0:Math.max(0,(t-(d-0.3))/0.3);
-  document.querySelectorAll('.main').forEach(m=>{m.style.opacity=1-k;m.style.transform='translateY('+(-60*k)+'px) scale('+(1-0.05*k)+')';});
+  const z=1+0.045*clamp(t/d);
+  document.querySelectorAll('.main').forEach(m=>{m.style.transform='scale('+z+')';});
+  document.querySelector('.prog i').style.width=(100*(T0+t)/o.total)+'%';
+  window.CAPS.forEach((p,i)=>{const on=t>=p.t0-0.02&&t<p.t1;p.el.style.display=on?'flex':'none';if(on)p.words.forEach(w=>{w.el.className=t>=w.t1?'past':(t>=w.t0?'now':'next');});});
+  const inP=o.first?1:clamp(t/0.34),outK=o.last?0:clamp((t-(d-0.34))/0.34);
+  const P=document.querySelector('.tr-panel'),I=document.querySelector('.tr-iris'),BW=document.querySelector('.tr-bars'),IC=document.querySelector('.tr-icon');
+  P.style.display=I.style.display=BW.style.display='none';IC.style.opacity=0;
+  if((!o.first&&inP<1)||outK>0){
+    if(o.tr==='panel'){P.style.display='block';const X=outK>0?-1900+1590*E(outK):-310+1410*E(inP);P.style.transform='translateX('+X+'px) skewX(-14deg)';IC.style.opacity=clamp(1-Math.abs(X+310)/650);}
+    else if(o.tr==='iris'){I.style.display='block';const sc=outK>0?E(outK):1-E(inP);I.style.transform='scale('+sc+')';IC.style.opacity=clamp((sc-0.55)/0.4);}
+    else{BW.style.display='block';BW.querySelectorAll('i').forEach((b,i)=>{if(outK>0){const q=E(clamp((outK-i*0.1)/0.6));b.style.transformOrigin='left center';b.style.transform='scaleX('+q+')';}else{const q=E(clamp((inP-i*0.1)/0.6));b.style.transformOrigin='right center';b.style.transform='scaleX('+(1-q)+')';}});IC.style.opacity=outK>0?clamp((outK-.5)*2):clamp(1-inP*2);}
+  }
+  const f=Math.floor(t*30);document.querySelector('.grain').style.transform='translate('+((f*37)%180)+'px,'+((f*91)%180)+'px)';
 }
 function prep(){
-  const split=el=>{const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const fr=document.createDocumentFragment();c.textContent.split(/(\\s+)/).forEach(tok=>{if(!tok.trim())fr.appendChild(document.createTextNode(tok));else{const s=document.createElement('span');s.className='w';s.textContent=tok;fr.appendChild(s);}});c.replaceWith(fr);}else if(c.nodeType===1&&c.tagName!=='BR'&&!c.closest('svg'))walk(c);});};walk(el);};
+  const split=el=>{const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const fr=document.createDocumentFragment();c.textContent.split(/(\\s+)/).forEach(tok=>{if(!tok.trim())fr.appendChild(document.createTextNode(tok));else{const wm=document.createElement('span');wm.className='wm';const s=document.createElement('span');s.className='w';s.textContent=tok;wm.appendChild(s);fr.appendChild(wm);}});c.replaceWith(fr);}else if(c.nodeType===1&&c.tagName!=='BR'&&!c.closest('svg')&&!c.classList.contains('wm'))walk(c);});};walk(el);};
   window.reveals=[];
-  document.querySelectorAll('.main').forEach(m=>{let cur=0.15;
+  document.querySelectorAll('.main').forEach(m=>{let cur=0.42;
     [...m.children].forEach(c=>{
-      const heads=[...c.matches('.h1,.h2,.h3,.sub,.kick')?[c]:[],...c.querySelectorAll('.h1,.h2,.h3,.sub')];
-      const isHead=c.matches('.h1,.h2,.h3,.sub,.kick');
-      const fx=c.dataset.fx;
-      if(fx==='none'){return;}
+      const heads=[...(c.matches('.h1,.h2,.h3,.sub,.kick')?[c]:[]),...c.querySelectorAll('.h1,.h2,.h3,.sub')];
+      const isHead=c.matches('.h1,.h2,.h3,.sub,.kick');const fx=c.dataset.fx;
+      if(fx==='none')return;
       if(!isHead){c.classList.add(fx?'fx-'+fx:'fx-rise');c.style.animationDelay=cur+'s';window.reveals.push(cur);}
-      heads.forEach(h=>{split(h);});
-      let k=0;heads.forEach(h=>h.querySelectorAll('.w').forEach(w=>{w.style.animation='rise .5s cubic-bezier(.2,.9,.2,1) both';w.style.animationDelay=(cur+(isHead?0:0.25)+k*0.085)+'s';k++;}));
+      heads.forEach(h=>split(h));
+      let k=0;heads.forEach(h=>{h.querySelectorAll('.w').forEach(w=>{const dl=cur+(isHead?0:0.2)+k*0.075;w.style.animation='wrise .65s cubic-bezier(.16,1,.3,1) both';w.style.animationDelay=dl+'s';k++;});h.querySelectorAll('.a').forEach(a=>{const w=a.querySelector('.w');if(w)a.style.animationDelay=(parseFloat(w.style.animationDelay)+0.35)+'s';});});
       if(isHead)window.reveals.push(cur);
-      cur+=Math.max(0.32,k*0.085+0.18);
+      cur+=Math.max(0.3,k*0.075+0.16);
     });
   });
 }`;
@@ -191,15 +229,22 @@ function prep(){
 function page(inner, { n = 2, lang = 'en', seed = 1 } = {}) {
   const th = THEMES[n] || THEMES[2];
   const dtxt = lang === 'hi' ? 'डॉक्टर नहीं हैं · डॉक्टर का विकल्प नहीं' : 'Not a doctor · Not a replacement for a doctor';
-  return `<!doctype html><html><head><meta charset=utf-8><style>${CSS}:root{--a:${th.a};--ag:${th.a}22}</style></head><body class="${lang === 'hi' ? 'hi' : ''}">
+  return `<!doctype html><html><head><meta charset=utf-8><style>${CSS}:root{--a:${th.a};--ag:${th.a}22;--am:${th.a}66}</style></head><body class="${lang === 'hi' ? 'hi' : ''}">
 ${bgfx(th.bg, n * 7 + 3, th.a)}<div class=glow1></div><div class=glow2></div>
-<div class=brand><img src="${MARK}"><span>ROHINI <span class=ai>AI</span></span><span class=tag>${HANDLE}</span></div>
+<div class=brand>${logoIcon(88)}<span>ROHINI <span class=ai>AI</span></span><span class=tag>${HANDLE}</span></div>
+<div class=prog><i></i></div>
 ${inner}
-<div class=disc><span>${dtxt}</span></div><script>${SCRIPT}</script></body></html>`;
+<div class=cap></div>
+<div class=disc><span>${dtxt}</span></div>
+<div class=tr-panel></div><div class=tr-iris></div><div class=tr-bars><i style="top:0"></i><i style="top:384px"></i><i style="top:768px"></i><i style="top:1152px"></i><i style="top:1536px"></i></div>
+<div class=tr-icon>${logoIcon(400, { mono: true })}</div>
+<div class=vig></div><div class=grain></div><script>${SCRIPT}</script></body></html>`;
 }
 
 // ---------- reusable scene visuals ----------
-const endCard = (line, hi = false) => main(`<div class=ctr><img data-fx=none src="${LOGO}" style="width:880px;animation:pop .8s cubic-bezier(.2,.9,.3,1.2) both"><div class="pill am pulse" data-fx=pop style="margin-top:10px">${hi ? 'वेटलिस्ट जॉइन करें' : 'Join the waitlist'}</div><div class=sub style="color:#F4F7F6;font-size:48px">${line}</div><div class=sub style="font-size:40px">${hi ? 'लिंक bio में' : 'Link in bio'} · ${HANDLE}</div></div>`);
+const endCard = (line, hi = false) => main(`<div class=ctr style="gap:24px"><div data-fx=none style="position:relative;width:360px;height:360px"><div class=ringp style="animation-delay:.9s"></div><div class=ringp style="animation-delay:1.9s"></div>${logoIcon(360, { anim: true, delay: .35 })}</div>
+ <div class=wordmark data-fx=none>ROHINI <span class=t>AI</span></div><div class=tagline data-fx=none>Help your doctor help you</div>
+ <div class="pill am pulse" data-fx=pop style="margin-top:14px;animation-delay:1.5s">${hi ? 'वेटलिस्ट जॉइन करें' : 'Join the waitlist'}</div><div class=sub style="color:#F4F7F6;font-size:46px">${line}</div><div class=sub style="font-size:38px">${hi ? 'लिंक bio में' : 'Link in bio'} · ${HANDLE}</div></div>`);
 const T = (h, c = 'h1', s = '', k = '') => main(`${k ? K(k) : ''}${H(h, c)}${s ? S(s) : ''}`);
 const avScene = (kind, mood, head, c = 'h2', extra = '') => main(`<div class=float style="align-self:center;position:relative" data-fx=pop>${avatar(kind, mood, 340)}${extra}</div>${H(head, c)}`);
 
@@ -365,28 +410,50 @@ function writePlan() {
   console.log('plan written:', Object.keys(plan).length, 'posts');
 }
 
+const TRN = { 2: 'panel', 3: 'iris', 4: 'bars', 5: 'panel', 6: 'iris', 8: 'bars', 9: 'iris', 10: 'panel', 11: 'bars', 12: 'iris' };
+const HI_CAP = {
+  'रिपोर्ट में नॉर्मल रेंज क्या होती है?': 'रिपोर्ट में normal range क्या होती है?',
+  'हर टेस्ट के सामने एक रेंज लिखी होती है।': 'हर टेस्ट के सामने एक range लिखी होती है।',
+  'अगर आपकी वैल्यू उसके बाहर है, तो घबराएँ नहीं। डॉक्टर से पूछें।': 'अगर आपकी value उसके बाहर है, तो घबराएँ नहीं। डॉक्टर से पूछें।',
+  'रोहिनी ए आई इसे आसान हिंदी में समझाता है।': 'Rohini AI इसे आसान हिंदी में समझाता है।',
+  'जल्द आ रहा है। वेटलिस्ट का लिंक बायो में है।': 'जल्द आ रहा है। वेटलिस्ट का लिंक bio में है।',
+};
+function capPages(text, voLen, hi) {
+  if (!text || !text.trim() || !voLen) return [];
+  const words = text.trim().split(/\s+/), W = words.map(w => w.length + (/[.?!,।]$/.test(w) ? 3 : 0)), tot = W.reduce((a, b) => a + b, 0);
+  let t = 0.45; const span = Math.max(0.5, voLen - 0.3);
+  const ws = words.map((w, i) => { const t0 = t; t += span * W[i] / tot; return { w, t0, t1: t }; });
+  const lim = hi ? 17 : 22, pages = []; let cur = [], len = 0;
+  const flush = () => { if (cur.length) pages.push({ words: cur, t0: cur[0].t0, t1: cur[cur.length - 1].t1 + 0.2 }); cur = []; len = 0; };
+  ws.forEach(w => { if (cur.length && (len + w.w.length + 1 > lim || cur.length >= 4)) flush(); cur.push(w); len += w.w.length + 1; }); flush();
+  pages.forEach((pg, i) => { if (pages[i + 1]) pg.t1 = pages[i + 1].t0; });
+  return pages;
+}
+
 async function renderPost(browser, p, plan) {
   const t = tag(p), pl = plan[t];
   const ctx = await browser.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   const pg = await ctx.newPage();
   const durs = pl.scenes.map(s => Math.max(s.min, (s.voLen || 0) + 1.0));
-  pl.durs = durs;
+  pl.durs = durs; const total = durs.reduce((a, b) => a + b, 0);
   const outMp4 = path.join(OUT, `${t}_silent.mp4`);
-  const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outMp4], { stdio: ['pipe', 'ignore', 'pipe'] });
+  const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outMp4], { stdio: ['pipe', 'ignore', 'pipe'] });
   let err = ''; ff.stderr.on('data', d => err += d);
   const done = new Promise((res, rej) => ff.on('close', c => c ? rej(new Error(err.slice(-800))) : res()));
   let T0 = 0; pl.starts = []; pl.reveals = [];
   for (let i = 0; i < p.scenes.length; i++) {
-    const s = p.scenes[i], d = durs[i];
+    const s = p.scenes[i], d = durs[i], isHi = (p.lang || 'en') === 'hi';
     await pg.setContent(page(s.h, { n: p.n, lang: p.lang || 'en' }), { waitUntil: 'load' });
     await pg.evaluate(() => prep());
+    const capText = isHi ? (HI_CAP[s.tts] || s.tts) : (s.cap || s.vo);
+    await pg.evaluate(pages => setCaps(pages), capPages(capText, pl.scenes[i].voLen, isHi));
     pl.reveals.push(await pg.evaluate(() => window.reveals));
     pl.starts.push(T0);
+    const o = { last: !!s.last, first: i === 0, tr: TRN[p.n] || 'panel', total };
     const frames = Math.round(d * FPS);
     for (let f = 0; f < frames; f++) {
-      const tt = f / FPS;
-      await pg.evaluate(([a, b, c, e]) => setT(a, b, c, e), [tt, T0, d, !!s.last]);
-      const buf = await pg.screenshot({ type: 'jpeg', quality: 90 });
+      await pg.evaluate(([a, b, c, e]) => setT(a, b, c, e), [f / FPS, T0, d, o]);
+      const buf = await pg.screenshot({ type: 'jpeg', quality: 92 });
       if (i === 0 && f === Math.round(2.4 * FPS)) fs.writeFileSync(path.join(OUT, `${t}_cover.jpg`), buf);
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
     }
