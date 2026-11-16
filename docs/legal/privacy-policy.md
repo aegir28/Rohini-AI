@@ -41,8 +41,8 @@ advertising. **[LAWYER REVIEW]**
 ## Who processes it
 
 - **A database and file-storage service (Supabase)** holds your account, your cases and your uploaded files in private
-  storage. Each person can reach only their own cases. Region: **[TO CONFIRM: data region]**.
-- **A server host (Render)** runs our backend, which processes your requests. Region: **[TO CONFIRM]**.
+  storage. Each person can reach only their own cases. Region: Tokyo, Japan.
+- **A server host (Render)** runs our backend, which processes your requests. Region: Singapore.
 - **A workflow service (n8n Cloud)** coordinates the steps of an analysis. It does not hold your documents or any AI
   provider key. **[TO CONFIRM: what content passes through it and where it is retained]**
 - **An AI model provider** reads text taken from your documents to prepare the report. Before text is sent, names and
@@ -50,7 +50,7 @@ advertising. **[LAWYER REVIEW]**
   extracted text segments are. **[TO CONFIRM: provider(s) in use, their retention and training terms, whether
   zero-data-retention is in force; the project records say it is not yet held]** **[LAWYER REVIEW]**
 
-These services may process data outside India. **[TO CONFIRM: countries]** **[LAWYER REVIEW: cross-border transfer
+These services may process data outside India. Japan and Singapore for our database and server; **[TO CONFIRM: the country of the AI provider and n8n Cloud]** **[LAWYER REVIEW: cross-border transfer
 under the Digital Personal Data Protection Act, 2023 and its Rules]**
 
 ## Important limit today
