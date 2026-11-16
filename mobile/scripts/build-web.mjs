@@ -40,7 +40,8 @@ if (problems.length) {
   process.exit(1);
 }
 
-const result = spawnSync("npm", ["run", "build"], {
+// Standard (webpack) build, not Turbopack: Turbopack cannot resolve the Baloo 2 Google font on Windows.
+const result = spawnSync("npx", ["next", "build"], {
   cwd: frontend,
   stdio: "inherit",
   shell: true,
