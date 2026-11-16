@@ -5,9 +5,9 @@
 > publish it until both kinds of marks are resolved and removed. Host the final text on any free page host (for
 > example GitHub Pages) and give that public address to Google Play as the privacy-policy URL.
 
-_Last updated: [TO CONFIRM: date]_
-_Who is responsible for your data (data fiduciary / controller): [TO CONFIRM: registered name and address]._
-_Contact for privacy questions and complaints (grievance officer): [TO CONFIRM: name, email]._ **[LAWYER REVIEW]**
+_Last updated: 16 November 2026_
+_Who is responsible for your data (data fiduciary / controller): Akshat Gupta (Rohini AI), Whitefield, Bengaluru, Karnataka, India._
+_Contact for privacy questions and complaints (grievance officer): Akshat Gupta, ai.rohinicorp@gmail.com._ **[LAWYER REVIEW]**
 
 ## What Rohini AI is
 
@@ -24,11 +24,13 @@ for a qualified doctor. It is not a doctor, does not diagnose, prescribe or trea
 - **Results we create for you:** the case, the AI-prepared summary and report, chat messages, and your question lists.
 - **Usage and technical records:** counts and codes about what the service did (for example that an analysis ran, how
   long it took, how many credits it used). The service logs are designed to hold codes and counts, not medical
-  content. **[TO CONFIRM: whether any device or crash information is collected by the app or its libraries]**
+  content. The app itself has no analytics or crash-reporting tool. Google Play may show us anonymous crash
+  and performance reports (Android vitals) if you have allowed that on your phone.
 - **Credits:** a record of the credits you were given and used.
 
-We do not ask for your location, contacts or microphone. The app asks for the camera or gallery only when you choose
-to add a photo. **[TO CONFIRM against the final Android permission list in docs/security-app.md]**
+We do not ask for your location, contacts or microphone. The app asks only for internet access, to show Google Play
+billing, and (if you turn them on) notifications. When you add a photo, you pick it with your phone's own camera or
+gallery screen.
 
 ## Why we use it
 
@@ -61,7 +63,7 @@ public wording must say at launch]**
 
 Your data is kept while your account exists. You can delete a single case in the app (this removes its files and case
 records) or delete your whole account (see below). Backups age out on the schedule of our database service.
-**[TO CONFIRM: retention periods, backup period, how long audit and credit records are kept]**
+**Backups are kept for about 30 days. **[TO CONFIRM: that Supabase's plan really keeps backups for 30 days; how long anonymous credit and audit records are kept]****
 
 ## Security
 
@@ -78,7 +80,7 @@ required by law]**
 ## Deleting your account and data
 
 Use **Settings → Delete my account** in the app, or follow the public instructions in `account-deletion.md`
-(published at **[TO CONFIRM: URL]**). 
+(published at **[TO CONFIRM: URL of the published deletion page]**). 
 
 ## Children
 
@@ -91,4 +93,5 @@ If we change this policy we will update the date above and, for material changes
 
 ## Contact
 
-**[TO CONFIRM: company name, address, email]**
+Akshat Gupta (Rohini AI), Whitefield, Bengaluru, Karnataka, India
+Email: ai.rohinicorp@gmail.com

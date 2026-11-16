@@ -22,13 +22,12 @@ App: Rohini AI (`ai.rohini.app`).
 - A small record that an account was deleted, with no personal content (a technical audit entry).
 - The record of credits given and used, **made anonymous** so it no longer points to you. **[LAWYER REVIEW: the
   reason and the legal basis for keeping it; TO CONFIRM: how long]**
-- Backups of our database service may still hold your data until they age out. **[TO CONFIRM: backup period]**
+- Backups of our database service may still hold your data until they age out. Backups are kept for about 30 days. **[TO CONFIRM: Supabase backup period]**
 
 ## If you cannot open the app
 
-Write to **[TO CONFIRM: email]** from the email address of your account, with the subject "Delete my Rohini AI
-account". We will confirm your identity from that address and delete the data above. **[TO CONFIRM: response time]**
-**[LAWYER REVIEW]**
+Write to **ai.rohinicorp@gmail.com** from the email address of your account, with the subject "Delete my Rohini AI
+account". We will confirm your identity from that address and delete the data above. We will reply within 7 days. **[LAWYER REVIEW]**
 
 ## If you only want to remove some records
 
