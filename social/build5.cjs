@@ -53,6 +53,10 @@ function bgLayers(kit, n) {
   return `<div class=bg0 style="background:linear-gradient(180deg,${c1} 0%,${c2} 42%,${c3} 100%)"></div><div class=bgglow style="background:radial-gradient(ellipse 85% 42% at 25% 18%,${t}40,transparent),radial-gradient(ellipse 75% 36% at 82% 78%,${a}28,transparent)"></div>${g}${bok}`;
 }
 
+const SOC = [
+  `<svg viewBox="0 0 48 48" width=96 height=96><rect x=2 y=10 width=44 height=28 rx=9 fill="#FF0000"/><path d="M20 17v14l12-7z" fill="#fff"/></svg>`,
+  `<svg viewBox="0 0 48 48" width=96 height=96><defs><linearGradient id=ig x1=0 y1=1 x2=1 y2=0><stop offset=0 stop-color="#FEDA75"/><stop offset=.35 stop-color="#FA7E1E"/><stop offset=.6 stop-color="#D62976"/><stop offset=1 stop-color="#4F5BD5"/></linearGradient></defs><rect x=3 y=3 width=42 height=42 rx=12 fill="url(#ig)"/><rect x=13 y=13 width=22 height=22 rx=7 fill=none stroke="#fff" stroke-width=3 /><circle cx=24 cy=24 r=5.500 fill=none stroke="#fff" stroke-width=3 /><circle cx=31 cy=17 r=1.800 fill="#fff"/></svg>`,
+  `<svg viewBox="0 0 48 48" width=96 height=96><rect x=3 y=3 width=42 height=42 rx=9 fill="#0A66C2"/><rect x=11 y=19 width=5.500 height=18 fill="#fff"/><circle cx=13.800 cy=13.500 r=3.300 fill="#fff"/><path d="M21 19h5.200v2.600c1-1.800 3-3 5.600-3 5 0 6.200 3.200 6.200 7.600V37h-5.500v-9.200c0-2.200-.4-4-2.800-4-2.500 0-3.200 1.800-3.200 4.200V37H21z" fill="#fff"/></svg>`];
 const CSS5 = `
 :root{--fd:'Instrument Sans';--fk:'Instrument Sans';--tw:700;--kw:800;--tcase:none;--tls:-.01em;--kcase:none;--kls:-.03em;--a:#F2B84B;--t:#2EC4B6}
 body{font-family:'Instrument Sans','Noto Sans Devanagari',FreeSans,sans-serif}
@@ -174,7 +178,8 @@ function build(n, spec, vo, kit) {
   const tc = t0 + .7 + ou.pills.slice(0, 3).length * .35 + .25;
   outro += `<div class=cta ${K([{ t: tc - .01, y: 60, o: 0, s: .8, b: 14 }, { t: tc + .5, y: 0, o: 1, s: 1, b: 0, e: 'out' }])}>${ico('trend', 60).replace(/#F2B84B/g, '#0B1A19')}<span>${ou.cta || 'Try Rohini AI'}</span></div>
    <div class=cta2 style="top:1270px" ${K([{ t: tc + .35, o: 0, y: 24 }, { t: tc + .8, o: 1, y: 0, e: 'out' }])}>Link in bio <span style="color:var(--a)">↑</span></div>
-   <div class=cta2 style="top:1350px;font-size:38px;color:rgba(244,247,246,.7);font-weight:600" ${K([{ t: tc + .5, o: 0 }, { t: tc + 1.0, o: 1 }])}>${HANDLE}</div>
+   <div style="position:absolute;left:0;right:0;top:1350px;display:flex;justify-content:center;gap:44px">${SOC.map((h, k) => `<div style="width:96px;height:96px" ${K([{ t: tc + .45 + k * .15, o: 0, s: .3, y: 20 }, { t: tc + .85 + k * .15, o: 1, s: 1, y: 0, e: 'out' }])}>${h}</div>`).join('')}</div>
+   <div class=cta2 style="top:1472px;font-size:40px;color:rgba(244,247,246,.85);font-weight:700;letter-spacing:.02em" ${K([{ t: tc + .9, o: 0, y: 16 }, { t: tc + 1.3, o: 1, y: 0, e: 'out' }])}>${HANDLE}</div>
    <div class=foot ${K([{ t: tc + .6, o: 0 }, { t: tc + 1.2, o: 1 }])}>A second-opinion preparation tool.<br>Not a replacement for a doctor.</div>`;
   ev('hit', tc, .9);
   const disc = `<div class=disc ${K([{ t: 0, o: 0 }, { t: 1.2, o: 1 }, { t: t0 - .1, o: 1 }, { t: t0 + .3, o: 0 }])}>Not a doctor · Not a replacement for a doctor</div>`;
