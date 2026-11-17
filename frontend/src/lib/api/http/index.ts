@@ -51,6 +51,7 @@ import {
   encodeCreateShareLinkInput,
   encodeSubmitFeedbackInput,
 } from "./case-share";
+import { decodeCodeChecked, decodeCodeRedeemed } from "./partners";
 import { t } from "@/i18n";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -128,6 +129,8 @@ export const ADVISOR_API_METHODS = [
   "listShareFeedback",
   "openSharedCase",
   "submitSharedCaseFeedback",
+  "checkPartnerCode",
+  "redeemPartnerCode",
 ] as const satisfies readonly (keyof AdvisorApi)[];
 
 /**
@@ -433,6 +436,12 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async submitSharedCaseFeedback(token, input) {
       await client.request("POST", `/shared/${enc(token)}/feedback`, { body: encodeSubmitFeedbackInput(input) });
+    },
+    async checkPartnerCode(code) {
+      return decodeCodeChecked(await client.request("POST", "/partners/check", { body: { code } }));
+    },
+    async redeemPartnerCode(code) {
+      return decodeCodeRedeemed(await client.request("POST", "/partners/redeem", { body: { code } }));
     },
   };
   return api;

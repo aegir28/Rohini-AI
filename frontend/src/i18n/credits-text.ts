@@ -60,6 +60,23 @@ export const CREDITS: Record<string, Entry> = {
   "plan.currency.USD": { en: "US dollars ($)", hi: "अमेरिकी डॉलर ($)", hinglish: "US dollars ($)" },
   "plan.currency.line": { en: "Prices in {name}", hi: "कीमतें {name} में", hinglish: "Keemat {name} mein" },
   "plan.currency.change": { en: "Change currency", hi: "मुद्रा बदलें", hinglish: "Currency badlein" },
+
+  // A partner code, from a hospital or clinic handing out Rohini AI to their patients.
+  "partner.link": { en: "Have a partner code?", hi: "पार्टनर कोड है?", hinglish: "Partner code hai?" },
+  "partner.placeholder": { en: "Enter code", hi: "कोड डालें", hinglish: "Code daalein" },
+  "partner.apply": { en: "Apply", hi: "लगाएँ", hinglish: "Apply karein" },
+  "partner.applying": { en: "Applying…", hi: "लगाया जा रहा है…", hinglish: "Apply ho raha hai…" },
+  "partner.success": {
+    en: "{bonus} extra reports added from {label}. New balance: {balance}.",
+    hi: "{label} से {bonus} अतिरिक्त रिपोर्ट मिलीं। नया बैलेंस: {balance}।",
+    hinglish: "{label} se {bonus} extra reports mil gaye. Naya balance: {balance}.",
+  },
+  "partner.alreadyUsed": {
+    en: "A partner code has already been used on this account.",
+    hi: "इस खाते पर पहले ही एक पार्टनर कोड इस्तेमाल हो चुका है।",
+    hinglish: "Is account par pehle hi ek partner code use ho chuka hai.",
+  },
+  "partner.invalid": { en: "That code is not valid.", hi: "वह कोड मान्य नहीं है।", hinglish: "Woh code valid nahin hai." },
 };
 
 export function tcr(key: string, vars: Record<string, string | number> = {}, lang: Lang = "en"): string {

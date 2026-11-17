@@ -1,0 +1,126 @@
+"""Partner/referral codes: the business layer for hospital and clinic tie-ups. Checking and redeeming a
+code run on the system path (migration 20261117000001), since the gate they pass through is "does this
+account exist", not RLS on a row the account owns. See docs/adr/0005-database-user-context.md and
+SystemOperation.PARTNERS. Administering partners (create/list/set-active) also runs on the system path; the
+API layer alone decides who may call those three, same as the existing `/admin/credits/*` routes.
+"""
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+from app.core.errors import AppError
+from app.db.database import Database, SystemOperation
+from app.schemas.errors import ErrorCode
+
+
+def _is(exc: DBAPIError, marker: str) -> bool:
+    return marker in str(getattr(exc, "orig", exc))
+
+
+def invalid_code() -> AppError:
+    return AppError(ErrorCode.PARTNER_CODE_INVALID, "That code is not valid.", status_code=404)
+
+
+def already_used() -> AppError:
+    return AppError(
+        ErrorCode.PARTNER_CODE_ALREADY_USED,
+        "A partner code has already been used on this account.",
+        status_code=409,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Offer:
+    label: str
+    bonus_credits: int
+
+
+@dataclass(frozen=True, slots=True)
+class Redeemed:
+    label: str
+    bonus_credits: int
+    balance: int
+
+
+@dataclass(frozen=True, slots=True)
+class PartnerRow:
+    id: uuid.UUID
+    code: str
+    label: str
+    bonus_credits: int
+    active: bool
+    created_at: datetime
+    redemptions: int
+
+
+class PartnerService:
+    def __init__(self, database: Database) -> None:
+        self._db = database
+
+    async def check(self, owner: uuid.UUID, code: str) -> Offer | None:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            result = await conn.execute(
+                text("select * from public.partner_code_check(:o, :c)"), {"o": owner, "c": code}
+            )
+            row = result.mappings().first()
+        return None if row is None else Offer(row["label"], int(row["bonus_credits"]))
+
+    async def redeem(self, owner: uuid.UUID, code: str) -> Redeemed:
+        try:
+            async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+                result = await conn.execute(
+                    text("select * from public.partner_redeem(:o, :c)"), {"o": owner, "c": code}
+                )
+                row = result.mappings().one()
+                balance = int(
+                    (await conn.execute(text("select public.credits_balance(:o)"), {"o": owner})).scalar_one()
+                )
+        except DBAPIError as exc:
+            if _is(exc, "partner_already_used"):
+                raise already_used() from None
+            if _is(exc, "partner_code_invalid"):
+                raise invalid_code() from None
+            raise
+        return Redeemed(row["label"], int(row["bonus_credits"]), balance)
+
+    # ── administration (gated by the API layer, not by this grant) ───────────────────────────────
+    async def admin_create(
+        self, code: str, label: str, bonus_credits: int, created_by: uuid.UUID
+    ) -> PartnerRow:
+        try:
+            async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+                row = (
+                    (
+                        await conn.execute(
+                            text("select * from public.admin_partner_create(:c, :l, :b, :u)"),
+                            {"c": code, "l": label, "b": bonus_credits, "u": created_by},
+                        )
+                    )
+                    .mappings()
+                    .one()
+                )
+        except DBAPIError as exc:
+            if _is(exc, "partners_code_key") or _is(exc, "duplicate key"):
+                raise AppError(ErrorCode.CONFLICT, "That code is already taken.", status_code=409) from None
+            raise
+        return PartnerRow(**dict(row))
+
+    async def admin_set_active(self, partner_id: uuid.UUID, active: bool) -> bool:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            row = (
+                await conn.execute(
+                    text("select public.admin_partner_set_active(:i, :a)"), {"i": partner_id, "a": active}
+                )
+            ).scalar()
+        if row is None:
+            raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+        return bool(row)
+
+    async def admin_list(self) -> list[PartnerRow]:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            rows = (await conn.execute(text("select * from public.admin_partner_list()"))).mappings().all()
+        return [PartnerRow(**dict(r)) for r in rows]

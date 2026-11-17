@@ -32,6 +32,8 @@ import sampleCaseReport from "./scenarios/case-report-acc001.json";
 const STORAGE_KEY = "advisorai.mock.v1";
 const STEP_MS = 1300;
 const TOTAL_STEPS = 14;
+const MOCK_PARTNER_CODE = "DEMO2026";
+const MOCK_PARTNER_BONUS = 3;
 
 interface RunRecord {
   id: string;
@@ -63,11 +65,13 @@ interface Store {
   shareTokens: Record<string, { caseId: string; linkId: string }>;
   /** A doctor's rating, by case id (at most one per link). */
   shareFeedback: Record<string, ShareLinkFeedback[]>;
+  /** Whether this demo account has already redeemed a partner code (once per account, ever). */
+  partnerRedeemed: boolean;
 }
 
 const emptyStore = (): Store => ({
   createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
-  shareLinks: {}, shareTokens: {}, shareFeedback: {},
+  shareLinks: {}, shareTokens: {}, shareFeedback: {}, partnerRedeemed: false,
 });
 
 let memory: Store | null = null;
@@ -788,6 +792,24 @@ export const mockApi: AdvisorApi = {
     const entry: ShareLinkFeedback = { linkId: found.linkId, caseId: found.caseId, rating: input.rating, note: input.note, createdAt: new Date().toISOString() };
     s.shareFeedback[found.caseId] = [entry, ...(s.shareFeedback[found.caseId] ?? []).filter((f) => f.linkId !== found.linkId)];
     save();
+  },
+
+  // Offline developer mode has one standing demo code; a real account may redeem only one code, ever.
+  async checkPartnerCode(code) {
+    await delay(150);
+    if (store().partnerRedeemed) return {};
+    if (code.trim().toUpperCase() !== MOCK_PARTNER_CODE) return {};
+    return { offer: { label: "Rohini AI demo partner", bonusCredits: MOCK_PARTNER_BONUS } };
+  },
+
+  async redeemPartnerCode(code) {
+    await delay(250);
+    const s = store();
+    if (s.partnerRedeemed) throw new Error("PARTNER_CODE_ALREADY_USED");
+    if (code.trim().toUpperCase() !== MOCK_PARTNER_CODE) throw new Error("PARTNER_CODE_INVALID");
+    s.partnerRedeemed = true;
+    save();
+    return { label: "Rohini AI demo partner", bonusCredits: MOCK_PARTNER_BONUS, balance: 1 + MOCK_PARTNER_BONUS };
   },
 };
 

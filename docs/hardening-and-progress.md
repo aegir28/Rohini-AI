@@ -87,6 +87,35 @@ hospital or lab for** (never a diagnosis, never a treatment suggestion), in the 
   the templates are fixed and the only variable part is a phrase already lint-checked as part of the rule's own gap text.
 * No migration: `Gap.ask` and `record_requests` are fields on the existing in-memory case model and the existing `jsonb` report payload.
 
+## Doctor share link, and a doctor's feedback
+A patient can hand their finished case report to any doctor with no login and no app install: "Send a link to your doctor"
+on the Result page (`components/report/doctor-link-panel.tsx`) creates a secure, random, expiring link (default 14 days;
+an optional view cap; revocable at any time), and the doctor opens it at a plain `/shared/{token}` page
+(`app/shared/[token]/page.tsx`) that shows exactly the dashboard the patient sees, frozen at the review the link names.
+The owner's own create/list/revoke run on their normal RLS session; resolving the token and recording feedback run on the
+system path (migration `20261112000001_case_share_links.sql`, `SystemOperation.CASE_SHARE`), since the person opening the
+link has never signed in. A resolve failure (revoked, expired, over its view cap, or never existed) always answers the
+same generic 404 — no oracle for which reason. After viewing, the doctor can leave one anonymous rating (accurate / needs
+correction / not useful, with an optional note); no name or contact detail is ever collected, and the link's owner never
+learns who opened it. This is the frictionless, doctor-facing wedge the business layer below builds on: real accuracy
+signal from real doctors, with nothing for a hospital's IT department to approve.
+
+## Partner/referral codes (the business layer for hospital and clinic tie-ups)
+A hospital or clinic hands out one short code; a patient who enters it, once, ever, on their account gets a bonus of free
+reports, and the partner never sees who redeemed it — only an aggregate count. This is the literal tie-up mechanism: a
+hospital's reason to tell its patients about Rohini AI (their patients get a free report) and the product owner's own
+number to put in front of the next hospital ("N patients signed up via Apollo"). Migration
+`20261117000001_partner_codes.sql` adds `partners` (one row per code) and `partner_redemptions` (one row per account,
+ever — its primary key is the account id, so redeeming a second code is refused at the database, not just in the app).
+Checking a code (`POST /partners/check`) and redeeming one (`POST /partners/redeem`) run on the system path
+(`SystemOperation.PARTNERS`); redeeming grants its bonus through the existing credit ledger (`credits_apply`, reason
+`partner_bonus`), so a retried redemption of the same account never double-grants. Administering partners
+(create / switch off / list with redemption counts) also runs on the system path, but who may call those three is
+decided in the API layer, the same administrator check already used by `/admin/credits/*` — never by the database
+grant itself. On the account side, "Have a partner code?" sits collapsed under the reports sheet
+(`components/credits/partner-code-form.tsx`); applying a code shows the bonus and the new balance in one line, in the
+account's own language.
+
 ## Evaluation ratchet
 `evals/gates.yaml` floors raised for `uncertainty_preservation`, `contradiction_preservation`, `question_coverage.medication_issues` and
 `comparison_expected_relationships` to 1.0.

@@ -59,6 +59,11 @@ The backend builds the context itself, explicitly, per request, and only from a 
    functions used only by the unauthenticated public route (`case_share_resolve`, `case_share_feedback_submit`);
    `app_system` has no table privilege on `case_share_links` or `case_share_feedback`. A link's owner creates,
    lists, revokes it and reads its feedback entirely on the normal user path (RLS), never through this operation.
+   `partners.codes` (migration `20261117000001_partner_codes.sql`) is `EXECUTE` on five `SECURITY DEFINER`
+   functions (`partner_code_check`, `partner_redeem`, and the admin-only `admin_partner_create`,
+   `admin_partner_set_active`, `admin_partner_list`); `app_system` has no table privilege on `partners` or
+   `partner_redemptions`. Who may call the three admin functions is gated in the API layer (the same
+   administrator check used by the existing `/admin/credits/*` routes), not by this grant.
 7. **Defence in depth.** RLS policies use `(select auth.uid())`. `owner_user_id` defaults to
    `auth.uid()`, is checked by `WITH CHECK`, and is immutable by trigger.
 8. **Pooler-safe.** `statement_cache_size = 0` for asyncpg, and everything is transaction-local, so

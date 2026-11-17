@@ -14,6 +14,7 @@ from app.services.account import AccountService
 from app.services.case_share import CaseShareService
 from app.services.cases import CaseService
 from app.services.documents import DocumentService
+from app.services.partners import PartnerService
 from app.services.people import PeopleService
 
 
@@ -59,6 +60,10 @@ def get_case_share_service(request: Request) -> CaseShareService:
     return cast(CaseShareService, _service(request.app.state.case_share))
 
 
+def get_partner_service(request: Request) -> PartnerService:
+    return cast(PartnerService, _service(request.app.state.partners))
+
+
 def client_ip(request: Request) -> str | None:
     """The peer address, for the audit log's HMAC only. Behind a proxy, run uvicorn with
     `--proxy-headers --forwarded-allow-ips=<proxy>` so this is the real client."""
@@ -74,3 +79,4 @@ CreditServiceDep = Annotated[CreditService, Depends(get_credit_service)]
 AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]
 PushServiceDep = Annotated[PushService, Depends(get_push_service)]
 CaseShareServiceDep = Annotated[CaseShareService, Depends(get_case_share_service)]
+PartnerServiceDep = Annotated[PartnerService, Depends(get_partner_service)]

@@ -1,0 +1,232 @@
+"""/partners (an account's own check/redeem) and /admin/partners (administrators only): full request/response
+round trip."""
+
+import uuid
+from collections.abc import Iterator
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.exc import DBAPIError
+
+from app.core.config import Settings
+from app.db.database import SystemOperation
+from app.main import create_app
+from tests.support import ISSUER, KeyPair, StaticKeyProvider, claims, make_keypair, mint
+
+USER = uuid.UUID("11111111-1111-4111-8111-111111111111")
+ADMIN = uuid.UUID("99999999-9999-4999-8999-999999999999")
+PARTNER_ID = uuid.UUID("55555555-5555-4555-8555-555555555555")
+
+
+class Rows:
+    def __init__(self, rows: list[dict[str, Any]]) -> None:
+        self._rows = rows
+
+    def one(self) -> dict[str, Any]:
+        return self._rows[0]
+
+    def scalar(self) -> Any:
+        return self._rows[0]["_scalar"] if self._rows else None
+
+    def scalar_one(self) -> Any:
+        return self._rows[0]["_scalar"]
+
+    def mappings(self) -> "Rows":
+        return self
+
+    def all(self) -> list[dict[str, Any]]:
+        return self._rows
+
+    def first(self) -> dict[str, Any] | None:
+        return self._rows[0] if self._rows else None
+
+
+@dataclass
+class FakeDb:
+    answers: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    fail: dict[str, str] = field(default_factory=dict)
+
+    def _match(self, sql: str) -> str:
+        for name in self.answers.keys() | self.fail.keys():
+            if name in sql:
+                return name
+        raise AssertionError(f"no fake answer configured for: {sql}")
+
+    @asynccontextmanager
+    async def system_session(self, operation: SystemOperation) -> Any:
+        db = self
+
+        class Conn:
+            async def execute(self, statement: Any, params: dict[str, Any] | None = None) -> Rows:
+                sql = str(statement)
+                name = db._match(sql)
+                if name in db.fail:
+                    raise DBAPIError(sql, params, Exception(db.fail[name]))
+                return Rows(db.answers[name])
+
+        yield Conn()
+
+
+@pytest.fixture
+def keys() -> KeyPair:
+    return make_keypair()
+
+
+def client(fake: FakeDb, keys: KeyPair, *, admin: bool = False) -> Iterator[TestClient]:
+    settings = Settings(
+        environment="test",
+        supabase_jwt_issuer=ISSUER,
+        admin_user_ids=[ADMIN] if admin else [],
+        _env_file=None,
+    )
+    app = create_app(settings, database=fake, key_provider=StaticKeyProvider(keys))  # type: ignore[arg-type]
+    with TestClient(app) as c:
+        yield c
+
+
+def auth(keys: KeyPair, user: uuid.UUID = USER) -> dict[str, str]:
+    return {"Authorization": f"Bearer {mint(keys, claims(user))}"}
+
+
+# ── an account's own check/redeem ───────────────────────────────────────────────────────────────
+def test_check_returns_the_offer(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"partner_code_check": [{"label": "Apollo Hospitals", "bonus_credits": 3}]})
+    for c in client(fake, keys):
+        r = c.post("/api/v1/partners/check", json={"code": "apollo2026"}, headers=auth(keys))
+        assert r.status_code == 200, r.text
+        assert r.json() == {"offer": {"label": "Apollo Hospitals", "bonus_credits": 3}}
+
+
+def test_check_an_unknown_code_returns_no_offer_not_an_error(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"partner_code_check": []})
+    for c in client(fake, keys):
+        r = c.post("/api/v1/partners/check", json={"code": "nosuch1"}, headers=auth(keys))
+        assert r.status_code == 200, r.text
+        assert r.json() == {}
+
+
+def test_check_needs_sign_in(keys: KeyPair) -> None:
+    fake = FakeDb()
+    for c in client(fake, keys):
+        r = c.post("/api/v1/partners/check", json={"code": "apollo2026"})
+        assert r.status_code == 401
+
+
+def test_redeem_returns_the_bonus_and_balance(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={
+            "partner_redeem": [{"label": "Apollo Hospitals", "bonus_credits": 3}],
+            "credits_balance": [{"_scalar": 4}],
+        }
+    )
+    for c in client(fake, keys):
+        r = c.post("/api/v1/partners/redeem", json={"code": "apollo2026"}, headers=auth(keys))
+        assert r.status_code == 200, r.text
+        assert r.json() == {"label": "Apollo Hospitals", "bonus_credits": 3, "balance": 4}
+
+
+def test_redeem_a_second_code_is_a_clear_conflict(keys: KeyPair) -> None:
+    fake = FakeDb(fail={"partner_redeem": "partner_already_used"})
+    for c in client(fake, keys):
+        r = c.post("/api/v1/partners/redeem", json={"code": "apollo2026"}, headers=auth(keys))
+        assert r.status_code == 409, r.text
+        assert r.json()["error"]["code"] == "PARTNER_CODE_ALREADY_USED"
+
+
+def test_redeem_an_invalid_code_is_not_found(keys: KeyPair) -> None:
+    fake = FakeDb(fail={"partner_redeem": "partner_code_invalid"})
+    for c in client(fake, keys):
+        r = c.post("/api/v1/partners/redeem", json={"code": "nosuch1"}, headers=auth(keys))
+        assert r.status_code == 404, r.text
+        assert r.json()["error"]["code"] == "PARTNER_CODE_INVALID"
+
+
+def test_redeem_rejects_a_code_shape_that_is_too_short(keys: KeyPair) -> None:
+    fake = FakeDb()  # no answers configured: a database call here would raise AssertionError
+    for c in client(fake, keys):
+        r = c.post("/api/v1/partners/redeem", json={"code": "ab"}, headers=auth(keys))
+        assert r.status_code == 422
+
+
+# ── administration ──────────────────────────────────────────────────────────────────────────────
+def test_admin_create_a_partner(keys: KeyPair) -> None:
+    now = datetime.now(UTC)
+    fake = FakeDb(
+        answers={
+            "admin_partner_create": [
+                {
+                    "id": PARTNER_ID,
+                    "code": "APOLLO2026",
+                    "label": "Apollo Hospitals",
+                    "bonus_credits": 3,
+                    "active": True,
+                    "created_at": now,
+                    "redemptions": 0,
+                }
+            ]
+        }
+    )
+    for c in client(fake, keys, admin=True):
+        r = c.post(
+            "/api/v1/admin/partners",
+            json={"code": "apollo2026", "label": "Apollo Hospitals", "bonus_credits": 3},
+            headers=auth(keys, ADMIN),
+        )
+        assert r.status_code == 201, r.text
+        body = r.json()
+        assert body["code"] == "APOLLO2026" and body["redemptions"] == 0
+
+
+def test_admin_routes_are_hidden_from_a_non_administrator(keys: KeyPair) -> None:
+    fake = FakeDb()
+    for c in client(fake, keys, admin=True):
+        r = c.get("/api/v1/admin/partners", headers=auth(keys, USER))  # USER is not the configured admin
+        assert r.status_code == 404
+
+
+def test_admin_list_never_carries_an_owner_identifier(keys: KeyPair) -> None:
+    now = datetime.now(UTC)
+    fake = FakeDb(
+        answers={
+            "admin_partner_list": [
+                {
+                    "id": PARTNER_ID,
+                    "code": "APOLLO2026",
+                    "label": "Apollo Hospitals",
+                    "bonus_credits": 3,
+                    "active": True,
+                    "created_at": now,
+                    "redemptions": 5,
+                }
+            ]
+        }
+    )
+    for c in client(fake, keys, admin=True):
+        r = c.get("/api/v1/admin/partners", headers=auth(keys, ADMIN))
+        assert r.status_code == 200, r.text
+        body = r.json()["partners"]
+        assert len(body) == 1 and body[0]["redemptions"] == 5
+        assert "owner_user_id" not in body[0] and "user_id" not in body[0]
+
+
+def test_admin_set_active(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"admin_partner_set_active": [{"_scalar": False}]})
+    for c in client(fake, keys, admin=True):
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/active", json={"active": False}, headers=auth(keys, ADMIN)
+        )
+        assert r.status_code == 200, r.text
+        assert r.json() == {"active": False}
+
+
+def test_admin_set_active_on_an_unknown_partner_is_not_found(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"admin_partner_set_active": []})
+    for c in client(fake, keys, admin=True):
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/active", json={"active": True}, headers=auth(keys, ADMIN)
+        )
+        assert r.status_code == 404

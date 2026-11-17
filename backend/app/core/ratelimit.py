@@ -40,6 +40,8 @@ RULES: tuple[Rule, ...] = (
     # guessing infeasible; this only slows down scraping and noisy logs.
     Rule("shared", "GET", re.compile(rf"^{API}/shared/[^/]+$"), 30, 60),
     Rule("shared", "POST", re.compile(rf"^{API}/shared/[^/]+/feedback$"), 10, 60),
+    # A partner code is short; this slows down guessing it by brute force.
+    Rule("partner_code", "POST", re.compile(rf"^{API}/partners/(check|redeem)$"), 10, 60),
 )
 AUTH_FAILURES = Rule("auth_failure", "*", re.compile(".*"), 20, 60)  # failed sign-ins per address
 # Applied IN ADDITION to the rule above. A person (or a script) cannot make more than GENERAL calls a

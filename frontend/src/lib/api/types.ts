@@ -1,5 +1,6 @@
 import type { CaseReport } from "@/domain/case-report";
 import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
+import type { CodeChecked, CodeRedeemed } from "@/domain/partners";
 import type {
   AnalysisRun,
   CaseOverview,
@@ -306,4 +307,9 @@ export interface AdvisorApi {
   openSharedCase(token: string): Promise<SharedCase>;
   /** POST /shared/{token}/feedback: a doctor's anonymous rating (at most one per link, the latest kept). */
   submitSharedCaseFeedback(token: string, input: { rating: "accurate" | "needs_correction" | "not_useful"; note?: string }): Promise<void>;
+
+  /** POST /partners/check: what a partner code would give, without redeeming it. No offer for an invalid code (no oracle). */
+  checkPartnerCode(code: string): Promise<CodeChecked>;
+  /** POST /partners/redeem: redeem a partner code (once per account, ever). */
+  redeemPartnerCode(code: string): Promise<CodeRedeemed>;
 }

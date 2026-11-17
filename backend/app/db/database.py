@@ -78,6 +78,10 @@ class SystemOperation(StrEnum):
     # and records a doctor's rating. EXECUTE on two SECURITY DEFINER functions, no table privilege. The
     # owner's own create/list/revoke/read-feedback calls run on the normal user path (RLS), never here.
     CASE_SHARE = "case_share.public"
+    # Partner/referral codes (migration 20261117000001): EXECUTE on five SECURITY DEFINER functions, no
+    # table privilege. Who may call the admin ones (create/set-active/list) is gated in the API layer,
+    # same as the existing credits admin endpoints.
+    PARTNERS = "partners.codes"
 
 
 def _unique_statement_name() -> str:
