@@ -192,3 +192,99 @@ def test_admin_list_returns_aggregate_rows_with_no_owner_identifiers() -> None:
     rows = asyncio.run(svc.admin_list())
     assert rows[0].redemptions == 5
     assert not hasattr(rows[0], "owner_user_id")
+
+
+def test_nearby_returns_rows_sorted_by_the_database_featured_first() -> None:
+    db = FakeDb(
+        answers={
+            "partners_nearby": [
+                {
+                    "id": PARTNER_ID,
+                    "code": "NARAYANABGLR",
+                    "label": "Narayana Health",
+                    "kind": "hospital",
+                    "city": "Bengaluru",
+                    "specialty": "Orthopaedics",
+                    "phone": None,
+                    "booking_url": None,
+                    "featured": True,
+                    "distance_km": 4.2,
+                }
+            ]
+        }
+    )
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    rows = asyncio.run(svc.nearby(12.9716, 77.5946, 25, 10))
+    assert rows[0].featured is True
+    assert rows[0].distance_km == 4.2
+
+
+def test_record_lead_returns_whether_it_was_accepted() -> None:
+    db = FakeDb(answers={"partner_lead_record": [{"_scalar": True}]})
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    assert asyncio.run(svc.record_lead(OWNER, PARTNER_ID, "called")) is True
+
+
+def test_record_lead_against_an_inactive_partner_is_false_not_an_error() -> None:
+    db = FakeDb(answers={"partner_lead_record": [{"_scalar": False}]})
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    assert asyncio.run(svc.record_lead(OWNER, PARTNER_ID, "viewed")) is False
+
+
+def test_admin_create_passes_the_discovery_fields_through() -> None:
+    db = FakeDb(
+        answers={
+            "admin_partner_create": [
+                {
+                    "id": PARTNER_ID,
+                    "code": "APOLLOBGLR",
+                    "label": "Apollo Bengaluru",
+                    "bonus_credits": 2,
+                    "active": True,
+                    "created_at": datetime.now(UTC),
+                    "redemptions": 0,
+                }
+            ]
+        }
+    )
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    row = asyncio.run(
+        svc.admin_create(
+            "apollobglr",
+            "Apollo Bengaluru",
+            2,
+            CREATED_BY,
+            kind="hospital",
+            city="Bengaluru",
+            lat=12.9716,
+            lng=77.5946,
+            specialty="Cardiology",
+            phone="+91 9900011122",
+            booking_url="https://apollo.example.com/book",
+            featured=True,
+        )
+    )
+    assert row.code == "APOLLOBGLR"
+
+
+def test_admin_leads_summary_is_aggregate_counts_only() -> None:
+    db = FakeDb(
+        answers={
+            "admin_partner_leads_summary": [
+                {
+                    "partner_id": PARTNER_ID,
+                    "code": "APOLLOBGLR",
+                    "label": "Apollo Bengaluru",
+                    "featured": False,
+                    "viewed": 10,
+                    "called": 4,
+                    "directions": 2,
+                    "booked": 1,
+                }
+            ]
+        }
+    )
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    rows = asyncio.run(svc.admin_leads_summary())
+    assert (rows[0].called, rows[0].booked) == (4, 1)
+    assert not hasattr(rows[0], "owner_user_id")

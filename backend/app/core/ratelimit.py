@@ -42,6 +42,9 @@ RULES: tuple[Rule, ...] = (
     Rule("shared", "POST", re.compile(rf"^{API}/shared/[^/]+/feedback$"), 10, 60),
     # A partner code is short; this slows down guessing it by brute force.
     Rule("partner_code", "POST", re.compile(rf"^{API}/partners/(check|redeem)$"), 10, 60),
+    # Nearby search has no model cost but still hits the database on every map/location change.
+    Rule("partner_nearby", "GET", re.compile(rf"^{API}/partners/nearby$"), 30, 60),
+    Rule("partner_lead", "POST", re.compile(rf"^{API}/partners/[^/]+/lead$"), 30, 60),
 )
 AUTH_FAILURES = Rule("auth_failure", "*", re.compile(".*"), 20, 60)  # failed sign-ins per address
 # Applied IN ADDITION to the rule above. A person (or a script) cannot make more than GENERAL calls a

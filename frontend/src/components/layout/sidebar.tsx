@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookHeart, FolderClosed, Package, Settings, SquarePen } from "lucide-react";
+import { BookHeart, FolderClosed, MapPin, Package, Settings, SquarePen } from "lucide-react";
 import { caseTitle } from "@/components/case/case-row";
 import { LoadingState } from "@/components/medical/states";
 import type { CaseSummary } from "@/domain/types";
@@ -130,6 +130,15 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           data-testid="health-book-link"
         >
           <BookHeart aria-hidden className="size-5" /> {ta("nav.healthBook", {}, lang)}
+        </Link>
+        <Link
+          href="/nearby"
+          onClick={onNavigate}
+          aria-current={pathname === "/nearby" ? "page" : undefined}
+          className={cn(item, pathname === "/nearby" && "bg-card")}
+          data-testid="nearby-link"
+        >
+          <MapPin aria-hidden className="size-5" /> {ta("nav.nearby", {}, lang)}
         </Link>
         <Link
           href="/profile"

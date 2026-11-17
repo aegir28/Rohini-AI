@@ -116,6 +116,32 @@ grant itself. On the account side, "Have a partner code?" sits collapsed under t
 (`components/credits/partner-code-form.tsx`); applying a code shows the bonus and the new balance in one line, in the
 account's own language.
 
+## Partner discovery and lead tracking: the money side of a tie-up
+A referral code alone does not work as the sole pitch in the Indian market: a hospital or doctor needs a
+reason in rupees and in patient volume, not just goodwill. Migration `20261118000001_partner_discovery.sql`
+turns the same `partners` table into a location-based directory and adds the billing primitive a monetized
+tie-up needs:
+* **Location fields** (`kind`, `city`, `lat`/`lng`, `specialty`, `phone`, `booking_url`) and a **`featured`**
+  flag — a paid placement that ranks a partner first in "near you" results, the recurring-revenue half of the
+  model (a monthly placement fee, like a sponsored listing).
+* **`partners_nearby(lat, lng, radius_km, limit)`**: a plain haversine nearest-match query, featured partners
+  first, then by distance. No model call, so this costs nothing from the AI usage budget — verified against a
+  real PostgreSQL 16 instance with partners placed at real Bengaluru/Mysuru coordinates (correct ranking,
+  correct radius exclusion, correct behaviour at the clamp).
+* **`partner_leads`**: one row per tap on a partner's card (call, directions, booking). This is the pay-per-lead
+  half of the model — exactly what a hospital's marketing budget already understands from Practo/JustDial — and
+  `admin_partner_leads_summary()` turns it into the aggregate count a monthly invoice or a renewal pitch needs,
+  never a per-account read.
+* Frontend: a new, standalone "Find care near you" screen (`/nearby`, reached only from a new sidebar entry so
+  it never touches the Home chat box or any existing screen). An opt-in location prompt — nothing is read
+  before the person taps "Show nearby care" — then a distance-sorted list with Call / Directions / Book
+  buttons, each firing the matching lead; denied or unavailable location falls back to a sensible default area
+  rather than showing nothing (the same choice a food-delivery app makes) with the fallback stated to the
+  person. A "viewed" lead is recorded once per card the first time it renders.
+* The business model behind this (documented for the team, not shipped as UI): pay-per-lead billing for
+  referrals, a recurring fee for `featured` placement, and the lead-count aggregate as the hospital-facing
+  renewal pitch, alongside the existing one-time referral-code bonus.
+
 ## Evaluation ratchet
 `evals/gates.yaml` floors raised for `uncertainty_preservation`, `contradiction_preservation`, `question_coverage.medication_issues` and
 `comparison_expected_relationships` to 1.0.

@@ -57,6 +57,32 @@ class PartnerRow:
     redemptions: int
 
 
+@dataclass(frozen=True, slots=True)
+class NearbyRow:
+    id: uuid.UUID
+    code: str
+    label: str
+    kind: str
+    city: str | None
+    specialty: str | None
+    phone: str | None
+    booking_url: str | None
+    featured: bool
+    distance_km: float
+
+
+@dataclass(frozen=True, slots=True)
+class LeadCountsRow:
+    partner_id: uuid.UUID
+    code: str
+    label: str
+    featured: bool
+    viewed: int
+    called: int
+    directions: int
+    booked: int
+
+
 class PartnerService:
     def __init__(self, database: Database) -> None:
         self._db = database
@@ -87,17 +113,71 @@ class PartnerService:
             raise
         return Redeemed(row["label"], int(row["bonus_credits"]), balance)
 
+    # ── discovery: a plain nearest-match query, no model call, no AI-usage cost ──────────────────
+    async def nearby(self, lat: float, lng: float, radius_km: float, limit: int) -> list[NearbyRow]:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text("select * from public.partners_nearby(:lat, :lng, :r, :n)"),
+                        {"lat": lat, "lng": lng, "r": radius_km, "n": limit},
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        return [NearbyRow(**dict(r)) for r in rows]
+
+    async def record_lead(self, owner: uuid.UUID, partner_id: uuid.UUID, action: str) -> bool:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            return bool(
+                (
+                    await conn.execute(
+                        text("select public.partner_lead_record(:o, :p, :a)"),
+                        {"o": owner, "p": partner_id, "a": action},
+                    )
+                ).scalar_one()
+            )
+
     # ── administration (gated by the API layer, not by this grant) ───────────────────────────────
     async def admin_create(
-        self, code: str, label: str, bonus_credits: int, created_by: uuid.UUID
+        self,
+        code: str,
+        label: str,
+        bonus_credits: int,
+        created_by: uuid.UUID,
+        kind: str = "hospital",
+        city: str | None = None,
+        lat: float | None = None,
+        lng: float | None = None,
+        specialty: str | None = None,
+        phone: str | None = None,
+        booking_url: str | None = None,
+        featured: bool = False,
     ) -> PartnerRow:
         try:
             async with self._db.system_session(SystemOperation.PARTNERS) as conn:
                 row = (
                     (
                         await conn.execute(
-                            text("select * from public.admin_partner_create(:c, :l, :b, :u)"),
-                            {"c": code, "l": label, "b": bonus_credits, "u": created_by},
+                            text(
+                                "select * from public.admin_partner_create"
+                                "(:c, :l, :b, :u, :k, :city, :lat, :lng, :sp, :ph, :bu, :f)"
+                            ),
+                            {
+                                "c": code,
+                                "l": label,
+                                "b": bonus_credits,
+                                "u": created_by,
+                                "k": kind,
+                                "city": city,
+                                "lat": lat,
+                                "lng": lng,
+                                "sp": specialty,
+                                "ph": phone,
+                                "bu": booking_url,
+                                "f": featured,
+                            },
                         )
                     )
                     .mappings()
@@ -124,3 +204,9 @@ class PartnerService:
         async with self._db.system_session(SystemOperation.PARTNERS) as conn:
             rows = (await conn.execute(text("select * from public.admin_partner_list()"))).mappings().all()
         return [PartnerRow(**dict(r)) for r in rows]
+
+    async def admin_leads_summary(self) -> list[LeadCountsRow]:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            result = await conn.execute(text("select * from public.admin_partner_leads_summary()"))
+            rows = result.mappings().all()
+        return [LeadCountsRow(**dict(r)) for r in rows]

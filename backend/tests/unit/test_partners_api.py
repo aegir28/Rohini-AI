@@ -230,3 +230,141 @@ def test_admin_set_active_on_an_unknown_partner_is_not_found(keys: KeyPair) -> N
             f"/api/v1/admin/partners/{PARTNER_ID}/active", json={"active": True}, headers=auth(keys, ADMIN)
         )
         assert r.status_code == 404
+
+
+# ── nearby discovery and leads ──────────────────────────────────────────────────────────────────
+def test_nearby_returns_featured_first(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={
+            "partners_nearby": [
+                {
+                    "id": PARTNER_ID,
+                    "code": "NARAYANABGLR",
+                    "label": "Narayana Health",
+                    "kind": "hospital",
+                    "city": "Bengaluru",
+                    "specialty": "Orthopaedics",
+                    "phone": None,
+                    "booking_url": None,
+                    "featured": True,
+                    "distance_km": 4.2,
+                }
+            ]
+        }
+    )
+    for c in client(fake, keys):
+        r = c.get("/api/v1/partners/nearby?lat=12.9716&lng=77.5946&radius_km=25", headers=auth(keys))
+        assert r.status_code == 200, r.text
+        body = r.json()["partners"]
+        assert len(body) == 1 and body[0]["code"] == "NARAYANABGLR" and body[0]["featured"] is True
+        assert body[0]["distance_km"] == 4.2
+
+
+def test_nearby_needs_sign_in(keys: KeyPair) -> None:
+    fake = FakeDb()
+    for c in client(fake, keys):
+        r = c.get("/api/v1/partners/nearby?lat=12.9716&lng=77.5946")
+        assert r.status_code == 401
+
+
+def test_nearby_rejects_an_out_of_range_coordinate(keys: KeyPair) -> None:
+    fake = FakeDb()  # no answers configured: a database call here would raise AssertionError
+    for c in client(fake, keys):
+        r = c.get("/api/v1/partners/nearby?lat=999&lng=77.5946", headers=auth(keys))
+        assert r.status_code == 422
+
+
+def test_record_lead(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"partner_lead_record": [{"_scalar": True}]})
+    for c in client(fake, keys):
+        r = c.post(f"/api/v1/partners/{PARTNER_ID}/lead", json={"action": "called"}, headers=auth(keys))
+        assert r.status_code == 204, r.text
+
+
+def test_record_lead_rejects_an_unknown_action(keys: KeyPair) -> None:
+    fake = FakeDb()
+    for c in client(fake, keys):
+        r = c.post(f"/api/v1/partners/{PARTNER_ID}/lead", json={"action": "bogus"}, headers=auth(keys))
+        assert r.status_code == 422
+
+
+def test_admin_leads_summary_is_aggregate_only(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={
+            "admin_partner_leads_summary": [
+                {
+                    "partner_id": PARTNER_ID,
+                    "code": "APOLLOBGLR",
+                    "label": "Apollo Bengaluru",
+                    "featured": False,
+                    "viewed": 10,
+                    "called": 4,
+                    "directions": 2,
+                    "booked": 1,
+                }
+            ]
+        }
+    )
+    for c in client(fake, keys, admin=True):
+        r = c.get("/api/v1/admin/partners/leads", headers=auth(keys, ADMIN))
+        assert r.status_code == 200, r.text
+        body = r.json()["leads"]
+        assert len(body) == 1 and body[0]["called"] == 4 and body[0]["booked"] == 1
+        assert "owner_user_id" not in body[0]
+
+
+def test_admin_leads_summary_is_hidden_from_a_non_administrator(keys: KeyPair) -> None:
+    fake = FakeDb()
+    for c in client(fake, keys, admin=True):
+        r = c.get("/api/v1/admin/partners/leads", headers=auth(keys, USER))
+        assert r.status_code == 404
+
+
+def test_admin_create_accepts_the_discovery_fields(keys: KeyPair) -> None:
+    now = datetime.now(UTC)
+    fake = FakeDb(
+        answers={
+            "admin_partner_create": [
+                {
+                    "id": PARTNER_ID,
+                    "code": "APOLLOBGLR",
+                    "label": "Apollo Bengaluru",
+                    "bonus_credits": 2,
+                    "active": True,
+                    "created_at": now,
+                    "redemptions": 0,
+                }
+            ]
+        }
+    )
+    for c in client(fake, keys, admin=True):
+        r = c.post(
+            "/api/v1/admin/partners",
+            json={
+                "code": "apollobglr",
+                "label": "Apollo Bengaluru",
+                "bonus_credits": 2,
+                "kind": "hospital",
+                "city": "Bengaluru",
+                "lat": 12.9716,
+                "lng": 77.5946,
+                "specialty": "Cardiology",
+                "phone": "+91 9900011122",
+                "booking_url": "https://apollo.example.com/book",
+                "featured": True,
+            },
+            headers=auth(keys, ADMIN),
+        )
+        assert r.status_code == 201, r.text
+        assert r.json()["code"] == "APOLLOBGLR"
+
+
+def test_admin_create_rejects_a_booking_url_that_is_not_https(keys: KeyPair) -> None:
+    fake = FakeDb()
+    for c in client(fake, keys, admin=True):
+        r = c.post(
+            "/api/v1/admin/partners",
+            json={"code": "apollobglr", "label": "Apollo", "booking_url": "http://insecure.example.com"},
+            headers=auth(keys, ADMIN),
+        )
+        assert r.status_code == 422

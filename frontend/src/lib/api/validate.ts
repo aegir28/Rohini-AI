@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CaseReportSchema } from "@/domain/case-report";
 import { CreatedShareLinkSchema, ShareLinkFeedbackSchema, ShareLinkSummarySchema, SharedCaseSchema } from "@/domain/case-share";
-import { CodeCheckedSchema, CodeRedeemedSchema } from "@/domain/partners";
+import { CodeCheckedSchema, CodeRedeemedSchema, NearbyPartnerSchema } from "@/domain/partners";
 import {
   AnalysisRunSchema,
   CaseOverviewSchema,
@@ -126,6 +126,7 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   openSharedCase: SharedCaseSchema,
   checkPartnerCode: CodeCheckedSchema,
   redeemPartnerCode: CodeRedeemedSchema,
+  getNearbyPartners: z.array(NearbyPartnerSchema),
 };
 
 /** Parse a value against a method's schema, or throw a `ContractError`. */

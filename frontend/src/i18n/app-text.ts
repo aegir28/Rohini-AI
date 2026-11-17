@@ -93,6 +93,7 @@ export const APP: Record<string, Entry> = {
   "nav.cases": { en: "Your cases", hi: "आपके केस", hinglish: "Aapke cases" },
   "nav.settings": { en: "Settings", hi: "सेटिंग", hinglish: "Settings" },
   "nav.healthBook": { en: "Health book", hi: "हेल्थ बुक", hinglish: "Health book" },
+  "nav.nearby": { en: "Find care near you", hi: "आपके पास की देखभाल", hinglish: "Aapke paas ki care" },
   "credits.count.one": { en: "1 report left", hi: "1 रिपोर्ट बाकी", hinglish: "1 report baaki" },
   "credits.count.many": { en: "{n} reports left", hi: "{n} रिपोर्ट बाकी", hinglish: "{n} reports baaki" },
   "credits.add": { en: "Plans", hi: "प्लान", hinglish: "Plans" },

@@ -51,7 +51,7 @@ import {
   encodeCreateShareLinkInput,
   encodeSubmitFeedbackInput,
 } from "./case-share";
-import { decodeCodeChecked, decodeCodeRedeemed } from "./partners";
+import { decodeCodeChecked, decodeCodeRedeemed, decodeNearbyPartner } from "./partners";
 import { t } from "@/i18n";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -131,6 +131,8 @@ export const ADVISOR_API_METHODS = [
   "submitSharedCaseFeedback",
   "checkPartnerCode",
   "redeemPartnerCode",
+  "getNearbyPartners",
+  "recordPartnerLead",
 ] as const satisfies readonly (keyof AdvisorApi)[];
 
 /**
@@ -436,6 +438,15 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async submitSharedCaseFeedback(token, input) {
       await client.request("POST", `/shared/${enc(token)}/feedback`, { body: encodeSubmitFeedbackInput(input) });
+    },
+    async getNearbyPartners(lat, lng, radiusKm) {
+      const r = radiusKm !== undefined ? `&radius_km=${enc(String(radiusKm))}` : "";
+      const wire = await client.request("GET", `/partners/nearby?lat=${enc(String(lat))}&lng=${enc(String(lng))}${r}`);
+      const parsed = z.object({ partners: z.array(z.unknown()) }).parse(wire);
+      return parsed.partners.map(decodeNearbyPartner);
+    },
+    async recordPartnerLead(partnerId, action) {
+      await client.request("POST", `/partners/${enc(partnerId)}/lead`, { body: { action } });
     },
     async checkPartnerCode(code) {
       return decodeCodeChecked(await client.request("POST", "/partners/check", { body: { code } }));

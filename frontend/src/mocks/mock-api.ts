@@ -22,6 +22,7 @@ import { scenarioBlurbs, scenarioList, scenarios, seededCaseIds } from "./scenar
 import type { ScenarioData } from "./scenarios/types";
 import type { CaseReport } from "@/domain/case-report";
 import type { ShareLinkFeedback, ShareLinkSummary } from "@/domain/case-share";
+import type { NearbyPartner } from "@/domain/partners";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
 /**
@@ -34,6 +35,32 @@ const STEP_MS = 1300;
 const TOTAL_STEPS = 14;
 const MOCK_PARTNER_CODE = "DEMO2026";
 const MOCK_PARTNER_BONUS = 3;
+
+/** Demo tie-ups, Bengaluru-area (the "near you" feature works the same anywhere; these are fixed points so the
+ * prototype has something to show without a real partner directory). Featured ones are a paid placement. */
+const MOCK_PARTNERS: (Omit<NearbyPartner, "distanceKm"> & { lat: number; lng: number })[] = [
+  {
+    id: "partner-narayana", code: "NARAYANABGLR", label: "Narayana Health City", kind: "hospital",
+    city: "Bengaluru", specialty: "Cardiology", phone: "+91 80 7122 2222", featured: true,
+    lat: 12.8151, lng: 77.6479,
+  },
+  {
+    id: "partner-apollo", code: "APOLLOBGLR", label: "Apollo Hospitals Bannerghatta", kind: "hospital",
+    city: "Bengaluru", specialty: "Multi-speciality", phone: "+91 80 2630 4050",
+    bookingUrl: "https://www.apollohospitals.com/", featured: false,
+    lat: 12.8995, lng: 77.5998,
+  },
+  {
+    id: "partner-manipal", code: "MANIPALHSR", label: "Manipal Hospital HSR Layout", kind: "hospital",
+    city: "Bengaluru", specialty: "Orthopaedics", phone: "+91 80 2502 4444", featured: false,
+    lat: 12.9121, lng: 77.6446,
+  },
+  {
+    id: "partner-redcliffe", code: "REDCLIFFELAB", label: "Redcliffe Labs Koramangala", kind: "lab",
+    city: "Bengaluru", specialty: "Diagnostics", phone: "+91 90000 00000", featured: false,
+    lat: 12.9352, lng: 77.6245,
+  },
+];
 
 interface RunRecord {
   id: string;
@@ -67,12 +94,24 @@ interface Store {
   shareFeedback: Record<string, ShareLinkFeedback[]>;
   /** Whether this demo account has already redeemed a partner code (once per account, ever). */
   partnerRedeemed: boolean;
+  /** How many leads each demo partner has received, by partner id (the mock's stand-in for the real
+   * per-partner billing ledger; nothing here is shown to the user). */
+  partnerLeads: Record<string, number>;
 }
 
 const emptyStore = (): Store => ({
   createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
-  shareLinks: {}, shareTokens: {}, shareFeedback: {}, partnerRedeemed: false,
+  shareLinks: {}, shareTokens: {}, shareFeedback: {}, partnerRedeemed: false, partnerLeads: {},
 });
+
+/** Great-circle distance in km (haversine) — the same formula the real backend runs in SQL. */
+function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 let memory: Store | null = null;
 
@@ -810,6 +849,20 @@ export const mockApi: AdvisorApi = {
     s.partnerRedeemed = true;
     save();
     return { label: "Rohini AI demo partner", bonusCredits: MOCK_PARTNER_BONUS, balance: 1 + MOCK_PARTNER_BONUS };
+  },
+
+  async getNearbyPartners(lat, lng, radiusKm = 25) {
+    await delay(300);
+    return MOCK_PARTNERS.map(({ lat: plat, lng: plng, ...p }): NearbyPartner => ({ ...p, distanceKm: distanceKm(lat, lng, plat, plng) }))
+      .filter((p) => p.distanceKm <= radiusKm)
+      .sort((a, b) => Number(b.featured) - Number(a.featured) || a.distanceKm - b.distanceKm);
+  },
+
+  async recordPartnerLead(partnerId) {
+    await delay(100);
+    const s = store();
+    s.partnerLeads[partnerId] = (s.partnerLeads[partnerId] ?? 0) + 1;
+    save();
   },
 };
 

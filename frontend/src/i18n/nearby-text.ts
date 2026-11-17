@@ -1,0 +1,47 @@
+import type { Lang } from "@/domain/case-report";
+
+/**
+ * "Find care near you": hospitals, clinics, labs and doctors tied up with Rohini AI, shown by distance. Plain
+ * words, never a sales pitch; the person always sees why a listing is there (featured ones say so).
+ */
+type Entry = { en: string; hi: string; hinglish: string };
+export const NEARBY: Record<string, Entry> = {
+  "nearby.title": { en: "Find care near you", hi: "आपके पास की देखभाल", hinglish: "Aapke paas ki care" },
+  "nearby.intro": {
+    en: "Hospitals, clinics and labs that work with Rohini AI, nearest first.",
+    hi: "वे अस्पताल, क्लीनिक और लैब जो Rohini AI के साथ काम करते हैं, सबसे पास वाले पहले।",
+    hinglish: "Woh hospital, clinic aur lab jo Rohini AI ke saath kaam karte hain, sabse paas waale pehle.",
+  },
+  "nearby.allow": { en: "Show nearby care", hi: "पास की देखभाल दिखाएँ", hinglish: "Paas ki care dikhayein" },
+  "nearby.allowBody": {
+    en: "We use your location only to sort this list by distance. It is never stored or sent anywhere else.",
+    hi: "हम आपकी लोकेशन का उपयोग केवल इस सूची को दूरी के हिसाब से क्रम में लगाने के लिए करते हैं। इसे कभी सहेजा या कहीं और नहीं भेजा जाता।",
+    hinglish: "Hum aapki location ka use sirf is list ko distance ke hisaab se sort karne ke liye karte hain. Ise kabhi save ya kahin aur nahin bheja jaata.",
+  },
+  "nearby.loading": { en: "Finding care near you…", hi: "पास की देखभाल खोजी जा रही है…", hinglish: "Paas ki care khoji ja rahi hai…" },
+  "nearby.denied": {
+    en: "Location is off, so this shows care around a default area instead of exactly near you.",
+    hi: "लोकेशन बंद है, इसलिए यह आपके ठीक पास के बजाय एक सामान्य क्षेत्र की देखभाल दिखा रहा है।",
+    hinglish: "Location band hai, isliye yeh aapke theek paas ki jagah ek default area ki care dikha raha hai.",
+  },
+  "nearby.empty": {
+    en: "No tied-up care found nearby yet. We are adding more hospitals and clinics every month.",
+    hi: "अभी पास में कोई जुड़ा हुआ अस्पताल या क्लीनिक नहीं मिला। हम हर महीने और जोड़ रहे हैं।",
+    hinglish: "Abhi paas mein koi tied-up hospital ya clinic nahin mila. Hum har mahine aur jod rahe hain.",
+  },
+  "nearby.featured": { en: "Partner", hi: "पार्टनर", hinglish: "Partner" },
+  "nearby.distance": { en: "{km} km away", hi: "{km} किमी दूर", hinglish: "{km} km door" },
+  "nearby.call": { en: "Call", hi: "कॉल करें", hinglish: "Call karein" },
+  "nearby.directions": { en: "Directions", hi: "रास्ता दिखाएँ", hinglish: "Raasta dikhayein" },
+  "nearby.book": { en: "Book", hi: "बुक करें", hinglish: "Book karein" },
+  "nearby.kind.hospital": { en: "Hospital", hi: "अस्पताल", hinglish: "Hospital" },
+  "nearby.kind.clinic": { en: "Clinic", hi: "क्लीनिक", hinglish: "Clinic" },
+  "nearby.kind.lab": { en: "Lab", hi: "लैब", hinglish: "Lab" },
+  "nearby.kind.doctor": { en: "Doctor", hi: "डॉक्टर", hinglish: "Doctor" },
+};
+
+export function tn(key: string, vars: Record<string, string | number> = {}, lang: Lang = "en"): string {
+  const entry = NEARBY[key];
+  const template = (lang === "en" ? undefined : entry?.[lang]) ?? entry?.en ?? key;
+  return template.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
+}
