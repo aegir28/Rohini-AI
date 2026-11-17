@@ -42,7 +42,7 @@ import {
 import type { DocumentItem } from "@/domain/types";
 import { decodeChat } from "./chat";
 import { decodeCreditOrder, decodeCreditPaid, decodeCredits, decodePlayConfirmed, encodePaymentProof } from "./credits";
-import { decodePeople, decodePerson, decodePersonTrends, encodeNewPerson, encodePersonPatch } from "./people";
+import { decodePeople, decodePerson, decodeHealthBook, encodeNewPerson, encodePersonPatch } from "./people";
 import { t } from "@/i18n";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -73,7 +73,7 @@ export const ADVISOR_API_METHODS = [
   "addPerson",
   "updatePerson",
   "removePerson",
-  "getPersonTrends",
+  "getHealthBook",
   "getEvidenceReview",
   "reviewEvidenceItem",
   "safetyCheck",
@@ -223,8 +223,8 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     async removePerson(personId) {
       await client.request("DELETE", `/people/${enc(personId)}`);
     },
-    async getPersonTrends(personId) {
-      return decodePersonTrends(await client.request("GET", `/people/${enc(personId)}/trends`));
+    async getHealthBook(personId, lang) {
+      return decodeHealthBook(await client.request("GET", `/people/${enc(personId)}/health-book?lang=${enc(lang)}`));
     },
     async getEvidenceReview(caseId) {
       return decodeEvidenceReview(await client.request("GET", `/cases/${enc(caseId)}/evidence`));

@@ -19,7 +19,7 @@ import type {
   NewCaseInput,
   NewPersonInput,
   PeopleList,
-  PersonTrends,
+  HealthBook,
   Person,
   PersonPatch,
   PatientReport,
@@ -229,8 +229,8 @@ export interface AdvisorApi {
   updatePerson(personId: string, patch: PersonPatch): Promise<Person>;
   /** DELETE /people/{id}: remove a family member (their earlier cases stay). */
   removePerson(personId: string): Promise<void>;
-  /** GET /people/{id}/trends: the same lab values across all of one person's reports, over time. */
-  getPersonTrends(personId: string): Promise<PersonTrends>;
+  /** GET /people/{id}/health-book: what all of one person's finished reports say, in one place, in the asked language. */
+  getHealthBook(personId: string, lang: "en" | "hi" | "hinglish"): Promise<HealthBook>;
   /** GET /cases/{id}/evidence: printed prescription lines and marks seen on the page, with the person's review of each. */
   getEvidenceReview(caseId: string): Promise<EvidenceReviewData>;
   /** POST /cases/{id}/evidence/{doc}/items/{item}/review: confirm, correct or reject one item (appended to a trail). */

@@ -363,15 +363,16 @@ export const mockApi: AdvisorApi = {
     save();
   },
 
-  async getPersonTrends(personId) {
+  async getHealthBook(personId) {
     await delay();
     const found = mockPeople().find((p) => p.id === personId);
     if (!found) throw new Error("PERSON_NOT_FOUND");
-    if (!found.isSelf) return { series: [], reportsUsed: 0 };
+    if (!found.isSelf) return { reportsUsed: 0, trends: [], history: [], medicines: [], pendingTests: [], toAsk: [] };
     // Fictional values, for the clickable prototype only.
     return {
       reportsUsed: 2,
-      series: [
+      since: "2026-01-12",
+      trends: [
         {
           name: "Haemoglobin",
           unit: "g/dL",
@@ -383,9 +384,17 @@ export const mockApi: AdvisorApi = {
           change: { absolute: 1.3, percent: 14.3 },
           versusPrintedRange: "closer" as const,
           summary:
-            "Haemoglobin went up from 9.1 to 10.4 g/dL between 2026-01-10 and 2026-05-12. It is still outside the laboratory's printed range, but closer to it than before. Your doctor can tell you what this change means for you.",
+            "Haemoglobin went up from 9.1 to 10.4 g/dL between 10 Jan 2026 and 12 May 2026. It is still outside the laboratory's printed range, but closer to it than before. A doctor can say what this change means.",
         },
       ],
+      history: [
+        { date: "2026-05-12", label: "Blood test", kind: "test" as const, caseId: "mock-case-2" },
+        { date: "2026-01-10", label: "Blood test", kind: "test" as const, caseId: "mock-case-1" },
+        { date: "2025-12-01", label: "Chest X-ray", kind: "imaging" as const, caseId: "mock-case-1" },
+      ],
+      medicines: [{ name: "Iron tablet 100 mg", caseId: "mock-case-2", seenOn: "2026-05-14", frequency: "once daily" }],
+      pendingTests: [{ text: "Vitamin B12 test", caseId: "mock-case-2" }],
+      toAsk: [{ caseId: "mock-case-2", title: "Tiredness", open: 3, total: 5 }],
     };
   },
 

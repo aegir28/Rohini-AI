@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { OtherRelationSchema, PeopleListSchema, PersonPatchSchema, PersonSchema, PersonTrendsSchema, PregnancySchema, RelationSchema, SexSchema } from "@/domain/schemas";
-import type { NewPersonInput, PeopleList, Person, PersonPatch, PersonTrends } from "@/domain/types";
+import { HealthBookSchema, OtherRelationSchema, PeopleListSchema, PersonPatchSchema, PersonSchema, PregnancySchema, RelationSchema, SexSchema } from "@/domain/schemas";
+import type { HealthBook, NewPersonInput, PeopleList, Person, PersonPatch } from "@/domain/types";
 
 /**
  * Wire <-> domain for /people (family members). The wire is snake_case and STRICT, like every other resource: a key the
@@ -29,27 +29,34 @@ export const PeopleListWireSchema = z.strictObject({
   slots_left: z.number().int().min(0),
 });
 
-export const PersonTrendsWireSchema = z.strictObject({
-  series: z.array(
-    z.strictObject({
-      name: z.string().min(1),
-      unit: z.string().optional(),
-      range: z.strictObject({ low: z.number().optional(), high: z.number().optional() }).optional(),
-      points: z.array(
-        z.strictObject({ date: z.string(), value: z.number(), status: z.enum(["normal", "low", "high", "no_range", "not_classifiable"]), case_id: z.string().min(1) }),
-      ),
-      change: z.strictObject({ absolute: z.number(), percent: z.number().optional() }),
-      versus_printed_range: z.enum(["inside", "closer", "further", "same"]).optional(),
-      summary: z.string().min(1),
-    }),
+const TrendWire = z.strictObject({
+  name: z.string().min(1),
+  unit: z.string().optional(),
+  range: z.strictObject({ low: z.number().optional(), high: z.number().optional() }).optional(),
+  points: z.array(
+    z.strictObject({ date: z.string(), value: z.number(), status: z.enum(["normal", "low", "high", "no_range", "not_classifiable"]), case_id: z.string().min(1) }),
   ),
-  reports_used: z.number().int().min(0),
+  change: z.strictObject({ absolute: z.number(), percent: z.number().optional() }),
+  versus_printed_range: z.enum(["inside", "closer", "further", "same"]).optional(),
+  summary: z.string().min(1),
 });
 
-export function decodePersonTrends(wire: unknown): PersonTrends {
-  const w = PersonTrendsWireSchema.parse(wire);
-  return PersonTrendsSchema.parse({
-    series: w.series.map((s) => ({
+export const HealthBookWireSchema = z.strictObject({
+  reports_used: z.number().int().min(0),
+  since: z.string().optional(),
+  trends: z.array(TrendWire),
+  history: z.array(z.strictObject({ date: z.string(), label: z.string().min(1), kind: z.enum(["event", "imaging", "test", "medicine", "symptom"]), case_id: z.string().min(1) })),
+  medicines: z.array(z.strictObject({ name: z.string().min(1), case_id: z.string().min(1), seen_on: z.string(), frequency: z.string().optional() })),
+  pending_tests: z.array(z.strictObject({ text: z.string().min(1), case_id: z.string().min(1) })),
+  to_ask: z.array(z.strictObject({ case_id: z.string().min(1), title: z.string().min(1), open: z.number().int().min(1), total: z.number().int().min(1) })),
+});
+
+export function decodeHealthBook(wire: unknown): HealthBook {
+  const w = HealthBookWireSchema.parse(wire);
+  return HealthBookSchema.parse({
+    reportsUsed: w.reports_used,
+    since: w.since,
+    trends: w.trends.map((s) => ({
       name: s.name,
       unit: s.unit,
       range: s.range,
@@ -58,7 +65,10 @@ export function decodePersonTrends(wire: unknown): PersonTrends {
       versusPrintedRange: s.versus_printed_range,
       summary: s.summary,
     })),
-    reportsUsed: w.reports_used,
+    history: w.history.map((h) => ({ date: h.date, label: h.label, kind: h.kind, caseId: h.case_id })),
+    medicines: w.medicines.map((m) => ({ name: m.name, caseId: m.case_id, seenOn: m.seen_on, frequency: m.frequency })),
+    pendingTests: w.pending_tests.map((t) => ({ text: t.text, caseId: t.case_id })),
+    toAsk: w.to_ask.map((q) => ({ caseId: q.case_id, title: q.title, open: q.open, total: q.total })),
   });
 }
 

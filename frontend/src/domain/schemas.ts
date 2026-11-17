@@ -657,9 +657,18 @@ export const TrendSeriesSchema = z.object({
   summary: z.string().min(1),
 });
 
-export const PersonTrendsSchema = z.object({
-  series: z.array(TrendSeriesSchema),
+const BookDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** GET /people/{id}/health-book: what all of one person's finished reports say, in one place. Results only. */
+export const HealthBookSchema = z.object({
   reportsUsed: z.number().int().min(0),
+  since: BookDate.optional(),
+  trends: z.array(TrendSeriesSchema),
+  history: z.array(z.object({ date: BookDate, label: z.string().min(1), kind: z.enum(["event", "imaging", "test", "medicine", "symptom"]), caseId: z.string().min(1) })),
+  /** A medicine as a record wrote it; `seenOn` is the report's date, not a claim that it is taken now. */
+  medicines: z.array(z.object({ name: z.string().min(1), caseId: z.string().min(1), seenOn: BookDate, frequency: z.string().optional() })),
+  pendingTests: z.array(z.object({ text: z.string().min(1), caseId: z.string().min(1) })),
+  toAsk: z.array(z.object({ caseId: z.string().min(1), title: z.string().min(1), open: z.number().int().min(1), total: z.number().int().min(1) })),
 });
 
 /** What the form collects to add someone: the date of birth OR an age, and the tick. */

@@ -488,6 +488,8 @@ export const en = {
   "sr.urgent": "If you have urgent symptoms, call 112 or 108, or go to the nearest emergency department.",
   "sr.tracker": "Open the question tracker",
   "sticky.share": "Share",
+  "listen.start": "Listen",
+  "listen.stop": "Stop",
   "vb.version": "Report version",
   "admin.errors": "Errors",
   "admin.accuracy": "Accuracy",

@@ -1,19 +1,22 @@
 """/people: the people one account looks after (the owner and a few family members). Owner-scoped throughout: the
 owner is always the verified caller, and another account's person is "not found"."""
 
+import asyncio
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Header, Response, status
+from fastapi import APIRouter, Header, Query, Response, status
 
 from app.api.dependencies import DatabaseDep, PeopleServiceDep
 from app.auth.dependencies import CurrentUserDep
-from app.casemodel.trends import person_trends
+from app.casemodel.healthbook import ReportIn
+from app.casemodel.healthbook import build as build_book
 from app.core.errors import AppError
 from app.db import cases as case_repo
 from app.orchestration.reader import ResultReader
+from app.orchestration.results import with_states
 from app.schemas.errors import ErrorCode
-from app.schemas.people import NewPerson, PeopleList, Person, PersonPatch, PersonTrends
+from app.schemas.people import HealthBook, NewPerson, PeopleList, Person, PersonPatch
 from app.services.people import get_person
 
 router = APIRouter(prefix="/people", tags=["people"])
@@ -80,33 +83,51 @@ async def remove_person(person_id: uuid.UUID, user: CurrentUserDep, people: Peop
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-MAX_TREND_CASES = 30
+MAX_BOOK_CASES = 30
+_READS_AT_ONCE = 4  # the user database pool is small; four cases are read side by side
 
 
 @router.get(
-    "/{person_id}/trends",
-    response_model=PersonTrends,
+    "/{person_id}/health-book",
+    response_model=HealthBook,
     response_model_exclude_none=True,
-    operation_id="getPersonTrends",
-    summary="The same lab values across all of one person's reports, over time",
+    operation_id="getHealthBook",
+    summary="One person's health book: what all their finished reports say, in one place and in date order",
     responses=_AUTH | _NOT_FOUND,
 )
-async def get_person_trends(
-    person_id: uuid.UUID, user: CurrentUserDep, database: DatabaseDep
-) -> PersonTrends:
+async def get_health_book(
+    person_id: uuid.UUID,
+    user: CurrentUserDep,
+    database: DatabaseDep,
+    lang: Annotated[str, Query(pattern=r"^(en|hi|hinglish)$")] = "en",
+) -> HealthBook:
     """Reads only this account's own finished reports (row-level security), runs no model and reads no document."""
     async with database.user_session(user) as conn:
         if await get_person(conn, user.user_id, person_id) is None:
             raise AppError(ErrorCode.NOT_FOUND, "No such person.", status_code=404)
         cases = await case_repo.list_cases(conn, user.user_id, person_id)
     reader = ResultReader(database)
-    reports: list[tuple[str, dict[str, Any]]] = []
-    for case in cases[:MAX_TREND_CASES]:  # newest first, so the newest report wins a repeated date
-        found = await reader.latest_run(user, case.id, "case_analysis")
-        if found is None:
-            continue
-        results = await reader.load(user, found[0], case.id, "case_analysis", {"case_report"})
-        if results.case_report is not None:
-            reports.append((str(case.id), results.case_report))
-    series = person_trends(reports)
-    return PersonTrends.model_validate({"series": series, "reports_used": len(reports)})
+    gate = asyncio.Semaphore(_READS_AT_ONCE)
+
+    async def read(case: case_repo.CaseRow) -> ReportIn | None:
+        async with gate:
+            found = await reader.latest_run(user, case.id, "case_analysis")
+            if found is None:
+                return None
+            results = await reader.load(
+                user, found[0], case.id, "case_analysis", {"case_report", "questions"}
+            )
+        if results.case_report is None:
+            return None
+        asked = with_states(results.questions, results.states)
+        return ReportIn(
+            case_id=str(case.id),
+            title=(case.title or case.code),
+            updated=case.updated_at.date().isoformat(),
+            report=results.case_report,
+            questions=[(q.text, q.status) for q in asked],
+        )
+
+    # newest case first, so the newest report wins a repeated date, medicine or test
+    read_all = await asyncio.gather(*(read(c) for c in cases[:MAX_BOOK_CASES]))
+    return HealthBook.model_validate(build_book([r for r in read_all if r is not None], lang))

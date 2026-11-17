@@ -132,6 +132,42 @@ class TrendSeries(WireModel):
     summary: str
 
 
-class PersonTrends(WireModel):
-    series: list[TrendSeries]
-    reports_used: int
+class HistoryItem(WireModel):
+    date: Dob
+    label: str
+    kind: Literal["event", "imaging", "test", "medicine", "symptom"]
+    case_id: Id
+
+
+class BookMedicine(WireModel):
+    """A medicine as a record wrote it. `seen_on` is the date of the report that names it, not a claim that it is
+    being taken now."""
+
+    name: str
+    case_id: Id
+    seen_on: Dob
+    frequency: str | None = None
+
+
+class BookTest(WireModel):
+    text: str
+    case_id: Id
+
+
+class BookToAsk(WireModel):
+    case_id: Id
+    title: str
+    open: Annotated[int, Field(ge=1)]
+    total: Annotated[int, Field(ge=1)]
+
+
+class HealthBook(WireModel):
+    """Everything one person's finished reports say about them, in one place (results only, never advice)."""
+
+    reports_used: Annotated[int, Field(ge=0)]
+    since: Dob | None = None
+    trends: list[TrendSeries]
+    history: list[HistoryItem]
+    medicines: list[BookMedicine]
+    pending_tests: list[BookTest]
+    to_ask: list[BookToAsk]

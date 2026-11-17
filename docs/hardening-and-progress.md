@@ -49,16 +49,34 @@ It is a saving, not a dependency: if the lookup or the save fails, the model is 
 and `specialist_reuse_refused` to see how often it applies. How much time it saves on a live run has not been measured here (no model
 key). A re-analysis with a note, or after a record is added, reuses none (tested).
 
-## Progress over time
-`GET /api/v1/people/{person_id}/trends` puts the same lab value from all of one person's finished reports on one line (at least two
-different dates, same unit). The sentence beside it says only what the number did and where it sits against the laboratory's PRINTED
-range, never "better" or "worse", and ends by pointing to the doctor (`casemodel/trends.py`). The Profile page shows it under each
-person as "Progress over time". It reads only the caller's own reports; it runs no model and reads no document. The sentence is English
-only for now; the labels around it are in English, Hindi and Hinglish.
+## The Health Book (replaces "Progress over time")
+One place for everything a person's finished reports say about them. `GET /api/v1/people/{person_id}/health-book?lang=en|hi|hinglish`
+(`casemodel/healthbook.py`; the earlier `/trends` route is gone, it is now the "trends" part of this one). It holds:
+* **For your next doctor visit**: how many questions are still not asked in each case (with a link to them), the tests the records asked for
+  that no record shows as done, and the medicines the records name, each with the date of the report that names it. A medicine line says it
+  is what the records say and may not be what is taken today.
+* **How your test results moved**: the same lab value across reports (two or more different dates, same unit), with the laboratory's PRINTED
+  range as a band. The sentence says only what the number did and where it sits against that range, in English, Hindi or Hinglish, with the
+  date written the human way ("12 May 2026"). It never says better or worse and points to the doctor.
+* **What happened, and when**: every dated item of every report, newest first, grouped by year, each linking to its case.
+It is put together by plain code from reports already stored (no model call, no new reading of any document). Row-level security decides which
+reports are read; the response is `no-store`. It shows results only: no source ids, no step names, nothing about how a review was made
+(a test checks this), and no advice. It is in the side menu ("Health book") and under each person in Profile, and works in the packed app.
+
+## Listen
+The short result on the result screen has a **Listen** button that reads the on-screen result and the questions for the doctor aloud
+(`features/speech/speak.ts`). Privacy rule: only a voice that runs ON THE DEVICE is ever used; the browser's "online" voices, which send
+the text to a server, are ignored. If the device has no on-device voice for the report's language the button is not shown at all. Nothing is
+recorded or sent. Reading stops when the screen is hidden or left.
+
+## A scan is compared under its own name
+The second-opinion comparison named a scan row after one record's whole sentence, so the two records' readings of the same study (for example
+two angiograms with different percentages) did not line up. A scan row is now named after the study ("Angiogram", "MRI of the lumbar spine"),
+with both sentences quoted underneath. Evaluation `comparison_expected_relationships` 0.89 to 1.00.
 
 ## Evaluation ratchet
-`evals/gates.yaml` floors raised for `uncertainty_preservation`, `contradiction_preservation` and `question_coverage.medication_issues`
-to 1.0.
+`evals/gates.yaml` floors raised for `uncertainty_preservation`, `contradiction_preservation`, `question_coverage.medication_issues` and
+`comparison_expected_relationships` to 1.0.
 
 ## Not done, and why
 * Evidence gaps do not each become a question: the report keeps at most 5 (hard 6) questions by product decision.

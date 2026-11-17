@@ -102,7 +102,6 @@ runs the gate in CI together with negative controls (a broken run scores lower).
 
 **Measured gaps (documented, not hidden).** Floors below 1.0 in `gates.yaml` are known gaps: reading-level compliance
 (0.40 floor, measured 0.85: a few reports exceed the grade-8 target because of medical terms), evidence-gap question
-coverage (0.00: a deliberate product limit on the number of questions), comparison relationships
-(0.88: a changed value inside a prose finding is not matched to its counterpart), routing precision (0.97: a few
+coverage (0.00: a deliberate product limit on the number of questions), routing precision (0.97: a few
 perspectives are selected without a clear reason). The scripted specialists make every score a check of the pipeline's
 plumbing, not of medical reasoning; none of this is a benchmark or a clinical validation.

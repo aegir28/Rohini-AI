@@ -491,6 +491,8 @@ export const hi: Record<MessageKey, string> = {
   "sr.urgent": "अगर आपको ज़रूरी लक्षण हैं, तो 112 या 108 पर कॉल करें, या सबसे पास के इमरजेंसी विभाग में जाएँ।",
   "sr.tracker": "सवालों का ट्रैकर खोलें",
   "sticky.share": "शेयर करें",
+  "listen.start": "सुनें",
+  "listen.stop": "रोकें",
   "vb.version": "रिपोर्ट का संस्करण",
   "admin.errors": "त्रुटियाँ",
   "admin.accuracy": "सटीकता",

@@ -53,6 +53,13 @@ def _display(fact: NormalizedFact) -> str:
         return d.name
     if isinstance(d, LabDetail):
         return d.test
+    if isinstance(d, ImagingDetail) and d.modality:
+        # The study's own name ("Angiogram", "MRI of the lumbar spine"), not the whole sentence of one of the two
+        # records: the sentences are what the row puts side by side underneath.
+        name = d.modality[:1].upper() + d.modality[1:]
+        return f"{name} of the {d.body_region}" if d.body_region else name
+    if isinstance(d, PathologyDetail) and d.specimen:
+        return d.specimen[:1].upper() + d.specimen[1:]
     return fact.label[:80]
 
 
