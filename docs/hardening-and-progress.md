@@ -29,6 +29,26 @@ All of this is code that runs without a model. Nothing here changes what a speci
   at most one per kind every 5 minutes.
 * **"Summary ready" notices from n8n runs** now work too (`orchestration/service.py: set_ended_hook`, wired in `main.py`).
 
+## Faster re-analysis: unchanged specialists are reused
+Every specialist is shown the whole case, so a new note or record changes what ALL of them are sent. That means this saves time and
+money only when a review is re-run on a case that has not changed (for example an admin re-analysis after a fix with the person's
+data untouched); it does nothing when new information arrives, which is the right behaviour. Each specialist now records a fingerprint (SHA-256) of everything it was sent: the shared rules, every prompt segment in order, the answer
+schema, the tier, the exact model id and the specialist's own version (`orchestration/reuse.py`, stored as the `specialist_input`
+artifact; no migration, the artifact kind is open). On the next review of the same case, a specialist whose fingerprint is identical
+reuses its stored answer from the baseline run with no model call.
+
+It is safe by construction and checked every time:
+* any change at all (a note, a new record, a changed prompt, lesson, knowledge pack, or model) is a different fingerprint, so a fresh call;
+* only a usable stored answer (`ok`, with a report) is reused; an unavailable, skipped or failed one never is;
+* the reused answer is re-bound to the new run, then goes through the same strict validator and safety lint as a fresh one; if either
+  finds anything, the model is asked as usual;
+* the **medication specialist is never reused**; it is always read fresh;
+* only the immediate baseline run is read. The database already limits a run to its own baseline's records; checked on PostgreSQL 16:
+  the system role reads the baseline's records and nothing from an unrelated finished run.
+It is a saving, not a dependency: if the lookup or the save fails, the model is asked as usual. Watch the log lines `specialist_reused`
+and `specialist_reuse_refused` to see how often it applies. How much time it saves on a live run has not been measured here (no model
+key). A re-analysis with a note, or after a record is added, reuses none (tested).
+
 ## Progress over time
 `GET /api/v1/people/{person_id}/trends` puts the same lab value from all of one person's finished reports on one line (at least two
 different dates, same unit). The sentence beside it says only what the number did and where it sits against the laboratory's PRINTED
@@ -44,6 +64,7 @@ to 1.0.
 * Evidence gaps do not each become a question: the report keeps at most 5 (hard 6) questions by product decision.
 * Specialist routing triggers (`registry/signals.yaml`, `review_status: starter_unreviewed`) are clinical content; they are not changed
   without a clinician.
+* Reuse across different cases or after a restart of anything but the stored baseline: not done; only the baseline run of the same case.
 * A cross-case cache of image readings: the stored reading carries ids that would need re-binding; not worth the risk without a live
   model to check it.
 * Still needs people or devices this environment does not have: clinician review of the registries and gold cases, a native-speaker review

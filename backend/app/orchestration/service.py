@@ -78,6 +78,7 @@ from app.orchestration import (
     quality_gate,
     questions,
     report,
+    reuse,
     review,
     second_opinion,
     verification,
@@ -1830,6 +1831,25 @@ class OrchestrationService:
             medication_shape.wire_schema(SpecialistModelOutput.model_json_schema()) if is_medication else None
         )
         review_obj: MedicationReview | None = None
+        # Reuse of an unchanged specialist's answer from the baseline run (see orchestration/reuse.py). Never for
+        # the medication specialist, and only for a case analysis that has a baseline.
+        fingerprint = None
+        if not is_medication and run.definition == "case_analysis":
+            fingerprint = reuse.fingerprint(
+                system=system,
+                segments=[(seg.kind, seg.text) for seg in segments],
+                schema_name=SpecialistModelOutput.__name__,
+                wire_schema=wire,
+                tier=spec.tier,
+                model_id=self._gw.model_id_for("specialist", spec.tier),
+                agent_version=str(spec.version),
+            )
+            reused = await self._reuse_specialist(
+                run, agent_id, spec, priority, routing_reason, payload, fingerprint
+            )
+            if reused is not None:
+                await self._remember_input(run, agent_id, spec, fingerprint)
+                return reused
         while True:
             try:
                 result = await self._invoke_with_transient_retries(
@@ -1927,6 +1947,73 @@ class OrchestrationService:
             ]
         if review_obj is not None:
             built = built.model_copy(update={"extensions": {"medication_review": _dump(review_obj)}})
+        if fingerprint is not None:
+            await self._remember_input(run, agent_id, spec, fingerprint)
+        return make(
+            SpecialistArtifact,
+            schema_version="specialist_artifact.v1",
+            agent_id=agent_id,
+            status="ok",
+            report=built,
+        )
+
+    async def _remember_input(self, run: RunRecord, agent_id: str, spec: Any, fingerprint: str) -> None:
+        """Record what this specialist was sent, so a later re-analysis can tell whether it needs a new answer. A
+        saving that only makes the next review faster: a failure here is logged by type and never fails the item."""
+        try:
+            await self._store.put_artifact(
+                run.id,
+                reuse.KIND,
+                agent_id,
+                reuse.SCHEMA_VERSION,
+                "ok",
+                reuse.record(fingerprint, str(spec.version)),
+            )
+        # broad on purpose: this is an optimisation and must never end a specialist's item
+        except Exception as exc:
+            logger.warning("specialist_input_not_saved agent=%s error=%s", agent_id, type(exc).__name__)
+
+    async def _reuse_specialist(
+        self,
+        run: RunRecord,
+        agent_id: str,
+        spec: Any,
+        priority: str,
+        routing_reason: str,
+        payload: SpecialtyInput,
+        fingerprint: str,
+    ) -> SpecialistArtifact | None:
+        """The baseline run's answer for this specialist when it was given exactly this input, re-bound to this run
+        and put through the same validator and safety lint as a fresh answer. None means: ask the model as usual."""
+        baseline = run.baseline_run_id
+        if baseline is None:
+            return None
+        try:
+            stored = await self._store.get_artifact(baseline, reuse.KIND, agent_id)
+            if stored is None or not reuse.matches(stored.payload, fingerprint):
+                return None
+            prior = await self._store.get_artifact(baseline, "specialist", agent_id)
+            if prior is None:
+                return None
+            artifact = SpecialistArtifact.model_validate(prior.payload)
+            if not reuse.usable(artifact) or artifact.report is None:
+                return None
+            built = reuse.rebind(
+                artifact.report,
+                run_id=str(run.id),
+                case_id=str(run.case_id),
+                agent_id=agent_id,
+                priority=priority,
+                routing_reason=routing_reason,
+            )
+            if errors(validate_specialist_report(built, payload, spec)) or lint_document(_dump(built)):
+                logger.info("specialist_reuse_refused agent=%s reason=checks", agent_id)
+                return None
+        # broad on purpose: a reuse that cannot be checked is simply not used, and the model is asked as usual
+        except Exception as exc:
+            logger.warning("specialist_reuse_unavailable agent=%s error=%s", agent_id, type(exc).__name__)
+            return None
+        logger.info("specialist_reused run=%s agent=%s", run.id, agent_id)
         return make(
             SpecialistArtifact,
             schema_version="specialist_artifact.v1",
