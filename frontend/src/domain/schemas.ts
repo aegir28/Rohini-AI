@@ -646,6 +646,22 @@ export const PeopleListSchema = z.object({
   slotsLeft: z.number().int().min(0),
 });
 
+/** One lab value measured on several dates across a person's reports (GET /people/{id}/trends). */
+export const TrendSeriesSchema = z.object({
+  name: z.string().min(1),
+  unit: z.string().optional(),
+  range: z.object({ low: z.number().optional(), high: z.number().optional() }).optional(),
+  points: z.array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), value: z.number(), status: z.enum(["normal", "low", "high", "no_range", "not_classifiable"]), caseId: z.string().min(1) })).min(2),
+  change: z.object({ absolute: z.number(), percent: z.number().optional() }),
+  versusPrintedRange: z.enum(["inside", "closer", "further", "same"]).optional(),
+  summary: z.string().min(1),
+});
+
+export const PersonTrendsSchema = z.object({
+  series: z.array(TrendSeriesSchema),
+  reportsUsed: z.number().int().min(0),
+});
+
 /** What the form collects to add someone: the date of birth OR an age, and the tick. */
 export const NewPersonInputSchema = z.object({
   displayName: z.string().trim().min(1).max(40),

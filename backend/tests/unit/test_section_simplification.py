@@ -11,6 +11,7 @@ from app.ai.types import ModelRequest, ProviderUnavailableError
 from app.orchestration import report as report_module
 from app.orchestration.policy import OrchestrationPolicy
 from app.orchestration.service import SIMPLIFY_BATCH_ITEMS, _faithful_rewrite
+from app.orchestration.verification import negates, unsupported_numbers
 from app.orchestration.wire import make
 from app.safety.readability import grade_level
 from app.schemas.report import PatientReport, ReportItem
@@ -131,6 +132,17 @@ async def test_each_request_carries_one_sections_items_in_bounded_batches() -> N
     assert all(set(json.loads(r.messages[1].content)) <= {f"tl_f_{i}" for i in range(N)} for r in seen)
 
 
+def _items(built: PatientReport, number: int) -> list[str]:
+    return [i.text for s in built.sections if s.number == number for i in s.items]
+
+
+def assert_only_facts_kept(before: PatientReport, after: PatientReport, label: str) -> None:
+    """Whatever happened to the wording, every number and negation of each item is kept and none is added."""
+    for a, b in zip(_items(before, 3), _items(after, 3), strict=True):
+        assert not unsupported_numbers(b, a) and not unsupported_numbers(a, b), label
+        assert negates(a) == negates(b), label
+
+
 @pytest.mark.parametrize(
     ("label", "bad"),
     [
@@ -144,25 +156,30 @@ async def test_each_request_carries_one_sections_items_in_bounded_batches() -> N
         ("it is empty", lambda i, _: "  "),
     ],
 )
-async def test_an_unfaithful_rewrite_is_refused_and_the_original_wording_stays(
+async def test_an_unfaithful_rewrite_is_refused_and_never_used(
     label: str, bad: Callable[[int, str], str]
 ) -> None:
     rig = await make_rig(responders={"SimplifiedModelOutput": simplifier(bad)})
     built = await hard_report(rig, count=10)
-    out, changed = await rig.service._simplify_if_hard(await run_of(rig), built)
-    assert not changed, label
-    assert out == built, "nothing was truncated, dropped or replaced"
-    assert grade(out, 3) > LIMIT, "the section stays over the limit; the validator is not bypassed"
+    out, _ = await rig.service._simplify_if_hard(await run_of(rig), built)
+    text = " ".join(_items(out, 3))
+    # The model's unfaithful text is never put in the report. The only change allowed is the deterministic
+    # plain-language pass (everyday words, shorter sentences), which keeps every number and negation.
+    for marker in ("Heart scan", "99.9", "did not show"):
+        assert marker not in text, label
+    assert_only_facts_kept(built, out, label)
+    assert grade(out, 3) <= grade(built, 3), "never harder than before"
 
 
-async def test_a_provider_failure_keeps_the_original_and_does_not_break_the_report() -> None:
+async def test_a_provider_failure_does_not_break_the_report_and_keeps_every_fact() -> None:
     def down(_: ModelRequest) -> str:
         raise ProviderUnavailableError()
 
     rig = await make_rig(responders={"SimplifiedModelOutput": down})
     built = await hard_report(rig, count=10)
-    out, changed = await rig.service._simplify_if_hard(await run_of(rig), built)
-    assert not changed and out == built
+    out, _ = await rig.service._simplify_if_hard(await run_of(rig), built)
+    assert_only_facts_kept(built, out, "provider down")
+    assert [s.number for s in out.sections] == [s.number for s in built.sections]
 
 
 async def test_a_section_that_only_gets_harder_or_equal_is_not_accepted() -> None:

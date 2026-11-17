@@ -39,7 +39,28 @@ ProvenanceStatus = Literal[
 MedicationStatus = Literal["active", "stopped", "held", "not_documented"]
 ConflictKind = Literal["medication", "lab", "imaging", "pathology", "date"]
 
-_SUSPECTED = re.compile(r"\b(?:suspect\w*|possible|probable|likely|query|\?)", re.I)
+# Words that make a finding a suspicion, not an established fact. A hedge that is itself negated ("no
+# suspicious
+# lesion", "not likely") says the opposite and must not label the finding as suspected.
+_HEDGE = re.compile(
+    r"\b(?:suspect\w*|suspicious|possib(?:le|ly)|probab(?:le|ly)|likely|query|questionable|equivocal|"
+    r"indeterminate|cannot\s+(?:be\s+)?(?:exclude\w*|rule\w*\s+out)|(?:may|might|could)\s+(?:represent|be|indicate|reflect)|"
+    r"suggestive\s+of|\?)",
+    re.I,
+)
+_NEGATED_HEDGE = re.compile(
+    r"\b(?:no|not|without|nor|never|un)\s+(?:\w+\s+)?(?:suspect\w*|suspicious|possib(?:le|ly)|probab(?:le|ly)|likely)\b",
+    re.I,
+)
+
+
+def is_hedged(text: str) -> bool:
+    """True when the wording is a suspicion ("possibly atypical", "suspicious nodule", "cannot be
+    excluded")."""
+    stripped = _NEGATED_HEDGE.sub(" ", text)
+    return bool(_HEDGE.search(stripped))
+
+
 _SPACE = re.compile(r"\s+")
 
 
@@ -530,7 +551,7 @@ def normalize_facts(
             "condition",
             "imaging_finding",
             "pathology_finding",
-        } and bool(_SUSPECTED.search(fact.text))
+        } and is_hedged(fact.text)
         if suspected:
             uncertainty.append("worded as suspected or possible, not as established")
         doc = documents.get(fact.doc_id) if documents else None

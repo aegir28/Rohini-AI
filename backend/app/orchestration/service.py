@@ -146,6 +146,7 @@ from app.router.router import Router
 from app.router.signals import SignalExtractor
 from app.router.strategies import RegistryRuleStrategy
 from app.safety.output_lint import lint_document
+from app.safety.plainer import plain
 from app.schemas.case import CaseV1
 from app.schemas.common import ExternalSource
 from app.schemas.cross_review import CrossReviewData
@@ -324,6 +325,7 @@ class OrchestrationService:
         library_version: str = "",
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
+        self._ended: Callable[[RunRecord, str], Awaitable[object]] | None = None
         self._store, self._gw, self._reg, self._policy = store, gateway, registry, policy
         self._sleep = sleep
         # Specialist items running in THIS process, and when each run's fan-out started (see `_specialist_item`).
@@ -410,6 +412,20 @@ class OrchestrationService:
         spec = (await self._definition(run)).stage(stage_id)
         logger.error("stage_timeout run=%s stage=%s", run_id, stage_id)
         return await self._failed(run_id, stage_id, spec.critical, "stage_timeout", False)
+
+    def set_ended_hook(self, hook: Callable[[RunRecord, str], Awaitable[object]]) -> None:
+        """`hook(run, status)` after any run ends (`complete`, `partial` or `failed`), whichever driver ended it
+        (the local runner or n8n). A courtesy such as a notice or an alert: it can never change or fail a run."""
+        self._ended = hook
+
+    async def _tell_ended(self, run: RunRecord, status: str) -> None:
+        if self._ended is None:
+            return
+        try:
+            await self._ended(run, status)
+        # broad on purpose: a notice or an alert must never fail or delay a finished run; logged by type only
+        except Exception as exc:
+            logger.warning("run_ended_hook_error run=%s error=%s", run.id, type(exc).__name__)
 
     async def finalize(self, run_id: uuid.UUID, reason: str) -> FinishResult:
         """End a run NO MATTER WHAT it was doing: stages still marked running are closed, the case report is built from
@@ -697,6 +713,7 @@ class OrchestrationService:
         else:
             status, failure = ("partial" if warnings else "complete"), None
         await self._store.finish_run(run_id, status, failure, warnings)
+        await self._tell_ended(run, status)
         return FinishResult(schema_version="finish_result.v1", run_id=str(run_id), status=status)  # type: ignore[arg-type]
 
     async def fail_execution(self, execution_id: str) -> FinishResult | None:
@@ -715,6 +732,7 @@ class OrchestrationService:
             },
             ["The analysis stopped unexpectedly."],
         )
+        await self._tell_ended(run, "failed")
         return FinishResult(schema_version="finish_result.v1", run_id=str(run.id), status="failed")
 
     async def cancel(self, run_id: uuid.UUID) -> None:
@@ -3076,6 +3094,13 @@ class OrchestrationService:
 
         for kept in await asyncio.gather(*(rewrite(b) for b in batches)):
             new.update(kept)
+        # Whatever the model did not (or could not) rewrite gets the deterministic plain-language pass, under the
+        # same faithfulness check, so a failed call never leaves a long formal sentence in the report.
+        for item_id, original in items.items():
+            if item_id not in new:
+                easier = plain(original)
+                if easier != original and _faithful_rewrite(original, easier):
+                    new[item_id] = easier
         sections = [
             sec.model_copy(
                 update={

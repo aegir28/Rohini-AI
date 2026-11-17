@@ -363,6 +363,32 @@ export const mockApi: AdvisorApi = {
     save();
   },
 
+  async getPersonTrends(personId) {
+    await delay();
+    const found = mockPeople().find((p) => p.id === personId);
+    if (!found) throw new Error("PERSON_NOT_FOUND");
+    if (!found.isSelf) return { series: [], reportsUsed: 0 };
+    // Fictional values, for the clickable prototype only.
+    return {
+      reportsUsed: 2,
+      series: [
+        {
+          name: "Haemoglobin",
+          unit: "g/dL",
+          range: { low: 12, high: 15 },
+          points: [
+            { date: "2026-01-10", value: 9.1, status: "low" as const, caseId: "mock-case-1" },
+            { date: "2026-05-12", value: 10.4, status: "low" as const, caseId: "mock-case-2" },
+          ],
+          change: { absolute: 1.3, percent: 14.3 },
+          versusPrintedRange: "closer" as const,
+          summary:
+            "Haemoglobin went up from 9.1 to 10.4 g/dL between 2026-01-10 and 2026-05-12. It is still outside the laboratory's printed range, but closer to it than before. Your doctor can tell you what this change means for you.",
+        },
+      ],
+    };
+  },
+
   async createCase(input: NewCaseInput) {
     await delay(300);
     const person = input.personId ? mockPeople().find((p) => p.id === input.personId) : mockPeople().find((p) => p.isSelf);

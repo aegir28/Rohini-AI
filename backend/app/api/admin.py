@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import Field
 
 from app.auth.dependencies import CurrentUserDep
+from app.auth.roles import Role, allowed
 from app.casemodel import registries
 from app.core.config import Settings
 from app.core.errors import AppError
@@ -58,9 +59,7 @@ async def get_metrics(
     user: CurrentUserDep,
     days: Annotated[int, Query(ge=1, le=366)] = 30,
 ) -> AdminMetrics:
-    settings = cast(Settings, request.app.state.settings)
-    if user.user_id not in settings.admin_user_ids:
-        raise _hidden()
+    _may(request, user, "viewer")
     reader = request.app.state.metrics_reader
     if reader is None:
         raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
@@ -75,19 +74,21 @@ async def get_metrics(
     responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
 )
 async def get_run_diagnostics(run_id: uuid.UUID, request: Request, user: CurrentUserDep) -> dict[str, Any]:
-    settings = cast(Settings, request.app.state.settings)
-    if user.user_id not in settings.admin_user_ids:
-        raise _hidden()
+    _may(request, user, "viewer")
     database = request.app.state.database
     if database is None:
         raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
     return await read_run_diagnostics(database, run_id)
 
 
-def _admin(request: Request, user: Any) -> Any:
+def _may(request: Request, user: Any, need: Role) -> None:
     settings = cast(Settings, request.app.state.settings)
-    if user.user_id not in settings.admin_user_ids:
+    if not allowed(settings.admin_user_ids, settings.admin_roles, user.user_id, need):
         raise _hidden()
+
+
+def _admin(request: Request, user: Any, need: Role = "viewer") -> Any:
+    _may(request, user, need)
     database = request.app.state.database
     if database is None:
         raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
@@ -187,7 +188,7 @@ class ErrorReportIn(WireModel):
     responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
 )
 async def report_error(body: ErrorReportIn, request: Request, user: CurrentUserDep) -> dict[str, str]:
-    database = _admin(request, user)
+    database = _admin(request, user, "reviewer")
     new_id = await add_error_report(
         database,
         user.user_id,
@@ -241,7 +242,7 @@ class AdminReanalysisIn(WireModel):
     responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
 )
 async def admin_reanalyze(body: AdminReanalysisIn, request: Request, user: CurrentUserDep) -> dict[str, str]:
-    _admin(request, user)
+    _admin(request, user, "owner")
     starter = request.app.state.analysis_starter
     if starter is None:
         raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "Analysis is not available right now.", status_code=503)
@@ -260,9 +261,7 @@ async def admin_reanalyze(body: AdminReanalysisIn, request: Request, user: Curre
     responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
 )
 async def admin_me(request: Request, user: CurrentUserDep) -> dict[str, bool]:
-    settings = cast(Settings, request.app.state.settings)
-    if user.user_id not in settings.admin_user_ids:
-        raise _hidden()
+    _may(request, user, "viewer")
     return {"admin": True}
 
 
@@ -351,7 +350,9 @@ async def review_registry_item(
     request: Request,
     user: CurrentUserDep,
 ) -> None:
-    await set_registry_review(_admin(request, user), registry, item, body.status, user.user_id, body.note)
+    await set_registry_review(
+        _admin(request, user, "reviewer"), registry, item, body.status, user.user_id, body.note
+    )
 
 
 @router.get(
@@ -384,7 +385,7 @@ class SampleRatingIn(WireModel):
 )
 async def rate_sample(body: SampleRatingIn, request: Request, user: CurrentUserDep) -> dict[str, str]:
     new_id = await add_sample_rating(
-        _admin(request, user),
+        _admin(request, user, "reviewer"),
         user.user_id,
         run_id=body.run_id,
         case_id=body.case_id,
@@ -422,5 +423,7 @@ class SampleMarkIn(WireModel):
 async def mark_rating(
     rating_id: uuid.UUID, body: SampleMarkIn, request: Request, user: CurrentUserDep
 ) -> None:
-    if not await mark_sample_rating(_admin(request, user), rating_id, body.status, body.draft_case):
+    if not await mark_sample_rating(
+        _admin(request, user, "reviewer"), rating_id, body.status, body.draft_case
+    ):
         raise _hidden()

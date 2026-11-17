@@ -9,6 +9,7 @@ import { useUiLang } from "@/features/family/language";
 import { api } from "@/lib/api";
 import { tf } from "@/i18n/family-text";
 import { AddPersonSheet } from "./add-person-sheet";
+import { PersonTrends } from "./person-trends";
 import { personLabel } from "./person-chips";
 
 function ageText(p: Person, lang: Parameters<typeof tf>[2]): string {
@@ -24,6 +25,7 @@ export function FamilyManager() {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Person | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [trendsFor, setTrendsFor] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const t = (key: string, vars?: Record<string, string | number>) => tf(key, vars, lang);
 
@@ -56,6 +58,9 @@ export function FamilyManager() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" aria-expanded={trendsFor === p.id} onClick={() => setTrendsFor(trendsFor === p.id ? null : p.id)}>
+                {trendsFor === p.id ? t("family.trends.hide") : t("family.trends.show")}
+              </Button>
               <Button size="sm" variant="outline" onClick={() => setEditing(p)}>{t("family.manage.edit")}</Button>
               {!p.isSelf && (
                 <>
@@ -71,6 +76,11 @@ export function FamilyManager() {
                 </>
               )}
             </div>
+            {trendsFor === p.id && (
+              <div className="basis-full border-t pt-3">
+                <PersonTrends personId={p.id} />
+              </div>
+            )}
           </li>
         ))}
       </ul>

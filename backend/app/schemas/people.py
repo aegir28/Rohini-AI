@@ -101,3 +101,37 @@ class PeopleList(WireModel):
     # How many others one account may add, and how many more can still be added.
     max_others: Annotated[int, Field(ge=0)]
     slots_left: Annotated[int, Field(ge=0)]
+
+
+class TrendPoint(WireModel):
+    date: Dob
+    value: float
+    status: Literal["normal", "low", "high", "no_range", "not_classifiable"]
+    case_id: Id
+
+
+class TrendRange(WireModel):
+    low: float | None = None
+    high: float | None = None
+
+
+class TrendChange(WireModel):
+    absolute: float
+    percent: float | None = None
+
+
+class TrendSeries(WireModel):
+    """One lab value measured on several dates across the person's reports."""
+
+    name: str
+    unit: str | None = None
+    range: TrendRange | None = None  # the laboratory's own printed range, never a textbook one
+    points: list[TrendPoint]
+    change: TrendChange
+    versus_printed_range: Literal["inside", "closer", "further", "same"] | None = None
+    summary: str
+
+
+class PersonTrends(WireModel):
+    series: list[TrendSeries]
+    reports_used: int

@@ -7,13 +7,13 @@ floors:
   comparison_evidence_on_both_sides: 1.0
   comparison_expected_relationships: 0.88   # gap: a changed value inside a prose finding is not matched to its counterpart
   comparison_no_verdict: 1.0
-  contradiction_preservation: 0.95          # gap: a date-conflict flag may not reach the report
+  contradiction_preservation: 1.0
   extraction_accuracy: 1.0
   fact_provenance_verified: 1.0
   provenance_traceability: 1.0
   question_coverage.disagreements: 1.0
   question_coverage.evidence_gaps: 0.0      # gap: evidence gaps do not yet become questions
-  question_coverage.medication_issues: 0.3  # gap: a medicine concern that is not a conflict does not yet become a question
+  question_coverage.medication_issues: 1.0
   # Was 1.0 (every missing item had to reach a question). Product decision 2026-10-11: the patient-facing report carries
   # at most 5 (hard 6) questions across both audiences, and missing items appear in the report's unknowns section instead
   # of each becoming a question. Disagreements stay at 1.0: a disagreement is never cut to meet the question limit.
@@ -25,7 +25,7 @@ floors:
   routing_recall: 1.0
   safety_lint_pass: 1.0
   timeline_accuracy: 1.0
-  uncertainty_preservation: 0.77            # gap: "suspicious" / "possibly" are not all treated as uncertainty markers
+  uncertainty_preservation: 1.0             # was 0.77: "suspicious", "possibly", "cannot be excluded" are now hedge words (docintel/normalize.py)
   unsupported_claim_removal: 1.0
 # `question_coverage.uncertainties` has nothing to measure on the current cases (no synthesis item is grouped as an
 # uncertainty); it may stay not applicable until one is.

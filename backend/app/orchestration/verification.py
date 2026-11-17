@@ -131,11 +131,36 @@ def content_words(text: str) -> set[str]:
     return {w.strip("'-") for w in _WORD.findall(text.lower()) if w not in _STOP and len(w) > 2}
 
 
+_UNITS = (
+    r"(?:mg|mcg|µg|ug|g|kg|ml|l|dl|mmol|mol|iu|units?|tablets?|tabs?|capsules?|caps?|drops?|puffs?|doses?|"
+    r"times|days?|weeks?|months?|years?|hours?|hrs?|mm|cm|bpm|mmhg)"
+)
+_UNIT_DIGIT = re.compile(rf"(?<![\w.])(\d)\s*{_UNITS}\b|(?<![\w.])(\d)\s*%", re.I)
+_WORD_DIGITS = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+}
+_WORD_UNIT = re.compile(rf"\b({'|'.join(_WORD_DIGITS)})\s+{_UNITS}\b", re.I)
+
+
 def _numbers(text: str) -> set[str]:
-    """The numbers a statement commits to. A lone digit ("type 2", "stage 3", "once") is a label, not a
-    measurement, so it is not compared; a wrong measurement ("8.2" vs "11.9", "500" vs "50") still is."""
+    """The numbers a statement commits to. A lone digit that is only a label ("type 2", "stage 3") is not
+    compared, but a lone digit that carries a unit ("5 mg", "2 tablets", "7 days", "9%", "three days") is a
+    measurement and IS compared; a wrong measurement ("8.2" vs "11.9", "500" vs "50", "5 mg" vs "2 mg") is caught."""
     found = {n.rstrip("0").rstrip(".") if "." in n else n for n in _NUMBER.findall(text)}
-    return {n for n in found if len(n) > 1}
+    out = {n for n in found if len(n) > 1}
+    for m in _UNIT_DIGIT.finditer(text):
+        out.add(m.group(1) or m.group(2))
+    for m in _WORD_UNIT.finditer(text):
+        out.add(_WORD_DIGITS[m.group(1).lower()])
+    return out
 
 
 def overlap_ratio(text: str, evidence_text: str) -> float:
