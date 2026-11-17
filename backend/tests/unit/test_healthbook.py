@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api import people as people_api
-from app.casemodel.healthbook import ReportIn, build, history, medicines, pending_tests, to_ask
+from app.casemodel.healthbook import ReportIn, build, history, medicines, pending_tests, to_ask, to_collect
 from app.core.config import Settings
 from app.main import create_app
 from tests.support import ISSUER, FakeDatabase, KeyPair, StaticKeyProvider, claims, make_keypair, mint
@@ -51,6 +51,9 @@ NEW = ReportIn(
         "tests": [
             {"text": t4("Vitamin B12 test"), "status": "not_done"},
             {"text": t4("X-ray report present"), "status": "done"},
+        ],
+        "record_requests": [
+            {"text": t4("The result of the Vitamin B12 test"), "kind": "result", "evidence": ["g1"]}
         ],
     },
     questions=[("Which test is next?", "not_asked"), ("Is the dose right?", "answered")],
@@ -105,11 +108,29 @@ def test_questions_not_yet_asked_are_counted_per_case() -> None:
     assert to_ask(REPORTS) == [{"case_id": "c-new", "title": "Tiredness", "open": 1, "total": 2}]
 
 
+def test_record_requests_are_carried_into_the_book_once_each() -> None:
+    assert to_collect(REPORTS, "en") == [
+        {"text": "The result of the Vitamin B12 test", "kind": "result", "case_id": "c-new"}
+    ]
+
+
 def test_the_whole_book() -> None:
     book = build(REPORTS, "en")
     assert book["reports_used"] == 2 and book["since"] == "2026-01-12"
     assert len(book["trends"]) == 1 and len(book["trends"][0]["points"]) == 2
-    assert set(book) == {"reports_used", "since", "trends", "history", "medicines", "pending_tests", "to_ask"}
+    assert set(book) == {
+        "reports_used",
+        "since",
+        "trends",
+        "history",
+        "medicines",
+        "pending_tests",
+        "to_ask",
+        "to_collect",
+    }
+    assert book["to_collect"] == [
+        {"text": "The result of the Vitamin B12 test", "kind": "result", "case_id": "c-new"}
+    ]
 
 
 def test_an_empty_or_odd_book_is_empty_not_an_error() -> None:
@@ -121,6 +142,7 @@ def test_an_empty_or_odd_book_is_empty_not_an_error() -> None:
         "medicines": [],
         "pending_tests": [],
         "to_ask": [],
+        "to_collect": [],
     }
     junk = ReportIn(
         "c",
@@ -213,6 +235,10 @@ def test_the_endpoint_returns_the_book_and_nothing_cacheable(client: TestClient,
     body = r.json()
     assert body["reports_used"] == 1 and body["medicines"][0]["name"] == "आयरन की गोली 100 mg"
     assert body["to_ask"][0]["open"] == 1 and body["to_ask"][0]["title"] == "Tiredness"
+    assert (
+        body["to_collect"][0]["text"] == "The result of the Vitamin B12 test"
+        and body["to_collect"][0]["kind"] == "result"
+    )
     assert "since" in body and r.headers["cache-control"] == "no-store"
 
 

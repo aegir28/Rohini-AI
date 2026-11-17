@@ -29,6 +29,15 @@ export const HEALTH_BOOK: Record<string, Entry> = {
   "book.ask.title": { en: "Questions still to ask", hi: "पूछने के लिए बचे सवाल", hinglish: "Poochhne ke liye bache sawaal" },
   "book.ask.line": { en: "{open} of {total} not asked yet", hi: "{total} में से {open} अभी नहीं पूछे", hinglish: "{total} mein se {open} abhi nahin poochhe" },
   "book.ask.open": { en: "Open questions", hi: "सवाल खोलें", hinglish: "Sawaal kholein" },
+  "book.collect.title": { en: "Records worth collecting", hi: "ये काग़ज़ात इकट्ठा करना फ़ायदेमंद होगा", hinglish: "Ye kaagzaat ikattha karna faydemand hoga" },
+  "book.collect.intro": {
+    en: "Having these with you can help your next doctor or a second opinion.",
+    hi: "ये आपके पास होना आपके अगले डॉक्टर या दूसरी राय में मदद कर सकता है।",
+    hinglish: "Ye aapke paas hona aapke agle doctor ya doosri raay mein madad kar sakta hai.",
+  },
+  "book.collect.copy": { en: "Copy", hi: "कॉपी करें", hinglish: "Copy karein" },
+  "book.collect.copied": { en: "Copied", hi: "कॉपी हो गया", hinglish: "Copy ho gaya" },
+  "book.collect.share": { en: "Share this list", hi: "यह सूची शेयर करें", hinglish: "Yeh list share karein" },
   "book.tests.title": { en: "Tests your records asked for that are not in your records yet", hi: "वे जाँचें जो आपके रिकॉर्ड में लिखी हैं, पर जिनका नतीजा रिकॉर्ड में नहीं है", hinglish: "Woh jaanchein jo aapke records mein likhi hain, par jinka nateeja records mein nahin hai" },
   "book.meds.title": { en: "Medicines written in your records", hi: "आपके रिकॉर्ड में लिखी दवाएँ", hinglish: "Aapke records mein likhi dawaayein" },
   "book.meds.note": {

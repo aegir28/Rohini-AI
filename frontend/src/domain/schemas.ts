@@ -669,6 +669,8 @@ export const HealthBookSchema = z.object({
   medicines: z.array(z.object({ name: z.string().min(1), caseId: z.string().min(1), seenOn: BookDate, frequency: z.string().optional() })),
   pendingTests: z.array(z.object({ text: z.string().min(1), caseId: z.string().min(1) })),
   toAsk: z.array(z.object({ caseId: z.string().min(1), title: z.string().min(1), open: z.number().int().min(1), total: z.number().int().min(1) })),
+  /** Records worth asking a hospital or lab for, across every case (never advice). */
+  toCollect: z.array(z.object({ text: z.string().min(1), kind: z.enum(["result", "prescription", "images", "report"]), caseId: z.string().min(1) })),
 });
 
 /** What the form collects to add someone: the date of birth OR an age, and the tick. */

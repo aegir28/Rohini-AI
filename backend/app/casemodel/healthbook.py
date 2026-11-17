@@ -19,6 +19,7 @@ MAX_HISTORY = 60
 MAX_MEDICINES = 40
 MAX_TESTS = 20
 MAX_CASES_TO_ASK = 12
+MAX_TO_COLLECT = 15
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 # The lane names the reports use for dated items, as fixed keys the app translates.
 _LANE = {
@@ -126,6 +127,22 @@ def pending_tests(reports: list[ReportIn], lang: str) -> list[dict[str, Any]]:
     return out[:MAX_TESTS]
 
 
+def to_collect(reports: list[ReportIn], lang: str) -> list[dict[str, Any]]:
+    """Records worth asking a hospital or lab for, from every case, each wording once (newest case first). Built by
+    `app.casemodel.requests` at report time; this only reads the report's own `record_requests` field."""
+    seen: set[str] = set()
+    out: list[dict[str, Any]] = []
+    for r in reports:
+        for item in r.report.get("record_requests") or []:
+            text = _text(item.get("text"), lang)
+            key = _norm(_text(item.get("text"), "en") or text)
+            if not text or key in seen:
+                continue
+            seen.add(key)
+            out.append({"text": text, "kind": item.get("kind", "result"), "case_id": r.case_id})
+    return out[:MAX_TO_COLLECT]
+
+
 def to_ask(reports: list[ReportIn]) -> list[dict[str, Any]]:
     """Per case: how many of its questions the person has not asked yet (cases with none are left out)."""
     out = []
@@ -148,4 +165,5 @@ def build(reports: list[ReportIn], lang: str = "en") -> dict[str, Any]:
         "medicines": medicines(reports, lang),
         "pending_tests": pending_tests(reports, lang),
         "to_ask": to_ask(reports),
+        "to_collect": to_collect(reports, lang),
     }

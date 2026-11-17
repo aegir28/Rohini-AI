@@ -74,6 +74,19 @@ The second-opinion comparison named a scan row after one record's whole sentence
 two angiograms with different percentages) did not line up. A scan row is now named after the study ("Angiogram", "MRI of the lumbar spine"),
 with both sentences quoted underneath. Evaluation `comparison_expected_relationships` 0.89 to 1.00.
 
+## Missing Records: what to collect before the next visit
+Most second opinions stall on incomplete papers: a scan's report without its images, images without their report, a test the record says
+was advised but whose result was never collected, medicines mentioned with no prescription. The rule engine already finds these gaps
+(R05, R06) and the image/report pairing is new code (`casemodel/requests.py`); both now turn into a short list of **records to ask a
+hospital or lab for** (never a diagnosis, never a treatment suggestion), in the report's language, each once.
+* On the case's own report page: a "Records worth collecting" card (`dashboard/simple-view.tsx: MissingRecords`), with one action that
+  copies the numbered list or opens the device's share sheet (`components/shared/record-request-list.tsx`).
+* In the Health Book: the same list across every one of the person's cases, each record once from the newest case that names it
+  (`casemodel/healthbook.py: to_collect`), with the same copy/share action.
+* Safety: every generated line is run through the same safety lint as any other patient-facing text before it is returned, even though
+  the templates are fixed and the only variable part is a phrase already lint-checked as part of the rule's own gap text.
+* No migration: `Gap.ask` and `record_requests` are fields on the existing in-memory case model and the existing `jsonb` report payload.
+
 ## Evaluation ratchet
 `evals/gates.yaml` floors raised for `uncertainty_preservation`, `contradiction_preservation`, `question_coverage.medication_issues` and
 `comparison_expected_relationships` to 1.0.

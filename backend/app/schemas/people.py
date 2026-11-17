@@ -161,6 +161,14 @@ class BookToAsk(WireModel):
     total: Annotated[int, Field(ge=1)]
 
 
+class BookToCollect(WireModel):
+    """A record worth asking a hospital or lab for (never medical advice)."""
+
+    text: str
+    kind: Literal["result", "prescription", "images", "report"]
+    case_id: Id
+
+
 class HealthBook(WireModel):
     """Everything one person's finished reports say about them, in one place (results only, never advice)."""
 
@@ -171,3 +179,4 @@ class HealthBook(WireModel):
     medicines: list[BookMedicine]
     pending_tests: list[BookTest]
     to_ask: list[BookToAsk]
+    to_collect: list[BookToCollect]

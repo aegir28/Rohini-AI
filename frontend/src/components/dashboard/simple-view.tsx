@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import type { ConditionItem, MedicineCard, SymptomItem, TestGroup } from "@/domain/case-report";
 import { pick, untranslated } from "@/domain/case-report";
+import { RecordRequestList, recordRequestLines } from "@/components/shared/record-request-list";
 import { cn } from "@/lib/utils";
 import { useDashboard } from "./filter";
 import { ui } from "./ui-text";
@@ -297,6 +298,24 @@ export function NextStepsSimple() {
           </li>
         ))}
       </ol>
+    </Section>
+  );
+}
+
+/** Records worth collecting before the next visit: a missing scan image, a missing prescription, a test result not
+ * yet in the records. Never a diagnosis and never a treatment suggestion, only what to bring. */
+export function MissingRecords() {
+  const { report, lang } = useDashboard();
+  if (!report.record_requests.length) return null;
+  return (
+    <Section id="missing-records" title={ui(lang, "recordsToCollect")}>
+      <RecordRequestList
+        intro={ui(lang, "recordsIntro")}
+        lines={recordRequestLines(report.record_requests.map((r) => ({ text: pick(r.text, lang), kind: r.kind })))}
+        copyLabel={ui(lang, "copy")}
+        copiedLabel={ui(lang, "copied")}
+        shareLabel={ui(lang, "shareList")}
+      />
     </Section>
   );
 }

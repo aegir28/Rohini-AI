@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BookHeart } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState } from "@/components/medical/states";
+import { RecordRequestList, recordRequestLines } from "@/components/shared/record-request-list";
 import { buttonVariants } from "@/components/ui/button";
 import type { Lang } from "@/domain/case-report";
 import type { HealthBook } from "@/domain/types";
@@ -38,7 +39,7 @@ export function HealthBookBody({ book, lang }: { book: HealthBook; lang: Lang })
   if (book.reportsUsed === 0) {
     return <EmptyState icon={BookHeart} title={t("book.empty.title")} body={t("book.empty.body")} action={{ label: t("book.empty.start"), href: "/home" }} />;
   }
-  const hasVisit = book.toAsk.length > 0 || book.pendingTests.length > 0 || book.medicines.length > 0;
+  const hasVisit = book.toAsk.length > 0 || book.pendingTests.length > 0 || book.medicines.length > 0 || book.toCollect.length > 0;
   return (
     <div className="space-y-5" data-testid="health-book">
       <p className="text-sm text-muted-foreground">
@@ -47,6 +48,18 @@ export function HealthBookBody({ book, lang }: { book: HealthBook; lang: Lang })
 
       {hasVisit && (
         <Section id="book-visit" title={t("book.visit.title")}>
+          {book.toCollect.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="font-medium">{t("book.collect.title")}</h3>
+              <RecordRequestList
+                intro={t("book.collect.intro")}
+                lines={recordRequestLines(book.toCollect.map((r) => ({ text: r.text, kind: r.kind })))}
+                copyLabel={t("book.collect.copy")}
+                copiedLabel={t("book.collect.copied")}
+                shareLabel={t("book.collect.share")}
+              />
+            </div>
+          )}
           {book.toAsk.length > 0 && (
             <div className="space-y-2">
               <h3 className="font-medium">{t("book.ask.title")}</h3>

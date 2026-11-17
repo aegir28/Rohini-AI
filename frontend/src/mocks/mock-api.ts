@@ -367,7 +367,7 @@ export const mockApi: AdvisorApi = {
     await delay();
     const found = mockPeople().find((p) => p.id === personId);
     if (!found) throw new Error("PERSON_NOT_FOUND");
-    if (!found.isSelf) return { reportsUsed: 0, trends: [], history: [], medicines: [], pendingTests: [], toAsk: [] };
+    if (!found.isSelf) return { reportsUsed: 0, trends: [], history: [], medicines: [], pendingTests: [], toAsk: [], toCollect: [] };
     // Fictional values, for the clickable prototype only.
     return {
       reportsUsed: 2,
@@ -395,6 +395,7 @@ export const mockApi: AdvisorApi = {
       medicines: [{ name: "Iron tablet 100 mg", caseId: "mock-case-2", seenOn: "2026-05-14", frequency: "once daily" }],
       pendingTests: [{ text: "Vitamin B12 test", caseId: "mock-case-2" }],
       toAsk: [{ caseId: "mock-case-2", title: "Tiredness", open: 3, total: 5 }],
+      toCollect: [{ text: "The written report of the chest X-ray", kind: "report" as const, caseId: "mock-case-1" }],
     };
   },
 

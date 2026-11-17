@@ -113,6 +113,7 @@ class _Emit:
         why: str,
         related: Sequence[Entity] | None = None,
         severity: Severity | None = None,
+        ask: Say | None = None,
     ) -> None:
         related = related or []
         en, others = _split(text)
@@ -129,6 +130,7 @@ class _Emit:
                 texts=others,
                 why_it_matters=why,
                 related=[e.id for e in related],
+                ask=dict(ask) if ask else {},
             )
         )
 
@@ -356,6 +358,7 @@ def r05_ordered_not_done(case: CaseModel, emit: _Emit) -> None:
                             say("R05", "x", what=phrase),
                             "Without the result, the assessment cannot take it into account.",
                             [e],
+                            ask=say("ASK", "result", what=phrase),
                         )
     del texts
 
@@ -382,6 +385,7 @@ def r06_no_prescription(case: CaseModel, emit: _Emit) -> None:
             say("R06", "x", names=f" ({shown})" if shown else ""),
             "Medicine safety and effect cannot be reviewed without the prescription.",
             [*meds[:3], *said[:2]],
+            ask=say("ASK", "prescription"),
         )
 
 

@@ -49,6 +49,7 @@ export const HealthBookWireSchema = z.strictObject({
   medicines: z.array(z.strictObject({ name: z.string().min(1), case_id: z.string().min(1), seen_on: z.string(), frequency: z.string().optional() })),
   pending_tests: z.array(z.strictObject({ text: z.string().min(1), case_id: z.string().min(1) })),
   to_ask: z.array(z.strictObject({ case_id: z.string().min(1), title: z.string().min(1), open: z.number().int().min(1), total: z.number().int().min(1) })),
+  to_collect: z.array(z.strictObject({ text: z.string().min(1), kind: z.enum(["result", "prescription", "images", "report"]), case_id: z.string().min(1) })),
 });
 
 export function decodeHealthBook(wire: unknown): HealthBook {
@@ -69,6 +70,7 @@ export function decodeHealthBook(wire: unknown): HealthBook {
     medicines: w.medicines.map((m) => ({ name: m.name, caseId: m.case_id, seenOn: m.seen_on, frequency: m.frequency })),
     pendingTests: w.pending_tests.map((t) => ({ text: t.text, caseId: t.case_id })),
     toAsk: w.to_ask.map((q) => ({ caseId: q.case_id, title: q.title, open: q.open, total: q.total })),
+    toCollect: w.to_collect.map((r) => ({ text: r.text, kind: r.kind, caseId: r.case_id })),
   });
 }
 

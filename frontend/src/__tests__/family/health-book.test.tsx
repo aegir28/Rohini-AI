@@ -39,8 +39,9 @@ const wire = {
   medicines: [{ name: "Iron tablet 100 mg", case_id: "c2", seen_on: "2026-05-14", frequency: "once daily" }],
   pending_tests: [{ text: "Vitamin B12 test", case_id: "c2" }],
   to_ask: [{ case_id: "c2", title: "Tiredness", open: 3, total: 5 }],
+  to_collect: [{ text: "The written report of the chest X-ray", kind: "report", case_id: "c1" }],
 };
-const empty = { reports_used: 0, trends: [], history: [], medicines: [], pending_tests: [], to_ask: [] };
+const empty = { reports_used: 0, trends: [], history: [], medicines: [], pending_tests: [], to_ask: [], to_collect: [] };
 const me = { id: "p-me", displayName: "Asha", relation: "self", isSelf: true, createdAt: "2026-01-01" };
 const papa = { id: "p-papa", displayName: "Papa", relation: "parent", isSelf: false, createdAt: "2026-01-02" };
 const people = (list: unknown[]) => ({ people: list, maxOthers: 4, slotsLeft: 3 });
@@ -62,6 +63,7 @@ describe("decodeHealthBook", () => {
     expect(book.toAsk[0]).toEqual({ caseId: "c2", title: "Tiredness", open: 3, total: 5 });
     expect(book.pendingTests[0].caseId).toBe("c2");
     expect(book.history[1].kind).toBe("imaging");
+    expect(book.toCollect[0]).toEqual({ text: "The written report of the chest X-ray", kind: "report", caseId: "c1" });
   });
   it("refuses a key the backend should not send", () => {
     expect(() => decodeHealthBook({ ...wire, evidence_map: {} })).toThrow();
@@ -86,6 +88,32 @@ describe("HealthBookBody", () => {
     expect(within(history).getByRole("link", { name: "Chest X-ray" }).getAttribute("href")).toBe("/cases/c1");
     expect(screen.getByText(/From 2 reports, since 12 Jan 2026/)).toBeTruthy();
     expect(screen.getByText(/not advice/)).toBeTruthy();
+    expect(screen.getByText("Records worth collecting")).toBeTruthy();
+    expect(screen.getByText("The written report of the chest X-ray")).toBeTruthy();
+    expect(screen.getByText(/Having these with you can help/)).toBeTruthy();
+  });
+
+  it("the records-to-collect block is not shown when there is nothing to collect", () => {
+    render(<HealthBookBody book={decodeHealthBook({ ...wire, to_collect: [] })} lang="en" />);
+    expect(screen.queryByText("Records worth collecting")).toBeNull();
+  });
+
+  it("copies the numbered list to the clipboard when there is no share sheet", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    render(<HealthBookBody book={decodeHealthBook(wire)} lang="en" />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(writeText).toHaveBeenCalledWith("1. The written report of the chest X-ray");
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("shares the list through the device's share sheet when one is available", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { share });
+    render(<HealthBookBody book={decodeHealthBook(wire)} lang="en" />);
+    await userEvent.click(screen.getByRole("button", { name: "Share this list" }));
+    expect(share).toHaveBeenCalledWith({ text: "1. The written report of the chest X-ray" });
+    Reflect.deleteProperty(navigator, "share");
   });
 
   it("is written in Hindi when the screen is in Hindi", () => {
