@@ -17,6 +17,7 @@ Services (database, JWT verifier, audit writer, storage) are built from settings
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from datetime import timedelta
 from typing import Any
 
 import httpx
@@ -38,6 +39,7 @@ from app.auth.admin import SupabaseAuthAdmin
 from app.auth.jwks import JwksKeyProvider, KeyProvider
 from app.auth.verifier import JwtVerifier
 from app.chat.service import ChatService
+from app.core.alerts import Alerts, NoAlerts, WebhookAlerts
 from app.core.config import API_PREFIX, Settings, get_settings
 from app.core.errors import ErrorBoundaryMiddleware, register_exception_handlers
 from app.core.logging import configure_logging
@@ -56,6 +58,7 @@ from app.services.account import AccountService
 from app.services.cases import CaseService
 from app.services.documents import DocumentService
 from app.services.people import PeopleService
+from app.services.upload_sweeper import UploadSweeper
 from app.services.workflows import WorkflowService
 from app.storage.gateway import StorageGateway, SupabaseStorageGateway
 from app.storage.service import DocumentUrlService
@@ -78,6 +81,9 @@ def create_app(
     configure_logging(settings.log_level)
 
     http = httpx.AsyncClient()
+    alerts: Alerts = (
+        WebhookAlerts(settings.alert_webhook_url, http) if settings.alert_webhook_url else NoAlerts()
+    )
     owns_database = database is None and settings.database_url is not None
     if database is None and settings.database_url is not None:
         # Two logins, two pools: the user path (app_backend) and the system path (app_system).
@@ -287,7 +293,22 @@ def create_app(
             runner.set_recovery(analysis_starter.recover_failed_runs)
             if push is not None:
                 runner.set_finished_hook(push.notify_summary_ready)
+
+            async def _ended_local(run: Any, status: str) -> None:
+                if status == "failed":
+                    await alerts.send("run_failed", {"run": str(run.id), "status": status})
+
+            orchestration.set_ended_hook(_ended_local)
         elif settings.n8n_webhook_url is not None and settings.n8n_hmac_secret is not None:
+
+            async def _ended_n8n(run: Any, status: str) -> None:
+                # The runs finished by n8n get the same notice and alert as the local runner's.
+                if status in ("complete", "partial") and push is not None:
+                    await push.notify_summary_ready(run.owner_user_id, run.case_id)
+                if status == "failed":
+                    await alerts.send("run_failed", {"run": str(run.id), "status": status})
+
+            orchestration.set_ended_hook(_ended_n8n)
             analysis_starter = AnalysisStarter(
                 database,
                 store,
@@ -302,9 +323,23 @@ def create_app(
                 settings.credits_per_analysis,
             )
 
+    sweeper = (
+        UploadSweeper(
+            database,
+            storage,
+            max_age=timedelta(minutes=settings.stale_upload_minutes),
+            on_error=lambda code: alerts.send("upload_sweep_failed", {"code": code}),
+        )
+        if database is not None
+        and settings.system_database_url is not None
+        and settings.stale_upload_sweep_enabled
+        else None
+    )
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         stop = asyncio.Event()
+        sweep_task = asyncio.create_task(sweeper.run_forever(stop)) if sweeper is not None else None
         if reference_sync is not None:
             await reference_sync()  # idempotent; a failure stops startup rather than serving without evidence
         task = asyncio.create_task(worker.run_forever(stop)) if worker is not None else None
@@ -313,8 +348,10 @@ def create_app(
         yield
         if runner is not None:
             await runner.stop_watchdog()
+        stop.set()
+        if sweep_task is not None:
+            await asyncio.gather(sweep_task, return_exceptions=True)
         if task is not None:
-            stop.set()
             task.cancel()  # a run in progress is handed back by the worker's cancellation path
             await asyncio.gather(task, return_exceptions=True)
         await http.aclose()
@@ -363,6 +400,7 @@ def create_app(
     app.state.credits = credits
     app.state.accounts = accounts
     app.state.push = push
+    app.state.alerts = alerts
     app.state.documents = documents
     app.state.workflows = workflows
     app.state.node_registry = node_registry

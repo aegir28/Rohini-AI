@@ -70,6 +70,10 @@ class SystemOperation(StrEnum):
     # Push notifications (migration 20261110000001): EXECUTE on two SECURITY DEFINER functions (read an
     # owner's phones, forget a dead one), no table privilege.
     PUSH = "push.notify"
+    # Unfinished-upload clean-up (migration 20261111000001): EXECUTE on one SECURITY DEFINER function,
+    # no table
+    # privilege.
+    UPLOAD_SWEEP = "upload.sweep"
 
 
 def _unique_statement_name() -> str:

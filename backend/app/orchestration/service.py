@@ -78,6 +78,7 @@ from app.orchestration import (
     quality_gate,
     questions,
     report,
+    reuse,
     review,
     second_opinion,
     verification,
@@ -146,6 +147,7 @@ from app.router.router import Router
 from app.router.signals import SignalExtractor
 from app.router.strategies import RegistryRuleStrategy
 from app.safety.output_lint import lint_document
+from app.safety.plainer import plain
 from app.schemas.case import CaseV1
 from app.schemas.common import ExternalSource
 from app.schemas.cross_review import CrossReviewData
@@ -324,6 +326,7 @@ class OrchestrationService:
         library_version: str = "",
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
+        self._ended: Callable[[RunRecord, str], Awaitable[object]] | None = None
         self._store, self._gw, self._reg, self._policy = store, gateway, registry, policy
         self._sleep = sleep
         # Specialist items running in THIS process, and when each run's fan-out started (see `_specialist_item`).
@@ -410,6 +413,20 @@ class OrchestrationService:
         spec = (await self._definition(run)).stage(stage_id)
         logger.error("stage_timeout run=%s stage=%s", run_id, stage_id)
         return await self._failed(run_id, stage_id, spec.critical, "stage_timeout", False)
+
+    def set_ended_hook(self, hook: Callable[[RunRecord, str], Awaitable[object]]) -> None:
+        """`hook(run, status)` after any run ends (`complete`, `partial` or `failed`), whichever driver ended it
+        (the local runner or n8n). A courtesy such as a notice or an alert: it can never change or fail a run."""
+        self._ended = hook
+
+    async def _tell_ended(self, run: RunRecord, status: str) -> None:
+        if self._ended is None:
+            return
+        try:
+            await self._ended(run, status)
+        # broad on purpose: a notice or an alert must never fail or delay a finished run; logged by type only
+        except Exception as exc:
+            logger.warning("run_ended_hook_error run=%s error=%s", run.id, type(exc).__name__)
 
     async def finalize(self, run_id: uuid.UUID, reason: str) -> FinishResult:
         """End a run NO MATTER WHAT it was doing: stages still marked running are closed, the case report is built from
@@ -697,6 +714,7 @@ class OrchestrationService:
         else:
             status, failure = ("partial" if warnings else "complete"), None
         await self._store.finish_run(run_id, status, failure, warnings)
+        await self._tell_ended(run, status)
         return FinishResult(schema_version="finish_result.v1", run_id=str(run_id), status=status)  # type: ignore[arg-type]
 
     async def fail_execution(self, execution_id: str) -> FinishResult | None:
@@ -715,6 +733,7 @@ class OrchestrationService:
             },
             ["The analysis stopped unexpectedly."],
         )
+        await self._tell_ended(run, "failed")
         return FinishResult(schema_version="finish_result.v1", run_id=str(run.id), status="failed")
 
     async def cancel(self, run_id: uuid.UUID) -> None:
@@ -1812,6 +1831,25 @@ class OrchestrationService:
             medication_shape.wire_schema(SpecialistModelOutput.model_json_schema()) if is_medication else None
         )
         review_obj: MedicationReview | None = None
+        # Reuse of an unchanged specialist's answer from the baseline run (see orchestration/reuse.py). Never for
+        # the medication specialist, and only for a case analysis that has a baseline.
+        fingerprint = None
+        if not is_medication and run.definition == "case_analysis":
+            fingerprint = reuse.fingerprint(
+                system=system,
+                segments=[(seg.kind, seg.text) for seg in segments],
+                schema_name=SpecialistModelOutput.__name__,
+                wire_schema=wire,
+                tier=spec.tier,
+                model_id=self._gw.model_id_for("specialist", spec.tier),
+                agent_version=str(spec.version),
+            )
+            reused = await self._reuse_specialist(
+                run, agent_id, spec, priority, routing_reason, payload, fingerprint
+            )
+            if reused is not None:
+                await self._remember_input(run, agent_id, spec, fingerprint)
+                return reused
         while True:
             try:
                 result = await self._invoke_with_transient_retries(
@@ -1909,6 +1947,73 @@ class OrchestrationService:
             ]
         if review_obj is not None:
             built = built.model_copy(update={"extensions": {"medication_review": _dump(review_obj)}})
+        if fingerprint is not None:
+            await self._remember_input(run, agent_id, spec, fingerprint)
+        return make(
+            SpecialistArtifact,
+            schema_version="specialist_artifact.v1",
+            agent_id=agent_id,
+            status="ok",
+            report=built,
+        )
+
+    async def _remember_input(self, run: RunRecord, agent_id: str, spec: Any, fingerprint: str) -> None:
+        """Record what this specialist was sent, so a later re-analysis can tell whether it needs a new answer. A
+        saving that only makes the next review faster: a failure here is logged by type and never fails the item."""
+        try:
+            await self._store.put_artifact(
+                run.id,
+                reuse.KIND,
+                agent_id,
+                reuse.SCHEMA_VERSION,
+                "ok",
+                reuse.record(fingerprint, str(spec.version)),
+            )
+        # broad on purpose: this is an optimisation and must never end a specialist's item
+        except Exception as exc:
+            logger.warning("specialist_input_not_saved agent=%s error=%s", agent_id, type(exc).__name__)
+
+    async def _reuse_specialist(
+        self,
+        run: RunRecord,
+        agent_id: str,
+        spec: Any,
+        priority: str,
+        routing_reason: str,
+        payload: SpecialtyInput,
+        fingerprint: str,
+    ) -> SpecialistArtifact | None:
+        """The baseline run's answer for this specialist when it was given exactly this input, re-bound to this run
+        and put through the same validator and safety lint as a fresh answer. None means: ask the model as usual."""
+        baseline = run.baseline_run_id
+        if baseline is None:
+            return None
+        try:
+            stored = await self._store.get_artifact(baseline, reuse.KIND, agent_id)
+            if stored is None or not reuse.matches(stored.payload, fingerprint):
+                return None
+            prior = await self._store.get_artifact(baseline, "specialist", agent_id)
+            if prior is None:
+                return None
+            artifact = SpecialistArtifact.model_validate(prior.payload)
+            if not reuse.usable(artifact) or artifact.report is None:
+                return None
+            built = reuse.rebind(
+                artifact.report,
+                run_id=str(run.id),
+                case_id=str(run.case_id),
+                agent_id=agent_id,
+                priority=priority,
+                routing_reason=routing_reason,
+            )
+            if errors(validate_specialist_report(built, payload, spec)) or lint_document(_dump(built)):
+                logger.info("specialist_reuse_refused agent=%s reason=checks", agent_id)
+                return None
+        # broad on purpose: a reuse that cannot be checked is simply not used, and the model is asked as usual
+        except Exception as exc:
+            logger.warning("specialist_reuse_unavailable agent=%s error=%s", agent_id, type(exc).__name__)
+            return None
+        logger.info("specialist_reused run=%s agent=%s", run.id, agent_id)
         return make(
             SpecialistArtifact,
             schema_version="specialist_artifact.v1",
@@ -3076,6 +3181,13 @@ class OrchestrationService:
 
         for kept in await asyncio.gather(*(rewrite(b) for b in batches)):
             new.update(kept)
+        # Whatever the model did not (or could not) rewrite gets the deterministic plain-language pass, under the
+        # same faithfulness check, so a failed call never leaves a long formal sentence in the report.
+        for item_id, original in items.items():
+            if item_id not in new:
+                easier = plain(original)
+                if easier != original and _faithful_rewrite(original, easier):
+                    new[item_id] = easier
         sections = [
             sec.model_copy(
                 update={

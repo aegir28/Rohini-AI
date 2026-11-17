@@ -72,3 +72,34 @@ async def test_repeated_failed_sign_ins_from_one_address_are_stopped() -> None:
         assert (
             await c.post("/api/v1/cases/c1/chat", headers={"Authorization": "Bearer x"})
         ).status_code == 429
+
+
+async def test_every_route_has_a_general_per_minute_limit() -> None:
+    clock = [0.0]
+    async with client(clock) as c:
+        mine = {"Authorization": "Bearer a"}
+        statuses = [(await c.get("/api/v1/me", headers=mine)).status_code for _ in range(5)]
+        assert (
+            429 not in statuses
+        )  # well under 240 a minute (the route itself answers 401 here, which counts as a failure per address only)
+        from app.core.ratelimit import GENERAL
+
+        assert GENERAL.limit == 240 and GENERAL.window_s == 60
+
+
+async def test_daily_caps_hold_even_when_the_minute_window_slides() -> None:
+    clock = [0.0]
+    async with client(clock) as c:
+        h = {"Authorization": "Bearer daily"}
+        from app.core.ratelimit import DAILY
+
+        cap = next(r for r in DAILY if r.bucket == "chat_day").limit
+        sent = 0
+        status = 200
+        while status == 200 and sent < cap + 5:
+            status = (await c.post("/api/v1/cases/c1/chat", headers=h)).status_code
+            sent += 1
+            clock[0] += 61.0  # the per-minute window is always empty; only the day cap can stop it
+        assert status == 429 and sent == cap + 1
+        clock[0] += 86_400
+        assert (await c.post("/api/v1/cases/c1/chat", headers=h)).status_code == 200

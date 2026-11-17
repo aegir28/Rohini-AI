@@ -37,6 +37,15 @@ RULES: tuple[Rule, ...] = (
     Rule("analysis", "POST", re.compile(rf"^{API}/cases/[^/]+/(analysis|runs).*$"), 10, 60),
 )
 AUTH_FAILURES = Rule("auth_failure", "*", re.compile(".*"), 20, 60)  # failed sign-ins per address
+# Applied IN ADDITION to the rule above. A person (or a script) cannot make more than GENERAL calls a
+# minute to any route, and cannot start more than the daily number of analyses or uploads, whatever
+# the per-minute rules say.
+GENERAL = Rule("api", "*", re.compile(rf"^{API}/(?!health).*$"), 240, 60)
+DAILY: tuple[Rule, ...] = (
+    Rule("analysis_day", "POST", re.compile(rf"^{API}/cases/[^/]+/(analysis|runs)$"), 40, 86_400),
+    Rule("upload_day", "POST", re.compile(rf"^{API}/cases/[^/]+/documents/upload-url$"), 300, 86_400),
+    Rule("chat_day", "POST", re.compile(rf"^{API}/cases/[^/]+/chat$"), 400, 86_400),
+)
 
 
 class SlidingWindow:
@@ -72,6 +81,15 @@ def _caller(headers: Headers, scope: Scope) -> tuple[str, str]:
     return token, address
 
 
+def _applicable(method: str, path: str) -> list[Rule]:
+    """The rules this request counts against: its own per-minute rule, any daily caps, and the general one."""
+    found = [r for r in RULES if r.method == method and r.path.match(path)][:1]
+    found += [r for r in DAILY if r.method == method and r.path.match(path)]
+    if GENERAL.path.match(path):
+        found.append(GENERAL)
+    return found
+
+
 class RateLimitMiddleware:
     def __init__(self, app: ASGIApp, *, window: SlidingWindow | None = None, enabled: bool = True) -> None:
         self.app, self.window, self.enabled = app, window or SlidingWindow(), enabled
@@ -84,11 +102,17 @@ class RateLimitMiddleware:
         who, address = _caller(headers, scope)
         method, path = scope["method"], scope["path"]
         wait = self.window.over(AUTH_FAILURES.bucket, address, AUTH_FAILURES.limit, AUTH_FAILURES.window_s)
-        rule = next((r for r in RULES if r.method == method and r.path.match(path)), None)
-        if wait is None and rule is not None:
-            wait = self.window.over(rule.bucket, who, rule.limit, rule.window_s)
-            if wait is None:
-                self.window.hit(rule.bucket, who, rule.window_s)
+        applicable = _applicable(method, path)
+        if wait is None:
+            # Check every applicable rule first and count the request only if none is over, so a refused call
+            # never uses up the allowance of the others.
+            for rule in applicable:
+                wait = self.window.over(rule.bucket, who, rule.limit, rule.window_s)
+                if wait is not None:
+                    break
+            else:
+                for rule in applicable:
+                    self.window.hit(rule.bucket, who, rule.window_s)
         if wait is not None:
             response = error_response(
                 429,

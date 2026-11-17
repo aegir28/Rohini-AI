@@ -9,6 +9,7 @@ from fastapi import APIRouter, Header, Request, Response
 
 from app.api.dependencies import CreditServiceDep
 from app.auth.dependencies import CurrentUserDep
+from app.auth.roles import allowed
 from app.core.errors import AppError
 from app.schemas.credits import (
     AdminBalance,
@@ -115,7 +116,12 @@ async def razorpay_webhook(
 
 
 def _admin(request: Request, user: Any) -> None:
-    if user.user_id not in request.app.state.settings.admin_user_ids:
+    if not allowed(
+        request.app.state.settings.admin_user_ids,
+        request.app.state.settings.admin_roles,
+        user.user_id,
+        "owner",
+    ):
         raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
 
 

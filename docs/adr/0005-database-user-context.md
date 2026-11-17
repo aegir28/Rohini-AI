@@ -52,7 +52,9 @@ The backend builds the context itself, explicitly, per request, and only from a 
    `workflow_runs` / `workflow_steps` and nothing else ([ADR 0008](0008-workflow-persistence-and-worker.md)). It is not `service_role` and has no `BYPASSRLS`. Each new system
    operation must be added to the enum, to the role's grants and to this ADR. `push.notify` (migration
    `20261110000001_push_devices.sql`) is `EXECUTE` on two `SECURITY DEFINER` functions that read one account's phone
-   tokens and forget a dead one; `app_system` has no table privilege on `push_devices`.
+   tokens and forget a dead one; `app_system` has no table privilege on `push_devices`. `upload.sweep` (migration
+   `20261111000001_stale_upload_sweep.sql`) is `EXECUTE` on one `SECURITY DEFINER` function that deletes only
+   `pending_upload` documents older than the given age (never under 15 minutes); `app_system` still has no `DELETE` on `documents`.
 7. **Defence in depth.** RLS policies use `(select auth.uid())`. `owner_user_id` defaults to
    `auth.uid()`, is checked by `WITH CHECK`, and is immutable by trigger.
 8. **Pooler-safe.** `statement_cache_size = 0` for asyncpg, and everything is transaction-local, so

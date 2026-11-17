@@ -168,13 +168,13 @@ uv run --no-sync pytest          # the whole suite; add ADVISORAI_TEST_ADMIN_DAT
 - Extraction is **text layer only**; there is no OCR and no vision. `DocumentMetadata.needs_ocr` reports the gap.
 - Which claims are removed from a report, what counts as "supported", and the confidence rubric are yours to
   define: the contracts only check structure (`check_claim_structure`, `validate_specialist_report`).
-- Measured harness gaps (`evals/README.md`): non-conflict medication concerns do not yet become questions, a
-  date-conflict flag may not reach the report, reading-level compliance is 0.5 on scripted outputs, and the
-  verifier ignores lone-digit numbers. Concurrent duplicate specialist execution is not prevented.
+- Measured harness gaps (`evals/README.md`): non-conflict medication concerns do not yet become questions, reading-level compliance is 0.85 on scripted outputs (the hard sentences are short ones built on medical terms, which a
+  word swap would not fix without losing meaning), and a lone digit only counts as a number when it carries a unit. Concurrent duplicate specialist execution is prevented in one process (`_inflight` in `orchestration/service.py`); across two backend instances the stored artifact keeps it idempotent.
 - Carried over: the real Supabase stack (`supabase start`, `db reset`, `db lint`, `test db`) and the two Storage
   integration tests were run in CI, not in the build environment here; the DB tests in this delivery ran on the
-  native PostgreSQL substitute (`supabase/native/`). Per-user rate limiting, the stale-upload sweeper and an admin
-  role are not built. The UX-polish PR (#11) merged into the Phase 2F branch **after** develop had taken that
+  native PostgreSQL substitute (`supabase/native/`). Per-user rate limiting (general and daily caps), the
+  stale-upload sweeper (migration `20261111000001`) and admin roles (`viewer`, `reviewer`, `owner`) are now built.
+  The UX-polish PR (#11) merged into the Phase 2F branch **after** develop had taken that
   branch, so those frontend fixes are not in develop until that branch is merged again.
 
 ## 10. Commands

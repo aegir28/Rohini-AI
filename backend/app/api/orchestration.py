@@ -7,6 +7,7 @@ from fastapi import APIRouter, Header, Request, status
 from pydantic import Field, model_validator
 
 from app.auth.dependencies import CurrentUserDep
+from app.auth.roles import allowed
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.metrics.admin import record_report_download
@@ -232,7 +233,9 @@ async def log_report_download(
     case_id: uuid.UUID, body: ReportDownloadIn, user: CurrentUserDep, request: Request
 ) -> dict[str, str]:
     settings = cast(Settings, request.app.state.settings)
-    if body.kind == "full" and user.user_id not in settings.admin_user_ids:
+    if body.kind == "full" and not allowed(
+        settings.admin_user_ids, settings.admin_roles, user.user_id, "owner"
+    ):
         raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
     database = request.app.state.database
     if database is None:

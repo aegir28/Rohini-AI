@@ -16,6 +16,7 @@ from app.docintel.normalize import (
     MedicationDetail,
     NormalizedFact,
     PathologyDetail,
+    is_hedged,
     normalize_facts,
 )
 from app.docintel.timeline import build_timeline
@@ -63,7 +64,6 @@ _MONTHS = {
         ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1
     )
 }
-_SUSPECTED = re.compile(r"\b(?:suspect\w*|possible|probable|likely|query|\?)", re.I)
 _ECG = re.compile(r"\b(?:ecg|ekg|electrocardiogram)\b", re.I)
 
 
@@ -229,7 +229,7 @@ def build_case_context(
                     make(
                         Diagnosis,
                         name=text,
-                        status="suspected" if _SUSPECTED.search(fact.text) else "documented",
+                        status="suspected" if is_hedged(fact.text) else "documented",
                         fact_ref=fact.id,
                     )
                 )

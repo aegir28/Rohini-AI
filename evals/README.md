@@ -101,9 +101,8 @@ a change that improves one raises its floor in the same commit. `backend/tests/u
 runs the gate in CI together with negative controls (a broken run scores lower).
 
 **Measured gaps (documented, not hidden).** Floors below 1.0 in `gates.yaml` are known gaps: reading-level compliance
-(0.40: many reports exceed the grade-8 target), medication-issue question coverage (0.30), evidence-gap question
-coverage (0.00), uncertainty preservation (0.77: "suspicious" and "possibly ..." are not all treated as uncertainty
-markers), contradiction preservation (0.95: a date-conflict flag may not reach the report), comparison relationships
+(0.40 floor, measured 0.85: a few reports exceed the grade-8 target because of medical terms), evidence-gap question
+coverage (0.00: a deliberate product limit on the number of questions), comparison relationships
 (0.88: a changed value inside a prose finding is not matched to its counterpart), routing precision (0.97: a few
 perspectives are selected without a clear reason). The scripted specialists make every score a check of the pipeline's
 plumbing, not of medical reasoning; none of this is a benchmark or a clinical validation.

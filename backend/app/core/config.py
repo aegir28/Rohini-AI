@@ -45,6 +45,14 @@ class Settings(BaseSettings):
     # Supabase user ids (comma-separated) who may read GET /admin/metrics. Empty: nobody can. Ids are not
     # secrets.
     admin_user_ids: Annotated[list[uuid.UUID], NoDecode] = []
+    # Where alerts go when a review fails or a background job breaks (see app/core/alerts.py). Empty:
+    # no alerts.
+    alert_webhook_url: str | None = None
+    # Unfinished uploads older than this are cleaned up (minutes; never below 15 in the database).
+    stale_upload_minutes: int = Field(default=120, ge=15, le=10_080)
+    stale_upload_sweep_enabled: bool = True
+    # Lower admin roles: "uuid:viewer,uuid:reviewer" (see app/auth/roles.py). The ids above are owners.
+    admin_roles: Annotated[dict[uuid.UUID, Literal["viewer", "reviewer", "owner"]], NoDecode] = {}
     # Reference evidence retrieval: "off" retrieves nothing (the stage is skipped and says so); "pgvector"
     # loads the curated synthetic library into Postgres at startup and retrieves from it. No provider.
     evidence_retrieval: Literal["off", "pgvector"] = "off"
@@ -307,6 +315,15 @@ class Settings(BaseSettings):
     def _split_origins(cls, value: object) -> object:
         if isinstance(value, str):
             return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("admin_roles", mode="before")
+    @classmethod
+    def _parse_admin_roles(cls, value: object) -> object:
+        if isinstance(value, str):
+            from app.auth.roles import parse_roles
+
+            return parse_roles(value)
         return value
 
     @field_validator("admin_user_ids", mode="before")

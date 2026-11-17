@@ -37,7 +37,7 @@ review ends (LocalRunner._end) ─► hook ─► PushService.notify_summary_rea
 5. Raise `versionCode` in `mobile/android/variables.gradle` for the release.
 
 ## Known limits
-* Only the default **local runner** sends notices. Runs finished by the optional n8n path do not call the hook.
+* Both paths send notices: the local runner's finished hook, and (for runs finished by n8n) the service's run-ended hook wired in `main.py`.
 * The Android code (`PushNotifications.java`, the `MainActivity` changes) was written without an Android SDK and has **not been
   compiled or run on a device**. Build it (`npm run apk:debug`) and try the flow below before releasing.
 * A notice shown while the app is open is not displayed (the screen already shows the result).

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { OtherRelationSchema, PeopleListSchema, PersonPatchSchema, PersonSchema, PregnancySchema, RelationSchema, SexSchema } from "@/domain/schemas";
-import type { NewPersonInput, PeopleList, Person, PersonPatch } from "@/domain/types";
+import { OtherRelationSchema, PeopleListSchema, PersonPatchSchema, PersonSchema, PersonTrendsSchema, PregnancySchema, RelationSchema, SexSchema } from "@/domain/schemas";
+import type { NewPersonInput, PeopleList, Person, PersonPatch, PersonTrends } from "@/domain/types";
 
 /**
  * Wire <-> domain for /people (family members). The wire is snake_case and STRICT, like every other resource: a key the
@@ -28,6 +28,39 @@ export const PeopleListWireSchema = z.strictObject({
   max_others: z.number().int().min(0),
   slots_left: z.number().int().min(0),
 });
+
+export const PersonTrendsWireSchema = z.strictObject({
+  series: z.array(
+    z.strictObject({
+      name: z.string().min(1),
+      unit: z.string().optional(),
+      range: z.strictObject({ low: z.number().optional(), high: z.number().optional() }).optional(),
+      points: z.array(
+        z.strictObject({ date: z.string(), value: z.number(), status: z.enum(["normal", "low", "high", "no_range", "not_classifiable"]), case_id: z.string().min(1) }),
+      ),
+      change: z.strictObject({ absolute: z.number(), percent: z.number().optional() }),
+      versus_printed_range: z.enum(["inside", "closer", "further", "same"]).optional(),
+      summary: z.string().min(1),
+    }),
+  ),
+  reports_used: z.number().int().min(0),
+});
+
+export function decodePersonTrends(wire: unknown): PersonTrends {
+  const w = PersonTrendsWireSchema.parse(wire);
+  return PersonTrendsSchema.parse({
+    series: w.series.map((s) => ({
+      name: s.name,
+      unit: s.unit,
+      range: s.range,
+      points: s.points.map((p) => ({ date: p.date, value: p.value, status: p.status, caseId: p.case_id })),
+      change: s.change,
+      versusPrintedRange: s.versus_printed_range,
+      summary: s.summary,
+    })),
+    reportsUsed: w.reports_used,
+  });
+}
 
 export function decodePerson(wire: unknown): Person {
   const w = PersonWireSchema.parse(wire);
