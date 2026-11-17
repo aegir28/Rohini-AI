@@ -71,7 +71,9 @@ export function CreditsSheet() {
         )}
         {googlePlay && open && <PlayPlans lang={lang} />}
         {!googlePlay && <p className="px-5 pt-2 text-base text-muted-foreground">{tcr("credits.soon.explain", {}, lang)}</p>}
-        <PartnerCodeForm lang={lang} />
+        <div className="px-5">
+          <PartnerCodeForm lang={lang} />
+        </div>
         <div className="p-5">
           <Button size="lg" className="h-12 w-full rounded-full" onClick={() => setOpen(false)}>
             {tcr("credits.close", {}, lang)}

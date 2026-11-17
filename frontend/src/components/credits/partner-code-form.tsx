@@ -40,14 +40,14 @@ export function PartnerCodeForm({ lang }: { lang: Lang }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="px-5 text-sm text-foreground underline underline-offset-4">
+      <button type="button" onClick={() => setOpen(true)} className="text-sm text-foreground underline underline-offset-4">
         {tcr("partner.link", {}, lang)}
       </button>
     );
   }
 
   return (
-    <div className="space-y-2 px-5" data-testid="partner-code-form">
+    <div className="space-y-2" data-testid="partner-code-form">
       <div className="flex gap-2">
         <Input
           value={code}
