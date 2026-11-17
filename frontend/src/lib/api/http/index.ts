@@ -43,6 +43,14 @@ import type { DocumentItem } from "@/domain/types";
 import { decodeChat } from "./chat";
 import { decodeCreditOrder, decodeCreditPaid, decodeCredits, decodePlayConfirmed, encodePaymentProof } from "./credits";
 import { decodePeople, decodePerson, decodeHealthBook, encodeNewPerson, encodePersonPatch } from "./people";
+import {
+  decodeCreatedShareLink,
+  decodeShareLinkFeedback,
+  decodeShareLinkSummary,
+  decodeSharedCase,
+  encodeCreateShareLinkInput,
+  encodeSubmitFeedbackInput,
+} from "./case-share";
 import { t } from "@/i18n";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -114,6 +122,12 @@ export const ADVISOR_API_METHODS = [
   "getSecondOpinion",
   "submitSecondOpinion",
   "getComparison",
+  "createShareLink",
+  "listShareLinks",
+  "revokeShareLink",
+  "listShareFeedback",
+  "openSharedCase",
+  "submitSharedCaseFeedback",
 ] as const satisfies readonly (keyof AdvisorApi)[];
 
 /**
@@ -397,6 +411,29 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
       return api.getSecondOpinion(caseId);
     },
     getComparison: (caseId) => readResult(results(caseId, "comparison"), decodeComparison),
+
+    async createShareLink(caseId, input) {
+      return decodeCreatedShareLink(
+        await client.request("POST", `/cases/${enc(caseId)}/share-links`, { body: encodeCreateShareLinkInput(input) }),
+      );
+    },
+    async listShareLinks(caseId) {
+      const wire = await client.request("GET", `/cases/${enc(caseId)}/share-links`);
+      return z.array(z.unknown()).parse(wire).map(decodeShareLinkSummary);
+    },
+    async revokeShareLink(caseId, linkId) {
+      await client.request("DELETE", `/cases/${enc(caseId)}/share-links/${enc(linkId)}`);
+    },
+    async listShareFeedback(caseId) {
+      const wire = await client.request("GET", `/cases/${enc(caseId)}/share-links/feedback`);
+      return z.array(z.unknown()).parse(wire).map(decodeShareLinkFeedback);
+    },
+    async openSharedCase(token) {
+      return decodeSharedCase(await client.request("GET", `/shared/${enc(token)}`));
+    },
+    async submitSharedCaseFeedback(token, input) {
+      await client.request("POST", `/shared/${enc(token)}/feedback`, { body: encodeSubmitFeedbackInput(input) });
+    },
   };
   return api;
 }

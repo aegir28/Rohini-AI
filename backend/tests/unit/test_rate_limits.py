@@ -31,6 +31,8 @@ def client(clock: list[float]) -> httpx.AsyncClient:
             Route("/api/v1/cases/c1/documents/upload-url", ok, methods=["POST"]),
             Route("/api/v1/credits/orders", ok, methods=["POST"]),
             Route("/api/v1/me", denied, methods=["GET"]),
+            Route("/api/v1/shared/{token}", ok, methods=["GET"]),
+            Route("/api/v1/shared/{token}/feedback", ok, methods=["POST"]),
         ]
     )
     app.add_middleware(RateLimitMiddleware, window=SlidingWindow(lambda: clock[0]))
@@ -103,3 +105,26 @@ async def test_daily_caps_hold_even_when_the_minute_window_slides() -> None:
         assert status == 429 and sent == cap + 1
         clock[0] += 86_400
         assert (await c.post("/api/v1/cases/c1/chat", headers=h)).status_code == 200
+
+
+async def test_the_public_shared_route_is_limited_per_address_with_no_bearer_token() -> None:
+    clock = [0.0]
+    async with client(clock) as c:
+        mine = {"X-Forwarded-For": "203.0.113.5"}
+        statuses = [(await c.get("/api/v1/shared/sometoken123", headers=mine)).status_code for _ in range(31)]
+        assert statuses[:30] == [200] * 30 and statuses[30] == 429
+        other = {"X-Forwarded-For": "203.0.113.9"}
+        assert (await c.get("/api/v1/shared/sometoken123", headers=other)).status_code == 200
+
+
+async def test_the_shared_feedback_route_has_its_own_tighter_bucket() -> None:
+    clock = [0.0]
+    async with client(clock) as c:
+        mine = {"X-Forwarded-For": "203.0.113.5"}
+        statuses = [
+            (await c.post("/api/v1/shared/sometoken123/feedback", headers=mine)).status_code
+            for _ in range(11)
+        ]
+        assert statuses[:10] == [200] * 10 and statuses[10] == 429
+        # feedback and viewing are separate buckets: the GET limit is untouched by POSTs to the same token
+        assert (await c.get("/api/v1/shared/sometoken123", headers=mine)).status_code == 200

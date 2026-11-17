@@ -35,6 +35,11 @@ RULES: tuple[Rule, ...] = (
     Rule("webhook", "POST", re.compile(rf"^{API}/payments/google-play/voided-check$"), 30, 60),
     Rule("webhook", "POST", re.compile(rf"^{API}/payments/razorpay/webhook$"), 120, 60),
     Rule("analysis", "POST", re.compile(rf"^{API}/cases/[^/]+/(analysis|runs).*$"), 10, 60),
+    # The one unauthenticated route: a doctor opening a shared case, or leaving a rating. Keyed by address
+    # (no bearer token exists here), tighter than GENERAL, even though a token's own entropy already makes
+    # guessing infeasible; this only slows down scraping and noisy logs.
+    Rule("shared", "GET", re.compile(rf"^{API}/shared/[^/]+$"), 30, 60),
+    Rule("shared", "POST", re.compile(rf"^{API}/shared/[^/]+/feedback$"), 10, 60),
 )
 AUTH_FAILURES = Rule("auth_failure", "*", re.compile(".*"), 20, 60)  # failed sign-ins per address
 # Applied IN ADDITION to the rule above. A person (or a script) cannot make more than GENERAL calls a

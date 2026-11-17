@@ -55,6 +55,10 @@ The backend builds the context itself, explicitly, per request, and only from a 
    tokens and forget a dead one; `app_system` has no table privilege on `push_devices`. `upload.sweep` (migration
    `20261111000001_stale_upload_sweep.sql`) is `EXECUTE` on one `SECURITY DEFINER` function that deletes only
    `pending_upload` documents older than the given age (never under 15 minutes); `app_system` still has no `DELETE` on `documents`.
+   `case_share.public` (migration `20261112000001_case_share_links.sql`) is `EXECUTE` on two `SECURITY DEFINER`
+   functions used only by the unauthenticated public route (`case_share_resolve`, `case_share_feedback_submit`);
+   `app_system` has no table privilege on `case_share_links` or `case_share_feedback`. A link's owner creates,
+   lists, revokes it and reads its feedback entirely on the normal user path (RLS), never through this operation.
 7. **Defence in depth.** RLS policies use `(select auth.uid())`. `owner_user_id` defaults to
    `auth.uid()`, is checked by `WITH CHECK`, and is immutable by trigger.
 8. **Pooler-safe.** `statement_cache_size = 0` for asyncpg, and everything is transaction-local, so

@@ -1,4 +1,5 @@
 import type { CaseReport } from "@/domain/case-report";
+import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
 import type {
   AnalysisRun,
   CaseOverview,
@@ -292,4 +293,17 @@ export interface AdvisorApi {
    */
   submitSecondOpinion(caseId: string, file: { name: string; blob?: Blob }): Promise<SecondOpinionState>;
   getComparison(caseId: string): Promise<Comparison | null>;
+
+  /** POST /cases/{id}/share-links: a no-login link a doctor can open. The token is returned once, here. */
+  createShareLink(caseId: string, input: { runId: string; hours?: number; maxViews?: number; note?: string }): Promise<CreatedShareLink>;
+  /** GET /cases/{id}/share-links: the links made for this case (never the token again). */
+  listShareLinks(caseId: string): Promise<ShareLinkSummary[]>;
+  /** DELETE /cases/{id}/share-links/{linkId}: stops the link working at once. */
+  revokeShareLink(caseId: string, linkId: string): Promise<void>;
+  /** GET /cases/{id}/share-links/feedback: ratings doctors have left on this case's links. */
+  listShareFeedback(caseId: string): Promise<ShareLinkFeedback[]>;
+  /** GET /shared/{token}: no sign-in needed. Thrown as ApiError(404) when the link is no longer available. */
+  openSharedCase(token: string): Promise<SharedCase>;
+  /** POST /shared/{token}/feedback: a doctor's anonymous rating (at most one per link, the latest kept). */
+  submitSharedCaseFeedback(token: string, input: { rating: "accurate" | "needs_correction" | "not_useful"; note?: string }): Promise<void>;
 }

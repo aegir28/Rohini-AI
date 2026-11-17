@@ -21,6 +21,7 @@ import { buildCrossReview, buildEvidence, buildPerspectives, buildReport, buildT
 import { scenarioBlurbs, scenarioList, scenarios, seededCaseIds } from "./scenarios";
 import type { ScenarioData } from "./scenarios/types";
 import type { CaseReport } from "@/domain/case-report";
+import type { ShareLinkFeedback, ShareLinkSummary } from "@/domain/case-share";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
 /**
@@ -55,10 +56,18 @@ interface Store {
   people: Person[];
   /** The offline demo's chat, per case (the keyword matcher answers; nothing is sent anywhere). */
   chats: Record<string, ChatMessage[]>;
+  /** Doctor share links, by case id. */
+  shareLinks: Record<string, ShareLinkSummary[]>;
+  /** The raw token -> which case's link it opens (the real backend stores only the token's hash; this prototype
+   * keeps the mapping in the browser's own storage, which is the only place it ever exists). */
+  shareTokens: Record<string, { caseId: string; linkId: string }>;
+  /** A doctor's rating, by case id (at most one per link). */
+  shareFeedback: Record<string, ShareLinkFeedback[]>;
 }
 
 const emptyStore = (): Store => ({
   createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
+  shareLinks: {}, shareTokens: {}, shareFeedback: {},
 });
 
 let memory: Store | null = null;
@@ -720,6 +729,65 @@ export const mockApi: AdvisorApi = {
     const r = requireResults(caseId);
     if (!r) return null;
     return secondOpinionState(r.c).status === "ready" ? r.sc.comparison : null;
+  },
+
+  async createShareLink(caseId, input) {
+    await delay(300);
+    if (!requireResults(caseId)) throw new Error("SHARE_LINK_NOT_READY");
+    const id = `share-${crypto.randomUUID()}`;
+    const token = crypto.randomUUID().replace(/-/g, "");
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + (input.hours ?? 336) * 3_600_000).toISOString();
+    const s = store();
+    const link: ShareLinkSummary = {
+      id, caseId, runId: input.runId, note: input.note, createdAt: now.toISOString(), expiresAt,
+      maxViews: input.maxViews, viewCount: 0, status: "active",
+    };
+    s.shareLinks[caseId] = [link, ...(s.shareLinks[caseId] ?? [])];
+    s.shareTokens[token] = { caseId, linkId: id };
+    save();
+    return { id, token, expiresAt };
+  },
+
+  async listShareLinks(caseId) {
+    await delay(150);
+    return store().shareLinks[caseId] ?? [];
+  },
+
+  async revokeShareLink(caseId, linkId) {
+    await delay(150);
+    const s = store();
+    s.shareLinks[caseId] = (s.shareLinks[caseId] ?? []).map((l) => (l.id === linkId ? { ...l, status: "revoked" as const, revokedAt: new Date().toISOString() } : l));
+    save();
+  },
+
+  async listShareFeedback(caseId) {
+    await delay(150);
+    return store().shareFeedback[caseId] ?? [];
+  },
+
+  async openSharedCase(token) {
+    await delay(300);
+    const found = store().shareTokens[token];
+    const notFound = () => new Error("NOT_FOUND");
+    if (!found) throw notFound();
+    const link = (store().shareLinks[found.caseId] ?? []).find((l) => l.id === found.linkId);
+    if (!link || link.status === "revoked" || new Date(link.expiresAt).getTime() <= Date.now() || (link.maxViews !== undefined && link.viewCount >= link.maxViews)) {
+      throw notFound();
+    }
+    link.viewCount += 1;
+    save();
+    return { caseReport: { ...(sampleCaseReport as unknown as CaseReport), case_id: found.caseId } };
+  },
+
+  async submitSharedCaseFeedback(token, input) {
+    await delay(200);
+    const found = store().shareTokens[token];
+    if (!found) throw new Error("NOT_FOUND");
+    const s = store();
+    const entry: ShareLinkFeedback = { linkId: found.linkId, caseId: found.caseId, rating: input.rating, note: input.note, createdAt: new Date().toISOString() };
+    s.shareFeedback[found.caseId] = [entry, ...(s.shareFeedback[found.caseId] ?? []).filter((f) => f.linkId !== found.linkId)];
+    save();
   },
 };
 

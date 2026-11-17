@@ -74,6 +74,10 @@ class SystemOperation(StrEnum):
     # no table
     # privilege.
     UPLOAD_SWEEP = "upload.sweep"
+    # Doctor share links (migration 20261112000001): the unauthenticated public route resolves a token
+    # and records a doctor's rating. EXECUTE on two SECURITY DEFINER functions, no table privilege. The
+    # owner's own create/list/revoke/read-feedback calls run on the normal user path (RLS), never here.
+    CASE_SHARE = "case_share.public"
 
 
 def _unique_statement_name() -> str:

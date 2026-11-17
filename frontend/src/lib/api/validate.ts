@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CaseReportSchema } from "@/domain/case-report";
+import { CreatedShareLinkSchema, ShareLinkFeedbackSchema, ShareLinkSummarySchema, SharedCaseSchema } from "@/domain/case-share";
 import {
   AnalysisRunSchema,
   CaseOverviewSchema,
@@ -118,6 +119,10 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   getSecondOpinion: SecondOpinionStateSchema,
   submitSecondOpinion: SecondOpinionStateSchema,
   getComparison: ComparisonSchema.nullable(),
+  createShareLink: CreatedShareLinkSchema,
+  listShareLinks: z.array(ShareLinkSummarySchema),
+  listShareFeedback: z.array(ShareLinkFeedbackSchema),
+  openSharedCase: SharedCaseSchema,
 };
 
 /** Parse a value against a method's schema, or throw a `ContractError`. */
