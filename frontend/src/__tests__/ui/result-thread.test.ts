@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const src = readFileSync(join(__dirname, "..", "..", "components/chat/case-conversation.tsx"), "utf8");
+const src = readFileSync(join(__dirname, "..", "..", "components/chat/case-conversation.tsx"), "utf8").replace(/\r\n/g, "\n"); // a Windows checkout has CRLF
 
 /**
  * Once the result is here the thread is the answer: the short summary, what was found, the questions. The intake notes
