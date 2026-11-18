@@ -27,6 +27,14 @@ describe("clinic workspace (mock)", () => {
     expect(inbox[0]).toMatchObject({ opened: false });
   });
 
+  it("a label the patient typed arrives with the case; none typed means none stored", async () => {
+    await mockApi.sendCaseToClinic("DEMOCLINIC", "case-1", "run-A", "  Ravi, ends 4455 ");
+    await mockApi.sendCaseToClinic("DEMOCLINIC", "case-1", "run-B");
+    const inbox = await mockApi.getClinicInbox("clinic-demo");
+    expect(inbox.find((i) => i.id === "inbox-run-A")?.patientLabel).toBe("Ravi, ends 4455");
+    expect(inbox.find((i) => i.id === "inbox-run-B")?.patientLabel).toBeUndefined();
+  });
+
   it("opening a case marks it opened and the estimate follows (two minutes per opened case)", async () => {
     const before = await mockApi.getClinicStats("clinic-demo");
     const [first] = (await mockApi.getClinicInbox("clinic-demo")).filter((i) => !i.opened);

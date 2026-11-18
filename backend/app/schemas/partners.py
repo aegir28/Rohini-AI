@@ -12,6 +12,7 @@ Code = Annotated[
 ]
 PartnerKind = Literal["hospital", "clinic", "lab", "doctor"]
 LeadAction = Literal["viewed", "called", "directions", "booked"]
+ReportReason = Literal["no_answer", "wrong_info", "closed", "other"]
 # What a partner pays for: the AI pre-triage tools (Health Book, Doctor Share Link), never a per-patient fee.
 SubscriptionTier = Literal["solo_doctor", "clinic", "hospital"]
 SubscriptionStatus = Literal["trial", "active", "cancelled"]
@@ -76,6 +77,10 @@ class AdminPartnerOut(WireModel):
     # A consequence of the tier and status (Hospital + active), never set directly: see
     # admin_partner_set_subscription.
     featured: bool
+    # What needs a look: hidden by patient reports, phone not yet confirmed, reports in the last 30 days.
+    hidden: bool
+    phone_verified: bool
+    recent_reports: Annotated[int, Field(ge=0)]
 
 
 class AdminPartnerList(WireModel):
@@ -112,6 +117,14 @@ class NearbyPartners(WireModel):
 
 class RecordLead(WireModel):
     action: LeadAction
+
+
+class ReportPartner(WireModel):
+    reason: ReportReason
+
+
+class AdminSetPhoneVerified(WireModel):
+    verified: bool
 
 
 class AdminPartnerLeadCounts(WireModel):

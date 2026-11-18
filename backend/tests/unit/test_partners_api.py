@@ -90,6 +90,9 @@ def _row(**overrides: Any) -> dict[str, Any]:
         "monthly_price_inr": None,
         "trial_ends_at": datetime.now(UTC),
         "featured": False,
+        "hidden": False,
+        "phone_verified": True,
+        "recent_reports": 0,
     }
     base.update(overrides)
     return base
@@ -410,3 +413,65 @@ def test_admin_create_rejects_a_booking_url_that_is_not_https(keys: KeyPair) -> 
             headers=auth(keys, ADMIN),
         )
         assert r.status_code == 422
+
+
+# ── patient reports, and what an administrator does about them ─────────────────────────────────
+def test_report_a_listing(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"partner_report_record": [{"_scalar": True}]})
+    for c in client(fake, keys):
+        r = c.post(f"/api/v1/partners/{PARTNER_ID}/report", json={"reason": "no_answer"}, headers=auth(keys))
+        assert r.status_code == 204, r.text
+
+
+def test_report_answers_the_same_for_a_listing_that_is_not_there(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"partner_report_record": [{"_scalar": False}]})
+    for c in client(fake, keys):
+        r = c.post(f"/api/v1/partners/{PARTNER_ID}/report", json={"reason": "closed"}, headers=auth(keys))
+        assert r.status_code == 204, r.text  # never says whether the listing exists
+
+
+def test_report_rejects_an_unknown_reason_and_needs_sign_in(keys: KeyPair) -> None:
+    for c in client(FakeDb(), keys):
+        bad = c.post(f"/api/v1/partners/{PARTNER_ID}/report", json={"reason": "rude"}, headers=auth(keys))
+        assert bad.status_code == 422
+        assert c.post(f"/api/v1/partners/{PARTNER_ID}/report", json={"reason": "closed"}).status_code == 401
+
+
+def test_admin_list_shows_what_needs_a_look(keys: KeyPair) -> None:
+    row = _row(hidden=True, phone_verified=False, recent_reports=3)
+    fake = FakeDb(answers={"admin_partner_list": [row]})
+    for c in client(fake, keys, admin=True):
+        body = c.get("/api/v1/admin/partners", headers=auth(keys, ADMIN)).json()["partners"][0]
+        assert body["hidden"] is True and body["phone_verified"] is False and body["recent_reports"] == 3
+
+
+def test_admin_clears_reports_and_confirms_a_phone(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={
+            "admin_partner_clear_reports": [{"_scalar": True}],
+            "admin_partner_set_phone_verified": [{"_scalar": True}],
+        }
+    )
+    for c in client(fake, keys, admin=True):
+        r = c.delete(f"/api/v1/admin/partners/{PARTNER_ID}/reports", headers=auth(keys, ADMIN))
+        assert r.status_code == 204, r.text
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/phone-verified",
+            json={"verified": True},
+            headers=auth(keys, ADMIN),
+        )
+        assert r.status_code == 204, r.text
+
+
+def test_admin_report_tools_are_hidden_from_a_non_administrator(keys: KeyPair) -> None:
+    for c in client(FakeDb(), keys, admin=True):
+        assert (
+            c.delete(f"/api/v1/admin/partners/{PARTNER_ID}/reports", headers=auth(keys, USER)).status_code
+            == 404
+        )
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/phone-verified",
+            json={"verified": True},
+            headers=auth(keys, USER),
+        )
+        assert r.status_code == 404

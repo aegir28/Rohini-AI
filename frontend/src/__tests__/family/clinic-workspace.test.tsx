@@ -78,10 +78,17 @@ describe("ClinicWorkspace", () => {
     expect(decodeURIComponent(wa.getAttribute("href") ?? "")).toContain("City Clinic");
   });
 
+  it("draws a QR code for the link, tells the clinic to test-scan it, and offers a print sign", async () => {
+    render(<ClinicWorkspace />);
+    expect(await screen.findByTestId("clinic-qr")).toBeTruthy();
+    expect(screen.getByText(/scan it once with your own phone camera/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Print sign/ })).toBeTruthy();
+  });
+
   it("lists the cases patients sent, newest first, marking the unopened ones new", async () => {
     const now = Date.now();
     m.getClinicInbox.mockResolvedValue([
-      { id: "i1", receivedAt: new Date(now - 20 * 60_000).toISOString(), opened: false },
+      { id: "i1", receivedAt: new Date(now - 20 * 60_000).toISOString(), opened: false, patientLabel: "Asha K, ends 1122" },
       { id: "i2", receivedAt: new Date(now - 3 * 3_600_000).toISOString(), opened: true },
     ]);
     render(<ClinicWorkspace />);
@@ -90,7 +97,9 @@ describe("ClinicWorkspace", () => {
     expect(within(items[0]!).getByText("New")).toBeTruthy();
     expect(within(items[1]!).getByText("Opened")).toBeTruthy();
     expect(within(items[0]!).getByRole("link", { name: "Open case" }).getAttribute("href")).toBe("/clinic/c1/i1");
-    expect(items[0]!.textContent).not.toMatch(/patient|name/i); // the list carries no patient detail
+    // Only what the patient chose to type is shown; with nothing typed it says "A patient", never a name from their account.
+    expect(within(items[0]!).getByTestId("inbox-label").textContent).toBe("Asha K, ends 1122");
+    expect(within(items[1]!).getByTestId("inbox-label").textContent).toBe("A patient");
   });
 
   it("explains an empty inbox", async () => {

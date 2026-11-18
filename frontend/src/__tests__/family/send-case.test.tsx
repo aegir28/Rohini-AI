@@ -37,20 +37,33 @@ describe("SendCase", () => {
     expect(screen.getByText("Only the people at City Clinic can open it.")).toBeTruthy();
   });
 
-  it("sends nothing until a case is chosen, then sends that case and its run", async () => {
+  it("sends nothing until a case is chosen AND the person has agreed, then sends that case and its run", async () => {
     render(<SendCase code="CLINICA1" />);
     const send = await screen.findByRole("button", { name: "Send to clinic" });
     expect((send as HTMLButtonElement).disabled).toBe(true);
     await userEvent.click(await screen.findByText("Knee pain"));
+    expect((send as HTMLButtonElement).disabled).toBe(true); // chosen, but not yet agreed
+    await userEvent.click(screen.getByTestId("send-consent"));
+    expect((send as HTMLButtonElement).disabled).toBe(false);
     await userEvent.click(send);
-    await waitFor(() => expect(m.sendCaseToClinic).toHaveBeenCalledWith("CLINICA1", "case-1", "run-1"));
+    await waitFor(() => expect(m.sendCaseToClinic).toHaveBeenCalledWith("CLINICA1", "case-1", "run-1", undefined));
     expect(await screen.findByText("Sent. City Clinic will see it before your visit.")).toBeTruthy();
+  });
+
+  it("passes along the name the person typed, so the desk can find the case", async () => {
+    render(<SendCase code="CLINICA1" />);
+    await userEvent.click(await screen.findByText("Knee pain"));
+    await userEvent.type(screen.getByLabelText(/Your name or phone ending/), "Asha K, ends 1122");
+    await userEvent.click(screen.getByTestId("send-consent"));
+    await userEvent.click(screen.getByRole("button", { name: "Send to clinic" }));
+    await waitFor(() => expect(m.sendCaseToClinic).toHaveBeenCalledWith("CLINICA1", "case-1", "run-1", "Asha K, ends 1122"));
   });
 
   it("shows a calm error if sending fails, and lets the person try again", async () => {
     m.sendCaseToClinic.mockRejectedValueOnce(new Error("boom"));
     render(<SendCase code="CLINICA1" />);
     await userEvent.click(await screen.findByText("Knee pain"));
+    await userEvent.click(screen.getByTestId("send-consent"));
     await userEvent.click(screen.getByRole("button", { name: "Send to clinic" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Send to clinic" }) as HTMLButtonElement).disabled).toBe(false);

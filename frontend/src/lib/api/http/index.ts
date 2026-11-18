@@ -134,6 +134,7 @@ export const ADVISOR_API_METHODS = [
   "redeemPartnerCode",
   "getNearbyPartners",
   "recordPartnerLead",
+  "reportPartner",
   "getMyClinics",
   "lookupClinic",
   "sendCaseToClinic",
@@ -455,14 +456,19 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     async recordPartnerLead(partnerId, action) {
       await client.request("POST", `/partners/${enc(partnerId)}/lead`, { body: { action } });
     },
+    async reportPartner(partnerId, reason) {
+      await client.request("POST", `/partners/${enc(partnerId)}/report`, { body: { reason } });
+    },
     async getMyClinics() {
       return decodeClinicList(await client.request("GET", "/clinic/me"));
     },
     async lookupClinic(code) {
       return decodeClinicLookup(await client.request("GET", `/clinic/lookup?code=${enc(code)}`));
     },
-    async sendCaseToClinic(code, caseId, runId) {
-      await client.request("POST", "/clinic/send", { body: { code, case_id: caseId, run_id: runId } });
+    async sendCaseToClinic(code, caseId, runId, label) {
+      const body: Record<string, unknown> = { code, case_id: caseId, run_id: runId, consent: true };
+      if (label && label.trim()) body.label = label.trim();
+      await client.request("POST", "/clinic/send", { body });
     },
     async getClinicStats(partnerId) {
       return decodeClinicStats(await client.request("GET", `/clinic/${enc(partnerId)}/stats`));

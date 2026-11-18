@@ -188,8 +188,31 @@ A clinic that pays for the tool needs somewhere to use it, and a patient needs a
   a patient's send is idempotent and an unknown code is `false`, not an error; an outsider sees nothing; a member's
   inbox, open and stats; a cancelled or expired partner stops accepting; the rollback script and a clean re-apply),
   plus 21 API tests and 20 frontend tests, a live browser walk-through of send, inbox and open, and the full suites.
-* **Not built yet:** a QR image of the clinic link (needs a small QR library; the link and WhatsApp share work
-  today), the "Verified partner" badge, and billing (a partner's plan is moved by an administrator).
+* **QR code and print sign.** The clinic's patient link is also drawn as a QR code, with a "Print sign" button.
+  The encoder (`src/lib/qr.ts`, about 300 lines, no new dependency) was written in-house because installing a
+  package was declined. It is tested against the standard's published Reed-Solomon, format and version values and
+  against an independent decoder across versions 1 to 10, but there is no scanner on the build machine, so the screen
+  tells the clinic to scan it once with a phone before printing.
+* **Not built yet:** the "Verified partner" badge, and billing (a partner's plan is moved by an administrator;
+  online billing waits for the pilot to show who actually pays).
+
+## Safety for the people using the directory, and consent
+Migration `20261121000001_clinic_safety.sql`. A tie-up must never turn into a complaint against Rohini AI, and a
+patient sending health information is asked first:
+* **Report a problem** on every nearby-care card (nobody answered, wrong details, closed, other). One report per
+  account per listing; **three different accounts within 30 days hide it** from "near you" until an administrator
+  has looked and cleared it (`DELETE /admin/partners/{id}/reports`). The partner's subscription is untouched. The
+  risk is deliberate mass-reporting of a rival, which is why a person, not the system, clears a hidden listing.
+* **Verified phone.** A partner with a phone number appears in nearby care only after an administrator confirms the
+  number answers (`PUT /admin/partners/{id}/phone-verified`). A partner with no phone is unaffected.
+* **Consent.** Sending a case to a clinic needs an explicit tick ("I agree to send this case, which contains my
+  health information, to {clinic}"); the API refuses anything else and the consent time is stored on the link
+  (DPDP Act 2023).
+* **A label the patient types** (a name or phone ending, optional) so reception can match a case to the person at
+  the desk. Only what they type is shared; nothing is read from their account.
+* Verified against real PostgreSQL 16: an unverified phone is not listed; one report per account; hidden at three;
+  an unknown listing returns false; clearing relists it; no consent (false or null) is refused; the label is
+  trimmed and shown in the inbox; the rollback and a clean re-apply.
 
 ## Evaluation ratchet
 `evals/gates.yaml` floors raised for `uncertainty_preservation`, `contradiction_preservation`, `question_coverage.medication_issues` and

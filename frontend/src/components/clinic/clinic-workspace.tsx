@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Building2, Check, Copy, Inbox, MessageCircle } from "lucide-react";
+import { Building2, Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ClinicQr, printClinicSign } from "@/components/clinic/clinic-qr";
 import { EmptyState, LoadingState } from "@/components/medical/states";
 import type { ClinicSummary } from "@/domain/clinic";
 import { useClinicInbox, useClinicStats, useMyClinics } from "@/features/clinic/hooks";
@@ -98,6 +99,10 @@ function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
       <p className="break-all rounded-lg bg-secondary px-3 py-2 font-mono text-sm" data-testid="clinic-link">
         {link}
       </p>
+      <div className="flex flex-wrap items-center gap-4">
+        <ClinicQr link={link} label={tcl("clinic.qrLabel", { clinic: clinic.label }, lang)} className="size-40 rounded-lg border" />
+        <p className="max-w-xs text-sm text-muted-foreground">{tcl("clinic.qrTest", {}, lang)}</p>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => void copy()}>
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
@@ -111,6 +116,12 @@ function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
         >
           <MessageCircle aria-hidden className="size-4" /> {tcl("clinic.whatsapp", {}, lang)}
         </a>
+        <Button
+          variant="outline"
+          onClick={() => printClinicSign({ clinic: clinic.label, line: tcl("clinic.signLine", { clinic: clinic.label }, lang), link })}
+        >
+          <Printer aria-hidden className="size-4" /> {tcl("clinic.print", {}, lang)}
+        </Button>
       </div>
     </section>
   );
@@ -128,7 +139,10 @@ function InboxList({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
           {inbox.data.map((item) => (
             <li key={item.id} className="surface flex flex-wrap items-center justify-between gap-3 p-4" data-testid="inbox-item">
               <div className="min-w-0 space-y-0.5">
-                <p className="flex items-center gap-2 font-medium">
+                <p className="font-medium" data-testid="inbox-label">
+                  {item.patientLabel ?? tcl("clinic.aPatient", {}, lang)}
+                </p>
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
                   {tcl("clinic.receivedAt", { when: when(item.receivedAt, lang) }, lang)}
                   <span
                     className={cn(

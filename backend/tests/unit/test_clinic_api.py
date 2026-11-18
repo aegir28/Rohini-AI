@@ -179,8 +179,20 @@ def test_inbox_lists_cases_newest_first(keys: KeyPair) -> None:
         answers={
             "clinic_my": [_clinic_row()],
             "clinic_inbox(": [
-                {"id": LINK, "received_at": now, "opened": True, "last_opened_at": now},
-                {"id": OTHER, "received_at": now, "opened": False, "last_opened_at": None},
+                {
+                    "id": LINK,
+                    "received_at": now,
+                    "opened": True,
+                    "last_opened_at": now,
+                    "patient_label": None,
+                },
+                {
+                    "id": OTHER,
+                    "received_at": now,
+                    "opened": False,
+                    "last_opened_at": None,
+                    "patient_label": None,
+                },
             ],
         }
     )
@@ -236,14 +248,14 @@ def test_lookup_of_an_unknown_or_closed_clinic_is_not_found(keys: KeyPair) -> No
 def test_send_a_case(keys: KeyPair) -> None:
     fake = FakeDb(answers={"clinic_send_case": [{"_scalar": True}]})
     for c in client(fake, keys):
-        body = {"code": "CLINICA1", "case_id": str(CASE), "run_id": str(RUN)}
+        body = {"code": "CLINICA1", "case_id": str(CASE), "run_id": str(RUN), "consent": True}
         assert c.post("/api/v1/clinic/send", json=body, headers=auth(keys)).status_code == 204
 
 
 def test_send_to_a_clinic_that_is_not_taking_cases_is_not_found_and_never_says_why(keys: KeyPair) -> None:
     fake = FakeDb(answers={"clinic_send_case": [{"_scalar": False}]})
     for c in client(fake, keys):
-        body = {"code": "CLINICA1", "case_id": str(CASE), "run_id": str(RUN)}
+        body = {"code": "CLINICA1", "case_id": str(CASE), "run_id": str(RUN), "consent": True}
         r = c.post("/api/v1/clinic/send", json=body, headers=auth(keys))
         assert r.status_code == 404 and r.json()["error"]["code"] == "NOT_FOUND"
 
@@ -251,7 +263,7 @@ def test_send_to_a_clinic_that_is_not_taking_cases_is_not_found_and_never_says_w
 def test_send_a_case_that_is_not_finished_is_a_conflict(keys: KeyPair) -> None:
     fake = FakeDb(fail={"clinic_send_case": "run_not_shareable"})
     for c in client(fake, keys):
-        body = {"code": "CLINICA1", "case_id": str(CASE), "run_id": str(RUN)}
+        body = {"code": "CLINICA1", "case_id": str(CASE), "run_id": str(RUN), "consent": True}
         r = c.post("/api/v1/clinic/send", json=body, headers=auth(keys))
         assert r.status_code == 409 and r.json()["error"]["code"] == "SHARE_LINK_NOT_READY"
 
@@ -309,3 +321,36 @@ def test_admin_cannot_put_a_partner_back_on_a_free_trial(keys: KeyPair) -> None:
             headers=auth(keys, ADMIN),
         )
         assert r.status_code == 422
+
+
+def test_a_label_the_patient_typed_reaches_the_clinic_inbox(keys: KeyPair) -> None:
+    now = datetime.now(UTC)
+    row = {
+        "id": LINK,
+        "received_at": now,
+        "opened": False,
+        "last_opened_at": None,
+        "patient_label": "Asha, ends 1122",
+    }
+    fake = FakeDb(answers={"clinic_my": [_clinic_row()], "clinic_inbox(": [row]})
+    for c in client(fake, keys):
+        item = c.get(f"/api/v1/clinic/{PARTNER}/inbox", headers=auth(keys)).json()["items"][0]
+        assert item["patient_label"] == "Asha, ends 1122"
+
+
+def test_sending_needs_explicit_consent(keys: KeyPair) -> None:
+    for c in client(FakeDb(), keys):  # refused before any database call
+        base = {"code": "CLINICA1", "case_id": str(CASE), "run_id": str(RUN)}
+        assert c.post("/api/v1/clinic/send", json=base, headers=auth(keys)).status_code == 422
+        no = {**base, "consent": False}
+        assert c.post("/api/v1/clinic/send", json=no, headers=auth(keys)).status_code == 422
+
+
+def test_send_accepts_a_label_and_rejects_an_overlong_one(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"clinic_send_case": [{"_scalar": True}]})
+    for c in client(fake, keys):
+        base = {"code": "CLINICA1", "case_id": str(CASE), "run_id": str(RUN), "consent": True}
+        ok = c.post("/api/v1/clinic/send", json={**base, "label": "Asha K"}, headers=auth(keys))
+        assert ok.status_code == 204, ok.text
+        long = c.post("/api/v1/clinic/send", json={**base, "label": "x" * 81}, headers=auth(keys))
+        assert long.status_code == 422

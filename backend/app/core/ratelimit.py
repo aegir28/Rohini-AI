@@ -45,6 +45,7 @@ RULES: tuple[Rule, ...] = (
     # Nearby search has no model cost but still hits the database on every map/location change.
     Rule("partner_nearby", "GET", re.compile(rf"^{API}/partners/nearby$"), 30, 60),
     Rule("partner_lead", "POST", re.compile(rf"^{API}/partners/[^/]+/lead$"), 30, 60),
+    Rule("partner_report", "POST", re.compile(rf"^{API}/partners/[^/]+/report$"), 10, 60),
     # A clinic code is short and a scan is human-speed: slow down guessing codes, and sending in bulk.
     Rule("clinic_lookup", "GET", re.compile(rf"^{API}/clinic/lookup$"), 20, 60),
     Rule("clinic_send", "POST", re.compile(rf"^{API}/clinic/send$"), 10, 60),

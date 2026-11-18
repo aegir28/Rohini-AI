@@ -23,6 +23,9 @@ export type CodeRedeemed = z.infer<typeof CodeRedeemedSchema>;
 export const PartnerKindSchema = z.enum(["hospital", "clinic", "lab", "doctor"]);
 export type PartnerKind = z.infer<typeof PartnerKindSchema>;
 
+export const ReportReasonSchema = z.enum(["no_answer", "wrong_info", "closed", "other"]);
+export type ReportReason = z.infer<typeof ReportReasonSchema>;
+
 export const LeadActionSchema = z.enum(["viewed", "called", "directions", "booked"]);
 export type LeadAction = z.infer<typeof LeadActionSchema>;
 

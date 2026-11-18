@@ -1,7 +1,7 @@
 """The wire contract of the clinic workspace: what a clinic's own members see, and what a patient sends.
 Optional means ABSENT (never null)."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
@@ -46,6 +46,11 @@ class SendToClinic(WireModel):
     code: Code
     case_id: UuidStr
     run_id: UuidStr
+    # The patient's explicit consent to hand this case to the clinic (DPDP Act 2023).
+    # Anything but true is refused.
+    consent: Literal[True]
+    # A name or phone ending the patient chooses to type, so reception can match the case to the person.
+    label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] | None = None
 
 
 class ClinicStats(WireModel):
@@ -66,6 +71,8 @@ class InboxItem(WireModel):
     received_at: IsoDate
     opened: bool
     last_opened_at: IsoDate | None = None
+    # What the patient typed when they sent it, if anything; never read from their account.
+    patient_label: str | None = None
 
 
 class Inbox(WireModel):

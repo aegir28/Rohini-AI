@@ -62,6 +62,7 @@ class InboxRow:
     received_at: datetime
     opened: bool
     last_opened_at: datetime | None
+    patient_label: str | None
 
 
 class ClinicService:
@@ -82,12 +83,15 @@ class ClinicService:
             )
         return None if row is None else LookupRow(**dict(row))
 
-    async def send_case(self, user: CurrentUser, code: str, case_id: uuid.UUID, run_id: uuid.UUID) -> bool:
+    async def send_case(
+        self, user: CurrentUser, code: str, case_id: uuid.UUID, run_id: uuid.UUID, label: str | None = None
+    ) -> bool:
         """False when the clinic is not taking cases (a stale QR code); never says why."""
         try:
             async with self._db.user_session(user) as conn:
                 result = await conn.execute(
-                    text("select public.clinic_send_case(:c, :k, :r)"), {"c": code, "k": case_id, "r": run_id}
+                    text("select public.clinic_send_case(:c, :k, :r, true, :l)"),
+                    {"c": code, "k": case_id, "r": run_id, "l": label},
                 )
                 return bool(result.scalar_one())
         except DBAPIError as exc:

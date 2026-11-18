@@ -66,6 +66,18 @@ export const CLINIC: Record<string, Entry> = {
   },
   "clinic.copy": { en: "Copy link", hi: "लिंक कॉपी करें", hinglish: "Link copy karein" },
   "clinic.copied": { en: "Copied", hi: "कॉपी हो गया", hinglish: "Copy ho gaya" },
+  "clinic.qrLabel": { en: "QR code to send a case to {clinic}", hi: "{clinic} को केस भेजने का QR कोड", hinglish: "{clinic} ko case bhejne ka QR code" },
+  "clinic.qrTest": {
+    en: "Before you print it, scan it once with your own phone camera to check it opens your clinic page.",
+    hi: "प्रिंट करने से पहले, अपने फ़ोन के कैमरे से एक बार स्कैन करके देखें कि आपका क्लीनिक पेज खुलता है।",
+    hinglish: "Print karne se pehle, apne phone ke camera se ek baar scan karke dekhein ki aapka clinic page khulta hai.",
+  },
+  "clinic.print": { en: "Print sign", hi: "साइन प्रिंट करें", hinglish: "Sign print karein" },
+  "clinic.signLine": {
+    en: "Scan to send your case to {clinic} before your visit",
+    hi: "आने से पहले {clinic} को अपना केस भेजने के लिए स्कैन करें",
+    hinglish: "Aane se pehle {clinic} ko apna case bhejne ke liye scan karein",
+  },
   "clinic.whatsapp": { en: "Share on WhatsApp", hi: "WhatsApp पर साझा करें", hinglish: "WhatsApp par share karein" },
   "clinic.whatsappText": {
     en: "Send your case to {clinic} before your visit: {link}",
@@ -84,6 +96,18 @@ export const CLINIC: Record<string, Entry> = {
     hi: "केवल {clinic} के लोग ही इसे खोल सकते हैं।",
     hinglish: "Sirf {clinic} ke log hi ise khol sakte hain.",
   },
+  "send.consent": {
+    en: "I agree to send this case, which contains my health information, to {clinic}.",
+    hi: "मैं यह केस, जिसमें मेरी स्वास्थ्य जानकारी है, {clinic} को भेजने के लिए सहमत हूँ।",
+    hinglish: "Main yeh case, jisme meri health information hai, {clinic} ko bhejne ke liye sahmat hoon.",
+  },
+  "send.label": { en: "Your name or phone ending (optional)", hi: "आपका नाम या फ़ोन के आख़िरी अंक (वैकल्पिक)", hinglish: "Aapka naam ya phone ke aakhri ank (optional)" },
+  "send.labelHint": {
+    en: "So the desk can find your case. Only what you type here is shared.",
+    hi: "ताकि डेस्क आपका केस ढूँढ सके। केवल वही साझा होता है जो आप यहाँ लिखते हैं।",
+    hinglish: "Taaki desk aapka case dhoondh sake. Sirf wahi share hota hai jo aap yahan likhte hain.",
+  },
+  "clinic.aPatient": { en: "A patient", hi: "एक मरीज़", hinglish: "Ek patient" },
   "send.send": { en: "Send to clinic", hi: "क्लीनिक को भेजें", hinglish: "Clinic ko bhejein" },
   "send.sending": { en: "Sending…", hi: "भेजा जा रहा है…", hinglish: "Bheja ja raha hai…" },
   "send.sent": {

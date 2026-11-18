@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin, Navigation, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/medical/states";
-import type { NearbyPartner } from "@/domain/partners";
+import type { NearbyPartner, ReportReason } from "@/domain/partners";
 import { api } from "@/lib/api";
 import { useQuery } from "@/lib/use-query";
 import { tn } from "@/i18n/nearby-text";
@@ -20,6 +20,42 @@ type Coords = { lat: number; lng: number };
 function distanceLabel(km: number, lang: ReturnType<typeof useUiLang>): string {
   const rounded = km < 10 ? Math.round(km * 10) / 10 : Math.round(km);
   return tn("nearby.distance", { km: rounded }, lang);
+}
+
+const REASONS: ReportReason[] = ["no_answer", "wrong_info", "closed", "other"];
+
+/** A quiet way to tell us a listing is wrong. Three different accounts hide a listing until it has been checked. */
+function ReportControl({ partnerId, lang }: { partnerId: string; lang: ReturnType<typeof useUiLang> }) {
+  const [state, setState] = useState<"idle" | "asking" | "sent">("idle");
+  const send = (reason: ReportReason) => {
+    setState("sent");
+    void api.reportPartner(partnerId, reason).catch(() => undefined);
+  };
+  if (state === "sent") return <p className="text-sm text-muted-foreground" role="status">{tn("nearby.reported", {}, lang)}</p>;
+  if (state === "idle") {
+    return (
+      <button type="button" onClick={() => setState("asking")} className="text-sm text-muted-foreground underline-offset-2 hover:underline">
+        {tn("nearby.report", {}, lang)}
+      </button>
+    );
+  }
+  return (
+    <div className="space-y-1.5" data-testid="report-reasons">
+      <p className="text-sm text-muted-foreground">{tn("nearby.reportAsk", {}, lang)}</p>
+      <div className="flex flex-wrap gap-2">
+        {REASONS.map((r) => (
+          <button
+            key={r}
+            type="button"
+            onClick={() => send(r)}
+            className="inline-flex h-8 items-center rounded-full border px-3 text-sm transition-colors hover:bg-foreground/5"
+          >
+            {tn(`nearby.reason.${r}`, {}, lang)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function PartnerCard({ partner, lang }: { partner: NearbyPartner; lang: ReturnType<typeof useUiLang> }) {
@@ -78,6 +114,7 @@ function PartnerCard({ partner, lang }: { partner: NearbyPartner; lang: ReturnTy
           </a>
         )}
       </div>
+      <ReportControl partnerId={partner.id} lang={lang} />
     </li>
   );
 }

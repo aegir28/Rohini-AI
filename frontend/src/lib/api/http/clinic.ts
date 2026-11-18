@@ -70,6 +70,7 @@ export const InboxWireSchema = z.strictObject({
       received_at: z.string().min(1),
       opened: z.boolean(),
       last_opened_at: z.string().optional(),
+      patient_label: z.string().optional(),
     }),
   ),
 });
@@ -80,5 +81,6 @@ export function decodeInbox(wire: unknown): InboxItem[] {
     receivedAt: i.received_at,
     opened: i.opened,
     lastOpenedAt: i.last_opened_at,
+    patientLabel: i.patient_label,
   }));
 }

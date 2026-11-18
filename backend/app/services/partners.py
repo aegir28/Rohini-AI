@@ -60,6 +60,9 @@ class PartnerRow:
     monthly_price_inr: int | None
     trial_ends_at: datetime | None
     featured: bool
+    hidden: bool = False
+    phone_verified: bool = False
+    recent_reports: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,6 +149,36 @@ class PartnerService:
                     )
                 ).scalar_one()
             )
+
+    async def record_report(self, owner: uuid.UUID, partner_id: uuid.UUID, reason: str) -> bool:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            return bool(
+                (
+                    await conn.execute(
+                        text("select public.partner_report_record(:o, :p, :r)"),
+                        {"o": owner, "p": partner_id, "r": reason},
+                    )
+                ).scalar_one()
+            )
+
+    async def admin_clear_reports(self, partner_id: uuid.UUID) -> None:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            ok = (
+                await conn.execute(text("select public.admin_partner_clear_reports(:p)"), {"p": partner_id})
+            ).scalar()
+        if not ok:
+            raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+
+    async def admin_set_phone_verified(self, partner_id: uuid.UUID, verified: bool) -> None:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            ok = (
+                await conn.execute(
+                    text("select public.admin_partner_set_phone_verified(:p, :v)"),
+                    {"p": partner_id, "v": verified},
+                )
+            ).scalar()
+        if not ok:
+            raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
 
     # ── administration (gated by the API layer, not by this grant) ───────────────────────────────
     async def admin_create(

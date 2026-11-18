@@ -27,6 +27,8 @@ export function SendCase({ code }: { code: string }) {
   const clinic = useQuery(`clinic-lookup:${code}`, () => api.lookupClinic(code).catch(() => null));
   const cases = useCases();
   const [chosen, setChosen] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [label, setLabel] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   if (clinic.status === "loading" && clinic.data === undefined) return <LoadingState rows={2} />;
@@ -39,7 +41,7 @@ export function SendCase({ code }: { code: string }) {
     if (!picked?.runId) return;
     setState("sending");
     try {
-      await api.sendCaseToClinic(code, picked.id, picked.runId);
+      await api.sendCaseToClinic(code, picked.id, picked.runId, label.trim() || undefined);
       setState("sent");
     } catch {
       setState("error");
@@ -84,8 +86,31 @@ export function SendCase({ code }: { code: string }) {
               <span className="min-w-0 truncate font-medium">{caseTitle(c)}</span>
             </label>
           ))}
+          <div className="space-y-1">
+            <label htmlFor="send-label" className="text-sm font-medium">
+              {tcl("send.label", {}, lang)}
+            </label>
+            <input
+              id="send-label"
+              value={label}
+              maxLength={80}
+              onChange={(e) => setLabel(e.target.value)}
+              className="block h-11 w-full rounded-xl border bg-card px-3 text-base"
+            />
+            <p className="text-sm text-muted-foreground">{tcl("send.labelHint", {}, lang)}</p>
+          </div>
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              className="mt-0.5 size-4 shrink-0 accent-[var(--accent-brand)]"
+              data-testid="send-consent"
+            />
+            <span>{tcl("send.consent", { clinic: name }, lang)}</span>
+          </label>
           <p className="text-sm text-muted-foreground">{tcl("send.privacy", { clinic: name }, lang)}</p>
-          <Button size="lg" disabled={!chosen || state === "sending"} onClick={() => void send()}>
+          <Button size="lg" disabled={!chosen || !consent || state === "sending"} onClick={() => void send()}>
             {state === "sending" ? tcl("send.sending", {}, lang) : tcl("send.send", {}, lang)}
           </Button>
           {state === "error" && (

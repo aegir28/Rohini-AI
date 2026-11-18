@@ -141,6 +141,9 @@ def _partner_row(**overrides: Any) -> dict[str, Any]:
         "monthly_price_inr": None,
         "trial_ends_at": datetime.now(UTC),
         "featured": False,
+        "hidden": False,
+        "phone_verified": True,
+        "recent_reports": 0,
     }
     base.update(overrides)
     return base
@@ -293,3 +296,24 @@ def test_admin_leads_summary_is_aggregate_counts_only() -> None:
     rows = asyncio.run(svc.admin_leads_summary())
     assert (rows[0].called, rows[0].booked) == (4, 1)
     assert not hasattr(rows[0], "owner_user_id")
+
+
+def test_record_report_returns_whether_it_was_accepted() -> None:
+    db = FakeDb(answers={"partner_report_record": [{"_scalar": True}]})
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    assert asyncio.run(svc.record_report(OWNER, PARTNER_ID, "no_answer")) is True
+
+
+def test_admin_clear_reports_and_verify_phone_are_not_found_for_an_unknown_partner() -> None:
+    db = FakeDb(
+        answers={
+            "admin_partner_clear_reports": [{"_scalar": False}],
+            "admin_partner_set_phone_verified": [{"_scalar": False}],
+        }
+    )
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    with pytest.raises(AppError) as a:
+        asyncio.run(svc.admin_clear_reports(PARTNER_ID))
+    with pytest.raises(AppError) as b:
+        asyncio.run(svc.admin_set_phone_verified(PARTNER_ID, True))
+    assert a.value.status_code == 404 and b.value.status_code == 404

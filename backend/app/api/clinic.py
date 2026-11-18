@@ -100,7 +100,8 @@ async def lookup(
     responses=_AUTH | _NOT_FOUND | {409: {"description": "The case is not finished, or has no report yet."}},
 )
 async def send(body: SendToClinic, user: CurrentUserDep, clinics: ClinicServiceDep) -> Response:
-    if not await clinics.send_case(user, body.code, uuid.UUID(body.case_id), uuid.UUID(body.run_id)):
+    case_id, run_id = uuid.UUID(body.case_id), uuid.UUID(body.run_id)
+    if not await clinics.send_case(user, body.code, case_id, run_id, body.label):
         raise _not_found()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -142,6 +143,8 @@ async def inbox(partner_id: uuid.UUID, user: CurrentUserDep, clinics: ClinicServ
         body: dict[str, Any] = {"id": str(r.id), "received_at": r.received_at.isoformat(), "opened": r.opened}
         if r.last_opened_at is not None:
             body["last_opened_at"] = r.last_opened_at.isoformat()
+        if r.patient_label is not None:
+            body["patient_label"] = r.patient_label
         items.append(InboxItem.model_validate(body))
     return Inbox(items=items)
 

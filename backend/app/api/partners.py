@@ -21,6 +21,7 @@ from app.schemas.partners import (
     AdminPartnerOut,
     AdminPartnerSetActive,
     AdminPartnerSetSubscription,
+    AdminSetPhoneVerified,
     CodeChecked,
     CodeRedeemed,
     NearbyPartner,
@@ -29,6 +30,7 @@ from app.schemas.partners import (
     PartnerOffer,
     RecordLead,
     RedeemCode,
+    ReportPartner,
     SubscriptionStatus,
 )
 from app.services.partners import NearbyRow
@@ -72,6 +74,9 @@ def _partner_out(r: Any) -> AdminPartnerOut:
         redemptions=r.redemptions,
         subscription_status=cast(SubscriptionStatus, r.subscription_status),
         featured=r.featured,
+        hidden=r.hidden,
+        phone_verified=r.phone_verified,
+        recent_reports=r.recent_reports,
         **optional,
     )
 
@@ -151,6 +156,19 @@ async def lead(
 
 
 @router.post(
+    "/partners/{partner_id}/report",
+    status_code=204,
+    operation_id="reportPartner",
+    summary="Report a listing (no answer, wrong details, closed). Three accounts hide it until it is checked",
+    responses=_AUTH,
+)
+async def report(
+    partner_id: uuid.UUID, body: ReportPartner, user: CurrentUserDep, partners: PartnerServiceDep
+) -> None:
+    await partners.record_report(user.user_id, partner_id, body.reason)
+
+
+@router.post(
     "/admin/partners",
     response_model=AdminPartnerOut,
     response_model_exclude_none=True,
@@ -215,6 +233,40 @@ async def admin_set_active(
     _admin(request, user)
     active = await partners.admin_set_active(partner_id, body.active)
     return AdminPartnerSetActive(active=active)
+
+
+@router.delete(
+    "/admin/partners/{partner_id}/reports",
+    status_code=204,
+    operation_id="adminClearPartnerReports",
+    summary="Clear a partner's reports and show it in nearby care again (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def admin_clear_reports(
+    partner_id: uuid.UUID, request: Request, user: CurrentUserDep, partners: PartnerServiceDep
+) -> Response:
+    _admin(request, user)
+    await partners.admin_clear_reports(partner_id)
+    return Response(status_code=204)
+
+
+@router.put(
+    "/admin/partners/{partner_id}/phone-verified",
+    status_code=204,
+    operation_id="adminSetPartnerPhoneVerified",
+    summary="Confirm that a partner's phone number answers (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def admin_set_phone_verified(
+    partner_id: uuid.UUID,
+    body: AdminSetPhoneVerified,
+    request: Request,
+    user: CurrentUserDep,
+    partners: PartnerServiceDep,
+) -> Response:
+    _admin(request, user)
+    await partners.admin_set_phone_verified(partner_id, body.verified)
+    return Response(status_code=204)
 
 
 @router.put(

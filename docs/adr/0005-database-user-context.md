@@ -60,12 +60,14 @@ The backend builds the context itself, explicitly, per request, and only from a 
    `app_system` has no table privilege on `case_share_links` or `case_share_feedback`. A link's owner creates,
    lists, revokes it and reads its feedback entirely on the normal user path (RLS), never through this operation.
    `partners.codes` (migrations `20261117000001_partner_codes.sql`, `20261118000001_partner_discovery.sql`,
-   `20261119000001_partner_subscriptions.sql` and `20261120000001_clinic_workspace.sql`) is `EXECUTE` on eleven
-   `SECURITY DEFINER` functions (`partner_code_check`, `partner_redeem`, `partners_nearby`, `partner_lead_record`,
-   and the admin-only `admin_partner_create`, `admin_partner_set_active`, `admin_partner_set_subscription`,
-   `admin_partner_member_add`, `admin_partner_list`, `admin_partner_leads_summary`); `app_system` has no table
-   privilege on `partners`, `partner_redemptions`, `partner_leads` or `partner_members`. Who may call the six
-   admin functions is gated in the API layer (the same administrator
+   `20261119000001_partner_subscriptions.sql`, `20261120000001_clinic_workspace.sql` and
+   `20261121000001_clinic_safety.sql`) is `EXECUTE` on fourteen `SECURITY DEFINER` functions (`partner_code_check`,
+   `partner_redeem`, `partners_nearby`, `partner_lead_record`, `partner_report_record`, and the admin-only
+   `admin_partner_create`, `admin_partner_set_active`, `admin_partner_set_subscription`,
+   `admin_partner_member_add`, `admin_partner_clear_reports`, `admin_partner_set_phone_verified`,
+   `admin_partner_list`, `admin_partner_leads_summary`); `app_system` has no table privilege on `partners`,
+   `partner_redemptions`, `partner_leads`, `partner_members` or `partner_reports`. Who may call the admin
+   functions is gated in the API layer (the same administrator
    check used by the existing `/admin/credits/*` routes), not by this grant. A partner's billing relationship
    is a flat monthly subscription (`subscription_tier`/`subscription_status`/`monthly_price_inr`/
    `trial_ends_at` on `partners`), never a per-patient fee — see `20261119000001`'s header comment for why.

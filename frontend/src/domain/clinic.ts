@@ -48,5 +48,7 @@ export const InboxItemSchema = z.object({
   receivedAt: z.string().min(1),
   opened: z.boolean(),
   lastOpenedAt: z.string().optional(),
+  /** What the patient typed when they sent it, if anything; never read from their account. */
+  patientLabel: z.string().optional(),
 });
 export type InboxItem = z.infer<typeof InboxItemSchema>;

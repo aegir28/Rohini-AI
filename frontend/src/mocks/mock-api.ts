@@ -103,13 +103,16 @@ interface Store {
   partnerLeads: Record<string, number>;
   /** Cases patients have sent to the demo clinic, newest first. */
   clinicInbox: InboxItem[];
+  /** Listings this demo account has reported (the real backend hides one after three different accounts do). */
+  partnerReports: Record<string, boolean>;
 }
 
 const emptyStore = (): Store => ({
   createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
   shareLinks: {}, shareTokens: {}, shareFeedback: {}, partnerRedeemed: false, partnerLeads: {},
+  partnerReports: {},
   clinicInbox: [
-    { id: "inbox-demo-1", receivedAt: new Date(Date.now() - 20 * 60_000).toISOString(), opened: false },
+    { id: "inbox-demo-1", receivedAt: new Date(Date.now() - 20 * 60_000).toISOString(), opened: false, patientLabel: "Asha K, phone ends 1122" },
     { id: "inbox-demo-2", receivedAt: new Date(Date.now() - 3 * 3_600_000).toISOString(), opened: true, lastOpenedAt: new Date(Date.now() - 2 * 3_600_000).toISOString() },
     { id: "inbox-demo-3", receivedAt: new Date(Date.now() - 26 * 3_600_000).toISOString(), opened: true, lastOpenedAt: new Date(Date.now() - 25 * 3_600_000).toISOString() },
   ],
@@ -876,6 +879,13 @@ export const mockApi: AdvisorApi = {
     save();
   },
 
+  async reportPartner(partnerId) {
+    await delay(150);
+    const s = store();
+    s.partnerReports[partnerId] = true;
+    save();
+  },
+
   async getMyClinics() {
     await delay(150);
     return [
@@ -896,12 +906,12 @@ export const mockApi: AdvisorApi = {
     return { label: MOCK_CLINIC.label, kind: MOCK_CLINIC.kind };
   },
 
-  async sendCaseToClinic(code, _caseId, runId) {
+  async sendCaseToClinic(code, _caseId, runId, label) {
     await delay(250);
     if (code.trim().toUpperCase() !== MOCK_CLINIC.code) throw new Error("NOT_FOUND");
     const s = store();
     const id = `inbox-${runId}`;
-    if (!s.clinicInbox.some((i) => i.id === id)) s.clinicInbox.unshift({ id, receivedAt: new Date().toISOString(), opened: false });
+    if (!s.clinicInbox.some((i) => i.id === id)) s.clinicInbox.unshift({ id, receivedAt: new Date().toISOString(), opened: false, ...(label?.trim() ? { patientLabel: label.trim() } : {}) });
     save();
   },
 

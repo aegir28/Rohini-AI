@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   getNearbyPartners: vi.fn(),
   recordPartnerLead: vi.fn(),
+  reportPartner: vi.fn(),
 }));
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
@@ -42,6 +43,7 @@ function mockGeolocation(behavior: "success" | "denied") {
 beforeEach(() => {
   m.getNearbyPartners.mockReset();
   m.recordPartnerLead.mockReset().mockResolvedValue(undefined);
+  m.reportPartner.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => {
   cleanup();
@@ -100,5 +102,18 @@ describe("NearbyCare", () => {
     await userEvent.click(screen.getByRole("button", { name: "Show nearby care" }));
     await screen.findByText("Narayana Health City");
     await waitFor(() => expect(m.recordPartnerLead).toHaveBeenCalledWith("p1", "viewed"));
+  });
+
+  it("lets a person report a listing, and says thank you", async () => {
+    mockGeolocation("success");
+    m.getNearbyPartners.mockResolvedValue([PARTNER]);
+    render(<NearbyCare />);
+    await userEvent.click(screen.getByRole("button", { name: "Show nearby care" }));
+    await screen.findByText("Narayana Health City");
+    expect(m.reportPartner).not.toHaveBeenCalled(); // nothing is sent until a reason is chosen
+    await userEvent.click(screen.getByRole("button", { name: "Report a problem" }));
+    await userEvent.click(screen.getByRole("button", { name: "Nobody answered" }));
+    await waitFor(() => expect(m.reportPartner).toHaveBeenCalledWith("p1", "no_answer"));
+    expect(await screen.findByText("Thank you. We will check this listing.")).toBeTruthy();
   });
 });
