@@ -92,10 +92,25 @@ class PgVectorRetriever:
 
 
 async def sync_library(database: Database, embedder: Embedder, library: Library) -> int:
-    """Idempotently loads every passage; returns how many were written."""
+    """Idempotently loads every passage; returns how many were written.
+
+    Safe at every start, and from two instances at once during a deploy. It writes nothing when every
+    passage of this library version and embedding model is already loaded (the normal case), and takes a
+    database lock so only one instance loads at a time. An instance that does not get the lock writes
+    nothing (0) and carries on, because the other one is loading the same passages."""
     chunks = passages(library)
-    vectors = embedder.embed([p.external.snippet for p in chunks])
     async with database.system_session(SystemOperation.EVIDENCE_REFERENCE) as connection:
+        loaded = (
+            await connection.execute(
+                text("select public.reference_chunks_loaded(:lib, :model)"),
+                {"lib": library.library_version, "model": embedder.name},
+            )
+        ).scalar_one()
+        if int(loaded) >= len(chunks):
+            return 0
+        if not (await connection.execute(text("select public.reference_sync_try_lock()"))).scalar_one():
+            return 0
+        vectors = embedder.embed([p.external.snippet for p in chunks])
         for p, v in zip(chunks, vectors, strict=True):
             await connection.execute(
                 text(

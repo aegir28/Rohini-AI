@@ -60,7 +60,8 @@ class SystemOperation(StrEnum):
     # Aggregate metrics and the daily spend (migration 20261012000001): EXECUTE on two SECURITY DEFINER
     # functions that return counters only, no table privilege.
     ADMIN_METRICS = "admin.metrics"
-    # Curated reference evidence (migration 20261013000001): two SECURITY DEFINER functions, no table
+    # Curated reference evidence (migrations 20261013000001 and 20261124000001): SECURITY DEFINER functions to
+    # search and load the library and to load it safely at start-up (count loaded, take a lock), no table
     # privilege.
     EVIDENCE_REFERENCE = "evidence.reference"
     # Usage credits (migration 20261030000001): EXECUTE on SECURITY DEFINER functions, no table privilege.
