@@ -21,6 +21,9 @@ import { buildCrossReview, buildEvidence, buildPerspectives, buildReport, buildT
 import { scenarioBlurbs, scenarioList, scenarios, seededCaseIds } from "./scenarios";
 import type { ScenarioData } from "./scenarios/types";
 import type { CaseReport } from "@/domain/case-report";
+import type { ShareLinkFeedback, ShareLinkSummary } from "@/domain/case-share";
+import type { NearbyPartner } from "@/domain/partners";
+import type { InboxItem } from "@/domain/clinic";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
 /**
@@ -31,6 +34,37 @@ import sampleCaseReport from "./scenarios/case-report-acc001.json";
 const STORAGE_KEY = "advisorai.mock.v1";
 const STEP_MS = 1300;
 const TOTAL_STEPS = 14;
+const MOCK_PARTNER_CODE = "DEMO2026";
+const MOCK_PARTNER_BONUS = 3;
+/** The offline demo account belongs to one demo clinic, so its workspace can be tried without a backend. A real
+ * account sees a clinic only once an administrator has added it as a member. */
+const MOCK_CLINIC = { id: "clinic-demo", code: "DEMOCLINIC", label: "Demo Clinic", kind: "clinic" as const };
+
+/** Demo tie-ups, Bengaluru-area (the "near you" feature works the same anywhere; these are fixed points so the
+ * prototype has something to show without a real partner directory). Featured ones are a paid placement. */
+const MOCK_PARTNERS: (Omit<NearbyPartner, "distanceKm"> & { lat: number; lng: number })[] = [
+  {
+    id: "partner-narayana", code: "NARAYANABGLR", label: "Narayana Health City", kind: "hospital",
+    city: "Bengaluru", specialty: "Cardiology", phone: "+91 80 7122 2222", featured: true,
+    lat: 12.8151, lng: 77.6479,
+  },
+  {
+    id: "partner-apollo", code: "APOLLOBGLR", label: "Apollo Hospitals Bannerghatta", kind: "hospital",
+    city: "Bengaluru", specialty: "Multi-speciality", phone: "+91 80 2630 4050",
+    bookingUrl: "https://www.apollohospitals.com/", featured: false,
+    lat: 12.8995, lng: 77.5998,
+  },
+  {
+    id: "partner-manipal", code: "MANIPALHSR", label: "Manipal Hospital HSR Layout", kind: "hospital",
+    city: "Bengaluru", specialty: "Orthopaedics", phone: "+91 80 2502 4444", featured: false,
+    lat: 12.9121, lng: 77.6446,
+  },
+  {
+    id: "partner-redcliffe", code: "REDCLIFFELAB", label: "Redcliffe Labs Koramangala", kind: "lab",
+    city: "Bengaluru", specialty: "Diagnostics", phone: "+91 90000 00000", featured: false,
+    lat: 12.9352, lng: 77.6245,
+  },
+];
 
 interface RunRecord {
   id: string;
@@ -55,11 +89,43 @@ interface Store {
   people: Person[];
   /** The offline demo's chat, per case (the keyword matcher answers; nothing is sent anywhere). */
   chats: Record<string, ChatMessage[]>;
+  /** Doctor share links, by case id. */
+  shareLinks: Record<string, ShareLinkSummary[]>;
+  /** The raw token -> which case's link it opens (the real backend stores only the token's hash; this prototype
+   * keeps the mapping in the browser's own storage, which is the only place it ever exists). */
+  shareTokens: Record<string, { caseId: string; linkId: string }>;
+  /** A doctor's rating, by case id (at most one per link). */
+  shareFeedback: Record<string, ShareLinkFeedback[]>;
+  /** Whether this demo account has already redeemed a partner code (once per account, ever). */
+  partnerRedeemed: boolean;
+  /** How many leads each demo partner has received, by partner id (the mock's stand-in for the real
+   * per-partner billing ledger; nothing here is shown to the user). */
+  partnerLeads: Record<string, number>;
+  /** Cases patients have sent to the demo clinic, newest first. */
+  clinicInbox: InboxItem[];
+  /** Listings this demo account has reported (the real backend hides one after three different accounts do). */
+  partnerReports: Record<string, boolean>;
 }
 
 const emptyStore = (): Store => ({
   createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
+  shareLinks: {}, shareTokens: {}, shareFeedback: {}, partnerRedeemed: false, partnerLeads: {},
+  partnerReports: {},
+  clinicInbox: [
+    { id: "inbox-demo-1", receivedAt: new Date(Date.now() - 20 * 60_000).toISOString(), opened: false, patientLabel: "Asha K, phone ends 1122" },
+    { id: "inbox-demo-2", receivedAt: new Date(Date.now() - 3 * 3_600_000).toISOString(), opened: true, lastOpenedAt: new Date(Date.now() - 2 * 3_600_000).toISOString() },
+    { id: "inbox-demo-3", receivedAt: new Date(Date.now() - 26 * 3_600_000).toISOString(), opened: true, lastOpenedAt: new Date(Date.now() - 25 * 3_600_000).toISOString() },
+  ],
 });
+
+/** Great-circle distance in km (haversine) — the same formula the real backend runs in SQL. */
+function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 let memory: Store | null = null;
 
@@ -363,15 +429,16 @@ export const mockApi: AdvisorApi = {
     save();
   },
 
-  async getPersonTrends(personId) {
+  async getHealthBook(personId) {
     await delay();
     const found = mockPeople().find((p) => p.id === personId);
     if (!found) throw new Error("PERSON_NOT_FOUND");
-    if (!found.isSelf) return { series: [], reportsUsed: 0 };
+    if (!found.isSelf) return { reportsUsed: 0, trends: [], history: [], medicines: [], pendingTests: [], toAsk: [], toCollect: [] };
     // Fictional values, for the clickable prototype only.
     return {
       reportsUsed: 2,
-      series: [
+      since: "2026-01-12",
+      trends: [
         {
           name: "Haemoglobin",
           unit: "g/dL",
@@ -383,9 +450,18 @@ export const mockApi: AdvisorApi = {
           change: { absolute: 1.3, percent: 14.3 },
           versusPrintedRange: "closer" as const,
           summary:
-            "Haemoglobin went up from 9.1 to 10.4 g/dL between 2026-01-10 and 2026-05-12. It is still outside the laboratory's printed range, but closer to it than before. Your doctor can tell you what this change means for you.",
+            "Haemoglobin went up from 9.1 to 10.4 g/dL between 10 Jan 2026 and 12 May 2026. It is still outside the laboratory's printed range, but closer to it than before. A doctor can say what this change means.",
         },
       ],
+      history: [
+        { date: "2026-05-12", label: "Blood test", kind: "test" as const, caseId: "mock-case-2" },
+        { date: "2026-01-10", label: "Blood test", kind: "test" as const, caseId: "mock-case-1" },
+        { date: "2025-12-01", label: "Chest X-ray", kind: "imaging" as const, caseId: "mock-case-1" },
+      ],
+      medicines: [{ name: "Iron tablet 100 mg", caseId: "mock-case-2", seenOn: "2026-05-14", frequency: "once daily" }],
+      pendingTests: [{ text: "Vitamin B12 test", caseId: "mock-case-2" }],
+      toAsk: [{ caseId: "mock-case-2", title: "Tiredness", open: 3, total: 5 }],
+      toCollect: [{ text: "The written report of the chest X-ray", kind: "report" as const, caseId: "mock-case-1" }],
     };
   },
 
@@ -710,6 +786,165 @@ export const mockApi: AdvisorApi = {
     const r = requireResults(caseId);
     if (!r) return null;
     return secondOpinionState(r.c).status === "ready" ? r.sc.comparison : null;
+  },
+
+  async createShareLink(caseId, input) {
+    await delay(300);
+    if (!requireResults(caseId)) throw new Error("SHARE_LINK_NOT_READY");
+    const id = `share-${crypto.randomUUID()}`;
+    const token = crypto.randomUUID().replace(/-/g, "");
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + (input.hours ?? 336) * 3_600_000).toISOString();
+    const s = store();
+    const link: ShareLinkSummary = {
+      id, caseId, runId: input.runId, note: input.note, createdAt: now.toISOString(), expiresAt,
+      maxViews: input.maxViews, viewCount: 0, status: "active",
+    };
+    s.shareLinks[caseId] = [link, ...(s.shareLinks[caseId] ?? [])];
+    s.shareTokens[token] = { caseId, linkId: id };
+    save();
+    return { id, token, expiresAt };
+  },
+
+  async listShareLinks(caseId) {
+    await delay(150);
+    return store().shareLinks[caseId] ?? [];
+  },
+
+  async revokeShareLink(caseId, linkId) {
+    await delay(150);
+    const s = store();
+    s.shareLinks[caseId] = (s.shareLinks[caseId] ?? []).map((l) => (l.id === linkId ? { ...l, status: "revoked" as const, revokedAt: new Date().toISOString() } : l));
+    save();
+  },
+
+  async listShareFeedback(caseId) {
+    await delay(150);
+    return store().shareFeedback[caseId] ?? [];
+  },
+
+  async openSharedCase(token) {
+    await delay(300);
+    const found = store().shareTokens[token];
+    const notFound = () => new Error("NOT_FOUND");
+    if (!found) throw notFound();
+    const link = (store().shareLinks[found.caseId] ?? []).find((l) => l.id === found.linkId);
+    if (!link || link.status === "revoked" || new Date(link.expiresAt).getTime() <= Date.now() || (link.maxViews !== undefined && link.viewCount >= link.maxViews)) {
+      throw notFound();
+    }
+    link.viewCount += 1;
+    save();
+    return { caseReport: { ...(sampleCaseReport as unknown as CaseReport), case_id: found.caseId } };
+  },
+
+  async submitSharedCaseFeedback(token, input) {
+    await delay(200);
+    const found = store().shareTokens[token];
+    if (!found) throw new Error("NOT_FOUND");
+    const s = store();
+    const entry: ShareLinkFeedback = { linkId: found.linkId, caseId: found.caseId, rating: input.rating, note: input.note, createdAt: new Date().toISOString() };
+    s.shareFeedback[found.caseId] = [entry, ...(s.shareFeedback[found.caseId] ?? []).filter((f) => f.linkId !== found.linkId)];
+    save();
+  },
+
+  // Offline developer mode has one standing demo code; a real account may redeem only one code, ever.
+  async checkPartnerCode(code) {
+    await delay(150);
+    if (store().partnerRedeemed) return {};
+    if (code.trim().toUpperCase() !== MOCK_PARTNER_CODE) return {};
+    return { offer: { label: "Rohini AI demo partner", bonusCredits: MOCK_PARTNER_BONUS } };
+  },
+
+  async redeemPartnerCode(code) {
+    await delay(250);
+    const s = store();
+    if (s.partnerRedeemed) throw new Error("PARTNER_CODE_ALREADY_USED");
+    if (code.trim().toUpperCase() !== MOCK_PARTNER_CODE) throw new Error("PARTNER_CODE_INVALID");
+    s.partnerRedeemed = true;
+    save();
+    return { label: "Rohini AI demo partner", bonusCredits: MOCK_PARTNER_BONUS, balance: 1 + MOCK_PARTNER_BONUS };
+  },
+
+  async getNearbyPartners(lat, lng, radiusKm = 25) {
+    await delay(300);
+    return MOCK_PARTNERS.map(({ lat: plat, lng: plng, ...p }): NearbyPartner => ({ ...p, distanceKm: distanceKm(lat, lng, plat, plng) }))
+      .filter((p) => p.distanceKm <= radiusKm)
+      .sort((a, b) => Number(b.featured) - Number(a.featured) || a.distanceKm - b.distanceKm);
+  },
+
+  async recordPartnerLead(partnerId) {
+    await delay(100);
+    const s = store();
+    s.partnerLeads[partnerId] = (s.partnerLeads[partnerId] ?? 0) + 1;
+    save();
+  },
+
+  async reportPartner(partnerId) {
+    await delay(150);
+    const s = store();
+    s.partnerReports[partnerId] = true;
+    save();
+  },
+
+  async getMyClinics() {
+    await delay(150);
+    return [
+      {
+        ...MOCK_CLINIC,
+        subscriptionTier: "clinic" as const,
+        subscriptionStatus: "trial" as const,
+        trialEndsAt: new Date(Date.now() + 23 * 86_400_000).toISOString(),
+        trialDaysLeft: 23,
+        accepting: true,
+      },
+    ];
+  },
+
+  async lookupClinic(code) {
+    await delay(150);
+    if (code.trim().toUpperCase() !== MOCK_CLINIC.code) throw new Error("NOT_FOUND");
+    return { label: MOCK_CLINIC.label, kind: MOCK_CLINIC.kind };
+  },
+
+  async sendCaseToClinic(code, _caseId, runId, label) {
+    await delay(250);
+    if (code.trim().toUpperCase() !== MOCK_CLINIC.code) throw new Error("NOT_FOUND");
+    const s = store();
+    const id = `inbox-${runId}`;
+    if (!s.clinicInbox.some((i) => i.id === id)) s.clinicInbox.unshift({ id, receivedAt: new Date().toISOString(), opened: false, ...(label?.trim() ? { patientLabel: label.trim() } : {}) });
+    save();
+  },
+
+  async getClinicStats(partnerId) {
+    await delay(150);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    const inbox = store().clinicInbox;
+    const opened = inbox.filter((i) => i.opened).length;
+    return {
+      received: inbox.length,
+      opened,
+      estimatedMinutesSaved: opened * 2,
+      nearbyViewed: 0,
+      nearbyCalled: 0,
+      nearbyDirections: 0,
+      nearbyBooked: 0,
+    };
+  },
+
+  async getClinicInbox(partnerId) {
+    await delay(150);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    return store().clinicInbox;
+  },
+
+  async openClinicInboxCase(partnerId, linkId) {
+    await delay(300);
+    const item = partnerId === MOCK_CLINIC.id ? store().clinicInbox.find((i) => i.id === linkId) : undefined;
+    if (!item) throw new Error("NOT_FOUND");
+    item.opened = true;
+    item.lastOpenedAt = new Date().toISOString();
+    save();
+    return { caseReport: { ...(sampleCaseReport as unknown as CaseReport), case_id: "clinic-case" } };
   },
 };
 

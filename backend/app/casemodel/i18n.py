@@ -55,6 +55,31 @@ T: dict[tuple[str, str], Say] = {
         "hi": "रिपोर्ट की तारीख {a} है और तस्वीर की {b}: {days} दिन का अंतर, इसलिए हो सकता है वे एक ही जाँच न हों।",
         "hinglish": "Report ki date {a} hai aur image ki {b}: {days} din ka antar, isliye ho sakta hai ve ek hi jaanch na hon.",
     },
+    # What a person can ask a hospital or lab for (the Missing records request). A request, never advice.
+    ("ASK", "result"): {
+        "en": "The result of the {what}",
+        "simple": "The result of the {what}",
+        "hi": "{what} का नतीजा",
+        "hinglish": "{what} ka nateeja",
+    },
+    ("ASK", "prescription"): {
+        "en": "The prescription for the medicines",
+        "simple": "The prescription (doctor's slip) for the medicines",
+        "hi": "दवाइयों की पर्ची (प्रिस्क्रिप्शन)",
+        "hinglish": "Dawaiyon ki parchi (prescription)",
+    },
+    ("ASK", "images"): {
+        "en": "The images of the {what} (film, CD or digital copy)",
+        "simple": "The pictures of the {what} (film, CD or a digital copy)",
+        "hi": "{what} की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+        "hinglish": "{what} ki tasveerein (film, CD ya digital copy)",
+    },
+    ("ASK", "report"): {
+        "en": "The written report of the {what}",
+        "simple": "The written report of the {what}",
+        "hi": "{what} की लिखी हुई रिपोर्ट",
+        "hinglish": "{what} ki likhi hui report",
+    },
     ("R05", "x"): {
         "en": "A {what} was advised, but no result for it is in the records.",
         "simple": "A {what} was advised, but its result is not in the records.",

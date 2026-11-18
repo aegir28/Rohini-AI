@@ -9,6 +9,7 @@ import { Dashboard } from "@/components/dashboard/dashboard";
 import { BRAND } from "@/config/brand";
 import { Legend } from "@/components/medical/legend";
 import { LoadingState } from "@/components/medical/states";
+import { DoctorLinkPanel } from "@/components/report/doctor-link-panel";
 import { ReportErrorButton } from "@/components/report/report-error-button";
 import { ResultSummary } from "@/components/report/result-summary";
 import { QuestionsPanel } from "@/components/case/questions-panel";
@@ -18,10 +19,11 @@ import { ReportView } from "@/components/report/report-view";
 import { VersionBar } from "@/components/report/version-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-context";
-import { useCaseReport, useDocuments, useReport, useRunCaseReport } from "@/features/case/hooks";
+import { useCaseReport, useDocuments, useReport, useReportVersions, useRunCaseReport } from "@/features/case/hooks";
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 import { caseHref } from "@/lib/case-routes";
+import { useCanShareLink } from "@/lib/use-share-origin";
 import { useCaseId } from "@/lib/case-routes";
 
 /**
@@ -33,6 +35,7 @@ import { useCaseId } from "@/lib/case-routes";
  */
 export default function ReportPage() {
   const caseId = useCaseId();
+  const canShareLink = useCanShareLink();
   const { user } = useAuth();
   const [pickedRun, setPickedRun] = useState<string | null>(null);
   // Printing opens the full report so the printed page always has everything.
@@ -49,6 +52,8 @@ export default function ReportPage() {
   const hasPrescription = (documents.data ?? []).some((d) => d.type === "prescription");
   const caseReport = useCaseReport(caseId);
   const older = useRunCaseReport(pickedRun ?? undefined, pickedRun !== null);
+  const versions = useReportVersions(caseId);
+  const currentRunId = versions.data?.length ? versions.data[versions.data.length - 1].runId : undefined;
   const shown = pickedRun ? older.data : caseReport.data;
   const dashboard = shown && !shown.blocked ? shown : null;
   const body = (r: NonNullable<typeof report.data> | null) => {
@@ -76,6 +81,14 @@ export default function ReportPage() {
             {t("rs.compareOpinion")} <ArrowRight aria-hidden data-icon="inline-end" />
           </Link>
         </section>
+
+        {canShareLink && (
+          <section id="doctor-link" aria-labelledby="doctor-link-heading" className="no-print scroll-mt-28 space-y-3 border-t pt-8">
+            <h2 id="doctor-link-heading" className="font-heading text-xl text-ink">{t("dl.title")}</h2>
+            <p className="text-muted-foreground">{t("dl.body")}</p>
+            <DoctorLinkPanel caseId={caseId} runId={currentRunId} />
+          </section>
+        )}
 
         <section id="analysis" aria-labelledby="analysis-heading" className="scroll-mt-28 border-t pt-8">
           <details open={printing}>

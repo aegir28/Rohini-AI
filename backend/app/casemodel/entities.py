@@ -168,6 +168,9 @@ class Gap(Entity):
     texts: dict[str, str] = Field(default_factory=dict)  # simple | hi | hinglish wordings of `text`
     why_it_matters: str = ""
     related: list[str] = Field(default_factory=list)  # entity ids that triggered it
+    # The record a person can ask a hospital or lab for to close this gap ("the result of the X-ray"), in the four
+    # registers (en, simple, hi, hinglish). Empty when no single record would close it.
+    ask: dict[str, str] = Field(default_factory=dict)
 
 
 class Discrepancy(Entity):

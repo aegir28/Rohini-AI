@@ -42,7 +42,17 @@ import {
 import type { DocumentItem } from "@/domain/types";
 import { decodeChat } from "./chat";
 import { decodeCreditOrder, decodeCreditPaid, decodeCredits, decodePlayConfirmed, encodePaymentProof } from "./credits";
-import { decodePeople, decodePerson, decodePersonTrends, encodeNewPerson, encodePersonPatch } from "./people";
+import { decodePeople, decodePerson, decodeHealthBook, encodeNewPerson, encodePersonPatch } from "./people";
+import {
+  decodeCreatedShareLink,
+  decodeShareLinkFeedback,
+  decodeShareLinkSummary,
+  decodeSharedCase,
+  encodeCreateShareLinkInput,
+  encodeSubmitFeedbackInput,
+} from "./case-share";
+import { decodeCodeChecked, decodeCodeRedeemed, decodeNearbyPartner } from "./partners";
+import { decodeClinicList, decodeClinicLookup, decodeClinicStats, decodeInbox } from "./clinic";
 import { t } from "@/i18n";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -73,7 +83,7 @@ export const ADVISOR_API_METHODS = [
   "addPerson",
   "updatePerson",
   "removePerson",
-  "getPersonTrends",
+  "getHealthBook",
   "getEvidenceReview",
   "reviewEvidenceItem",
   "safetyCheck",
@@ -114,6 +124,23 @@ export const ADVISOR_API_METHODS = [
   "getSecondOpinion",
   "submitSecondOpinion",
   "getComparison",
+  "createShareLink",
+  "listShareLinks",
+  "revokeShareLink",
+  "listShareFeedback",
+  "openSharedCase",
+  "submitSharedCaseFeedback",
+  "checkPartnerCode",
+  "redeemPartnerCode",
+  "getNearbyPartners",
+  "recordPartnerLead",
+  "reportPartner",
+  "getMyClinics",
+  "lookupClinic",
+  "sendCaseToClinic",
+  "getClinicStats",
+  "getClinicInbox",
+  "openClinicInboxCase",
 ] as const satisfies readonly (keyof AdvisorApi)[];
 
 /**
@@ -223,8 +250,8 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     async removePerson(personId) {
       await client.request("DELETE", `/people/${enc(personId)}`);
     },
-    async getPersonTrends(personId) {
-      return decodePersonTrends(await client.request("GET", `/people/${enc(personId)}/trends`));
+    async getHealthBook(personId, lang) {
+      return decodeHealthBook(await client.request("GET", `/people/${enc(personId)}/health-book?lang=${enc(lang)}`));
     },
     async getEvidenceReview(caseId) {
       return decodeEvidenceReview(await client.request("GET", `/cases/${enc(caseId)}/evidence`));
@@ -397,6 +424,67 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
       return api.getSecondOpinion(caseId);
     },
     getComparison: (caseId) => readResult(results(caseId, "comparison"), decodeComparison),
+
+    async createShareLink(caseId, input) {
+      return decodeCreatedShareLink(
+        await client.request("POST", `/cases/${enc(caseId)}/share-links`, { body: encodeCreateShareLinkInput(input) }),
+      );
+    },
+    async listShareLinks(caseId) {
+      const wire = await client.request("GET", `/cases/${enc(caseId)}/share-links`);
+      return z.array(z.unknown()).parse(wire).map(decodeShareLinkSummary);
+    },
+    async revokeShareLink(caseId, linkId) {
+      await client.request("DELETE", `/cases/${enc(caseId)}/share-links/${enc(linkId)}`);
+    },
+    async listShareFeedback(caseId) {
+      const wire = await client.request("GET", `/cases/${enc(caseId)}/share-links/feedback`);
+      return z.array(z.unknown()).parse(wire).map(decodeShareLinkFeedback);
+    },
+    async openSharedCase(token) {
+      return decodeSharedCase(await client.request("GET", `/shared/${enc(token)}`));
+    },
+    async submitSharedCaseFeedback(token, input) {
+      await client.request("POST", `/shared/${enc(token)}/feedback`, { body: encodeSubmitFeedbackInput(input) });
+    },
+    async getNearbyPartners(lat, lng, radiusKm) {
+      const r = radiusKm !== undefined ? `&radius_km=${enc(String(radiusKm))}` : "";
+      const wire = await client.request("GET", `/partners/nearby?lat=${enc(String(lat))}&lng=${enc(String(lng))}${r}`);
+      const parsed = z.object({ partners: z.array(z.unknown()) }).parse(wire);
+      return parsed.partners.map(decodeNearbyPartner);
+    },
+    async recordPartnerLead(partnerId, action) {
+      await client.request("POST", `/partners/${enc(partnerId)}/lead`, { body: { action } });
+    },
+    async reportPartner(partnerId, reason) {
+      await client.request("POST", `/partners/${enc(partnerId)}/report`, { body: { reason } });
+    },
+    async getMyClinics() {
+      return decodeClinicList(await client.request("GET", "/clinic/me"));
+    },
+    async lookupClinic(code) {
+      return decodeClinicLookup(await client.request("GET", `/clinic/lookup?code=${enc(code)}`));
+    },
+    async sendCaseToClinic(code, caseId, runId, label) {
+      const body: Record<string, unknown> = { code, case_id: caseId, run_id: runId, consent: true };
+      if (label && label.trim()) body.label = label.trim();
+      await client.request("POST", "/clinic/send", { body });
+    },
+    async getClinicStats(partnerId) {
+      return decodeClinicStats(await client.request("GET", `/clinic/${enc(partnerId)}/stats`));
+    },
+    async getClinicInbox(partnerId) {
+      return decodeInbox(await client.request("GET", `/clinic/${enc(partnerId)}/inbox`));
+    },
+    async openClinicInboxCase(partnerId, linkId) {
+      return decodeSharedCase(await client.request("GET", `/clinic/${enc(partnerId)}/inbox/${enc(linkId)}`));
+    },
+    async checkPartnerCode(code) {
+      return decodeCodeChecked(await client.request("POST", "/partners/check", { body: { code } }));
+    },
+    async redeemPartnerCode(code) {
+      return decodeCodeRedeemed(await client.request("POST", "/partners/redeem", { body: { code } }));
+    },
   };
   return api;
 }

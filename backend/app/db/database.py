@@ -74,6 +74,17 @@ class SystemOperation(StrEnum):
     # no table
     # privilege.
     UPLOAD_SWEEP = "upload.sweep"
+    # Doctor share links (migration 20261112000001): the unauthenticated public route resolves a token
+    # and records a doctor's rating. EXECUTE on two SECURITY DEFINER functions, no table privilege. The
+    # owner's own create/list/revoke/read-feedback calls run on the normal user path (RLS), never here.
+    CASE_SHARE = "case_share.public"
+    # Partner/referral codes, nearby discovery, usage tracking, and flat-fee subscriptions (migrations
+    # 20261117000001, 20261118000001, 20261119000001, 20261120000001 and 20261121000001): EXECUTE on fourteen
+    # SECURITY DEFINER functions, no table privilege. Who may call the admin ones (create/set-active/
+    # set-subscription/add-member/clear-reports/set-phone-verified/list/leads-summary) is gated in the API
+    # layer, same as the existing credits admin endpoints.
+    # A clinic's own workspace (clinic_* functions) is NOT on this path: it runs as the signed-in member.
+    PARTNERS = "partners.codes"
 
 
 def _unique_statement_name() -> str:

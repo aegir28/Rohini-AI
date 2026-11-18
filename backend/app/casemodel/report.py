@@ -32,6 +32,7 @@ from app.casemodel.namematch import same_person
 from app.casemodel.names import join_points, plain_name, scrub_tree, short_points
 from app.casemodel.packs import RulePack
 from app.casemodel.questions import SECOND_OPINION_OPENER, build_questions
+from app.casemodel.requests import record_requests
 from app.casemodel.second_opinion import build_second_opinion, doctor_view
 from app.casemodel.viz import select_visuals
 
@@ -755,6 +756,7 @@ def build_report(
             "bring": so.bring,
         },
         "gaps": gaps,
+        "record_requests": record_requests(case),
         "questions": {
             "current": qlist("current_doctor"),
             "second": qlist("second_opinion_doctor"),

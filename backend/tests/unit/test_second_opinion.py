@@ -70,6 +70,48 @@ def test_agreement_difference_change_new_information_and_open_items_are_each_fou
     assert (c.opinion_a_label, c.opinion_b_label) == (LABEL_A, LABEL_B)
 
 
+def test_a_scan_row_is_named_after_the_study_not_after_one_records_sentence() -> None:
+    first = ctx(
+        [
+            fx(
+                "a1",
+                "doc_a",
+                "imaging_finding",
+                "Angiogram reported. Impression: 70 percent narrowing of the LAD artery",
+            ),
+            fx(
+                "a2",
+                "doc_a",
+                "imaging_finding",
+                "MRI of the lumbar spine shows a disc bulge. Impression: L4-L5 disc bulge",
+            ),
+        ]
+    )
+    second = ctx(
+        [
+            fx(
+                "b1",
+                "doc_b",
+                "imaging_finding",
+                "Angiogram reported. Impression: 50 percent narrowing of the LAD artery",
+            ),
+            fx(
+                "b2",
+                "doc_b",
+                "imaging_finding",
+                "MRI of the lumbar spine shows a disc bulge. Impression: L4-L5 disc bulge",
+            ),
+        ]
+    )
+    c, _ = compare(first, second)
+    by = rows_by_topic(c)
+    assert by["Angiogram"].relationship == "differs"
+    # both sentences are still quoted in full underneath, each with its own number
+    assert "70 percent" in by["Angiogram"].opinion_a and "50 percent" in by["Angiogram"].opinion_b
+    assert by["MRI of the lumbar spine"].relationship == "agreement"
+    assert all(len(r.topic) < 40 for r in c.rows)
+
+
 def test_both_sides_are_quoted_with_their_own_values_and_neither_is_preferred() -> None:
     first = ctx([fx("a", "doc_a", "lab_result", "HbA1c 8.2 %", date="12 April 2026")])
     second = ctx([fx("b", "doc_b", "lab_result", "HbA1c 7.1 %", date="12 April 2026")])

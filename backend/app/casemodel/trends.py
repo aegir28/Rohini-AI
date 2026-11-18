@@ -112,34 +112,111 @@ def _distance(v: float, low: float | None, high: float | None) -> float:
     return 0.0
 
 
-def describe(s: Series) -> dict[str, Any]:
+LANGS = ("en", "hi", "hinglish")
+# Every sentence the trend can say, in the three languages of the report. Numbers, units, dates and the test's own
+# name are put in unchanged. Nothing here judges the change or says what to do.
+_SAY: dict[str, dict[str, str]] = {
+    "up": {
+        "en": "{name} went up from {a} to {b}{unit} between {d1} and {d2}.",
+        "hi": "{name} {d1} से {d2} के बीच {a} से बढ़कर {b}{unit} हो गया।",
+        "hinglish": "{name} {d1} se {d2} ke beech {a} se badhkar {b}{unit} ho gaya.",
+    },
+    "down": {
+        "en": "{name} went down from {a} to {b}{unit} between {d1} and {d2}.",
+        "hi": "{name} {d1} से {d2} के बीच {a} से घटकर {b}{unit} हो गया।",
+        "hinglish": "{name} {d1} se {d2} ke beech {a} se ghatkar {b}{unit} ho gaya.",
+    },
+    "flat": {
+        "en": "{name} stayed the same, {b}{unit}, between {d1} and {d2}.",
+        "hi": "{name} {d1} से {d2} के बीच {b}{unit} पर ही रहा।",
+        "hinglish": "{name} {d1} se {d2} ke beech {b}{unit} par hi raha.",
+    },
+    "inside": {
+        "en": "It was inside the laboratory's printed range both times.",
+        "hi": "दोनों बार यह लैब की छपी सीमा के अंदर था।",
+        "hinglish": "Dono baar yeh lab ki chhapi seema ke andar tha.",
+    },
+    "now_inside": {
+        "en": "It is now inside the laboratory's printed range.",
+        "hi": "अब यह लैब की छपी सीमा के अंदर है।",
+        "hinglish": "Ab yeh lab ki chhapi seema ke andar hai.",
+    },
+    "closer": {
+        "en": "It is still outside the laboratory's printed range, but closer to it than before.",
+        "hi": "यह अब भी लैब की छपी सीमा से बाहर है, लेकिन पहले से उसके ज़्यादा पास है।",
+        "hinglish": "Yeh ab bhi lab ki chhapi seema se bahar hai, lekin pehle se uske zyada paas hai.",
+    },
+    "further": {
+        "en": "It is outside the laboratory's printed range, and further from it than before.",
+        "hi": "यह लैब की छपी सीमा से बाहर है, और पहले से ज़्यादा दूर है।",
+        "hinglish": "Yeh lab ki chhapi seema se bahar hai, aur pehle se zyada door hai.",
+    },
+    "same": {
+        "en": "It is outside the laboratory's printed range, about as far as before.",
+        "hi": "यह लैब की छपी सीमा से बाहर है, लगभग पहले जितना ही।",
+        "hinglish": "Yeh lab ki chhapi seema se bahar hai, lagbhag pehle jitna hi.",
+    },
+    "doctor": {
+        "en": "A doctor can say what this change means.",
+        "hi": "इस बदलाव का क्या मतलब है, यह डॉक्टर बता सकते हैं।",
+        "hinglish": "Is badlaav ka kya matlab hai, yeh doctor bata sakte hain.",
+    },
+}
+
+
+_MONTHS = {
+    "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "hi": ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+}
+
+
+def human_date(iso: str, lang: str = "en") -> str:
+    """ "12 May 2026" (Hindi: "12 मई 2026") from an ISO date; the text itself when it is not one."""
+    try:
+        year, month, day = (int(x) for x in iso[:10].split("-"))
+        name = _MONTHS["hi" if lang == "hi" else "en"][month - 1]
+    except (ValueError, IndexError):
+        return iso
+    return f"{day} {name} {year}"
+
+
+def _say(key: str, lang: str, **values: str) -> str:
+    return _SAY[key][lang if lang in LANGS else "en"].format(**values)
+
+
+def describe(s: Series, lang: str = "en") -> dict[str, Any]:
     first, last = s.points[0], s.points[-1]
     delta = last.value - first.value
     pct = None if first.value == 0 else round(delta / abs(first.value) * 100, 1)
     unit = f" {s.unit}" if s.unit else ""
-    move = "went up" if delta > 0 else "went down" if delta < 0 else "stayed the same"
+    move = "up" if delta > 0 else "down" if delta < 0 else "flat"
     parts = [
-        f"{s.name} {move} from {first.value:g} to {last.value:g}{unit} between {first.date} and {last.date}."
+        _say(
+            move,
+            lang,
+            name=s.name,
+            a=f"{first.value:g}",
+            b=f"{last.value:g}",
+            unit=unit,
+            d1=human_date(first.date, lang),
+            d2=human_date(last.date, lang),
+        )
     ]
     toward = None
     if s.low is not None or s.high is not None:
         d0, d1 = _distance(first.value, s.low, s.high), _distance(last.value, s.low, s.high)
         if d0 == 0 and d1 == 0:
-            parts.append("It was inside the laboratory's printed range both times.")
-            toward = "inside"
+            toward, key = "inside", "inside"
         elif d1 == 0:
-            parts.append("It is now inside the laboratory's printed range.")
-            toward = "closer"
+            toward, key = "closer", "now_inside"
         elif d1 < d0:
-            parts.append("It is still outside the laboratory's printed range, but closer to it than before.")
-            toward = "closer"
+            toward, key = "closer", "closer"
         elif d1 > d0:
-            parts.append("It is outside the laboratory's printed range, and further from it than before.")
-            toward = "further"
+            toward, key = "further", "further"
         else:
-            parts.append("It is outside the laboratory's printed range, about as far as before.")
-            toward = "same"
-    parts.append("Your doctor can tell you what this change means for you.")
+            toward, key = "same", "same"
+        parts.append(_say(key, lang))
+    parts.append(_say("doctor", lang))
     return {
         "name": s.name,
         "unit": s.unit,
@@ -153,5 +230,5 @@ def describe(s: Series) -> dict[str, Any]:
     }
 
 
-def person_trends(reports: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
-    return [describe(s) for s in collect(reports)]
+def person_trends(reports: list[tuple[str, dict[str, Any]]], lang: str = "en") -> list[dict[str, Any]]:
+    return [describe(s, lang) for s in collect(reports)]

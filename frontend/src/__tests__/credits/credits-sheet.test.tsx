@@ -62,9 +62,10 @@ describe("the reports sheet when the plans are shown for information (a website 
     expect(sheet.queryAllByRole("link")).toHaveLength(0);
     expect(sheetEl.querySelector("a[href]")).toBeNull();
     expect(sheetEl.textContent).not.toMatch(/(razorpay|upi|netbanking|checkout)|pay now|credit/i);
-    // the only buttons are Change currency, the (disabled) Free "Included", and the two ways to close the sheet
+    // the only buttons are Change currency, the (disabled) Free "Included", the partner-code link, and the
+    // two ways to close the sheet
     const names = sheet.getAllByRole("button").map((b) => b.textContent);
-    expect(names.sort()).toEqual(["Change currency", "Close", "Close", "Included"].sort());
+    expect(names.sort()).toEqual(["Change currency", "Close", "Close", "Have a partner code?", "Included"].sort());
   });
 
   it("lists what every plan includes, without the PDF line, and keeps the preparation-not-diagnosis line", async () => {

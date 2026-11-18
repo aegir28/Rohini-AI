@@ -60,6 +60,13 @@ const T = {
   moreMenu: { en: "More", hi: "और", hinglish: "Aur" },
   downloadReport: { en: "Download report (PDF)", hi: "रिपोर्ट डाउनलोड करें (PDF)", hinglish: "Report download karein (PDF)" },
   downloadFull: { en: "Download full analysis (admin)", hi: "पूरा विश्लेषण डाउनलोड करें (एडमिन)", hinglish: "Poora analysis download karein (admin)" },
+  recordsToCollect: { en: "Records worth collecting", hi: "ये काग़ज़ात इकट्ठा करना फ़ायदेमंद होगा", hinglish: "Ye kaagzaat ikattha karna faydemand hoga" },
+  recordsIntro: {
+    en: "Having these with you can help your next doctor or a second opinion.",
+    hi: "ये आपके पास होना आपके अगले डॉक्टर या दूसरी राय में मदद कर सकता है।",
+    hinglish: "Ye aapke paas hona aapke agle doctor ya doosri raay mein madad kar sakta hai.",
+  },
+  shareList: { en: "Share this list", hi: "यह सूची शेयर करें", hinglish: "Yeh list share karein" },
 } as const;
 
 export type UiKey = keyof typeof T;

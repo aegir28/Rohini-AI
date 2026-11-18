@@ -8,18 +8,22 @@ from . import (
     admin,
     aliases,
     analysis,
+    case_share,
     cases,
     chat,
+    clinic,
     credits,
     documents,
     evidence,
     health,
     me,
     orchestration,
+    partners,
     people,
     push,
     results,
     second_opinion,
+    shared,
 )
 
 api_v1 = APIRouter(prefix=API_PREFIX)
@@ -37,5 +41,9 @@ api_v1.include_router(evidence.router)
 api_v1.include_router(orchestration.router)
 api_v1.include_router(results.router)
 api_v1.include_router(second_opinion.router)
+api_v1.include_router(case_share.router)
+api_v1.include_router(shared.router)
+api_v1.include_router(partners.router)
+api_v1.include_router(clinic.router)
 api_v1.include_router(aliases.cases_router)
 api_v1.include_router(aliases.runs_router)

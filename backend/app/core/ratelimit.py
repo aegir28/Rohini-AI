@@ -35,6 +35,20 @@ RULES: tuple[Rule, ...] = (
     Rule("webhook", "POST", re.compile(rf"^{API}/payments/google-play/voided-check$"), 30, 60),
     Rule("webhook", "POST", re.compile(rf"^{API}/payments/razorpay/webhook$"), 120, 60),
     Rule("analysis", "POST", re.compile(rf"^{API}/cases/[^/]+/(analysis|runs).*$"), 10, 60),
+    # The one unauthenticated route: a doctor opening a shared case, or leaving a rating. Keyed by address
+    # (no bearer token exists here), tighter than GENERAL, even though a token's own entropy already makes
+    # guessing infeasible; this only slows down scraping and noisy logs.
+    Rule("shared", "GET", re.compile(rf"^{API}/shared/[^/]+$"), 30, 60),
+    Rule("shared", "POST", re.compile(rf"^{API}/shared/[^/]+/feedback$"), 10, 60),
+    # A partner code is short; this slows down guessing it by brute force.
+    Rule("partner_code", "POST", re.compile(rf"^{API}/partners/(check|redeem)$"), 10, 60),
+    # Nearby search has no model cost but still hits the database on every map/location change.
+    Rule("partner_nearby", "GET", re.compile(rf"^{API}/partners/nearby$"), 30, 60),
+    Rule("partner_lead", "POST", re.compile(rf"^{API}/partners/[^/]+/lead$"), 30, 60),
+    Rule("partner_report", "POST", re.compile(rf"^{API}/partners/[^/]+/report$"), 10, 60),
+    # A clinic code is short and a scan is human-speed: slow down guessing codes, and sending in bulk.
+    Rule("clinic_lookup", "GET", re.compile(rf"^{API}/clinic/lookup$"), 20, 60),
+    Rule("clinic_send", "POST", re.compile(rf"^{API}/clinic/send$"), 10, 60),
 )
 AUTH_FAILURES = Rule("auth_failure", "*", re.compile(".*"), 20, 60)  # failed sign-ins per address
 # Applied IN ADDITION to the rule above. A person (or a script) cannot make more than GENERAL calls a

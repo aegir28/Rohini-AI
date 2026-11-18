@@ -1,4 +1,7 @@
 import type { CaseReport } from "@/domain/case-report";
+import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
+import type { CodeChecked, CodeRedeemed, LeadAction, NearbyPartner, ReportReason } from "@/domain/partners";
+import type { ClinicLookup, ClinicStats, ClinicSummary, InboxItem } from "@/domain/clinic";
 import type {
   AnalysisRun,
   CaseOverview,
@@ -19,7 +22,7 @@ import type {
   NewCaseInput,
   NewPersonInput,
   PeopleList,
-  PersonTrends,
+  HealthBook,
   Person,
   PersonPatch,
   PatientReport,
@@ -229,8 +232,8 @@ export interface AdvisorApi {
   updatePerson(personId: string, patch: PersonPatch): Promise<Person>;
   /** DELETE /people/{id}: remove a family member (their earlier cases stay). */
   removePerson(personId: string): Promise<void>;
-  /** GET /people/{id}/trends: the same lab values across all of one person's reports, over time. */
-  getPersonTrends(personId: string): Promise<PersonTrends>;
+  /** GET /people/{id}/health-book: what all of one person's finished reports say, in one place, in the asked language. */
+  getHealthBook(personId: string, lang: "en" | "hi" | "hinglish"): Promise<HealthBook>;
   /** GET /cases/{id}/evidence: printed prescription lines and marks seen on the page, with the person's review of each. */
   getEvidenceReview(caseId: string): Promise<EvidenceReviewData>;
   /** POST /cases/{id}/evidence/{doc}/items/{item}/review: confirm, correct or reject one item (appended to a trail). */
@@ -292,4 +295,41 @@ export interface AdvisorApi {
    */
   submitSecondOpinion(caseId: string, file: { name: string; blob?: Blob }): Promise<SecondOpinionState>;
   getComparison(caseId: string): Promise<Comparison | null>;
+
+  /** POST /cases/{id}/share-links: a no-login link a doctor can open. The token is returned once, here. */
+  createShareLink(caseId: string, input: { runId: string; hours?: number; maxViews?: number; note?: string }): Promise<CreatedShareLink>;
+  /** GET /cases/{id}/share-links: the links made for this case (never the token again). */
+  listShareLinks(caseId: string): Promise<ShareLinkSummary[]>;
+  /** DELETE /cases/{id}/share-links/{linkId}: stops the link working at once. */
+  revokeShareLink(caseId: string, linkId: string): Promise<void>;
+  /** GET /cases/{id}/share-links/feedback: ratings doctors have left on this case's links. */
+  listShareFeedback(caseId: string): Promise<ShareLinkFeedback[]>;
+  /** GET /shared/{token}: no sign-in needed. Thrown as ApiError(404) when the link is no longer available. */
+  openSharedCase(token: string): Promise<SharedCase>;
+  /** POST /shared/{token}/feedback: a doctor's anonymous rating (at most one per link, the latest kept). */
+  submitSharedCaseFeedback(token: string, input: { rating: "accurate" | "needs_correction" | "not_useful"; note?: string }): Promise<void>;
+
+  /** POST /partners/check: what a partner code would give, without redeeming it. No offer for an invalid code (no oracle). */
+  checkPartnerCode(code: string): Promise<CodeChecked>;
+  /** POST /partners/redeem: redeem a partner code (once per account, ever). */
+  redeemPartnerCode(code: string): Promise<CodeRedeemed>;
+  /** GET /partners/nearby: tied-up hospitals, clinics, labs and doctors near a point, featured ones first. */
+  getNearbyPartners(lat: number, lng: number, radiusKm?: number): Promise<NearbyPartner[]>;
+  /** POST /partners/{id}/lead: records a tap on a partner's card (a billable lead for that partner). */
+  recordPartnerLead(partnerId: string, action: LeadAction): Promise<void>;
+  /** POST /partners/{id}/report: tell us a listing is wrong (no answer, wrong details, closed). Three accounts hide it. */
+  reportPartner(partnerId: string, reason: ReportReason): Promise<void>;
+  /** GET /clinic/me: the clinics this account belongs to (empty for almost everyone). */
+  getMyClinics(): Promise<ClinicSummary[]>;
+  /** GET /clinic/lookup: a clinic's name from the code on its QR sign; rejects if it is not taking cases. */
+  lookupClinic(code: string): Promise<ClinicLookup>;
+  /** POST /clinic/send: send one of your own finished cases to a clinic, with your consent and an optional label
+   * (a name or phone ending) so reception can find you. Rejects if the clinic is not taking cases. */
+  sendCaseToClinic(code: string, caseId: string, runId: string, label?: string): Promise<void>;
+  /** GET /clinic/{id}/stats: the clinic's own numbers for the last 30 days (members only). */
+  getClinicStats(partnerId: string): Promise<ClinicStats>;
+  /** GET /clinic/{id}/inbox: cases patients have sent to this clinic, newest first (members only). */
+  getClinicInbox(partnerId: string): Promise<InboxItem[]>;
+  /** GET /clinic/{id}/inbox/{link}: open one case a patient sent (members only). */
+  openClinicInboxCase(partnerId: string, linkId: string): Promise<SharedCase>;
 }

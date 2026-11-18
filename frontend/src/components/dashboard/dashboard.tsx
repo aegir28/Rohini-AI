@@ -8,7 +8,7 @@ import { pick, trStr } from "@/domain/case-report";
 import { cn } from "@/lib/utils";
 import { DashboardProvider, useDashboard } from "./filter";
 import { ui } from "./ui-text";
-import { NextStepsSimple, PrescriptionDetails, SimpleView, TeamFindings, TestsDetails, UrgentHelp } from "./simple-view";
+import { MissingRecords, NextStepsSimple, PrescriptionDetails, SimpleView, TeamFindings, TestsDetails, UrgentHelp } from "./simple-view";
 import { VisualCard } from "./visual";
 import { t } from "@/i18n";
 
@@ -68,6 +68,7 @@ function Body({ viewerName, checksOpen, hideQuestions }: { viewerName: string; c
         {!report.default_sections.includes("prescription") && <Notes />}
         <SimpleView />
         <NextStepsSimple />
+        <MissingRecords />
         {!hideQuestions && <Questions />}
         <UrgentHelp />
         <Checks initiallyOpen={checksOpen} />

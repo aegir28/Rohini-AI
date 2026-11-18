@@ -6,7 +6,8 @@ import type { CaseReport } from "@/domain/case-report";
 import { Button } from "@/components/ui/button";
 import { ReanalyseButton } from "@/components/report/reanalyse";
 import { t } from "@/i18n";
-import { TopQuestions } from "./top-questions";
+import { ListenButton } from "./listen-button";
+import { TopQuestions, topQuestions } from "./top-questions";
 import { buildOverview } from "./overview";
 
 /** One plain sentence: the start of "your case summary" (section 1). Nothing is shown when the report has none. */
@@ -25,7 +26,11 @@ export function ResultSummary({ report, caseId, caseReport }: { report: PatientR
     if (navigator.share) await navigator.share(data).catch(() => undefined);
     else await navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
   };
-  const overview = buildOverview(caseReport ?? null, report ? summaryText(report) : "", caseReport?.lang ?? "en");
+  const lang = caseReport?.lang ?? "en";
+  const overview = buildOverview(caseReport ?? null, report ? summaryText(report) : "", lang);
+  // What "Listen" reads: exactly what is on the screen here, the short result and then the questions for the doctor.
+  const questions = report ? topQuestions(report).map((q) => q.text) : [];
+  const spoken = [...overview, ...(questions.length ? [t("rv.topQuestions"), ...questions] : [])];
   return (
     <div className="space-y-5" data-testid="result-summary">
       {overview.length > 0 && (
@@ -43,6 +48,7 @@ export function ResultSummary({ report, caseId, caseReport }: { report: PatientR
         <Button type="button" size="lg" onClick={share} className="h-14 flex-1 rounded-2xl px-8 text-base sm:flex-none">
           <Share2 aria-hidden data-icon="inline-start" /> {t("sticky.share")}
         </Button>
+        <ListenButton lines={spoken} lang={lang} />
         <ReanalyseButton caseId={caseId} size="lg" className="h-14 rounded-2xl px-6 text-base" />
       </div>
     </div>

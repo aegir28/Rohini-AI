@@ -11,6 +11,7 @@ import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { creditsLabel, tcr } from "@/i18n/credits-text";
 import { IncludedFeatures } from "./included-features";
+import { PartnerCodeForm } from "./partner-code-form";
 import { PlanCards } from "./plan-cards";
 
 // Google Play Billing screens exist only in an app build that asks for them (NEXT_PUBLIC_GOOGLE_BILLING=1). In every other
@@ -70,6 +71,9 @@ export function CreditsSheet() {
         )}
         {googlePlay && open && <PlayPlans lang={lang} />}
         {!googlePlay && <p className="px-5 pt-2 text-base text-muted-foreground">{tcr("credits.soon.explain", {}, lang)}</p>}
+        <div className="px-5">
+          <PartnerCodeForm lang={lang} />
+        </div>
         <div className="p-5">
           <Button size="lg" className="h-12 w-full rounded-full" onClick={() => setOpen(false)}>
             {tcr("credits.close", {}, lang)}

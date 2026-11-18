@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderClosed, Package, Settings, SquarePen } from "lucide-react";
+import { BookHeart, Building2, FolderClosed, MapPin, Package, Settings, SquarePen } from "lucide-react";
 import { caseTitle } from "@/components/case/case-row";
 import { LoadingState } from "@/components/medical/states";
 import type { CaseSummary } from "@/domain/types";
 import { useCases } from "@/features/case/hooks";
+import { useMyClinics } from "@/features/clinic/hooks";
 import { openBuyCredits, useCredits } from "@/features/credits/hooks";
 import { usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
@@ -35,6 +36,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const currentCase = useCurrentCaseId();
   const cases = useCases();
   const credits = useCredits();
+  const clinics = useMyClinics();
   const people = usePeople();
   const lang = useUiLang();
   const { user } = useAuth();
@@ -122,6 +124,35 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <span className="min-w-0 truncate rounded-full bg-primary px-3 py-0.5 text-sm font-bold text-primary-foreground">{creditsLabel(balance, lang)}</span>
           )}
         </button>
+        <Link
+          href="/health-book"
+          onClick={onNavigate}
+          aria-current={pathname === "/health-book" ? "page" : undefined}
+          className={cn(item, pathname === "/health-book" && "bg-card")}
+          data-testid="health-book-link"
+        >
+          <BookHeart aria-hidden className="size-5" /> {ta("nav.healthBook", {}, lang)}
+        </Link>
+        <Link
+          href="/nearby"
+          onClick={onNavigate}
+          aria-current={pathname === "/nearby" ? "page" : undefined}
+          className={cn(item, pathname === "/nearby" && "bg-card")}
+          data-testid="nearby-link"
+        >
+          <MapPin aria-hidden className="size-5" /> {ta("nav.nearby", {}, lang)}
+        </Link>
+        {(clinics.data?.length ?? 0) > 0 && (
+          <Link
+            href="/clinic"
+            onClick={onNavigate}
+            aria-current={pathname.startsWith("/clinic") ? "page" : undefined}
+            className={cn(item, pathname.startsWith("/clinic") && "bg-card")}
+            data-testid="clinic-link"
+          >
+            <Building2 aria-hidden className="size-5" /> {ta("nav.clinic", {}, lang)}
+          </Link>
+        )}
         <Link
           href="/profile"
           onClick={onNavigate}

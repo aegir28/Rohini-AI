@@ -86,7 +86,7 @@ def test_the_words_never_judge_or_advise() -> None:
         "diagnos",
     ):
         assert banned not in text
-    assert "further from it than before" in text and "your doctor" in text
+    assert "further from it than before" in text and "a doctor can say" in text
 
 
 def test_bad_rows_are_ignored_not_fatal() -> None:
@@ -102,3 +102,28 @@ def test_bad_rows_are_ignored_not_fatal() -> None:
     }
     assert person_trends([("a", junk), ("b", {})]) == []
     assert describe.__name__ == "describe"
+
+
+def test_the_sentence_is_written_in_hindi_and_hinglish_with_the_same_numbers() -> None:
+    old = {"visuals": [board("2026-01-10", (HB, 9.1, "g/dL", 12.0, 15.0, "low"))]}
+    new = {"visuals": [board("2026-05-12", (HB, 10.4, "g/dL", 12.0, 15.0, "low"))]}
+    en = person_trends([("c2", new), ("c1", old)], "en")[0]["summary"]
+    hi = person_trends([("c2", new), ("c1", old)], "hi")[0]["summary"]
+    hl = person_trends([("c2", new), ("c1", old)], "hinglish")[0]["summary"]
+    assert hi != en and hl != en and hi != hl
+    for text in (en, hi, hl):
+        assert all(x in text for x in ("9.1", "10.4", "g/dL", "2026", HB))
+    assert "10 Jan 2026" in en and "12 May 2026" in en and "10 Jan 2026" in hl
+    assert "10 जनवरी 2026" in hi and "12 मई 2026" in hi
+    assert "बढ़कर" in hi and "badhkar" in hl
+    assert (
+        person_trends([("c2", new), ("c1", old)], "fr")[0]["summary"] == en
+    )  # an unknown language is English
+
+
+def test_dates_read_the_human_way_and_a_bad_date_is_left_alone() -> None:
+    from app.casemodel.trends import human_date
+
+    assert human_date("2026-05-12") == "12 May 2026"
+    assert human_date("2026-12-01", "hi") == "1 दिसंबर 2026"
+    assert human_date("2026-13-40") == "2026-13-40" and human_date("soon") == "soon"

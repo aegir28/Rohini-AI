@@ -253,6 +253,11 @@ export const CaseReportSchema = z
       bring_i18n: z.record(z.string(), z.array(z.string())).optional(),
     }),
     gaps: z.array(CaseItemSchema),
+    /** Records worth asking a hospital or lab for (a missing scan image, a missing prescription, a test result not
+     * yet in the records): never advice, only what to collect before the next visit. */
+    record_requests: z
+      .array(z.object({ text: Text4Schema, kind: z.enum(["result", "prescription", "images", "report"]), evidence: z.array(z.string()) }))
+      .default([]),
     questions: z.object({
       current: z.array(QuestionSchema),
       second: z.array(QuestionSchema),
@@ -279,6 +284,7 @@ export const CaseReportSchema = z
   })
   .strict();
 export type CaseReport = z.infer<typeof CaseReportSchema>;
+export type RecordRequest = CaseReport["record_requests"][number];
 
 export const DoctorLineSchema = Line;
 
