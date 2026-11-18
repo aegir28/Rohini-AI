@@ -135,7 +135,9 @@ class AppointmentService:
                 .mappings()
                 .all()
             )
-        return [ClinicAppointment(**dict(r)) for r in rows]
+        # Read only the columns this version knows (the database may carry newer ones, such as attendance).
+        known = ClinicAppointment.__dataclass_fields__.keys()
+        return [ClinicAppointment(**{k: v for k, v in dict(r).items() if k in known}) for r in rows]
 
     async def decide(
         self,
