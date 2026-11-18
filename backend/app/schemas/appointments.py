@@ -7,7 +7,7 @@ answer. Nothing here carries a patient's identity to a clinic: only a label the 
 
 from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints
+from pydantic import Field, StringConstraints, model_validator
 
 from app.schemas.clinic import UuidStr
 from app.schemas.common import Id, IsoDate, WireModel
@@ -16,6 +16,7 @@ from app.schemas.partners import Code, PartnerKind
 Slot = Literal["morning", "afternoon", "evening"]
 # "expired" is derived: a request nobody answered before its day passed.
 AppointmentStatus = Literal["requested", "confirmed", "declined", "cancelled", "expired"]
+Attendance = Literal["came", "no_show"]
 DateStr = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Phone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\+?[0-9][0-9 -]{6,19}$")]
@@ -65,6 +66,8 @@ class ClinicAppointmentItem(WireModel):
     reply: str | None = None
     # The case the patient attached, openable from the inbox; absent when they sent none.
     link_id: Id | None = None
+    # Marked by the clinic once the day has come; absent until then.
+    attendance: Attendance | None = None
     created_at: IsoDate
 
 
@@ -77,6 +80,47 @@ class DecideAppointment(WireModel):
     reply: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = (
         None
     )
+
+
+class MarkAttendance(WireModel):
+    attendance: Attendance
+
+
+class ScheduleRow(WireModel):
+    # 0 = Monday ... 6 = Sunday. Capacity 0 means closed for that part of the day.
+    weekday: Annotated[int, Field(ge=0, le=6)]
+    slot: Slot
+    capacity: Annotated[int, Field(ge=0, le=200)]
+
+
+class ClinicSchedule(WireModel):
+    rows: list[ScheduleRow] = Field(default_factory=list)
+    # False while the clinic has set nothing: it is then open every day.
+    custom: bool
+
+
+class SetSchedule(WireModel):
+    # An empty list puts the clinic back to "open every day".
+    rows: Annotated[list[ScheduleRow], Field(max_length=21)]
+
+    @model_validator(mode="after")
+    def _one_row_per_part_of_a_day(self) -> "SetSchedule":
+        seen = {(r.weekday, r.slot) for r in self.rows}
+        if len(seen) != len(self.rows):
+            raise ValueError("each day and part of the day can appear once")
+        return self
+
+
+class SlotDay(WireModel):
+    date: DateStr
+    morning: bool
+    afternoon: bool
+    evening: bool
+
+
+class OpenSlots(WireModel):
+    # Which parts of the next 14 days can still be asked for. Never how many are taken.
+    days: list[SlotDay] = Field(default_factory=list)
 
 
 class ApplyToJoin(WireModel):
@@ -161,8 +205,15 @@ __all__ = [
     "AppointmentCreated",
     "AppointmentItem",
     "AppointmentList",
+    "Attendance",
     "ClinicAppointmentItem",
     "ClinicAppointmentList",
+    "ClinicSchedule",
     "DecideAppointment",
+    "MarkAttendance",
+    "OpenSlots",
     "RequestAppointment",
+    "ScheduleRow",
+    "SetSchedule",
+    "SlotDay",
 ]

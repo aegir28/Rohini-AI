@@ -391,3 +391,156 @@ def test_the_owner_places_a_partner_on_the_map(keys: KeyPair) -> None:
             ).status_code
             == 404
         )
+
+
+# ── opening hours ───────────────────────────────────────────────────────────────────────────────
+SCHEDULE_PATH = f"/api/v1/clinic/{PARTNER}/schedule"
+
+
+def test_a_member_reads_the_schedule_and_an_empty_one_is_not_custom(keys: KeyPair) -> None:
+    rows = [
+        {"weekday": 0, "slot": "morning", "capacity": 10},
+        {"weekday": 0, "slot": "evening", "capacity": 0},
+    ]
+    fake = FakeDb(answers={"clinic_my": [_clinic_row()], "clinic_schedule_get": rows})
+    for c in client(fake, keys):
+        r = c.get(SCHEDULE_PATH, headers=auth(keys))
+        assert r.status_code == 200 and r.json()["custom"] is True and len(r.json()["rows"]) == 2
+    empty = FakeDb(answers={"clinic_my": [_clinic_row()], "clinic_schedule_get": []})
+    for c in client(empty, keys):
+        assert c.get(SCHEDULE_PATH, headers=auth(keys)).json() == {"rows": [], "custom": False}
+
+
+def test_a_member_saves_the_schedule_and_can_reset_it(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"clinic_my": [_clinic_row()], "clinic_schedule_set": [{"_scalar": True}]})
+    rows = [
+        {"weekday": 6, "slot": "morning", "capacity": 0},
+        {"weekday": 1, "slot": "evening", "capacity": 8},
+    ]
+    for c in client(fake, keys):
+        assert c.put(SCHEDULE_PATH, json={"rows": rows}, headers=auth(keys)).status_code == 204
+        assert c.put(SCHEDULE_PATH, json={"rows": []}, headers=auth(keys)).status_code == 204
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [{"weekday": 7, "slot": "morning", "capacity": 1}],
+        [{"weekday": 0, "slot": "night", "capacity": 1}],
+        [{"weekday": 0, "slot": "morning", "capacity": 201}],
+        [{"weekday": 0, "slot": "morning", "capacity": -1}],
+        [{"weekday": 0, "slot": "morning", "capacity": 1}, {"weekday": 0, "slot": "morning", "capacity": 2}],
+        [{"weekday": d % 7, "slot": "morning", "capacity": 1} for d in range(22)],
+    ],
+)
+def test_a_bad_schedule_is_refused_before_the_database(keys: KeyPair, rows: list[dict[str, Any]]) -> None:
+    fake = FakeDb(
+        answers={"clinic_my": [_clinic_row()]}
+    )  # no schedule answer: the database must not be reached
+    for c in client(fake, keys):
+        assert c.put(SCHEDULE_PATH, json={"rows": rows}, headers=auth(keys)).status_code == 422
+
+
+def test_the_database_refusing_a_schedule_is_a_422(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"clinic_my": [_clinic_row()]}, fail={"clinic_schedule_set": "schedule_invalid"})
+    for c in client(fake, keys):
+        r = c.put(SCHEDULE_PATH, json={"rows": []}, headers=auth(keys))
+        assert r.status_code == 422 and r.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_a_non_member_cannot_read_or_change_the_schedule(keys: KeyPair) -> None:
+    for c in client(FakeDb(answers={"clinic_my": []}), keys):
+        assert c.get(SCHEDULE_PATH, headers=auth(keys)).status_code == 404
+        assert c.put(SCHEDULE_PATH, json={"rows": []}, headers=auth(keys)).status_code == 404
+    for c in client(FakeDb(), keys):
+        assert c.get(SCHEDULE_PATH).status_code == 401
+        assert c.put(SCHEDULE_PATH, json={"rows": []}).status_code == 401
+
+
+# ── what a patient may pick ─────────────────────────────────────────────────────────────────────
+def _slot_rows() -> list[dict[str, Any]]:
+    today = date.fromisoformat(TOMORROW)
+    rows = []
+    for d in (today, today + timedelta(days=1)):
+        for slot, is_open in (("morning", d == today), ("afternoon", False), ("evening", True)):
+            rows.append({"day": d, "slot": slot, "is_open": is_open})
+    return rows
+
+
+def test_open_slots_are_yes_or_no_only(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"clinic_open_slots": _slot_rows()})
+    for c in client(fake, keys):
+        r = c.get("/api/v1/clinic/slots?code=CLINICA1", headers=auth(keys))
+        days = r.json()["days"]
+        assert r.status_code == 200 and len(days) == 2
+        assert days[0] == {"date": TOMORROW, "morning": True, "afternoon": False, "evening": True}
+        assert all(isinstance(v, bool) for d in days for k, v in d.items() if k != "date")
+
+
+def test_open_slots_of_a_clinic_not_taking_patients_is_not_found(keys: KeyPair) -> None:
+    for c in client(FakeDb(answers={"clinic_open_slots": []}), keys):
+        assert c.get("/api/v1/clinic/slots?code=CLINICA1", headers=auth(keys)).status_code == 404
+        assert c.get("/api/v1/clinic/slots", headers=auth(keys)).status_code == 422
+    for c in client(FakeDb(), keys):
+        assert c.get("/api/v1/clinic/slots?code=CLINICA1").status_code == 401
+
+
+def test_open_slots_is_rate_limited_like_a_clinic_lookup() -> None:
+    from app.core.ratelimit import RULES
+
+    rules = {r.bucket: r for r in RULES}
+    slots, lookup = rules["clinic_slots"], rules["clinic_lookup"]
+    assert (slots.limit, slots.window_s) == (lookup.limit, lookup.window_s) == (20, 60)
+    assert slots.method == "GET" and slots.path.match("/api/v1/clinic/slots")
+    assert not slots.path.match("/api/v1/clinic/slots/extra")
+
+
+def test_a_closed_or_full_part_of_the_day_is_a_plain_conflict(keys: KeyPair) -> None:
+    fake = FakeDb(fail={"select public.appointment_request": "appointment_slot_unavailable"})
+    for c in client(fake, keys):
+        r = c.post("/api/v1/appointments", json=_body(), headers=auth(keys))
+        assert r.status_code == 409 and r.json()["error"]["code"] == "CONFLICT"
+        assert r.json()["error"]["message"] == "That time was just taken. Pick another."
+
+
+# ── came / did not come ─────────────────────────────────────────────────────────────────────────
+def test_the_clinic_list_carries_attendance_only_when_marked(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={
+            "clinic_my": [_clinic_row()],
+            "clinic_appointments": [
+                _clinic_item_row(status="confirmed", attendance="no_show"),
+                _clinic_item_row(status="confirmed", attendance=None),
+            ],
+        }
+    )
+    for c in client(fake, keys):
+        items = c.get(f"/api/v1/clinic/{PARTNER}/appointments", headers=auth(keys)).json()["items"]
+        assert items[0]["attendance"] == "no_show" and "attendance" not in items[1]
+
+
+def test_mark_attendance(keys: KeyPair) -> None:
+    path = f"/api/v1/clinic/{PARTNER}/appointments/{REQ}/attendance"
+    ok = FakeDb(answers={"clinic_my": [_clinic_row()], "clinic_appointment_attendance": [{"_scalar": True}]})
+    for c in client(ok, keys):
+        assert c.post(path, json={"attendance": "came"}, headers=auth(keys)).status_code == 204
+        assert c.post(path, json={"attendance": "no_show"}, headers=auth(keys)).status_code == 204
+        assert c.post(path, json={"attendance": "late"}, headers=auth(keys)).status_code == 422
+    refused = FakeDb(
+        answers={"clinic_my": [_clinic_row()], "clinic_appointment_attendance": [{"_scalar": False}]}
+    )
+    for c in client(refused, keys):
+        assert c.post(path, json={"attendance": "came"}, headers=auth(keys)).status_code == 404
+    for c in client(FakeDb(answers={"clinic_my": []}), keys):
+        assert c.post(path, json={"attendance": "came"}, headers=auth(keys)).status_code == 404
+    for c in client(FakeDb(), keys):
+        assert c.post(path, json={"attendance": "came"}).status_code == 401
+
+
+def test_the_database_refusing_an_attendance_is_a_422(keys: KeyPair) -> None:
+    path = f"/api/v1/clinic/{PARTNER}/appointments/{REQ}/attendance"
+    fake = FakeDb(
+        answers={"clinic_my": [_clinic_row()]}, fail={"clinic_appointment_attendance": "attendance_invalid"}
+    )
+    for c in client(fake, keys):
+        assert c.post(path, json={"attendance": "came"}, headers=auth(keys)).status_code == 422

@@ -6,6 +6,7 @@ return nothing, never an error, to anyone else. The only system-role calls are t
 notify, and
 a push notice is a courtesy that never fails the request (the answer is already saved)."""
 
+import json
 import logging
 import uuid
 from dataclasses import dataclass
@@ -48,6 +49,7 @@ class ClinicAppointment:
     reply_note: str | None
     link_id: uuid.UUID | None
     created_at: datetime
+    attendance: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +71,12 @@ def _db_error(exc: DBAPIError) -> AppError | None:
         )
     if "appointment_invalid_slot" in message:
         return AppError(ErrorCode.VALIDATION_ERROR, "Pick morning, afternoon or evening.", status_code=422)
+    if "appointment_slot_unavailable" in message:
+        return AppError(ErrorCode.CONFLICT, "That time was just taken. Pick another.", status_code=409)
+    if "schedule_invalid" in message:
+        return AppError(ErrorCode.VALIDATION_ERROR, "Those opening hours are not valid.", status_code=422)
+    if "attendance_invalid" in message:
+        return AppError(ErrorCode.VALIDATION_ERROR, "Choose came or did not come.", status_code=422)
     if "appointment_too_many" in message:
         return AppError(
             ErrorCode.CONFLICT, "You already have five requests waiting for an answer.", status_code=409
@@ -156,6 +164,68 @@ class AppointmentService:
         if done:
             await self._notify_patient(appointment_id)
         return done
+
+    async def attendance(
+        self, user: CurrentUser, partner_id: uuid.UUID, appointment_id: uuid.UUID, attendance: str
+    ) -> bool:
+        """Mark a confirmed appointment whose day has come. False: not yours, not confirmed, or too early."""
+        try:
+            async with self._db.user_session(user) as conn:
+                result = await conn.execute(
+                    text("select public.clinic_appointment_attendance(:p, :i, :a)"),
+                    {"p": partner_id, "i": appointment_id, "a": attendance},
+                )
+                return bool(result.scalar_one())
+        except DBAPIError as exc:
+            mapped = _db_error(exc)
+            if mapped is not None:
+                raise mapped from None
+            raise
+
+    # ── the clinic's opening hours ──────────────────────────────────────────────────────────────
+    async def schedule(self, user: CurrentUser, partner_id: uuid.UUID) -> list[tuple[int, str, int]]:
+        async with self._db.user_session(user) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text("select weekday, slot, capacity from public.clinic_schedule_get(:p)"),
+                        {"p": partner_id},
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        return [(int(r["weekday"]), str(r["slot"]), int(r["capacity"])) for r in rows]
+
+    async def set_schedule(
+        self, user: CurrentUser, partner_id: uuid.UUID, rows: list[dict[str, Any]]
+    ) -> bool:
+        try:
+            async with self._db.user_session(user) as conn:
+                result = await conn.execute(
+                    text("select public.clinic_schedule_set(:p, cast(:r as jsonb))"),
+                    {"p": partner_id, "r": json.dumps(rows)},
+                )
+                return bool(result.scalar_one())
+        except DBAPIError as exc:
+            mapped = _db_error(exc)
+            if mapped is not None:
+                raise mapped from None
+            raise
+
+    async def open_slots(self, user: CurrentUser, code: str) -> list[tuple[date, str, bool]]:
+        """What a patient may pick here. Empty: the clinic is not taking patients (never says why)."""
+        async with self._db.user_session(user) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text("select day, slot, is_open from public.clinic_open_slots(:c)"), {"c": code}
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        return [(r["day"], str(r["slot"]), bool(r["is_open"])) for r in rows]
 
     # ── applying to register a clinic ───────────────────────────────────────────────────────────
     async def apply(
