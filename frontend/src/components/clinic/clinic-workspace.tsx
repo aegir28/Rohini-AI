@@ -9,6 +9,7 @@ import { EmptyState, LoadingState } from "@/components/medical/states";
 import type { ClinicSummary } from "@/domain/clinic";
 import { useClinicInbox, useClinicStats, useMyClinics } from "@/features/clinic/hooks";
 import { useUiLang } from "@/features/family/language";
+import { clinicInstallLink } from "@/lib/links";
 import { tcl } from "@/i18n/clinic-text";
 import { cn } from "@/lib/utils";
 
@@ -81,8 +82,8 @@ function Stats({ partnerId, lang }: { partnerId: string; lang: Lang }) {
 /** The link a patient opens to send this clinic their case: shared on WhatsApp, or kept at reception. */
 function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
   const [copied, setCopied] = useState(false);
-  const link = `${typeof window === "undefined" ? "" : window.location.origin}/send/${clinic.code}`;
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(tcl("clinic.whatsappText", { clinic: clinic.label, link }, lang))}`;
+  const link = clinicInstallLink(clinic.code);
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(tcl("clinic.whatsappText", { clinic: clinic.label, link, code: clinic.code }, lang))}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -96,7 +97,11 @@ function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
     <section className="surface space-y-3 p-5" data-testid="clinic-share">
       <h2 className="font-heading text-lg text-ink">{tcl("clinic.shareTitle", {}, lang)}</h2>
       <p className="text-sm text-muted-foreground">{tcl("clinic.shareBody", {}, lang)}</p>
-      <p className="break-all rounded-lg bg-secondary px-3 py-2 font-mono text-sm" data-testid="clinic-link">
+      <p className="rounded-lg bg-secondary px-3 py-2" data-testid="clinic-code">
+        <span className="text-sm text-muted-foreground">{tcl("clinic.codeLabel", {}, lang)}: </span>
+        <span className="font-mono text-lg font-bold tracking-widest">{clinic.code}</span>
+      </p>
+      <p className="break-all text-xs text-muted-foreground" data-testid="clinic-link">
         {link}
       </p>
       <div className="flex flex-wrap items-center gap-4">
@@ -118,7 +123,7 @@ function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
         </a>
         <Button
           variant="outline"
-          onClick={() => printClinicSign({ clinic: clinic.label, line: tcl("clinic.signLine", { clinic: clinic.label }, lang), link })}
+          onClick={() => printClinicSign({ clinic: clinic.label, line: tcl("clinic.signLine", { clinic: clinic.label, code: clinic.code }, lang), link, code: clinic.code })}
         >
           <Printer aria-hidden className="size-4" /> {tcl("clinic.print", {}, lang)}
         </Button>

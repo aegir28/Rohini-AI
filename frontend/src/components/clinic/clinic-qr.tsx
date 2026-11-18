@@ -33,7 +33,7 @@ const escapeHtml = (s: string) =>
 
 /** Opens a plain, print-ready sign (the clinic's name, the QR code, and the link in writing) in its own window, so
  * the app's own screen never has to be laid out for paper. */
-export function printClinicSign(input: { clinic: string; line: string; link: string }): void {
+export function printClinicSign(input: { clinic: string; line: string; link: string; code: string }): void {
   let symbol: { path: string; size: number };
   try {
     symbol = qrSvgPath(qrModules(input.link));
@@ -46,8 +46,8 @@ export function printClinicSign(input: { clinic: string; line: string; link: str
   w.document.write(
     `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(input.clinic)}</title><style>
       body{font-family:system-ui,sans-serif;text-align:center;margin:48px 24px;color:#0e2523}
-      h1{font-size:34px;margin:0 0 8px}p{font-size:22px;margin:8px 0}.link{font-size:16px;word-break:break-all;color:#444;margin-top:20px}
-    </style></head><body><h1>${escapeHtml(input.clinic)}</h1><p>${escapeHtml(input.line)}</p>${svg}<p class="link">${escapeHtml(input.link)}</p></body></html>`,
+      h1{font-size:34px;margin:0 0 8px}p{font-size:22px;margin:8px 0}.code{font-family:monospace;font-size:44px;font-weight:700;letter-spacing:8px;margin-top:20px}
+    </style></head><body><h1>${escapeHtml(input.clinic)}</h1><p>${escapeHtml(input.line)}</p>${svg}<p class="code">${escapeHtml(input.code)}</p></body></html>`,
   );
   w.document.close();
   w.focus();

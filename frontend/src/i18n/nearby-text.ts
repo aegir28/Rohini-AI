@@ -34,6 +34,11 @@ export const NEARBY: Record<string, Entry> = {
   "nearby.call": { en: "Call", hi: "कॉल करें", hinglish: "Call karein" },
   "nearby.directions": { en: "Directions", hi: "रास्ता दिखाएँ", hinglish: "Raasta dikhayein" },
   "nearby.book": { en: "Book", hi: "बुक करें", hinglish: "Book karein" },
+  "nearby.haveCode": {
+    en: "Have a clinic code? Send your case to your clinic",
+    hi: "क्लीनिक कोड है? अपने क्लीनिक को अपना केस भेजें",
+    hinglish: "Clinic code hai? Apne clinic ko apna case bhejein",
+  },
   "nearby.report": { en: "Report a problem", hi: "समस्या बताएँ", hinglish: "Problem batayein" },
   "nearby.reportAsk": { en: "What went wrong?", hi: "क्या गड़बड़ हुई?", hinglish: "Kya gadbad hui?" },
   "nearby.reason.no_answer": { en: "Nobody answered", hi: "किसी ने फ़ोन नहीं उठाया", hinglish: "Kisi ne phone nahin uthaya" },

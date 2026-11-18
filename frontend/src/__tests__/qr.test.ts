@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { clinicInstallLink } from "@/lib/links";
 import { formatBits, qrModules, qrSvgPath, reedSolomonRemainder, versionBits } from "@/lib/qr";
 
 /**
@@ -157,6 +158,7 @@ describe("the finished symbol", () => {
     "A",
     "https://rohini.example/send/CLINICA1",
     "https://app.rohiniai.example.com/send/NARAYANABGLR?utm_source=reception_qr",
+    clinicInstallLink("NARAYANABGLR"), // the real thing: the Google Play address the sign carries
     "x".repeat(84), // fills version 5
     "https://rohini.example/send/" + "Z".repeat(100), // version 7 or 8: version info + three alignment rows
     "ro".repeat(106) + "q", // 213 bytes: the largest this encoder takes (version 10)

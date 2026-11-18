@@ -1,5 +1,6 @@
 "use client";
 
+import { shareOrigin } from "@/lib/links";
 import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -109,7 +110,12 @@ export function DoctorLinkPanel({ caseId, runId }: { caseId: string; runId: stri
     setCreating(true);
     try {
       const result = await api.createShareLink(caseId, { runId, note: note.trim() || undefined });
-      const url = `${window.location.origin}/shared/${result.token}`;
+      const origin = shareOrigin();
+      if (!origin) {
+        setProblem(t("dl.failed"));
+        return;
+      }
+      const url = `${origin}/shared/${result.token}`;
       setCreated({ token: result.token, url });
       setNote("");
       links.reload();

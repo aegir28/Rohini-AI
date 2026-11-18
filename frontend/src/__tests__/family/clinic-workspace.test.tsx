@@ -69,20 +69,18 @@ describe("ClinicWorkspace", () => {
     expect(await screen.findByText(/Plan cancelled/)).toBeTruthy();
   });
 
-  it("gives the patient link in full, with a WhatsApp share", async () => {
+  it("points patients at Google Play (there is no website), with the clinic's code beside it", async () => {
     render(<ClinicWorkspace />);
-    const link = await screen.findByTestId("clinic-link");
-    expect(link.textContent).toMatch(/\/send\/CLINICA1$/);
+    expect((await screen.findByTestId("clinic-code")).textContent).toContain("CLINICA1");
+    const link = screen.getByTestId("clinic-link").textContent ?? "";
+    expect(link).toBe("https://play.google.com/store/apps/details?id=ai.rohini.app&referrer=clinic%3DCLINICA1");
+    expect(link).not.toContain("localhost"); // inside the app the page's own address is the phone's: a dead link
     const wa = screen.getByRole("link", { name: /Share on WhatsApp/ });
+    const text = decodeURIComponent(wa.getAttribute("href") ?? "");
     expect(wa.getAttribute("href")).toContain("https://wa.me/?text=");
-    expect(decodeURIComponent(wa.getAttribute("href") ?? "")).toContain("City Clinic");
-  });
-
-  it("draws a QR code for the link, tells the clinic to test-scan it, and offers a print sign", async () => {
-    render(<ClinicWorkspace />);
-    expect(await screen.findByTestId("clinic-qr")).toBeTruthy();
-    expect(screen.getByText(/scan it once with your own phone camera/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Print sign/ })).toBeTruthy();
+    expect(text).toContain("play.google.com");
+    expect(text).toContain("CLINICA1"); // the code to type once the app is installed
+    expect(text).toContain("City Clinic");
   });
 
   it("lists the cases patients sent, newest first, marking the unopened ones new", async () => {

@@ -23,6 +23,7 @@ import { useCaseReport, useDocuments, useReport, useReportVersions, useRunCaseRe
 import { cn } from "@/lib/utils";
 import { t } from "@/i18n";
 import { caseHref } from "@/lib/case-routes";
+import { useCanShareLink } from "@/lib/use-share-origin";
 import { useCaseId } from "@/lib/case-routes";
 
 /**
@@ -34,6 +35,7 @@ import { useCaseId } from "@/lib/case-routes";
  */
 export default function ReportPage() {
   const caseId = useCaseId();
+  const canShareLink = useCanShareLink();
   const { user } = useAuth();
   const [pickedRun, setPickedRun] = useState<string | null>(null);
   // Printing opens the full report so the printed page always has everything.
@@ -80,11 +82,13 @@ export default function ReportPage() {
           </Link>
         </section>
 
-        <section id="doctor-link" aria-labelledby="doctor-link-heading" className="no-print scroll-mt-28 space-y-3 border-t pt-8">
-          <h2 id="doctor-link-heading" className="font-heading text-xl text-ink">{t("dl.title")}</h2>
-          <p className="text-muted-foreground">{t("dl.body")}</p>
-          <DoctorLinkPanel caseId={caseId} runId={currentRunId} />
-        </section>
+        {canShareLink && (
+          <section id="doctor-link" aria-labelledby="doctor-link-heading" className="no-print scroll-mt-28 space-y-3 border-t pt-8">
+            <h2 id="doctor-link-heading" className="font-heading text-xl text-ink">{t("dl.title")}</h2>
+            <p className="text-muted-foreground">{t("dl.body")}</p>
+            <DoctorLinkPanel caseId={caseId} runId={currentRunId} />
+          </section>
+        )}
 
         <section id="analysis" aria-labelledby="analysis-heading" className="scroll-mt-28 border-t pt-8">
           <details open={printing}>

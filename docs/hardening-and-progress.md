@@ -188,7 +188,18 @@ A clinic that pays for the tool needs somewhere to use it, and a patient needs a
   a patient's send is idempotent and an unknown code is `false`, not an error; an outsider sees nothing; a member's
   inbox, open and stats; a cancelled or expired partner stops accepting; the rollback script and a clean re-apply),
   plus 21 API tests and 20 frontend tests, a live browser walk-through of send, inbox and open, and the full suites.
-* **QR code and print sign.** The clinic's patient link is also drawn as a QR code, with a "Print sign" button.
+* **There is no website, only the Android app.** So the clinic link is NOT a web page: it is the app's Google Play
+  address (`https://play.google.com/store/apps/details?id=ai.rohini.app&referrer=clinic=CODE`), shown beside the clinic's
+  short code. A patient scans the QR (or taps the WhatsApp link), installs the app, opens "Send to a clinic"
+  (`/send`, linked from the nearby-care screen) and types the code. The Play address works for the public only once
+  the app is published; during closed testing only opted-in testers can open it. Reading the clinic code from the
+  Play install referrer on first launch (so a new install skips typing) is not built: it needs a small native
+  Android plugin that cannot be built or tested here.
+* **The doctor share link needed a web page too.** It built its address from the page's own origin, which inside the
+  app is the phone's `https://localhost`, so every link it produced was dead. The section is now hidden inside the
+  app. It returns by setting `NEXT_PUBLIC_PUBLIC_WEB_ORIGIN` to a real https origin that serves the `/shared/{token}`
+  page (a small hosted page is the one thing a doctor with no app can open).
+* **QR code and print sign.** The clinic's Play link is drawn as a QR code, with a "Print sign" button.
   The encoder (`src/lib/qr.ts`, about 300 lines, no new dependency) was written in-house because installing a
   package was declined. It is tested against the standard's published Reed-Solomon, format and version values and
   against an independent decoder across versions 1 to 10, but there is no scanner on the build machine, so the screen

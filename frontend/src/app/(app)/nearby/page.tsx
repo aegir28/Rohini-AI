@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { NearbyCare } from "@/components/nearby/nearby-care";
 import { PageHeader } from "@/components/layout/page-header";
 import { useUiLang } from "@/features/family/language";
@@ -13,6 +14,11 @@ export default function NearbyPage() {
     <>
       <PageHeader title={tn("nearby.title", {}, lang)} description={tn("nearby.intro", {}, lang)} />
       <NearbyCare />
+      <p className="mt-6 text-sm">
+        <Link href="/send" className="font-medium text-primary hover:underline" data-testid="have-clinic-code">
+          {tn("nearby.haveCode", {}, lang)}
+        </Link>
+      </p>
     </>
   );
 }
