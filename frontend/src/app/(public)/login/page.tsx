@@ -12,6 +12,7 @@ import { GoogleSignInButton } from "@/features/auth/google-sign-in";
 import { PasswordSignInForm } from "@/features/auth/password-sign-in";
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
+import { tap } from "@/i18n/appointments-text";
 
 /** Welcome to Rohini AI: Google first, email as the second choice, the Terms and Privacy links under the buttons. */
 export default function LoginPage() {
@@ -48,6 +49,7 @@ export default function LoginPage() {
             </>
           )}
         </div>
+        <p className="text-sm text-muted-foreground" data-testid="clinic-hint">{tap("apply.loginHint", {}, lang)}</p>
         <p className="text-sm text-muted-foreground" data-testid="legal-line">
           {terms.map((part, i) =>
             part.startsWith("t") && i > 0 ? (

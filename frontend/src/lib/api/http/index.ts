@@ -52,6 +52,7 @@ import {
   encodeSubmitFeedbackInput,
 } from "./case-share";
 import { decodeCodeChecked, decodeCodeRedeemed, decodeNearbyPartner } from "./partners";
+import { CreatedWireSchema, decodeAppointments, decodeApplication, decodeClinicAppointments } from "./appointments";
 import { decodeClinicList, decodeClinicLookup, decodeClinicStats, decodeInbox } from "./clinic";
 import { t } from "@/i18n";
 
@@ -141,6 +142,13 @@ export const ADVISOR_API_METHODS = [
   "getClinicStats",
   "getClinicInbox",
   "openClinicInboxCase",
+  "requestAppointment",
+  "getMyAppointments",
+  "cancelAppointment",
+  "getClinicAppointments",
+  "decideClinicAppointment",
+  "applyToRegisterClinic",
+  "getMyClinicApplication",
 ] as const satisfies readonly (keyof AdvisorApi)[];
 
 /**
@@ -478,6 +486,37 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async openClinicInboxCase(partnerId, linkId) {
       return decodeSharedCase(await client.request("GET", `/clinic/${enc(partnerId)}/inbox/${enc(linkId)}`));
+    },
+    async requestAppointment(input) {
+      const body: Record<string, unknown> = { code: input.code, date: input.date, slot: input.slot, consent: true };
+      if (input.label && input.label.trim()) body.label = input.label.trim();
+      if (input.caseId && input.runId) {
+        body.case_id = input.caseId;
+        body.run_id = input.runId;
+      }
+      return CreatedWireSchema.parse(await client.request("POST", "/appointments", { body })).id;
+    },
+    async getMyAppointments() {
+      return decodeAppointments(await client.request("GET", "/appointments"));
+    },
+    async cancelAppointment(id) {
+      await client.request("POST", `/appointments/${enc(id)}/cancel`);
+    },
+    async getClinicAppointments(partnerId) {
+      return decodeClinicAppointments(await client.request("GET", `/clinic/${enc(partnerId)}/appointments`));
+    },
+    async decideClinicAppointment(partnerId, id, status, reply) {
+      const body: Record<string, unknown> = { status };
+      if (reply && reply.trim()) body.reply = reply.trim();
+      await client.request("POST", `/clinic/${enc(partnerId)}/appointments/${enc(id)}/decision`, { body });
+    },
+    async applyToRegisterClinic(input) {
+      const body: Record<string, unknown> = { label: input.label, kind: input.kind, city: input.city, phone: input.phone };
+      if (input.registrationNo && input.registrationNo.trim()) body.registration_no = input.registrationNo.trim();
+      return CreatedWireSchema.parse(await client.request("POST", "/clinic/apply", { body })).id;
+    },
+    async getMyClinicApplication() {
+      return decodeApplication(await client.request("GET", "/clinic/application"));
     },
     async checkPartnerCode(code) {
       return decodeCodeChecked(await client.request("POST", "/partners/check", { body: { code } }));

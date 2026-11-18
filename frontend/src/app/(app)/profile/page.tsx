@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { BookHeart, Building2, ChevronRight, Gauge, Globe, KeyRound, LockKeyhole, LogOut, Palette, ShieldAlert, Sparkles, Trash2, Type, Users, Volume2, Bell, Database, FileText, IdCard } from "lucide-react";
+import { BookHeart, Building2, CalendarCheck, ChevronRight, Gauge, Globe, KeyRound, LockKeyhole, LogOut, Palette, ShieldAlert, Sparkles, Trash2, Type, Users, Volume2, Bell, Database, FileText, IdCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -34,6 +34,7 @@ import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/p
 import { readDefaultLanguage, REPORT_LANGUAGES, saveDefaultLanguage } from "@/features/settings/report-language";
 import { PUBLIC_PAGES } from "@/content/public-pages";
 import { ta } from "@/i18n/app-text";
+import { tap } from "@/i18n/appointments-text";
 import { creditsLabel } from "@/i18n/credits-text";
 import { detailsLine } from "@/lib/profile/details";
 import { cn } from "@/lib/utils";
@@ -191,6 +192,10 @@ export default function ProfilePage() {
 
       <SettingsCard label={ta("set.family", {}, lang)} testId="settings-people">
         {(clinics.data?.length ?? 0) > 0 && <SettingsRow icon={Building2} label={ta("set.clinic", {}, lang)} href="/clinic" testId="clinic-row" />}
+        <SettingsRow icon={CalendarCheck} label={tap("appt.mineTitle", {}, lang)} href="/appointments" testId="appointments-row" />
+        {clinics.status !== "loading" && (clinics.data?.length ?? 0) === 0 && (
+          <SettingsRow icon={Building2} label={tap("apply.row", {}, lang)} href="/clinic/apply" testId="apply-row" />
+        )}
         <SettingsRow icon={BookHeart} label={ta("set.healthBook", {}, lang)} href="/health-book" />
         <SettingsRow icon={Users} label={ta("set.family", {}, lang)} value={others.length ? others.join(", ") : undefined} onClick={() => setPanel("family")} />
       </SettingsCard>

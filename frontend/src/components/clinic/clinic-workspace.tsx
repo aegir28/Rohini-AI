@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Building2, Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ClinicAppointments } from "@/components/appointments/clinic-appointments";
 import { ClinicQr, printClinicSign } from "@/components/clinic/clinic-qr";
 import { EmptyState, LoadingState } from "@/components/medical/states";
 import type { ClinicSummary } from "@/domain/clinic";
@@ -195,6 +196,7 @@ export function ClinicWorkspace() {
           </div>
           <Stats partnerId={clinic.id} lang={lang} />
           <ShareCard clinic={clinic} lang={lang} />
+          <ClinicAppointments partnerId={clinic.id} />
           <InboxList clinic={clinic} lang={lang} />
         </div>
       ))}

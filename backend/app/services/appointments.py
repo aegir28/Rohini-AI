@@ -1,0 +1,227 @@
+"""Appointment requests and applications to register a clinic. Everything a patient or a clinic member does
+runs as
+themselves on the normal RLS path (migration 20261122000001): the database functions check ownership and
+membership and
+return nothing, never an error, to anyone else. The only system-role calls are the lookups that say whom to
+notify, and
+a push notice is a courtesy that never fails the request (the answer is already saved)."""
+
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+from app.auth.dependencies import CurrentUser
+from app.core.errors import AppError
+from app.db.database import Database, SystemOperation
+from app.push.service import ANSWER_BODY, REQUEST_BODY, PushService
+from app.schemas.errors import ErrorCode
+from app.services.case_share import not_ready
+
+logger = logging.getLogger("advisorai.appointments")
+
+
+@dataclass(frozen=True, slots=True)
+class MyAppointment:
+    id: uuid.UUID
+    clinic_label: str
+    clinic_phone: str | None
+    preferred_date: date
+    slot: str
+    status: str
+    reply_note: str | None
+    created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class ClinicAppointment:
+    id: uuid.UUID
+    preferred_date: date
+    slot: str
+    patient_label: str | None
+    is_new_patient: bool
+    status: str
+    reply_note: str | None
+    link_id: uuid.UUID | None
+    created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class Application:
+    id: uuid.UUID
+    label: str
+    status: str
+    created_at: datetime
+
+
+def _db_error(exc: DBAPIError) -> AppError | None:
+    """The database's own refusals, as plain answers."""
+    message = str(getattr(exc, "orig", exc))
+    if "run_not_shareable" in message:
+        return not_ready()
+    if "appointment_invalid_date" in message:
+        return AppError(
+            ErrorCode.VALIDATION_ERROR, "Pick a day from today to 30 days ahead.", status_code=422
+        )
+    if "appointment_invalid_slot" in message:
+        return AppError(ErrorCode.VALIDATION_ERROR, "Pick morning, afternoon or evening.", status_code=422)
+    if "appointment_too_many" in message:
+        return AppError(
+            ErrorCode.CONFLICT, "You already have five requests waiting for an answer.", status_code=409
+        )
+    if "application_already_pending" in message:
+        return AppError(
+            ErrorCode.CONFLICT,
+            "Your application is already with us and waiting to be checked.",
+            status_code=409,
+        )
+    return None
+
+
+class AppointmentService:
+    def __init__(self, database: Database, push: PushService | None = None) -> None:
+        self._db = database
+        self._push = push
+
+    # ── the patient ─────────────────────────────────────────────────────────────────────────────
+    async def request(
+        self,
+        user: CurrentUser,
+        *,
+        code: str,
+        day: date,
+        slot: str,
+        label: str | None,
+        case_id: uuid.UUID | None,
+        run_id: uuid.UUID | None,
+    ) -> uuid.UUID | None:
+        """The new request's id, or None when the clinic is not taking patients (never says why)."""
+        try:
+            async with self._db.user_session(user) as conn:
+                result = await conn.execute(
+                    text("select public.appointment_request(:c, :d, :s, :l, true, :k, :r)"),
+                    {"c": code, "d": day, "s": slot, "l": label, "k": case_id, "r": run_id},
+                )
+                new_id = result.scalar_one()
+        except DBAPIError as exc:
+            mapped = _db_error(exc)
+            if mapped is not None:
+                raise mapped from None
+            raise
+        if new_id is None:
+            return None
+        await self._notify_clinic(new_id)
+        return new_id if isinstance(new_id, uuid.UUID) else uuid.UUID(str(new_id))
+
+    async def mine(self, user: CurrentUser) -> list[MyAppointment]:
+        async with self._db.user_session(user) as conn:
+            rows = (await conn.execute(text("select * from public.appointment_my()"))).mappings().all()
+        return [MyAppointment(**dict(r)) for r in rows]
+
+    async def cancel(self, user: CurrentUser, appointment_id: uuid.UUID) -> bool:
+        async with self._db.user_session(user) as conn:
+            result = await conn.execute(text("select public.appointment_cancel(:i)"), {"i": appointment_id})
+            return bool(result.scalar_one())
+
+    # ── the clinic ──────────────────────────────────────────────────────────────────────────────
+    async def for_clinic(self, user: CurrentUser, partner_id: uuid.UUID) -> list[ClinicAppointment]:
+        async with self._db.user_session(user) as conn:
+            rows = (
+                (await conn.execute(text("select * from public.clinic_appointments(:p)"), {"p": partner_id}))
+                .mappings()
+                .all()
+            )
+        return [ClinicAppointment(**dict(r)) for r in rows]
+
+    async def decide(
+        self,
+        user: CurrentUser,
+        partner_id: uuid.UUID,
+        appointment_id: uuid.UUID,
+        status: str,
+        reply: str | None,
+    ) -> bool:
+        async with self._db.user_session(user) as conn:
+            result = await conn.execute(
+                text("select public.clinic_appointment_decide(:p, :i, :s, :r)"),
+                {"p": partner_id, "i": appointment_id, "s": status, "r": reply},
+            )
+            done = bool(result.scalar_one())
+        if done:
+            await self._notify_patient(appointment_id)
+        return done
+
+    # ── applying to register a clinic ───────────────────────────────────────────────────────────
+    async def apply(
+        self, user: CurrentUser, *, label: str, kind: str, city: str, phone: str, registration_no: str | None
+    ) -> uuid.UUID:
+        try:
+            async with self._db.user_session(user) as conn:
+                result = await conn.execute(
+                    text("select public.clinic_apply(:l, :k, :c, :p, :r)"),
+                    {"l": label, "k": kind, "c": city, "p": phone, "r": registration_no},
+                )
+                new_id = result.scalar_one()
+        except DBAPIError as exc:
+            mapped = _db_error(exc)
+            if mapped is not None:
+                raise mapped from None
+            raise
+        return new_id if isinstance(new_id, uuid.UUID) else uuid.UUID(str(new_id))
+
+    async def application(self, user: CurrentUser) -> Application | None:
+        async with self._db.user_session(user) as conn:
+            row = (await conn.execute(text("select * from public.clinic_apply_status()"))).mappings().first()
+        return None if row is None else Application(**dict(row))
+
+    # ── notices (a courtesy: the request or answer is already saved) ────────────────────────────
+    async def _notify_clinic(self, request_id: Any) -> None:
+        if self._push is None:
+            return
+        try:
+            async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+                info = (
+                    (
+                        await conn.execute(
+                            text("select * from public.appointment_notify_info(:i)"), {"i": request_id}
+                        )
+                    )
+                    .mappings()
+                    .first()
+                )
+                if info is None:
+                    return
+                members = (
+                    await conn.execute(
+                        text("select user_id from public.partner_member_ids(:p)"), {"p": info["partner_id"]}
+                    )
+                ).all()
+            for (member,) in members:
+                await self._push.notify_owner(member, REQUEST_BODY, {"kind": "appointment_request"})
+        except Exception:  # a notice must never fail the request
+            logger.warning("appointment_request_notice_failed", exc_info=True)
+
+    async def _notify_patient(self, request_id: uuid.UUID) -> None:
+        if self._push is None:
+            return
+        try:
+            async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+                info = (
+                    (
+                        await conn.execute(
+                            text("select * from public.appointment_notify_info(:i)"), {"i": request_id}
+                        )
+                    )
+                    .mappings()
+                    .first()
+                )
+            if info is not None:
+                await self._push.notify_owner(
+                    info["patient_user_id"], ANSWER_BODY, {"kind": "appointment_answer"}
+                )
+        except Exception:
+            logger.warning("appointment_answer_notice_failed", exc_info=True)

@@ -11,6 +11,7 @@ from app.db.database import Database
 from app.push.service import PushService
 from app.schemas.errors import ErrorCode
 from app.services.account import AccountService
+from app.services.appointments import AppointmentService
 from app.services.case_share import CaseShareService
 from app.services.cases import CaseService
 from app.services.clinic import ClinicService
@@ -65,6 +66,10 @@ def get_partner_service(request: Request) -> PartnerService:
     return cast(PartnerService, _service(request.app.state.partners))
 
 
+def get_appointment_service(request: Request) -> AppointmentService:
+    return cast(AppointmentService, _service(request.app.state.appointments))
+
+
 def get_clinic_service(request: Request) -> ClinicService:
     return cast(ClinicService, _service(request.app.state.clinic))
 
@@ -86,3 +91,4 @@ PushServiceDep = Annotated[PushService, Depends(get_push_service)]
 CaseShareServiceDep = Annotated[CaseShareService, Depends(get_case_share_service)]
 PartnerServiceDep = Annotated[PartnerService, Depends(get_partner_service)]
 ClinicServiceDep = Annotated[ClinicService, Depends(get_clinic_service)]
+AppointmentServiceDep = Annotated[AppointmentService, Depends(get_appointment_service)]

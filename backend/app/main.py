@@ -55,6 +55,7 @@ from app.metrics.admin import PostgresMetricsReader
 from app.openapi import DESCRIPTION, install_openapi
 from app.schemas import ErrorEnvelope
 from app.services.account import AccountService
+from app.services.appointments import AppointmentService
 from app.services.case_share import CaseShareService
 from app.services.cases import CaseService
 from app.services.clinic import ClinicService
@@ -149,6 +150,7 @@ def create_app(
     case_share = CaseShareService(database) if database is not None else None
     partners = PartnerService(database) if database is not None else None
     clinic = ClinicService(database) if database is not None else None
+    appointments = AppointmentService(database, push) if database is not None else None
 
     definitions = DefinitionRegistry.from_directory(settings.workflows_dir)
     ai_gateway = build_gateway(
@@ -409,6 +411,7 @@ def create_app(
     app.state.case_share = case_share
     app.state.partners = partners
     app.state.clinic = clinic
+    app.state.appointments = appointments
     app.state.alerts = alerts
     app.state.documents = documents
     app.state.workflows = workflows
