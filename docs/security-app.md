@@ -1,8 +1,13 @@
 # Security of the Android app
 
-## Screens are secure (Android `FLAG_SECURE`)
-`MainActivity` sets `FLAG_SECURE` on the window before anything is drawn. Effect: screenshots and screen recording are
-blocked and the recent-apps preview is blank. It covers **every** screen, including sign-in and the information pages,
+## Screenshots are allowed (decision of the owner, versionCode 17)
+`MainActivity` no longer sets Android `FLAG_SECURE`: screenshots and screen recording work in every build and the recent-apps
+preview shows the last screen. Anyone who can unlock the phone can capture health records on screen. The text below describes
+the earlier, stricter behaviour and is kept for the record.
+
+## (Earlier) Screens were secure (Android `FLAG_SECURE`)
+`MainActivity` set `FLAG_SECURE` on the window before anything was drawn. Effect: screenshots and screen recording were
+blocked and the recent-apps preview was blank. It covers **every** screen, including sign-in and the information pages,
 because they share one window; this is deliberately stricter than "only the health screens" (nothing to forget). Not
 proven on a real phone yet: see `docs/app-test-checklist.md`.
 
