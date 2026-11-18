@@ -34,9 +34,9 @@ export function FindingRow({ item, lang }: { item: ReportItem; lang: Lang }) {
   const label = findingLabel(item);
   const target = item.id ?? item.evidenceIds[0];
   return (
-    <li className="space-y-2 rounded-xl border bg-card p-4" data-testid="finding-row" data-label={label}>
+    <li className="space-y-1.5 border-b border-border/60 py-3 last:border-b-0" data-testid="finding-row" data-label={label}>
       <FindingLabelPill label={label} lang={lang} />
-      <p className="text-base leading-relaxed"><ImageText text={item.text} /></p>
+      <p className="text-base leading-snug"><ImageText text={item.text} /></p>
       {target && <EvidenceChip itemId={target} label={ta("report.evidence", {}, lang)} describes={item.text} />}
     </li>
   );
@@ -165,7 +165,7 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
       <section aria-label={ta("report.findings", {}, lang)} className="space-y-3">
         <h3 className="text-xl text-ink">{ta("report.findings", {}, lang)}</h3>
         {findings.length > 0 ? (
-          <ul className="space-y-3">{findings.slice(0, MAX_FINDINGS).map((i) => <FindingRow key={i.id} item={i} lang={lang} />)}</ul>
+          <ul>{findings.slice(0, MAX_FINDINGS).map((i) => <FindingRow key={i.id} item={i} lang={lang} />)}</ul>
         ) : (
           <p className="text-base text-muted-foreground" data-testid={partial ? "report-incomplete" : undefined}>{ta(partial ? "report.incomplete" : "report.noFindings", {}, lang)}</p>
         )}
