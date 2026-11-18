@@ -24,6 +24,7 @@ All of this is code that runs without a model. Nothing here changes what a speci
   minutes, `pending_upload` documents older than `ADVISORAI_STALE_UPLOAD_MINUTES` (default 120, never under 15) are deleted with their
   half-sent files. Finished documents are never touched. The migration was applied and checked on PostgreSQL 16; apply it to the cloud
   project with the manual `supabase-cloud-deploy` workflow.
+* **Appointment reminders** (`services/appointment_reminders.py`, migration `20261123000001_clinic_schedule.sql`). Every 30 minutes, and only between 17:00 and 20:00 India time, each confirmed appointment for tomorrow gets one generic push notice (no name, no clinic, no health detail). It is marked as reminded before the notice is sent, so it never repeats. `ADVISORAI_APPOINTMENT_REMINDERS_ENABLED` (default true) turns it off. Assumes one backend instance.
 * **Failure alerts** (`core/alerts.py`). Set `ADVISORAI_ALERT_WEBHOOK_URL` (a Slack, Teams or Google Chat incoming webhook). The team is
   told when a review ends as `failed` (either driver) or the upload sweep breaks. A message holds only a kind, a run id and a short code,
   at most one per kind every 5 minutes.

@@ -2,7 +2,17 @@ import type { CaseReport } from "@/domain/case-report";
 import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
 import type { CodeChecked, CodeRedeemed, LeadAction, NearbyPartner, ReportReason } from "@/domain/partners";
 import type { AdminApplication, AdminPartner, DecideApplicationInput } from "@/domain/admin-partners";
-import type { Appointment, AppointmentRequestInput, ClinicAppointment, ClinicApplication, ClinicApplicationInput } from "@/domain/appointments";
+import type {
+  Appointment,
+  AppointmentRequestInput,
+  Attendance,
+  ClinicAppointment,
+  ClinicApplication,
+  ClinicApplicationInput,
+  ClinicSchedule,
+  OpenDay,
+  ScheduleRow,
+} from "@/domain/appointments";
 import type { ClinicLookup, ClinicStats, ClinicSummary, InboxItem } from "@/domain/clinic";
 import type {
   AnalysisRun,
@@ -345,6 +355,14 @@ export interface AdvisorApi {
   getClinicAppointments(partnerId: string): Promise<ClinicAppointment[]>;
   /** POST /clinic/{id}/appointments/{request}/decision: confirm or decline a waiting request, with an optional note. */
   decideClinicAppointment(partnerId: string, id: string, status: "confirmed" | "declined", reply?: string): Promise<void>;
+  /** POST /clinic/{id}/appointments/{request}/attendance: mark a confirmed appointment whose day has come (members only). */
+  markClinicAppointmentAttendance(partnerId: string, id: string, attendance: Attendance): Promise<void>;
+  /** GET /clinic/{id}/schedule: when this clinic takes requests; `custom` false means open every day (members only). */
+  getClinicSchedule(partnerId: string): Promise<ClinicSchedule>;
+  /** PUT /clinic/{id}/schedule: replace the opening hours; an empty list means open every day (members only). */
+  setClinicSchedule(partnerId: string, rows: ScheduleRow[]): Promise<void>;
+  /** GET /clinic/slots?code=: which parts of the next 14 days a clinic can still take; rejects (404) when it takes no patients. */
+  getClinicOpenSlots(code: string): Promise<OpenDay[]>;
   /** POST /clinic/apply: ask to register a clinic, hospital, lab or doctor; a person checks it before it is listed. */
   applyToRegisterClinic(input: ClinicApplicationInput): Promise<string>;
   /** Owner only (the server answers 404 to anyone else). GET /admin/applications: clinic applications, waiting first. */

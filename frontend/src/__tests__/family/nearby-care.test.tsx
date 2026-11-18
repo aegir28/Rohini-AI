@@ -95,6 +95,15 @@ describe("NearbyCare", () => {
     await waitFor(() => expect(m.recordPartnerLead).toHaveBeenCalledWith("p1", "directions"));
   });
 
+  it("passes a chosen case and its run, and the clinic phone, to each Request appointment link", async () => {
+    mockGeolocation("success");
+    m.getNearbyPartners.mockResolvedValue([PARTNER]);
+    render(<NearbyCare pick={{ caseId: "c1", runId: "r1" }} />);
+    await userEvent.click(screen.getByRole("button", { name: /./ }));
+    const link = await screen.findByTestId("request-appointment-link");
+    expect(link.getAttribute("href")).toMatch(/^\/appointment\/?\?code=NARAYANABGLR&phone=%2B918071222222&case=c1&run=r1$/);
+  });
+
   it("records a viewed lead once the list renders, without the person doing anything", async () => {
     mockGeolocation("success");
     m.getNearbyPartners.mockResolvedValue([PARTNER]);

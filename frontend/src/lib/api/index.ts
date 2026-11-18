@@ -26,6 +26,8 @@ const MUTATIONS: ReadonlySet<keyof AdvisorApi> = new Set([
   "requestAppointment",
   "cancelAppointment",
   "decideClinicAppointment",
+  "markClinicAppointmentAttendance",
+  "setClinicSchedule",
   "applyToRegisterClinic",
   "adminDecideClinicApplication",
   "adminSetPartnerLocation",

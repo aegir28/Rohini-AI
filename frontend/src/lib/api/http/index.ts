@@ -53,7 +53,7 @@ import {
 } from "./case-share";
 import { decodeCodeChecked, decodeCodeRedeemed, decodeNearbyPartner } from "./partners";
 import { AdminDecidedWireSchema, decodeAdminApplications, decodeAdminPartners } from "./admin-partners";
-import { CreatedWireSchema, decodeAppointments, decodeApplication, decodeClinicAppointments } from "./appointments";
+import { CreatedWireSchema, decodeAppointments, decodeApplication, decodeClinicAppointments, decodeOpenSlots, decodeSchedule } from "./appointments";
 import { decodeClinicList, decodeClinicLookup, decodeClinicStats, decodeInbox } from "./clinic";
 import { t } from "@/i18n";
 
@@ -148,6 +148,10 @@ export const ADVISOR_API_METHODS = [
   "cancelAppointment",
   "getClinicAppointments",
   "decideClinicAppointment",
+  "markClinicAppointmentAttendance",
+  "getClinicSchedule",
+  "setClinicSchedule",
+  "getClinicOpenSlots",
   "applyToRegisterClinic",
   "getMyClinicApplication",
   "adminListClinicApplications",
@@ -516,6 +520,18 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
       const body: Record<string, unknown> = { status };
       if (reply && reply.trim()) body.reply = reply.trim();
       await client.request("POST", `/clinic/${enc(partnerId)}/appointments/${enc(id)}/decision`, { body });
+    },
+    async markClinicAppointmentAttendance(partnerId, id, attendance) {
+      await client.request("POST", `/clinic/${enc(partnerId)}/appointments/${enc(id)}/attendance`, { body: { attendance } });
+    },
+    async getClinicSchedule(partnerId) {
+      return decodeSchedule(await client.request("GET", `/clinic/${enc(partnerId)}/schedule`));
+    },
+    async setClinicSchedule(partnerId, rows) {
+      await client.request("PUT", `/clinic/${enc(partnerId)}/schedule`, { body: { rows } });
+    },
+    async getClinicOpenSlots(code) {
+      return decodeOpenSlots(await client.request("GET", `/clinic/slots?code=${enc(code)}`));
     },
     async applyToRegisterClinic(input) {
       const body: Record<string, unknown> = { label: input.label, kind: input.kind, city: input.city, phone: input.phone };

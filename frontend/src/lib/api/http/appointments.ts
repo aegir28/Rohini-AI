@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Appointment, ClinicAppointment, ClinicApplication } from "@/domain/appointments";
+import type { Appointment, ClinicAppointment, ClinicApplication, ClinicSchedule, OpenDay } from "@/domain/appointments";
 
 /** Wire <-> domain for appointment requests. Strict snake_case on the wire; optional means ABSENT, never null. */
 const SLOT = z.enum(["morning", "afternoon", "evening"]);
@@ -45,6 +45,7 @@ export const ClinicAppointmentListWireSchema = z.strictObject({
       status: STATUS,
       reply: z.string().optional(),
       link_id: z.string().optional(),
+      attendance: z.enum(["came", "no_show"]).optional(),
       created_at: z.string().min(1),
     }),
   ),
@@ -60,8 +61,28 @@ export function decodeClinicAppointments(wire: unknown): ClinicAppointment[] {
     status: i.status,
     reply: i.reply,
     linkId: i.link_id,
+    attendance: i.attendance,
     createdAt: i.created_at,
   }));
+}
+
+export const ClinicScheduleWireSchema = z.strictObject({
+  rows: z.array(
+    z.strictObject({ weekday: z.number().int().min(0).max(6), slot: SLOT, capacity: z.number().int().min(0).max(200) }),
+  ),
+  custom: z.boolean(),
+});
+
+export function decodeSchedule(wire: unknown): ClinicSchedule {
+  return ClinicScheduleWireSchema.parse(wire);
+}
+
+export const OpenSlotsWireSchema = z.strictObject({
+  days: z.array(z.strictObject({ date: DAY, morning: z.boolean(), afternoon: z.boolean(), evening: z.boolean() })),
+});
+
+export function decodeOpenSlots(wire: unknown): OpenDay[] {
+  return OpenSlotsWireSchema.parse(wire).days;
 }
 
 export const CreatedWireSchema = z.strictObject({ id: z.string().min(1) });

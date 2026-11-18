@@ -66,5 +66,15 @@ select public.admin_partner_member_add('<clinic id>', 'second.doctor@example.com
 select public.admin_partner_clear_reports('<clinic id>');                                 -- after checking a hidden listing
 ```
 
+## 5. The clinic sets its own hours (no action from you)
+
+After approval the clinic opens **Clinic** in the app. The card **Your hours** shows 7 days by morning, afternoon and
+evening. Tap a box to open or close that part of the day, type how many requests it will take for one part of a day
+(1 to 200, default 10) and tap **Save hours**. **Open every day** removes the schedule again. Until a clinic saves hours it
+is open every day with no limit. Patients then see only the open days and parts; a part that is full or closed is refused.
+The top of the Clinic screen is **Today**: confirmed appointments by part of the day, with **Came** and **Did not come**.
+The evening before (17:00 to 20:00 India time) each patient with a confirmed appointment gets one notice, "You have an
+appointment tomorrow." Setting `ADVISORAI_APPOINTMENT_REMINDERS_ENABLED=false` on Render turns the reminders off.
+
 Appointments and cases reach the clinic inside the app (Clinic → Appointment requests / inbox). Phone notices carry no
 names and no health details.

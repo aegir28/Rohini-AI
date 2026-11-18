@@ -3,7 +3,7 @@ import { CaseReportSchema } from "@/domain/case-report";
 import { CreatedShareLinkSchema, ShareLinkFeedbackSchema, ShareLinkSummarySchema, SharedCaseSchema } from "@/domain/case-share";
 import { CodeCheckedSchema, CodeRedeemedSchema, NearbyPartnerSchema } from "@/domain/partners";
 import { AdminApplicationSchema, AdminPartnerSchema } from "@/domain/admin-partners";
-import { AppointmentSchema, ClinicAppointmentSchema, ClinicApplicationSchema } from "@/domain/appointments";
+import { AppointmentSchema, ClinicAppointmentSchema, ClinicApplicationSchema, ClinicScheduleSchema, OpenDaySchema } from "@/domain/appointments";
 import { ClinicLookupSchema, ClinicStatsSchema, ClinicSummarySchema, InboxItemSchema } from "@/domain/clinic";
 import {
   AnalysisRunSchema,
@@ -142,6 +142,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   adminListPartners: z.array(AdminPartnerSchema),
   getMyAppointments: z.array(AppointmentSchema),
   getClinicAppointments: z.array(ClinicAppointmentSchema),
+  getClinicSchedule: ClinicScheduleSchema,
+  getClinicOpenSlots: z.array(OpenDaySchema),
   getMyClinicApplication: ClinicApplicationSchema.nullable(),
 };
 

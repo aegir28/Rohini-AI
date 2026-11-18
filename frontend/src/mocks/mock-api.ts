@@ -24,7 +24,8 @@ import type { CaseReport } from "@/domain/case-report";
 import type { ShareLinkFeedback, ShareLinkSummary } from "@/domain/case-share";
 import type { NearbyPartner } from "@/domain/partners";
 import type { AdminApplication, AdminPartner } from "@/domain/admin-partners";
-import type { Appointment, ClinicAppointment, ClinicApplication } from "@/domain/appointments";
+import type { Appointment, ClinicAppointment, ClinicApplication, OpenDay, ScheduleRow } from "@/domain/appointments";
+import { ApiError } from "@/lib/api/http/client";
 import type { InboxItem } from "@/domain/clinic";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
@@ -40,6 +41,29 @@ const MOCK_PARTNER_CODE = "DEMO2026";
 const MOCK_PARTNER_BONUS = 3;
 /** The offline demo account belongs to one demo clinic, so its workspace can be tried without a backend. A real
  * account sees a clinic only once an administrator has added it as a member. */
+/** A plain local date, `offset` days from today. */
+function isoDay(offset: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** The next 14 days of the demo clinic: a part of the day is open when its weekday has capacity left (no schedule: all open). */
+function mockOpenDays(s: { clinicSchedule: ScheduleRow[]; appointments: { date: string; slot: string; status: string }[] }): OpenDay[] {
+  return Array.from({ length: 14 }, (_, i) => {
+    const date = isoDay(i);
+    const [y, m, d] = date.split("-").map(Number);
+    const weekday = (new Date(y!, m! - 1, d).getDay() + 6) % 7;
+    const open = (slot: "morning" | "afternoon" | "evening") => {
+      if (s.clinicSchedule.length === 0) return true;
+      const capacity = s.clinicSchedule.find((r) => r.weekday === weekday && r.slot === slot)?.capacity ?? 0;
+      const taken = s.appointments.filter((a) => a.date === date && a.slot === slot && (a.status === "requested" || a.status === "confirmed")).length;
+      return capacity > taken;
+    };
+    return { date, morning: open("morning"), afternoon: open("afternoon"), evening: open("evening") };
+  });
+}
+
 const MOCK_CLINIC = { id: "clinic-demo", code: "DEMOCLINIC", label: "Demo Clinic", kind: "clinic" as const };
 
 /** Demo tie-ups, Bengaluru-area (the "near you" feature works the same anywhere; these are fixed points so the
@@ -106,7 +130,9 @@ interface Store {
   /** Cases patients have sent to the demo clinic, newest first. */
   clinicInbox: InboxItem[];
   /** The demo account's own appointment requests, and the demo clinic's view of the same ones. */
-  appointments: (Appointment & { patientLabel?: string; isNewPatient: boolean })[];
+  appointments: (Appointment & { patientLabel?: string; isNewPatient: boolean; attendance?: "came" | "no_show" })[];
+  /** The demo clinic's opening hours; empty means open every day. */
+  clinicSchedule: ScheduleRow[];
   clinicApplication: ClinicApplication | null;
   /** Listings this demo account has reported (the real backend hides one after three different accounts do). */
   partnerReports: Record<string, boolean>;
@@ -117,6 +143,7 @@ const emptyStore = (): Store => ({
   shareLinks: {}, shareTokens: {}, shareFeedback: {}, partnerRedeemed: false, partnerLeads: {},
   partnerReports: {},
   appointments: [],
+  clinicSchedule: [],
   clinicApplication: null,
   clinicInbox: [
     { id: "inbox-demo-1", receivedAt: new Date(Date.now() - 20 * 60_000).toISOString(), opened: false, patientLabel: "Asha K, phone ends 1122" },
@@ -948,6 +975,8 @@ export const mockApi: AdvisorApi = {
     await delay(250);
     if (input.code.trim().toUpperCase() !== MOCK_CLINIC.code) throw new Error("NOT_FOUND");
     const s = store();
+    const open = mockOpenDays(s).find((d) => d.date === input.date);
+    if (!open || !open[input.slot]) throw new ApiError(409, "CONFLICT", "That time was just taken. Pick another.", "mock");
     const id = `appt-${Date.now()}`;
     s.appointments.unshift({
       id,
@@ -982,6 +1011,7 @@ export const mockApi: AdvisorApi = {
     const rows: ClinicAppointment[] = store().appointments.map((a) => ({
       id: a.id, date: a.date, slot: a.slot, status: a.status, createdAt: a.createdAt, isNewPatient: a.isNewPatient,
       ...(a.patientLabel ? { patientLabel: a.patientLabel } : {}), ...(a.reply ? { reply: a.reply } : {}),
+      ...(a.attendance ? { attendance: a.attendance } : {}),
     }));
     return rows.sort((a, b) => Number(b.status === "requested") - Number(a.status === "requested"));
   },
@@ -993,6 +1023,35 @@ export const mockApi: AdvisorApi = {
     a.status = status;
     if (reply?.trim()) a.reply = reply.trim();
     save();
+  },
+
+  async markClinicAppointmentAttendance(partnerId, id, attendance) {
+    await delay(150);
+    const a = partnerId === MOCK_CLINIC.id ? store().appointments.find((x) => x.id === id && x.status === "confirmed" && x.date <= isoDay(0)) : undefined;
+    if (!a) throw new Error("NOT_FOUND");
+    a.attendance = attendance;
+    save();
+  },
+
+  async getClinicSchedule(partnerId) {
+    await delay(100);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    const rows = store().clinicSchedule;
+    return { rows: rows.map((r) => ({ ...r })), custom: rows.length > 0 };
+  },
+
+  async setClinicSchedule(partnerId, rows) {
+    await delay(150);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    if (rows.length > 21) throw new ApiError(422, "VALIDATION_ERROR", "Those opening hours are not valid.", "mock");
+    store().clinicSchedule = rows.map((r) => ({ ...r }));
+    save();
+  },
+
+  async getClinicOpenSlots(code) {
+    await delay(120);
+    if (code.trim().toUpperCase() !== MOCK_CLINIC.code) throw new Error("NOT_FOUND");
+    return mockOpenDays(store());
   },
 
   async adminListClinicApplications() {

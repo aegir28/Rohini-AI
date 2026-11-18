@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Copy, MessageCircle } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, MapPin, MessageCircle } from "lucide-react";
 import { FindingLabelPill } from "@/components/app/finding-label";
 import { ImageText } from "@/components/medical/image-evidence";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
@@ -139,7 +139,9 @@ export function QuestionsCard({ caseId, lang }: { caseId: string; lang: Lang }) 
 export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) {
   const report = useReport(caseId);
   const caseReport = useCaseReport(caseId);
-  const partial = useCase(caseId).data?.status === "partial";
+  const current = useCase(caseId).data;
+  const partial = current?.status === "partial";
+  const runId = current?.runId;
 
   if (report.status === "loading") return <LoadingState rows={3} />;
   if (report.status === "error") return <Failed lang={lang} onRetry={report.reload} />;
@@ -178,6 +180,16 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
 
 
       <QuestionsCard caseId={caseId} lang={lang} />
+
+      {runId && (
+        <Link
+          href={`/nearby/?case=${encodeURIComponent(caseId)}&run=${encodeURIComponent(runId)}`}
+          data-testid="send-to-clinic"
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-14 w-full rounded-2xl text-base sm:w-auto")}
+        >
+          <MapPin aria-hidden className="size-5" /> {ta("report.sendClinic", {}, lang)}
+        </Link>
+      )}
 
       <Link
         href={caseHref(caseId, "/report")}
