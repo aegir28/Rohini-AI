@@ -77,7 +77,7 @@ function Failed({ lang, onRetry }: { lang: Lang; onRetry: () => void }) {
 export function QuestionsCard({ caseId, lang }: { caseId: string; lang: Lang }) {
   const questions = useQuestions(caseId);
   const [copied, setCopied] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   if (questions.status === "loading") return <LoadingState rows={1} />;
   if (questions.status === "error") return <Failed lang={lang} onRetry={questions.reload} />;
   const all = [...(questions.data ?? [])].sort((a, b) => a.priority - b.priority);
@@ -153,8 +153,6 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
 
   return (
     <div className="space-y-5" data-testid="report-message">
-      <p className="text-base">{ta("report.ready", {}, lang)}</p>
-
       {urgent?.show && <UrgentNote text={urgentText} lang={lang} />}
 
       <section aria-label={ta("report.title", {}, lang)} className="space-y-3">
@@ -178,14 +176,15 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
         )}
       </section>
 
+
+      <QuestionsCard caseId={caseId} lang={lang} />
+
       <Link
         href={caseHref(caseId, "/report")}
         className={cn(buttonVariants({ size: "lg" }), "h-14 w-full rounded-2xl text-base sm:w-auto")}
       >
         {ta("report.fullReport", {}, lang)} <ArrowRight aria-hidden className="size-5" />
       </Link>
-
-      <QuestionsCard caseId={caseId} lang={lang} />
     </div>
   );
 }

@@ -72,6 +72,16 @@ describe("the report as a message", () => {
     expect(within(rows[0]!).getByText("Fact")).toBeTruthy();
   });
 
+  it("shows the questions right away, after the findings, and then the full-report button", () => {
+    render(<ReportMessage caseId="c1" lang="en" />);
+    const root = screen.getByTestId("report-message");
+    expect(within(screen.getByTestId("questions-card")).getAllByRole("listitem")).toHaveLength(2);
+    const text = root.textContent ?? "";
+    expect(text.indexOf("What was found")).toBeLessThan(text.indexOf("2 questions to ask your doctor"));
+    expect(text.indexOf("2 questions to ask your doctor")).toBeLessThan(text.indexOf("Open the full report"));
+    expect(text).not.toContain("Your review is ready"); // no filler line before the answer
+  });
+
   it("shows no urgent note unless the report has one", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
     expect(screen.queryByTestId("urgent-note")).toBeNull();
@@ -95,8 +105,6 @@ describe("the report as a message", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(<ReportMessage caseId="c1" lang="en" />);
     const card = screen.getByTestId("questions-card");
-    expect(within(card).queryAllByRole("listitem")).toHaveLength(0); // folded away until asked for
-    await userEvent.click(within(card).getByRole("button", { name: /questions to ask your doctor/ }));
     const items = within(card).getAllByRole("listitem").map((li) => li.textContent);
     expect(items).toEqual(["Do I need a chest X-ray now?", "Is a sputum test needed?"]);
     await userEvent.click(within(card).getByRole("button", { name: "Copy" }));

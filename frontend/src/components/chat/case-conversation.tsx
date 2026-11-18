@@ -23,7 +23,7 @@ import { tc } from "@/i18n/chat-text";
 import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
 import { markSeen } from "@/lib/app/seen";
 import { isReanalyseRequest, routeIntent, type CaseSection } from "@/lib/chat/intent";
-import { conversationStage, documentIssues } from "@/lib/chat/stages";
+import { conversationStage, documentIssues, resultIsArriving } from "@/lib/chat/stages";
 import { prototype } from "@/lib/prototype";
 import { invalidateQueries } from "@/lib/use-query";
 import { cn } from "@/lib/utils";
@@ -80,6 +80,19 @@ export function CaseConversation({ caseId }: { caseId: string }) {
 
   const o = overview.data;
   const resultsReady = !!o && conversationStage(o.summary.status, o.documents.length, o.analysisAvailable).hasResults;
+  // A finished review whose result has not arrived yet: show a calm wait, never the intake notes (they flashed before the
+  // result and jumped away). If the result never comes within 10 seconds, fall back to showing what we have.
+  const finishedPending = !!o && resultIsArriving(o.summary.status, o.analysisAvailable, false);
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    if (!finishedPending) {
+      setGaveUp(false);
+      return;
+    }
+    const id = setTimeout(() => setGaveUp(true), 10_000);
+    return () => clearTimeout(id);
+  }, [finishedPending]);
+  const settling = !!o && resultIsArriving(o.summary.status, o.analysisAvailable, gaveUp);
 
   // A finished review is no longer "new" in the drawer once it has been opened; earlier follow-ups come back with it.
   useEffect(() => {
@@ -260,7 +273,13 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           </UserMessage>
 
           {/* Once the result is here, the thread is the answer: the intake notes live under "More about this case". */}
-          {!stage.hasResults && (
+          {settling && (
+            <AssistantMessage>
+              <LoadingState rows={2} />
+            </AssistantMessage>
+          )}
+
+          {!stage.hasResults && !settling && (
           <AssistantMessage>
             {documents.length > 0 ? (
               <details className="group">
@@ -318,7 +337,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           </AssistantMessage>
           )}
 
-          {!stage.hasResults && issuesBlock}
+          {!stage.hasResults && !settling && issuesBlock}
 
 
           {notes.length > 0 && (

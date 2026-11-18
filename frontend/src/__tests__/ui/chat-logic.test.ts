@@ -109,3 +109,15 @@ describe("the specialist viewpoints and the report of unreadable documents", () 
     expect(routeIntent("show me the different viewpoints")).toBe("specialists");
   });
 });
+
+describe("resultIsArriving", () => {
+  it("waits calmly for a finished review's result instead of showing the intake notes", async () => {
+    const { resultIsArriving } = await import("@/lib/chat/stages");
+    expect(resultIsArriving("complete", false, false)).toBe(true);
+    expect(resultIsArriving("partial", false, false)).toBe(true);
+    expect(resultIsArriving("complete", true, false)).toBe(false); // the result is here
+    expect(resultIsArriving("complete", false, true)).toBe(false); // it never came: show what we have
+    expect(resultIsArriving("processing", false, false)).toBe(false);
+    expect(resultIsArriving("draft", false, false)).toBe(false);
+  });
+});

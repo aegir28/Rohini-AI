@@ -11,8 +11,10 @@ const src = readFileSync(join(__dirname, "..", "..", "components/chat/case-conve
  */
 describe("the thread once the result is ready", () => {
   it("hides the intake messages while the result is shown", () => {
-    expect(src).toContain("{!stage.hasResults && (\n          <AssistantMessage>");
-    expect(src).toContain("{!stage.hasResults && issuesBlock}");
+    // Neither once the result is shown, nor while a finished review's result is still arriving (no flash of old notes).
+    expect(src).toContain("{!stage.hasResults && !settling && (\n          <AssistantMessage>");
+    expect(src).toContain("{!stage.hasResults && !settling && issuesBlock}");
+    expect(src).toContain("{settling && (");
   });
 
   it("no longer puts the second-opinion card in the thread, and keeps a link to it under More", () => {
