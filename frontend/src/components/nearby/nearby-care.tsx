@@ -163,6 +163,12 @@ export function NearbyCare() {
     );
   };
 
+  // Arriving from the first-run prompt: the person already said yes, so ask the phone for location straight away.
+  useEffect(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("locate") === "1") allow();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (coords === null) {
     return (
       <div className="surface flex flex-col items-center gap-3 p-6 text-center" data-testid="nearby-prompt">

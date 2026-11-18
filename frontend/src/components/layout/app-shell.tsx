@@ -20,6 +20,7 @@ import { guardRedirect } from "@/lib/auth/redirect";
 import { Onboarding } from "@/components/profile/onboarding";
 import { useSelfProfile } from "@/features/profile/hooks";
 import { refreshPush } from "@/features/push/push";
+import { NearbyFirstRunPrompt } from "@/components/nearby/first-run-prompt";
 import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
 import { t } from "@/i18n";
@@ -155,6 +156,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       {process.env.NEXT_PUBLIC_TARGET === "app" || process.env.NEXT_PUBLIC_BUY_CREDITS === "false" ? <CreditsSheet /> : <BuyCreditsDialog />}
+      <NearbyFirstRunPrompt />
     </div>
   );
 }

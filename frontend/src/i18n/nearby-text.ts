@@ -12,6 +12,13 @@ export const NEARBY: Record<string, Entry> = {
     hi: "वे अस्पताल, क्लीनिक और लैब जो Rohini AI के साथ काम करते हैं, सबसे पास वाले पहले।",
     hinglish: "Woh hospital, clinic aur lab jo Rohini AI ke saath kaam karte hain, sabse paas waale pehle.",
   },
+  "nearby.firstTitle": { en: "Doctors and clinics near you", hi: "आपके पास के डॉक्टर और क्लीनिक", hinglish: "Aapke paas ke doctor aur clinic" },
+  "nearby.firstBody": {
+    en: "Allow your location and we will show the clinics and hospitals closest to you, so you can call, get directions or send them your case.",
+    hi: "लोकेशन की अनुमति दें और हम आपके सबसे पास के क्लीनिक और अस्पताल दिखाएँगे, ताकि आप कॉल कर सकें, रास्ता देख सकें या उन्हें अपना केस भेज सकें।",
+    hinglish: "Location allow karein aur hum aapke sabse paas ke clinic aur hospital dikhayenge, taaki aap call kar sakein, directions dekh sakein ya unhein apna case bhej sakein.",
+  },
+  "nearby.notNow": { en: "Not now", hi: "अभी नहीं", hinglish: "Abhi nahin" },
   "nearby.allow": { en: "Show nearby care", hi: "पास की देखभाल दिखाएँ", hinglish: "Paas ki care dikhayein" },
   "nearby.allowBody": {
     en: "We use your location only to sort this list by distance. It is never stored or sent anywhere else.",
