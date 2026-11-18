@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Building2, Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
+import { Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ApplyClinic } from "@/components/appointments/apply-clinic";
 import { ClinicAppointments } from "@/components/appointments/clinic-appointments";
+import { ClinicToday } from "@/components/appointments/clinic-today";
+import { ClinicScheduleCard } from "@/components/clinic/clinic-schedule";
 import { ClinicQr, printClinicSign } from "@/components/clinic/clinic-qr";
 import { EmptyState, LoadingState } from "@/components/medical/states";
 import type { ClinicSummary } from "@/domain/clinic";
@@ -184,7 +187,8 @@ export function ClinicWorkspace() {
   const clinics = useMyClinics();
   if (clinics.status === "loading" && !clinics.data) return <LoadingState rows={3} />;
   if (!clinics.data || clinics.data.length === 0) {
-    return <EmptyState icon={Building2} title={tcl("clinic.none", {}, lang)} />;
+    // Not a member of a clinic yet: this is where a clinic or doctor registers, and where an application's progress shows.
+    return <ApplyClinic />;
   }
   return (
     <div className="space-y-8">
@@ -194,9 +198,11 @@ export function ClinicWorkspace() {
             <h2 className="font-heading text-2xl text-ink">{clinic.label}</h2>
             <StatusLine clinic={clinic} lang={lang} />
           </div>
+          <ClinicToday partnerId={clinic.id} requestsId={`requests-${clinic.id}`} />
+          <ClinicAppointments partnerId={clinic.id} anchorId={`requests-${clinic.id}`} />
+          <ClinicScheduleCard partnerId={clinic.id} />
           <Stats partnerId={clinic.id} lang={lang} />
           <ShareCard clinic={clinic} lang={lang} />
-          <ClinicAppointments partnerId={clinic.id} />
           <InboxList clinic={clinic} lang={lang} />
         </div>
       ))}

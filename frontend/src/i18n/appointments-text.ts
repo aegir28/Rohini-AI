@@ -72,6 +72,71 @@ export const APPT: Record<string, Entry> = {
   "appt.openCase": { en: "Open the case they sent", hi: "उनका भेजा केस खोलें", hinglish: "Unka bheja case kholein" },
   "appt.decideError": { en: "That did not go through. It may already be answered.", hi: "यह नहीं हो पाया। शायद इसका जवाब पहले ही दिया जा चुका है।", hinglish: "Yeh nahin ho paya. Shayad iska jawab pehle hi diya ja chuka hai." },
 
+  // ── patient: only the times that are open
+  "appt.noneOpen": {
+    en: "This clinic has no free times in the next two weeks. Call them.",
+    hi: "इस क्लीनिक में अगले दो हफ़्तों में कोई खाली समय नहीं है। उन्हें कॉल करें।",
+    hinglish: "Is clinic mein agle do hafton mein koi khaali time nahin hai. Unhe call karein.",
+  },
+  "appt.taken": { en: "That time was just taken. Pick another.", hi: "वह समय अभी भर गया। कोई और चुनें।", hinglish: "Woh time abhi bhar gaya. Koi aur chunein." },
+  "appt.closedTag": { en: "Closed", hi: "बंद", hinglish: "Band" },
+  "appt.fromCase": {
+    en: "This case is attached for the clinic. You can remove it below.",
+    hi: "यह केस क्लीनिक के लिए जोड़ा गया है। आप इसे नीचे हटा सकते हैं।",
+    hinglish: "Yeh case clinic ke liye joda gaya hai. Aap ise neeche hata sakte hain.",
+  },
+
+  // ── the clinic's hours
+  "sched.title": { en: "Your hours", hi: "आपके समय", hinglish: "Aapke time" },
+  "sched.intro": {
+    en: "Tap a box to open or close that part of the day. Patients can only ask for the parts that are open.",
+    hi: "किसी बॉक्स को छूकर दिन के उस हिस्से को खोलें या बंद करें। मरीज़ सिर्फ़ खुले हिस्से माँग सकते हैं।",
+    hinglish: "Kisi box ko chhookar din ke us hisse ko kholein ya band karein. Patient sirf khule hisse maang sakte hain.",
+  },
+  "sched.day.0": { en: "Mon", hi: "सोम", hinglish: "Som" },
+  "sched.day.1": { en: "Tue", hi: "मंगल", hinglish: "Mangal" },
+  "sched.day.2": { en: "Wed", hi: "बुध", hinglish: "Budh" },
+  "sched.day.3": { en: "Thu", hi: "गुरु", hinglish: "Guru" },
+  "sched.day.4": { en: "Fri", hi: "शुक्र", hinglish: "Shukra" },
+  "sched.day.5": { en: "Sat", hi: "शनि", hinglish: "Shani" },
+  "sched.day.6": { en: "Sun", hi: "रवि", hinglish: "Ravi" },
+  "sched.part.morning": { en: "Morning", hi: "सुबह", hinglish: "Subah" },
+  "sched.part.afternoon": { en: "Afternoon", hi: "दोपहर", hinglish: "Dopahar" },
+  "sched.part.evening": { en: "Evening", hi: "शाम", hinglish: "Shaam" },
+  "sched.open": { en: "Open", hi: "खुला", hinglish: "Khula" },
+  "sched.shut": { en: "Closed", hi: "बंद", hinglish: "Band" },
+  "sched.cap": { en: "Requests per part of the day", hi: "दिन के हर हिस्से में अनुरोध", hinglish: "Din ke har hisse mein requests" },
+  "sched.capHint": {
+    en: "The most requests you will take for one morning, one afternoon or one evening.",
+    hi: "एक सुबह, एक दोपहर या एक शाम के लिए आप ज़्यादा से ज़्यादा कितने अनुरोध लेंगे।",
+    hinglish: "Ek subah, ek dopahar ya ek shaam ke liye aap zyaada se zyaada kitne request lenge.",
+  },
+  "sched.save": { en: "Save hours", hi: "समय सहेजें", hinglish: "Time save karein" },
+  "sched.saving": { en: "Saving…", hi: "सहेजा जा रहा है…", hinglish: "Save ho raha hai…" },
+  "sched.saved": { en: "Saved. Patients now see these hours.", hi: "सहेज लिया। मरीज़ अब यही समय देखेंगे।", hinglish: "Save ho gaya. Patient ab yahi time dekhenge." },
+  "sched.error": { en: "That did not go through. Please try again.", hi: "यह नहीं हो पाया। कृपया फिर कोशिश करें।", hinglish: "Yeh nahin ho paya. Kripya phir koshish karein." },
+  "sched.openAll": { en: "Open every day", hi: "हर दिन खुला", hinglish: "Har din khula" },
+  "sched.openNow": { en: "Right now you are open every day.", hi: "अभी आप हर दिन खुले हैं।", hinglish: "Abhi aap har din khule hain." },
+  "sched.resetDone": { en: "Done. You are open every day.", hi: "हो गया। आप हर दिन खुले हैं।", hinglish: "Ho gaya. Aap har din khule hain." },
+
+  // ── the clinic's day
+  "today.title": { en: "Today", hi: "आज", hinglish: "Aaj" },
+  "today.waiting.one": {
+    en: "1 request waiting for your answer",
+    hi: "1 अनुरोध आपके जवाब का इंतज़ार कर रहा है",
+    hinglish: "1 request aapke jawab ka intezaar kar raha hai",
+  },
+  "today.waiting.many": {
+    en: "{n} requests waiting for your answer",
+    hi: "{n} अनुरोध आपके जवाब का इंतज़ार कर रहे हैं",
+    hinglish: "{n} request aapke jawab ka intezaar kar rahe hain",
+  },
+  "today.empty": { en: "No confirmed appointments for today.", hi: "आज के लिए कोई पक्का अपॉइंटमेंट नहीं।", hinglish: "Aaj ke liye koi confirmed appointment nahin." },
+  "today.came": { en: "Came", hi: "आए", hinglish: "Aaye" },
+  "today.noShow": { en: "Did not come", hi: "नहीं आए", hinglish: "Nahin aaye" },
+  "today.error": { en: "That did not go through. Please try again.", hi: "यह नहीं हो पाया। कृपया फिर कोशिश करें।", hinglish: "Yeh nahin ho paya. Kripya phir koshish karein." },
+  "today.noShowTile": { en: "Did not come, last 30 days", hi: "पिछले 30 दिनों में नहीं आए", hinglish: "Pichhle 30 dinon mein nahin aaye" },
+
   // ── registering a clinic
   "apply.row": { en: "Register your clinic or doctor", hi: "अपना क्लीनिक या डॉक्टर रजिस्टर करें", hinglish: "Apna clinic ya doctor register karein" },
   "apply.title": { en: "Register your clinic or doctor", hi: "अपना क्लीनिक या डॉक्टर रजिस्टर करें", hinglish: "Apna clinic ya doctor register karein" },

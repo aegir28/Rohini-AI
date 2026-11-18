@@ -9,9 +9,9 @@ so nothing here confirms that a clinic or its requests are real."""
 
 import uuid
 from datetime import date
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Query, Response, status
 
 from app.api.dependencies import AppointmentServiceDep, ClinicServiceDep
 from app.auth.dependencies import CurrentUser, CurrentUserDep
@@ -25,10 +25,15 @@ from app.schemas.appointments import (
     AppointmentList,
     ClinicAppointmentItem,
     ClinicAppointmentList,
+    ClinicSchedule,
     DecideAppointment,
+    MarkAttendance,
+    OpenSlots,
     RequestAppointment,
+    SetSchedule,
 )
 from app.schemas.errors import ErrorCode
+from app.schemas.partners import Code
 from app.services.appointments import Application, ClinicAppointment, MyAppointment
 
 router = APIRouter(tags=["appointments"])
@@ -72,6 +77,8 @@ def _clinic_item(r: ClinicAppointment) -> ClinicAppointmentItem:
         body["reply"] = r.reply_note
     if r.link_id is not None:
         body["link_id"] = str(r.link_id)
+    if r.attendance is not None:
+        body["attendance"] = r.attendance
     return ClinicAppointmentItem.model_validate(body)
 
 
@@ -90,7 +97,10 @@ async def _require_member(user: CurrentUser, clinics: ClinicServiceDep, partner_
     responses=_AUTH
     | _NOT_FOUND
     | {
-        409: {"description": "Too many waiting requests, or the attached case is not finished."},
+        409: {
+            "description": "Too many waiting requests, the case is not finished, or that part of the "
+            "day is closed or full."
+        },
         422: {"description": "The day is outside the next 30 days, or the part of the day is not valid."},
     },
 )
@@ -186,6 +196,103 @@ async def decide(
     if not await appointments.decide(user, partner_id, appointment_id, body.status, body.reply):
         raise _not_found()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/clinic/{partner_id}/appointments/{appointment_id}/attendance",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="markClinicAppointmentAttendance",
+    summary="Mark a confirmed appointment as came or did not come, once its day has come (members only)",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def attendance(
+    partner_id: uuid.UUID,
+    appointment_id: uuid.UUID,
+    body: MarkAttendance,
+    user: CurrentUserDep,
+    clinics: ClinicServiceDep,
+    appointments: AppointmentServiceDep,
+) -> Response:
+    await _require_member(user, clinics, partner_id)
+    if not await appointments.attendance(user, partner_id, appointment_id, body.attendance):
+        raise _not_found()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ── the clinic's opening hours ──────────────────────────────────────────────────────────────────
+@router.get(
+    "/clinic/{partner_id}/schedule",
+    response_model=ClinicSchedule,
+    operation_id="getClinicSchedule",
+    summary="When this clinic takes appointment requests (members only; no rows: open every day)",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def clinic_schedule(
+    partner_id: uuid.UUID,
+    user: CurrentUserDep,
+    clinics: ClinicServiceDep,
+    appointments: AppointmentServiceDep,
+) -> ClinicSchedule:
+    await _require_member(user, clinics, partner_id)
+    rows = await appointments.schedule(user, partner_id)
+    return ClinicSchedule.model_validate(
+        {
+            "rows": [{"weekday": w, "slot": s, "capacity": c} for w, s, c in rows],
+            "custom": bool(rows),
+        }
+    )
+
+
+@router.put(
+    "/clinic/{partner_id}/schedule",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="setClinicSchedule",
+    summary="Replace this clinic's opening hours; an empty list means open every day (members only)",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def set_clinic_schedule(
+    partner_id: uuid.UUID,
+    body: SetSchedule,
+    user: CurrentUserDep,
+    clinics: ClinicServiceDep,
+    appointments: AppointmentServiceDep,
+) -> Response:
+    await _require_member(user, clinics, partner_id)
+    rows = [r.model_dump() for r in body.rows]
+    if not await appointments.set_schedule(user, partner_id, rows):
+        raise _not_found()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "/clinic/slots",
+    response_model=OpenSlots,
+    operation_id="getClinicOpenSlots",
+    summary="Which parts of the next 14 days a clinic can still take (yes or no only, never counts)",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def open_slots(
+    user: CurrentUserDep, appointments: AppointmentServiceDep, code: Annotated[Code, Query()]
+) -> OpenSlots:
+    rows = await appointments.open_slots(user, code)
+    if not rows:
+        raise _not_found()
+    days: dict[date, dict[str, bool]] = {}
+    for day, slot, is_open in rows:
+        days.setdefault(day, {})[slot] = is_open
+    return OpenSlots.model_validate(
+        {
+            "days": [
+                {
+                    "date": d.isoformat(),
+                    "morning": parts.get("morning", False),
+                    "afternoon": parts.get("afternoon", False),
+                    "evening": parts.get("evening", False),
+                }
+                for d, parts in sorted(days.items())
+            ]
+        }
+    )
 
 
 # ── applying to register a clinic ───────────────────────────────────────────────────────────────

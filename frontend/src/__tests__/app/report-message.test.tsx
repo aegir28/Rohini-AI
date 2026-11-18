@@ -6,6 +6,7 @@ import type { ReportItem } from "@/domain/types";
 
 const h = vi.hoisted(() => ({
   caseStatus: "complete" as string,
+  runId: "run-9" as string | undefined,
   report: { status: "success" as const, data: undefined as unknown, reload: vi.fn() },
   caseReport: { status: "success" as const, data: undefined as unknown, reload: vi.fn() },
   questions: { status: "success" as const, data: undefined as unknown, reload: vi.fn() },
@@ -14,7 +15,7 @@ vi.mock("@/features/case/hooks", () => ({
   useReport: () => h.report,
   useCaseReport: () => h.caseReport,
   useQuestions: () => h.questions,
-  useCase: () => ({ data: { status: h.caseStatus } }),
+  useCase: () => ({ data: { status: h.caseStatus, runId: h.runId } }),
 }));
 vi.mock("@/features/trace/trace-context", () => ({
   useTraceContext: () => ({ caseId: "c1", activeId: null, hrefFor: (id: string) => `/cases/c1?evidence=${id}`, close: vi.fn() }),
@@ -37,6 +38,7 @@ const sections = [
 ];
 
 beforeEach(() => {
+  h.runId = "run-9";
   h.report.data = { sections };
   h.caseReport.data = { urgent: { show: false } };
   h.questions.data = [
@@ -47,6 +49,25 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the report as a message", () => {
+  it("offers to send the case to a clinic near me, with the case and its run, under the questions", () => {
+    render(<ReportMessage caseId="c1" lang="en" />);
+    const link = screen.getByRole("link", { name: /Send this to a clinic near me/ });
+    expect(link.getAttribute("href")).toBe("/nearby/?case=c1&run=run-9");
+    const text = screen.getByTestId("report-message").textContent ?? "";
+    expect(text.indexOf("Send this to a clinic near me")).toBeGreaterThan(text.indexOf("questions to ask your doctor"));
+  });
+
+  it("hides that button when the case has no run", () => {
+    h.runId = undefined;
+    render(<ReportMessage caseId="c1" lang="en" />);
+    expect(screen.queryByTestId("send-to-clinic")).toBeNull();
+  });
+
+  it("says it in Hindi too", () => {
+    render(<ReportMessage caseId="c1" lang="hi" />);
+    expect(screen.getByTestId("send-to-clinic").textContent).toContain("क्लीनिक");
+  });
+
   it("puts the summary, then the findings, then the questions", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
     const root = screen.getByTestId("report-message");
@@ -72,6 +93,16 @@ describe("the report as a message", () => {
     expect(within(rows[0]!).getByText("Fact")).toBeTruthy();
   });
 
+  it("shows the questions right away, after the findings, and then the full-report button", () => {
+    render(<ReportMessage caseId="c1" lang="en" />);
+    const root = screen.getByTestId("report-message");
+    expect(within(screen.getByTestId("questions-card")).getAllByRole("listitem")).toHaveLength(2);
+    const text = root.textContent ?? "";
+    expect(text.indexOf("What was found")).toBeLessThan(text.indexOf("2 questions to ask your doctor"));
+    expect(text.indexOf("2 questions to ask your doctor")).toBeLessThan(text.indexOf("Open the full report"));
+    expect(text).not.toContain("Your review is ready"); // no filler line before the answer
+  });
+
   it("shows no urgent note unless the report has one", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
     expect(screen.queryByTestId("urgent-note")).toBeNull();
@@ -95,8 +126,6 @@ describe("the report as a message", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(<ReportMessage caseId="c1" lang="en" />);
     const card = screen.getByTestId("questions-card");
-    expect(within(card).queryAllByRole("listitem")).toHaveLength(0); // folded away until asked for
-    await userEvent.click(within(card).getByRole("button", { name: /questions to ask your doctor/ }));
     const items = within(card).getAllByRole("listitem").map((li) => li.textContent);
     expect(items).toEqual(["Do I need a chest X-ray now?", "Is a sputum test needed?"]);
     await userEvent.click(within(card).getByRole("button", { name: "Copy" }));

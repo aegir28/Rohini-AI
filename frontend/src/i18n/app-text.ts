@@ -189,6 +189,7 @@ export const APP: Record<string, Entry> = {
   "report.title": { en: "Your report", hi: "आपकी रिपोर्ट", hinglish: "Aapki report" },
   "report.findings": { en: "What was found", hi: "क्या मिला", hinglish: "Kya mila" },
   "report.noFindings": { en: "Nothing stood out in the reports you added.", hi: "आपकी जोड़ी हुई रिपोर्ट में कुछ ख़ास नहीं दिखा।", hinglish: "Aapki jodi hui reports mein kuch khaas nahin dikha." },
+  "report.sendClinic": { en: "Send this to a clinic near me", hi: "इसे मेरे पास के क्लीनिक को भेजें", hinglish: "Ise mere paas ke clinic ko bhejein" },
   "report.fullReport": { en: "Open the full report", hi: "पूरी रिपोर्ट खोलें", hinglish: "Poori report kholein" },
   "report.moreFindings": { en: "{n} more in the full report", hi: "पूरी रिपोर्ट में {n} और", hinglish: "Poori report mein {n} aur" },
   "report.showQuestions": { en: "Show the questions", hi: "सवाल दिखाएँ", hinglish: "Sawaal dikhayein" },

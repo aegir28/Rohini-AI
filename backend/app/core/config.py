@@ -51,6 +51,8 @@ class Settings(BaseSettings):
     # Unfinished uploads older than this are cleaned up (minutes; never below 15 in the database).
     stale_upload_minutes: int = Field(default=120, ge=15, le=10_080)
     stale_upload_sweep_enabled: bool = True
+    # The day-before appointment reminder (a push notice, sent 17:00 to 20:00 India time). Off: none is sent.
+    appointment_reminders_enabled: bool = True
     # Lower admin roles: "uuid:viewer,uuid:reviewer" (see app/auth/roles.py). The ids above are owners.
     admin_roles: Annotated[dict[uuid.UUID, Literal["viewer", "reviewer", "owner"]], NoDecode] = {}
     # Reference evidence retrieval: "off" retrieves nothing (the stage is skipped and says so); "pgvector"

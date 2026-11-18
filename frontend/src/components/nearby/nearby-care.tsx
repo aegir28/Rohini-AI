@@ -60,7 +60,19 @@ function ReportControl({ partnerId, lang }: { partnerId: string; lang: ReturnTyp
   );
 }
 
-function PartnerCard({ partner, lang }: { partner: NearbyPartner; lang: ReturnType<typeof useUiLang> }) {
+/** The link to the request form: the clinic code, its phone (so the form can say Call when nothing is open), and a case when one was chosen. */
+export function requestHref(partner: Pick<NearbyPartner, "code" | "phone">, pick?: { caseId: string; runId: string }): string {
+  const q = new URLSearchParams({ code: partner.code });
+  const phone = partner.phone?.replace(/[^+\d]/g, "");
+  if (phone) q.set("phone", phone);
+  if (pick) {
+    q.set("case", pick.caseId);
+    q.set("run", pick.runId);
+  }
+  return `/appointment/?${q.toString()}`;
+}
+
+function PartnerCard({ partner, lang, pick }: { partner: NearbyPartner; lang: ReturnType<typeof useUiLang>; pick?: { caseId: string; runId: string } }) {
   const lead = (action: "called" | "directions" | "booked") => {
     void api.recordPartnerLead(partner.id, action).catch(() => undefined);
   };
@@ -87,7 +99,7 @@ function PartnerCard({ partner, lang }: { partner: NearbyPartner; lang: ReturnTy
       </div>
       <div className="flex flex-wrap gap-2">
         <Link
-          href={`/appointment/?code=${encodeURIComponent(partner.code)}`}
+          href={requestHref(partner, pick)}
           onClick={() => lead("booked")}
           data-testid="request-appointment-link"
           className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
@@ -134,7 +146,7 @@ function PartnerCard({ partner, lang }: { partner: NearbyPartner; lang: ReturnTy
  * and labs, featured ones first. Nothing here touches a model (a plain nearest-match lookup), and the
  * location is used only to sort this one list — never stored, never sent anywhere else.
  */
-export function NearbyCare() {
+export function NearbyCare({ pick }: { pick?: { caseId: string; runId: string } } = {}) {
   const lang = useUiLang();
   const [coords, setCoords] = useState<Coords | null>(null);
   const [usingFallback, setUsingFallback] = useState(false);
@@ -202,7 +214,7 @@ export function NearbyCare() {
       {result.status === "success" && (result.data?.length ?? 0) > 0 && (
         <ul className="space-y-2">
           {(result.data ?? []).map((p) => (
-            <PartnerCard key={p.id} partner={p} lang={lang} />
+            <PartnerCard key={p.id} partner={p} lang={lang} pick={pick} />
           ))}
         </ul>
       )}

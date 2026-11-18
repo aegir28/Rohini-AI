@@ -66,6 +66,14 @@ The backend builds the context itself, explicitly, per request, and only from a 
    `appointment_requests`. A patient's and a clinic member's own calls (`appointment_*`, `clinic_appointments`,
    `clinic_appointment_decide`, `clinic_apply*`) run as themselves on the normal user path (RLS), never through this
    operation, and a patient's identity is never returned to a clinic member.
+   Migration `20261123000001_clinic_schedule.sql` adds two more `SECURITY DEFINER` functions on this same operation,
+   `appointment_reminders_due()` and `appointment_reminder_mark(id)` (`EXECUTE` for `app_system` only). The day-before
+   reminder task (`services/appointment_reminders.py`) reads confirmed appointments for tomorrow that have no reminder yet
+   and marks each one before its generic push notice is sent, so a notice is sent at most once; it runs only between
+   17:00 and 20:00 India time. It returns a request id and a patient id, never a name, a label or a case. The clinic's own
+   calls (`clinic_schedule_get`, `clinic_schedule_set`, `clinic_appointment_attendance`) and the patient's
+   `clinic_open_slots` run as the signed-in user on the normal path; `clinic_open_slots` returns yes or no per part of
+   the day, never how many are taken.
    `partners.codes` (migrations `20261117000001_partner_codes.sql`, `20261118000001_partner_discovery.sql`,
    `20261119000001_partner_subscriptions.sql`, `20261120000001_clinic_workspace.sql` and
    `20261121000001_clinic_safety.sql`) is `EXECUTE` on fourteen `SECURITY DEFINER` functions (`partner_code_check`,

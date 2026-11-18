@@ -73,11 +73,11 @@ function Row({ partnerId, item }: { partnerId: string; item: ClinicAppointment }
 }
 
 /** A clinic's appointment requests, waiting ones first. Each can be confirmed or declined with a short note. */
-export function ClinicAppointments({ partnerId }: { partnerId: string }) {
+export function ClinicAppointments({ partnerId, anchorId }: { partnerId: string; anchorId?: string }) {
   const lang = useUiLang();
   const list = useClinicAppointments(partnerId);
   return (
-    <section className="space-y-3" aria-label={tap("appt.clinicTitle", {}, lang)}>
+    <section id={anchorId} className="scroll-mt-4 space-y-3" aria-label={tap("appt.clinicTitle", {}, lang)}>
       <h2 className="font-heading text-lg text-ink">{tap("appt.clinicTitle", {}, lang)}</h2>
       {list.status === "loading" && !list.data && <LoadingState rows={2} />}
       {list.data && list.data.length === 0 && <EmptyState icon={CalendarCheck} title={tap("appt.clinicEmpty", {}, lang)} />}

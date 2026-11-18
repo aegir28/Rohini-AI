@@ -25,7 +25,7 @@ describe("AdvisorApi production contract", () => {
   });
 
   it("declares a response schema for every method that returns data", () => {
-    const voidMethods = ["deleteCase", "deleteAccount", "removeDocument", "resumeAnalysis", "logReportDownload", "reviewAdminRegistryItem", "markAdminSampleRating", "removePerson", "registerPushDevice", "unregisterPushDevice", "revokeShareLink", "submitSharedCaseFeedback", "recordPartnerLead", "sendCaseToClinic", "reportPartner", "cancelAppointment", "decideClinicAppointment"];
+    const voidMethods = ["deleteCase", "deleteAccount", "removeDocument", "resumeAnalysis", "logReportDownload", "reviewAdminRegistryItem", "markAdminSampleRating", "removePerson", "registerPushDevice", "unregisterPushDevice", "revokeShareLink", "submitSharedCaseFeedback", "recordPartnerLead", "sendCaseToClinic", "reportPartner", "cancelAppointment", "decideClinicAppointment", "markClinicAppointmentAttendance", "setClinicSchedule", "adminSetPartnerLocation", "adminSetPartnerPhoneVerified", "adminClearPartnerReports"];
     for (const key of Object.keys(mockApi)) {
       if (voidMethods.includes(key)) continue;
       expect(RESPONSE_SCHEMAS, key).toHaveProperty(key);

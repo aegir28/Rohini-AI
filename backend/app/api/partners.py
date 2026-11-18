@@ -7,10 +7,17 @@ from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Query, Request, Response
 
-from app.api.dependencies import PartnerServiceDep
+from app.api.dependencies import AppointmentServiceDep, PartnerServiceDep
 from app.auth.dependencies import CurrentUserDep
 from app.auth.roles import allowed
 from app.core.errors import AppError
+from app.schemas.appointments import (
+    AdminApplicationList,
+    AdminApplicationOut,
+    AdminDecideApplication,
+    AdminDecided,
+    AdminSetLocation,
+)
 from app.schemas.clinic import AdminAddMember
 from app.schemas.errors import ErrorCode
 from app.schemas.partners import (
@@ -344,3 +351,85 @@ async def admin_leads_summary(
             )
         )
     return AdminPartnerLeadsSummary(leads=leads)
+
+
+# ── applications to register a clinic (administrators only) ─────────────────────────────────────
+@router.get(
+    "/admin/applications",
+    response_model=AdminApplicationList,
+    response_model_exclude_none=True,
+    operation_id="adminListClinicApplications",
+    summary="Applications to register a clinic or doctor, waiting ones first (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def admin_applications(
+    request: Request, user: CurrentUserDep, appointments: AppointmentServiceDep
+) -> AdminApplicationList:
+    _admin(request, user)
+    items: list[AdminApplicationOut] = []
+    for r in await appointments.admin_applications():
+        body: dict[str, Any] = {
+            "id": str(r["id"]),
+            "label": r["label"],
+            "kind": r["kind"],
+            "city": r["city"],
+            "phone": r["phone"],
+            "status": r["status"],
+            "created_at": r["created_at"].isoformat(),
+        }
+        if r.get("registration_no"):
+            body["registration_no"] = r["registration_no"]
+        if r.get("applicant_email"):
+            body["applicant_email"] = r["applicant_email"]
+        items.append(AdminApplicationOut.model_validate(body))
+    return AdminApplicationList(applications=items)
+
+
+@router.post(
+    "/admin/applications/{application_id}/decision",
+    response_model=AdminDecided,
+    response_model_exclude_none=True,
+    operation_id="adminDecideClinicApplication",
+    summary="Approve (one-time 30-day trial) or reject an application (administrators only)",
+    responses={404: {"description": "Not found, already decided, or not an administrator."}},
+)
+async def admin_decide(
+    application_id: uuid.UUID,
+    body: AdminDecideApplication,
+    request: Request,
+    user: CurrentUserDep,
+    appointments: AppointmentServiceDep,
+) -> AdminDecided:
+    _admin(request, user)
+    if (body.lat is None) != (body.lng is None):
+        raise AppError(
+            ErrorCode.VALIDATION_ERROR, "Give both latitude and longitude, or neither.", status_code=422
+        )
+    partner = await appointments.admin_decide(
+        application_id,
+        approve=body.approve,
+        code=body.code.upper() if body.code else None,
+        lat=body.lat,
+        lng=body.lng,
+        phone_verified=body.phone_verified,
+    )
+    return AdminDecided(partner_id=str(partner)) if partner is not None else AdminDecided()
+
+
+@router.put(
+    "/admin/partners/{partner_id}/location",
+    status_code=204,
+    operation_id="adminSetPartnerLocation",
+    summary="Place a partner on the map; no location means not shown in nearby care (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def admin_set_location(
+    partner_id: uuid.UUID,
+    body: AdminSetLocation,
+    request: Request,
+    user: CurrentUserDep,
+    appointments: AppointmentServiceDep,
+) -> Response:
+    _admin(request, user)
+    await appointments.admin_set_location(partner_id, body.lat, body.lng)
+    return Response(status_code=204)

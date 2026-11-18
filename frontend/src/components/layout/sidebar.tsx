@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookHeart, Building2, FolderClosed, MapPin, Package, Settings, SquarePen } from "lucide-react";
+import { BookHeart, FolderClosed, MapPin, Package, Settings, SquarePen } from "lucide-react";
 import { caseTitle } from "@/components/case/case-row";
 import { LoadingState } from "@/components/medical/states";
 import type { CaseSummary } from "@/domain/types";
 import { useCases } from "@/features/case/hooks";
-import { useMyClinics } from "@/features/clinic/hooks";
 import { openBuyCredits, useCredits } from "@/features/credits/hooks";
 import { usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
@@ -18,6 +17,7 @@ import { tf } from "@/i18n/family-text";
 import { groupByDay } from "@/lib/app/ui-logic";
 import { readSeen, SEEN_EVENT } from "@/lib/app/seen";
 import { cn } from "@/lib/utils";
+import { SwitchRows } from "@/components/role/role-parts";
 import { Logo } from "./logo";
 import { Avatar } from "./avatar";
 import { ThemeFlip } from "./theme-switch";
@@ -36,7 +36,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const currentCase = useCurrentCaseId();
   const cases = useCases();
   const credits = useCredits();
-  const clinics = useMyClinics();
   const people = usePeople();
   const lang = useUiLang();
   const { user } = useAuth();
@@ -142,17 +141,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         >
           <MapPin aria-hidden className="size-5" /> {ta("nav.nearby", {}, lang)}
         </Link>
-        {(clinics.data?.length ?? 0) > 0 && (
-          <Link
-            href="/clinic"
-            onClick={onNavigate}
-            aria-current={pathname.startsWith("/clinic") ? "page" : undefined}
-            className={cn(item, pathname.startsWith("/clinic") && "bg-card")}
-            data-testid="clinic-link"
-          >
-            <Building2 aria-hidden className="size-5" /> {ta("nav.clinic", {}, lang)}
-          </Link>
-        )}
+        <SwitchRows current="patient" onNavigate={onNavigate} />
         <Link
           href="/profile"
           onClick={onNavigate}

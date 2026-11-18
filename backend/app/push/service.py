@@ -35,6 +35,13 @@ ANSWER_BODY = {
 }
 
 
+REMINDER_BODY = {
+    "en": "You have an appointment tomorrow.",
+    "hi": "कल आपका अपॉइंटमेंट है।",
+    "hinglish": "Kal aapka appointment hai.",
+}
+
+
 class PushService:
     def __init__(self, database: Database, gateway: PushGateway | None) -> None:
         self._db = database

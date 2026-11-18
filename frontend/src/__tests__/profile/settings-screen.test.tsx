@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   lang: "en" as "en" | "hi" | "hinglish",
   clinics: [] as { id: string }[],
+  mode: "patient" as "patient" | "partner" | "admin",
   signOut: vi.fn(),
   push: vi.fn(),
   openBuy: vi.fn(),
@@ -17,6 +18,7 @@ vi.mock("@/features/family/language", () => ({ useUiLang: () => m.lang }));
 vi.mock("@/features/credits/hooks", () => ({ useCredits: () => ({ data: { balance: 2 } }), openBuyCredits: m.openBuy }));
 vi.mock("@/features/case/hooks", () => ({ useCases: () => ({ data: [{ id: "a" }, { id: "b" }, { id: "c" }] }) }));
 vi.mock("@/features/clinic/hooks", () => ({ useMyClinics: () => ({ data: m.clinics }) }));
+vi.mock("@/features/role/use-role", () => ({ useRole: () => ({ mode: m.mode, modes: ["patient"], setMode: vi.fn(), needsChoice: false, loading: false }) }));
 vi.mock("@/features/family/hooks", () => ({ usePeople: () => ({ data: { people: [] } }) }));
 vi.mock("@/features/profile/hooks", () => ({ useSelfProfile: () => ({ self: null }) }));
 vi.mock("@/features/push/push", () => ({ pushSupported: () => false, enablePush: vi.fn(), disablePush: vi.fn(), forgetThisPhone: vi.fn().mockResolvedValue(undefined) }));
@@ -30,6 +32,7 @@ import ProfilePage from "@/app/(app)/profile/page";
 beforeEach(() => {
   m.lang = "en";
   m.clinics = [];
+  m.mode = "patient";
   m.signOut.mockReset();
   m.push.mockReset();
   m.openBuy.mockReset();
@@ -118,5 +121,17 @@ describe("the Settings screen", () => {
   it("shows no Restore purchases row unless the app is built with Google Play Billing", () => {
     render(<ProfilePage />);
     expect(screen.queryByTestId("restore-purchases")).toBeNull();
+  });
+
+  it("in the clinic view leaves out the patient's own things (credits, appointments, Health Book, family)", () => {
+    m.mode = "partner";
+    m.clinics = [{ id: "c1" }];
+    render(<ProfilePage />);
+    expect(screen.getByTestId("clinic-row")).toBeTruthy();
+    expect(screen.queryByTestId("appointments-row")).toBeNull();
+    expect(screen.queryByText("Health Book")).toBeNull();
+    expect(screen.queryByText("Family")).toBeNull();
+    expect(screen.queryByText("Usage and limits")).toBeNull();
+    expect(screen.getByText("Language")).toBeTruthy(); // the shared settings stay
   });
 });

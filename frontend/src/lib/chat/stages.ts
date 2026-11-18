@@ -28,6 +28,14 @@ export function conversationStage(status: CaseStatus, _documentCount: number, an
   };
 }
 
+/**
+ * A finished review whose result has not arrived yet. The screen shows a calm wait for it, never the intake notes (which
+ * used to flash up and then jump away). After `gaveUp` (the result never came) it shows what it has instead.
+ */
+export function resultIsArriving(status: CaseStatus, analysisAvailable: boolean, gaveUp: boolean): boolean {
+  return (status === "complete" || status === "partial") && !analysisAvailable && !gaveUp;
+}
+
 export interface DocumentIssues {
   /** Reports that could not be read well enough to use, or whose reading failed. */
   unreadable: DocumentItem[];

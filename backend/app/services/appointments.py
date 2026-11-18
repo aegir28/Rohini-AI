@@ -6,6 +6,7 @@ return nothing, never an error, to anyone else. The only system-role calls are t
 notify, and
 a push notice is a courtesy that never fails the request (the answer is already saved)."""
 
+import json
 import logging
 import uuid
 from dataclasses import dataclass
@@ -48,6 +49,7 @@ class ClinicAppointment:
     reply_note: str | None
     link_id: uuid.UUID | None
     created_at: datetime
+    attendance: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +71,12 @@ def _db_error(exc: DBAPIError) -> AppError | None:
         )
     if "appointment_invalid_slot" in message:
         return AppError(ErrorCode.VALIDATION_ERROR, "Pick morning, afternoon or evening.", status_code=422)
+    if "appointment_slot_unavailable" in message:
+        return AppError(ErrorCode.CONFLICT, "That time was just taken. Pick another.", status_code=409)
+    if "schedule_invalid" in message:
+        return AppError(ErrorCode.VALIDATION_ERROR, "Those opening hours are not valid.", status_code=422)
+    if "attendance_invalid" in message:
+        return AppError(ErrorCode.VALIDATION_ERROR, "Choose came or did not come.", status_code=422)
     if "appointment_too_many" in message:
         return AppError(
             ErrorCode.CONFLICT, "You already have five requests waiting for an answer.", status_code=409
@@ -135,7 +143,9 @@ class AppointmentService:
                 .mappings()
                 .all()
             )
-        return [ClinicAppointment(**dict(r)) for r in rows]
+        # Read only the columns this version knows (the database may carry newer ones, such as attendance).
+        known = ClinicAppointment.__dataclass_fields__.keys()
+        return [ClinicAppointment(**{k: v for k, v in dict(r).items() if k in known}) for r in rows]
 
     async def decide(
         self,
@@ -154,6 +164,68 @@ class AppointmentService:
         if done:
             await self._notify_patient(appointment_id)
         return done
+
+    async def attendance(
+        self, user: CurrentUser, partner_id: uuid.UUID, appointment_id: uuid.UUID, attendance: str
+    ) -> bool:
+        """Mark a confirmed appointment whose day has come. False: not yours, not confirmed, or too early."""
+        try:
+            async with self._db.user_session(user) as conn:
+                result = await conn.execute(
+                    text("select public.clinic_appointment_attendance(:p, :i, :a)"),
+                    {"p": partner_id, "i": appointment_id, "a": attendance},
+                )
+                return bool(result.scalar_one())
+        except DBAPIError as exc:
+            mapped = _db_error(exc)
+            if mapped is not None:
+                raise mapped from None
+            raise
+
+    # ── the clinic's opening hours ──────────────────────────────────────────────────────────────
+    async def schedule(self, user: CurrentUser, partner_id: uuid.UUID) -> list[tuple[int, str, int]]:
+        async with self._db.user_session(user) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text("select weekday, slot, capacity from public.clinic_schedule_get(:p)"),
+                        {"p": partner_id},
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        return [(int(r["weekday"]), str(r["slot"]), int(r["capacity"])) for r in rows]
+
+    async def set_schedule(
+        self, user: CurrentUser, partner_id: uuid.UUID, rows: list[dict[str, Any]]
+    ) -> bool:
+        try:
+            async with self._db.user_session(user) as conn:
+                result = await conn.execute(
+                    text("select public.clinic_schedule_set(:p, cast(:r as jsonb))"),
+                    {"p": partner_id, "r": json.dumps(rows)},
+                )
+                return bool(result.scalar_one())
+        except DBAPIError as exc:
+            mapped = _db_error(exc)
+            if mapped is not None:
+                raise mapped from None
+            raise
+
+    async def open_slots(self, user: CurrentUser, code: str) -> list[tuple[date, str, bool]]:
+        """What a patient may pick here. Empty: the clinic is not taking patients (never says why)."""
+        async with self._db.user_session(user) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text("select day, slot, is_open from public.clinic_open_slots(:c)"), {"c": code}
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        return [(r["day"], str(r["slot"]), bool(r["is_open"])) for r in rows]
 
     # ── applying to register a clinic ───────────────────────────────────────────────────────────
     async def apply(
@@ -177,6 +249,73 @@ class AppointmentService:
         async with self._db.user_session(user) as conn:
             row = (await conn.execute(text("select * from public.clinic_apply_status()"))).mappings().first()
         return None if row is None else Application(**dict(row))
+
+    # ── the administrator (called only after the API has checked the owner role) ────────────────
+    async def admin_applications(self) -> list[dict[str, Any]]:
+        async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+            rows = (
+                (await conn.execute(text("select * from public.admin_partner_application_list()")))
+                .mappings()
+                .all()
+            )
+        return [dict(r) for r in rows]
+
+    async def admin_decide(
+        self,
+        application_id: uuid.UUID,
+        *,
+        approve: bool,
+        code: str | None,
+        lat: float | None,
+        lng: float | None,
+        phone_verified: bool,
+    ) -> uuid.UUID | None:
+        """Approve (returns the new partner's id) or reject (None). Decided or unknown: 404."""
+        async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+            known = (
+                await conn.execute(
+                    text(
+                        "select 1 from public.admin_partner_application_list() "
+                        "where id = :i and status = 'pending'"
+                    ),
+                    {"i": application_id},
+                )
+            ).first()
+            if known is None:
+                raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+            partner = (
+                await conn.execute(
+                    text("select public.admin_partner_application_decide(:i, :a, :c)"),
+                    {"i": application_id, "a": approve, "c": code},
+                )
+            ).scalar()
+            if approve and partner is not None and lat is not None and lng is not None:
+                await conn.execute(
+                    text("select public.admin_partner_set_location(:p, :la, :ln)"),
+                    {"p": partner, "la": lat, "ln": lng},
+                )
+        if approve and partner is not None and phone_verified:
+            await self._set_phone_verified(partner)
+        if partner is None:
+            return None
+        return partner if isinstance(partner, uuid.UUID) else uuid.UUID(str(partner))
+
+    async def _set_phone_verified(self, partner_id: Any) -> None:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            await conn.execute(
+                text("select public.admin_partner_set_phone_verified(:p, true)"), {"p": partner_id}
+            )
+
+    async def admin_set_location(self, partner_id: uuid.UUID, lat: float, lng: float) -> None:
+        async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+            ok = (
+                await conn.execute(
+                    text("select public.admin_partner_set_location(:p, :la, :ln)"),
+                    {"p": partner_id, "la": lat, "ln": lng},
+                )
+            ).scalar()
+        if not ok:
+            raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
 
     # ── notices (a courtesy: the request or answer is already saved) ────────────────────────────
     async def _notify_clinic(self, request_id: Any) -> None:

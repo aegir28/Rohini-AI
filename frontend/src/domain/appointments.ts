@@ -9,6 +9,9 @@ import { PartnerKindSchema } from "./partners";
 export const SlotSchema = z.enum(["morning", "afternoon", "evening"]);
 export type Slot = z.infer<typeof SlotSchema>;
 
+export const AttendanceSchema = z.enum(["came", "no_show"]);
+export type Attendance = z.infer<typeof AttendanceSchema>;
+
 export const AppointmentStatusSchema = z.enum(["requested", "confirmed", "declined", "cancelled", "expired"]);
 export type AppointmentStatus = z.infer<typeof AppointmentStatusSchema>;
 
@@ -35,9 +38,32 @@ export const ClinicAppointmentSchema = z.object({
   reply: z.string().optional(),
   /** The case the patient attached; openable from the clinic's inbox. */
   linkId: z.string().optional(),
+  /** Marked by the clinic once the day has come. */
+  attendance: AttendanceSchema.optional(),
   createdAt: z.string().min(1),
 });
 export type ClinicAppointment = z.infer<typeof ClinicAppointmentSchema>;
+
+/** How many requests a clinic takes for one part of one weekday. 0 = Monday ... 6 = Sunday; capacity 0 = closed. */
+export const ScheduleRowSchema = z.object({
+  weekday: z.number().int().min(0).max(6),
+  slot: SlotSchema,
+  capacity: z.number().int().min(0).max(200),
+});
+export type ScheduleRow = z.infer<typeof ScheduleRowSchema>;
+
+/** `custom` is false while the clinic has set nothing: it is then open every day. */
+export const ClinicScheduleSchema = z.object({ rows: z.array(ScheduleRowSchema), custom: z.boolean() });
+export type ClinicSchedule = z.infer<typeof ClinicScheduleSchema>;
+
+/** What a patient may pick: for one day, which parts are open. Never how many are taken. */
+export const OpenDaySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  morning: z.boolean(),
+  afternoon: z.boolean(),
+  evening: z.boolean(),
+});
+export type OpenDay = z.infer<typeof OpenDaySchema>;
 
 export const ClinicApplicationSchema = z.object({
   id: z.string().min(1),

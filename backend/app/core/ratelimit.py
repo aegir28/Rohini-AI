@@ -48,6 +48,7 @@ RULES: tuple[Rule, ...] = (
     Rule("partner_report", "POST", re.compile(rf"^{API}/partners/[^/]+/report$"), 10, 60),
     # A clinic code is short and a scan is human-speed: slow down guessing codes, and sending in bulk.
     Rule("clinic_lookup", "GET", re.compile(rf"^{API}/clinic/lookup$"), 20, 60),
+    Rule("clinic_slots", "GET", re.compile(rf"^{API}/clinic/slots$"), 20, 60),
     Rule("clinic_send", "POST", re.compile(rf"^{API}/clinic/send$"), 10, 60),
     # Asking for an appointment writes to a clinic's inbox, and applying to register creates work for a
     # person: both slow.

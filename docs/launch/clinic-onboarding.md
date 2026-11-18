@@ -1,4 +1,25 @@
-# Onboarding a clinic (administrator steps)
+# Onboarding a clinic (the owner's steps)
+
+## The easy way: the Owner console in the app
+
+1. Set your own user id as an owner on Render (once): service `sevoai-backend` → Environment →
+   `ADVISORAI_ADMIN_USER_IDS` = your Supabase user id (a UUID; it is not a secret). Several ids are comma-separated.
+   Save and let it redeploy.
+2. Open the app signed in as that account. The menu shows **Owner console**. Open it → **Clinics and doctors**.
+3. **Applications waiting**: call the number, check the registration number (state medical council, or the hospital's
+   registration). Then:
+   - type the **code** for the sign (or leave it empty and one is made from the name),
+   - paste the **place** (Google Maps: long-press the clinic, copy the two numbers, for example `22.7196, 75.8577`),
+   - tick **I called this number and a person answered**,
+   - **Approve** (the clinic opens on its one-time 30-day trial and its applicant becomes its member), or **Reject**.
+   A clinic with no place on the map, or whose phone you have not confirmed, is not shown in Nearby.
+4. **Clinics and doctors** lists everyone with their plan, reports and verification. From each row you can confirm the
+   phone, save a location, and clear reports after checking a hidden listing.
+
+Paid plans are still set in SQL (below) until billing for clinics is built.
+
+## The same thing in SQL (a fallback)
+
 
 A clinic, hospital, lab or doctor applies inside the app (Settings → Register your clinic or doctor). Nothing is listed
 until a person checks it. Run these in the Supabase SQL editor (project "Rohini AI"). Never skip the phone call:
@@ -44,6 +65,16 @@ select public.admin_partner_set_subscription('<clinic id>', 'clinic', 1999, 'act
 select public.admin_partner_member_add('<clinic id>', 'second.doctor@example.com');       -- another login for the same clinic
 select public.admin_partner_clear_reports('<clinic id>');                                 -- after checking a hidden listing
 ```
+
+## 5. The clinic sets its own hours (no action from you)
+
+After approval the clinic opens **Clinic** in the app. The card **Your hours** shows 7 days by morning, afternoon and
+evening. Tap a box to open or close that part of the day, type how many requests it will take for one part of a day
+(1 to 200, default 10) and tap **Save hours**. **Open every day** removes the schedule again. Until a clinic saves hours it
+is open every day with no limit. Patients then see only the open days and parts; a part that is full or closed is refused.
+The top of the Clinic screen is **Today**: confirmed appointments by part of the day, with **Came** and **Did not come**.
+The evening before (17:00 to 20:00 India time) each patient with a confirmed appointment gets one notice, "You have an
+appointment tomorrow." Setting `ADVISORAI_APPOINTMENT_REMINDERS_ENABLED=false` on Render turns the reminders off.
 
 Appointments and cases reach the clinic inside the app (Clinic → Appointment requests / inbox). Phone notices carry no
 names and no health details.

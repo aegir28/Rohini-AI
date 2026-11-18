@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, Copy, MessageCircle } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, MapPin, MessageCircle } from "lucide-react";
 import { FindingLabelPill } from "@/components/app/finding-label";
 import { ImageText } from "@/components/medical/image-evidence";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
@@ -34,9 +34,9 @@ export function FindingRow({ item, lang }: { item: ReportItem; lang: Lang }) {
   const label = findingLabel(item);
   const target = item.id ?? item.evidenceIds[0];
   return (
-    <li className="space-y-2 rounded-xl border bg-card p-4" data-testid="finding-row" data-label={label}>
+    <li className="space-y-1.5 border-b border-border/60 py-3 last:border-b-0" data-testid="finding-row" data-label={label}>
       <FindingLabelPill label={label} lang={lang} />
-      <p className="text-base leading-relaxed"><ImageText text={item.text} /></p>
+      <p className="text-base leading-snug"><ImageText text={item.text} /></p>
       {target && <EvidenceChip itemId={target} label={ta("report.evidence", {}, lang)} describes={item.text} />}
     </li>
   );
@@ -77,7 +77,7 @@ function Failed({ lang, onRetry }: { lang: Lang; onRetry: () => void }) {
 export function QuestionsCard({ caseId, lang }: { caseId: string; lang: Lang }) {
   const questions = useQuestions(caseId);
   const [copied, setCopied] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   if (questions.status === "loading") return <LoadingState rows={1} />;
   if (questions.status === "error") return <Failed lang={lang} onRetry={questions.reload} />;
   const all = [...(questions.data ?? [])].sort((a, b) => a.priority - b.priority);
@@ -139,7 +139,9 @@ export function QuestionsCard({ caseId, lang }: { caseId: string; lang: Lang }) 
 export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) {
   const report = useReport(caseId);
   const caseReport = useCaseReport(caseId);
-  const partial = useCase(caseId).data?.status === "partial";
+  const current = useCase(caseId).data;
+  const partial = current?.status === "partial";
+  const runId = current?.runId;
 
   if (report.status === "loading") return <LoadingState rows={3} />;
   if (report.status === "error") return <Failed lang={lang} onRetry={report.reload} />;
@@ -153,8 +155,6 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
 
   return (
     <div className="space-y-5" data-testid="report-message">
-      <p className="text-base">{ta("report.ready", {}, lang)}</p>
-
       {urgent?.show && <UrgentNote text={urgentText} lang={lang} />}
 
       <section aria-label={ta("report.title", {}, lang)} className="space-y-3">
@@ -167,7 +167,7 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
       <section aria-label={ta("report.findings", {}, lang)} className="space-y-3">
         <h3 className="text-xl text-ink">{ta("report.findings", {}, lang)}</h3>
         {findings.length > 0 ? (
-          <ul className="space-y-3">{findings.slice(0, MAX_FINDINGS).map((i) => <FindingRow key={i.id} item={i} lang={lang} />)}</ul>
+          <ul>{findings.slice(0, MAX_FINDINGS).map((i) => <FindingRow key={i.id} item={i} lang={lang} />)}</ul>
         ) : (
           <p className="text-base text-muted-foreground" data-testid={partial ? "report-incomplete" : undefined}>{ta(partial ? "report.incomplete" : "report.noFindings", {}, lang)}</p>
         )}
@@ -178,14 +178,25 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
         )}
       </section>
 
+
+      <QuestionsCard caseId={caseId} lang={lang} />
+
+      {runId && (
+        <Link
+          href={`/nearby/?case=${encodeURIComponent(caseId)}&run=${encodeURIComponent(runId)}`}
+          data-testid="send-to-clinic"
+          className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-14 w-full rounded-2xl text-base sm:w-auto")}
+        >
+          <MapPin aria-hidden className="size-5" /> {ta("report.sendClinic", {}, lang)}
+        </Link>
+      )}
+
       <Link
         href={caseHref(caseId, "/report")}
         className={cn(buttonVariants({ size: "lg" }), "h-14 w-full rounded-2xl text-base sm:w-auto")}
       >
         {ta("report.fullReport", {}, lang)} <ArrowRight aria-hidden className="size-5" />
       </Link>
-
-      <QuestionsCard caseId={caseId} lang={lang} />
     </div>
   );
 }

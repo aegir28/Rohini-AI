@@ -55,6 +55,7 @@ from app.metrics.admin import PostgresMetricsReader
 from app.openapi import DESCRIPTION, install_openapi
 from app.schemas import ErrorEnvelope
 from app.services.account import AccountService
+from app.services.appointment_reminders import AppointmentReminders
 from app.services.appointments import AppointmentService
 from app.services.case_share import CaseShareService
 from app.services.cases import CaseService
@@ -344,10 +345,24 @@ def create_app(
         else None
     )
 
+    reminders = (
+        AppointmentReminders(
+            database,
+            push,
+            on_error=lambda code: alerts.send("appointment_reminders_failed", {"code": code}),
+        )
+        if database is not None
+        and push is not None
+        and settings.system_database_url is not None
+        and settings.appointment_reminders_enabled
+        else None
+    )
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         stop = asyncio.Event()
         sweep_task = asyncio.create_task(sweeper.run_forever(stop)) if sweeper is not None else None
+        reminder_task = asyncio.create_task(reminders.run_forever(stop)) if reminders is not None else None
         if reference_sync is not None:
             await reference_sync()  # idempotent; a failure stops startup rather than serving without evidence
         task = asyncio.create_task(worker.run_forever(stop)) if worker is not None else None
@@ -359,6 +374,8 @@ def create_app(
         stop.set()
         if sweep_task is not None:
             await asyncio.gather(sweep_task, return_exceptions=True)
+        if reminder_task is not None:
+            await asyncio.gather(reminder_task, return_exceptions=True)
         if task is not None:
             task.cancel()  # a run in progress is handed back by the worker's cancellation path
             await asyncio.gather(task, return_exceptions=True)

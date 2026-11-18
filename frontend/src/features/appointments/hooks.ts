@@ -10,3 +10,6 @@ export const useClinicAppointments = (partnerId: string) =>
   useQuery(`clinic-appointments:${partnerId}`, () => api.getClinicAppointments(partnerId));
 /** This account's latest application to register a clinic. */
 export const useMyClinicApplication = () => useQuery("my-clinic-application", () => api.getMyClinicApplication());
+/** When a clinic takes requests (members only). */
+export const useClinicSchedule = (partnerId: string) =>
+  useQuery(`clinic-schedule:${partnerId}`, () => api.getClinicSchedule(partnerId));
