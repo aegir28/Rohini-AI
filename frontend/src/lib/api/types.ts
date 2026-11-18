@@ -1,6 +1,7 @@
 import type { CaseReport } from "@/domain/case-report";
 import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
 import type { CodeChecked, CodeRedeemed, LeadAction, NearbyPartner, ReportReason } from "@/domain/partners";
+import type { AdminApplication, AdminPartner, DecideApplicationInput } from "@/domain/admin-partners";
 import type { Appointment, AppointmentRequestInput, ClinicAppointment, ClinicApplication, ClinicApplicationInput } from "@/domain/appointments";
 import type { ClinicLookup, ClinicStats, ClinicSummary, InboxItem } from "@/domain/clinic";
 import type {
@@ -346,6 +347,18 @@ export interface AdvisorApi {
   decideClinicAppointment(partnerId: string, id: string, status: "confirmed" | "declined", reply?: string): Promise<void>;
   /** POST /clinic/apply: ask to register a clinic, hospital, lab or doctor; a person checks it before it is listed. */
   applyToRegisterClinic(input: ClinicApplicationInput): Promise<string>;
+  /** Owner only (the server answers 404 to anyone else). GET /admin/applications: clinic applications, waiting first. */
+  adminListClinicApplications(): Promise<AdminApplication[]>;
+  /** POST /admin/applications/{id}/decision: approve (resolves to the new clinic's id) or reject (null). */
+  adminDecideClinicApplication(id: string, input: DecideApplicationInput): Promise<string | null>;
+  /** GET /admin/partners: every partner with its plan, reports and whether its phone is verified. */
+  adminListPartners(): Promise<AdminPartner[]>;
+  /** PUT /admin/partners/{id}/location: place a partner on the map (no location means not shown in nearby care). */
+  adminSetPartnerLocation(id: string, lat: number, lng: number): Promise<void>;
+  /** PUT /admin/partners/{id}/phone-verified: confirm that the partner's phone number answers. */
+  adminSetPartnerPhoneVerified(id: string, verified: boolean): Promise<void>;
+  /** DELETE /admin/partners/{id}/reports: clear reports and show the partner in nearby care again. */
+  adminClearPartnerReports(id: string): Promise<void>;
   /** GET /clinic/application: this account's latest application, or null if it never applied. */
   getMyClinicApplication(): Promise<ClinicApplication | null>;
 }

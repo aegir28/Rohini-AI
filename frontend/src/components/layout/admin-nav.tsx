@@ -2,6 +2,7 @@ import Link from "next/link";
 import { t } from "@/i18n";
 
 const links = () => [
+  { href: "/admin/partners", label: "Clinics" },
   { href: "/admin/errors", label: t("admin.errors") },
   { href: "/admin/accuracy", label: t("admin.accuracy") },
   { href: "/admin/clinical-review", label: t("admin.clinicalReview") },

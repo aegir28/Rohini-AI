@@ -178,6 +178,73 @@ class AppointmentService:
             row = (await conn.execute(text("select * from public.clinic_apply_status()"))).mappings().first()
         return None if row is None else Application(**dict(row))
 
+    # ── the administrator (called only after the API has checked the owner role) ────────────────
+    async def admin_applications(self) -> list[dict[str, Any]]:
+        async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+            rows = (
+                (await conn.execute(text("select * from public.admin_partner_application_list()")))
+                .mappings()
+                .all()
+            )
+        return [dict(r) for r in rows]
+
+    async def admin_decide(
+        self,
+        application_id: uuid.UUID,
+        *,
+        approve: bool,
+        code: str | None,
+        lat: float | None,
+        lng: float | None,
+        phone_verified: bool,
+    ) -> uuid.UUID | None:
+        """Approve (returns the new partner's id) or reject (None). Decided or unknown: 404."""
+        async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+            known = (
+                await conn.execute(
+                    text(
+                        "select 1 from public.admin_partner_application_list() "
+                        "where id = :i and status = 'pending'"
+                    ),
+                    {"i": application_id},
+                )
+            ).first()
+            if known is None:
+                raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+            partner = (
+                await conn.execute(
+                    text("select public.admin_partner_application_decide(:i, :a, :c)"),
+                    {"i": application_id, "a": approve, "c": code},
+                )
+            ).scalar()
+            if approve and partner is not None and lat is not None and lng is not None:
+                await conn.execute(
+                    text("select public.admin_partner_set_location(:p, :la, :ln)"),
+                    {"p": partner, "la": lat, "ln": lng},
+                )
+        if approve and partner is not None and phone_verified:
+            await self._set_phone_verified(partner)
+        if partner is None:
+            return None
+        return partner if isinstance(partner, uuid.UUID) else uuid.UUID(str(partner))
+
+    async def _set_phone_verified(self, partner_id: Any) -> None:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            await conn.execute(
+                text("select public.admin_partner_set_phone_verified(:p, true)"), {"p": partner_id}
+            )
+
+    async def admin_set_location(self, partner_id: uuid.UUID, lat: float, lng: float) -> None:
+        async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+            ok = (
+                await conn.execute(
+                    text("select public.admin_partner_set_location(:p, :la, :ln)"),
+                    {"p": partner_id, "la": lat, "ln": lng},
+                )
+            ).scalar()
+        if not ok:
+            raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+
     # ── notices (a courtesy: the request or answer is already saved) ────────────────────────────
     async def _notify_clinic(self, request_id: Any) -> None:
         if self._push is None:

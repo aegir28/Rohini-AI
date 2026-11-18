@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ balance: 1 as number | undefined, opened: vi.fn() }));
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/cases/c2", useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/cases/c2", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/features/role/use-role", () => ({ useRole: () => ({ mode: "patient", modes: ["patient"], setMode: vi.fn(), needsChoice: false, loading: false }) }));
 vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ user: { email: "me@example.test" } }) }));
 vi.mock("@/features/case/hooks", () => ({
   useCases: () => ({
@@ -35,6 +36,11 @@ describe("the left pane", () => {
     expect(screen.getByRole("link", { name: /Blood sugar report/ }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: /Settings/ }).getAttribute("href")).toBe("/profile");
     expect(screen.getByTestId("credits-button").textContent).toContain("1 report left");
+  });
+
+  it("gives a doctor or clinic a way in, right in the menu", () => {
+    render(<Sidebar />);
+    expect(screen.getByTestId("for-clinics").getAttribute("href")).toBe("/clinic/apply");
   });
 
   it("opens the plans window from the reports button, and closes the drawer", async () => {

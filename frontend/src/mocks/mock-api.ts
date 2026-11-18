@@ -23,6 +23,7 @@ import type { ScenarioData } from "./scenarios/types";
 import type { CaseReport } from "@/domain/case-report";
 import type { ShareLinkFeedback, ShareLinkSummary } from "@/domain/case-share";
 import type { NearbyPartner } from "@/domain/partners";
+import type { AdminApplication, AdminPartner } from "@/domain/admin-partners";
 import type { Appointment, ClinicAppointment, ClinicApplication } from "@/domain/appointments";
 import type { InboxItem } from "@/domain/clinic";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
@@ -992,6 +993,42 @@ export const mockApi: AdvisorApi = {
     a.status = status;
     if (reply?.trim()) a.reply = reply.trim();
     save();
+  },
+
+  async adminListClinicApplications() {
+    await delay(100);
+    const a = store().clinicApplication;
+    const rows: AdminApplication[] = a ? [{ id: a.id, label: a.label, kind: "clinic", city: "Indore", phone: "+918305420837", status: a.status, createdAt: a.createdAt }] : [];
+    return rows;
+  },
+
+  async adminDecideClinicApplication(id, input) {
+    await delay(150);
+    const s = store();
+    if (!s.clinicApplication || s.clinicApplication.id !== id || s.clinicApplication.status !== "pending") throw new Error("NOT_FOUND");
+    s.clinicApplication.status = input.approve ? "approved" : "rejected";
+    save();
+    return input.approve ? MOCK_CLINIC.id : null;
+  },
+
+  async adminListPartners() {
+    await delay(100);
+    const rows: AdminPartner[] = [
+      { id: MOCK_CLINIC.id, code: MOCK_CLINIC.code, label: MOCK_CLINIC.label, active: true, subscriptionTier: "clinic", subscriptionStatus: "trial", featured: false, hidden: false, phoneVerified: true, recentReports: 0 },
+    ];
+    return rows;
+  },
+
+  async adminSetPartnerLocation() {
+    await delay(100);
+  },
+
+  async adminSetPartnerPhoneVerified() {
+    await delay(100);
+  },
+
+  async adminClearPartnerReports() {
+    await delay(100);
   },
 
   async applyToRegisterClinic(input) {

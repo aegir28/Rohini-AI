@@ -106,7 +106,54 @@ class ApplicationState(WireModel):
     application: ApplicationStatus | None = None
 
 
+Latitude = Annotated[float, Field(ge=-90, le=90)]
+Longitude = Annotated[float, Field(ge=-180, le=180)]
+
+
+class AdminApplicationOut(WireModel):
+    id: Id
+    label: str
+    kind: PartnerKind
+    city: str
+    phone: str
+    registration_no: str | None = None
+    status: Literal["pending", "approved", "rejected"]
+    # Shown to the administrator only, so the person can be reached; never returned to a clinic or a patient.
+    applicant_email: str | None = None
+    created_at: IsoDate
+
+
+class AdminApplicationList(WireModel):
+    applications: list[AdminApplicationOut] = Field(default_factory=list)
+
+
+class AdminDecideApplication(WireModel):
+    approve: bool
+    # Approving only: the code printed on the clinic's sign (made from its name when absent), where it is
+    # on the map, and that its phone answered when the administrator called it. A clinic without a
+    # location is not shown in "near you".
+    code: Code | None = None
+    lat: Latitude | None = None
+    lng: Longitude | None = None
+    phone_verified: bool = False
+
+
+class AdminDecided(WireModel):
+    # The new partner's id when approved; absent when rejected.
+    partner_id: Id | None = None
+
+
+class AdminSetLocation(WireModel):
+    lat: Latitude
+    lng: Longitude
+
+
 __all__ = [
+    "AdminApplicationList",
+    "AdminApplicationOut",
+    "AdminDecideApplication",
+    "AdminDecided",
+    "AdminSetLocation",
     "ApplicationCreated",
     "ApplicationState",
     "ApplicationStatus",

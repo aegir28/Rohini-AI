@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUiLang } from "@/features/family/language";
+import { MODE_EVENT, readStoredMode } from "@/features/role/role";
 import { tn } from "@/i18n/nearby-text";
 
 const ASKED_KEY = "rohini.nearbyAsked.v1";
@@ -37,7 +38,11 @@ export function NearbyFirstRunPrompt() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    setShow(pathname.replace(/\/+$/, "") === "/home" && !alreadyAsked());
+    // Only once the person has said how they use the app (the chooser comes first), and never to a clinic or the owner.
+    const check = () => setShow(pathname.replace(/\/+$/, "") === "/home" && !alreadyAsked() && readStoredMode() === "patient");
+    check();
+    window.addEventListener(MODE_EVENT, check);
+    return () => window.removeEventListener(MODE_EVENT, check);
   }, [pathname]);
 
   if (!show) return null;

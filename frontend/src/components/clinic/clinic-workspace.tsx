@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Building2, Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
+import { Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ApplyClinic } from "@/components/appointments/apply-clinic";
 import { ClinicAppointments } from "@/components/appointments/clinic-appointments";
 import { ClinicQr, printClinicSign } from "@/components/clinic/clinic-qr";
 import { EmptyState, LoadingState } from "@/components/medical/states";
@@ -184,7 +185,8 @@ export function ClinicWorkspace() {
   const clinics = useMyClinics();
   if (clinics.status === "loading" && !clinics.data) return <LoadingState rows={3} />;
   if (!clinics.data || clinics.data.length === 0) {
-    return <EmptyState icon={Building2} title={tcl("clinic.none", {}, lang)} />;
+    // Not a member of a clinic yet: this is where a clinic or doctor registers, and where an application's progress shows.
+    return <ApplyClinic />;
   }
   return (
     <div className="space-y-8">

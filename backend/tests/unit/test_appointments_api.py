@@ -272,3 +272,122 @@ def test_the_new_routes_need_sign_in(keys: KeyPair) -> None:
         assert c.post("/api/v1/appointments", json=_body()).status_code == 401
         assert c.post("/api/v1/clinic/apply", json=_apply_body()).status_code == 401
         assert c.get(f"/api/v1/clinic/{PARTNER}/appointments").status_code == 401
+
+
+# ── the owner decides applications (administrators only) ────────────────────────────────────────
+def _admin_client(fake: FakeDb, keys: KeyPair) -> Iterator[TestClient]:
+    return client(fake, keys)
+
+
+def _owner_headers(keys: KeyPair) -> dict[str, str]:
+    return auth(keys, ADMIN)
+
+
+def _application_row(**over: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "id": REQ,
+        "label": "Aarogya Clinic",
+        "kind": "clinic",
+        "city": "Indore",
+        "phone": "+918305420837",
+        "registration_no": None,
+        "status": "pending",
+        "applicant_email": "doc@example.com",
+        "created_at": datetime.now(UTC),
+    }
+    base.update(over)
+    return base
+
+
+def test_the_owner_lists_applications_and_nobody_else_can(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"admin_partner_application_list": [_application_row()]})
+    for c in client(fake, keys):
+        r = c.get("/api/v1/admin/applications", headers=_owner_headers(keys))
+        item = r.json()["applications"][0]
+        assert (
+            r.status_code == 200
+            and item["label"] == "Aarogya Clinic"
+            and item["applicant_email"] == "doc@example.com"
+        )
+        assert "registration_no" not in item
+        assert (
+            c.get("/api/v1/admin/applications", headers=auth(keys)).status_code == 404
+        )  # an ordinary account
+        assert c.get("/api/v1/admin/applications").status_code == 401
+
+
+def test_the_owner_approves_with_a_place_on_the_map(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={
+            "select 1 from public.admin_partner_application_list": [{"_scalar": 1}],
+            "admin_partner_application_decide": [{"_scalar": PARTNER}],
+            "admin_partner_set_location": [{"_scalar": True}],
+            "admin_partner_set_phone_verified": [{"_scalar": True}],
+        }
+    )
+    for c in client(fake, keys):
+        body = {"approve": True, "code": "aarogya", "lat": 22.7196, "lng": 75.8577, "phone_verified": True}
+        r = c.post(f"/api/v1/admin/applications/{REQ}/decision", json=body, headers=_owner_headers(keys))
+        assert r.status_code == 200 and r.json() == {"partner_id": str(PARTNER)}
+
+
+def test_rejecting_returns_no_partner(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={
+            "select 1 from public.admin_partner_application_list": [{"_scalar": 1}],
+            "admin_partner_application_decide": [{"_scalar": None}],
+        }
+    )
+    for c in client(fake, keys):
+        r = c.post(
+            f"/api/v1/admin/applications/{REQ}/decision",
+            json={"approve": False},
+            headers=_owner_headers(keys),
+        )
+        assert r.status_code == 200 and r.json() == {}
+
+
+def test_deciding_a_decided_or_unknown_application_is_not_found(keys: KeyPair) -> None:
+    for c in client(FakeDb(answers={"select 1 from public.admin_partner_application_list": []}), keys):
+        r = c.post(
+            f"/api/v1/admin/applications/{REQ}/decision", json={"approve": True}, headers=_owner_headers(keys)
+        )
+        assert r.status_code == 404
+
+
+def test_only_the_owner_may_decide_and_half_a_location_is_refused(keys: KeyPair) -> None:
+    for c in client(FakeDb(), keys):
+        stranger = c.post(
+            f"/api/v1/admin/applications/{REQ}/decision", json={"approve": True}, headers=auth(keys)
+        )
+        assert stranger.status_code == 404
+        half = c.post(
+            f"/api/v1/admin/applications/{REQ}/decision",
+            json={"approve": True, "lat": 22.7},
+            headers=_owner_headers(keys),
+        )
+        assert half.status_code == 422
+
+
+def test_the_owner_places_a_partner_on_the_map(keys: KeyPair) -> None:
+    for c in client(FakeDb(answers={"admin_partner_set_location": [{"_scalar": True}]}), keys):
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER}/location",
+            json={"lat": 22.7, "lng": 75.8},
+            headers=_owner_headers(keys),
+        )
+        assert r.status_code == 204
+        bad = c.put(
+            f"/api/v1/admin/partners/{PARTNER}/location",
+            json={"lat": 99, "lng": 75.8},
+            headers=_owner_headers(keys),
+        )
+        assert bad.status_code == 422
+        assert (
+            c.put(
+                f"/api/v1/admin/partners/{PARTNER}/location",
+                json={"lat": 22.7, "lng": 75.8},
+                headers=auth(keys),
+            ).status_code
+            == 404
+        )

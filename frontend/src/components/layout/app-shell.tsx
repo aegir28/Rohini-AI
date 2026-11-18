@@ -21,6 +21,9 @@ import { Onboarding } from "@/components/profile/onboarding";
 import { useSelfProfile } from "@/features/profile/hooks";
 import { refreshPush } from "@/features/push/push";
 import { NearbyFirstRunPrompt } from "@/components/nearby/first-run-prompt";
+import { ModeSidebar, RoleChooser } from "@/components/role/role-parts";
+import { HOME } from "@/features/role/role";
+import { useRole } from "@/features/role/use-role";
 import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
 import { t } from "@/i18n";
@@ -115,10 +118,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  return <Frame drawer={drawer} setDrawer={setDrawer}>{children}</Frame>;
+}
+
+/** The signed-in frame in whichever view the account is in: patient, clinic or owner. */
+function Frame({ children, drawer, setDrawer }: { children: React.ReactNode; drawer: boolean; setDrawer: (open: boolean) => void }) {
+  const lang = useUiLang();
+  const router = useRouter();
+  const pathname = usePathname();
+  const role = useRole();
+  const atHome = pathname.replace(/\/+$/, "") === "/home";
+
+  // A clinic member or the owner starts in their own view, not on the patient's Home.
+  useEffect(() => {
+    if (!role.loading && atHome && role.mode !== "patient") router.replace(HOME[role.mode]);
+  }, [role.loading, role.mode, atHome, router]);
+
+  const menu = (onNavigate?: () => void) =>
+    role.mode === "patient" ? <Sidebar onNavigate={onNavigate} /> : <ModeSidebar mode={role.mode} onNavigate={onNavigate} />;
+  const choosing = atHome && role.needsChoice;
+
   return (
     <div className="flex min-h-dvh">
       <aside data-no-print aria-label={t("nav.sidebar")} className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 border-r bg-sidebar md:block">
-        <Sidebar />
+        {menu()}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -130,7 +153,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SheetContent side="left" showCloseButton={false} className="w-[85%] gap-0 bg-sidebar p-0 sm:max-w-xs" data-testid="drawer">
               <SheetTitle className="sr-only">{ta("nav.menuTitle", {}, lang)}</SheetTitle>
               <SheetDescription className="sr-only">{ta("nav.menuNote", {}, lang)}</SheetDescription>
-              <Sidebar onNavigate={() => setDrawer(false)} />
+              {menu(() => setDrawer(false))}
             </SheetContent>
           </Sheet>
           <p className="min-w-0 flex-1 truncate px-1 text-lg font-medium text-ink" data-testid="header-title">
@@ -152,7 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-8 pt-4 sm:pt-6">
-          {children}
+          {choosing ? <RoleChooser /> : children}
         </main>
       </div>
       {process.env.NEXT_PUBLIC_TARGET === "app" || process.env.NEXT_PUBLIC_BUY_CREDITS === "false" ? <CreditsSheet /> : <BuyCreditsDialog />}

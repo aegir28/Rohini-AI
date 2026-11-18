@@ -52,6 +52,7 @@ import {
   encodeSubmitFeedbackInput,
 } from "./case-share";
 import { decodeCodeChecked, decodeCodeRedeemed, decodeNearbyPartner } from "./partners";
+import { AdminDecidedWireSchema, decodeAdminApplications, decodeAdminPartners } from "./admin-partners";
 import { CreatedWireSchema, decodeAppointments, decodeApplication, decodeClinicAppointments } from "./appointments";
 import { decodeClinicList, decodeClinicLookup, decodeClinicStats, decodeInbox } from "./clinic";
 import { t } from "@/i18n";
@@ -149,6 +150,12 @@ export const ADVISOR_API_METHODS = [
   "decideClinicAppointment",
   "applyToRegisterClinic",
   "getMyClinicApplication",
+  "adminListClinicApplications",
+  "adminDecideClinicApplication",
+  "adminListPartners",
+  "adminSetPartnerLocation",
+  "adminSetPartnerPhoneVerified",
+  "adminClearPartnerReports",
 ] as const satisfies readonly (keyof AdvisorApi)[];
 
 /**
@@ -514,6 +521,34 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
       const body: Record<string, unknown> = { label: input.label, kind: input.kind, city: input.city, phone: input.phone };
       if (input.registrationNo && input.registrationNo.trim()) body.registration_no = input.registrationNo.trim();
       return CreatedWireSchema.parse(await client.request("POST", "/clinic/apply", { body })).id;
+    },
+    async adminListClinicApplications() {
+      return decodeAdminApplications(await client.request("GET", "/admin/applications"));
+    },
+    async adminDecideClinicApplication(id, input) {
+      const body: Record<string, unknown> = { approve: input.approve };
+      if (input.approve) {
+        if (input.code && input.code.trim()) body.code = input.code.trim().toUpperCase();
+        if (input.lat !== undefined && input.lng !== undefined) {
+          body.lat = input.lat;
+          body.lng = input.lng;
+        }
+        if (input.phoneVerified) body.phone_verified = true;
+      }
+      const out = AdminDecidedWireSchema.parse(await client.request("POST", `/admin/applications/${enc(id)}/decision`, { body }));
+      return out.partner_id ?? null;
+    },
+    async adminListPartners() {
+      return decodeAdminPartners(await client.request("GET", "/admin/partners"));
+    },
+    async adminSetPartnerLocation(id, lat, lng) {
+      await client.request("PUT", `/admin/partners/${enc(id)}/location`, { body: { lat, lng } });
+    },
+    async adminSetPartnerPhoneVerified(id, verified) {
+      await client.request("PUT", `/admin/partners/${enc(id)}/phone-verified`, { body: { verified } });
+    },
+    async adminClearPartnerReports(id) {
+      await client.request("DELETE", `/admin/partners/${enc(id)}/reports`);
     },
     async getMyClinicApplication() {
       return decodeApplication(await client.request("GET", "/clinic/application"));

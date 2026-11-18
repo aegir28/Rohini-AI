@@ -6,6 +6,8 @@ const m = vi.hoisted(() => ({
   getMyClinics: vi.fn(),
   getClinicStats: vi.fn(),
   getClinicInbox: vi.fn(),
+  getClinicAppointments: vi.fn(),
+  getMyClinicApplication: vi.fn(),
 }));
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
@@ -38,6 +40,8 @@ beforeEach(() => {
   m.getMyClinics.mockReset().mockResolvedValue([CLINIC]);
   m.getClinicStats.mockReset().mockResolvedValue(STATS);
   m.getClinicInbox.mockReset().mockResolvedValue([]);
+  m.getClinicAppointments.mockReset().mockResolvedValue([]);
+  m.getMyClinicApplication.mockReset().mockResolvedValue(null);
 });
 afterEach(() => cleanup());
 
@@ -105,10 +109,26 @@ describe("ClinicWorkspace", () => {
     expect(await screen.findByText(/Nothing yet\. Share your link at reception/)).toBeTruthy();
   });
 
-  it("tells an account that belongs to no clinic so, instead of showing a broken screen", async () => {
+  it("offers registration to an account that belongs to no clinic, instead of a dead end", async () => {
     m.getMyClinics.mockResolvedValue([]);
     render(<ClinicWorkspace />);
-    expect(await screen.findByText(/not linked to a clinic yet/)).toBeTruthy();
+    expect(await screen.findByTestId("apply-form")).toBeTruthy();
     expect(m.getClinicStats).not.toHaveBeenCalled();
+  });
+
+  it("shows an application's progress to an account that has applied", async () => {
+    m.getMyClinics.mockResolvedValue([]);
+    m.getMyClinicApplication.mockResolvedValue({ id: "a", label: "Aarogya Clinic", status: "pending", createdAt: "2026-11-18T10:00:00Z" });
+    render(<ClinicWorkspace />);
+    expect((await screen.findByTestId("apply-status")).textContent).toContain("Nothing is listed until then");
+  });
+
+  it("shows the clinic's appointment requests alongside its numbers", async () => {
+    m.getClinicAppointments.mockResolvedValue([
+      { id: "r1", date: "2026-11-21", slot: "morning", isNewPatient: true, status: "requested", createdAt: "2026-11-18T10:00:00Z", patientLabel: "Asha K" },
+    ]);
+    render(<ClinicWorkspace />);
+    expect(await screen.findByText("Appointment requests")).toBeTruthy();
+    expect(await screen.findByText("Asha K")).toBeTruthy();
   });
 });

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CaseReportSchema } from "@/domain/case-report";
 import { CreatedShareLinkSchema, ShareLinkFeedbackSchema, ShareLinkSummarySchema, SharedCaseSchema } from "@/domain/case-share";
 import { CodeCheckedSchema, CodeRedeemedSchema, NearbyPartnerSchema } from "@/domain/partners";
+import { AdminApplicationSchema, AdminPartnerSchema } from "@/domain/admin-partners";
 import { AppointmentSchema, ClinicAppointmentSchema, ClinicApplicationSchema } from "@/domain/appointments";
 import { ClinicLookupSchema, ClinicStatsSchema, ClinicSummarySchema, InboxItemSchema } from "@/domain/clinic";
 import {
@@ -136,6 +137,9 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   openClinicInboxCase: SharedCaseSchema,
   requestAppointment: z.string().min(1),
   applyToRegisterClinic: z.string().min(1),
+  adminListClinicApplications: z.array(AdminApplicationSchema),
+  adminDecideClinicApplication: z.string().nullable(),
+  adminListPartners: z.array(AdminPartnerSchema),
   getMyAppointments: z.array(AppointmentSchema),
   getClinicAppointments: z.array(ClinicAppointmentSchema),
   getMyClinicApplication: ClinicApplicationSchema.nullable(),

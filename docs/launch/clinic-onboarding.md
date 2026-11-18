@@ -1,4 +1,25 @@
-# Onboarding a clinic (administrator steps)
+# Onboarding a clinic (the owner's steps)
+
+## The easy way: the Owner console in the app
+
+1. Set your own user id as an owner on Render (once): service `sevoai-backend` → Environment →
+   `ADVISORAI_ADMIN_USER_IDS` = your Supabase user id (a UUID; it is not a secret). Several ids are comma-separated.
+   Save and let it redeploy.
+2. Open the app signed in as that account. The menu shows **Owner console**. Open it → **Clinics and doctors**.
+3. **Applications waiting**: call the number, check the registration number (state medical council, or the hospital's
+   registration). Then:
+   - type the **code** for the sign (or leave it empty and one is made from the name),
+   - paste the **place** (Google Maps: long-press the clinic, copy the two numbers, for example `22.7196, 75.8577`),
+   - tick **I called this number and a person answered**,
+   - **Approve** (the clinic opens on its one-time 30-day trial and its applicant becomes its member), or **Reject**.
+   A clinic with no place on the map, or whose phone you have not confirmed, is not shown in Nearby.
+4. **Clinics and doctors** lists everyone with their plan, reports and verification. From each row you can confirm the
+   phone, save a location, and clear reports after checking a hidden listing.
+
+Paid plans are still set in SQL (below) until billing for clinics is built.
+
+## The same thing in SQL (a fallback)
+
 
 A clinic, hospital, lab or doctor applies inside the app (Settings → Register your clinic or doctor). Nothing is listed
 until a person checks it. Run these in the Supabase SQL editor (project "Rohini AI"). Never skip the phone call:

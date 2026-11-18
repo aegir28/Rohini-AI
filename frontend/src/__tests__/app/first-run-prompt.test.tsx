@@ -11,6 +11,7 @@ import { NearbyFirstRunPrompt } from "@/components/nearby/first-run-prompt";
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.localStorage.setItem("rohini.mode.v1", "patient"); // the person has already said they are a patient
   h.push.mockClear();
   h.path = "/home/";
 });
@@ -32,6 +33,16 @@ describe("the first-run location prompt", () => {
     expect(h.push).not.toHaveBeenCalled();
     expect(screen.queryByTestId("nearby-first-run")).toBeNull();
     cleanup();
+    render(<NearbyFirstRunPrompt />);
+    expect(screen.queryByTestId("nearby-first-run")).toBeNull();
+  });
+
+  it("waits until the person has said how they use the app, and never shows to a clinic", () => {
+    window.localStorage.removeItem("rohini.mode.v1");
+    render(<NearbyFirstRunPrompt />);
+    expect(screen.queryByTestId("nearby-first-run")).toBeNull();
+    cleanup();
+    window.localStorage.setItem("rohini.mode.v1", "partner");
     render(<NearbyFirstRunPrompt />);
     expect(screen.queryByTestId("nearby-first-run")).toBeNull();
   });

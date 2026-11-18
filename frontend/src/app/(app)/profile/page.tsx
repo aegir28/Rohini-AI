@@ -20,6 +20,7 @@ import { ThemeSwitch } from "@/components/layout/theme-switch";
 import { useAuth } from "@/features/auth/auth-context";
 import { useCases } from "@/features/case/hooks";
 import { useMyClinics } from "@/features/clinic/hooks";
+import { useRole } from "@/features/role/use-role";
 import { speechSupported } from "@/features/speech/speak";
 import type { Lang } from "@/domain/case-report";
 import { openBuyCredits, useCredits } from "@/features/credits/hooks";
@@ -77,6 +78,8 @@ export default function ProfilePage() {
   const people = usePeople();
   const { self } = useSelfProfile();
   const clinics = useMyClinics();
+  // A clinic or the owner sees Settings without the patient's things (credits, appointments they asked for, Health Book, family).
+  const patientView = useRole().mode === "patient";
   const cases = useCases();
   const [voice, setVoice] = useState(false);
   useEffect(() => setVoice(speechSupported()), []);
@@ -182,7 +185,7 @@ export default function ProfilePage() {
       </SettingsCard>
 
       <SettingsCard label={ta("set.usage", {}, lang)} testId="settings-usage-safety">
-        <SettingsRow icon={Gauge} label={ta("set.usage", {}, lang)} value={credits.data ? creditsLabel(credits.data.balance, lang) : undefined} onClick={() => setPanel("usage")} />
+        {patientView && <SettingsRow icon={Gauge} label={ta("set.usage", {}, lang)} value={credits.data ? creditsLabel(credits.data.balance, lang) : undefined} onClick={() => setPanel("usage")} />}
         <SettingsRow icon={ShieldAlert} label={ta("set.safety", {}, lang)} href="/limitations" />
         <SettingsRow icon={LockKeyhole} label={ta("set.security", {}, lang)} onClick={() => setPanel("security")} />
         <SettingsRow icon={Database} label={ta("set.storage", {}, lang)} onClick={() => setPanel("storage")} />
@@ -192,12 +195,12 @@ export default function ProfilePage() {
 
       <SettingsCard label={ta("set.family", {}, lang)} testId="settings-people">
         {(clinics.data?.length ?? 0) > 0 && <SettingsRow icon={Building2} label={ta("set.clinic", {}, lang)} href="/clinic" testId="clinic-row" />}
-        <SettingsRow icon={CalendarCheck} label={tap("appt.mineTitle", {}, lang)} href="/appointments" testId="appointments-row" />
+        {patientView && <SettingsRow icon={CalendarCheck} label={tap("appt.mineTitle", {}, lang)} href="/appointments" testId="appointments-row" />}
         {clinics.status !== "loading" && (clinics.data?.length ?? 0) === 0 && (
           <SettingsRow icon={Building2} label={tap("apply.row", {}, lang)} href="/clinic/apply" testId="apply-row" />
         )}
-        <SettingsRow icon={BookHeart} label={ta("set.healthBook", {}, lang)} href="/health-book" />
-        <SettingsRow icon={Users} label={ta("set.family", {}, lang)} value={others.length ? others.join(", ") : undefined} onClick={() => setPanel("family")} />
+        {patientView && <SettingsRow icon={BookHeart} label={ta("set.healthBook", {}, lang)} href="/health-book" />}
+        {patientView && <SettingsRow icon={Users} label={ta("set.family", {}, lang)} value={others.length ? others.join(", ") : undefined} onClick={() => setPanel("family")} />}
       </SettingsCard>
 
       {prototype && (
