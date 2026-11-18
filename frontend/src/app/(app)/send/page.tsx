@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
 import { useUiLang } from "@/features/family/language";
 import { tcl } from "@/i18n/clinic-text";
+import { sendHref } from "@/lib/send-paths";
 
 /** /send: a patient types the clinic code printed on the sign at reception, then continues to /send/{code}. */
 export default function SendCodePage() {
@@ -20,7 +21,7 @@ export default function SendCodePage() {
         className="max-w-sm space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid) router.push(`/send/${code}`);
+          if (valid) router.push(sendHref(code));
         }}
       >
         <label htmlFor="clinic-code" className="text-sm font-medium">
