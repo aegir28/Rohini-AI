@@ -1,0 +1,116 @@
+import type { Lang } from "@/domain/case-report";
+
+/**
+ * A clinic's own workspace, and the page a patient reaches by scanning the clinic's code. Plain words: the doctor
+ * sees an estimate labelled as an estimate, and a patient is told exactly who can open what they send.
+ */
+type Entry = { en: string; hi: string; hinglish: string };
+export const CLINIC: Record<string, Entry> = {
+  "clinic.title": { en: "Your clinic", hi: "आपका क्लीनिक", hinglish: "Aapka clinic" },
+  "clinic.none": {
+    en: "This account is not linked to a clinic yet. Ask the Rohini AI team to link it.",
+    hi: "यह अकाउंट अभी किसी क्लीनिक से जुड़ा नहीं है। Rohini AI टीम से इसे जोड़ने के लिए कहें।",
+    hinglish: "Yeh account abhi kisi clinic se juda nahin hai. Rohini AI team se ise jodne ko kahein.",
+  },
+  "clinic.trial": {
+    en: "Free trial: {n} days left",
+    hi: "मुफ़्त ट्रायल: {n} दिन बाकी",
+    hinglish: "Free trial: {n} din baaki",
+  },
+  "clinic.trialOver": {
+    en: "Your free trial has ended. Patients cannot send new cases until your plan starts.",
+    hi: "आपका मुफ़्त ट्रायल खत्म हो गया है। आपका प्लान शुरू होने तक मरीज़ नए केस नहीं भेज सकते।",
+    hinglish: "Aapka free trial khatam ho gaya hai. Aapka plan shuru hone tak patients naye case nahin bhej sakte.",
+  },
+  "clinic.active": { en: "Plan active", hi: "प्लान चालू है", hinglish: "Plan chalu hai" },
+  "clinic.cancelled": {
+    en: "Plan cancelled. Patients cannot send new cases.",
+    hi: "प्लान रद्द है। मरीज़ नए केस नहीं भेज सकते।",
+    hinglish: "Plan cancel hai. Patients naye case nahin bhej sakte.",
+  },
+  "clinic.statsTitle": { en: "Last 30 days", hi: "पिछले 30 दिन", hinglish: "Pichhle 30 din" },
+  "clinic.received": { en: "Cases received", hi: "मिले केस", hinglish: "Mile case" },
+  "clinic.opened": { en: "Cases opened", hi: "खोले गए केस", hinglish: "Khole gaye case" },
+  "clinic.saved": { en: "Minutes saved (estimate)", hi: "बचे मिनट (अनुमान)", hinglish: "Bache minute (andaza)" },
+  "clinic.savedNote": {
+    en: "An estimate, not a measurement: about 2 minutes of history-taking for each case a doctor opened.",
+    hi: "यह अनुमान है, माप नहीं: डॉक्टर द्वारा खोले गए हर केस पर लगभग 2 मिनट की हिस्ट्री लेने का समय।",
+    hinglish: "Yeh andaza hai, naap nahin: doctor ne jo case khola uspar lagbhag 2 minute ki history lene ka time.",
+  },
+  "clinic.nearbyTitle": { en: "In nearby care", hi: "पास की देखभाल में", hinglish: "Nearby care mein" },
+  "clinic.nearbyViewed": { en: "Saw your card", hi: "आपका कार्ड देखा", hinglish: "Aapka card dekha" },
+  "clinic.nearbyCalled": { en: "Tapped call", hi: "कॉल दबाया", hinglish: "Call dabaya" },
+  "clinic.nearbyDirections": { en: "Tapped directions", hi: "रास्ता दबाया", hinglish: "Raasta dabaya" },
+  "clinic.nearbyBooked": { en: "Tapped book", hi: "बुक दबाया", hinglish: "Book dabaya" },
+  "clinic.inboxTitle": { en: "Cases from your patients", hi: "आपके मरीज़ों के केस", hinglish: "Aapke patients ke case" },
+  "clinic.inboxEmpty": {
+    en: "Nothing yet. Share your link at reception so patients can send their case before they walk in.",
+    hi: "अभी कुछ नहीं। रिसेप्शन पर अपना लिंक साझा करें ताकि मरीज़ आने से पहले अपना केस भेज सकें।",
+    hinglish: "Abhi kuch nahin. Reception par apna link share karein taaki patients aane se pehle apna case bhej sakein.",
+  },
+  "clinic.new": { en: "New", hi: "नया", hinglish: "Naya" },
+  "clinic.openedTag": { en: "Opened", hi: "खोला गया", hinglish: "Khola gaya" },
+  "clinic.receivedAt": { en: "Received {when}", hi: "मिला {when}", hinglish: "Mila {when}" },
+  "clinic.openCase": { en: "Open case", hi: "केस खोलें", hinglish: "Case kholein" },
+  "clinic.back": { en: "Back to your clinic", hi: "अपने क्लीनिक पर वापस", hinglish: "Apne clinic par wapas" },
+  "clinic.caseGone": {
+    en: "This case is no longer available.",
+    hi: "यह केस अब उपलब्ध नहीं है।",
+    hinglish: "Yeh case ab available nahin hai.",
+  },
+  "clinic.shareTitle": { en: "Your patient link", hi: "आपका मरीज़ लिंक", hinglish: "Aapka patient link" },
+  "clinic.shareBody": {
+    en: "Patients open this to send you their case before the visit. Share it on WhatsApp or keep it at reception.",
+    hi: "मरीज़ इसे खोलकर आने से पहले आपको अपना केस भेजते हैं। इसे WhatsApp पर साझा करें या रिसेप्शन पर रखें।",
+    hinglish: "Patients ise kholkar aane se pehle aapko apna case bhejte hain. Ise WhatsApp par share karein ya reception par rakhein.",
+  },
+  "clinic.copy": { en: "Copy link", hi: "लिंक कॉपी करें", hinglish: "Link copy karein" },
+  "clinic.copied": { en: "Copied", hi: "कॉपी हो गया", hinglish: "Copy ho gaya" },
+  "clinic.whatsapp": { en: "Share on WhatsApp", hi: "WhatsApp पर साझा करें", hinglish: "WhatsApp par share karein" },
+  "clinic.whatsappText": {
+    en: "Send your case to {clinic} before your visit: {link}",
+    hi: "आने से पहले {clinic} को अपना केस भेजें: {link}",
+    hinglish: "Aane se pehle {clinic} ko apna case bhejein: {link}",
+  },
+  "send.pageTitle": { en: "Send your case to a clinic", hi: "क्लीनिक को अपना केस भेजें", hinglish: "Clinic ko apna case bhejein" },
+  "send.title": { en: "Send your case to {clinic}", hi: "{clinic} को अपना केस भेजें", hinglish: "{clinic} ko apna case bhejein" },
+  "send.intro": {
+    en: "Choose a finished case. The doctors at {clinic} will see the same report you see, before your visit.",
+    hi: "एक पूरा हो चुका केस चुनें। {clinic} के डॉक्टर आपकी विज़िट से पहले वही रिपोर्ट देखेंगे जो आप देखते हैं।",
+    hinglish: "Ek poora ho chuka case chunein. {clinic} ke doctors aapki visit se pehle wahi report dekhenge jo aap dekhte hain.",
+  },
+  "send.privacy": {
+    en: "Only the people at {clinic} can open it.",
+    hi: "केवल {clinic} के लोग ही इसे खोल सकते हैं।",
+    hinglish: "Sirf {clinic} ke log hi ise khol sakte hain.",
+  },
+  "send.send": { en: "Send to clinic", hi: "क्लीनिक को भेजें", hinglish: "Clinic ko bhejein" },
+  "send.sending": { en: "Sending…", hi: "भेजा जा रहा है…", hinglish: "Bheja ja raha hai…" },
+  "send.sent": {
+    en: "Sent. {clinic} will see it before your visit.",
+    hi: "भेज दिया। {clinic} इसे आपकी विज़िट से पहले देखेगा।",
+    hinglish: "Bhej diya. {clinic} ise aapki visit se pehle dekhega.",
+  },
+  "send.none": {
+    en: "You do not have a finished case yet. Start one, then come back to this page.",
+    hi: "आपके पास अभी कोई पूरा हुआ केस नहीं है। एक शुरू करें, फिर इस पेज पर वापस आएँ।",
+    hinglish: "Aapke paas abhi koi poora hua case nahin hai. Ek shuru karein, phir is page par wapas aayein.",
+  },
+  "send.start": { en: "Start a case", hi: "केस शुरू करें", hinglish: "Case shuru karein" },
+  "send.closed": {
+    en: "This clinic is not taking cases right now.",
+    hi: "यह क्लीनिक अभी केस नहीं ले रहा है।",
+    hinglish: "Yeh clinic abhi case nahin le raha hai.",
+  },
+  "send.error": {
+    en: "We could not send that. Please try again.",
+    hi: "हम इसे भेज नहीं पाए। कृपया फिर से कोशिश करें।",
+    hinglish: "Hum ise bhej nahin paaye. Kripya phir se koshish karein.",
+  },
+};
+
+export function tcl(key: string, vars: Record<string, string | number> = {}, lang: Lang = "en"): string {
+  const entry = CLINIC[key];
+  const template = (lang === "en" ? undefined : entry?.[lang]) ?? entry?.en ?? key;
+  return template.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
+}

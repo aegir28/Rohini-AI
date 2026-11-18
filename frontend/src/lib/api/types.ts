@@ -1,6 +1,7 @@
 import type { CaseReport } from "@/domain/case-report";
 import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
 import type { CodeChecked, CodeRedeemed, LeadAction, NearbyPartner } from "@/domain/partners";
+import type { ClinicLookup, ClinicStats, ClinicSummary, InboxItem } from "@/domain/clinic";
 import type {
   AnalysisRun,
   CaseOverview,
@@ -316,4 +317,16 @@ export interface AdvisorApi {
   getNearbyPartners(lat: number, lng: number, radiusKm?: number): Promise<NearbyPartner[]>;
   /** POST /partners/{id}/lead: records a tap on a partner's card (a billable lead for that partner). */
   recordPartnerLead(partnerId: string, action: LeadAction): Promise<void>;
+  /** GET /clinic/me: the clinics this account belongs to (empty for almost everyone). */
+  getMyClinics(): Promise<ClinicSummary[]>;
+  /** GET /clinic/lookup: a clinic's name from the code on its QR sign; rejects if it is not taking cases. */
+  lookupClinic(code: string): Promise<ClinicLookup>;
+  /** POST /clinic/send: send one of your own finished cases to a clinic. Rejects if the clinic is not taking cases. */
+  sendCaseToClinic(code: string, caseId: string, runId: string): Promise<void>;
+  /** GET /clinic/{id}/stats: the clinic's own numbers for the last 30 days (members only). */
+  getClinicStats(partnerId: string): Promise<ClinicStats>;
+  /** GET /clinic/{id}/inbox: cases patients have sent to this clinic, newest first (members only). */
+  getClinicInbox(partnerId: string): Promise<InboxItem[]>;
+  /** GET /clinic/{id}/inbox/{link}: open one case a patient sent (members only). */
+  openClinicInboxCase(partnerId: string, linkId: string): Promise<SharedCase>;
 }

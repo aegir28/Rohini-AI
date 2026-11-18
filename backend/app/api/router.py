@@ -11,6 +11,7 @@ from . import (
     case_share,
     cases,
     chat,
+    clinic,
     credits,
     documents,
     evidence,
@@ -43,5 +44,6 @@ api_v1.include_router(second_opinion.router)
 api_v1.include_router(case_share.router)
 api_v1.include_router(shared.router)
 api_v1.include_router(partners.router)
+api_v1.include_router(clinic.router)
 api_v1.include_router(aliases.cases_router)
 api_v1.include_router(aliases.runs_router)

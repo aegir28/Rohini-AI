@@ -23,6 +23,7 @@ import type { ScenarioData } from "./scenarios/types";
 import type { CaseReport } from "@/domain/case-report";
 import type { ShareLinkFeedback, ShareLinkSummary } from "@/domain/case-share";
 import type { NearbyPartner } from "@/domain/partners";
+import type { InboxItem } from "@/domain/clinic";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
 /**
@@ -35,6 +36,9 @@ const STEP_MS = 1300;
 const TOTAL_STEPS = 14;
 const MOCK_PARTNER_CODE = "DEMO2026";
 const MOCK_PARTNER_BONUS = 3;
+/** The offline demo account belongs to one demo clinic, so its workspace can be tried without a backend. A real
+ * account sees a clinic only once an administrator has added it as a member. */
+const MOCK_CLINIC = { id: "clinic-demo", code: "DEMOCLINIC", label: "Demo Clinic", kind: "clinic" as const };
 
 /** Demo tie-ups, Bengaluru-area (the "near you" feature works the same anywhere; these are fixed points so the
  * prototype has something to show without a real partner directory). Featured ones are a paid placement. */
@@ -97,11 +101,18 @@ interface Store {
   /** How many leads each demo partner has received, by partner id (the mock's stand-in for the real
    * per-partner billing ledger; nothing here is shown to the user). */
   partnerLeads: Record<string, number>;
+  /** Cases patients have sent to the demo clinic, newest first. */
+  clinicInbox: InboxItem[];
 }
 
 const emptyStore = (): Store => ({
   createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
   shareLinks: {}, shareTokens: {}, shareFeedback: {}, partnerRedeemed: false, partnerLeads: {},
+  clinicInbox: [
+    { id: "inbox-demo-1", receivedAt: new Date(Date.now() - 20 * 60_000).toISOString(), opened: false },
+    { id: "inbox-demo-2", receivedAt: new Date(Date.now() - 3 * 3_600_000).toISOString(), opened: true, lastOpenedAt: new Date(Date.now() - 2 * 3_600_000).toISOString() },
+    { id: "inbox-demo-3", receivedAt: new Date(Date.now() - 26 * 3_600_000).toISOString(), opened: true, lastOpenedAt: new Date(Date.now() - 25 * 3_600_000).toISOString() },
+  ],
 });
 
 /** Great-circle distance in km (haversine) — the same formula the real backend runs in SQL. */
@@ -863,6 +874,67 @@ export const mockApi: AdvisorApi = {
     const s = store();
     s.partnerLeads[partnerId] = (s.partnerLeads[partnerId] ?? 0) + 1;
     save();
+  },
+
+  async getMyClinics() {
+    await delay(150);
+    return [
+      {
+        ...MOCK_CLINIC,
+        subscriptionTier: "clinic" as const,
+        subscriptionStatus: "trial" as const,
+        trialEndsAt: new Date(Date.now() + 23 * 86_400_000).toISOString(),
+        trialDaysLeft: 23,
+        accepting: true,
+      },
+    ];
+  },
+
+  async lookupClinic(code) {
+    await delay(150);
+    if (code.trim().toUpperCase() !== MOCK_CLINIC.code) throw new Error("NOT_FOUND");
+    return { label: MOCK_CLINIC.label, kind: MOCK_CLINIC.kind };
+  },
+
+  async sendCaseToClinic(code, _caseId, runId) {
+    await delay(250);
+    if (code.trim().toUpperCase() !== MOCK_CLINIC.code) throw new Error("NOT_FOUND");
+    const s = store();
+    const id = `inbox-${runId}`;
+    if (!s.clinicInbox.some((i) => i.id === id)) s.clinicInbox.unshift({ id, receivedAt: new Date().toISOString(), opened: false });
+    save();
+  },
+
+  async getClinicStats(partnerId) {
+    await delay(150);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    const inbox = store().clinicInbox;
+    const opened = inbox.filter((i) => i.opened).length;
+    return {
+      received: inbox.length,
+      opened,
+      estimatedMinutesSaved: opened * 2,
+      nearbyViewed: 0,
+      nearbyCalled: 0,
+      nearbyDirections: 0,
+      nearbyBooked: 0,
+    };
+  },
+
+  async getClinicInbox(partnerId) {
+    await delay(150);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    return store().clinicInbox;
+  },
+
+  async openClinicInboxCase(partnerId, linkId) {
+    await delay(300);
+    const item = partnerId === MOCK_CLINIC.id ? store().clinicInbox.find((i) => i.id === linkId) : undefined;
+    if (!item) throw new Error("NOT_FOUND");
+    item.opened = true;
+    item.lastOpenedAt = new Date().toISOString();
+    save();
+    return { caseReport: { ...(sampleCaseReport as unknown as CaseReport), case_id: "clinic-case" } };
   },
 };
 

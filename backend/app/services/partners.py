@@ -162,7 +162,7 @@ class PartnerService:
         phone: str | None = None,
         booking_url: str | None = None,
         subscription_tier: str = "solo_doctor",
-        trial_days: int = 60,
+        trial_days: int = 30,
     ) -> PartnerRow:
         try:
             async with self._db.system_session(SystemOperation.PARTNERS) as conn:
@@ -212,6 +212,17 @@ class PartnerService:
         if not row:
             raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
         return bool(row)
+
+    async def admin_add_member(self, partner_id: uuid.UUID, email: str) -> None:
+        """Give an existing account access to a partner's workspace. 404 if no such account or partner."""
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            ok = (
+                await conn.execute(
+                    text("select public.admin_partner_member_add(:p, :e)"), {"p": partner_id, "e": email}
+                )
+            ).scalar()
+        if not ok:
+            raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
 
     async def admin_set_active(self, partner_id: uuid.UUID, active: bool) -> bool:
         async with self._db.system_session(SystemOperation.PARTNERS) as conn:

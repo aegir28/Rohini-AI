@@ -52,6 +52,7 @@ import {
   encodeSubmitFeedbackInput,
 } from "./case-share";
 import { decodeCodeChecked, decodeCodeRedeemed, decodeNearbyPartner } from "./partners";
+import { decodeClinicList, decodeClinicLookup, decodeClinicStats, decodeInbox } from "./clinic";
 import { t } from "@/i18n";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -133,6 +134,12 @@ export const ADVISOR_API_METHODS = [
   "redeemPartnerCode",
   "getNearbyPartners",
   "recordPartnerLead",
+  "getMyClinics",
+  "lookupClinic",
+  "sendCaseToClinic",
+  "getClinicStats",
+  "getClinicInbox",
+  "openClinicInboxCase",
 ] as const satisfies readonly (keyof AdvisorApi)[];
 
 /**
@@ -447,6 +454,24 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async recordPartnerLead(partnerId, action) {
       await client.request("POST", `/partners/${enc(partnerId)}/lead`, { body: { action } });
+    },
+    async getMyClinics() {
+      return decodeClinicList(await client.request("GET", "/clinic/me"));
+    },
+    async lookupClinic(code) {
+      return decodeClinicLookup(await client.request("GET", `/clinic/lookup?code=${enc(code)}`));
+    },
+    async sendCaseToClinic(code, caseId, runId) {
+      await client.request("POST", "/clinic/send", { body: { code, case_id: caseId, run_id: runId } });
+    },
+    async getClinicStats(partnerId) {
+      return decodeClinicStats(await client.request("GET", `/clinic/${enc(partnerId)}/stats`));
+    },
+    async getClinicInbox(partnerId) {
+      return decodeInbox(await client.request("GET", `/clinic/${enc(partnerId)}/inbox`));
+    },
+    async openClinicInboxCase(partnerId, linkId) {
+      return decodeSharedCase(await client.request("GET", `/clinic/${enc(partnerId)}/inbox/${enc(linkId)}`));
     },
     async checkPartnerCode(code) {
       return decodeCodeChecked(await client.request("POST", "/partners/check", { body: { code } }));

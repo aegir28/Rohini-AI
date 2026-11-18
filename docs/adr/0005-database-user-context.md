@@ -59,12 +59,13 @@ The backend builds the context itself, explicitly, per request, and only from a 
    functions used only by the unauthenticated public route (`case_share_resolve`, `case_share_feedback_submit`);
    `app_system` has no table privilege on `case_share_links` or `case_share_feedback`. A link's owner creates,
    lists, revokes it and reads its feedback entirely on the normal user path (RLS), never through this operation.
-   `partners.codes` (migrations `20261117000001_partner_codes.sql`, `20261118000001_partner_discovery.sql` and
-   `20261119000001_partner_subscriptions.sql`) is `EXECUTE` on ten `SECURITY DEFINER` functions
-   (`partner_code_check`, `partner_redeem`, `partners_nearby`, `partner_lead_record`, and the admin-only
-   `admin_partner_create`, `admin_partner_set_active`, `admin_partner_set_subscription`, `admin_partner_list`,
-   `admin_partner_leads_summary`); `app_system` has no table privilege on `partners`, `partner_redemptions` or
-   `partner_leads`. Who may call the five admin functions is gated in the API layer (the same administrator
+   `partners.codes` (migrations `20261117000001_partner_codes.sql`, `20261118000001_partner_discovery.sql`,
+   `20261119000001_partner_subscriptions.sql` and `20261120000001_clinic_workspace.sql`) is `EXECUTE` on eleven
+   `SECURITY DEFINER` functions (`partner_code_check`, `partner_redeem`, `partners_nearby`, `partner_lead_record`,
+   and the admin-only `admin_partner_create`, `admin_partner_set_active`, `admin_partner_set_subscription`,
+   `admin_partner_member_add`, `admin_partner_list`, `admin_partner_leads_summary`); `app_system` has no table
+   privilege on `partners`, `partner_redemptions`, `partner_leads` or `partner_members`. Who may call the six
+   admin functions is gated in the API layer (the same administrator
    check used by the existing `/admin/credits/*` routes), not by this grant. A partner's billing relationship
    is a flat monthly subscription (`subscription_tier`/`subscription_status`/`monthly_price_inr`/
    `trial_ends_at` on `partners`), never a per-patient fee — see `20261119000001`'s header comment for why.
@@ -73,6 +74,12 @@ The backend builds the context itself, explicitly, per request, and only from a 
    signal and never per account. `featured` (ranking first in nearby-care results) is set only by
    `admin_partner_set_subscription`, as a consequence of being on the Hospital tier with an active
    subscription — never set directly, so a cancelled or downgraded partner cannot keep top ranking by accident.
+   A clinic's own workspace (`clinic_my`, `clinic_lookup`, `clinic_send_case`, `clinic_inbox`,
+   `clinic_inbox_open`, `clinic_stats`, same migration) is *not* on the system path: each is `SECURITY DEFINER`,
+   granted to `authenticated`, and runs as the signed-in person (`auth.uid()`). Membership (`partner_members`) is
+   checked inside every function, and a non-member gets zero rows, never an error, so nothing confirms that a
+   clinic or its inbox exists. A case a patient sends to a clinic is a `case_share_links` row with a `partner_id`
+   and a token nobody holds (only its hash is stored): it can only be opened from that clinic's inbox.
 7. **Defence in depth.** RLS policies use `(select auth.uid())`. `owner_user_id` defaults to
    `auth.uid()`, is checked by `WITH CHECK`, and is immutable by trigger.
 8. **Pooler-safe.** `statement_cache_size = 0` for asyncpg, and everything is transaction-local, so

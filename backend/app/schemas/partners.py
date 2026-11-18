@@ -52,10 +52,11 @@ class AdminPartnerCreate(WireModel):
     ) = None
     phone: Annotated[str, StringConstraints(strip_whitespace=True, min_length=7, max_length=20)] | None = None
     booking_url: Annotated[str, StringConstraints(max_length=500, pattern=r"^https://")] | None = None
-    # Every new partner opens on a trial, on the tier it will likely pay for once converted. Never billed,
-    # never featured, until admin_set_subscription moves it onto a paid, active plan.
+    # Every new partner opens on its ONE free trial (30 days), on the tier it will likely pay for once
+    # converted. Never billed, never featured, until admin_set_subscription moves it onto a paid, active
+    # plan. A partner can never be put back on a trial afterwards.
     subscription_tier: SubscriptionTier = "solo_doctor"
-    trial_days: Annotated[int, Field(ge=0, le=365)] = 60
+    trial_days: Annotated[int, Field(ge=0, le=365)] = 30
 
 
 class AdminPartnerOut(WireModel):
@@ -88,7 +89,8 @@ class AdminPartnerSetActive(WireModel):
 class AdminPartnerSetSubscription(WireModel):
     subscription_tier: SubscriptionTier
     monthly_price_inr: Annotated[int, Field(ge=0)]
-    subscription_status: SubscriptionStatus = "active"
+    # No "trial": the one free trial is spent when the partner is created, and cannot be granted again.
+    subscription_status: Literal["active", "cancelled"] = "active"
 
 
 class NearbyPartner(WireModel):

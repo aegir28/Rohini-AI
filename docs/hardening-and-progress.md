@@ -167,6 +167,30 @@ a patient already briefed instead of re-taking the history):
   "Find care near you" screen keeps working exactly as it did — only how a hospital is billed changed, not what
   a patient sees.
 
+## The clinic workspace: the doctor side of a tie-up
+A clinic that pays for the tool needs somewhere to use it, and a patient needs a way to hand it a case. Migration
+`20261120000001_clinic_workspace.sql` and the screens on top of it:
+* **One free trial, once.** Every partner opens on a **30-day** trial (was 60), at creation. `admin_partner_set_subscription`
+  can no longer put a partner back on a trial: a partner that has paid, or cancelled, never gets a second free period.
+* **`partner_members`**: which accounts belong to which clinic, added by an administrator by email
+  (`PUT /admin/partners/{id}/members`); nobody can add themselves. A clinic's members use the normal app login.
+* **Patients send, clinics receive.** `/send/{clinic code}` shows a patient their own finished cases and sends the one
+  they choose (`POST /clinic/send`). It is stored as a share link with a `partner_id` and a token nobody holds (only
+  its hash is kept), so it can only be opened from that clinic's inbox, never from outside, and never shows in the
+  patient's own list of links. A clinic that is not taking cases (switched off, cancelled, or trial over) answers the
+  same plain "not found" as a code that never existed.
+* **The clinic's workspace** (`/clinic`, a sidebar entry that appears only for members): trial days left or plan
+  status, cases received and opened in the last 30 days, an **estimate** of minutes saved (about 2 minutes of
+  history-taking per case a doctor opened, labelled as an estimate on screen), the patient link with Copy and
+  WhatsApp share, and the inbox. The inbox list carries no patient detail; opening a case shows the same report the
+  patient sees. A non-member gets zero rows from the database and a plain 404 from the API.
+* Verified against a real PostgreSQL 16 instance (30-day trial; no second trial; member add is case-insensitive;
+  a patient's send is idempotent and an unknown code is `false`, not an error; an outsider sees nothing; a member's
+  inbox, open and stats; a cancelled or expired partner stops accepting; the rollback script and a clean re-apply),
+  plus 21 API tests and 20 frontend tests, a live browser walk-through of send, inbox and open, and the full suites.
+* **Not built yet:** a QR image of the clinic link (needs a small QR library; the link and WhatsApp share work
+  today), the "Verified partner" badge, and billing (a partner's plan is moved by an administrator).
+
 ## Evaluation ratchet
 `evals/gates.yaml` floors raised for `uncertainty_preservation`, `contradiction_preservation`, `question_coverage.medication_issues` and
 `comparison_expected_relationships` to 1.0.

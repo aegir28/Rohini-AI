@@ -5,12 +5,13 @@ subscription for the AI pre-triage tools (never a per-patient fee — see migrat
 import uuid
 from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 
 from app.api.dependencies import PartnerServiceDep
 from app.auth.dependencies import CurrentUserDep
 from app.auth.roles import allowed
 from app.core.errors import AppError
+from app.schemas.clinic import AdminAddMember
 from app.schemas.errors import ErrorCode
 from app.schemas.partners import (
     AdminPartnerCreate,
@@ -214,6 +215,25 @@ async def admin_set_active(
     _admin(request, user)
     active = await partners.admin_set_active(partner_id, body.active)
     return AdminPartnerSetActive(active=active)
+
+
+@router.put(
+    "/admin/partners/{partner_id}/members",
+    status_code=204,
+    operation_id="adminAddPartnerMember",
+    summary="Give an existing account access to a partner's clinic workspace, by email (administrators only)",
+    responses={404: {"description": "Not found (no such account or partner, or not an administrator)."}},
+)
+async def admin_add_member(
+    partner_id: uuid.UUID,
+    body: AdminAddMember,
+    request: Request,
+    user: CurrentUserDep,
+    partners: PartnerServiceDep,
+) -> Response:
+    _admin(request, user)
+    await partners.admin_add_member(partner_id, body.email)
+    return Response(status_code=204)
 
 
 @router.put(
