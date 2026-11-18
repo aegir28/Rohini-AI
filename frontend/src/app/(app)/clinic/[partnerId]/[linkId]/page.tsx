@@ -1,18 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { Skeleton } from "@/components/medical/states";
 import { useUiLang } from "@/features/family/language";
 import { tcl } from "@/i18n/clinic-text";
 import { api } from "@/lib/api";
+import { useClinicCaseIds } from "@/lib/clinic-routes";
 import { useQuery } from "@/lib/use-query";
 
 /** One case a patient sent to the clinic: the same report the patient sees, opened by a member of the clinic. */
 export default function ClinicCasePage() {
-  const { partnerId, linkId } = useParams<{ partnerId: string; linkId: string }>();
+  const { partnerId, linkId } = useClinicCaseIds();
   const lang = useUiLang();
   const report = useQuery(`clinic-case:${partnerId}:${linkId}`, () => api.openClinicInboxCase(partnerId, linkId).catch(() => null));
 

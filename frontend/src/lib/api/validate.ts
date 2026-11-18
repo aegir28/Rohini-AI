@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CaseReportSchema } from "@/domain/case-report";
 import { CreatedShareLinkSchema, ShareLinkFeedbackSchema, ShareLinkSummarySchema, SharedCaseSchema } from "@/domain/case-share";
 import { CodeCheckedSchema, CodeRedeemedSchema, NearbyPartnerSchema } from "@/domain/partners";
+import { AppointmentSchema, ClinicAppointmentSchema, ClinicApplicationSchema } from "@/domain/appointments";
 import { ClinicLookupSchema, ClinicStatsSchema, ClinicSummarySchema, InboxItemSchema } from "@/domain/clinic";
 import {
   AnalysisRunSchema,
@@ -133,6 +134,11 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   getClinicStats: ClinicStatsSchema,
   getClinicInbox: z.array(InboxItemSchema),
   openClinicInboxCase: SharedCaseSchema,
+  requestAppointment: z.string().min(1),
+  applyToRegisterClinic: z.string().min(1),
+  getMyAppointments: z.array(AppointmentSchema),
+  getClinicAppointments: z.array(ClinicAppointmentSchema),
+  getMyClinicApplication: ClinicApplicationSchema.nullable(),
 };
 
 /** Parse a value against a method's schema, or throw a `ContractError`. */

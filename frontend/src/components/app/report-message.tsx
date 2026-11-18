@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Copy, MessageCircle } from "lucide-react";
-import { FindingLabelPill, LabelLegend } from "@/components/app/finding-label";
+import { ArrowRight, Check, ChevronDown, Copy, MessageCircle } from "lucide-react";
+import { FindingLabelPill } from "@/components/app/finding-label";
 import { ImageText } from "@/components/medical/image-evidence";
 import { EvidenceChip } from "@/components/medical/evidence-chip";
 import { LoadingState } from "@/components/medical/states";
+import { buttonVariants } from "@/components/ui/button";
 import { EMERGENCY_NUMBERS } from "@/config/brand";
 import { pick, type Lang } from "@/domain/case-report";
 import type { ReportItem } from "@/domain/types";
@@ -22,7 +23,8 @@ import { cn } from "@/lib/utils";
  */
 const SUMMARY_SECTIONS = [1];
 const FINDING_SECTIONS = [2, 4, 8, 3, 5];
-const MAX_FINDINGS = 8;
+/** The message in the chat is a glance: the full list lives behind "Open the full report". */
+const MAX_FINDINGS = 3;
 const MAX_QUESTIONS = 6;
 
 const real = (i: ReportItem) => i.kind !== "template";
@@ -75,6 +77,7 @@ function Failed({ lang, onRetry }: { lang: Lang; onRetry: () => void }) {
 export function QuestionsCard({ caseId, lang }: { caseId: string; lang: Lang }) {
   const questions = useQuestions(caseId);
   const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
   if (questions.status === "loading") return <LoadingState rows={1} />;
   if (questions.status === "error") return <Failed lang={lang} onRetry={questions.reload} />;
   const all = [...(questions.data ?? [])].sort((a, b) => a.priority - b.priority);
@@ -97,21 +100,34 @@ export function QuestionsCard({ caseId, lang }: { caseId: string; lang: Lang }) 
     "inline-flex min-h-12 items-center gap-2 rounded-full border border-border-strong bg-card px-5 text-base font-medium hover:bg-card-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
   return (
-    <section aria-label={heading} className="space-y-4 rounded-xl border bg-card p-4" data-testid="questions-card">
-      <h3 className="text-xl text-ink">{heading}</h3>
-      <ol className="list-decimal space-y-3 pl-6 marker:text-muted-foreground">
-        {shown.map((q) => <li key={q.id} className="pl-1 text-base"><ImageText text={q.text} /></li>)}
-      </ol>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => void copy()} className={action}>
-          {copied ? <Check aria-hidden className="size-5" /> : <Copy aria-hidden className="size-5" />}
-          {copied ? ta("report.copied", {}, lang) : ta("report.copy", {}, lang)}
-        </button>
-        <a href={whatsappHref(text)} target="_blank" rel="noopener noreferrer" className={action}>
-          <MessageCircle aria-hidden className="size-5" /> {ta("report.whatsapp", {}, lang)}
-        </a>
-      </div>
-      <span role="status" aria-live="polite" className="sr-only">{copied ? ta("report.copied", {}, lang) : ""}</span>
+    <section aria-label={heading} className="space-y-3 rounded-xl border bg-card p-4" data-testid="questions-card">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-12 w-full items-center justify-between gap-3 text-left text-lg text-ink focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <span>{heading}</span>
+        <ChevronDown aria-hidden className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} />
+        <span className="sr-only">{open ? ta("report.hideQuestions", {}, lang) : ta("report.showQuestions", {}, lang)}</span>
+      </button>
+      {open && (
+        <>
+          <ol className="list-decimal space-y-3 pl-6 marker:text-muted-foreground">
+            {shown.map((q) => <li key={q.id} className="pl-1 text-base"><ImageText text={q.text} /></li>)}
+          </ol>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void copy()} className={action}>
+              {copied ? <Check aria-hidden className="size-5" /> : <Copy aria-hidden className="size-5" />}
+              {copied ? ta("report.copied", {}, lang) : ta("report.copy", {}, lang)}
+            </button>
+            <a href={whatsappHref(text)} target="_blank" rel="noopener noreferrer" className={action}>
+              <MessageCircle aria-hidden className="size-5" /> {ta("report.whatsapp", {}, lang)}
+            </a>
+          </div>
+          <span role="status" aria-live="polite" className="sr-only">{copied ? ta("report.copied", {}, lang) : ""}</span>
+        </>
+      )}
     </section>
   );
 }
@@ -130,7 +146,7 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
 
   const items = (numbers: number[]) =>
     numbers.flatMap((n) => report.data?.sections.find((s) => s.number === n)?.items.filter(real) ?? []);
-  const summary = items(SUMMARY_SECTIONS).slice(0, 3);
+  const summary = items(SUMMARY_SECTIONS).slice(0, 1);
   const findings = items(FINDING_SECTIONS);
   const urgent = caseReport.data?.urgent;
   const urgentText = urgent?.show && urgent.text ? pick(urgent.text, lang) : null;
@@ -155,17 +171,21 @@ export function ReportMessage({ caseId, lang }: { caseId: string; lang: Lang }) 
         ) : (
           <p className="text-base text-muted-foreground" data-testid={partial ? "report-incomplete" : undefined}>{ta(partial ? "report.incomplete" : "report.noFindings", {}, lang)}</p>
         )}
-        <LabelLegend lang={lang} />
+        {findings.length > MAX_FINDINGS && (
+          <p className="text-sm text-muted-foreground" data-testid="more-findings">
+            {ta("report.moreFindings", { n: findings.length - MAX_FINDINGS }, lang)}
+          </p>
+        )}
       </section>
-
-      <QuestionsCard caseId={caseId} lang={lang} />
 
       <Link
         href={caseHref(caseId, "/report")}
-        className={cn("inline-flex min-h-12 items-center gap-2 text-base font-medium text-primary underline-offset-4 hover:underline")}
+        className={cn(buttonVariants({ size: "lg" }), "h-14 w-full rounded-2xl text-base sm:w-auto")}
       >
         {ta("report.fullReport", {}, lang)} <ArrowRight aria-hidden className="size-5" />
       </Link>
+
+      <QuestionsCard caseId={caseId} lang={lang} />
     </div>
   );
 }

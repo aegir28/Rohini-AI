@@ -1,6 +1,7 @@
 import type { CaseReport } from "@/domain/case-report";
 import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
 import type { CodeChecked, CodeRedeemed, LeadAction, NearbyPartner, ReportReason } from "@/domain/partners";
+import type { Appointment, AppointmentRequestInput, ClinicAppointment, ClinicApplication, ClinicApplicationInput } from "@/domain/appointments";
 import type { ClinicLookup, ClinicStats, ClinicSummary, InboxItem } from "@/domain/clinic";
 import type {
   AnalysisRun,
@@ -332,4 +333,19 @@ export interface AdvisorApi {
   getClinicInbox(partnerId: string): Promise<InboxItem[]>;
   /** GET /clinic/{id}/inbox/{link}: open one case a patient sent (members only). */
   openClinicInboxCase(partnerId: string, linkId: string): Promise<SharedCase>;
+  /** POST /appointments: ask a clinic for a day and a part of the day, with consent; resolves to the request's id.
+   * Rejects if the clinic is not taking patients (404), or the day or slot is not valid. */
+  requestAppointment(input: AppointmentRequestInput): Promise<string>;
+  /** GET /appointments: this account's own requests and the clinics' answers. */
+  getMyAppointments(): Promise<Appointment[]>;
+  /** POST /appointments/{id}/cancel: cancel one of your own requests that is waiting or confirmed. */
+  cancelAppointment(id: string): Promise<void>;
+  /** GET /clinic/{id}/appointments: this clinic's requests, waiting ones first (members only). */
+  getClinicAppointments(partnerId: string): Promise<ClinicAppointment[]>;
+  /** POST /clinic/{id}/appointments/{request}/decision: confirm or decline a waiting request, with an optional note. */
+  decideClinicAppointment(partnerId: string, id: string, status: "confirmed" | "declined", reply?: string): Promise<void>;
+  /** POST /clinic/apply: ask to register a clinic, hospital, lab or doctor; a person checks it before it is listed. */
+  applyToRegisterClinic(input: ClinicApplicationInput): Promise<string>;
+  /** GET /clinic/application: this account's latest application, or null if it never applied. */
+  getMyClinicApplication(): Promise<ClinicApplication | null>;
 }

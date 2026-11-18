@@ -23,6 +23,10 @@ const MUTATIONS: ReadonlySet<keyof AdvisorApi> = new Set([
   "revokeShareLink",
   "redeemPartnerCode",
   "sendCaseToClinic",
+  "requestAppointment",
+  "cancelAppointment",
+  "decideClinicAppointment",
+  "applyToRegisterClinic",
 ]);
 
 /** After any mutation, refresh active queries so every screen stays in sync. */

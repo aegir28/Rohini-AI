@@ -49,6 +49,13 @@ RULES: tuple[Rule, ...] = (
     # A clinic code is short and a scan is human-speed: slow down guessing codes, and sending in bulk.
     Rule("clinic_lookup", "GET", re.compile(rf"^{API}/clinic/lookup$"), 20, 60),
     Rule("clinic_send", "POST", re.compile(rf"^{API}/clinic/send$"), 10, 60),
+    # Asking for an appointment writes to a clinic's inbox, and applying to register creates work for a
+    # person: both slow.
+    Rule("appointment_request", "POST", re.compile(rf"^{API}/appointments$"), 6, 60),
+    Rule(
+        "appointment_decide", "POST", re.compile(rf"^{API}/clinic/[^/]+/appointments/[^/]+/decision$"), 30, 60
+    ),
+    Rule("clinic_apply", "POST", re.compile(rf"^{API}/clinic/apply$"), 3, 60),
 )
 AUTH_FAILURES = Rule("auth_failure", "*", re.compile(".*"), 20, 60)  # failed sign-ins per address
 # Applied IN ADDITION to the rule above. A person (or a script) cannot make more than GENERAL calls a

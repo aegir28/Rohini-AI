@@ -23,6 +23,7 @@ import type { ScenarioData } from "./scenarios/types";
 import type { CaseReport } from "@/domain/case-report";
 import type { ShareLinkFeedback, ShareLinkSummary } from "@/domain/case-share";
 import type { NearbyPartner } from "@/domain/partners";
+import type { Appointment, ClinicAppointment, ClinicApplication } from "@/domain/appointments";
 import type { InboxItem } from "@/domain/clinic";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
@@ -103,6 +104,9 @@ interface Store {
   partnerLeads: Record<string, number>;
   /** Cases patients have sent to the demo clinic, newest first. */
   clinicInbox: InboxItem[];
+  /** The demo account's own appointment requests, and the demo clinic's view of the same ones. */
+  appointments: (Appointment & { patientLabel?: string; isNewPatient: boolean })[];
+  clinicApplication: ClinicApplication | null;
   /** Listings this demo account has reported (the real backend hides one after three different accounts do). */
   partnerReports: Record<string, boolean>;
 }
@@ -111,6 +115,8 @@ const emptyStore = (): Store => ({
   createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
   shareLinks: {}, shareTokens: {}, shareFeedback: {}, partnerRedeemed: false, partnerLeads: {},
   partnerReports: {},
+  appointments: [],
+  clinicApplication: null,
   clinicInbox: [
     { id: "inbox-demo-1", receivedAt: new Date(Date.now() - 20 * 60_000).toISOString(), opened: false, patientLabel: "Asha K, phone ends 1122" },
     { id: "inbox-demo-2", receivedAt: new Date(Date.now() - 3 * 3_600_000).toISOString(), opened: true, lastOpenedAt: new Date(Date.now() - 2 * 3_600_000).toISOString() },
@@ -935,6 +941,71 @@ export const mockApi: AdvisorApi = {
     await delay(150);
     if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
     return store().clinicInbox;
+  },
+
+  async requestAppointment(input) {
+    await delay(250);
+    if (input.code.trim().toUpperCase() !== MOCK_CLINIC.code) throw new Error("NOT_FOUND");
+    const s = store();
+    const id = `appt-${Date.now()}`;
+    s.appointments.unshift({
+      id,
+      clinicLabel: MOCK_CLINIC.label,
+      date: input.date,
+      slot: input.slot,
+      status: "requested",
+      createdAt: new Date().toISOString(),
+      isNewPatient: !s.appointments.some((a) => a.status !== "cancelled"),
+      ...(input.label?.trim() ? { patientLabel: input.label.trim() } : {}),
+    });
+    save();
+    return id;
+  },
+
+  async getMyAppointments() {
+    await delay(150);
+    return store().appointments.map((a) => ({ id: a.id, clinicLabel: a.clinicLabel, date: a.date, slot: a.slot, status: a.status, createdAt: a.createdAt, ...(a.reply ? { reply: a.reply } : {}) }));
+  },
+
+  async cancelAppointment(id) {
+    await delay(150);
+    const a = store().appointments.find((x) => x.id === id && (x.status === "requested" || x.status === "confirmed"));
+    if (!a) throw new Error("NOT_FOUND");
+    a.status = "cancelled";
+    save();
+  },
+
+  async getClinicAppointments(partnerId) {
+    await delay(150);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    const rows: ClinicAppointment[] = store().appointments.map((a) => ({
+      id: a.id, date: a.date, slot: a.slot, status: a.status, createdAt: a.createdAt, isNewPatient: a.isNewPatient,
+      ...(a.patientLabel ? { patientLabel: a.patientLabel } : {}), ...(a.reply ? { reply: a.reply } : {}),
+    }));
+    return rows.sort((a, b) => Number(b.status === "requested") - Number(a.status === "requested"));
+  },
+
+  async decideClinicAppointment(partnerId, id, status, reply) {
+    await delay(150);
+    const a = partnerId === MOCK_CLINIC.id ? store().appointments.find((x) => x.id === id && x.status === "requested") : undefined;
+    if (!a) throw new Error("NOT_FOUND");
+    a.status = status;
+    if (reply?.trim()) a.reply = reply.trim();
+    save();
+  },
+
+  async applyToRegisterClinic(input) {
+    await delay(250);
+    const s = store();
+    if (s.clinicApplication?.status === "pending") throw new Error("CONFLICT");
+    s.clinicApplication = { id: `app-${Date.now()}`, label: input.label, status: "pending", createdAt: new Date().toISOString() };
+    save();
+    return s.clinicApplication.id;
+  },
+
+  async getMyClinicApplication() {
+    await delay(100);
+    return store().clinicApplication;
   },
 
   async openClinicInboxCase(partnerId, linkId) {

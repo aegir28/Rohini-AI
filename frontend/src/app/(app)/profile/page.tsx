@@ -4,7 +4,8 @@ import { prototype } from "@/lib/prototype";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import dynamic from "next/dynamic";
+import { BookHeart, Building2, CalendarCheck, ChevronRight, Gauge, Globe, KeyRound, LockKeyhole, LogOut, Palette, ShieldAlert, Sparkles, Trash2, Type, Users, Volume2, Bell, Database, FileText, IdCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -14,8 +15,13 @@ import { PatientProfile } from "@/components/case/patient-profile";
 import { FamilyManager } from "@/components/family/family-manager";
 import { personLabel } from "@/components/family/person-chips";
 import { PageHeader } from "@/components/layout/page-header";
+import { SettingsCard, SettingsControlRow, SettingsRow } from "@/components/settings/settings-row";
 import { ThemeSwitch } from "@/components/layout/theme-switch";
 import { useAuth } from "@/features/auth/auth-context";
+import { useCases } from "@/features/case/hooks";
+import { useMyClinics } from "@/features/clinic/hooks";
+import { speechSupported } from "@/features/speech/speak";
+import type { Lang } from "@/domain/case-report";
 import { openBuyCredits, useCredits } from "@/features/credits/hooks";
 import { usePeople } from "@/features/family/hooks";
 import { useUiLang } from "@/features/family/language";
@@ -28,6 +34,7 @@ import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/p
 import { readDefaultLanguage, REPORT_LANGUAGES, saveDefaultLanguage } from "@/features/settings/report-language";
 import { PUBLIC_PAGES } from "@/content/public-pages";
 import { ta } from "@/i18n/app-text";
+import { tap } from "@/i18n/appointments-text";
 import { creditsLabel } from "@/i18n/credits-text";
 import { detailsLine } from "@/lib/profile/details";
 import { cn } from "@/lib/utils";
@@ -39,31 +46,14 @@ const SIZES: { value: TextSize; label: string }[] = [
   { value: "xlarge", label: "20" },
 ];
 
-type Panel = "details" | "family" | "language" | "size" | "legal" | null;
+type Panel = "details" | "family" | "language" | "size" | "legal" | "usage" | "voice" | "security" | "storage" | null;
 
-const row =
-  "flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left text-base transition-colors hover:bg-card-raised focus-visible:outline-2 focus-visible:outline-ring";
-
-function Row({ label, value, onClick, href, tone }: { label: string; value?: React.ReactNode; onClick?: () => void; href?: string; tone?: "danger" }) {
-  const body = (
-    <>
-      <span className={cn("font-medium", tone === "danger" && "text-urgent")}>{label}</span>
-      <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
-        {value !== undefined && <span className="truncate">{value}</span>}
-        <ChevronRight aria-hidden className="size-5 shrink-0" />
-      </span>
-    </>
-  );
-  return (
-    <li>
-      {href ? (
-        <Link href={href} className={row}>{body}</Link>
-      ) : (
-        <button type="button" onClick={onClick} className={row}>{body}</button>
-      )}
-    </li>
-  );
-}
+// Restore purchases exists only in an app build made with NEXT_PUBLIC_GOOGLE_BILLING=1 (same literal comparisons as the
+// reports sheet, so the bundler drops the import everywhere else).
+const googlePlay = process.env.NEXT_PUBLIC_TARGET === "app" && process.env.NEXT_PUBLIC_GOOGLE_BILLING === "1";
+const RestoreRow = process.env.NEXT_PUBLIC_TARGET === "app" && process.env.NEXT_PUBLIC_GOOGLE_BILLING === "1"
+  ? dynamic(() => import("@/components/credits/restore-purchases-row").then((m) => m.RestorePurchasesRow))
+  : (() => null) as React.ComponentType<{ lang: Lang }>;
 
 function SettingsSheet({ title, open, onOpenChange, children }: { title: string; open: boolean; onOpenChange: (o: boolean) => void; children: React.ReactNode }) {
   return (
@@ -86,6 +76,10 @@ export default function ProfilePage() {
   const credits = useCredits();
   const people = usePeople();
   const { self } = useSelfProfile();
+  const clinics = useMyClinics();
+  const cases = useCases();
+  const [voice, setVoice] = useState(false);
+  useEffect(() => setVoice(speechSupported()), []);
   const [panel, setPanel] = useState<Panel>(null);
   const [confirm, setConfirm] = useState(false);
   const [size, setSize] = useState<TextSize>("normal");
@@ -138,25 +132,40 @@ export default function ProfilePage() {
     <div className="space-y-6">
       <PageHeader title={ta("set.title", {}, lang)} />
 
-      <section aria-label={user?.displayName} className="flex items-center gap-4">
-        <Avatar name={user?.displayName} email={user?.email} className="size-14 text-2xl" />
-        <div className="min-w-0">
-          <p className="font-medium">{user?.displayName}</p>
-          <p className="truncate text-muted-foreground">{user?.email}</p>
-        </div>
-      </section>
+      {/* Subscription first, like "Upgrade" at the top of a chat app's settings: balance, and the plans one tap away. */}
+      <SettingsCard label={ta("set.credits", {}, lang)} testId="settings-subscription">
+        <SettingsRow
+          icon={Sparkles}
+          tone="accent"
+          label={ta("set.credits", {}, lang)}
+          value={credits.data ? creditsLabel(credits.data.balance, lang) : undefined}
+          onClick={() => openBuyCredits()}
+          testId="subscription-row"
+        />
+        {googlePlay && <RestoreRow lang={lang} />}
+      </SettingsCard>
 
-      <ul className="divide-y overflow-hidden rounded-[20px] border bg-card" data-testid="settings-list">
-        <Row label={ta("set.details", {}, lang)} value={self ? detailsLine(self, lang).replace(/^[^·]*·\s*/, "") : undefined} onClick={() => setPanel("details")} />
-        <Row label={ta("set.family", {}, lang)} value={others.length ? others.join(", ") : undefined} onClick={() => setPanel("family")} />
-        <Row label={ta("set.language", {}, lang)} value={langName} onClick={() => setPanel("language")} />
-        <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
-          <span className="font-medium">{ta("set.theme", {}, lang)}</span>
-          <ThemeSwitch />
+      <SettingsCard label={ta("set.account", {}, lang)} testId="settings-account">
+        <li className="flex min-h-16 items-center gap-4 px-4 py-3">
+          <Avatar name={user?.displayName} email={user?.email} className="size-11 text-xl" />
+          <div className="min-w-0">
+            <p className="truncate font-medium">{user?.displayName}</p>
+            <p className="truncate text-sm text-muted-foreground">{user?.email}</p>
+          </div>
         </li>
-        <Row label={ta("set.textSize", {}, lang)} value={SIZES.find((s) => s.value === size)?.label} onClick={() => setPanel("size")} />
+        <SettingsRow icon={IdCard} label={ta("set.details", {}, lang)} value={self ? detailsLine(self, lang).replace(/^[^·]*·\s*/, "") : undefined} onClick={() => setPanel("details")} />
+        <SettingsRow icon={LogOut} label={ta("set.switch", {}, lang)} onClick={leave} testId="sign-out-row" />
+      </SettingsCard>
+
+      <SettingsCard label={ta("set.language", {}, lang)} testId="settings-general">
+        <SettingsRow icon={Globe} label={ta("set.language", {}, lang)} value={langName} onClick={() => setPanel("language")} />
+        <SettingsRow icon={Type} label={ta("set.textSize", {}, lang)} value={SIZES.find((s) => s.value === size)?.label} onClick={() => setPanel("size")} />
+        <SettingsControlRow icon={Palette}>
+          <span className="min-w-0 flex-1 font-medium">{ta("set.theme", {}, lang)}</span>
+          <ThemeSwitch />
+        </SettingsControlRow>
         {notifySupported && (
-          <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-2" data-testid="notify-row">
+          <SettingsControlRow icon={Bell} testId="notify-row">
             <span className="min-w-0 flex-1">
               <span className="block font-medium">{ta("set.notify", {}, lang)}</span>
               <span id="notify-note" className="block text-sm text-muted-foreground">{ta("set.notifyNote", {}, lang)}</span>
@@ -167,14 +176,29 @@ export default function ProfilePage() {
               )}
             </span>
             <Switch checked={notify} onCheckedChange={(on) => void changeNotify(on)} label={ta("set.notify", {}, lang)} describedBy="notify-note" />
-          </li>
+          </SettingsControlRow>
         )}
-        <Row label={ta("set.credits", {}, lang)} value={credits.data ? creditsLabel(credits.data.balance, lang) : undefined} onClick={() => openBuyCredits()} />
-        <Row label={ta("set.legal", {}, lang)} onClick={() => setPanel("legal")} />
-        <Row label={ta("set.signOut", {}, lang)} onClick={leave} />
-        <Row label={ta("set.delete", {}, lang)} href="/profile/delete-account" tone="danger" />
-      </ul>
-      <p className="text-sm text-muted-foreground">{ta("set.deleteHint", {}, lang)}</p>
+        <SettingsRow icon={Volume2} label={ta("set.voice", {}, lang)} value={ta(voice ? "set.voiceOn" : "set.voiceOff", {}, lang)} onClick={() => setPanel("voice")} />
+      </SettingsCard>
+
+      <SettingsCard label={ta("set.usage", {}, lang)} testId="settings-usage-safety">
+        <SettingsRow icon={Gauge} label={ta("set.usage", {}, lang)} value={credits.data ? creditsLabel(credits.data.balance, lang) : undefined} onClick={() => setPanel("usage")} />
+        <SettingsRow icon={ShieldAlert} label={ta("set.safety", {}, lang)} href="/limitations" />
+        <SettingsRow icon={LockKeyhole} label={ta("set.security", {}, lang)} onClick={() => setPanel("security")} />
+        <SettingsRow icon={Database} label={ta("set.storage", {}, lang)} onClick={() => setPanel("storage")} />
+        <SettingsRow icon={KeyRound} label={ta("set.privacy", {}, lang)} href="/privacy" />
+        <SettingsRow icon={FileText} label={ta("set.legal", {}, lang)} onClick={() => setPanel("legal")} />
+      </SettingsCard>
+
+      <SettingsCard label={ta("set.family", {}, lang)} testId="settings-people">
+        {(clinics.data?.length ?? 0) > 0 && <SettingsRow icon={Building2} label={ta("set.clinic", {}, lang)} href="/clinic" testId="clinic-row" />}
+        <SettingsRow icon={CalendarCheck} label={tap("appt.mineTitle", {}, lang)} href="/appointments" testId="appointments-row" />
+        {clinics.status !== "loading" && (clinics.data?.length ?? 0) === 0 && (
+          <SettingsRow icon={Building2} label={tap("apply.row", {}, lang)} href="/clinic/apply" testId="apply-row" />
+        )}
+        <SettingsRow icon={BookHeart} label={ta("set.healthBook", {}, lang)} href="/health-book" />
+        <SettingsRow icon={Users} label={ta("set.family", {}, lang)} value={others.length ? others.join(", ") : undefined} onClick={() => setPanel("family")} />
+      </SettingsCard>
 
       {prototype && (
         <section aria-labelledby="data" className="space-y-3">
@@ -191,6 +215,32 @@ export default function ProfilePage() {
       </SettingsSheet>
       <SettingsSheet title={ta("set.family", {}, lang)} open={panel === "family"} onOpenChange={(o) => !o && setPanel(null)}>
         <FamilyManager />
+      </SettingsSheet>
+      <SettingsSheet title={ta("set.usage", {}, lang)} open={panel === "usage"} onOpenChange={(o) => !o && setPanel(null)}>
+        <ul className="divide-y rounded-2xl border" data-testid="usage-list">
+          <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-3"><span>{ta("set.usageLeft", {}, lang)}</span><span className="font-medium">{credits.data ? creditsLabel(credits.data.balance, lang) : "…"}</span></li>
+          <li className="flex min-h-14 items-center justify-between gap-3 px-4 py-3"><span>{ta("set.usageDone", {}, lang)}</span><span className="font-medium">{cases.data ? cases.data.length : "…"}</span></li>
+        </ul>
+        <p className="text-sm text-muted-foreground">{ta("set.usageNote", {}, lang)}</p>
+        <Button type="button" size="lg" className="h-12 w-full rounded-full" onClick={() => { setPanel(null); openBuyCredits(); }}>{ta("set.credits", {}, lang)}</Button>
+      </SettingsSheet>
+      <SettingsSheet title={ta("set.voice", {}, lang)} open={panel === "voice"} onOpenChange={(o) => !o && setPanel(null)}>
+        <p className="text-base">{ta("set.voiceBody", {}, lang)}</p>
+        <p className="text-sm font-medium text-muted-foreground">{ta(voice ? "set.voiceOn" : "set.voiceOff", {}, lang)}</p>
+      </SettingsSheet>
+      <SettingsSheet title={ta("set.security", {}, lang)} open={panel === "security"} onOpenChange={(o) => !o && setPanel(null)}>
+        <p className="text-base">{ta("set.signedInAs", { email: user?.email ?? "" }, lang)}</p>
+        <ul className="divide-y overflow-hidden rounded-2xl border">
+          <SettingsRow icon={KeyRound} label={ta("set.password", {}, lang)} href="/reset-password" />
+          <SettingsRow icon={LogOut} label={ta("set.switch", {}, lang)} onClick={leave} />
+        </ul>
+      </SettingsSheet>
+      <SettingsSheet title={ta("set.storage", {}, lang)} open={panel === "storage"} onOpenChange={(o) => !o && setPanel(null)}>
+        <p className="text-base">{ta("set.storageBody", {}, lang)}</p>
+        <ul className="divide-y overflow-hidden rounded-2xl border">
+          <SettingsRow icon={Trash2} label={ta("set.delete", {}, lang)} href="/profile/delete-account" tone="danger" />
+        </ul>
+        <p className="text-sm text-muted-foreground">{ta("set.deleteHint", {}, lang)}</p>
       </SettingsSheet>
       <SettingsSheet title={ta("set.language", {}, lang)} open={panel === "language"} onOpenChange={(o) => !o && setPanel(null)}>
         {/* The app's words change at once: every label, button and message follows this choice. */}

@@ -21,6 +21,20 @@ BODY = {
 }
 
 
+# Appointment notices carry no name, no clinic, no date and nothing about health: only that something needs
+# a look.
+REQUEST_BODY = {
+    "en": "You have a new appointment request.",
+    "hi": "आपके पास नया अपॉइंटमेंट अनुरोध है।",
+    "hinglish": "Aapke paas naya appointment request hai.",
+}
+ANSWER_BODY = {
+    "en": "Your appointment request has an answer.",
+    "hi": "आपके अपॉइंटमेंट अनुरोध का जवाब आ गया है।",
+    "hinglish": "Aapke appointment request ka jawab aa gaya hai.",
+}
+
+
 class PushService:
     def __init__(self, database: Database, gateway: PushGateway | None) -> None:
         self._db = database
@@ -40,6 +54,11 @@ class PushService:
     async def notify_summary_ready(self, owner: uuid.UUID, case_id: uuid.UUID) -> int:
         """Tell every phone of this account. Returns how many were reached. A notice is a courtesy, and
         the summary is already saved."""
+        return await self.notify_owner(owner, BODY, {"kind": "summary_ready", "case_id": str(case_id)})
+
+    async def notify_owner(self, owner: uuid.UUID, bodies: dict[str, str], data: dict[str, str]) -> int:
+        """Send one notice (in each phone's language) to every phone of this account. Returns how many were
+        reached. Dead tokens are forgotten."""
         if self._gateway is None:
             return 0
         async with self._db.system_session(SystemOperation.PUSH) as conn:
@@ -50,9 +69,7 @@ class PushService:
             ).all()
         reached = 0
         for token, locale in rows:
-            result = await self._gateway.send(
-                token, TITLE, BODY.get(locale, BODY["en"]), {"kind": "summary_ready", "case_id": str(case_id)}
-            )
+            result = await self._gateway.send(token, TITLE, bodies.get(locale, bodies["en"]), data)
             if result == "sent":
                 reached += 1
             elif result == "invalid_token":

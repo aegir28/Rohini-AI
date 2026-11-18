@@ -59,6 +59,13 @@ The backend builds the context itself, explicitly, per request, and only from a 
    functions used only by the unauthenticated public route (`case_share_resolve`, `case_share_feedback_submit`);
    `app_system` has no table privilege on `case_share_links` or `case_share_feedback`. A link's owner creates,
    lists, revokes it and reads its feedback entirely on the normal user path (RLS), never through this operation.
+   `appointments.notify` (migration `20261122000001_clinic_appointments.sql`) is `EXECUTE` on `SECURITY DEFINER`
+   functions that say whom to notify (`partner_member_ids`, `appointment_notify_info`) and the administrator's
+   application and map-location calls (`admin_partner_application_list`, `admin_partner_application_decide`,
+   `admin_partner_set_location`), plus `ist_today`; `app_system` has no table privilege on `partner_applications` or
+   `appointment_requests`. A patient's and a clinic member's own calls (`appointment_*`, `clinic_appointments`,
+   `clinic_appointment_decide`, `clinic_apply*`) run as themselves on the normal user path (RLS), never through this
+   operation, and a patient's identity is never returned to a clinic member.
    `partners.codes` (migrations `20261117000001_partner_codes.sql`, `20261118000001_partner_discovery.sql`,
    `20261119000001_partner_subscriptions.sql`, `20261120000001_clinic_workspace.sql` and
    `20261121000001_clinic_safety.sql`) is `EXECUTE` on fourteen `SECURITY DEFINER` functions (`partner_code_check`,

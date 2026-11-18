@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { Building2, Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ClinicAppointments } from "@/components/appointments/clinic-appointments";
 import { ClinicQr, printClinicSign } from "@/components/clinic/clinic-qr";
 import { EmptyState, LoadingState } from "@/components/medical/states";
 import type { ClinicSummary } from "@/domain/clinic";
 import { useClinicInbox, useClinicStats, useMyClinics } from "@/features/clinic/hooks";
 import { useUiLang } from "@/features/family/language";
+import { clinicCaseHref } from "@/lib/clinic-paths";
 import { clinicInstallLink } from "@/lib/links";
 import { tcl } from "@/i18n/clinic-text";
 import { cn } from "@/lib/utils";
@@ -160,7 +162,7 @@ function InboxList({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
                 </p>
               </div>
               <Link
-                href={`/clinic/${clinic.id}/${item.id}`}
+                href={clinicCaseHref(clinic.id, item.id)}
                 className="inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium transition-colors hover:bg-foreground/5"
               >
                 {tcl("clinic.openCase", {}, lang)}
@@ -194,6 +196,7 @@ export function ClinicWorkspace() {
           </div>
           <Stats partnerId={clinic.id} lang={lang} />
           <ShareCard clinic={clinic} lang={lang} />
+          <ClinicAppointments partnerId={clinic.id} />
           <InboxList clinic={clinic} lang={lang} />
         </div>
       ))}

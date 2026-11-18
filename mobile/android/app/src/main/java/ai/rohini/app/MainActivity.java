@@ -25,6 +25,20 @@ import java.util.regex.Pattern;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+  /** True for the screens the app starts on: Home, welcome and the sign-in pages (with or without a trailing slash). */
+  static boolean isRootScreen(String url) {
+    if (url == null) return true;
+    String path = Uri.parse(url).getPath();
+    if (path == null) return true;
+    while (path.length() > 1 && path.endsWith("/")) path = path.substring(0, path.length() - 1);
+    return path.isEmpty()
+        || path.equals("/")
+        || path.equals("/home")
+        || path.equals("/welcome")
+        || path.equals("/login")
+        || path.equals("/signup");
+  }
+
   /**
    * "Save as PDF" inside the app. An Android WebView ignores window.print(), so the report's print page calls this
    * (window.RohiniNative.printPage) and Android's own print service opens: the person saves a real PDF or shares it.
@@ -244,7 +258,11 @@ public class MainActivity extends BridgeActivity {
                     "(function(){try{return !!(window.__closeTopOverlay&&window.__closeTopOverlay())}catch(e){return false}})()",
                     value -> {
                       if ("true".equals(value)) return;
-                      if (view.canGoBack()) {
+                      // Home, and the sign-in screens, are where the app starts: back leaves the app from there,
+                      // never walks back into the sign-in or welcome page left in the history.
+                      if (isRootScreen(view.getUrl())) {
+                        finish();
+                      } else if (view.canGoBack()) {
                         view.goBack();
                       } else {
                         finish();

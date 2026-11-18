@@ -85,6 +85,14 @@ class SystemOperation(StrEnum):
     # layer, same as the existing credits admin endpoints.
     # A clinic's own workspace (clinic_* functions) is NOT on this path: it runs as the signed-in member.
     PARTNERS = "partners.codes"
+    # Appointment notices and clinic applications (migration 20261122000001): EXECUTE on SECURITY DEFINER
+    # functions that
+    # look up who to notify (a clinic's members, an appointment's patient) and the administrator's
+    # application list,
+    # approve/reject and map-location calls. No table privilege. A patient's or clinic member's own calls
+    # run as
+    # themselves, never here.
+    APPOINTMENTS = "appointments.notify"
 
 
 def _unique_statement_name() -> str:

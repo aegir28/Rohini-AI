@@ -8,6 +8,7 @@ from . import (
     admin,
     aliases,
     analysis,
+    appointments,
     case_share,
     cases,
     chat,
@@ -45,5 +46,6 @@ api_v1.include_router(case_share.router)
 api_v1.include_router(shared.router)
 api_v1.include_router(partners.router)
 api_v1.include_router(clinic.router)
+api_v1.include_router(appointments.router)
 api_v1.include_router(aliases.cases_router)
 api_v1.include_router(aliases.runs_router)

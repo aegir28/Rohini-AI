@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MapPin, Navigation, Phone } from "lucide-react";
+import Link from "next/link";
+import { CalendarCheck, MapPin, Navigation, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/medical/states";
 import type { NearbyPartner, ReportReason } from "@/domain/partners";
 import { api } from "@/lib/api";
 import { useQuery } from "@/lib/use-query";
+import { tap } from "@/i18n/appointments-text";
 import { tn } from "@/i18n/nearby-text";
 import { useUiLang } from "@/features/family/language";
 import { cn } from "@/lib/utils";
@@ -84,6 +86,14 @@ function PartnerCard({ partner, lang }: { partner: NearbyPartner; lang: ReturnTy
         <span className="shrink-0 text-sm text-muted-foreground">{distanceLabel(partner.distanceKm, lang)}</span>
       </div>
       <div className="flex flex-wrap gap-2">
+        <Link
+          href={`/appointment/?code=${encodeURIComponent(partner.code)}`}
+          onClick={() => lead("booked")}
+          data-testid="request-appointment-link"
+          className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <CalendarCheck aria-hidden className="size-4" /> {tap("appt.request", {}, lang)}
+        </Link>
         {partner.phone && (
           <a
             href={`tel:${partner.phone.replace(/[^+\d]/g, "")}`}
@@ -162,6 +172,11 @@ export function NearbyCare() {
       { timeout: 8000 },
     );
   };
+
+  // Arriving from the first-run prompt: the person already said yes, so ask the phone for location straight away.
+  useEffect(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("locate") === "1") allow();
+  }, []);
 
   if (coords === null) {
     return (
