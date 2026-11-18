@@ -27,6 +27,10 @@ export const CREDITS_PLAY: Record<string, Entry> = {
     hi: "अभी रिपोर्ट खरीदना संभव नहीं है। कृपया बाद में कोशिश करें।",
     hinglish: "Abhi reports kharidna sambhav nahin hai. Kripya baad mein koshish karein.",
   },
+  "play.restore": { en: "Restore purchases", hi: "खरीदारी वापस पाएँ", hinglish: "Kharidari wapas payein" },
+  "play.restore.busy": { en: "Checking…", hi: "जाँच हो रही है…", hinglish: "Jaanch ho rahi hai…" },
+  "play.restore.done": { en: "{n} reports added", hi: "{n} रिपोर्ट जुड़ीं", hinglish: "{n} reports judin" },
+  "play.restore.none": { en: "Nothing to restore", hi: "वापस पाने के लिए कुछ नहीं", hinglish: "Wapas paane ke liye kuch nahin" },
   "play.secure": {
     en: "Payments are handled by Google Play. We never see your card details.",
     hi: "भुगतान Google Play संभालता है। हम आपके कार्ड की जानकारी कभी नहीं देखते।",
