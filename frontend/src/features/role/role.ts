@@ -10,18 +10,21 @@ export type Mode = "patient" | "partner" | "admin";
 const KEY = "rohini.mode.v1";
 export const MODE_EVENT = "rohini-mode";
 
-export function readStoredMode(): Mode | null {
+/** The choice is remembered per account, so two people sharing one phone never inherit each other's view. */
+const keyFor = (account: string): string => `${KEY}:${account.trim().toLowerCase()}`;
+
+export function readStoredMode(account: string): Mode | null {
   try {
-    const v = window.localStorage.getItem(KEY);
+    const v = window.localStorage.getItem(keyFor(account));
     return v === "patient" || v === "partner" || v === "admin" ? v : null;
   } catch {
     return null;
   }
 }
 
-export function writeStoredMode(mode: Mode): void {
+export function writeStoredMode(mode: Mode, account: string): void {
   try {
-    window.localStorage.setItem(KEY, mode);
+    window.localStorage.setItem(keyFor(account), mode);
   } catch {
     /* storage blocked: the view just is not remembered */
   }
@@ -43,10 +46,12 @@ export function availableModes(f: RoleFacts): Mode[] {
 }
 
 /**
- * The view to show. The last one the person used wins when it is still available. Otherwise a clinic member lands in
- * their clinic, and everyone else is a patient.
+ * The view to show. The last one the person used wins when it is still available. Someone who said they are a clinic
+ * or doctor stays in the clinic view even before their application exists, because that view is where they register.
+ * Otherwise a clinic member lands in their clinic, and everyone else is a patient.
  */
 export function pickMode(available: Mode[], stored: Mode | null, f: RoleFacts): Mode {
+  if (stored === "partner") return "partner";
   if (stored && available.includes(stored)) return stored;
   if (f.clinicCount > 0) return "partner";
   return "patient";

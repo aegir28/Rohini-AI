@@ -25,9 +25,13 @@ describe("roles", () => {
     expect(pickMode(["patient", "partner", "admin"], "admin", facts({ clinicCount: 1, isAdmin: true }))).toBe("admin");
   });
 
-  it("never shows a view the account no longer has", () => {
+  it("never shows the owner view to an account that is not the owner", () => {
     expect(pickMode(["patient"], "admin", facts())).toBe("patient");
-    expect(pickMode(["patient"], "partner", facts())).toBe("patient");
+  });
+
+  it("keeps someone who said they are a clinic in the clinic view, where they register, before any application exists", () => {
+    expect(pickMode(["patient"], "partner", facts())).toBe("partner");
+    expect(needsChoice(["patient"], "partner")).toBe(false); // the question is asked once
   });
 
   it("asks a brand-new account how it will use the app, once, and nobody else", () => {

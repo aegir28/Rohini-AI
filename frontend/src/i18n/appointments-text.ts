@@ -176,10 +176,11 @@ export const APPT: Record<string, Entry> = {
   "apply.error": { en: "That did not go through. Please check the details and try again.", hi: "यह नहीं हो पाया। कृपया जानकारी जाँचकर फिर कोशिश करें।", hinglish: "Yeh nahin ho paya. Kripya details check karke phir koshish karein." },
   "apply.conflict": { en: "You already have an application waiting.", hi: "आपका एक आवेदन पहले से इंतज़ार में है।", hinglish: "Aapki ek application pehle se intezaar mein hai." },
   "apply.loginHint": {
-    en: "Clinic or doctor? Sign in or sign up, then open Settings and choose Register your clinic or doctor.",
-    hi: "क्लीनिक या डॉक्टर? साइन इन या साइन अप करें, फिर सेटिंग्स खोलकर \"अपना क्लीनिक या डॉक्टर रजिस्टर करें\" चुनें।",
-    hinglish: "Clinic ya doctor? Sign in ya sign up karein, phir Settings kholkar \"Apna clinic ya doctor register karein\" chunein.",
+    en: "Clinic or doctor? Sign up, then choose \"I am a doctor, clinic or hospital\".",
+    hi: "क्लीनिक या डॉक्टर? साइन अप करें, फिर \"मैं डॉक्टर, क्लीनिक या अस्पताल हूँ\" चुनें।",
+    hinglish: "Clinic ya doctor? Sign up karein, phir \"Main doctor, clinic ya hospital hoon\" chunein.",
   },
+
 };
 
 export function tap(key: string, vars: Record<string, string | number> = {}, lang: Lang = "en"): string {

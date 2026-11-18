@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/features/auth/auth-context";
 import { useIsAdmin } from "@/features/case/hooks";
 import { useMyClinics } from "@/features/clinic/hooks";
 import { useMyClinicApplication } from "@/features/appointments/hooks";
@@ -21,16 +22,17 @@ export function useRole(): RoleState {
   const clinics = useMyClinics();
   const application = useMyClinicApplication();
   const admin = useIsAdmin();
+  const account = useAuth().user?.email ?? "";
   const [stored, setStored] = useState<Mode | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const read = () => setStored(readStoredMode());
+    const read = () => setStored(readStoredMode(account));
     read();
     setReady(true);
     window.addEventListener(MODE_EVENT, read);
     return () => window.removeEventListener(MODE_EVENT, read);
-  }, []);
+  }, [account]);
 
   const facts = {
     clinicCount: clinics.data?.length ?? 0,
@@ -40,6 +42,6 @@ export function useRole(): RoleState {
   const modes = availableModes(facts);
   const mode = pickMode(modes, stored, facts);
   const loading = !ready || (clinics.status === "loading" && !clinics.data) || (application.status === "loading" && application.data === undefined);
-  const setMode = useCallback((m: Mode) => writeStoredMode(m), []);
+  const setMode = useCallback((m: Mode) => writeStoredMode(m, account), [account]);
   return { mode, modes, setMode, needsChoice: !loading && needsChoice(modes, stored), loading };
 }

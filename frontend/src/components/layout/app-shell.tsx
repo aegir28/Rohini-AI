@@ -96,8 +96,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // First sign-in, or an account whose own age and sex are still missing: the one "about you" screen, in place. It never
   // shows again once saved, and a failed read of the profile never locks anyone out.
+  // The choice comes first: a clinic or doctor never sees a patient's form (age, sex), and the owner is never stopped by one.
   if (status === "authed" && user && (!user.consentedAt || profile.incomplete) && !profile.loading) {
-    return <Onboarding self={profile.self} />;
+    return (
+      <OnboardingOrChoice self={profile.self}>
+        <Frame drawer={drawer} setDrawer={setDrawer}>{children}</Frame>
+      </OnboardingOrChoice>
+    );
   }
 
   if (status !== "authed" || profile.loading) {
@@ -119,6 +124,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return <Frame drawer={drawer} setDrawer={setDrawer}>{children}</Frame>;
+}
+
+/**
+ * Before anything else: a new account says how it will use the app. A patient then gives the age and sex the review needs.
+ * A clinic or the owner goes straight to their own view.
+ */
+function OnboardingOrChoice({ self, children }: { self: React.ComponentProps<typeof Onboarding>["self"]; children: React.ReactNode }) {
+  const role = useRole();
+  if (role.loading) {
+    return (
+      <main id="main" className="mx-auto max-w-2xl p-6">
+        <LoadingState rows={2} />
+      </main>
+    );
+  }
+  if (role.needsChoice) {
+    return (
+      <main id="main" className="mx-auto max-w-2xl p-6">
+        <RoleChooser />
+      </main>
+    );
+  }
+  if (role.mode !== "patient") return <>{children}</>;
+  return <Onboarding self={self} />;
 }
 
 /** The signed-in frame in whichever view the account is in: patient, clinic or owner. */

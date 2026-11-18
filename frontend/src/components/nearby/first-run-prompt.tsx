@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/auth-context";
 import { useUiLang } from "@/features/family/language";
 import { MODE_EVENT, readStoredMode } from "@/features/role/role";
 import { tn } from "@/i18n/nearby-text";
@@ -36,14 +37,15 @@ export function NearbyFirstRunPrompt() {
   const router = useRouter();
   const pathname = usePathname();
   const [show, setShow] = useState(false);
+  const account = useAuth().user?.email ?? "";
 
   useEffect(() => {
     // Only once the person has said how they use the app (the chooser comes first), and never to a clinic or the owner.
-    const check = () => setShow(pathname.replace(/\/+$/, "") === "/home" && !alreadyAsked() && readStoredMode() === "patient");
+    const check = () => setShow(pathname.replace(/\/+$/, "") === "/home" && !alreadyAsked() && readStoredMode(account) === "patient");
     check();
     window.addEventListener(MODE_EVENT, check);
     return () => window.removeEventListener(MODE_EVENT, check);
-  }, [pathname]);
+  }, [pathname, account]);
 
   if (!show) return null;
 

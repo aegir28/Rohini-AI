@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   listPeople: vi.fn(),
   updatePerson: vi.fn(),
   acceptConsent: vi.fn(),
+  role: { mode: "patient" as "patient" | "partner" | "admin", modes: ["patient"], needsChoice: false, loading: false },
   auth: { status: "authed" as const, user: { email: "me@example.test", displayName: "Me", consentedAt: "2026-10-01T00:00:00Z" as string | null }, wakeup: "idle" as const, retry: vi.fn() },
 }));
 
@@ -17,6 +18,7 @@ vi.mock("@/lib/api", async () => {
 });
 vi.mock("next/navigation", () => ({ usePathname: () => "/home", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
 vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ ...h.auth, acceptConsent: h.acceptConsent }) }));
+vi.mock("@/features/role/use-role", () => ({ useRole: () => ({ ...h.role, setMode: vi.fn() }) }));
 vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => <nav>sidebar</nav> }));
 vi.mock("@/components/credits/buy-credits-dialog", () => ({ BuyCreditsDialog: () => null }));
 vi.mock("@/components/layout/disclaimer-bar", () => ({ DisclaimerNote: () => null }));
@@ -31,6 +33,7 @@ const renderShell = () => render(<AppShell><p>home page</p></AppShell>);
 beforeEach(() => {
   Object.values({ a: h.listPeople, b: h.updatePerson, c: h.acceptConsent }).forEach((m) => m.mockReset());
   h.auth.user.consentedAt = "2026-10-01T00:00:00Z";
+  h.role = { mode: "patient", modes: ["patient"], needsChoice: false, loading: false };
   window.localStorage.clear();
 });
 afterEach(cleanup);
@@ -92,5 +95,32 @@ describe("the one-time 'about you' screen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("Please enter an age from 0 to 120.")).toBeTruthy();
     expect(h.updatePerson).not.toHaveBeenCalled();
+  });
+
+  it("asks a brand-new account how it will use the app BEFORE any patient form", async () => {
+    h.auth.user.consentedAt = null;
+    h.role = { mode: "patient", modes: ["patient"], needsChoice: true, loading: false };
+    h.listPeople.mockResolvedValue(list(self()));
+    renderShell();
+    expect(await screen.findByTestId("role-chooser")).toBeTruthy();
+    expect(screen.queryByTestId("onboarding")).toBeNull();
+    expect(screen.queryByLabelText("Age (years)")).toBeNull();
+  });
+
+  it("never shows a clinic or doctor the patient's age and sex form", async () => {
+    h.auth.user.consentedAt = null;
+    h.role = { mode: "partner", modes: ["patient", "partner"], needsChoice: false, loading: false };
+    h.listPeople.mockResolvedValue(list(self())); // no age, no sex, no consent: a patient would be stopped here
+    renderShell();
+    expect(await screen.findByText("home page")).toBeTruthy();
+    expect(screen.queryByTestId("onboarding")).toBeNull();
+  });
+
+  it("still asks a patient for the details the review needs, once they have chosen", async () => {
+    h.auth.user.consentedAt = null;
+    h.role = { mode: "patient", modes: ["patient"], needsChoice: false, loading: false };
+    h.listPeople.mockResolvedValue(list(self()));
+    renderShell();
+    expect(await screen.findByTestId("onboarding")).toBeTruthy();
   });
 });
