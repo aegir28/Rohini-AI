@@ -127,25 +127,39 @@ def test_redeem_an_unrelated_database_error_is_not_swallowed() -> None:
         asyncio.run(svc.redeem(OWNER, "apollo2026"))
 
 
+def _partner_row(**overrides: Any) -> dict[str, Any]:
+    base = {
+        "id": PARTNER_ID,
+        "code": "APOLLO2026",
+        "label": "Apollo",
+        "bonus_credits": 3,
+        "active": True,
+        "created_at": datetime.now(UTC),
+        "redemptions": 0,
+        "subscription_tier": "solo_doctor",
+        "subscription_status": "trial",
+        "monthly_price_inr": None,
+        "trial_ends_at": datetime.now(UTC),
+        "featured": False,
+    }
+    base.update(overrides)
+    return base
+
+
 def test_admin_create_returns_the_new_row() -> None:
-    db = FakeDb(
-        answers={
-            "admin_partner_create": [
-                {
-                    "id": PARTNER_ID,
-                    "code": "APOLLO2026",
-                    "label": "Apollo",
-                    "bonus_credits": 3,
-                    "active": True,
-                    "created_at": datetime.now(UTC),
-                    "redemptions": 0,
-                }
-            ]
-        }
-    )
+    db = FakeDb(answers={"admin_partner_create": [_partner_row()]})
     svc = PartnerService(db)  # type: ignore[arg-type]
     row = asyncio.run(svc.admin_create("apollo2026", "Apollo", 3, CREATED_BY))
     assert (row.id, row.code, row.redemptions) == (PARTNER_ID, "APOLLO2026", 0)
+
+
+def test_admin_create_opens_a_trial_never_a_featured_or_billed_row() -> None:
+    db = FakeDb(answers={"admin_partner_create": [_partner_row(subscription_tier="hospital")]})
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    row = asyncio.run(svc.admin_create("apollo2026", "Apollo", 3, CREATED_BY, subscription_tier="hospital"))
+    assert row.subscription_status == "trial"
+    assert row.featured is False
+    assert row.monthly_price_inr is None
 
 
 def test_admin_create_a_duplicate_code_is_a_clear_conflict() -> None:
@@ -172,22 +186,23 @@ def test_admin_set_active_on_an_unknown_id_is_not_found() -> None:
     assert exc.value.status_code == 404
 
 
+def test_admin_set_subscription_moves_a_partner_onto_a_paid_tier() -> None:
+    db = FakeDb(answers={"admin_partner_set_subscription": [{"_scalar": True}]})
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    ok = asyncio.run(svc.admin_set_subscription(PARTNER_ID, "hospital", 14999, "active"))
+    assert ok is True
+
+
+def test_admin_set_subscription_on_an_unknown_id_is_not_found() -> None:
+    db = FakeDb(answers={"admin_partner_set_subscription": [{"_scalar": False}]})
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    with pytest.raises(AppError) as exc:
+        asyncio.run(svc.admin_set_subscription(PARTNER_ID, "hospital", 14999, "active"))
+    assert exc.value.status_code == 404
+
+
 def test_admin_list_returns_aggregate_rows_with_no_owner_identifiers() -> None:
-    db = FakeDb(
-        answers={
-            "admin_partner_list": [
-                {
-                    "id": PARTNER_ID,
-                    "code": "APOLLO2026",
-                    "label": "Apollo",
-                    "bonus_credits": 3,
-                    "active": True,
-                    "created_at": datetime.now(UTC),
-                    "redemptions": 5,
-                }
-            ]
-        }
-    )
+    db = FakeDb(answers={"admin_partner_list": [_partner_row(redemptions=5)]})
     svc = PartnerService(db)  # type: ignore[arg-type]
     rows = asyncio.run(svc.admin_list())
     assert rows[0].redemptions == 5
@@ -232,21 +247,7 @@ def test_record_lead_against_an_inactive_partner_is_false_not_an_error() -> None
 
 
 def test_admin_create_passes_the_discovery_fields_through() -> None:
-    db = FakeDb(
-        answers={
-            "admin_partner_create": [
-                {
-                    "id": PARTNER_ID,
-                    "code": "APOLLOBGLR",
-                    "label": "Apollo Bengaluru",
-                    "bonus_credits": 2,
-                    "active": True,
-                    "created_at": datetime.now(UTC),
-                    "redemptions": 0,
-                }
-            ]
-        }
-    )
+    db = FakeDb(answers={"admin_partner_create": [_partner_row(code="APOLLOBGLR", label="Apollo Bengaluru")]})
     svc = PartnerService(db)  # type: ignore[arg-type]
     row = asyncio.run(
         svc.admin_create(
@@ -261,7 +262,8 @@ def test_admin_create_passes_the_discovery_fields_through() -> None:
             specialty="Cardiology",
             phone="+91 9900011122",
             booking_url="https://apollo.example.com/book",
-            featured=True,
+            subscription_tier="hospital",
+            trial_days=60,
         )
     )
     assert row.code == "APOLLOBGLR"
@@ -276,6 +278,9 @@ def test_admin_leads_summary_is_aggregate_counts_only() -> None:
                     "code": "APOLLOBGLR",
                     "label": "Apollo Bengaluru",
                     "featured": False,
+                    "subscription_tier": "hospital",
+                    "subscription_status": "active",
+                    "monthly_price_inr": 14999,
                     "viewed": 10,
                     "called": 4,
                     "directions": 2,

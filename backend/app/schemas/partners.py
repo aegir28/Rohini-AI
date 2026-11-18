@@ -12,6 +12,9 @@ Code = Annotated[
 ]
 PartnerKind = Literal["hospital", "clinic", "lab", "doctor"]
 LeadAction = Literal["viewed", "called", "directions", "booked"]
+# What a partner pays for: the AI pre-triage tools (Health Book, Doctor Share Link), never a per-patient fee.
+SubscriptionTier = Literal["solo_doctor", "clinic", "hospital"]
+SubscriptionStatus = Literal["trial", "active", "cancelled"]
 Latitude = Annotated[float, Field(ge=-90, le=90)]
 Longitude = Annotated[float, Field(ge=-180, le=180)]
 
@@ -49,8 +52,10 @@ class AdminPartnerCreate(WireModel):
     ) = None
     phone: Annotated[str, StringConstraints(strip_whitespace=True, min_length=7, max_length=20)] | None = None
     booking_url: Annotated[str, StringConstraints(max_length=500, pattern=r"^https://")] | None = None
-    # A paid placement: ranks first in "near you" results. Set by the business side, never the partner.
-    featured: bool = False
+    # Every new partner opens on a trial, on the tier it will likely pay for once converted. Never billed,
+    # never featured, until admin_set_subscription moves it onto a paid, active plan.
+    subscription_tier: SubscriptionTier = "solo_doctor"
+    trial_days: Annotated[int, Field(ge=0, le=365)] = 60
 
 
 class AdminPartnerOut(WireModel):
@@ -62,6 +67,14 @@ class AdminPartnerOut(WireModel):
     created_at: IsoDate
     # How many accounts have redeemed this code so far. A count only; no owner is ever named.
     redemptions: Annotated[int, Field(ge=0)]
+    subscription_tier: SubscriptionTier | None = None
+    subscription_status: SubscriptionStatus
+    # Present only once a tier has been priced — a trial carries no price.
+    monthly_price_inr: Annotated[int, Field(ge=0)] | None = None
+    trial_ends_at: IsoDate | None = None
+    # A consequence of the tier and status (Hospital + active), never set directly: see
+    # admin_partner_set_subscription.
+    featured: bool
 
 
 class AdminPartnerList(WireModel):
@@ -70,6 +83,12 @@ class AdminPartnerList(WireModel):
 
 class AdminPartnerSetActive(WireModel):
     active: bool
+
+
+class AdminPartnerSetSubscription(WireModel):
+    subscription_tier: SubscriptionTier
+    monthly_price_inr: Annotated[int, Field(ge=0)]
+    subscription_status: SubscriptionStatus = "active"
 
 
 class NearbyPartner(WireModel):
@@ -94,10 +113,16 @@ class RecordLead(WireModel):
 
 
 class AdminPartnerLeadCounts(WireModel):
+    """Usage evidence for the ROI dashboard a partner sees before they ever pay — never a billing figure:
+    billing is the flat subscription alone, so none of these counts are ever invoiced."""
+
     partner_id: uuid.UUID
     code: str
     label: str
     featured: bool
+    subscription_tier: SubscriptionTier | None = None
+    subscription_status: SubscriptionStatus
+    monthly_price_inr: Annotated[int, Field(ge=0)] | None = None
     viewed: Annotated[int, Field(ge=0)]
     called: Annotated[int, Field(ge=0)]
     directions: Annotated[int, Field(ge=0)]

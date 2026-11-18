@@ -138,9 +138,34 @@ tie-up needs:
   buttons, each firing the matching lead; denied or unavailable location falls back to a sensible default area
   rather than showing nothing (the same choice a food-delivery app makes) with the fallback stated to the
   person. A "viewed" lead is recorded once per card the first time it renders.
-* The business model behind this (documented for the team, not shipped as UI): pay-per-lead billing for
-  referrals, a recurring fee for `featured` placement, and the lead-count aggregate as the hospital-facing
-  renewal pitch, alongside the existing one-time referral-code bonus.
+* The business model sketched here — pay-per-lead billing — was **superseded** by the flat-subscription model
+  below before anything in this section ever shipped as a bill. `partner_leads` and `admin_partner_leads_summary`
+  stayed exactly as built: the data is still useful, just repurposed as usage evidence, never a charge.
+
+## Partner subscriptions: the business model, rebuilt
+Pay-per-lead billing for patient referrals turned out to be the wrong model for India, on reflection before any
+hospital ever saw a bill: the NMC's Code of Medical Ethics treats a per-patient referral payment as "cut
+practice," a hospital has no way to verify a "lead" count it is billed on, and it was exactly the Practo/JustDial
+playbook, not a differentiated pitch. Migration `20261119000001_partner_subscriptions.sql` replaces it with a
+flat-fee SaaS model built on tech already shipped (the Health Book and Doctor Share Link, which let a doctor open
+a patient already briefed instead of re-taking the history):
+* **`subscription_tier`** (`solo_doctor` / `clinic` / `hospital`), **`subscription_status`**
+  (`trial` / `active` / `cancelled`), **`monthly_price_inr`** and **`trial_ends_at`** on `partners`. Every new
+  partner opens on a 60-day free trial (`admin_partner_create`'s new default), never billed, never featured.
+* **`admin_partner_set_subscription(partner_id, tier, price, status)`** moves a partner onto, or off, a paid
+  plan. `featured` is never set directly any more: it is a *consequence* of being on the Hospital tier with an
+  `active` subscription, kept in sync by this one function — a cancelled or downgraded partner cannot keep top
+  ranking by accident. Verified against a real PostgreSQL 16 instance: create → trial, unfeatured, unbilled;
+  upgrade to Hospital + active → featured flips on; cancel → featured flips off even though the tier is
+  unchanged; an invalid tier or status is rejected; RLS still locks the table out for `authenticated`.
+* `admin_partner_list` and `admin_partner_leads_summary` now also carry the subscription columns, so the same
+  usage counts (`viewed`/`called`/`directions`/`booked`) read as the ROI a partner sees on their own dashboard
+  before they ever pay, not a billing dispute waiting to happen.
+* `POST /admin/partners` opens a trial on a chosen tier; `PUT /admin/partners/{id}/subscription` is the new
+  endpoint that prices and activates or cancels it. Both admin-only, same gate as `/admin/credits/*`.
+* No frontend change: `/partners/nearby` and `/partners/{id}/lead` are unchanged in shape, so the patient-facing
+  "Find care near you" screen keeps working exactly as it did — only how a hospital is billed changed, not what
+  a patient sees.
 
 ## Evaluation ratchet
 `evals/gates.yaml` floors raised for `uncertainty_preservation`, `contradiction_preservation`, `question_coverage.medication_issues` and

@@ -1,5 +1,6 @@
-"""/partners: an account checks and redeems a partner code (once, ever); /admin/partners: administrators
-create, switch off, and list partner codes with their redemption counts."""
+"""/partners: an account checks and redeems a partner code (once, ever), and finds nearby tied-up care.
+/admin/partners: administrators create, price, and list partner accounts. A partner pays a flat monthly
+subscription for the AI pre-triage tools (never a per-patient fee — see migration 20261119000001)."""
 
 import uuid
 from typing import Annotated, Any, cast
@@ -18,6 +19,7 @@ from app.schemas.partners import (
     AdminPartnerList,
     AdminPartnerOut,
     AdminPartnerSetActive,
+    AdminPartnerSetSubscription,
     CodeChecked,
     CodeRedeemed,
     NearbyPartner,
@@ -26,6 +28,7 @@ from app.schemas.partners import (
     PartnerOffer,
     RecordLead,
     RedeemCode,
+    SubscriptionStatus,
 )
 from app.services.partners import NearbyRow
 
@@ -46,6 +49,28 @@ def _nearby_out(r: NearbyRow) -> NearbyPartner:
         kind=cast(PartnerKind, r.kind),
         featured=r.featured,
         distance_km=r.distance_km,
+        **optional,
+    )
+
+
+def _partner_out(r: Any) -> AdminPartnerOut:
+    # WireModel rejects an explicit null for a declared field (ADR 0001): a trial has no price yet.
+    candidates = {
+        "subscription_tier": r.subscription_tier,
+        "monthly_price_inr": r.monthly_price_inr,
+        "trial_ends_at": r.trial_ends_at.isoformat() if r.trial_ends_at else None,
+    }
+    optional = {k: v for k, v in candidates.items() if v is not None}
+    return AdminPartnerOut(
+        id=r.id,
+        code=r.code,
+        label=r.label,
+        bonus_credits=r.bonus_credits,
+        active=r.active,
+        created_at=r.created_at.isoformat(),
+        redemptions=r.redemptions,
+        subscription_status=cast(SubscriptionStatus, r.subscription_status),
+        featured=r.featured,
         **optional,
     )
 
@@ -115,7 +140,7 @@ async def nearby(
     "/partners/{partner_id}/lead",
     status_code=204,
     operation_id="recordPartnerLead",
-    summary="Record a tap on a partner's card (call, directions, booking) — a billable lead for that partner",
+    summary="Record a tap on a partner's card (call, directions, booking) — ROI evidence, never a bill",
     responses=_AUTH,
 )
 async def lead(
@@ -127,9 +152,10 @@ async def lead(
 @router.post(
     "/admin/partners",
     response_model=AdminPartnerOut,
+    response_model_exclude_none=True,
     status_code=201,
     operation_id="adminCreatePartner",
-    summary="Create a partner code (administrators only)",
+    summary="Open a partner account on a free trial (administrators only) — never billed, never featured yet",
     responses={
         404: {"description": "Not found (also for anyone who is not an administrator)."},
         409: {"description": "That code is already taken."},
@@ -151,43 +177,24 @@ async def admin_create(
         specialty=body.specialty,
         phone=body.phone,
         booking_url=body.booking_url,
-        featured=body.featured,
+        subscription_tier=body.subscription_tier,
+        trial_days=body.trial_days,
     )
-    return AdminPartnerOut(
-        id=row.id,
-        code=row.code,
-        label=row.label,
-        bonus_credits=row.bonus_credits,
-        active=row.active,
-        created_at=row.created_at.isoformat(),
-        redemptions=row.redemptions,
-    )
+    return _partner_out(row)
 
 
 @router.get(
     "/admin/partners",
     response_model=AdminPartnerList,
+    response_model_exclude_none=True,
     operation_id="adminListPartners",
-    summary="Every partner code with its redemption count (administrators only; no owner is ever named)",
+    summary="Every partner account with its subscription and redemption count (administrators only)",
     responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
 )
 async def admin_list(request: Request, user: CurrentUserDep, partners: PartnerServiceDep) -> AdminPartnerList:
     _admin(request, user)
     rows = await partners.admin_list()
-    return AdminPartnerList(
-        partners=[
-            AdminPartnerOut(
-                id=r.id,
-                code=r.code,
-                label=r.label,
-                bonus_credits=r.bonus_credits,
-                active=r.active,
-                created_at=r.created_at.isoformat(),
-                redemptions=r.redemptions,
-            )
-            for r in rows
-        ]
-    )
+    return AdminPartnerList(partners=[_partner_out(r) for r in rows])
 
 
 @router.put(
@@ -209,11 +216,33 @@ async def admin_set_active(
     return AdminPartnerSetActive(active=active)
 
 
+@router.put(
+    "/admin/partners/{partner_id}/subscription",
+    response_model=AdminPartnerSetSubscription,
+    operation_id="adminSetPartnerSubscription",
+    summary="Move a partner onto (or off) a paid tier (administrators only) — flat fee, never per patient",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def admin_set_subscription(
+    partner_id: uuid.UUID,
+    body: AdminPartnerSetSubscription,
+    request: Request,
+    user: CurrentUserDep,
+    partners: PartnerServiceDep,
+) -> AdminPartnerSetSubscription:
+    _admin(request, user)
+    await partners.admin_set_subscription(
+        partner_id, body.subscription_tier, body.monthly_price_inr, body.subscription_status
+    )
+    return body
+
+
 @router.get(
     "/admin/partners/leads",
     response_model=AdminPartnerLeadsSummary,
+    response_model_exclude_none=True,
     operation_id="adminPartnerLeadsSummary",
-    summary="Lead counts by partner and action, for the monthly bill or renewal pitch (administrators only)",
+    summary="Usage counts by partner and action — the ROI dashboard, not a bill (administrators only)",
     responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
 )
 async def admin_leads_summary(
@@ -221,18 +250,25 @@ async def admin_leads_summary(
 ) -> AdminPartnerLeadsSummary:
     _admin(request, user)
     rows = await partners.admin_leads_summary()
-    return AdminPartnerLeadsSummary(
-        leads=[
+    leads = []
+    for r in rows:
+        candidates: dict[str, Any] = {
+            "subscription_tier": r.subscription_tier,
+            "monthly_price_inr": r.monthly_price_inr,
+        }
+        optional = {k: v for k, v in candidates.items() if v is not None}
+        leads.append(
             AdminPartnerLeadCounts(
                 partner_id=r.partner_id,
                 code=r.code,
                 label=r.label,
                 featured=r.featured,
+                subscription_status=cast(SubscriptionStatus, r.subscription_status),
                 viewed=r.viewed,
                 called=r.called,
                 directions=r.directions,
                 booked=r.booked,
+                **optional,
             )
-            for r in rows
-        ]
-    )
+        )
+    return AdminPartnerLeadsSummary(leads=leads)

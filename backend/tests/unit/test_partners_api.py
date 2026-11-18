@@ -76,6 +76,25 @@ def keys() -> KeyPair:
     return make_keypair()
 
 
+def _row(**overrides: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "id": PARTNER_ID,
+        "code": "APOLLO2026",
+        "label": "Apollo Hospitals",
+        "bonus_credits": 3,
+        "active": True,
+        "created_at": datetime.now(UTC),
+        "redemptions": 0,
+        "subscription_tier": "solo_doctor",
+        "subscription_status": "trial",
+        "monthly_price_inr": None,
+        "trial_ends_at": datetime.now(UTC),
+        "featured": False,
+    }
+    base.update(overrides)
+    return base
+
+
 def client(fake: FakeDb, keys: KeyPair, *, admin: bool = False) -> Iterator[TestClient]:
     settings = Settings(
         environment="test",
@@ -154,22 +173,7 @@ def test_redeem_rejects_a_code_shape_that_is_too_short(keys: KeyPair) -> None:
 
 # ── administration ──────────────────────────────────────────────────────────────────────────────
 def test_admin_create_a_partner(keys: KeyPair) -> None:
-    now = datetime.now(UTC)
-    fake = FakeDb(
-        answers={
-            "admin_partner_create": [
-                {
-                    "id": PARTNER_ID,
-                    "code": "APOLLO2026",
-                    "label": "Apollo Hospitals",
-                    "bonus_credits": 3,
-                    "active": True,
-                    "created_at": now,
-                    "redemptions": 0,
-                }
-            ]
-        }
-    )
+    fake = FakeDb(answers={"admin_partner_create": [_row()]})
     for c in client(fake, keys, admin=True):
         r = c.post(
             "/api/v1/admin/partners",
@@ -181,6 +185,28 @@ def test_admin_create_a_partner(keys: KeyPair) -> None:
         assert body["code"] == "APOLLO2026" and body["redemptions"] == 0
 
 
+def test_admin_create_opens_a_free_trial_never_a_bill(keys: KeyPair) -> None:
+    # A new partner always starts unfeatured and unbilled, whatever tier it is on — see migration
+    # 20261119000001: billing is a deliberate, later step, never implied by creation.
+    fake = FakeDb(answers={"admin_partner_create": [_row(subscription_tier="hospital")]})
+    for c in client(fake, keys, admin=True):
+        r = c.post(
+            "/api/v1/admin/partners",
+            json={
+                "code": "apollo2026",
+                "label": "Apollo",
+                "bonus_credits": 3,
+                "subscription_tier": "hospital",
+            },
+            headers=auth(keys, ADMIN),
+        )
+        assert r.status_code == 201, r.text
+        body = r.json()
+        assert body["subscription_status"] == "trial"
+        assert body["featured"] is False
+        assert "monthly_price_inr" not in body  # absent, never null (ADR 0001): a trial has no price
+
+
 def test_admin_routes_are_hidden_from_a_non_administrator(keys: KeyPair) -> None:
     fake = FakeDb()
     for c in client(fake, keys, admin=True):
@@ -189,22 +215,7 @@ def test_admin_routes_are_hidden_from_a_non_administrator(keys: KeyPair) -> None
 
 
 def test_admin_list_never_carries_an_owner_identifier(keys: KeyPair) -> None:
-    now = datetime.now(UTC)
-    fake = FakeDb(
-        answers={
-            "admin_partner_list": [
-                {
-                    "id": PARTNER_ID,
-                    "code": "APOLLO2026",
-                    "label": "Apollo Hospitals",
-                    "bonus_credits": 3,
-                    "active": True,
-                    "created_at": now,
-                    "redemptions": 5,
-                }
-            ]
-        }
-    )
+    fake = FakeDb(answers={"admin_partner_list": [_row(redemptions=5)]})
     for c in client(fake, keys, admin=True):
         r = c.get("/api/v1/admin/partners", headers=auth(keys, ADMIN))
         assert r.status_code == 200, r.text
@@ -228,6 +239,48 @@ def test_admin_set_active_on_an_unknown_partner_is_not_found(keys: KeyPair) -> N
     for c in client(fake, keys, admin=True):
         r = c.put(
             f"/api/v1/admin/partners/{PARTNER_ID}/active", json={"active": True}, headers=auth(keys, ADMIN)
+        )
+        assert r.status_code == 404
+
+
+def test_admin_set_subscription_moves_a_partner_onto_a_paid_tier(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"admin_partner_set_subscription": [{"_scalar": True}]})
+    for c in client(fake, keys, admin=True):
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/subscription",
+            json={
+                "subscription_tier": "hospital",
+                "monthly_price_inr": 14999,
+                "subscription_status": "active",
+            },
+            headers=auth(keys, ADMIN),
+        )
+        assert r.status_code == 200, r.text
+        assert r.json() == {
+            "subscription_tier": "hospital",
+            "monthly_price_inr": 14999,
+            "subscription_status": "active",
+        }
+
+
+def test_admin_set_subscription_on_an_unknown_partner_is_not_found(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"admin_partner_set_subscription": [{"_scalar": False}]})
+    for c in client(fake, keys, admin=True):
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/subscription",
+            json={"subscription_tier": "hospital", "monthly_price_inr": 14999},
+            headers=auth(keys, ADMIN),
+        )
+        assert r.status_code == 404
+
+
+def test_admin_set_subscription_is_hidden_from_a_non_administrator(keys: KeyPair) -> None:
+    fake = FakeDb()
+    for c in client(fake, keys, admin=True):
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/subscription",
+            json={"subscription_tier": "hospital", "monthly_price_inr": 14999},
+            headers=auth(keys, USER),
         )
         assert r.status_code == 404
 
@@ -297,6 +350,9 @@ def test_admin_leads_summary_is_aggregate_only(keys: KeyPair) -> None:
                     "code": "APOLLOBGLR",
                     "label": "Apollo Bengaluru",
                     "featured": False,
+                    "subscription_tier": "hospital",
+                    "subscription_status": "active",
+                    "monthly_price_inr": 14999,
                     "viewed": 10,
                     "called": 4,
                     "directions": 2,
@@ -321,22 +377,7 @@ def test_admin_leads_summary_is_hidden_from_a_non_administrator(keys: KeyPair) -
 
 
 def test_admin_create_accepts_the_discovery_fields(keys: KeyPair) -> None:
-    now = datetime.now(UTC)
-    fake = FakeDb(
-        answers={
-            "admin_partner_create": [
-                {
-                    "id": PARTNER_ID,
-                    "code": "APOLLOBGLR",
-                    "label": "Apollo Bengaluru",
-                    "bonus_credits": 2,
-                    "active": True,
-                    "created_at": now,
-                    "redemptions": 0,
-                }
-            ]
-        }
-    )
+    fake = FakeDb(answers={"admin_partner_create": [_row(code="APOLLOBGLR", label="Apollo Bengaluru")]})
     for c in client(fake, keys, admin=True):
         r = c.post(
             "/api/v1/admin/partners",
@@ -351,7 +392,8 @@ def test_admin_create_accepts_the_discovery_fields(keys: KeyPair) -> None:
                 "specialty": "Cardiology",
                 "phone": "+91 9900011122",
                 "booking_url": "https://apollo.example.com/book",
-                "featured": True,
+                "subscription_tier": "hospital",
+                "trial_days": 30,
             },
             headers=auth(keys, ADMIN),
         )

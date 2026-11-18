@@ -59,15 +59,20 @@ The backend builds the context itself, explicitly, per request, and only from a 
    functions used only by the unauthenticated public route (`case_share_resolve`, `case_share_feedback_submit`);
    `app_system` has no table privilege on `case_share_links` or `case_share_feedback`. A link's owner creates,
    lists, revokes it and reads its feedback entirely on the normal user path (RLS), never through this operation.
-   `partners.codes` (migrations `20261117000001_partner_codes.sql` and `20261118000001_partner_discovery.sql`)
-   is `EXECUTE` on eight `SECURITY DEFINER` functions (`partner_code_check`, `partner_redeem`,
-   `partners_nearby`, `partner_lead_record`, and the admin-only `admin_partner_create`,
-   `admin_partner_set_active`, `admin_partner_list`, `admin_partner_leads_summary`); `app_system` has no table
-   privilege on `partners`, `partner_redemptions` or `partner_leads`. Who may call the four admin functions is
-   gated in the API layer (the same administrator check used by the existing `/admin/credits/*` routes), not
-   by this grant. `partner_lead_record` writes one row per tap on a partner's card (a billable lead for that
-   partner's monthly invoice or revenue share); the admin summary reads it back only as aggregate counts per
-   partner, never per account.
+   `partners.codes` (migrations `20261117000001_partner_codes.sql`, `20261118000001_partner_discovery.sql` and
+   `20261119000001_partner_subscriptions.sql`) is `EXECUTE` on ten `SECURITY DEFINER` functions
+   (`partner_code_check`, `partner_redeem`, `partners_nearby`, `partner_lead_record`, and the admin-only
+   `admin_partner_create`, `admin_partner_set_active`, `admin_partner_set_subscription`, `admin_partner_list`,
+   `admin_partner_leads_summary`); `app_system` has no table privilege on `partners`, `partner_redemptions` or
+   `partner_leads`. Who may call the five admin functions is gated in the API layer (the same administrator
+   check used by the existing `/admin/credits/*` routes), not by this grant. A partner's billing relationship
+   is a flat monthly subscription (`subscription_tier`/`subscription_status`/`monthly_price_inr`/
+   `trial_ends_at` on `partners`), never a per-patient fee — see `20261119000001`'s header comment for why.
+   `partner_lead_record` writes one row per tap on a partner's card; the admin summary reads it back only as
+   aggregate counts per partner, as usage evidence for a partner's own ROI dashboard, never as a billing
+   signal and never per account. `featured` (ranking first in nearby-care results) is set only by
+   `admin_partner_set_subscription`, as a consequence of being on the Hospital tier with an active
+   subscription — never set directly, so a cancelled or downgraded partner cannot keep top ranking by accident.
 7. **Defence in depth.** RLS policies use `(select auth.uid())`. `owner_user_id` defaults to
    `auth.uid()`, is checked by `WITH CHECK`, and is immutable by trigger.
 8. **Pooler-safe.** `statement_cache_size = 0` for asyncpg, and everything is transaction-local, so

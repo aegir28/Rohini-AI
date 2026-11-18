@@ -55,6 +55,11 @@ class PartnerRow:
     active: bool
     created_at: datetime
     redemptions: int
+    subscription_tier: str | None
+    subscription_status: str
+    monthly_price_inr: int | None
+    trial_ends_at: datetime | None
+    featured: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +82,9 @@ class LeadCountsRow:
     code: str
     label: str
     featured: bool
+    subscription_tier: str | None
+    subscription_status: str
+    monthly_price_inr: int | None
     viewed: int
     called: int
     directions: int
@@ -153,7 +161,8 @@ class PartnerService:
         specialty: str | None = None,
         phone: str | None = None,
         booking_url: str | None = None,
-        featured: bool = False,
+        subscription_tier: str = "solo_doctor",
+        trial_days: int = 60,
     ) -> PartnerRow:
         try:
             async with self._db.system_session(SystemOperation.PARTNERS) as conn:
@@ -162,7 +171,7 @@ class PartnerService:
                         await conn.execute(
                             text(
                                 "select * from public.admin_partner_create"
-                                "(:c, :l, :b, :u, :k, :city, :lat, :lng, :sp, :ph, :bu, :f)"
+                                "(:c, :l, :b, :u, :k, :city, :lat, :lng, :sp, :ph, :bu, :tier, :td)"
                             ),
                             {
                                 "c": code,
@@ -176,7 +185,8 @@ class PartnerService:
                                 "sp": specialty,
                                 "ph": phone,
                                 "bu": booking_url,
-                                "f": featured,
+                                "tier": subscription_tier,
+                                "td": trial_days,
                             },
                         )
                     )
@@ -188,6 +198,20 @@ class PartnerService:
                 raise AppError(ErrorCode.CONFLICT, "That code is already taken.", status_code=409) from None
             raise
         return PartnerRow(**dict(row))
+
+    async def admin_set_subscription(
+        self, partner_id: uuid.UUID, tier: str, monthly_price_inr: int, status: str
+    ) -> bool:
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            row = (
+                await conn.execute(
+                    text("select public.admin_partner_set_subscription(:i, :t, :p, :s)"),
+                    {"i": partner_id, "t": tier, "p": monthly_price_inr, "s": status},
+                )
+            ).scalar()
+        if not row:
+            raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+        return bool(row)
 
     async def admin_set_active(self, partner_id: uuid.UUID, active: bool) -> bool:
         async with self._db.system_session(SystemOperation.PARTNERS) as conn:
