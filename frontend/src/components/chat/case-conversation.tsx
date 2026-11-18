@@ -27,7 +27,6 @@ import { conversationStage, documentIssues } from "@/lib/chat/stages";
 import { prototype } from "@/lib/prototype";
 import { invalidateQueries } from "@/lib/use-query";
 import { cn } from "@/lib/utils";
-import { SecondOpinionCard } from "./cards";
 import { ReanalyseDialog } from "@/components/report/reanalyse";
 import { Composer } from "./composer";
 import { AssistantMessage, Thread, UserMessage } from "./messages";
@@ -215,6 +214,35 @@ export function CaseConversation({ caseId }: { caseId: string }) {
     }
   };
 
+  const hasIssues = issues.unreadable.length > 0 || issues.partial.length > 0 || issues.duplicates.length > 0 || issues.processing.length > 0;
+  // What was hard to read in the records. While reviewing it is a message in the thread; once the result is here it
+  // moves under "More about this case", so the thread shows only the answer.
+  const issuesNote = hasIssues ? (
+    <div role="status" className="space-y-2 rounded-xl bg-uncertain-soft/70 p-4 text-base">
+                    {issues.processing.length > 0 && (
+                      <p>{t("conv.stillReading")} {issues.processing.length === 1 ? "one report" : `${issues.processing.length} reports`}.</p>
+                    )}
+                    {issues.unreadable.map((d) => (
+                      <p key={d.id}>
+                        “{d.name}”: {d.note ?? ta("state.photoUnreadable", {}, lang)}
+                      </p>
+                    ))}
+                    {issues.partial.map((d) => (
+                      <p key={d.id}>
+                        {t("conv.partial", { name: d.name })}{" "}
+                        {d.note ?? t("conv.clearerCopy")}
+                      </p>
+                    ))}
+                    {issues.duplicates.length > 0 && (
+                      <p>{issues.duplicates.length === 1 ? t("conv.dupOne") : t("conv.dupMany", { n: issues.duplicates.length })}</p>
+                    )}
+                    {(issues.unreadable.length > 0 || issues.partial.length > 0) && stage.canAddReports && (
+                      <p className="text-sm text-muted-foreground">{t("conv.attachOrRemove")}</p>
+                    )}
+                  </div>
+  ) : null;
+  const issuesBlock = issuesNote ? <AssistantMessage>{issuesNote}</AssistantMessage> : null;
+
   return (
     <div className="flex min-h-[calc(100dvh-11rem)] flex-col sm:min-h-[calc(100dvh-13.75rem)]">
       <title>{`${caseTitle(c)} · Rohini AI`}</title>
@@ -231,6 +259,8 @@ export function CaseConversation({ caseId }: { caseId: string }) {
             <p className="text-sm text-muted-foreground">{t("new.age")} {c.ageYears} · {SEX_LABEL[c.sex]}</p>
           </UserMessage>
 
+          {/* Once the result is here, the thread is the answer: the intake notes live under "More about this case". */}
+          {!stage.hasResults && (
           <AssistantMessage>
             {documents.length > 0 ? (
               <details className="group">
@@ -286,33 +316,10 @@ export function CaseConversation({ caseId }: { caseId: string }) {
               </details>
             )}
           </AssistantMessage>
-
-          {(issues.unreadable.length > 0 || issues.partial.length > 0 || issues.duplicates.length > 0 || issues.processing.length > 0) && (
-            <AssistantMessage>
-              <div role="status" className="space-y-2 rounded-xl bg-uncertain-soft/70 p-4 text-base">
-                {issues.processing.length > 0 && (
-                  <p>{t("conv.stillReading")} {issues.processing.length === 1 ? "one report" : `${issues.processing.length} reports`}.</p>
-                )}
-                {issues.unreadable.map((d) => (
-                  <p key={d.id}>
-                    “{d.name}”: {d.note ?? ta("state.photoUnreadable", {}, lang)}
-                  </p>
-                ))}
-                {issues.partial.map((d) => (
-                  <p key={d.id}>
-                    {t("conv.partial", { name: d.name })}{" "}
-                    {d.note ?? t("conv.clearerCopy")}
-                  </p>
-                ))}
-                {issues.duplicates.length > 0 && (
-                  <p>{issues.duplicates.length === 1 ? t("conv.dupOne") : t("conv.dupMany", { n: issues.duplicates.length })}</p>
-                )}
-                {(issues.unreadable.length > 0 || issues.partial.length > 0) && stage.canAddReports && (
-                  <p className="text-sm text-muted-foreground">{t("conv.attachOrRemove")}</p>
-                )}
-              </div>
-            </AssistantMessage>
           )}
+
+          {!stage.hasResults && issuesBlock}
+
 
           {notes.length > 0 && (
             <AssistantMessage>
@@ -348,7 +355,6 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           {stage.hasResults && (
             <AssistantMessage>
               <ReportMessage caseId={caseId} lang={lang} />
-              <SecondOpinionCard caseId={caseId} />
             </AssistantMessage>
           )}
 
@@ -399,6 +405,14 @@ export function CaseConversation({ caseId }: { caseId: string }) {
         <details className="no-print text-sm">
           <summary className="flex min-h-12 cursor-pointer items-center text-muted-foreground hover:text-foreground">{t("conv.more")}</summary>
           <div className="mt-2 space-y-3">
+            {stage.hasResults && issuesNote}
+            {stage.hasResults && (
+              <p>
+                <Link href={caseHref(caseId, "/second-opinion")} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4" data-testid="second-opinion-link">
+                  {t("tab.secondOpinion")}
+                </Link>
+              </p>
+            )}
             <p>
               <Link href={caseHref(caseId, "/documents")} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">{t("conv.yourReports", { n: documents.length })}</Link>
             </p>
