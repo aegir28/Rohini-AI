@@ -55,16 +55,21 @@ describe("the report as a message", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
+  it("shows only the first three findings, and says how many more the full report has", () => {
+    render(<ReportMessage caseId="c1" lang="en" />);
+    expect(screen.getAllByTestId("finding-row")).toHaveLength(3);
+    expect(screen.getByTestId("more-findings").textContent).toBe("2 more in the full report");
+  });
+
   it("gives every finding its label and an Evidence button", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
     const rows = screen.getAllByTestId("finding-row");
-    expect(rows.map((r) => r.getAttribute("data-label"))).toEqual(["fact", "interpretation", "uncertain", "missing", "differ"]);
+    expect(rows.map((r) => r.getAttribute("data-label"))).toEqual(["fact", "interpretation", "uncertain"]);
     for (const row of rows) {
       const link = within(row).getByRole("link", { name: /Evidence/ });
       expect(link.getAttribute("href")).toMatch(/\?evidence=/);
     }
     expect(within(rows[0]!).getByText("Fact")).toBeTruthy();
-    expect(within(rows[4]!).getByText("Experts differ")).toBeTruthy();
   });
 
   it("shows no urgent note unless the report has one", () => {
@@ -90,6 +95,8 @@ describe("the report as a message", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(<ReportMessage caseId="c1" lang="en" />);
     const card = screen.getByTestId("questions-card");
+    expect(within(card).queryAllByRole("listitem")).toHaveLength(0); // folded away until asked for
+    await userEvent.click(within(card).getByRole("button", { name: /questions to ask your doctor/ }));
     const items = within(card).getAllByRole("listitem").map((li) => li.textContent);
     expect(items).toEqual(["Do I need a chest X-ray now?", "Is a sputum test needed?"]);
     await userEvent.click(within(card).getByRole("button", { name: "Copy" }));
