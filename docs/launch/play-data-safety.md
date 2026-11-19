@@ -9,7 +9,7 @@ own use does. Confirm with your lawyer that the AI provider and Supabase/Render 
 * No analytics, crash-reporting, advertising or social SDK in the app (`mobile/package.json`, `android/app/build.gradle`).
 * The Android permissions are `INTERNET` and `com.android.vending.BILLING` (Google Play Billing; `AndroidManifest.xml`; see `docs/launch/google-play-billing.md`). No location, contacts, microphone, SMS, calendar, files-access.
   Photos/PDFs come from the system picker or camera app the person opens.
-* Cleartext traffic off, backup off, screenshots blocked (FLAG_SECURE) in release.
+* Cleartext traffic off, backup off, screenshots ALLOWED (FLAG_SECURE removed in versionCode 17).
 
 ## OWNER REVIEW REQUIRED: push notifications change this sheet
 The Android app can now register for "your summary is ready" notices through **Firebase Cloud Messaging**

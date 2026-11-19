@@ -193,15 +193,10 @@ public class MainActivity extends BridgeActivity {
 
   @Override
   public void onCreate(Bundle savedInstanceState) {
-    // Every screen can show health records, so the whole window is secure from the first frame: no screenshots, no screen
-    // recording, and a blank preview in the recent-apps list. (The sign-in and information screens share the window.)
-    // Debug builds (testing only) leave the window capturable so testers can send screenshots; a release build is
-    // never debuggable, so it is always secure. (Read from the app's own flags: newer Android build tools no longer
-    // generate BuildConfig unless asked.)
+    // Screenshots and screen recording are ALLOWED in every build (the owner's decision), so FLAG_SECURE is no longer
+    // set. The recent-apps preview therefore shows the last screen. (Read from the app's own flags: newer Android build
+    // tools no longer generate BuildConfig unless asked.)
     boolean isDebugBuild = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-    if (!isDebugBuild) {
-      getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
-    }
     super.onCreate(savedInstanceState);
 
     // WebView debugging only in debug builds; always off in release.
