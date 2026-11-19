@@ -20,6 +20,7 @@ import { guardRedirect } from "@/lib/auth/redirect";
 import { Onboarding } from "@/components/profile/onboarding";
 import { useSelfProfile } from "@/features/profile/hooks";
 import { refreshPush } from "@/features/push/push";
+import { FirstRunTour } from "@/components/help/first-run-tour";
 import { NearbyFirstRunPrompt } from "@/components/nearby/first-run-prompt";
 import { ModeSidebar, RoleChooser } from "@/components/role/role-parts";
 import { HOME } from "@/features/role/role";
@@ -208,6 +209,7 @@ function Frame({ children, drawer, setDrawer }: { children: React.ReactNode; dra
         </main>
       </div>
       {process.env.NEXT_PUBLIC_TARGET === "app" || process.env.NEXT_PUBLIC_BUY_CREDITS === "false" ? <CreditsSheet /> : <BuyCreditsDialog />}
+      <FirstRunTour />
       <NearbyFirstRunPrompt />
     </div>
   );

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { BookHeart, Building2, CalendarCheck, ChevronRight, Gauge, Globe, KeyRound, LockKeyhole, LogOut, Palette, ShieldAlert, Sparkles, Trash2, Type, Users, Volume2, Bell, Database, FileText, IdCard } from "lucide-react";
+import { BookHeart, Building2, CalendarCheck, CircleHelp, MessageSquareText, Share2, Star, ChevronRight, Gauge, Globe, KeyRound, LockKeyhole, LogOut, Palette, ShieldAlert, Sparkles, Trash2, Type, Users, Volume2, Bell, Database, FileText, IdCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -36,6 +36,9 @@ import { readDefaultLanguage, REPORT_LANGUAGES, saveDefaultLanguage } from "@/fe
 import { PUBLIC_PAGES } from "@/content/public-pages";
 import { ta } from "@/i18n/app-text";
 import { tap } from "@/i18n/appointments-text";
+import { thp } from "@/i18n/help-text";
+import { ShareAppSheet } from "@/components/help/share-app";
+import { FEEDBACK_EMAIL, PLAY_LISTING_URL } from "@/lib/links";
 import { creditsLabel } from "@/i18n/credits-text";
 import { detailsLine } from "@/lib/profile/details";
 import { cn } from "@/lib/utils";
@@ -83,6 +86,7 @@ export default function ProfilePage() {
   const cases = useCases();
   const [voice, setVoice] = useState(false);
   useEffect(() => setVoice(speechSupported()), []);
+  const [shareOpen, setShareOpen] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [confirm, setConfirm] = useState(false);
   const [size, setSize] = useState<TextSize>("normal");
@@ -202,6 +206,19 @@ export default function ProfilePage() {
         {patientView && <SettingsRow icon={BookHeart} label={ta("set.healthBook", {}, lang)} href="/health-book" />}
         {patientView && <SettingsRow icon={Users} label={ta("set.family", {}, lang)} value={others.length ? others.join(", ") : undefined} onClick={() => setPanel("family")} />}
       </SettingsCard>
+
+      <SettingsCard label={thp("about.group", {}, lang)} testId="settings-about">
+        <SettingsRow icon={CircleHelp} label={thp("about.help", {}, lang)} href="/help" testId="help-row" />
+        <SettingsRow icon={Star} label={thp("about.rate", {}, lang)} href={PLAY_LISTING_URL} testId="rate-row" />
+        <SettingsRow icon={Share2} label={thp("about.share", {}, lang)} onClick={() => setShareOpen(true)} testId="share-row" />
+        <SettingsRow
+          icon={MessageSquareText}
+          label={thp("about.feedback", {}, lang)}
+          href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(thp("about.feedbackSubject", {}, lang))}`}
+          testId="feedback-row"
+        />
+      </SettingsCard>
+      <ShareAppSheet open={shareOpen} onOpenChange={setShareOpen} />
 
       {prototype && (
         <section aria-labelledby="data" className="space-y-3">

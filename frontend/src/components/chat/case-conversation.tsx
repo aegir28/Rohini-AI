@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FlaskConical, ShieldAlert } from "lucide-react";
 import { ReportMessage } from "@/components/app/report-message";
+import { RatePrompt } from "@/components/help/rate-prompt";
 import { ReviewWait } from "@/components/app/constellation";
 import { caseStatusLine, caseTitle } from "@/components/case/case-row";
 import { CaseTitleEditor } from "@/components/case/case-title-editor";
@@ -374,6 +375,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           {stage.hasResults && (
             <AssistantMessage>
               <ReportMessage caseId={caseId} lang={lang} />
+              <RatePrompt />
             </AssistantMessage>
           )}
 

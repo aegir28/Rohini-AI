@@ -134,4 +134,22 @@ describe("the Settings screen", () => {
     expect(screen.queryByText("Usage and limits")).toBeNull();
     expect(screen.getByText("Language")).toBeTruthy(); // the shared settings stay
   });
+
+  it("has Help, Rate, Share and Feedback in one card, pointing at the right places", async () => {
+    render(<ProfilePage />);
+    const about = screen.getByTestId("settings-about");
+    expect(within(about).getByTestId("help-row").getAttribute("href")).toBe("/help");
+    expect(within(about).getByTestId("rate-row").getAttribute("href")).toBe("https://play.google.com/store/apps/details?id=ai.rohini.app");
+    expect(within(about).getByTestId("feedback-row").getAttribute("href")).toMatch(/^mailto:ai\.rohinicorp@gmail\.com\?subject=/);
+    await userEvent.click(within(about).getByTestId("share-row"));
+    expect(await screen.findByTestId("share-sheet")).toBeTruthy();
+  });
+
+  it("keeps Help and Share in the clinic view too", () => {
+    m.mode = "partner";
+    m.clinics = [{ id: "c1" }];
+    render(<ProfilePage />);
+    expect(screen.getByTestId("help-row")).toBeTruthy();
+    expect(screen.getByTestId("share-row")).toBeTruthy();
+  });
 });

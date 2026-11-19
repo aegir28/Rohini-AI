@@ -5,6 +5,12 @@
  */
 export const PLAY_PACKAGE = "ai.rohini.app";
 
+/** The app's plain Google Play page: for rating the app and for sharing it with someone. */
+export const PLAY_LISTING_URL = `https://play.google.com/store/apps/details?id=${PLAY_PACKAGE}`;
+
+/** Where feedback goes. */
+export const FEEDBACK_EMAIL = "ai.rohinicorp@gmail.com";
+
 /** The app's Google Play page. The clinic's code rides along as the install referrer, so a future release can read
  * it on first launch; until then the patient types the code printed on the sign. */
 export function clinicInstallLink(code: string): string {

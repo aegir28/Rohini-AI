@@ -14,6 +14,7 @@ import { NearbyFirstRunPrompt } from "@/components/nearby/first-run-prompt";
 beforeEach(() => {
   window.localStorage.clear();
   window.localStorage.setItem(KEY, "patient"); // the person has already said they are a patient
+  window.localStorage.setItem("rohini.tour.v1:asha@example.test", "1"); // ...and seen the quick tour
   h.push.mockClear();
   h.path = "/home/";
 });
@@ -45,6 +46,12 @@ describe("the first-run location prompt", () => {
     expect(screen.queryByTestId("nearby-first-run")).toBeNull();
     cleanup();
     window.localStorage.setItem(KEY, "partner");
+    render(<NearbyFirstRunPrompt />);
+    expect(screen.queryByTestId("nearby-first-run")).toBeNull();
+  });
+
+  it("waits until the quick tour is out of the way", () => {
+    window.localStorage.removeItem("rohini.tour.v1:asha@example.test");
     render(<NearbyFirstRunPrompt />);
     expect(screen.queryByTestId("nearby-first-run")).toBeNull();
   });
