@@ -383,7 +383,8 @@ def case_context(facts: list[ExtractedFact] | None = None) -> CaseContext:
 
 
 def spec_with(sections: list[str]) -> AgentSpec:
-    return SPECS["general_medicine"].model_copy(update={"context_requirements": sections})
+    # not general_medicine: the baseline perspective is shown every conflict (see test_the_baseline_...)
+    return SPECS["diabetology"].model_copy(update={"context_requirements": sections})
 
 
 def test_the_case_context_carries_structured_facts_timeline_conflicts_uncertainty_and_gaps() -> None:
@@ -407,6 +408,19 @@ def test_a_specialist_gets_the_complete_case_with_derived_material_scoped_to_its
     assert {e.fact_ids[0] for e in [*sc.timeline, *sc.undated]} == set(sc.priority_fact_ids)
     assert all(set(c.fact_ids) & set(sc.priority_fact_ids) for c in sc.conflicts)
     assert {e for e in sc.evidence_ids} == {e.id for e in ctx.evidence_index}  # every citable id, always
+
+
+def test_the_baseline_perspective_is_shown_every_conflict_but_a_specialty_only_those_in_its_sections() -> (
+    None
+):
+    ctx = case_context()
+    sections = ["labs"]
+    narrow = build_specialist_context(ctx, spec_with(sections))
+    baseline = build_specialist_context(
+        ctx, SPECS["general_medicine"].model_copy(update={"context_requirements": sections})
+    )
+    assert {c.id for c in baseline.conflicts} == {c.id for c in ctx.conflicts}
+    assert {c.id for c in narrow.conflicts} < {c.id for c in ctx.conflicts}  # scoped, as before
 
 
 def test_a_section_the_specialty_needs_but_the_record_lacks_is_reported_missing_not_filled() -> None:

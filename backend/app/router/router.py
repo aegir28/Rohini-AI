@@ -93,7 +93,7 @@ class Router:
             not_selected=not_selected,
             missing_for_routing=list(dict.fromkeys(missing)),
         )
-        return RoutingDecision(plan=plan, trace=trace)
+        return RoutingDecision(plan=plan, trace=trace, support={c.specialty: c.score for c in kept})
 
     @staticmethod
     def _merge(candidates: Sequence[Candidate]) -> list[Candidate]:

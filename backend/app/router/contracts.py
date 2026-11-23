@@ -70,3 +70,6 @@ class RoutingDecision:
     plan: RoutingPlan
     # Ordered, content-free log of what each stage did (strategy names, guardrail notes, caps applied).
     trace: list[str] = field(default_factory=list)
+    # How strongly the case's signals support each selected specialist (a count of matching mentions, no
+    # content). Only orders specialists of the same kind when routed mode must drop some; never selects.
+    support: dict[str, int] = field(default_factory=dict)

@@ -62,8 +62,17 @@ class CaseSignals:
 
 
 class SignalExtractor:
-    def __init__(self, lexicons: dict[str, list[str]], fields: list[str]) -> None:
+    def __init__(
+        self,
+        lexicons: dict[str, list[str]],
+        fields: list[str],
+        signal_fields: dict[str, list[str]] | None = None,
+    ) -> None:
         self._fields = fields
+        # A signal may name its own, narrower fields (`fields:` under the signal in signals.yaml): how a
+        # "proposed operation" signal is kept from firing on a PAST operation: it only reads the fields where
+        # something is proposed or recommended. A signal with no `fields:` reads every field, as before.
+        self._signal_fields = signal_fields or {}
         self._patterns = {
             name: re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(t) for t in terms) + r")(?![\w-])", re.I)
             for name, terms in lexicons.items()
@@ -78,6 +87,9 @@ class SignalExtractor:
                 raise SignalConfigError("signals_config_invalid")
             lexicons = {str(k): [str(t).lower() for t in v["terms"]] for k, v in raw["signals"].items()}
             fields = [str(f) for f in raw["fields"]]
+            signal_fields = {
+                str(k): [str(f) for f in v["fields"]] for k, v in raw["signals"].items() if "fields" in v
+            }
         except SignalConfigError:
             raise
         except (OSError, yaml.YAMLError, KeyError, TypeError, AttributeError) as exc:
@@ -85,7 +97,9 @@ class SignalExtractor:
         clash = BUILTIN_SIGNALS & set(lexicons)
         if clash or any(not re.fullmatch(r"[a-z][a-z0-9_]{1,47}", n) for n in lexicons):
             raise SignalConfigError("signals_config_invalid")
-        return cls(lexicons, fields)
+        if any(not set(narrow) <= set(fields) or not narrow for narrow in signal_fields.values()):
+            raise SignalConfigError("signals_config_invalid")
+        return cls(lexicons, fields, signal_fields)
 
     @property
     def lexicon_signals(self) -> frozenset[str]:
@@ -128,7 +142,7 @@ class SignalExtractor:
         for name, pattern in self._patterns.items():
             total = 0
             matched_fields: list[str] = []
-            for field in self._fields:
+            for field in self._signal_fields.get(name, self._fields):
                 n = len(pattern.findall(parts.get(field, "")))
                 if n:
                     total += n
