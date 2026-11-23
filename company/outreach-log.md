@@ -6,6 +6,7 @@ Rule: one message per clinic, at most 5 per week, one follow-up after 5 days, ST
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-11-23 | Rajeshwari Multispeciality Dental Clinic, Palasia, Indore | info@indoredental.com | https://indoredental.com/ (published on the site) | Playbook intro, EN+HI, dental wording | Sent, no reply yet | 2026-11-28 |
 | 2 | 2026-11-23 | Dr. Meet's Clinic (hair and skin; Indore, Bhopal, Jabalpur) | drmeetsclinic@gmail.com | https://drmeetsclinic.in/indore-clinic/ (site header) | Playbook intro, EN+HI, hair/skin wording | Sent, no reply yet | 2026-11-28 |
+| 3 | 2026-11-23 | Medident Clinic, Goyal Nagar, Indore (dental + physician: hypertension, diabetes) | drprakashjoshi2010@gmail.com | https://medidentclinic.com/contact (contact block next to the booking number; founder approved using it) | Playbook intro, EN+HI, dental + chronic-care wording | Sent, no reply yet | 2026-11-28 |
 
-Held (not sent): Medident Clinic, Goyal Nagar: its site publishes only doctors' personal-style Gmail addresses (drprakashjoshi2010@gmail.com, drpriyajoshi2010@gmail.com, drpriyajoshi@gmail.com); founder to decide. Medicare Hospital: hospital, outside independent-clinic focus. Maharshi Diabetes & Foot Care and Lifespan: sites not reachable from this session (proxy returned no response); founder or retry.
-Week count (from 2026-11-23): 2 of 5.
+Held (not sent): Medicare Hospital: hospital, outside independent-clinic focus. Maharshi Diabetes & Foot Care and Lifespan: sites not reachable from this session (proxy returned no response); founder or retry.
+Week count (from 2026-11-23): 3 of 5.
