@@ -1,0 +1,206 @@
+Rohini AI cost model. ALL FIGURES ARE ESTIMATES. Yellow/blue cells in column B-D marked INPUT can be changed; everything else is a formula.,,,,,
+Columns B/C/D = Low / Base / High scenario unless a section says otherwise. Built 2026-11-23 by finance-analytics. No live model call was made.,,,,,
+,,,,,
+## 0 GLOBAL INPUTS,,,,,
+INR per USD,95,95,95,INR,INPUT. Repo default ADVISORAI_AI_INR_PER_USD=95; web 2026-11-18 about 93.3 to 94.2 (hdfcsky.com). Not a forecast.
+GST rate on patient prices,0.18,0.18,0.18,fraction,INPUT. 18% on digital services per secondary sources; prices are GST-INCLUSIVE per docs/credits.md. ACCOUNTANT TO CONFIRM.
+USD per EUR (n8n price is in EUR),1.15,1.15,1.15,USD,"INPUT. NOT VERIFIED, placeholder."
+,,,,,
+## 1 CALL PATTERN PER FULL CASE (51 specialists + reconciliation + extraction),,,,,
+"Source: scripted offline eval of 24 synthetic cases (SEVOAI_SPECIALIST_PLAN=all_enabled, evals/run_eval.py): 59.1 calls, 213,126 input tokens mean (min 193,282; max 239,342), 14,636 output tokens mean. Input tokens = chars/4 stand-in tokenizer; scripted OUTPUT is NOT realistic (about 268 tokens per specialist). Output rows below are ASSUMPTIONS.",,,,,
+Specialist calls (full plan),51,51,51,calls,registry/orchestration.yaml plan all_enabled; 51 specialists
+"Input tokens per case, pipeline measured/assumed",193282,213126,300000,tokens,"INPUT. Low=min and Base=mean of 24 scripted synthetic cases (measured, chars/4). High=ASSUMPTION for long multi-page records (measured max 239,342)."
+"of which non-specialist input (facts, interim A/B, review, comparison)",14382,14382,14382,tokens,measured mean (scripted)
+Output tokens per specialist call (incl. any reasoning tokens),300,900,2500,tokens,INPUT. ASSUMPTION. Scripted fixture gives 268; real structured JSON plus reasoning is UNMEASURED. Reasoning tokens bill as output.
+"Output tokens, all non-specialist stages (facts, interim, review, comparison, questions, report, translation)",8000,20000,60000,tokens,INPUT. ASSUMPTION. Interim step B runs at high reasoning effort.
+"Extra input tokens for stages absent from scripted pattern (questions, final report, translation)",10000,20000,40000,tokens,INPUT. ASSUMPTION. Not in the 59-call scripted pattern.
+Images/photos read by vision per case,0,3,8,images,INPUT. ASSUMPTION (documents/pages driver).
+Input tokens per image,1500,1500,1500,tokens,"INPUT. ASSUMPTION; image token cost differs per provider, NOT VERIFIED."
+Output tokens per image reading,600,600,600,tokens,INPUT. ASSUMPTION.
+Chat messages used per case (limit 20 per case),0,5,20,messages,INPUT. ADVISORAI_CHAT_MESSAGES_PER_CASE default 20 (backend/app/core/config.py). Usage is ASSUMED.
+Input tokens per chat message,8000,8000,8000,tokens,INPUT. ASSUMPTION (case context plus passages each turn).
+Output tokens per chat message,500,500,500,tokens,INPUT. ASSUMPTION.
+Share of specialist calls re-asked once (validation/schema re-ask),0.0,0.05,0.2,fraction,INPUT. ASSUMPTION. Gateway re-asks once (specialists.max_validation_retries=1).
+Input per specialist call (derived),=(B12-B13)/B11,=(C12-C13)/C11,=(D12-D13)/D11,tokens,formula
+TOTAL INPUT TOKENS per case (full plan),=B12+B16+B17*B18+B20*B21+B23*B11*B24,=C12+C16+C17*C18+C20*C21+C23*C11*C24,=D12+D16+D17*D18+D20*D21+D23*D11*D24,tokens,formula
+TOTAL OUTPUT TOKENS per case (full plan),=B11*B14*(1+B23)+B15+B17*B19+B20*B22,=C11*C14*(1+C23)+C15+C17*C19+C20*C22,=D11*D14*(1+D23)+D15+D17*D19+D20*D22,tokens,formula
+"Routed plan: specialist calls (3 routed + Medication Safety, observed 5 calls in live run 274edabf)",4,5,5,calls,INPUT. docs/performance.md Round 3; SEVOAI_SPECIALIST_PLAN=routed is the default
+TOTAL INPUT TOKENS per case (routed plan),=B13+B16+B17*B18+B20*B21+B27*B24*(1+B23),=C13+C16+C17*C18+C20*C21+C27*C24*(1+C23),=D13+D16+D17*D18+D20*D21+D27*D24*(1+D23),tokens,formula. The other stages are assumed unchanged by routing (they read the same case).
+TOTAL OUTPUT TOKENS per case (routed plan),=B27*B14*(1+B23)+B15+B17*B19+B20*B22,=C27*C14*(1+C23)+C15+C17*C19+C20*C22,=D27*D14*(1+D23)+D15+D17*D19+D20*D22,tokens,formula
+,,,,,
+## 2 LIST PRICES (USD per 1M tokens),,,,,
+Model,Input,Output,Cached input,Batch in / out in F,Source and status
+gpt-6-luna (all tiers on openai route),0.1,0.5,0.01,0.05,"registry/models.yaml, owner-supplied 2026-10-10; search 2026-11-23 corroborates 0.10/0.50/0.01 via aggregators. developers.openai.com is NOT reachable from this environment so the official page was NOT read: UNVERIFIED. Batch 0.05 in / 0.25 out from one aggregator only."
+  gpt-6-luna batch output,,0.25,,,"aggregator only, UNVERIFIED. Batch is async (up to 24h): not for interactive runs."
+gemini-3.1-flash-lite (all tiers on gemini route),0.25,1.5,0.025,0.125,Google blog (search 2026-11-23): 0.25 in / 1.50 out. Cache 0.025 and batch 0.125/0.75 from aggregators only (ai.google.dev not reachable): UNVERIFIED. Vertex doc listed a 2026-07-09 discontinuation date: check availability.
+  gemini-3.1-flash-lite batch output,,0.75,,,"aggregator only, UNVERIFIED"
+HYPOTHETICAL small model (= registry fake-small test price),0.1,0.4,,,"NOT a real price. registry fake-small fixture, used only as a sensitivity point"
+HYPOTHETICAL mid-tier model (= registry fake-medium),1.0,4.0,,,NOT a real price. Sensitivity point: a stronger model at about USD 1/4
+HYPOTHETICAL frontier model (= registry fake-large),5.0,20.0,,,NOT a real price. Sensitivity point: tier-3 escalation at about USD 5/20
+,,,,,
+"## 3 AI COST PER CASE, USD (list price, no cache, no batch)",,,,,
+FULL PLAN (51 specialists),,,,,
+gpt-6-luna,=(B25*$B$33+B26*$C$33)/1000000,=(C25*$B$33+C26*$C$33)/1000000,=(D25*$B$33+D26*$C$33)/1000000,USD,formula
+gemini-3.1-flash-lite,=(B25*$B$35+B26*$C$35)/1000000,=(C25*$B$35+C26*$C$35)/1000000,=(D25*$B$35+D26*$C$35)/1000000,USD,formula
+hypothetical small,=(B25*$B$37+B26*$C$37)/1000000,=(C25*$B$37+C26*$C$37)/1000000,=(D25*$B$37+D26*$C$37)/1000000,USD,
+hypothetical mid ($1/$4),=(B25*$B$38+B26*$C$38)/1000000,=(C25*$B$38+C26*$C$38)/1000000,=(D25*$B$38+D26*$C$38)/1000000,USD,
+hypothetical frontier ($5/$20),=(B25*$B$39+B26*$C$39)/1000000,=(C25*$B$39+C26*$C$39)/1000000,=(D25*$B$39+D26*$C$39)/1000000,USD,
+ROUTED PLAN (about 5 specialists),,,,,
+gpt-6-luna routed,=(B28*$B$33+B29*$C$33)/1000000,=(C28*$B$33+C29*$C$33)/1000000,=(D28*$B$33+D29*$C$33)/1000000,USD,
+gemini-3.1-flash-lite routed,=(B28*$B$35+B29*$C$35)/1000000,=(C28*$B$35+C29*$C$35)/1000000,=(D28*$B$35+D29*$C$35)/1000000,USD,
+hypothetical small routed,=(B28*$B$37+B29*$C$37)/1000000,=(C28*$B$37+C29*$C$37)/1000000,=(D28*$B$37+D29*$C$37)/1000000,USD,
+hypothetical mid routed,=(B28*$B$38+B29*$C$38)/1000000,=(C28*$B$38+C29*$C$38)/1000000,=(D28*$B$38+D29*$C$38)/1000000,USD,
+hypothetical frontier routed,=(B28*$B$39+B29*$C$39)/1000000,=(C28*$B$39+C29*$C$39)/1000000,=(D28*$B$39+D29*$C$39)/1000000,USD,
+,,,,,
+## 4 CACHE AND BATCH SCENARIOS (full plan; only for models whose cache price is listed),,,,,
+"Share of specialist input that is the shared prefix (case, evidence)",0.6,0.6,0.6,fraction,"INPUT. ASSUMPTION from docs/performance.md Round 11 (shared text first, specialist part last)."
+Cache hit rate on that prefix,0.9,0.9,0.9,fraction,INPUT. ASSUMPTION; only achievable if one warm-up call writes the cache BEFORE the 51 parallel calls (51 concurrent calls otherwise miss). UNMEASURED: cached_in= log line not yet seen live.
+gpt-6-luna WITH cache (one cache write of the prefix at 0.125),=((B25-B11*B24*B56*B57)*$B$33+B11*B24*B56*B57*$D$33+B26*$C$33+B24*B56*0.125)/1000000,=((C25-C11*C24*C56*C57)*$B$33+C11*C24*C56*C57*$D$33+C26*$C$33+C24*C56*0.125)/1000000,=((D25-D11*D24*D56*D57)*$B$33+D11*D24*D56*D57*$D$33+D26*$C$33+D24*D56*0.125)/1000000,USD,cache write price 0.125 from registry (owner-supplied)
+"gemini-3.1-flash-lite WITH cache (storage fee ignored: small, UNVERIFIED)",=((B25-B11*B24*B56*B57)*$B$35+B11*B24*B56*B57*$D$35+B26*$C$35)/1000000,=((C25-C11*C24*C56*C57)*$B$35+C11*C24*C56*C57*$D$35+C26*$C$35)/1000000,=((D25-D11*D24*D56*D57)*$B$35+D11*D24*D56*D57*$D$35+D26*$C$35)/1000000,USD,
+"gpt-6-luna BATCH (50%; asynchronous, NOT usable for the live 5-minute run)",=(B25*$E$33+B26*$C$34)/1000000,=(C25*$E$33+C26*$C$34)/1000000,=(D25*$E$33+D26*$C$34)/1000000,USD,evals or offline re-runs only; UNVERIFIED price
+gemini-3.1-flash-lite BATCH (50%; asynchronous),=(B25*$E$35+B26*$C$36)/1000000,=(C25*$E$35+C26*$C$36)/1000000,=(D25*$E$35+D26*$C$36)/1000000,USD,UNVERIFIED price
+,,,,,
+"## 5 AI COST PER CASE, INR (list price)",,,,,
+gpt-6-luna full,=B43*B5,=C43*C5,=D43*D5,INR,
+gemini-3.1-flash-lite full,=B44*B5,=C44*C5,=D44*D5,INR,
+hypothetical small full,=B45*B5,=C45*C5,=D45*D5,INR,
+hypothetical mid full,=B46*B5,=C46*C5,=D46*D5,INR,
+hypothetical frontier full,=B47*B5,=C47*C5,=D47*D5,INR,
+gpt-6-luna routed,=B49*B5,=C49*C5,=D49*D5,INR,
+gemini-3.1-flash-lite routed,=B50*B5,=C50*C5,=D50*D5,INR,
+hypothetical mid routed,=B52*B5,=C52*C5,=D52*D5,INR,
+hypothetical frontier routed,=B53*B5,=C53*C5,=D53*D5,INR,
+gpt-6-luna full with cache,=B58*B5,=C58*C5,=D58*D5,INR,
+gemini-3.1-flash-lite full with cache,=B59*B5,=C59*C5,=D59*D5,INR,
+,,,,,
+## 6 REVENUE PER REPORT (Low/Base/High = best/base/worst fee case),,,,,
+Google Play service fee rate,0.1,0.15,0.3,fraction,"INPUT. UNVERIFIED FOR INDIA. Sources (search 2026-11-23): 10% first USD 1M tier, 15% new-install IAP, 20% existing installs, 30% old standard; Google said new structure reaches worldwide by 2027-09-30. support.google.com not reachable. VERIFY IN PLAY CONSOLE."
+GST on Play service fee (developer pays; input credit not assumed),0.18,0.18,0.18,fraction,INPUT. Google invoices GST on its fee to Indian developers (Google tax docs via search). Input-credit treatment: ACCOUNTANT TO CONFIRM.
+Razorpay fee incl. GST on web payments (2% + 18% GST on the fee = 2.36% of gross),0.0236,0.0236,0.0354,fraction,INPUT. razorpay.com blog via search 2026-11-23: 2% + GST domestic; 3% + GST premium (High). Razorpay pricing page itself not read. The Android app does not use Razorpay (Play Billing only).
+Cash refund allowance (share of gross receipts),0.01,0.02,0.05,fraction,"INPUT. ASSUMPTION. Failed analyses return the credit (credits_refund_run), so they are not cash refunds. Fee on refunded payments assumed NOT returned: verify."
+"Failed or abandoned analysis rate (AI cost spent, credit returned)",0.01,0.03,0.08,fraction,INPUT. ASSUMPTION. docs/credits.md: a failed run returns its report once.
+Share of a full run's cost spent before a run fails,0.5,0.5,0.5,fraction,INPUT. ASSUMPTION.
+Pack,Price INR (GST incl.),Reports,,,"docs/credits.md (current, not yet applied to live DB)"
+Single pack_1,99,1,,INR / reports,INPUT
+Family pack_3,499,3,,INR / reports,INPUT
+Care pack_10,1399,10,,INR / reports,INPUT
+"Single pack_1: price per report, GST included",=$B$84/$C$84,=$B$84/$C$84,=$B$84/$C$84,INR,
+Single pack_1: net of GST per report,=B87/(1+B6),=C87/(1+C6),=D87/(1+D6),INR,"GST is collected for the government, not revenue (assumes GST-inclusive: ACCOUNTANT TO CONFIRM)"
+"Single pack_1: Play fee + GST on fee, per report",=B88*B77*(1+B78),=C88*C77*(1+C78),=D88*D77*(1+D78),INR,fee assumed charged on the tax-exclusive price: VERIFY
+Single pack_1: refund allowance per report,=B88*B80,=C88*C80,=D88*D80,INR,
+Single pack_1: NET RECEIVED per report via Play,=B88-B89-B90,=C88-C89-C90,=D88-D89-D90,INR,BREAK-EVEN AI COST PER REPORT (before fixed costs)
+Single pack_1: NET RECEIVED per report via Razorpay web,=B88-B87*B79-B88*B80,=C88-C87*C79-C88*C80,=D88-D87*D79-D88*D80,INR,web channel; the app has none today
+"Family pack_3: price per report, GST included",=$B$85/$C$85,=$B$85/$C$85,=$B$85/$C$85,INR,
+Family pack_3: net of GST per report,=B93/(1+B6),=C93/(1+C6),=D93/(1+D6),INR,"GST is collected for the government, not revenue (assumes GST-inclusive: ACCOUNTANT TO CONFIRM)"
+"Family pack_3: Play fee + GST on fee, per report",=B94*B77*(1+B78),=C94*C77*(1+C78),=D94*D77*(1+D78),INR,fee assumed charged on the tax-exclusive price: VERIFY
+Family pack_3: refund allowance per report,=B94*B80,=C94*C80,=D94*D80,INR,
+Family pack_3: NET RECEIVED per report via Play,=B94-B95-B96,=C94-C95-C96,=D94-D95-D96,INR,BREAK-EVEN AI COST PER REPORT (before fixed costs)
+Family pack_3: NET RECEIVED per report via Razorpay web,=B94-B93*B79-B94*B80,=C94-C93*C79-C94*C80,=D94-D93*D79-D94*D80,INR,web channel; the app has none today
+"Care pack_10: price per report, GST included",=$B$86/$C$86,=$B$86/$C$86,=$B$86/$C$86,INR,
+Care pack_10: net of GST per report,=B99/(1+B6),=C99/(1+C6),=D99/(1+D6),INR,"GST is collected for the government, not revenue (assumes GST-inclusive: ACCOUNTANT TO CONFIRM)"
+"Care pack_10: Play fee + GST on fee, per report",=B100*B77*(1+B78),=C100*C77*(1+C78),=D100*D77*(1+D78),INR,fee assumed charged on the tax-exclusive price: VERIFY
+Care pack_10: refund allowance per report,=B100*B80,=C100*C80,=D100*D80,INR,
+Care pack_10: NET RECEIVED per report via Play,=B100-B101-B102,=C100-C101-C102,=D100-D101-D102,INR,BREAK-EVEN AI COST PER REPORT (before fixed costs)
+Care pack_10: NET RECEIVED per report via Razorpay web,=B100-B99*B79-B100*B80,=C100-C99*C79-C100*C80,=D100-D99*D79-D100*D80,INR,web channel; the app has none today
+Mix of paid reports by pack: Single,0.5,0.5,0.5,share,"INPUT. ASSUMPTION, not measured"
+Mix: Family,0.3,0.3,0.3,share,INPUT. ASSUMPTION
+Mix: Care,0.2,0.2,0.2,share,INPUT. ASSUMPTION
+BLENDED NET RECEIVED per report via Play,=B105*B91+B106*B97+B107*B103,=C105*C91+C106*C97+C107*C103,=D105*D91+D106*D97+D107*D103,INR,
+"BLENDED price per report, GST included",=B105*B87+B106*B93+B107*B99,=C105*C87+C106*C93+C107*C99,=D105*D87+D106*D93+D107*D99,INR,
+,,,,,
+## 7 UNIT MARGIN: net received minus AI cost per paid report (failed-run allowance included),,,,,
+AI cost per paid report = list cost x (1 + failure rate x cost share). Negative margin = NOT COVERED.,,,,,
+gpt-6-luna full: AI cost per paid report,=B64*(1+B81*B82),=C64*(1+C81*C82),=D64*(1+D81*D82),INR,
+gpt-6-luna full: margin on Single Rs 99 (Play),=B91-B113,=C91-C113,=D91-D113,INR,
+gpt-6-luna full: Single Rs 99 covered?,"=IF(B114>=0,""covered"",""NOT COVERED"")","=IF(C114>=0,""covered"",""NOT COVERED"")","=IF(D114>=0,""covered"",""NOT COVERED"")",,
+gpt-6-luna full: margin on Family (per report),=B97-B113,=C97-C113,=D97-D113,INR,
+gpt-6-luna full: margin on Care (per report),=B103-B113,=C103-C113,=D103-D113,INR,
+gpt-6-luna full: blended margin per paid report,=B108-B113,=C108-C113,=D108-D113,INR,
+gemini-3.1-flash-lite full: AI cost per paid report,=B65*(1+B81*B82),=C65*(1+C81*C82),=D65*(1+D81*D82),INR,
+gemini-3.1-flash-lite full: margin on Single Rs 99 (Play),=B91-B119,=C91-C119,=D91-D119,INR,
+gemini-3.1-flash-lite full: Single Rs 99 covered?,"=IF(B120>=0,""covered"",""NOT COVERED"")","=IF(C120>=0,""covered"",""NOT COVERED"")","=IF(D120>=0,""covered"",""NOT COVERED"")",,
+gemini-3.1-flash-lite full: margin on Family (per report),=B97-B119,=C97-C119,=D97-D119,INR,
+gemini-3.1-flash-lite full: margin on Care (per report),=B103-B119,=C103-C119,=D103-D119,INR,
+gemini-3.1-flash-lite full: blended margin per paid report,=B108-B119,=C108-C119,=D108-D119,INR,
+hypothetical mid full: AI cost per paid report,=B67*(1+B81*B82),=C67*(1+C81*C82),=D67*(1+D81*D82),INR,
+hypothetical mid full: margin on Single Rs 99 (Play),=B91-B125,=C91-C125,=D91-D125,INR,
+hypothetical mid full: Single Rs 99 covered?,"=IF(B126>=0,""covered"",""NOT COVERED"")","=IF(C126>=0,""covered"",""NOT COVERED"")","=IF(D126>=0,""covered"",""NOT COVERED"")",,
+hypothetical mid full: margin on Family (per report),=B97-B125,=C97-C125,=D97-D125,INR,
+hypothetical mid full: margin on Care (per report),=B103-B125,=C103-C125,=D103-D125,INR,
+hypothetical mid full: blended margin per paid report,=B108-B125,=C108-C125,=D108-D125,INR,
+hypothetical frontier full: AI cost per paid report,=B68*(1+B81*B82),=C68*(1+C81*C82),=D68*(1+D81*D82),INR,
+hypothetical frontier full: margin on Single Rs 99 (Play),=B91-B131,=C91-C131,=D91-D131,INR,
+hypothetical frontier full: Single Rs 99 covered?,"=IF(B132>=0,""covered"",""NOT COVERED"")","=IF(C132>=0,""covered"",""NOT COVERED"")","=IF(D132>=0,""covered"",""NOT COVERED"")",,
+hypothetical frontier full: margin on Family (per report),=B97-B131,=C97-C131,=D97-D131,INR,
+hypothetical frontier full: margin on Care (per report),=B103-B131,=C103-C131,=D103-D131,INR,
+hypothetical frontier full: blended margin per paid report,=B108-B131,=C108-C131,=D108-D131,INR,
+gpt-6-luna routed: AI cost per paid report,=B69*(1+B81*B82),=C69*(1+C81*C82),=D69*(1+D81*D82),INR,
+gpt-6-luna routed: margin on Single Rs 99 (Play),=B91-B137,=C91-C137,=D91-D137,INR,
+gpt-6-luna routed: Single Rs 99 covered?,"=IF(B138>=0,""covered"",""NOT COVERED"")","=IF(C138>=0,""covered"",""NOT COVERED"")","=IF(D138>=0,""covered"",""NOT COVERED"")",,
+gpt-6-luna routed: margin on Family (per report),=B97-B137,=C97-C137,=D97-D137,INR,
+gpt-6-luna routed: margin on Care (per report),=B103-B137,=C103-C137,=D103-D137,INR,
+gpt-6-luna routed: blended margin per paid report,=B108-B137,=C108-C137,=D108-D137,INR,
+gemini-3.1-flash-lite routed: AI cost per paid report,=B70*(1+B81*B82),=C70*(1+C81*C82),=D70*(1+D81*D82),INR,
+gemini-3.1-flash-lite routed: margin on Single Rs 99 (Play),=B91-B143,=C91-C143,=D91-D143,INR,
+gemini-3.1-flash-lite routed: Single Rs 99 covered?,"=IF(B144>=0,""covered"",""NOT COVERED"")","=IF(C144>=0,""covered"",""NOT COVERED"")","=IF(D144>=0,""covered"",""NOT COVERED"")",,
+gemini-3.1-flash-lite routed: margin on Family (per report),=B97-B143,=C97-C143,=D97-D143,INR,
+gemini-3.1-flash-lite routed: margin on Care (per report),=B103-B143,=C103-C143,=D103-D143,INR,
+gemini-3.1-flash-lite routed: blended margin per paid report,=B108-B143,=C108-C143,=D108-D143,INR,
+gpt-6-luna full + cache: AI cost per paid report,=B73*(1+B81*B82),=C73*(1+C81*C82),=D73*(1+D81*D82),INR,
+gpt-6-luna full + cache: margin on Single Rs 99 (Play),=B91-B149,=C91-C149,=D91-D149,INR,
+gpt-6-luna full + cache: Single Rs 99 covered?,"=IF(B150>=0,""covered"",""NOT COVERED"")","=IF(C150>=0,""covered"",""NOT COVERED"")","=IF(D150>=0,""covered"",""NOT COVERED"")",,
+gpt-6-luna full + cache: margin on Family (per report),=B97-B149,=C97-C149,=D97-D149,INR,
+gpt-6-luna full + cache: margin on Care (per report),=B103-B149,=C103-C149,=D103-D149,INR,
+gpt-6-luna full + cache: blended margin per paid report,=B108-B149,=C108-C149,=D108-D149,INR,
+gemini-3.1-flash-lite full + cache: AI cost per paid report,=B74*(1+B81*B82),=C74*(1+C81*C82),=D74*(1+D81*D82),INR,
+gemini-3.1-flash-lite full + cache: margin on Single Rs 99 (Play),=B91-B155,=C91-C155,=D91-D155,INR,
+gemini-3.1-flash-lite full + cache: Single Rs 99 covered?,"=IF(B156>=0,""covered"",""NOT COVERED"")","=IF(C156>=0,""covered"",""NOT COVERED"")","=IF(D156>=0,""covered"",""NOT COVERED"")",,
+gemini-3.1-flash-lite full + cache: margin on Family (per report),=B97-B155,=C97-C155,=D97-D155,INR,
+gemini-3.1-flash-lite full + cache: margin on Care (per report),=B103-B155,=C103-C155,=D103-D155,INR,
+gemini-3.1-flash-lite full + cache: blended margin per paid report,=B108-B155,=C108-C155,=D108-D155,INR,
+Free report: AI cost of one free signup report (gemini full),=B65*(1+B81*B82),=C65*(1+C81*C82),=D65*(1+D81*D82),INR,every signup gets 1 free report (docs/credits.md): a full run with no revenue
+Signup-to-paid conversion,0.05,0.1,0.2,fraction,"INPUT. ASSUMPTION, NOT MEASURED (Low col = 5%, Base 10%, High 20%)"
+Free-report cost carried per paying customer (gemini full) = cost / conversion,=B161/B162,=C161/C162,=D161/D162,INR,
+,,,,,
+"## 8 OTHER COSTS, MONTHLY FIXED (USD unless marked)",,,,,
+Item,Low,Base,High,unit,source/status
+Render web service compute,7,25,25,USD/mo,"render.com/pricing (search 2026-11-23): Starter 7 (0.5 CPU, 512MB), Standard 25 (1 CPU, 2GB). docs/performance.md says Starter minimum, Standard comfortable. render.yaml is on FREE today."
+Render workspace plan,0,0,25,USD/mo,Hobby 0 / Pro 25 per third-party sources: UNVERIFIED
+Supabase Pro (real data needs paid plan),25,25,35,USD/mo,supabase.com/pricing via search: Pro 25 incl. 10 compute credit; High adds ASSUMED 10 extra compute/storage
+n8n Cloud (not needed while ORCHESTRATOR=local),0,0,24,EUR/mo,"third-party: Starter about EUR 20 annual / 24 monthly, 2,500 executions: UNVERIFIED"
+Netlify (no site found in repo; listed in brief),0,0,20,USD/mo,"netlify.com/pricing via search: Free 0, Personal 9, Pro 20"
+Firebase Cloud Messaging push,0,0,0,USD/mo,firebase.google.com: FCM no-cost product (search 2026-11-23)
+"Domain (INR per month; about 1,500/yr high)",50,100,125,INR/mo,"NOT VERIFIED, placeholder range"
+Other tools / email / monitoring,,,,INR/mo,BLANK: founder to fill (no verified quote)
+Fixed subtotal in USD (USD items + EUR items converted),=B167+B168+B169+B170*B7+B171+B172,=C167+C168+C169+C170*C7+C171+C172,=D167+D168+D169+D170*D7+D171+D172,USD/mo,
+"FIXED MONTHLY COST in INR (excl. doctor reviewers, legal, CA, one-offs)",=B175*B5+B173,=C175*C5+C173,=D175*D5+D173,INR/mo,"excludes 'other tools' (blank), doctor-reviewer fees (undecided), legal and CA fees"
+"One-offs (INR, not monthly): SMS DLT registration about 5,900 incl. GST (vendor blogs, UNVERIFIED); Google Play developer fee USD 25 one-time (verify if paid); lawyer and CA fees: BLANK.",,,,,
+,,,,,
+"## 9 REMINDER CHANNEL BUDGET (NOT BUILT: this is a budget, not a measured cost)",,,,,
+"WhatsApp utility message, Meta rate India (INR)",0.115,0.115,0.115,INR/msg,"vendor blogs 2026 (myoperator, montymobile) via search: about 0.115; Meta rate card not read: UNVERIFIED. Marketing templates about 0.8631."
+BSP markup per message (INR),0.1,0.2,0.3,INR/msg,ASSUMPTION range from vendor blogs; UNVERIFIED
+WhatsApp cost per reminder incl. 18% GST,=(B180+B181)*(1+B6),=(C180+C181)*(1+C6),=(D180+D181)*(1+D6),INR/msg,
+Transactional SMS (DLT) per message before GST (INR),0.1,0.2,0.3,INR/msg,"vendor blogs: 0.10 to 0.30; UNVERIFIED. DLT registration one-off about 5,900."
+SMS cost per reminder incl. 18% GST,=B183*(1+B6),=C183*(1+C6),=D183*(1+D6),INR/msg,
+Reminders sent per clinic per month,300,600,1500,msgs,INPUT. ASSUMPTION (appointments x reminders)
+WhatsApp reminder cost per clinic per month,=B182*B185,=C182*C185,=D182*D185,INR/mo,
+SMS reminder cost per clinic per month,=B184*B185,=C184*C185,=D184*D185,INR/mo,
+,,,,,
+"## 10 BREAK-EVEN AND RUNWAY MODEL (columns B/C/D = Scenario A/B/C). VOLUMES ARE ASSUMPTIONS, NOT FORECASTS",,,,,
+Paid reports per month (assumption),100,500,2000,reports,INPUT. ASSUMPTION
+Clinics paying (assumption),0,10,30,clinics,INPUT. ASSUMPTION (clinic plan only after trial and counsel-approved agreement)
+"Clinic plan price per month, GST incl. (PLACEHOLDER, owner to confirm)",1999,1999,1999,INR,docs/launch/clinic-onboarding.md; GST-inclusive is an ASSUMPTION
+Free reports as share of paid reports,0.3,0.3,0.3,fraction,INPUT. ASSUMPTION
+Cash in bank (founder to enter; blank = unknown),,,,INR,BLANK
+"Scenario basis: BASE fee case, gemini-3.1-flash-lite full plan, base token case, no cache (rows below); luna row shown for comparison.",,,,,
+"Net received from patients per month (blended, Play)",=B190*$C$108,=C190*$C$108,=D190*$C$108,INR/mo,
+Net clinic revenue per month (price/(1+GST) minus Razorpay 2.36%; trial months ignored),=B191*(B192/(1+$C$6)-B192*$C$79),=C191*(C192/(1+$C$6)-C192*$C$79),=D191*(D192/(1+$C$6)-D192*$C$79),INR/mo,
+"AI cost per month, gemini full (paid + free reports, failure load)",=B190*(1+B193)*$C$65*(1+$C$81*$C$82),=C190*(1+C193)*$C$65*(1+$C$81*$C$82),=D190*(1+D193)*$C$65*(1+$C$81*$C$82),INR/mo,
+"AI cost per month, gpt-6-luna full (comparison)",=B190*(1+B193)*$C$64*(1+$C$81*$C$82),=C190*(1+C193)*$C$64*(1+$C$81*$C$82),=D190*(1+D193)*$C$64*(1+$C$81*$C$82),INR/mo,
+"Reminder cost per month (WhatsApp, base) for paying clinics",=B191*$C$186,=C191*$C$186,=D191*$C$186,INR/mo,budget only: channel not built
+Fixed monthly cost (base),=$C$176,=$C$176,=$C$176,INR/mo,
+"MONTHLY CONTRIBUTION, gemini full",=B196+B197-B198-B200-B201,=C196+C197-C198-C200-C201,=D196+D197-D198-D200-D201,INR/mo,"negative = loss. Excludes doctor reviewers, legal, CA, marketing."
+"MONTHLY CONTRIBUTION, gpt-6-luna full",=B196+B197-B199-B200-B201,=C196+C197-C199-C200-C201,=D196+D197-D199-D200-D201,INR/mo,
+"Runway in months, gemini (needs cash input)","=IF(OR(B194="""",B202>=0),""n/a (enter cash or profitable)"",B194/-B202)","=IF(OR(C194="""",C202>=0),""n/a (enter cash or profitable)"",C194/-C202)","=IF(OR(D194="""",D202>=0),""n/a (enter cash or profitable)"",D194/-D202)",months,
+"Break-even paid reports per month (no clinics), gemini full",=$C$201/($C$108-(1+$C$193)*$C$65*(1+$C$81*$C$82)),=$C$201/($C$108-(1+$C$193)*$C$65*(1+$C$81*$C$82)),=$C$201/($C$108-(1+$C$193)*$C$65*(1+$C$81*$C$82)),reports/mo,fixed cost / contribution per paid report incl. free-report load
+"Break-even paid reports per month (no clinics), gpt-6-luna full",=$C$201/($C$108-(1+$C$193)*$C$64*(1+$C$81*$C$82)),=$C$201/($C$108-(1+$C$193)*$C$64*(1+$C$81*$C$82)),=$C$201/($C$108-(1+$C$193)*$C$64*(1+$C$81*$C$82)),reports/mo,
