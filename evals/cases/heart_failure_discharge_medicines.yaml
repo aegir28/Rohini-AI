@@ -1,0 +1,26 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: heart_failure_discharge_medicines
+title: Weak heart pump on several new medicines after a hospital stay, with a high potassium result
+synthetic: true
+medication_heavy: true
+concern: I came home from hospital with new heart tablets and I do not understand them or my blood test.
+age: 72
+sex: M
+document:
+  facts:
+    - {category: diagnosis, text: "Heart failure", date: "October 2026"}
+    - {category: imaging_finding, text: "Echocardiogram reported. Impression: ejection fraction 35 percent", date: "18 October 2026"}
+    - {category: lab_result, text: "Potassium 5.4 mmol/L high", value: "5.4", unit: "mmol/L", date: "22 October 2026"}
+    - {category: lab_result, text: "Creatinine 1.5 mg/dL", value: "1.5", unit: "mg/dL", date: "22 October 2026"}
+    - {category: medication, text: "Sacubitril valsartan 49/51 mg twice daily"}
+    - {category: medication, text: "Bisoprolol 5 mg once daily"}
+    - {category: medication, text: "Spironolactone 25 mg once daily"}
+    - {category: medication, text: "Furosemide"}
+    - {category: symptom, text: "Breathlessness lying flat"}
+    - {category: symptom, text: "Ankle swelling"}
+expect:
+  missing: ["dose"]
+  medication_issues: ["Furosemide", "Spironolactone"]
+  routing_required: [cardiology, medication_safety, general_medicine, nephrology]
+  routing_acceptable: [geriatrics, radiology, electrophysiology, emergency_medicine]
+  timeline: [Echocardiogram, Potassium, Creatinine]

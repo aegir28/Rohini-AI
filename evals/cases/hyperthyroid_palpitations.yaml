@@ -1,0 +1,24 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: hyperthyroid_palpitations
+title: Overactive thyroid blood tests with a fast heartbeat
+synthetic: true
+concern: My thyroid test is high and my heart races. I want to prepare questions for the visit.
+age: 37
+sex: F
+document:
+  facts:
+    - {category: symptom, text: "Heart racing and tremor"}
+    - {category: symptom, text: "Weight loss over two months"}
+    - {category: lab_result, text: "TSH 0.01 mIU/L low", value: "0.01", unit: "mIU/L", date: "9 September 2026"}
+    - {category: lab_result, text: "Free T4 34 pmol/L high", value: "34", unit: "pmol/L", date: "9 September 2026"}
+    - {category: lab_result, text: "Resting pulse 112 per minute", date: "9 September 2026"}
+    - {category: medication, text: "Carbimazole 10 mg twice daily"}
+    - {category: medication, text: "Propranolol"}
+    - {category: diagnosis, text: "Possible Graves disease"}
+expect:
+  uncertain: ["Possible Graves"]
+  missing: ["dose"]
+  medication_issues: ["Propranolol"]
+  routing_required: [endocrinology, general_medicine]
+  routing_acceptable: [cardiology, medication_safety, family_medicine, diabetology]
+  timeline: [TSH, "Free T4"]
