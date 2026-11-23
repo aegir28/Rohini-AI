@@ -1,0 +1,20 @@
+# Founder queue (only you can do these), in priority order
+
+Updated by chief-of-staff. Tick when done and note the date.
+
+1. [ ] **Instagram.** The account that held `ai.rohinicorp` was permanently disabled on 2026-11-18 (it had been renamed to
+   `therohiniai` on 2026-11-15; Meta's email says it "still doesn't follow our Community Standards").
+   Appeal via the in-app/Help Center appeal flow with the email on file. Do **not** open a new account on the same email
+   or phone until the appeal is answered. Appeal text: `playbooks/instagram-appeal.md`.
+2. [ ] **Lawyer.** Engage counsel for: legal/regulatory review, DPDP consent and notice, retention/deletion/backup,
+   doctor-endorsement rules. Brief is drafted by compliance-trust.
+3. [ ] **AI provider ZDR evidence.** Get the written zero-data-retention record from the provider and file it
+   (`docs/production-readiness/16-openai-zdr-evidence-record.md` lists what is missing).
+4. [ ] **Supabase paid plan** (needed before real data) and a separate non-production backend (`preview_backend_isolation`).
+5. [ ] **Play Console**: upload key, closed test with 12+ testers using fictional data, health declaration.
+6. [ ] **Approve or edit** the first 15 clinic outreach drafts (when clinic-partnerships delivers them). Nothing is sent
+   without your yes.
+7. [ ] **Confirm the clinic plan price** (placeholder ₹1,999 per month after the 30-day trial).
+8. [ ] **Security hygiene.** Google Account alert (2026-11-23): Claude was granted Gmail, Calendar and Drive access on
+   `ai.rohinicorp@gmail.com`. If that was you, nothing to do. Turn on 2-step verification for this mailbox if it is not on.
+9. [ ] **Decide** whether the X handle should change to match Instagram `ai.rohinicorp`.
