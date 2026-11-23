@@ -42,3 +42,7 @@ Updated by chief-of-staff. Tick when done and note the date.
 
 ## Added 2026-11-23: outreach batch 1 blocked on contacts
 20. [ ] **Call or visit clinics 1, 2, 3 and 13 first** (solo clinics, highest scores; numbers are on their Google Maps listing). Say who you are, ask for a business email and 15 minutes, and write down the email with the date. Then tell me and I send the intro email the same day. Full list and recommended action per clinic: `company/outreach-batch-1.md`. Possible duplicates: rows 5/6 and 11/18; row 12 is hospital-affiliated, approach the hospital.
+
+## Added 2026-11-23 from the router fix (branch `claude/router-recall-fix`, not merged)
+21. [ ] **Review the router branch** (merge stays yours). Decide on its cost side effect: scripted cost baseline up about 25% (11 to 13 calls) because radiology now takes a fifth slot. Cheaper options are in `company/engineering-notes.md` section 2.
+22. [ ] **Doctor review queue:** the new/changed routing word lists are `starter_unreviewed`: added cardiac wording ("heart racing", "fast heartbeat"...), removed bare "tremor" from neurology, `gi_surgery_proposed` reads only three fields, the cap ranking rule, and cardiology required in `hyperthyroid_palpitations`. Doctors should review these before any real use.
