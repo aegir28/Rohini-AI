@@ -84,7 +84,7 @@ Fictional patient: age 66, sex M. Their own words: "Two of my reports do not see
 ### 12. Limits and disclaimer
 - Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.
 - 1 item is missing from your records. They are listed in the section on missing information, with the question to ask for each.
-- The General Medicine perspective was unsure: It is not clear how current these records are.
+- The Diabetology perspective was unsure: It is not clear how current these records are.
 - A detail in your records is uncertain: the date is not an exact day: March 2026.
 - A detail in your records is uncertain: the date is not an exact day: March 2026.
 - A detail in your records is uncertain: the date is not an exact day: 2019.
