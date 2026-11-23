@@ -154,8 +154,16 @@ def parse_line(line: str, line_no: int = 0) -> RxLine | None:
     if len(name) < 3:
         return None
     dose = _DOSE.search(body)
-    dose_text = f"{re.sub(r'\s+', '', dose.group('n'))} {re.sub(r'\s+', '', dose.group('u').lower())}" if dose else (nm.group("num") or None)
-    dose_num = (None if "/" in dose.group("n") else float(dose.group("n"))) if dose else (float(nm.group("num")) if nm.group("num") else None)
+    dose_text = (
+        f"{re.sub(r'\s+', '', dose.group('n'))} {re.sub(r'\s+', '', dose.group('u').lower())}"
+        if dose
+        else (nm.group("num") or None)
+    )
+    dose_num = (
+        (None if "/" in dose.group("n") else float(dose.group("n")))
+        if dose
+        else (float(nm.group("num")) if nm.group("num") else None)
+    )
     f = _FREQ.search(body)
     freq = re.sub(r"\s+", "", f.group("f")) if f and "-" in f.group("f") else (f.group("f") if f else None)
     offset = f.end() if f else 0
