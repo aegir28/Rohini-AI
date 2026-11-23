@@ -13,8 +13,8 @@ If Play Console offers "Medical" under App category in the listing, that is sepa
 | Gambling or simulated gambling | No | none |
 | Fear or horror themes | No | none |
 | Does the app let users interact or exchange content with other users | **No** | each person sees only their own cases; family profiles belong to the same account |
-| Does the app share the user's location | No | no location permission |
-| Does the app allow users to make purchases | **No** (Android release 1 sells nothing) | change to Yes with the paid release |
+| Does the app share the user's location | **Yes** (with our server, only to sort nearby clinics by distance; not shared with other users) | `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION`, asked only when the person taps Show nearby care |
+| Does the app allow users to make purchases | **Yes** in a build with Google Play Billing on (report packs); **No** in the billing-off build | Answer for the build you upload to that track |
 | Unrestricted web access / browser | No | links open the phone's browser; the app has no browser |
 | User-generated content shown to others | No | private only |
 | Does the app collect personal information from users | Yes (account and health records, see Data safety) | |
@@ -26,5 +26,5 @@ designed for children), and answer "No" to "appeals to children".
 * **Health apps declaration** (App content): the app provides health/medical **information**; it is **not** a medical device,
   does not diagnose, treat, prescribe, or monitor. Choose the category closest to "medical reference / records" and state the
   disclaimer below.
-* **Medical device / regulated health**: answer that the app is not a regulated medical device **[OWNER + counsel to confirm]**.
-* **Government apps**: No. **Financial features**: No. **News app**: No. **Ads**: No ads.
+* **Medical device / regulated health**: answer that the app is not a regulated medical device (it does not diagnose, treat or monitor). Have your lawyer confirm once.
+* **Government apps**: No. **Financial features**: None (buying report packs in the app is not a financial service). **News app**: No. **Ads**: No ads.

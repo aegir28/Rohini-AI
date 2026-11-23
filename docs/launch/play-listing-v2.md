@@ -78,8 +78,8 @@ Rohini AI डाउनलोड करें, अपनी पहली रि�
 
 ## Also do in Play Console (not text)
 
-- **Data safety:** add *Approximate and precise location* (used to find clinics near you, not stored with your name) and
-  *Purchase history* if billing is on. The listing says location is used only for nearby clinics; keep the form identical.
+- **Data safety:** follow `play-data-safety.md` (it already includes Location, Purchase history, phone number and the
+  notification token). The listing says location is used only for nearby clinics; the form says the same.
 - **Contact details:** support email ai.rohinicorp@gmail.com, and the privacy policy URL.
 - **Screenshots (use the real app, phone size, in this order):** 1 the short result, 2 the questions to ask your doctor,
   3 Nearby clinics, 4 Request appointment, 5 the clinic's Today view, 6 Hindi result. Each with a plain caption, no claims.

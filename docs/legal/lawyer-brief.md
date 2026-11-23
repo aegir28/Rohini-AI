@@ -4,7 +4,7 @@ App: Rohini AI (Android, `ai.rohini.app`). Owner: Akshat Gupta, Whitefield, Beng
 What it does: a person uploads their own medical records; AI prepares a plain-language summary and questions to ask a doctor.
 It does not diagnose, prescribe or treat. Currently tested with fictional data only.
 
-Files to review: `docs/legal/privacy-policy.md`, `docs/legal/account-deletion.md`.
+Files to review: `docs/legal/privacy-policy.md`, `docs/legal/terms-of-use.md`, `docs/legal/account-deletion.md` (final text dated 23 Nov 2026, published by the owner; this is a review of text already in use, not a draft).
 
 Data: email, name, uploaded documents and photos, notes, AI reports, chat, credit records.
 Hosting: database and files in Supabase (Tokyo, Japan); server on Render (Singapore). AI provider: see policy (to confirm).

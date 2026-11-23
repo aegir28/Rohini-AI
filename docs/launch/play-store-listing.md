@@ -1,6 +1,8 @@
-# Google Play: store listing text (English and Hindi)
+# Google Play: store listing text (English and Hindi), SUPERSEDED
 
-Fill the `[OWNER: ...]` items in Play Console. Character limits are Play's: title 30, short description 80, full description 4,000.
+**Use `play-listing-v2.md` instead.** This older text omits nearby clinics, appointments and the clinic side. Only the "Other fields" below still apply.
+
+Character limits are Play's: title 30, short description 80, full description 4,000.
 Nothing here promises a diagnosis, a cure, accuracy, or a price. The Android app is information only in this release.
 
 ## English (en-IN / default)
@@ -34,9 +36,9 @@ a medical emergency, call your local emergency number or go to the nearest hospi
 
 Your privacy
 Your records are kept in private storage and only you can open your cases. Read the Privacy Policy in the app and on our page
-before you add anything. [OWNER: privacy policy URL]
+before you add anything. (the public privacy-policy URL)
 
-Contact: [OWNER: support email]
+Contact: ai.rohinicorp@gmail.com
 
 **What's new (500) for 1.0.2:** Save as PDF now opens inside the app, so you stay signed in and can save or share a real PDF. The Questions and Second opinion buttons on a case now open their own pages. Faster reports, plus smaller fixes and improved stability.
 
@@ -71,9 +73,9 @@ Rohini AI तैयारी का साधन है। यह डॉक्�
 
 आपकी निजता
 आपके रिकॉर्ड निजी भंडारण में रखे जाते हैं और आपके केस सिर्फ़ आप खोल सकते हैं। कुछ भी जोड़ने से पहले ऐप में और हमारे पेज पर
-गोपनीयता नीति पढ़ लें। [OWNER: privacy policy URL]
+गोपनीयता नीति पढ़ लें। (the public privacy-policy URL)
 
-संपर्क: [OWNER: support email]
+संपर्क: ai.rohinicorp@gmail.com
 
 **नया क्या है (500), 1.0.2:** PDF सेव करना अब ऐप के अंदर खुलता है, इसलिए आप साइन-इन रहते हैं और असली PDF सेव या शेयर कर सकते हैं। केस पर "सवाल" और "दूसरी राय" के बटन अब अपने पन्ने खोलते हैं। रिपोर्ट अब तेज़ है, साथ में छोटे सुधार और बेहतर स्थिरता।
 
@@ -83,8 +85,8 @@ Rohini AI तैयारी का साधन है। यह डॉक्�
 |---|---|
 | Category | Medical (alternative: Health & Fitness). Decide once with the Health apps declaration. |
 | Tags | Medical, Health records, Reports |
-| Contact email | [OWNER: support email] (required) |
-| Website | [OWNER: optional] |
-| Privacy policy URL | [OWNER: required, public page, no login] |
-| Screenshots | Phone screenshots of: home/chat, a report summary, questions for the doctor, Settings. Use a **debug build** or a device where screenshots are allowed: the release build blocks screenshots (FLAG_SECURE) on purpose. Synthetic data only. Add Hindi screenshots for the hi-IN listing. |
-| Icon / feature graphic | Icon: the final Rohini icon. Feature graphic 1024x500: [OWNER: design] |
+| Contact email | ai.rohinicorp@gmail.com (required) |
+| Website | none (optional) |
+| Privacy policy URL | required, public page, no login |
+| Screenshots | Phone screenshots of: home/chat, a report summary, questions for the doctor, Settings. Screenshots are allowed in every build. Synthetic data only. Add Hindi screenshots for the hi-IN listing. |
+| Icon / feature graphic | Icon: the final Rohini icon. Feature graphic 1024x500: still to be designed |
