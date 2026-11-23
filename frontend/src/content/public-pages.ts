@@ -2,11 +2,14 @@
  * Public information pages. Plain, honest text only.
  *
  * Rules: no invented people, partners, credentials, certificates, prices, user numbers, testimonials or approvals.
- * Anything the business owner has not supplied is shown as OWNER_INPUT, never filled in with a guess.
+ * The operator's details below are the owner's own; the full Privacy Policy, Terms and account-deletion pages are in
+ * docs/legal/ and say the same things at greater length.
  */
 import { BRAND } from "@/config/brand";
 
 export const OWNER_INPUT = "Not yet provided by the business owner.";
+const OPERATOR = "Akshat Gupta, trading as Rohini AI, Whitefield, Bengaluru, Karnataka, India";
+const CONTACT_EMAIL = "ai.rohinicorp@gmail.com";
 
 export interface InfoSection {
   heading: string;
@@ -43,7 +46,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
       },
       {
         heading: "Company details",
-        paragraphs: [`Registered company name and address: ${OWNER_INPUT}`, `Clinical advisers and partners: ${OWNER_INPUT}`],
+        paragraphs: [`${N} is run by ${OPERATOR}.`, `Questions: ${CONTACT_EMAIL}`],
       },
     ],
   },
@@ -104,43 +107,67 @@ export const PUBLIC_PAGES: InfoPage[] = [
   {
     slug: "privacy",
     title: "Privacy notice",
-    summary: "How your information is handled.",
+    summary: "What we collect, why, who else handles it, and your choices.",
     sections: [
       {
-        heading: "Current status",
+        heading: "Who is responsible",
         paragraphs: [
-          "This page is a working summary of how the software is built. It is not yet a final legal privacy notice.",
+          `${OPERATOR}, is responsible for your data. Privacy questions and complaints: ${CONTACT_EMAIL}.`,
+          "This is a short version. The full Privacy Policy is on our public page, and says the same things at more length.",
         ],
       },
       {
-        heading: "What the software does",
+        heading: "What we collect, and why",
         paragraphs: [
-          "Documents are kept in private storage, and each person can only reach their own cases.",
-          "Text sent to an AI provider has names and contact details removed first.",
-          "Logs hold codes and counts, not medical content.",
-          "You can delete a case. Deleting removes the files and the case records. Backups age out on the provider's schedule.",
+          "Your account: email, the name you choose, and the name and email Google gives us if you sign in with Google. We cannot read your password.",
+          "Your records and cases: the documents and photos you upload, what you type into a case, records you add for family you look after, and what we make for you (summary, report, chat, questions). This is to prepare what you asked for.",
+          "Nearby clinics: only when you tap Show nearby care, your phone's location is sent to our server to sort the list by distance. It is not saved to your account and not written in our logs.",
+          "Clinics and appointments: when you ask for an appointment we share with that clinic the day and time you chose, the name or phone ending you typed, and, only if you attach it, your case report. The clinic never sees your email or phone. A case you send stays open to that clinic for up to 60 days.",
+          "Notifications: if you allow them, a device token and your language, so we can tell you a summary is ready or an appointment has an answer. Notices carry no health details.",
+          "Purchases: Google Play handles payment; we never see card or UPI details. We keep the order number, amount, date and your report balance.",
+          "Technical records: the time, page path and result of each request, never the details you sent. We use no advertising or analytics tools, and we do not sell your data.",
         ],
       },
       {
-        heading: "To be completed before real use",
+        heading: "Who else handles it",
         paragraphs: [
-          `Data fiduciary name and grievance officer: ${OWNER_INPUT}`,
-          "Written agreements and retention settings with every service provider, reviewed by qualified legal counsel.",
-          "Final consent wording under India's Digital Personal Data Protection Act, 2023 and its Rules, as advised by counsel.",
+          "Supabase keeps your account, cases and files in private storage (Tokyo, Japan). Render runs our server (Singapore). n8n Cloud coordinates the steps of an analysis. An AI model provider reads text taken from your documents, after names and contact details are removed, to prepare the report. Google handles notifications and purchases.",
+          "Some of these services run outside India. You understand your information may be processed there.",
+        ],
+      },
+      {
+        heading: "How long we keep it",
+        paragraphs: [
+          "While your account exists. You can delete a case, or your whole account in Settings, Storage and data. Deleted data leaves our live systems straight away; provider backups are deleted within 30 days.",
+          "After you delete your account we keep only an anonymous record of paid purchases, for as long as accounting and tax law require.",
+        ],
+      },
+      {
+        heading: "Your rights",
+        paragraphs: [
+          `You can see and correct your details in the app, delete cases and your account, switch off notifications and refuse location. You may also ask us for a summary of your data, ask us to correct or erase it, and name someone to act for you. Write to ${CONTACT_EMAIL} from your account email. We reply within 7 days. If you are not satisfied, you may complain to the Data Protection Board of India.`,
+          "The app is for people aged 18 and over. A parent or guardian may add a child's records.",
         ],
       },
     ],
   },
   {
     slug: "terms",
-    title: "Terms of use (draft)",
-    summary: "Draft terms of use.",
+    title: "Terms of use",
+    summary: "The rules for using Rohini AI.",
     sections: [
       {
-        heading: "Draft",
+        heading: "What this is, and is not",
         paragraphs: [
-          "These terms are a draft and have not been reviewed by counsel. They will be replaced before any public launch.",
-          "Do not rely on any output for a medical decision. Always ask a qualified doctor.",
+          `${N} helps you understand your own medical records and prepare questions for a qualified doctor. It is not a doctor, does not diagnose, prescribe or treat, and is not an emergency service. Its reports are made by AI and can be wrong.`,
+          "Do not rely on any output for a medical decision, and never start, stop or change a medicine because of it. In an emergency call 112 or 108.",
+        ],
+      },
+      {
+        heading: "Who may use it, and how",
+        paragraphs: [
+          `You must be 18 or older. A parent or guardian may add a child's records. Add another person's records only if you are allowed to. These terms are between you and ${OPERATOR}.`,
+          "Keep your sign-in private and give correct information. Do not upload anything illegal or that you have no right to share, try to break or copy the service, reach other people's data, or post false information about a clinic. We may suspend an account that does.",
         ],
       },
       {
@@ -148,14 +175,28 @@ export const PUBLIC_PAGES: InfoPage[] = [
         paragraphs: [
           ...(process.env.NEXT_PUBLIC_TARGET === "app"
             ? [
-                "Each account starts with a report included. One report pays for one analysis of a case. A way to add more is coming soon.",
-                "If an analysis does not finish, the report for it is returned automatically. Reports are not money and cannot be withdrawn.",
+                "Each account starts with a report included. One report pays for one analysis of a case. More reports can be bought through Google Play at the price Google shows you before you pay.",
+                "If an analysis does not finish, the report for it is returned automatically. Reports are not money and cannot be withdrawn. Refunds follow Google Play's refund rules.",
               ]
             : [
                 "Each account starts with 1 free report. One report pays for one analysis of a case. More reports can be bought as one-time plans, paid through Razorpay in rupees or dollars. The price is shown before you pay.",
                 "If an analysis does not finish, the report for it is returned automatically. Reports are not money and cannot be withdrawn.",
-                "Taxes and invoicing details will be shown here once the business owner has confirmed them.",
               ]),
+        ],
+      },
+      {
+        heading: "Clinics, doctors and appointments",
+        paragraphs: [
+          "Clinics, hospitals, labs and doctors in the app are independent. We check a clinic's phone number before listing it, but we do not provide medical care and are not responsible for any clinic's care, advice, fees or conduct.",
+          "An appointment in the app is a request. It is confirmed only when the clinic says so. A clinic can open a case only if you send it.",
+          "If you register a clinic you confirm that your details are true and that you hold any licence your work needs. New clinics get a free trial of 30 days, once, then a flat monthly plan (never a fee per patient). We may hide or remove a listing that patients report or that we find inaccurate.",
+        ],
+      },
+      {
+        heading: "Our responsibility, changes and law",
+        paragraphs: [
+          "We work to keep the service safe and available, but it is provided as it is. As far as the law allows, we are not responsible for decisions you make using it, errors in AI output, interruptions, or what a clinic does. Nothing here limits rights you cannot lose by law.",
+          `We may change these terms or the service and will tell you about important changes in the app. You can stop any time and delete your account in Settings. These terms follow the laws of India, and the courts at Bengaluru can hear disputes. Questions: ${CONTACT_EMAIL}.`,
         ],
       },
     ],
@@ -170,7 +211,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
         paragraphs: [
           "Is this a doctor? No. It helps you prepare for one.",
           process.env.NEXT_PUBLIC_TARGET === "app"
-            ? "Does it cost anything? Every account starts with a report included. A way to add more is coming soon."
+            ? "Does it cost anything? Every account starts with a report included. More reports can be bought through Google Play; the price is shown before you pay."
             : "Does it cost anything? Every account starts with 1 free report. One report pays for one analysis, and more can be bought as one-time plans; the price is shown before you pay.",
           "What if a document cannot be read? The report says which one, and asks for a clearer copy. It does not guess.",
           "Does it prescribe? No. It never tells you to start, stop or change a medicine.",
@@ -187,9 +228,9 @@ export const PUBLIC_PAGES: InfoPage[] = [
       {
         heading: "Support and complaints",
         paragraphs: [
-          `Support email: ${OWNER_INPUT}`,
-          `Grievance contact: ${OWNER_INPUT}`,
-          "These details will be published only once the business owner has confirmed them. We do not publish placeholder contact details.",
+          `Support email: ${CONTACT_EMAIL}`,
+          `Grievance contact: Akshat Gupta, ${CONTACT_EMAIL}. We reply within 7 days.`,
+          `Address: ${OPERATOR}.`,
         ],
       },
       { heading: "Urgent medical problems", paragraphs: ["Call 112 or 108. Do not use this service for emergencies."] },
@@ -210,7 +251,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
       {
         heading: "Your data",
         paragraphs: [
-          "You can delete a case from inside the app. Requests to see, export or correct data will be handled through the contact route above once it is confirmed.",
+          `You can delete a case, or your whole account, from inside the app. To see, correct or erase your data, write to ${CONTACT_EMAIL} from your account email and we will reply within 7 days.`,
         ],
       },
     ],

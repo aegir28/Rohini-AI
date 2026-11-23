@@ -21,10 +21,11 @@ export const NEARBY: Record<string, Entry> = {
   "nearby.notNow": { en: "Not now", hi: "अभी नहीं", hinglish: "Abhi nahin" },
   "nearby.allow": { en: "Show nearby care", hi: "पास की देखभाल दिखाएँ", hinglish: "Paas ki care dikhayein" },
   "nearby.allowBody": {
-    en: "We use your location only to sort this list by distance. It is never stored or sent anywhere else.",
-    hi: "हम आपकी लोकेशन का उपयोग केवल इस सूची को दूरी के हिसाब से क्रम में लगाने के लिए करते हैं। इसे कभी सहेजा या कहीं और नहीं भेजा जाता।",
-    hinglish: "Hum aapki location ka use sirf is list ko distance ke hisaab se sort karne ke liye karte hain. Ise kabhi save ya kahin aur nahin bheja jaata.",
+    en: "We send your location to our server only to sort this list by distance. It is not saved to your account.",
+    hi: "हम आपकी लोकेशन सिर्फ़ इस सूची को दूरी के हिसाब से क्रम में लगाने के लिए अपने सर्वर को भेजते हैं। इसे आपके खाते में सहेजा नहीं जाता।",
+    hinglish: "Hum aapki location sirf is list ko distance ke hisaab se sort karne ke liye apne server ko bhejte hain. Ise aapke account mein save nahin kiya jaata.",
   },
+
   "nearby.loading": { en: "Finding care near you…", hi: "पास की देखभाल खोजी जा रही है…", hinglish: "Paas ki care khoji ja rahi hai…" },
   "nearby.denied": {
     en: "Location is off, so this shows care around a default area instead of exactly near you.",

@@ -22,9 +22,29 @@ describe("public information pages", () => {
     expect(all).not.toMatch(/\bdemo\b|fictional/i);
   });
 
-  it("shows owner-supplied details as unresolved, never invented", () => {
+  it("gives the real contact details and leaves no placeholder or draft wording anywhere", () => {
     const contact = text(PUBLIC_PAGES.find((p) => p.slug === "contact")!);
-    expect(contact).toContain(OWNER_INPUT);
-    expect(contact).not.toMatch(/@|\+?\d{8,}/); // no made-up email address or phone number
+    expect(contact).toContain("ai.rohinicorp@gmail.com");
+    expect(contact).toContain("Akshat Gupta");
+    const all = PUBLIC_PAGES.map(text).join(" ");
+    expect(all).not.toContain(OWNER_INPUT);
+    expect(all).not.toMatch(/\bdraft\b|not yet a final|to be completed|coming soon|not yet been reviewed/i);
+  });
+
+  it("says in the privacy notice what the app really does with location, appointments and notices", () => {
+    const privacy = text(PUBLIC_PAGES.find((p) => p.slug === "privacy")!);
+    expect(privacy).toMatch(/location/i);
+    expect(privacy).toMatch(/not saved to your account/i);
+    expect(privacy).toMatch(/appointment/i);
+    expect(privacy).toMatch(/Data Protection Board/);
+    expect(privacy).not.toMatch(/never stored|never sent anywhere/i);
+  });
+
+  it("has terms that cover clinics, payments and the 18+ rule", () => {
+    const terms = text(PUBLIC_PAGES.find((p) => p.slug === "terms")!);
+    expect(terms).toMatch(/18 or older/);
+    expect(terms).toMatch(/Google Play|Razorpay/);
+    expect(terms).toMatch(/request/i);
+    expect(terms).toMatch(/Bengaluru/);
   });
 });

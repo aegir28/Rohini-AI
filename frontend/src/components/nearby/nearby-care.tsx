@@ -144,7 +144,7 @@ function PartnerCard({ partner, lang, pick }: { partner: NearbyPartner; lang: Re
 /**
  * "Find care near you": an opt-in location prompt, then a distance-sorted list of tied-up hospitals, clinics
  * and labs, featured ones first. Nothing here touches a model (a plain nearest-match lookup), and the
- * location is used only to sort this one list — never stored, never sent anywhere else.
+ * location is sent to our server only to sort this one list, and is not saved to the account.
  */
 export function NearbyCare({ pick }: { pick?: { caseId: string; runId: string } } = {}) {
   const lang = useUiLang();
