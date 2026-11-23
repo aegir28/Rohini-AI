@@ -37,5 +37,5 @@ releases, until the founder widens the green list in writing in `decision-log.md
 
 ## Handles and contacts
 
-Company mailbox `ai.rohinicorp@gmail.com`. Instagram: `ai.rohinicorp` (account disabled 2026-11-18, appeal pending, see
+Company mailbox `ai.rohinicorp@gmail.com`. Instagram: `@ai.rohinicorp` (new account created by the founder 2026-11-23; the earlier one was disabled 2026-11-18, see
 `founder-queue.md`). X: `@therohiniai`.

@@ -2,7 +2,12 @@
 
 Updated by chief-of-staff. Tick when done and note the date.
 
-1. [ ] **Instagram.** The account that held `ai.rohinicorp` was permanently disabled on 2026-11-18 (it had been renamed to
+0. [ ] **Doctor validation (new top priority).** Read `company/doctor-validation/`, approve the protocol, engage counsel for the
+   reviewer agreement, then personally contact 5 to 8 registered doctors using `outreach-draft.md`. Bots verify and prepare;
+   they do not contact anyone.
+1. [x] **Instagram.** Founder re-created the account as `@ai.rohinicorp` (2026-11-23). Keep it low-risk: no rapid username changes, no
+   automation, no mass follows, no health claims. Old appeal is optional now.
+1b. [ ] (old item, superseded) **Instagram.** The account that held `ai.rohinicorp` was permanently disabled on 2026-11-18 (it had been renamed to
    `therohiniai` on 2026-11-15; Meta's email says it "still doesn't follow our Community Standards").
    Appeal via the in-app/Help Center appeal flow with the email on file. Do **not** open a new account on the same email
    or phone until the appeal is answered. Appeal text: `playbooks/instagram-appeal.md`.

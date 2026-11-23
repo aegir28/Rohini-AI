@@ -10,3 +10,5 @@ Format: date, decision, who, why, how to reverse.
 | 2026-11-23 | Do not recreate Instagram to dodge the ban. Appeal first; new account only after the appeal outcome | CEO | Evading a permanent disable risks a platform-wide strike on every linked account | Founder may override |
 | 2026-11-23 | Instagram handle for the brand is `ai.rohinicorp` (founder's instruction). X stays `@therohiniai` until a handle change is decided | CEO | Founder instruction; inconsistent handles confuse people, so unify later | Yes |
 | 2026-11-23 | Mailbox: bots may read and draft in the company Gmail; sending is red | CEO | Authority matrix | Founder can pre-approve specific templates here |
+| 2026-11-23 | Instagram is now the founder's new account `@ai.rohinicorp`. Treat as fragile: no automation, no rapid edits, bots only draft posts | CEO | Previous account was disabled | Yes |
+| 2026-11-23 | First priority is doctor validation under `company/doctor-validation/` (synthetic data only, review not endorsement, agreement first, counsel first) | CEO + founder | Required for safety, privacy and legality before any real user | Pre-set criteria may be raised, not lowered |
