@@ -14,6 +14,26 @@ Checked 2026-11-23 by clinic-partnerships. Nothing sent; nobody contacted. DRAFT
 
 No ready-to-send emails are included, because every To address would have to be invented. The expanded drafts in `company/outreach-drafts.md` stay unchanged; when an address is verified, fill To, `Akshat Gupta, Founder, Rohini AI`, and signature `ai.rohinicorp@gmail.com`, and replace `<Surname>` only after the registration check.
 
+## Retry 2026-11-23 (second pass): still 0 PASS
+
+Strategies tried: name + contact/email/website searches for rows 1-4, 5-6, 17, 18, 19, 20; site-wide Indore/MP searches for clinics with their own site and a published email; exact-string searches of each candidate email; direct fetches of clinic domains.
+
+Blocker: every fetch of a clinic's own domain failed with host-not-allowed (maharshidiabetesfootcare.whitecoats.com, lifespanindia.com, indoredental.com, medidentclinic.com, drmeetsclinic.in, medicareindore.com, drsapnapatidar08.github.io). Only search summaries were available, and a summary is not a page I opened. No email was seen on a page I could read, so none meets the send test (clinic name + clinic-published email + source URL I confirmed).
+
+Rows 1-20 results: no clinic-published email found for rows 1, 2, 3, 4, 5, 6, 17, 19, 20. Row 18 (Lifespan) is a chain with site lifespanindia.com (per a ZoomInfo listing); contact page not readable. Row 19 has its own site (maharshidiabetesfootcare.whitecoats.com, phone +91-9425062119 per search summary), email not visible. Rows 21-30 not individually searched beyond the above (no own sites seen in results). Rows 5-6: a directory showed himanshukelkar@rediffmail.com, directory-sourced and not clinic-published, so it is NOT used.
+
+**Unconfirmed leads (do NOT send; each appeared in one search summary only, and exact-string searches could not corroborate):**
+
+| Clinic | Address seen in a search summary | Own site (per summary) | Needed to pass |
+| --- | --- | --- | --- |
+| Rajeshwari Multispeciality Dental Clinic, Palasia | info@indoredental.com | https://indoredental.com/ | Open the site's contact page and confirm |
+| Medident Clinic, Goyal Nagar (dental and physician) | two personal-looking Gmail addresses of its doctors | https://medidentclinic.com/ | Confirm on site; decide if a doctor's Gmail counts as a business email |
+| Dr. Meet's Clinic (hair/skin; Indore, Bhopal, Jabalpur) | drmeetsclinic@gmail.com | https://drmeetsclinic.in/indore-clinic/ | Confirm on site |
+| Medicare Hospital & Research Centre, Old Palasia | medicarehospitalindore@gmail.com | https://medicareindore.com/ | Hospital, not an independent clinic; founder decision |
+| Sahaj Hospital; Medista Hospital; Shalby Indore; Jupiter Indore | general hospital addresses | own sites | Hospitals; outside the independent-clinic focus |
+
+I did not add any of these to the tracker as a 40+ row or to the PASS table. Next step needs either network access to those domains (add to the session allow-list) or the founder opening the contact pages by hand.
+
 ## FAIL (15): no verified business email
 
 Only emails seen were hello@hexahealth.com (HexaHealth, a booking platform, not the clinic). Do not use it. Rows with a phone shown on a directory are unconfirmed, and no doctor personal numbers should be used.
