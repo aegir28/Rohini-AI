@@ -34,3 +34,8 @@ Updated by chief-of-staff. Tick when done and note the date.
 14. [ ] **Content decisions** (full list at the end of the content bot report; key ones): show the company email and name Indore publicly? Comfortable posting that we audited our own wording? Which HOLD-FACT posts are true on the day (doctor-review process, clinic conversations)? One or both "what we will not do" posts? Is "message us" an acceptable clinic call to action?
 15. [ ] **QR sign:** do not print or place any sign yet. The app's QR points to the Play listing, and a waiting-room sign would invite real patients while real data is barred.
 16. [ ] **Posts must not show** the old "Interim Doctor" label or "51 specialist doctors" text: use a build from branch `claude/claims-wording-fix` or a drawn mock.
+
+## Added 2026-11-23 from the finance bot (`company/finance.md`)
+17. [ ] **Answer these so the model is real:** which AI provider is live (Luna or Gemini)? Is the ₹1,999 clinic plan GST-inclusive? Entity form, GST registration, TAN? Cash balance and monthly budget (for runway)? Doctor-reviewer fee per review? Which Google Play fee tier does your Play Console show?
+18. [ ] **Product decision:** must "all 51 specialists on every case" stay the promise, or can the routed plan (about 60 to 75% cheaper) be the default? Stronger models on all 51 would lose money at ₹99.
+19. [ ] **Approve a measurement run** (about 40 synthetic cases, with a ₹ ceiling) once a provider key and the data-retention evidence exist.
