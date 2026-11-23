@@ -53,8 +53,8 @@ Fixes:
    the record), other optional; within a kind more supporting mentions first (new `RoutingDecision.support`, from the
    router's candidate scores), then registry order. Output order stays registry order. Hard max stays 5 in all. With
    NO medicine on record Medication Safety is only a skipped placeholder, so a fifth relevant specialist may take its
-   place, but only a mandatory or document-reading one (an optional one never fills it); the plan is still at most 5
-   entries. With medicines the cap is unchanged (4 plus Medication Safety). The brief's "3 plus Medication Safety" is
+   place, but only a document-reading one (a mandatory or other optional one never does, as that would spend a model
+   call the documents do not call for); the plan is still at most 5 entries. With medicines the cap is unchanged (4 plus Medication Safety). The brief's "3 plus Medication Safety" is
    not changed here: `LEAN_MAX_ROUTED` was already 4 before this branch.
    Not guaranteed: if four or more mandatory specialists fire and medicines are on record, a document interpreter can
    still be dropped (for example radiology in `heart_failure_discharge_medicines`, where mandatory cardiology,
@@ -70,6 +70,21 @@ Fixes:
    The baseline perspective (an `always` trigger) is now shown every conflict in the record
    (`orchestration/specialist_context.py`). Existing test `test_medical_evidence.py` `spec_with` now uses diabetology so
    it still tests scoping; a new test covers the baseline.
+
+Cost effect (scripted fixture prices, not real spend): the fifth slot is a real extra specialist call, and more
+specialist output means more interim-comparison chunks. The reference case in `test_cost_ledger.py` (routed plan,
+golden fracture case, no medicines) went from 36177 to 45205 micro-USD and 11 to 13 calls (+25%), because radiology (a
+scan is in the record) now takes the fifth place and nephrology replaces endocrinology. This tripped the 15% cost
+guard; the baseline `backend/tests/fixtures/cost_baseline.json` was updated through its documented path
+(`UPDATE_COST_BASELINE=1`). Founder should know: the recall fix costs roughly one more specialist call per case that has
+no medicines and a scan or pathology report. Cheaper alternative if that is too much: drop the fifth-slot rule (oncology
+case then fails recall on one document interpreter) or let the baseline perspective yield to a document interpreter.
+
+Under the `policy` plan used by the unit-test conftest (cap 8, not the routed default), `routing_precision` is 0.956
+(108/113), below its 0.97 floor, both before and after this branch (5 unexpected: geriatrics, anesthesiology, orthopedics
+x2, pulmonology; neurology in hyperthyroid is fixed, geriatrics in conflicting_reports is newly visible because
+gi_surgery no longer fills the cap). `test_evaluation_gates_and_new_metrics.py::test_the_current_pipeline_passes_its_own_gates`
+fails on that: it is the one expected routing failure, pre-existing, not fixed here.
 
 Tests: `backend/tests/unit/test_routing_recall_fix.py` (new), `test_medical_evidence.py`.
 

@@ -153,7 +153,7 @@ def test_more_supporting_mentions_break_a_tie_between_mandatory_specialists() ->
     assert "nephrology" in ids(out) and "orthopedics" not in ids(out)
 
 
-def test_with_no_medicine_a_fifth_mandatory_or_document_specialist_may_take_the_free_place() -> None:
+def test_with_no_medicine_a_fifth_document_interpreter_may_take_the_free_place() -> None:
     d = decision(
         [
             ("general_medicine", "mandatory"),
@@ -170,7 +170,7 @@ def test_with_no_medicine_a_fifth_mandatory_or_document_specialist_may_take_the_
     assert MED not in ids(out) and len(ids(out)) == LEAN_HARD_CAP
 
 
-def test_with_no_medicine_a_fifth_optional_specialist_is_never_added_to_fill_the_place() -> None:
+def test_with_no_medicine_a_fifth_specialist_without_a_document_is_never_added_to_fill_the_place() -> None:
     d = decision(
         [
             ("general_medicine", "mandatory"),
@@ -185,6 +185,14 @@ def test_with_no_medicine_a_fifth_optional_specialist_is_never_added_to_fill_the
     )
     assert "spine_surgery" not in ids(out)
     assert ids(out)[-1] == MED and len(ids(out)) <= LEAN_HARD_CAP  # the skipped placeholder keeps its slot
+
+
+def test_with_no_medicine_a_fifth_mandatory_specialist_does_not_take_the_free_place_either() -> None:
+    names = ["general_medicine", "orthopedics", "diabetology", "nephrology", "pulmonology"]
+    out = service()._plan_lean(
+        decision([(n, "mandatory") for n in names]), has_medications=False, anchor=ANCHOR
+    )
+    assert [i for i in ids(out) if i != MED] == names[:4] and ids(out)[-1] == MED
 
 
 def test_the_plan_never_exceeds_the_hard_cap_whatever_is_relevant() -> None:

@@ -1470,8 +1470,9 @@ class OrchestrationService:
         kind, more supporting mentions first (`decision.support`), then registry order. Before this the first four in
         registry order were kept, so a signalled specialist late in the registry (diabetology, radiology, pathology)
         lost to an optional one early in it. With NO medicine on record Medication Safety has nothing to review (it is
-        only a skipped placeholder), so a fifth relevant specialist may take that place if it is mandatory or reads a
-        document type in the record (an optional one never does): the plan is still never more than five in all."""
+        only a skipped placeholder), so a fifth relevant specialist may take that place if it reads a document type
+        in the record. No other kind does, because that spends one more model call on a perspective the documents do
+        not call for. The plan is still never more than five in all."""
         med = next((s for s in self._reg.specs() if s.enabled and s.extension == "medication_review"), None)
         med_id = med.id if med is not None else None
         relevant = [s for s in decision.plan.selected if s.specialist != med_id]
@@ -1488,8 +1489,8 @@ class OrchestrationService:
             relevant, key=lambda sel: (rank(sel), -decision.support.get(sel.specialist, 0), order[id(sel)])
         )
         top = ranked[:LEAN_MAX_ROUTED]
-        if not has_medications:  # the freed place goes only to a mandatory or document-reading specialist
-            top += [sel for sel in ranked[LEAN_MAX_ROUTED:LEAN_HARD_CAP] if rank(sel) < 3]
+        if not has_medications:  # the freed place goes only to a document-reading specialist
+            top += [sel for sel in ranked[LEAN_MAX_ROUTED:LEAN_HARD_CAP] if rank(sel) == 2]
         chosen = sorted(top, key=lambda sel: order[id(sel)])  # back to registry order
         if med_id is not None and (has_medications or len(chosen) < LEAN_HARD_CAP):
             already = next((s for s in decision.plan.selected if s.specialist == med_id), None)
