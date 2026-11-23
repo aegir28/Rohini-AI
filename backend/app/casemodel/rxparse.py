@@ -28,7 +28,12 @@ _FREQ = re.compile(
     r"at night|at bedtime|every\s*\d+\s*(?:hours?|hrs?)|stat)\b",
     re.I,
 )
-_DOSE = re.compile(r"(?P<n>\d+(?:\.\d+)?)\s*(?P<u>mg|mcg|µg|ug|g|gm|ml|iu|%|units?)\b", re.I)
+# the whole strength before the unit: "650", "49/51" or "5/160/12.5" (combination), never just the last number
+_DOSE = re.compile(
+    r"(?<![\d./])(?P<n>\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)*)\s*"
+    r"(?P<u>mg(?:\s*/\s*\d*\s*ml)?|mcg|µg|ug|g|gm|ml|iu|%|units?)(?![A-Za-z])",
+    re.I,
+)
 _DUR = re.compile(
     r"(?:\bx\s*|\bfor\s+|\bduration\s*[:\-]?\s*)?(?P<n>\d{1,3})\s*(?:/\s*(?P<unit7>7|52|12)\b|"
     r"(?P<u>days?|d\b|wks?|weeks?|months?|mths?))",
@@ -149,15 +154,20 @@ def parse_line(line: str, line_no: int = 0) -> RxLine | None:
     if len(name) < 3:
         return None
     dose = _DOSE.search(body)
-    dose_text = f"{dose.group('n')} {dose.group('u').lower()}" if dose else (nm.group("num") or None)
-    dose_num = float(dose.group("n")) if dose else (float(nm.group("num")) if nm.group("num") else None)
+    dose_text = f"{re.sub(r'\s+', '', dose.group('n'))} {re.sub(r'\s+', '', dose.group('u').lower())}" if dose else (nm.group("num") or None)
+    dose_num = (None if "/" in dose.group("n") else float(dose.group("n"))) if dose else (float(nm.group("num")) if nm.group("num") else None)
     f = _FREQ.search(body)
     freq = re.sub(r"\s+", "", f.group("f")) if f and "-" in f.group("f") else (f.group("f") if f else None)
     offset = f.end() if f else 0
-    d = _DUR.search(body, offset) or _DUR.search(body)
+    d = next(
+        (
+            h
+            for h in (*_DUR.finditer(body, offset), *_DUR.finditer(body))
+            if not (dose and h.start() < dose.end() and dose.start() < h.end())  # "5/160 mg" is a strength
+        ),
+        None,
+    )
     days = days_of(int(d.group("n")), d.group("unit7"), d.group("u")) if d else None
-    if dose and d and d.start() <= dose.start() < d.end():
-        days = None  # "500 mg" is a dose, not 500 days
     food = _FOOD.search(body)
     return RxLine(
         name=name,
