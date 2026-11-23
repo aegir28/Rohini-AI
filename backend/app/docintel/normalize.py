@@ -166,7 +166,7 @@ _UNIT_BASE = r"(?:mcg|miu|uiu|µiu|µg|ug|mg|kg|ng|pg|g|ml|dl|l|iu|units?|u|meq|
 # so no unit is recorded for it (never a truncated one).
 _UNIT = rf"(?:{_UNIT_BASE}(?:\s*/\s*(?:\d+(?:\.\d+)?\s*)?{_UNIT_BASE})?|%)"
 # A strength is the whole run of numbers before the unit: "500", "500-1000" (range), "49/51" or "5/160/12.5"
-# (fixed-dose combination). Matching only the last number turned "49/51 mg" into "51 mg" (a different strength).
+# (fixed-dose combination). Matching only the last number turned "49/51 mg" into "51 mg" (another strength).
 _DOSE = re.compile(rf"(?<![\d./])(\d+(?:\.\d+)?(?:\s*[-/]\s*\d+(?:\.\d+)?)*)\s*({_UNIT})(?![A-Za-z/%])", re.I)
 _ROUTES = {
     "oral": "oral",
