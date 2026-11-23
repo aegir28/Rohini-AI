@@ -15,4 +15,8 @@
 | 11 | Instagram/X/website: claim audit against `playbooks/marketing-guardrails.md` | compliance-trust | open |
 | 12 | Independent security test | Security reviewer | open (gate `independent_security_test`) |
 
+Legal workspace (briefs and audits prepared 2026-11-23; nothing sent): [`../legal/lawyer-brief.md`](../legal/lawyer-brief.md),
+[`../legal/documents-to-send-counsel.md`](../legal/documents-to-send-counsel.md),
+[`../legal/counsel-selection.md`](../legal/counsel-selection.md), [`../legal/claims-audit.md`](../legal/claims-audit.md).
+
 Real-data switch stays off until items 2, 3, 5, 6, 7 and the doctor-validation gate are closed in writing.
