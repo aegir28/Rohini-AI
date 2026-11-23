@@ -1,7 +1,7 @@
 # Rohini AI: How to delete your account and data (DRAFT for publishing)
 
 > Google Play needs a public web address that explains how to ask for deletion. Publish the final text on any free page
-> host and give that address to Play Console. Resolve every **[TO CONFIRM]** and **[LAWYER REVIEW]** mark first.
+> host and give that address to Play Console. **Do not publish until the deletion migration has been applied and tested** (`docs/account-deletion-plan.md`). Resolve every **[TO CONFIRM]** and **[LAWYER REVIEW]** mark first.
 
 App: Rohini AI (`ai.rohini.app`).
 
@@ -27,7 +27,7 @@ App: Rohini AI (`ai.rohini.app`).
 ## If you cannot open the app
 
 Write to **ai.rohinicorp@gmail.com** from the email address of your account, with the subject "Delete my Rohini AI
-account". We will confirm your identity from that address and delete the data above. We will reply within 7 days. **[LAWYER REVIEW]**
+account". We will confirm your identity from that address and delete the data above. We aim to reply within **[TO CONFIRM: reply period, counsel to set]** days. **[LAWYER REVIEW]**
 
 ## If you only want to remove some records
 

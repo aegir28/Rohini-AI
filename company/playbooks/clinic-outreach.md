@@ -12,5 +12,5 @@
 
 Message template (draft):
 > Namaste Dr. <name>. I am building Rohini AI, a tool that gives your clinic a simple daily schedule with appointment
-> reminders, so fewer patients miss visits. It is free for 30 days and your patients' data stays in the app. May I show
+> reminders. We are testing it with fictional data for now. It is free for 30 days. May I show
 > it to you for 10 minutes this week? — <founder name>, Rohini AI

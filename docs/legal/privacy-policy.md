@@ -41,12 +41,12 @@ advertising. **[LAWYER REVIEW]**
 ## Who processes it
 
 - **A database and file-storage service (Supabase)** holds your account, your cases and your uploaded files in private
-  storage. Each person can reach only their own cases. Region: Tokyo, Japan.
+  storage. Records are not shown to other users. You choose whether to send a case to a clinic. Region: Tokyo, Japan. **[LAWYER REVIEW: wording; operator and service-provider access to be described]**
 - **A server host (Render)** runs our backend, which processes your requests. Region: Singapore.
 - **A workflow service (n8n Cloud)** coordinates the steps of an analysis. It does not hold your documents or any AI
   provider key. **[TO CONFIRM: what content passes through it and where it is retained]**
-- **An AI model provider** reads text taken from your documents to prepare the report. Before text is sent, names and
-  contact details are removed. The original uploaded PDF or photo file is not sent to the provider as a file; only
+- **An AI model provider** reads text taken from your documents to prepare the report. Before text is sent, we try to remove names and
+  contact details. This may not catch everything, so please do not type names or phone numbers into notes. The original uploaded PDF or photo file is not sent to the provider as a file; only
   extracted text segments are. **[TO CONFIRM: provider(s) in use, their retention and training terms, whether
   zero-data-retention is in force; the project records say it is not yet held]** **[LAWYER REVIEW]**
 

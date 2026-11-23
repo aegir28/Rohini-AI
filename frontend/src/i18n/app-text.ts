@@ -143,7 +143,7 @@ export const APP: Record<string, Entry> = {
     hi: "भुगतान नहीं हो पाया। दोबारा कोशिश कीजिए या भुगतान का दूसरा तरीक़ा चुनिए।",
     hinglish: "Bhugtaan nahin ho paaya. Dobara koshish kijiye ya bhugtaan ka doosra tareeka chuniye.",
   },
-  "state.loadFailed": { en: "I couldn't load this just now. Your case is safe.", hi: "अभी यह नहीं खुल पाया। आपका केस सुरक्षित है।", hinglish: "Abhi yeh nahin khul paaya. Aapka case surakshit hai." },
+  "state.loadFailed": { en: "I couldn't load this just now. Your case is saved.", hi: "अभी यह नहीं खुल पाया। आपका केस सहेजा हुआ है।", hinglish: "Abhi yeh nahin khul paaya. Aapka case saheja hua hai." },
 
   // ── Review in progress (the constellation) ──
   "wait.title": { en: "Your summary is taking shape", hi: "आपका सार तैयार हो रहा है", hinglish: "Aapka saar taiyaar ho raha hai" },

@@ -6,7 +6,7 @@ export const ROLE: Record<string, Entry> = {
   "role.title": { en: "How will you use Rohini AI?", hi: "आप Rohini AI का उपयोग कैसे करेंगे?", hinglish: "Aap Rohini AI ka use kaise karenge?" },
   "role.intro": { en: "You can change this any time.", hi: "आप इसे कभी भी बदल सकते हैं।", hinglish: "Aap ise kabhi bhi badal sakte hain." },
   "role.patient": { en: "I am a patient or looking after family", hi: "मैं मरीज़ हूँ या परिवार की देखभाल करता/करती हूँ", hinglish: "Main patient hoon ya family ki dekhbhaal karta/karti hoon" },
-  "role.patientHint": { en: "Understand reports, get a second opinion, find care near me.", hi: "रिपोर्ट समझें, दूसरी राय लें, पास की देखभाल खोजें।", hinglish: "Reports samjhein, second opinion lein, paas ki care dhoondhein." },
+  "role.patientHint": { en: "Understand reports, prepare for a second opinion, find care near me.", hi: "रिपोर्ट समझें, दूसरी राय की तैयारी करें, पास की देखभाल खोजें।", hinglish: "Reports samjhein, second opinion ki taiyari karein, paas ki care dhoondhein." },
   "role.partner": { en: "I am a doctor, clinic or hospital", hi: "मैं डॉक्टर, क्लीनिक या अस्पताल हूँ", hinglish: "Main doctor, clinic ya hospital hoon" },
   "role.partnerHint": { en: "Get patients' cases before they arrive and manage appointment requests.", hi: "मरीज़ों के आने से पहले उनके केस पाएँ और अपॉइंटमेंट अनुरोध संभालें।", hinglish: "Patients ke aane se pehle unke case paayein aur appointment requests sambhalein." },
   "role.switchTo.patient": { en: "Use as a patient", hi: "मरीज़ की तरह उपयोग करें", hinglish: "Patient ki tarah use karein" },

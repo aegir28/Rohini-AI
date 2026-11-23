@@ -96,7 +96,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
       {
         heading: "Validation status",
         paragraphs: [
-          "This service has not been clinically validated and is not approved as a medical device. Use it to prepare for a visit to a doctor, never in place of one.",
+          "This service has not been clinically validated. Rohini AI is a preparation tool, not a medical service. Use it to prepare for a visit to a doctor, never in place of one.",
         ],
       },
     ],
@@ -115,8 +115,8 @@ export const PUBLIC_PAGES: InfoPage[] = [
       {
         heading: "What the software does",
         paragraphs: [
-          "Documents are kept in private storage, and each person can only reach their own cases.",
-          "Text sent to an AI provider has names and contact details removed first.",
+          "Documents are kept in private storage and are not shown to other users. You choose whether to send a case to a clinic. Our service providers process your data as described in the Privacy Policy.",
+          "We try to remove names and contact details before text is sent to an AI provider. This may not catch everything, so please do not type names or phone numbers into notes.",
           "Logs hold codes and counts, not medical content.",
           "You can delete a case. Deleting removes the files and the case records. Backups age out on the provider's schedule.",
         ],
@@ -152,7 +152,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
                 "If an analysis does not finish, the report for it is returned automatically. Reports are not money and cannot be withdrawn.",
               ]
             : [
-                "Each account starts with 1 free report. One report pays for one analysis of a case. More reports can be bought as one-time plans, paid through Razorpay in rupees or dollars. The price is shown before you pay.",
+                "Each account starts with 1 free report. One report pays for one analysis of a case. More reports can be bought as one-time plans, paid through Razorpay in rupees. The price is shown before you pay.",
                 "If an analysis does not finish, the report for it is returned automatically. Reports are not money and cannot be withdrawn.",
                 "Taxes and invoicing details will be shown here once the business owner has confirmed them.",
               ]),
