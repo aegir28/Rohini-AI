@@ -39,3 +39,6 @@ Updated by chief-of-staff. Tick when done and note the date.
 17. [ ] **Answer these so the model is real:** which AI provider is live (Luna or Gemini)? Is the ₹1,999 clinic plan GST-inclusive? Entity form, GST registration, TAN? Cash balance and monthly budget (for runway)? Doctor-reviewer fee per review? Which Google Play fee tier does your Play Console show?
 18. [ ] **Product decision:** must "all 51 specialists on every case" stay the promise, or can the routed plan (about 60 to 75% cheaper) be the default? Stronger models on all 51 would lose money at ₹99.
 19. [ ] **Approve a measurement run** (about 40 synthetic cases, with a ₹ ceiling) once a provider key and the data-retention evidence exist.
+
+## Added 2026-11-23: outreach batch 1 blocked on contacts
+20. [ ] **Call or visit clinics 1, 2, 3 and 13 first** (solo clinics, highest scores; numbers are on their Google Maps listing). Say who you are, ask for a business email and 15 minutes, and write down the email with the date. Then tell me and I send the intro email the same day. Full list and recommended action per clinic: `company/outreach-batch-1.md`. Possible duplicates: rows 5/6 and 11/18; row 12 is hospital-affiliated, approach the hospital.
