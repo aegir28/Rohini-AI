@@ -16,9 +16,9 @@ from harness.runner import load_cases, run_all, run_case  # noqa: E402
 pytestmark = pytest.mark.anyio
 
 
-def test_the_benchmark_has_twenty_synthetic_cases_with_expected_outcomes() -> None:
+def test_the_benchmark_has_twenty_four_synthetic_cases_with_expected_outcomes() -> None:
     cases = load_cases()
-    assert len(cases) == 20 and len({c.id for c in cases}) == 20
+    assert len(cases) == 24 and len({c.id for c in cases}) == 24
     assert all(c.synthetic is True for c in cases)
     assert all(c.expect.routing_required for c in cases)  # every case states which perspectives are needed
     assert sum(1 for c in cases if c.expect.timeline) >= 15
