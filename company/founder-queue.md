@@ -23,3 +23,9 @@ Updated by chief-of-staff. Tick when done and note the date.
 8. [ ] **Security hygiene.** Google Account alert (2026-11-23): Claude was granted Gmail, Calendar and Drive access on
    `ai.rohinicorp@gmail.com`. If that was you, nothing to do. Turn on 2-step verification for this mailbox if it is not on.
 9. [ ] **Decide** whether the X handle should change to match Instagram `ai.rohinicorp`.
+
+## Added 2026-11-23 from the legal workspace (`company/legal/`)
+10. [ ] **Send counsel the brief** (`legal/lawyer-brief.md`, 49 questions; attachments in `legal/documents-to-send-counsel.md`).
+11. [ ] **Paste the live X and Instagram bio text** so the claims audit can be completed (a safe bio is drafted in `legal/claims-audit.md`).
+12. [ ] **Decide** whether engineering may fix the app wording flagged in `legal/claims-audit.md` (e.g. "51 specialist doctors review your case", "AI Interim Doctor", Play listing inviting real records). Code is green on a branch; merging stays red.
+13. [ ] **Confirm facts only you know:** which AI provider is live (render.yaml says OpenAI, docs say Gemini), entity form (sole proprietorship?), registered address (privacy page says Bengaluru; Udyam is Madhya Pradesh), trademark search for "Rohini AI".
