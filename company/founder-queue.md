@@ -29,3 +29,8 @@ Updated by chief-of-staff. Tick when done and note the date.
 11. [ ] **Paste the live X and Instagram bio text** so the claims audit can be completed (a safe bio is drafted in `legal/claims-audit.md`).
 12. [ ] **Decide** whether engineering may fix the app wording flagged in `legal/claims-audit.md` (e.g. "51 specialist doctors review your case", "AI Interim Doctor", Play listing inviting real records). Code is green on a branch; merging stays red.
 13. [ ] **Confirm facts only you know:** which AI provider is live (render.yaml says OpenAI, docs say Gemini), entity form (sole proprietorship?), registered address (privacy page says Bengaluru; Udyam is Madhya Pradesh), trademark search for "Rohini AI".
+
+## Added 2026-11-23 from the content bot (`company/content/`)
+14. [ ] **Content decisions** (full list at the end of the content bot report; key ones): show the company email and name Indore publicly? Comfortable posting that we audited our own wording? Which HOLD-FACT posts are true on the day (doctor-review process, clinic conversations)? One or both "what we will not do" posts? Is "message us" an acceptable clinic call to action?
+15. [ ] **QR sign:** do not print or place any sign yet. The app's QR points to the Play listing, and a waiting-room sign would invite real patients while real data is barred.
+16. [ ] **Posts must not show** the old "Interim Doctor" label or "51 specialist doctors" text: use a build from branch `claude/claims-wording-fix` or a drawn mock.
