@@ -51,8 +51,8 @@ Fictional patient: age 61, sex F. Their own words: "A scan found a lump and the 
 - The plan in your records is review with the lung team once the result is available.
 
 ### 7. Specialist reviews
-- 4 reviews were asked and 4 completed. 0 raised a material concern, 4 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.
-- 4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.
+- 5 reviews were asked and 5 completed. 0 raised a material concern, 5 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.
+- 5 of 51 specialist reviews finished. The other 46 did not finish, so they are not counted as reviews.
 
 ### 8. Priorities
 - Your results from the last twelve months are not in your records.

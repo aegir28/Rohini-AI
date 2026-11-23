@@ -92,7 +92,7 @@ Fictional patient: age 37, sex F. Their own words: "My thyroid test is high and 
 - Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.
 - From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.
 - 4 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.
-- The Endocrinology perspective was unsure: It is not clear how current these records are.
+- The Cardiology perspective was unsure: It is not clear how current these records are.
 - A detail in your records is uncertain: worded as suspected or possible, not as established.
 - 8 details read from your documents could not be matched word for word to the page, so they were left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.
 - This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.

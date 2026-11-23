@@ -10,6 +10,8 @@
 # Built-in signals (no lexicon; they come from the structure of the case): `always`, `medications_present`,
 # `polypharmacy` (5 or more medicines), `imaging_present`, `pathology_present`,
 # `pediatric_age` (17 or under), `older_adult` (65 or over).
+# A signal may list its own `fields:` (a subset of the list above); then only those parts of the case are read. Used by
+# `gi_surgery_proposed` so a PAST operation in the surgery history does not read as a proposed one.
 # A lexicon signal is true when any term appears (whole-word, case-insensitive) in the searched parts of the case.
 # A trigger may also require several signals at once (`all_of`), which is how a sub-specialty is kept to the
 # cases that justify it.
@@ -18,7 +20,7 @@ review_status: starter_unreviewed
 fields: [chief_concern, symptoms, diagnoses, history, procedures, surgeries, treatment_history, recommendations, proposed, investigations]
 signals:
   cardiac:
-    terms: [chest pain, chest tightness, troponin, ecg, st-segment, angiography, coronary, artery narrowing, myocardial, angina, heart attack, cardiac, cardiology, lad artery, palpitations, heart failure, ejection fraction, echocardiogram, hypertension, high blood pressure, cardiomyopathy, valve, aortic stenosis]
+    terms: [chest pain, chest tightness, troponin, ecg, st-segment, angiography, coronary, artery narrowing, myocardial, angina, heart attack, cardiac, cardiology, lad artery, palpitations, heart failure, ejection fraction, echocardiogram, hypertension, high blood pressure, cardiomyopathy, valve, aortic stenosis, heart racing, racing heart, heart races, fast heartbeat, rapid heartbeat, pounding heart, heart pounding, skipped beats]
   cardiac_procedure_proposed:
     terms: [angioplasty, pci, stent, stenting, percutaneous coronary, bypass surgery, cabg]
   arrhythmia:
@@ -26,7 +28,7 @@ signals:
   cardiac_surgery_proposed:
     terms: [cabg, bypass surgery, valve replacement, valve repair, open heart surgery, cardiac surgery, aortic aneurysm repair, mitral valve surgery, tavr, aortic valve replacement]
   neurological:
-    terms: [headache, headaches, migraine, seizure, stroke, mri brain, brain mri, neurology, neurological, numbness, tingling, aura, intracranial, lesion in the brain, tremor, dizziness, vertigo, memory loss, parkinson, parkinsons, epilepsy, multiple sclerosis, neuropathy, weakness in the arm, facial droop]
+    terms: [headache, headaches, migraine, seizure, stroke, mri brain, brain mri, neurology, neurological, numbness, tingling, aura, intracranial, lesion in the brain, resting tremor, essential tremor, intention tremor, dizziness, vertigo, memory loss, parkinson, parkinsons, epilepsy, multiple sclerosis, neuropathy, weakness in the arm, facial droop]
   neurosurgical:
     terms: [brain tumour, brain tumor, craniotomy, hydrocephalus, subdural, aneurysm clipping, ventriculoperitoneal shunt, neurosurgery, neurosurgical, intracranial haemorrhage, intracranial hemorrhage, glioma, meningioma, pituitary tumour, pituitary tumor, spinal cord compression, brain surgery]
   neuro_imaging:
@@ -52,6 +54,7 @@ signals:
   hepatic:
     terms: [liver, hepatitis, cirrhosis, fatty liver, nafld, hepatic, liver enzymes, bilirubin, jaundice, ascites, varices, hepatomegaly, transaminases, alt raised, ast raised, liver function, hepatocellular, gallstones, bile duct]
   gi_surgery_proposed:
+    fields: [chief_concern, recommendations, proposed]
     terms: [appendectomy, appendicectomy, cholecystectomy, gallbladder removal, hernia repair, colectomy, bowel resection, fundoplication, gastrectomy, bariatric surgery, haemorrhoidectomy, hemorrhoidectomy, laparoscopic surgery, laparotomy, stoma, gastric bypass]
   endocrine:
     terms: [thyroid, hypothyroidism, hyperthyroidism, tsh, adrenal, cushing, pituitary, parathyroid, osteoporosis, testosterone, cortisol, pcos, growth hormone, prolactin, hormone, goitre, goiter, calcium raised, vitamin d deficiency, menopause hormone]

@@ -45,7 +45,7 @@ Fictional patient: age 72, sex M. Their own words: "I came home from hospital wi
 - The record documents: Heart failure.
 
 ### 3. Medicines
-- Sacubitril valsartan 51 mg twice daily.
+- Sacubitril valsartan 49/51 mg twice daily.
 - Bisoprolol 5 mg once daily.
 - Spironolactone 25 mg once daily.
 - Furosemide.
@@ -85,10 +85,10 @@ Fictional patient: age 72, sex M. Their own words: "I came home from hospital wi
 
 ### 9. Questions for your doctor (current doctor)
 - I still have swollen; I also have breathlessness lying flat. My potassium is marked high (5.4 mmol/L). Could you explain what this means and whether it could explain how I feel?
-- I am taking Sacubitril valsartan 51 mg twice daily, Bisoprolol 5 mg once daily, Spironolactone 25 mg once daily and Furosemide. My conditions include heart failure. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, tell me which recent results (blood pressure) support continuing them, and explain how we will know they are working for my heart failure and not only easing my symptoms?
+- I am taking Sacubitril valsartan 49/51 mg twice daily, Bisoprolol 5 mg once daily, Spironolactone 25 mg once daily and Furosemide. My conditions include heart failure. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, tell me which recent results (blood pressure) support continuing them, and explain how we will know they are working for my heart failure and not only easing my symptoms?
 
 ### 10. Questions for a second-opinion doctor (second opinion doctor)
-- Presenting problem: heart failure. Recorded symptoms: breathlessness lying flat and ankle swelling. Result marked high: Potassium 5.4 mmol/L. Medicines identified in the records: Sacubitril valsartan 51 mg twice daily, Bisoprolol 5 mg once daily, Spironolactone 25 mg once daily and Furosemide.
+- Presenting problem: heart failure. Recorded symptoms: breathlessness lying flat and ankle swelling. Result marked high: Potassium 5.4 mmol/L. Medicines identified in the records: Sacubitril valsartan 49/51 mg twice daily, Bisoprolol 5 mg once daily, Spironolactone 25 mg once daily and Furosemide.
 - My records show a potassium of 5.4 mmol/L, marked high. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?
 - Different reviews of my records differ: what the record says: Echocardiogram reported. Impression: ejection fraction 35 percent on 18 October 2026. How would you weigh this for me?
 - I could not find results from the last twelve months and blood pressure in my records. Which of these would you need to see to give a reliable second opinion?

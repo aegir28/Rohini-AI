@@ -254,6 +254,10 @@ LEAN_MAX_ROUTED = (
 )
 LEAN_MIN_ROUTED = 3  # routed mode aims for at least this many when the case's signals point to that many
 LEAN_HARD_CAP = 5  # routed mode never plans more than this, Medication Safety included
+# Signals that come from the KIND of document in the record, not from words in it. A specialist whose trigger fires on
+# one of these (the interpreter of a scan or a pathology report that is actually in the record) is ranked ahead of
+# the other optional and mandatory specialists when routed mode has to drop some.
+EVIDENCE_MODALITY_SIGNALS = frozenset({"imaging_present", "pathology_present"})
 NO_SIGNAL_CODE = "no_relevant_signal"
 SingleFn = Callable[[RunRecord, StageDef], Awaitable[Outcome]]
 PlanFn = Callable[[RunRecord, StageDef], Awaitable[list[FanoutItem]]]
@@ -1405,7 +1409,13 @@ class OrchestrationService:
         decision = await router.route(RouterInput(case=ctx.case))
         mode = get_settings().sevoai_specialist_plan
         if mode == "routed" or (mode == "policy" and self._policy.specialists.plan == "routed"):
-            decision = self._plan_lean(decision, has_medications=bool(ctx.case.medications))
+            anchor, evidence_bound = self._rank_groups(ctx.case)
+            decision = self._plan_lean(
+                decision,
+                has_medications=bool(ctx.case.medications),
+                anchor=anchor,
+                evidence_bound=evidence_bound,
+            )
         else:  # `all_enabled`, or `policy` with the registry policy saying so
             decision = self._plan_all_enabled(decision)
         if not decision.plan.selected:
@@ -1421,16 +1431,68 @@ class OrchestrationService:
         )
         return "ok", None, {"selected": len(decision.plan.selected)}, {}
 
-    def _plan_lean(self, decision: RoutingDecision, *, has_medications: bool = True) -> RoutingDecision:
+    def _rank_groups(self, case: CaseV1) -> tuple[frozenset[str], frozenset[str]]:
+        """(anchor, evidence_bound) for routed ranking, read from the registry triggers that fired on this case.
+        anchor: specialists selected by the `always` signal (the broad baseline view). evidence_bound: specialists
+        selected by a document-modality signal (`EVIDENCE_MODALITY_SIGNALS`), for example the one that reads the
+        scan or the pathology report the person uploaded. No specialist is named in code."""
+        signals = self._extractor.extract(case)
+        anchor: set[str] = set()
+        bound: set[str] = set()
+        for spec in self._reg.specs():
+            if not spec.enabled:
+                continue
+            for trigger in spec.triggers:
+                if not signals.has(trigger.signal) or not all(signals.has(x) for x in trigger.all_of):
+                    continue
+                if trigger.signal == "always":
+                    anchor.add(spec.id)
+                elif trigger.signal in EVIDENCE_MODALITY_SIGNALS:
+                    bound.add(spec.id)
+        return frozenset(anchor), frozenset(bound)
+
+    def _plan_lean(
+        self,
+        decision: RoutingDecision,
+        *,
+        has_medications: bool = True,
+        anchor: frozenset[str] = frozenset(),
+        evidence_bound: frozenset[str] = frozenset(),
+    ) -> RoutingDecision:
         """Routed mode: the specialists the case's signals point to (3 to 4, best-supported first), plus Medication
         Safety, never more than five in all. Fewer than three signals means fewer than three specialists: nobody is
         added just to fill the number. Medication Safety with no medicine on record carries the no-signal reason, so it
-        is skipped before its model call."""
+        is skipped before its model call.
+
+        When more specialists are relevant than fit, they are kept in this order: the anchor (broad baseline), the
+        mandatory ones, those that read a document type actually in the record (`evidence_bound`: the scan or
+        pathology report is there, so its interpreter outranks other optional perspectives), then the rest. Within a
+        kind, more supporting mentions first (`decision.support`), then registry order. Before this the first four in
+        registry order were kept, so a signalled specialist late in the registry (diabetology, radiology, pathology)
+        lost to an optional one early in it. With NO medicine on record Medication Safety has nothing to review (it is
+        only a skipped placeholder), so a fifth relevant specialist may take that place if it reads a document type
+        in the record. No other kind does, because that spends one more model call on a perspective the documents do
+        not call for. The plan is still never more than five in all."""
         med = next((s for s in self._reg.specs() if s.enabled and s.extension == "medication_review"), None)
         med_id = med.id if med is not None else None
         relevant = [s for s in decision.plan.selected if s.specialist != med_id]
-        chosen = list(relevant[:LEAN_MAX_ROUTED])
-        if med_id is not None:
+
+        def rank(sel: RoutingSelection) -> int:
+            if sel.specialist in anchor:
+                return 0
+            if sel.priority == "mandatory":
+                return 1
+            return 2 if sel.specialist in evidence_bound else 3
+
+        order = {id(sel): i for i, sel in enumerate(relevant)}
+        ranked = sorted(
+            relevant, key=lambda sel: (rank(sel), -decision.support.get(sel.specialist, 0), order[id(sel)])
+        )
+        top = ranked[:LEAN_MAX_ROUTED]
+        if not has_medications:  # the freed place goes only to a document-reading specialist
+            top += [sel for sel in ranked[LEAN_MAX_ROUTED:LEAN_HARD_CAP] if rank(sel) == 2]
+        chosen = sorted(top, key=lambda sel: order[id(sel)])  # back to registry order
+        if med_id is not None and (has_medications or len(chosen) < LEAN_HARD_CAP):
             already = next((s for s in decision.plan.selected if s.specialist == med_id), None)
             chosen.append(
                 already
@@ -1448,7 +1510,11 @@ class OrchestrationService:
                 "not_selected": [n for n in decision.plan.not_selected if n.name not in kept],
             }
         )
-        return RoutingDecision(plan=plan, trace=[*decision.trace, f"plan routed: {len(chosen)} specialists"])
+        return RoutingDecision(
+            plan=plan,
+            trace=[*decision.trace, f"plan routed: {len(chosen)} specialists"],
+            support=decision.support,
+        )
 
     def _plan_all_enabled(self, decision: RoutingDecision) -> RoutingDecision:
         """Every enabled specialist that meets the minimum capability gets its own work item, in registry order.
