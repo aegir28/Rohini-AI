@@ -1,6 +1,6 @@
 # Rohini AI: captions for posts 13-23 (every platform)
 
-Replace `{LINK}` with your app / sign-up link before posting. `@therohiniai` is your handle.
+Replace `{LINK}` with your app / sign-up link before posting. `@ai.rohinicorp` is your handle.
 Every caption ends with **Not a replacement for a doctor.** The examples in the videos are fictional.
 Post Mon / Wed / Fri, 7-9 pm IST. After posting, pin a comment on each video (text given under each post).
 

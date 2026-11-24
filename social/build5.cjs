@@ -5,7 +5,7 @@ const { S, FR, icon, ico, IC } = B4;
 const OUT = path.join(__dirname, 'out5'); fs.mkdirSync(OUT, { recursive: true });
 const BRAND = '/home/user/sevoai/design/brand';
 const LOGO = 'data:image/svg+xml;base64,' + fs.readFileSync(`${BRAND}/rohini-logo-dark.svg`).toString('base64');
-const FPS = 30, VO0 = 0.3, TAIL = 0.8, HANDLE = '@therohiniai', SC = 1.2;
+const FPS = 30, VO0 = 0.3, TAIL = 0.8, HANDLE = '@ai.rohinicorp', SC = 1.2;
 const r2 = x => Math.round(x * 100) / 100, K = o => `data-k='${JSON.stringify(o)}'`;
 
 // ---------- fonts (embedded as data URIs from @fontsource) ----------

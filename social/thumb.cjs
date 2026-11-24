@@ -19,7 +19,7 @@ const html = `<!doctype html><html><head><meta charset=utf-8><style>${fontCss(ki
  ${chip(FR.person('Papa', '#F2B84B'), 36, 760, -8)}${chip(FR.person('Maa', '#ff8fa3'), 700, 700, 7)}${chip(FR.person('Didi', '#B79CFF'), 740, 1130, -6)}${chip(FR.person('You', '#2EC4B6'), 30, 1200, 6)}
 </div>
 <div class=hl style="top:1430px;font-size:210px;color:#F2A58E">You?</div>
-<div class=hl style="top:1760px;font-size:38px;font-weight:600;letter-spacing:.02em;color:rgba(244,247,246,.8)">@therohiniai</div>
+<div class=hl style="top:1760px;font-size:38px;font-weight:600;letter-spacing:.02em;color:rgba(244,247,246,.8)">@ai.rohinicorp</div>
 <div class=vig></div></body></html>`;
 (async () => {
   const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 })).newPage();

@@ -5,7 +5,7 @@ Specs: 1080×1920, 25 fps, about 22-27 sec, H.264. Burned-in on-screen text is t
 Voiceover is optional: record the lines below over the video, or use a soft royalty-free track (keep it quiet; set captions on).
 Post Mon / Wed / Fri, 7-9 pm IST. Pin the waitlist link comment on every video. Reply to comments within a day.
 
-Style: dark teal `#0B1A19`, amber `#F2B84B`, teal `#2EC4B6`, Inter. Same network-dot motif as the logo. Each video: hook → build → end card ("Join the waitlist · Link in bio · @therohiniai").
+Style: dark teal `#0B1A19`, amber `#F2B84B`, teal `#2EC4B6`, Inter. Same network-dot motif as the logo. Each video: hook → build → end card ("Join the waitlist · Link in bio · @ai.rohinicorp").
 
 **Before posting, check these 4 things**
 1. Post 7 needs your own face-to-camera clip (overlays provided).

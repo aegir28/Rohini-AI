@@ -13,7 +13,7 @@ function logoIcon(size, { anim = false, mono = false, delay = 0 } = {}) {
   return `<svg viewBox="110 110 580 580" width=${size} height=${size}>${LN.map((l, i) => `<line x1=${l[0]} y1=${l[1]} x2=${l[2]} y2=${l[3]} stroke="#F7FAF9" stroke-width=22 stroke-linecap=round pathLength=1 ${anim ? `style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw1 .5s ${delay + .3 + i * .12}s ease-out both"` : ''}/>`).join('')}${ND.map((n, i) => `<circle cx=${n[0]} cy=${n[1]} r=46 fill="${am}" ${anim ? `style="transform-box:fill-box;transform-origin:center;animation:pop .5s ${delay + i * .12}s cubic-bezier(.2,.9,.3,1.3) both"` : ''}/>`).join('')}</svg>`;
 }
 const WAITLIST = process.env.WAITLIST || '';
-const HANDLE = '@therohiniai';
+const HANDLE = '@ai.rohinicorp';
 const FPS = 30;
 
 // ---------- text helpers ----------

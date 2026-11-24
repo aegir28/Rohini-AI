@@ -6,7 +6,7 @@ const OUT = path.join(__dirname, 'out4'); fs.mkdirSync(OUT, { recursive: true })
 const BRAND = '/home/user/sevoai/design/brand';
 const b64 = f => fs.readFileSync(f).toString('base64');
 const LOGO = 'data:image/svg+xml;base64,' + b64(`${BRAND}/rohini-logo-dark.svg`);
-const FPS = 30, INTRO = 1.9, TAIL = 1.0, HANDLE = '@therohiniai';
+const FPS = 30, INTRO = 1.9, TAIL = 1.0, HANDLE = '@ai.rohinicorp';
 
 // ---------- constellation icon ----------
 const LN = [[250, 184, 525, 184], [199, 240, 199, 436], [240, 225, 392, 370], [545, 235, 466, 360], [470, 452, 565, 570]], ND = [[200, 185], [576, 185], [435, 408], [200, 495], [602, 616]];

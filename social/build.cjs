@@ -7,7 +7,7 @@ const BRAND = '/home/user/sevoai/design/brand';
 const uri = f => 'data:image/svg+xml;base64,' + fs.readFileSync(`${BRAND}/${f}`).toString('base64');
 const LOGO = uri('rohini-logo-dark.svg'), MARK = uri('rohini-mark-dark.svg');
 const WAITLIST = process.env.WAITLIST || 'XXX';
-const HANDLE = '@therohiniai';
+const HANDLE = '@ai.rohinicorp';
 
 // ---------- helpers ----------
 const fmt = s => s.replace(/\*(.+?)\*/g, '<span class=a>$1</span>').replace(/~(.+?)~/g, '<span class=t>$1</span>').replace(/\n/g, '<br>');
