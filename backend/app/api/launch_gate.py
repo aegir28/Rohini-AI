@@ -2,7 +2,7 @@
 
 Two switches, both read from settings on every call, so a restart with a new environment is enough:
 
-* ADVISORAI_NEW_CASES_ENABLED (default on): off answers 503 NEW_CASES_PAUSED. Reading stays open.
+* ADVISORAI_NEW_CASES_ENABLED (default on): off answers 423 (paused). Reading stays open.
 * ADVISORAI_INVITE_ONLY (default off): on lets only the allowlisted user ids or emails through (403).
 
 The friendly texts carry no personal data. Nothing here logs an id or an email.
@@ -24,7 +24,7 @@ NOT_INVITED_MESSAGE = "This test version is invite-only for now. Please check ba
 def check_new_work_allowed(settings: Settings, user: CurrentUser) -> None:
     if not settings.new_cases_enabled:
         raise AppError(
-            ErrorCode.NEW_CASES_PAUSED, PAUSED_MESSAGE, status_code=503, headers={"Retry-After": "3600"}
+            ErrorCode.NEW_CASES_PAUSED, PAUSED_MESSAGE, status_code=423, headers={"Retry-After": "3600"}
         )
     if settings.invite_only:
         email = (user.email or "").strip().lower()

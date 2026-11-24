@@ -74,7 +74,7 @@ def test_kill_switch_pauses_new_work_with_a_friendly_message(
     paused: TestClient, keys: KeyPair, method: str, path: str
 ) -> None:
     response = getattr(paused, method)(path, headers=headers(keys), json={})
-    assert response.status_code == 503
+    assert response.status_code == 423
     error = response.json()["error"]
     assert error["code"] == "NEW_CASES_PAUSED"
     assert "temporarily paused" in error["message"]
