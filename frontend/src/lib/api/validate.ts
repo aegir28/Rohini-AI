@@ -4,7 +4,14 @@ import { CreatedShareLinkSchema, ShareLinkFeedbackSchema, ShareLinkSummarySchema
 import { CodeCheckedSchema, CodeRedeemedSchema, NearbyPartnerSchema } from "@/domain/partners";
 import { AdminApplicationSchema, AdminPartnerSchema } from "@/domain/admin-partners";
 import { AppointmentSchema, ClinicAppointmentSchema, ClinicApplicationSchema, ClinicScheduleSchema, OpenDaySchema } from "@/domain/appointments";
-import { ClinicLookupSchema, ClinicStatsSchema, ClinicSummarySchema, InboxItemSchema } from "@/domain/clinic";
+import {
+  ClinicBillingSchema,
+  ClinicLookupSchema,
+  ClinicStatsSchema,
+  ClinicSummarySchema,
+  InboxItemSchema,
+  SubscriptionStatusSchema,
+} from "@/domain/clinic";
 import {
   AnalysisRunSchema,
   CaseOverviewSchema,
@@ -133,6 +140,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   getMyClinics: z.array(ClinicSummarySchema),
   lookupClinic: ClinicLookupSchema,
   getClinicStats: ClinicStatsSchema,
+  getClinicBilling: ClinicBillingSchema,
+  confirmClinicPlaySubscription: SubscriptionStatusSchema,
   getClinicInbox: z.array(InboxItemSchema),
   openClinicInboxCase: SharedCaseSchema,
   requestAppointment: z.string().min(1),

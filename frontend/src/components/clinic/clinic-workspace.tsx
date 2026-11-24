@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ApplyClinic } from "@/components/appointments/apply-clinic";
 import { ClinicAppointments } from "@/components/appointments/clinic-appointments";
 import { ClinicToday } from "@/components/appointments/clinic-today";
+import { ClinicBillingCard } from "@/components/clinic/clinic-billing";
 import { ClinicScheduleCard } from "@/components/clinic/clinic-schedule";
 import { ClinicQr, printClinicSign } from "@/components/clinic/clinic-qr";
 import { EmptyState, LoadingState } from "@/components/medical/states";
@@ -35,7 +36,10 @@ function StatusLine({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
   let text: string;
   let tone = "bg-secondary text-secondary-foreground";
   if (clinic.subscriptionStatus === "active") text = tcl("clinic.active", {}, lang);
-  else if (clinic.subscriptionStatus === "cancelled") {
+  else if (clinic.subscriptionStatus === "past_due") {
+    text = tcl("clinic.pastDue", {}, lang);
+    tone = "bg-destructive/10 text-destructive";
+  } else if (clinic.subscriptionStatus === "cancelled") {
     text = tcl("clinic.cancelled", {}, lang);
     tone = "bg-destructive/10 text-destructive";
   } else if (clinic.accepting) text = tcl("clinic.trial", { n: clinic.trialDaysLeft ?? 0 }, lang);
@@ -198,6 +202,7 @@ export function ClinicWorkspace() {
             <h2 className="font-heading text-2xl text-ink">{clinic.label}</h2>
             <StatusLine clinic={clinic} lang={lang} />
           </div>
+          <ClinicBillingCard partnerId={clinic.id} />
           <ClinicToday partnerId={clinic.id} requestsId={`requests-${clinic.id}`} />
           <ClinicAppointments partnerId={clinic.id} anchorId={`requests-${clinic.id}`} />
           <ClinicScheduleCard partnerId={clinic.id} />

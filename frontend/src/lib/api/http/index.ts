@@ -54,7 +54,7 @@ import {
 import { decodeCodeChecked, decodeCodeRedeemed, decodeNearbyPartner } from "./partners";
 import { AdminDecidedWireSchema, decodeAdminApplications, decodeAdminPartners } from "./admin-partners";
 import { CreatedWireSchema, decodeAppointments, decodeApplication, decodeClinicAppointments, decodeOpenSlots, decodeSchedule } from "./appointments";
-import { decodeClinicList, decodeClinicLookup, decodeClinicStats, decodeInbox } from "./clinic";
+import { decodeClinicBilling, decodeClinicList, decodeClinicLookup, decodeClinicStats, decodeInbox, PlayConfirmedWireSchema } from "./clinic";
 import { t } from "@/i18n";
 
 export { ApiError, ApiNotAvailableError, createHttpClient } from "./client";
@@ -141,6 +141,8 @@ export const ADVISOR_API_METHODS = [
   "lookupClinic",
   "sendCaseToClinic",
   "getClinicStats",
+  "getClinicBilling",
+  "confirmClinicPlaySubscription",
   "getClinicInbox",
   "openClinicInboxCase",
   "requestAppointment",
@@ -491,6 +493,15 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async getClinicStats(partnerId) {
       return decodeClinicStats(await client.request("GET", `/clinic/${enc(partnerId)}/stats`));
+    },
+    async getClinicBilling(partnerId) {
+      return decodeClinicBilling(await client.request("GET", `/clinic/${enc(partnerId)}/billing`));
+    },
+    async confirmClinicPlaySubscription(partnerId, productId, token) {
+      const wire = await client.request("POST", `/clinic/${enc(partnerId)}/billing/play/confirm`, {
+        body: { product_id: productId, purchase_token: token },
+      });
+      return PlayConfirmedWireSchema.parse(wire).subscription_status;
     },
     async getClinicInbox(partnerId) {
       return decodeInbox(await client.request("GET", `/clinic/${enc(partnerId)}/inbox`));

@@ -45,7 +45,7 @@ export const AdminPartnerListWireSchema = z.strictObject({
       created_at: z.string().min(1),
       redemptions: z.number().int().min(0),
       subscription_tier: z.enum(["solo_doctor", "clinic", "hospital"]).optional(),
-      subscription_status: z.enum(["trial", "active", "cancelled"]),
+      subscription_status: z.enum(["trial", "active", "past_due", "cancelled"]),
       monthly_price_inr: z.number().int().min(0).optional(),
       trial_ends_at: z.string().optional(),
       featured: z.boolean(),
