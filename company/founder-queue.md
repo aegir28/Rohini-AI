@@ -46,3 +46,8 @@ Updated by chief-of-staff. Tick when done and note the date.
 ## Added 2026-11-23 from the router fix (branch `claude/router-recall-fix`, not merged)
 21. [ ] **Review the router branch** (merge stays yours). Decide on its cost side effect: scripted cost baseline up about 25% (11 to 13 calls) because radiology now takes a fifth slot. Cheaper options are in `company/engineering-notes.md` section 2.
 22. [ ] **Doctor review queue:** the new/changed routing word lists are `starter_unreviewed`: added cardiac wording ("heart racing", "fast heartbeat"...), removed bare "tremor" from neurology, `gi_surgery_proposed` reads only three fields, the cap ranking rule, and cardiology required in `hyperthyroid_palpitations`. Doctors should review these before any real use.
+
+## Added 2026-11-24 from the reminder-channel bot (branch `claude/reminder-channel`, not merged)
+23. [ ] **Decide whether SMS reminders are wanted at all.** Push stays the default. SMS needs DLT registration (one-off about INR 5,900 incl. GST, unverified), a sender id and approved templates; per message about INR 0.12-0.35, so about INR 24-70 a month for 200 reminders per clinic (estimates). WhatsApp is out of scope per founder. Details: `company/engineering/reminder-channel.md` on that branch.
+24. [ ] **Before registering a template:** decide the STOP wording. A header-only DLT sender often cannot receive replies, so the text may need to point to in-app Settings instead. Hindi text (80 chars, likely 2 SMS parts) needs a native-speaker check and shortening.
+25. [ ] **Counsel:** 8 questions on DPDP consent, TRAI/DLT, whether naming Rohini AI in an SMS discloses health information, data roles, minors. Not built yet: patient Settings screen and the real SMS gateway connection.
