@@ -50,6 +50,9 @@ class ErrorCode(StrEnum):
     SHARE_LINK_NOT_READY = "SHARE_LINK_NOT_READY"
     PARTNER_CODE_INVALID = "PARTNER_CODE_INVALID"
     PARTNER_CODE_ALREADY_USED = "PARTNER_CODE_ALREADY_USED"
+    # Launch safety (company/engineering/launch-safety-fixes.md): the kill switch and the invite-only gate.
+    NEW_CASES_PAUSED = "NEW_CASES_PAUSED"
+    NOT_INVITED = "NOT_INVITED"
 
 
 class ErrorBody(WireModel):

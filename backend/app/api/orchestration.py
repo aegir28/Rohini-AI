@@ -3,9 +3,10 @@
 import uuid
 from typing import Annotated, Any, Literal, cast
 
-from fastapi import APIRouter, Header, Request, status
+from fastapi import APIRouter, Depends, Header, Request, status
 from pydantic import Field, model_validator
 
+from app.api.launch_gate import require_new_work_allowed
 from app.auth.dependencies import CurrentUserDep
 from app.auth.roles import allowed
 from app.core.config import Settings
@@ -109,6 +110,7 @@ def _starter(request: Request) -> AnalysisStarter:
     status_code=status.HTTP_202_ACCEPTED,
     response_model=StartedRun,
     operation_id="startAnalysis",
+    dependencies=[Depends(require_new_work_allowed)],
     summary="Start an analysis (idempotent per Idempotency-Key)",
 )
 async def start_analysis(
@@ -126,6 +128,7 @@ async def start_analysis(
     status_code=status.HTTP_202_ACCEPTED,
     response_model=StartedReanalysis,
     operation_id="startReanalysis",
+    dependencies=[Depends(require_new_work_allowed)],
     summary="Review the case again with the newest rules (quick reuses the cached reading, full reads all)",
 )
 async def start_reanalysis(
