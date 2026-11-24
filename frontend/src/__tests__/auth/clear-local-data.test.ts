@@ -30,6 +30,7 @@ describe("clearHealthDataOnDevice", () => {
   it("keeps display settings and keys that are not ours", () => {
     localStorage.setItem("sevoai.theme.active", "dark");
     localStorage.setItem("advisorai.prefs.v1", '{"textSize":"large"}');
+    localStorage.setItem("sevoai.reportLanguage.v1", "hi");
     localStorage.setItem("unrelated", "x");
     localStorage.setItem("sevoai.draft.x", "text");
 
@@ -37,6 +38,7 @@ describe("clearHealthDataOnDevice", () => {
 
     expect(localStorage.getItem("sevoai.theme.active")).toBe("dark");
     expect(localStorage.getItem("advisorai.prefs.v1")).toBe('{"textSize":"large"}');
+    expect(localStorage.getItem("sevoai.reportLanguage.v1")).toBe("hi");
     expect(localStorage.getItem("unrelated")).toBe("x");
     expect(localStorage.getItem("sevoai.draft.x")).toBeNull();
   });

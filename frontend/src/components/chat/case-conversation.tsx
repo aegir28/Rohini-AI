@@ -1,5 +1,6 @@
 "use client";
 
+import { TestVersionBanner } from "@/components/app/test-version-notice";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -444,6 +445,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
         {stage.hasResults && remaining !== null && (
           <p data-testid="chat-left" className="bg-background pb-1 text-center text-sm text-muted-foreground">{ta("ask.questionsLeft", { n: remaining }, lang)}</p>
         )}
+        <TestVersionBanner className="mb-2" />
         <Composer
           value={draft}
           onChange={setDraft}

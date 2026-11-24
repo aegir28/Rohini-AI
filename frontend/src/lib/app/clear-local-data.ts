@@ -3,11 +3,11 @@
  * last person chosen, which cases were seen, mock-mode data and the pending-consent flag. Called on sign-out and after
  * account deletion, so the next person on a shared or resold phone finds nothing.
  *
- * Kept on purpose: display settings that hold no personal data (colour theme, text size).
+ * Kept on purpose: display settings that hold no personal data (colour theme, text size, chosen language).
  * Supabase removes its own session keys (`sb-*`) when it signs out.
  */
 const OURS = ["sevoai.", "advisorai.", "rohini."];
-const KEEP = ["sevoai.theme.", "advisorai.prefs."];
+const KEEP = ["sevoai.theme.", "advisorai.prefs.", "sevoai.reportLanguage."];
 
 function sweep(store: Storage | undefined) {
   if (!store) return;

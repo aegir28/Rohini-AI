@@ -1,5 +1,6 @@
 "use client";
 
+import { TestVersionBanner } from "@/components/app/test-version-notice";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle } from "lucide-react";
@@ -261,6 +262,7 @@ export function ChatHome() {
             </div>
           )}
           {error && <p role="alert" className="text-base font-medium text-destructive">{error}</p>}
+          <TestVersionBanner className="mb-2" />
           <Composer
             value={draft}
             onChange={setDraft}

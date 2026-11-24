@@ -32,6 +32,8 @@ beforeEach(() => {
   Object.values({ a: h.listPeople, b: h.updatePerson, c: h.acceptConsent }).forEach((m) => m.mockReset());
   h.auth.user.consentedAt = "2026-10-01T00:00:00Z";
   window.localStorage.clear();
+  window.localStorage.setItem("sevoai.testNoticeAck.v1", "1"); // the first-run notice is tested below
+  window.localStorage.setItem("rohini.mode.v1", "patient"); // so the role chooser never replaces the page mid-test
 });
 afterEach(cleanup);
 
@@ -92,5 +94,41 @@ describe("the one-time 'about you' screen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("Please enter an age from 0 to 120.")).toBeTruthy();
     expect(h.updatePerson).not.toHaveBeenCalled();
+  });
+});
+
+describe("the test-version notice (first run)", () => {
+  beforeEach(() => window.localStorage.removeItem("sevoai.testNoticeAck.v1"));
+
+  it("comes before everything else, in English, and is remembered once accepted", async () => {
+    h.listPeople.mockResolvedValue(list(self({ ageYears: 32, sex: "M" })));
+    renderShell();
+    const screenEl = await screen.findByTestId("test-version-first-run");
+    expect(screenEl.textContent).toMatch(/test version/i);
+    expect(screenEl.textContent).toMatch(/sample, fictional records only/i);
+    expect(screen.queryByText("home page")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "I understand" }));
+    expect(await screen.findByText("home page")).toBeTruthy();
+    expect(window.localStorage.getItem("sevoai.testNoticeAck.v1")).toBe("1");
+  });
+
+  it("is in Hindi for a Hindi reader", async () => {
+    window.localStorage.setItem("sevoai.reportLanguage.v1", "hi");
+    h.listPeople.mockResolvedValue(list(self({ ageYears: 32, sex: "M" })));
+    renderShell();
+    const screenEl = await screen.findByTestId("test-version-first-run");
+    await waitFor(() => expect(screenEl.textContent).toMatch(/परीक्षण संस्करण/));
+    expect(screenEl.textContent).toMatch(/काल्पनिक रिकॉर्ड/);
+  });
+
+  it("is shown before the consent screen on a first sign-in", async () => {
+    h.auth.user.consentedAt = null;
+    h.listPeople.mockResolvedValue(list(self()));
+    renderShell();
+    expect(await screen.findByTestId("test-version-first-run")).toBeTruthy();
+    expect(screen.queryByTestId("onboarding")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "I understand" }));
+    expect(await screen.findByTestId("onboarding")).toBeTruthy();
+    expect(screen.getByTestId("test-version-banner").textContent).toMatch(/sample, fictional records only/i);
   });
 });
