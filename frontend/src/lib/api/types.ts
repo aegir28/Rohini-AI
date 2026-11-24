@@ -1,4 +1,5 @@
 import type { CaseReport } from "@/domain/case-report";
+import type { CaseFacts, FactReview, FactState } from "@/domain/case-facts";
 import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
 import type { CodeChecked, CodeRedeemed, LeadAction, NearbyPartner, ReportReason } from "@/domain/partners";
 import type { AdminApplication, AdminPartner, DecideApplicationInput } from "@/domain/admin-partners";
@@ -320,6 +321,14 @@ export interface AdvisorApi {
   openSharedCase(token: string): Promise<SharedCase>;
   /** POST /shared/{token}/feedback: a doctor's anonymous rating (at most one per link, the latest kept). */
   submitSharedCaseFeedback(token: string, input: { rating: "accurate" | "needs_correction" | "not_useful"; note?: string }): Promise<void>;
+  /** GET /shared/{token}/facts: the key facts a doctor can confirm. ApiError(404) when the link is gone or the feature is off. */
+  listSharedCaseFacts(token: string): Promise<CaseFacts>;
+  /** PUT /shared/{token}/facts/{key}: one fact is confirmed, corrected (a short typed value) or marked not sure. */
+  answerSharedCaseFact(token: string, key: string, input: { state: FactState; correction?: string }): Promise<void>;
+  /** POST /shared/{token}/facts/overall: "Looks right overall" confirms every fact not yet answered. */
+  confirmSharedCaseOverall(token: string): Promise<void>;
+  /** GET /cases/{id}/share-links/fact-review: what a doctor confirmed or corrected. ApiError(404) when there is none or the feature is off. */
+  getCaseFactReview(caseId: string): Promise<FactReview>;
 
   /** POST /partners/check: what a partner code would give, without redeeming it. No offer for an invalid code (no oracle). */
   checkPartnerCode(code: string): Promise<CodeChecked>;
