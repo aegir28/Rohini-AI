@@ -37,7 +37,7 @@ begin
   assert r.outcome = 'claimed' and r.delivery_id is not null; did := r.delivery_id;
   select count(*) into n from public.reminder_cost_ledger where delivery_id = did and cost_paise = 24 and basis = 'estimate';
   assert n = 1, 'one ledger row per message';
-  select * into r from public.reminder_delivery_claim(rq, 'whatsapp', 'other', 10, 37);
+  select * into r from public.reminder_delivery_claim(rq, 'sms', 'other', 10, 24);
   assert r.outcome = 'duplicate' and r.delivery_id is null, 'never claimed twice';
   select count(*) into n from public.reminder_cost_ledger; assert n = 1, 'a duplicate adds no cost row';
   select * into r from public.reminder_delivery_claim(rq3, 'sms', 'testprov', 10, 24);
@@ -69,7 +69,7 @@ begin
   -- only the patient, in the app, switches it on again
   perform set_config('request.jwt.claim.sub', pt::text, true);
   set local role authenticated;
-  perform public.reminder_preference_set('whatsapp', '+919999900001', 'en', 'v1');
+  perform public.reminder_preference_set('sms', '+919999900001', 'en', 'v1');
   reset role;
   select count(*) into n from public.reminder_target_for(pt); assert n = 1, 'explicit re-opt-in';
 

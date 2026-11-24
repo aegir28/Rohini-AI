@@ -53,6 +53,9 @@ from app.credits.service import CreditService
 from app.db.database import Database, create_engine
 from app.metrics.admin import PostgresMetricsReader
 from app.openapi import DESCRIPTION, install_openapi
+from app.reminders.dispatcher import ReminderDispatcher
+from app.reminders.providers import LogProvider, ReminderProvider, SmsProvider
+from app.reminders.webhook import ReminderWebhook, webhook_router
 from app.schemas import ErrorEnvelope
 from app.services.account import AccountService
 from app.services.appointment_reminders import AppointmentReminders
@@ -345,10 +348,46 @@ def create_app(
         else None
     )
 
+    # Reminder channel (SMS): off unless the flag AND a provider are set. Providers are stubs that
+    # make no network call (no transport is wired in this build).
+    reminder_dispatcher: ReminderDispatcher | None = None
+    if (
+        database is not None
+        and settings.system_database_url is not None
+        and settings.reminder_channel_enabled
+        and settings.reminder_provider != "off"
+    ):
+        providers: dict[str, ReminderProvider] = {}
+        if settings.reminder_provider == "log":
+            providers = {"sms": LogProvider("sms")}
+        else:
+            providers = {
+                "sms": SmsProvider(
+                    api_key=settings.reminder_sms_api_key,
+                    sender_id=settings.reminder_sms_sender_id,
+                    dlt_entity_id=settings.reminder_sms_dlt_entity_id,
+                    dlt_template_ids={
+                        k: v
+                        for k, v in (
+                            ("en", settings.reminder_sms_dlt_template_id_en),
+                            ("hi", settings.reminder_sms_dlt_template_id_hi),
+                        )
+                        if v
+                    },
+                )
+            }
+        reminder_dispatcher = ReminderDispatcher(
+            database,
+            providers,
+            daily_cap=settings.reminder_daily_cap_per_clinic,
+            cost_paise={"sms": settings.reminder_cost_paise_sms},
+        )
+
     reminders = (
         AppointmentReminders(
             database,
             push,
+            dispatcher=reminder_dispatcher,
             on_error=lambda code: alerts.send("appointment_reminders_failed", {"code": code}),
         )
         if database is not None
@@ -445,6 +484,13 @@ def create_app(
     register_exception_handlers(app)
     app.include_router(api_v1)
     app.include_router(internal_orchestrator)
+    if (
+        database is not None
+        and settings.system_database_url is not None
+        and settings.reminder_channel_enabled
+        and settings.reminder_webhook_secret is not None
+    ):
+        app.include_router(webhook_router(ReminderWebhook(database, settings.reminder_webhook_secret)))
     install_openapi(app)
     return app
 

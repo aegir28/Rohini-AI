@@ -1,4 +1,4 @@
--- Reminder channel beyond the in-app push (WhatsApp / SMS). Design and costs: company/engineering/reminder-channel.md.
+-- Reminder channel beyond the in-app push (SMS). Design and costs: company/engineering/reminder-channel.md.
 -- ADDITIVE: three new tables and eight functions; nothing existing is edited. NOT applied to any live database: it waits for
 -- the founder's review and the registrations in the design note. Rollback: supabase/rollback/20261125000001_reminder_channel.down.sql.
 --   * reminder_preferences: one row per patient. The patient's OWN opt-in: which channel, the phone number to use, when and under
@@ -13,7 +13,7 @@
 
 create table public.reminder_preferences (
   patient_user_id  uuid primary key references auth.users (id) on delete cascade,
-  channel          text not null default 'push' check (channel in ('push', 'whatsapp', 'sms', 'none')),
+  channel          text not null default 'push' check (channel in ('push', 'sms', 'none')),
   phone            text check (phone is null or phone ~ '^\+91[6-9][0-9]{9}$'),
   locale           text not null default 'en' check (locale in ('en', 'hi')),
   consent_at       timestamptz,
@@ -22,7 +22,7 @@ create table public.reminder_preferences (
   updated_at       timestamptz not null default now(),
   -- an external channel needs a number AND a recorded consent
   constraint reminder_external_needs_consent check (
-    channel not in ('whatsapp', 'sms') or (phone is not null and consent_at is not null and consent_version is not null)
+    channel <> 'sms' or (phone is not null and consent_at is not null and consent_version is not null)
   )
 );
 create index reminder_preferences_phone_idx on public.reminder_preferences (phone) where phone is not null;
@@ -34,7 +34,7 @@ create table public.reminder_deliveries (
   id                   uuid primary key default gen_random_uuid(),
   appointment_id       uuid not null unique references public.appointment_requests (id) on delete cascade,
   partner_id           uuid not null references public.partners (id) on delete cascade,
-  channel              text not null check (channel in ('whatsapp', 'sms')),
+  channel              text not null check (channel = 'sms'),
   provider             text not null check (char_length(provider) between 1 and 40),
   provider_message_id  text check (provider_message_id is null or char_length(provider_message_id) <= 200),
   status               text not null default 'claimed' check (status in ('claimed', 'sent', 'delivered', 'read', 'failed')),
@@ -53,7 +53,7 @@ create table public.reminder_cost_ledger (
   id           uuid primary key default gen_random_uuid(),
   delivery_id  uuid not null unique references public.reminder_deliveries (id) on delete cascade,
   partner_id   uuid not null references public.partners (id) on delete cascade,
-  channel      text not null check (channel in ('whatsapp', 'sms')),
+  channel      text not null check (channel = 'sms'),
   cost_paise   integer not null check (cost_paise >= 0),
   basis        text not null default 'estimate' check (basis in ('estimate', 'provider_reported')),
   created_at   timestamptz not null default now()
@@ -72,10 +72,10 @@ begin
   if v_owner is null then
     raise exception 'not signed in' using errcode = '28000';
   end if;
-  if p_channel not in ('push', 'whatsapp', 'sms', 'none') then
+  if p_channel not in ('push', 'sms', 'none') then
     raise exception 'unknown channel' using errcode = '22023';
   end if;
-  if p_channel in ('whatsapp', 'sms') then
+  if p_channel = 'sms' then
     if p_phone is null or p_phone !~ '^\+91[6-9][0-9]{9}$' or p_consent_version is null or char_length(p_consent_version) = 0 then
       raise exception 'a valid number and the consent version are required' using errcode = '22023';
     end if;
@@ -109,7 +109,7 @@ returns table (channel text, phone text, locale text)
 language sql stable security definer set search_path = '' as $$
   select p.channel, p.phone, p.locale
     from public.reminder_preferences p
-   where p.patient_user_id = p_patient and p.channel in ('whatsapp', 'sms')
+   where p.patient_user_id = p_patient and p.channel = 'sms'
      and p.phone is not null and p.consent_at is not null and p.opted_out_at is null
 $$;
 
