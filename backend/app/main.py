@@ -38,6 +38,7 @@ from app.audit.writer import AuditWriter
 from app.auth.admin import SupabaseAuthAdmin
 from app.auth.jwks import JwksKeyProvider, KeyProvider
 from app.auth.verifier import JwtVerifier
+from app.billing.service import BillingService
 from app.chat.service import ChatService
 from app.core.alerts import Alerts, NoAlerts, WebhookAlerts
 from app.core.config import API_PREFIX, Settings, get_settings
@@ -151,6 +152,23 @@ def create_app(
     case_share = CaseShareService(database) if database is not None else None
     partners = PartnerService(database) if database is not None else None
     clinic = ClinicService(database) if database is not None else None
+    billing = (
+        BillingService(
+            database,
+            audit,
+            enabled=settings.clinic_billing_enabled,
+            package_name=settings.google_play_package_name,
+            product_id=settings.clinic_play_product_id,
+            rtdn_token=settings.clinic_play_rtdn_token,
+            play=(
+                GooglePlayApi(settings.google_play_package_name, settings.google_play_service_account_json)
+                if settings.google_play_service_account_json
+                else None
+            ),
+        )
+        if database is not None
+        else None
+    )
     appointments = AppointmentService(database, push) if database is not None else None
 
     definitions = DefinitionRegistry.from_directory(settings.workflows_dir)
@@ -428,6 +446,7 @@ def create_app(
     app.state.case_share = case_share
     app.state.partners = partners
     app.state.clinic = clinic
+    app.state.billing = billing
     app.state.appointments = appointments
     app.state.alerts = alerts
     app.state.documents = documents

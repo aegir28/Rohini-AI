@@ -212,6 +212,19 @@ class Settings(BaseSettings):
     razorpay_key_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]{6,64}$")
     razorpay_key_secret: SecretStr | None = None
     razorpay_webhook_secret: SecretStr | None = None
+    # Clinic subscription billing (company/engineering/clinic-billing.md). The paying path is a Google
+    # Play SUBSCRIPTION.
+    # OFF by default: while off, no new Play subscription is confirmed (the owner can still make a
+    # manual invoice and record
+    # a bank/UPI payment by hand, and notices about subscriptions already made are still processed).
+    # ADVISORAI_CLINIC_BILLING_ENABLED, ADVISORAI_CLINIC_PLAY_PRODUCT_ID (the subscription id the
+    # founder creates in Play
+    # Console; the price is set there, never here), ADVISORAI_CLINIC_PLAY_RTDN_TOKEN (shared secret on
+    # the Pub/Sub push URL).
+    # It reuses ADVISORAI_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON and ADVISORAI_GOOGLE_PLAY_PACKAGE_NAME.
+    clinic_billing_enabled: bool = False
+    clinic_play_product_id: str | None = Field(default=None, pattern=r"^[a-z0-9_.-]{3,100}$")
+    clinic_play_rtdn_token: SecretStr | None = None
     # Google Play Billing (the Android app). OFF by default; when off the purchase endpoint answers "not
     # available"
     # and adds nothing. The service-account JSON (a secret) comes from the environment only, never from the
