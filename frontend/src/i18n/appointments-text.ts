@@ -141,9 +141,9 @@ export const APPT: Record<string, Entry> = {
   "apply.row": { en: "Register your clinic or doctor", hi: "अपना क्लीनिक या डॉक्टर रजिस्टर करें", hinglish: "Apna clinic ya doctor register karein" },
   "apply.title": { en: "Register your clinic or doctor", hi: "अपना क्लीनिक या डॉक्टर रजिस्टर करें", hinglish: "Apna clinic ya doctor register karein" },
   "apply.intro": {
-    en: "Tell us who you are. We check every application by phone before anything is listed, so patients are only sent to real clinics. You get a 30-day free trial, once.",
-    hi: "बताइए आप कौन हैं। कुछ भी सूचीबद्ध होने से पहले हम हर आवेदन फ़ोन पर जाँचते हैं, ताकि मरीज़ सिर्फ़ असली क्लीनिकों तक पहुँचें। आपको 30 दिन का मुफ़्त ट्रायल मिलता है, एक बार।",
-    hinglish: "Bataiye aap kaun hain. Kuch bhi list hone se pehle hum har application phone par check karte hain, taaki patients sirf asli clinics tak pahunchein. Aapko 30 din ka free trial milta hai, ek baar.",
+    en: "Tell us who you are. We check each application by phone and against the clinic's registration number before it is listed. This is not an endorsement or a guarantee of care. You get a 30-day free trial, once.",
+    hi: "बताइए आप कौन हैं। सूचीबद्ध करने से पहले हम हर आवेदन को फ़ोन पर और क्लीनिक के रजिस्ट्रेशन नंबर से जाँचते हैं। यह कोई अनुमोदन या देखभाल की गारंटी नहीं है। आपको 30 दिन का मुफ़्त ट्रायल मिलता है, एक बार।",
+    hinglish: "Bataiye aap kaun hain. List karne se pehle hum har application ko phone par aur clinic ke registration number se check karte hain. Yeh koi endorsement ya care ki guarantee nahin hai. Aapko 30 din ka free trial milta hai, ek baar.",
   },
   "apply.name": { en: "Name of the clinic, hospital, lab or doctor", hi: "क्लीनिक, अस्पताल, लैब या डॉक्टर का नाम", hinglish: "Clinic, hospital, lab ya doctor ka naam" },
   "apply.kind": { en: "What is it?", hi: "यह क्या है?", hinglish: "Yeh kya hai?" },

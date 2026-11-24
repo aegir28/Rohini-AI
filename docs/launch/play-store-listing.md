@@ -11,10 +11,9 @@ Nothing here promises a diagnosis, a cure, accuracy, or a price. The Android app
 
 **Full description:**
 
-Rohini AI helps you make sense of your own medical records, so you walk into the doctor's room prepared.
+Test version. This version is for testing with sample, fictional records only. Please do not add real medical records.
 
-Add your lab reports, prescriptions and discharge papers as PDFs or photos. Rohini AI reads them, puts the key points in plain
-language, shows what looks missing or unclear, and suggests questions you may want to ask your doctor.
+Rohini AI will help you make sense of your own medical records, so you can walk into the doctor's room prepared. With sample files, it reads PDFs or photos of reports, puts the key points in plain language, shows what looks missing or unclear, and suggests questions you may want to ask your doctor.
 
 What you can do
 • Turn reports and prescriptions into a clear summary you can read in minutes
@@ -23,9 +22,9 @@ What you can do
 • Ask follow-up questions about your own case
 • Keep records for yourself and for family members you look after
 • Use the app in English or Hindi
-• Delete your account and your data from Settings at any time
+• Delete your account and your records from Settings. Some limited records may be kept as described in the Privacy Policy.
 
-Your first report is included.
+Your first report is included in this test version.
 
 Important
 Rohini AI is a preparation tool. It is not a doctor and it does not give a diagnosis, prescribe, or tell you to start, stop or
@@ -33,12 +32,12 @@ change any medicine. It can make mistakes. Always check what you read here with 
 a medical emergency, call your local emergency number or go to the nearest hospital now.
 
 Your privacy
-Your records are kept in private storage and only you can open your cases. Read the Privacy Policy in the app and on our page
+Your records are kept in private storage and are not shown to other users. You choose whether to send a case to a clinic. Our service providers process your data as described in the Privacy Policy. Read the Privacy Policy in the app and on our page
 before you add anything. [OWNER: privacy policy URL]
 
 Contact: [OWNER: support email]
 
-**What's new (500) for 1.0.2:** Save as PDF now opens inside the app, so you stay signed in and can save or share a real PDF. The Questions and Second opinion buttons on a case now open their own pages. Faster reports, plus smaller fixes and improved stability.
+**What's new (500) for 1.0.2:** Save as PDF now opens inside the app, so you stay signed in and can save or share a real PDF. The Questions and Second opinion buttons on a case now open their own pages. Performance improvements and bug fixes.
 
 ## हिन्दी (hi-IN)
 
@@ -48,10 +47,9 @@ Contact: [OWNER: support email]
 
 **पूरा विवरण:**
 
-Rohini AI आपके अपने मेडिकल रिकॉर्ड को समझने में मदद करता है, ताकि आप तैयारी के साथ डॉक्टर से मिलें।
+यह परीक्षण संस्करण है। कृपया केवल नमूना, काल्पनिक रिकॉर्ड जोड़ें; असली मेडिकल रिकॉर्ड न डालें।
 
-अपनी लैब रिपोर्ट, पर्चे और डिस्चार्ज के कागज़ात PDF या फ़ोटो के रूप में जोड़ें। Rohini AI उन्हें पढ़कर मुख्य बातें सरल भाषा में
-बताता है, दिखाता है कि क्या कम या अस्पष्ट लग रहा है, और डॉक्टर से पूछने लायक सवाल सुझाता है।
+Rohini AI आपके अपने मेडिकल रिकॉर्ड को समझने में मदद करेगा, ताकि आप तैयारी के साथ डॉक्टर से मिल सकें। नमूना फ़ाइलों के साथ, यह रिपोर्ट के PDF या फ़ोटो पढ़कर मुख्य बातें सरल भाषा में बताता है, दिखाता है कि क्या कम या अस्पष्ट लग रहा है, और डॉक्टर से पूछने लायक सवाल सुझाता है।
 
 आप क्या कर सकते हैं
 • रिपोर्ट और पर्चों को कुछ ही मिनटों में पढ़ने लायक साफ़ सार में बदलें
@@ -60,9 +58,9 @@ Rohini AI आपके अपने मेडिकल रिकॉर्ड क
 • अपने केस के बारे में आगे के सवाल पूछें
 • अपने और अपने परिवार के सदस्यों के रिकॉर्ड सँभालें
 • ऐप अंग्रेज़ी या हिन्दी में इस्तेमाल करें
-• जब चाहें सेटिंग्स से अपना खाता और डेटा हटाएँ
+• सेटिंग्स से अपना खाता और अपने रिकॉर्ड हटाएँ। कुछ सीमित रिकॉर्ड गोपनीयता नीति में बताए अनुसार रखे जा सकते हैं।
 
-आपकी पहली रिपोर्ट शामिल है।
+इस परीक्षण संस्करण में आपकी पहली रिपोर्ट शामिल है।
 
 ज़रूरी बात
 Rohini AI तैयारी का साधन है। यह डॉक्टर नहीं है और न निदान (डायग्नोसिस) देता है, न दवा लिखता है, न किसी दवा को शुरू करने, बंद
@@ -70,12 +68,12 @@ Rohini AI तैयारी का साधन है। यह डॉक्�
 मेडिकल इमरजेंसी हो सकती है, तो अभी अपने स्थानीय आपातकालीन नंबर पर कॉल करें या नज़दीकी अस्पताल जाएँ।
 
 आपकी निजता
-आपके रिकॉर्ड निजी भंडारण में रखे जाते हैं और आपके केस सिर्फ़ आप खोल सकते हैं। कुछ भी जोड़ने से पहले ऐप में और हमारे पेज पर
+आपके रिकॉर्ड निजी भंडारण में रखे जाते हैं और अन्य उपयोगकर्ताओं को नहीं दिखाए जाते। केस क्लीनिक को भेजना है या नहीं, यह आप चुनते हैं। हमारे सेवा प्रदाता आपके डेटा को गोपनीयता नीति में बताए अनुसार प्रोसेस करते हैं। कुछ भी जोड़ने से पहले ऐप में और हमारे पेज पर
 गोपनीयता नीति पढ़ लें। [OWNER: privacy policy URL]
 
 संपर्क: [OWNER: support email]
 
-**नया क्या है (500), 1.0.2:** PDF सेव करना अब ऐप के अंदर खुलता है, इसलिए आप साइन-इन रहते हैं और असली PDF सेव या शेयर कर सकते हैं। केस पर "सवाल" और "दूसरी राय" के बटन अब अपने पन्ने खोलते हैं। रिपोर्ट अब तेज़ है, साथ में छोटे सुधार और बेहतर स्थिरता।
+**नया क्या है (500), 1.0.2:** PDF सेव करना अब ऐप के अंदर खुलता है, इसलिए आप साइन-इन रहते हैं और असली PDF सेव या शेयर कर सकते हैं। केस पर "सवाल" और "दूसरी राय" के बटन अब अपने पन्ने खोलते हैं। प्रदर्शन में सुधार और बग फ़िक्स।
 
 ## Other fields
 

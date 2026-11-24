@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ClinicLookup, ClinicStats, ClinicSummary, InboxItem } from "@/domain/clinic";
+import type { ClinicBilling, ClinicLookup, ClinicStats, ClinicSummary, InboxItem } from "@/domain/clinic";
 
 /** Wire <-> domain for a clinic's workspace. Strict snake_case on the wire; optional means ABSENT, never null. */
 const KIND = z.enum(["hospital", "clinic", "lab", "doctor"]);
@@ -10,7 +10,7 @@ export const ClinicSummaryWireSchema = z.strictObject({
   label: z.string().min(1),
   kind: KIND,
   subscription_tier: z.enum(["solo_doctor", "clinic", "hospital"]).optional(),
-  subscription_status: z.enum(["trial", "active", "cancelled"]),
+  subscription_status: z.enum(["trial", "active", "past_due", "cancelled"]),
   monthly_price_inr: z.number().int().min(0).optional(),
   trial_ends_at: z.string().optional(),
   trial_days_left: z.number().int().min(0).optional(),
@@ -84,3 +84,55 @@ export function decodeInbox(wire: unknown): InboxItem[] {
     patientLabel: i.patient_label,
   }));
 }
+
+export const ClinicBillingWireSchema = z.strictObject({
+  subscription_status: z.enum(["trial", "active", "past_due", "cancelled"]),
+  trial_ends_at: z.string().optional(),
+  paid_through: z.string().optional(),
+  grace_ends_at: z.string().optional(),
+  grace_days: z.number().int().min(0),
+  play_product_id: z.string().optional(),
+  play_account_id: z.string().optional(),
+  manage_url: z.string().optional(),
+  invoices: z.array(
+    z.strictObject({
+      id: z.string().min(1),
+      invoice_number: z.string().min(1),
+      period_months: z.number().int().min(1),
+      base_amount_paise: z.number().int().min(0),
+      gst_rate_bp: z.number().int().min(0),
+      gst_amount_paise: z.number().int().min(0),
+      total_paise: z.number().int().min(0),
+      status: z.enum(["issued", "paid", "void", "partially_refunded", "refunded"]),
+      created_at: z.string().min(1),
+      paid_at: z.string().optional(),
+    }),
+  ),
+});
+
+export function decodeClinicBilling(wire: unknown): ClinicBilling {
+  const w = ClinicBillingWireSchema.parse(wire);
+  return {
+    subscriptionStatus: w.subscription_status,
+    trialEndsAt: w.trial_ends_at,
+    paidThrough: w.paid_through,
+    graceEndsAt: w.grace_ends_at,
+    graceDays: w.grace_days,
+    playProductId: w.play_product_id,
+    playAccountId: w.play_account_id,
+    manageUrl: w.manage_url,
+    invoices: w.invoices.map((i) => ({
+      id: i.id,
+      invoiceNumber: i.invoice_number,
+      periodMonths: i.period_months,
+      totalPaise: i.total_paise,
+      status: i.status,
+      createdAt: i.created_at,
+      paidAt: i.paid_at,
+    })),
+  };
+}
+
+export const PlayConfirmedWireSchema = z.strictObject({
+  subscription_status: z.enum(["trial", "active", "past_due", "cancelled"]),
+});

@@ -61,6 +61,13 @@ def section_fact_ids(case: CaseV1, section: CaseSection) -> list[str]:
     return [i.fact_ref for i in items.get(section, ())]
 
 
+def _is_baseline(spec: AgentSpec) -> bool:
+    """The broad baseline perspective (selected by the `always` signal) is shown every conflict in the record, not
+    only those in its own sections. A disagreement in a section no selected specialist looks at (for example two
+    dates for one past operation) would otherwise reach nobody once routed mode drops the specialists who do."""
+    return any(t.signal == "always" for t in spec.triggers)
+
+
 def build_specialist_context(ctx: CaseContext, spec: AgentSpec) -> SpecialistContext:
     wanted = list(dict.fromkeys([*spec.context_requirements, *_ALWAYS]))
     present = [s for s in wanted if section_fact_ids(ctx.case, s)]
@@ -83,7 +90,7 @@ def build_specialist_context(ctx: CaseContext, spec: AgentSpec) -> SpecialistCon
         timeline=[e for e in events if e.date.known],
         undated=[e for e in events if not e.date.known],
         uncertainties=[n for n in ctx.uncertainties if n.fact_id in ids],
-        conflicts=index.conflicts_for(priority),
+        conflicts=ctx.conflicts if _is_baseline(spec) else index.conflicts_for(priority),
         missing_information=[
             *ctx.case.missing_information,
             *(

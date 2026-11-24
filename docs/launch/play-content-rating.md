@@ -23,8 +23,8 @@ Expected result: a low rating (for example PEGI 3 / Everyone). Set the **target 
 designed for children), and answer "No" to "appeals to children".
 
 ## Declarations that are NOT the content rating but are required
-* **Health apps declaration** (App content): the app provides health/medical **information**; it is **not** a medical device,
-  does not diagnose, treat, prescribe, or monitor. Choose the category closest to "medical reference / records" and state the
+* **Health apps declaration** (App content): the app provides health/medical **information**; it does not diagnose, treat, prescribe, or monitor.
+  Do not tick or submit any medical-device statement until counsel confirms the wording [LAWYER REVIEW]. Choose the category closest to "medical reference / records" and state the
   disclaimer below.
-* **Medical device / regulated health**: answer that the app is not a regulated medical device **[OWNER + counsel to confirm]**.
+* **Medical device / regulated health**: do NOT answer until counsel confirms the status and wording **[OWNER + counsel to confirm]**. Proposed store disclaimer (counsel to approve): "Rohini AI is a preparation tool. It does not diagnose, treat, cure or prevent any medical condition."
 * **Government apps**: No. **Financial features**: No. **News app**: No. **Ads**: No ads.

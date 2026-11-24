@@ -1,0 +1,24 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: diabetes_kidney_urine_albumin
+title: Diabetes with protein in the urine and reduced kidney function
+synthetic: true
+medication_heavy: true
+concern: My urine test showed protein and my kidney number is lower. I want to understand it and my tablets.
+age: 62
+sex: F
+document:
+  facts:
+    - {category: diagnosis, text: "Type 2 diabetes", date: "2012"}
+    - {category: lab_result, text: "Urine albumin creatinine ratio 85 mg/g high", value: "85", unit: "mg/g", date: "3 August 2026"}
+    - {category: lab_result, text: "eGFR 52 mL/min", date: "3 August 2026"}
+    - {category: lab_result, text: "HbA1c 8.1 %", value: "8.1", unit: "%", date: "3 August 2026"}
+    - {category: medication, text: "Metformin 1000 mg twice daily"}
+    - {category: medication, text: "Ramipril 5 mg once daily"}
+    - {category: medication, text: "Glimepiride"}
+    - {category: symptom, text: "Swelling around the eyes in the morning"}
+expect:
+  missing: ["dose"]
+  medication_issues: ["Metformin", "Glimepiride"]
+  routing_required: [diabetology, nephrology, medication_safety, general_medicine]
+  routing_acceptable: [endocrinology, cardiology, geriatrics]
+  timeline: ["Urine albumin", eGFR, HbA1c]

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   getMyClinics: vi.fn(),
   getClinicStats: vi.fn(),
+  getClinicBilling: vi.fn(),
   getClinicInbox: vi.fn(),
   getClinicAppointments: vi.fn(),
   getMyClinicApplication: vi.fn(),
@@ -39,6 +40,7 @@ const STATS = {
 beforeEach(() => {
   m.getMyClinics.mockReset().mockResolvedValue([CLINIC]);
   m.getClinicStats.mockReset().mockResolvedValue(STATS);
+  m.getClinicBilling.mockReset().mockResolvedValue({ subscriptionStatus: "trial", graceDays: 7, invoices: [] });
   m.getClinicInbox.mockReset().mockResolvedValue([]);
   m.getClinicAppointments.mockReset().mockResolvedValue([]);
   m.getMyClinicApplication.mockReset().mockResolvedValue(null);

@@ -23,8 +23,8 @@ Simple words. Items marked **[you]** only you can do. App id: **ai.rohini.app**.
 - **Data safety form:** collected: email, the name you give, health information, photos, files, and app diagnostics if any [TO CONFIRM];
   shared with service providers for processing (database, hosting, AI model provider); encrypted in transit; **users can request
   deletion** (give the account-deletion page address). Do not tick "no data collected".
-- **Health apps declaration:** declare that the app provides health information and that it is **not** a medical device and does not
-  diagnose or treat. [LAWYER REVIEW: whether any medical-device or health-regulator status applies]
+- **Health apps declaration:** declare that the app provides health information and does not diagnose or treat. Do not submit a
+  "not a medical device" statement until counsel confirms. [LAWYER REVIEW: whether any medical-device or health-regulator status applies]
 - **Account deletion:** give the in-app path (Settings → Delete my account) and the web address from step A5.
 - **Financial features / payments:** none in this version (the app takes no money).
 - **Other declarations (government, news, etc.):** answer "no" unless true.

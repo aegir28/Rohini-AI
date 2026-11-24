@@ -241,13 +241,13 @@ describe("the plans in the app", () => {
     expect(await screen.findByText("Done. 5 reports added.")).toBeTruthy();
   });
 
-  it("a network error never shows a raw error, only that the purchase is safe", async () => {
+  it("a network error never shows a raw error, only that the payment is being confirmed", async () => {
     installShell({ products: shellProducts, buy: { status: "purchased", productId: "rohini_single", token: "tok" } });
     hoisted.confirm.mockRejectedValue(new TypeError("Failed to fetch"));
     render(<PlayPlans lang="en" />);
     await userEvent.click(await screen.findByRole("button", { name: "Buy Single" }));
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toMatch(/safe/);
+    expect(alert.textContent).toMatch(/being confirmed/);
     expect(alert.textContent).not.toMatch(/fetch|TypeError|error/i);
   });
 });

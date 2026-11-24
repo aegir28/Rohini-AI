@@ -99,7 +99,7 @@ function PartnerRow({ p }: { p: AdminPartner }) {
     }
   };
   const plan =
-    p.subscriptionStatus === "trial" ? `Trial${p.trialEndsAt ? ` to ${p.trialEndsAt.slice(0, 10)}` : ""}` : p.subscriptionStatus === "active" ? `Active${p.monthlyPriceInr ? ` · ₹${p.monthlyPriceInr}/month` : ""}` : "Cancelled";
+    p.subscriptionStatus === "trial" ? `Trial${p.trialEndsAt ? ` to ${p.trialEndsAt.slice(0, 10)}` : ""}` : p.subscriptionStatus === "active" ? `Active${p.monthlyPriceInr ? ` · ₹${p.monthlyPriceInr}/month` : ""}` : p.subscriptionStatus === "past_due" ? "Payment overdue" : "Cancelled";
   return (
     <li className="surface space-y-2 p-4" data-testid="partner-row">
       <div className="flex flex-wrap items-center justify-between gap-2">

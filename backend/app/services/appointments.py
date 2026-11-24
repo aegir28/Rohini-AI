@@ -362,5 +362,5 @@ class AppointmentService:
                 await self._push.notify_owner(
                     info["patient_user_id"], ANSWER_BODY, {"kind": "appointment_answer"}
                 )
-        except Exception:
+        except Exception:  # best-effort push notice: failure is logged and must not fail the answer itself
             logger.warning("appointment_answer_notice_failed", exc_info=True)

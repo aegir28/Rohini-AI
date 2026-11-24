@@ -4,6 +4,7 @@ from typing import Annotated, cast
 
 from fastapi import Depends, Request
 
+from app.billing.service import BillingService
 from app.chat.service import ChatService
 from app.core.errors import AppError
 from app.credits.service import CreditService
@@ -74,6 +75,10 @@ def get_clinic_service(request: Request) -> ClinicService:
     return cast(ClinicService, _service(request.app.state.clinic))
 
 
+def get_billing_service(request: Request) -> BillingService:
+    return cast(BillingService, _service(request.app.state.billing))
+
+
 def client_ip(request: Request) -> str | None:
     """The peer address, for the audit log's HMAC only. Behind a proxy, run uvicorn with
     `--proxy-headers --forwarded-allow-ips=<proxy>` so this is the real client."""
@@ -92,3 +97,4 @@ CaseShareServiceDep = Annotated[CaseShareService, Depends(get_case_share_service
 PartnerServiceDep = Annotated[PartnerService, Depends(get_partner_service)]
 ClinicServiceDep = Annotated[ClinicService, Depends(get_clinic_service)]
 AppointmentServiceDep = Annotated[AppointmentService, Depends(get_appointment_service)]
+BillingServiceDep = Annotated[BillingService, Depends(get_billing_service)]

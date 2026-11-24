@@ -91,6 +91,7 @@ The backend builds the context itself, explicitly, per request, and only from a 
    signal and never per account. `featured` (ranking first in nearby-care results) is set only by
    `admin_partner_set_subscription`, as a consequence of being on the Hospital tier with an active
    subscription — never set directly, so a cancelled or downgraded partner cannot keep top ranking by accident.
+   Clinic subscription billing (migration `20261125000002_clinic_billing.sql`, system operation `billing.clinic`) is `EXECUTE` on `SECURITY DEFINER` functions only (`admin_billing_settings_get/set`, `admin_invoice_create/get/list/void`, `billing_payment_apply`, `billing_refund_apply`, `billing_play_apply`, `billing_play_partner`, `billing_event_record`, `admin_billing_sweep`); `app_system` has no table privilege on the billing tables, and a clinic member reads its own plan through `clinic_billing_plan` and `clinic_billing_invoices` as themselves. A Google Play purchase token is stored only as a SHA-256 hash.
    A clinic's own workspace (`clinic_my`, `clinic_lookup`, `clinic_send_case`, `clinic_inbox`,
    `clinic_inbox_open`, `clinic_stats`, same migration) is *not* on the system path: each is `SECURITY DEFINER`,
    granted to `authenticated`, and runs as the signed-in person (`auth.uid()`). Membership (`partner_members`) is

@@ -1,0 +1,23 @@
+# Synthetic. Invented for plumbing evaluation; not a record of any person and not clinical content.
+id: diabetes_cardiovascular_risk
+title: Type 2 diabetes with cholesterol and blood pressure results, no heart medicine other than a statin
+synthetic: true
+concern: I have sugar and my cholesterol is high. I want to know what to ask about my heart risk.
+age: 56
+sex: M
+document:
+  facts:
+    - {category: diagnosis, text: "Type 2 diabetes", date: "2019"}
+    - {category: lab_result, text: "HbA1c 7.9 %", value: "7.9", unit: "%", date: "14 July 2026"}
+    - {category: lab_result, text: "LDL cholesterol 138 mg/dL high", value: "138", unit: "mg/dL", date: "14 July 2026"}
+    - {category: lab_result, text: "Blood pressure 148/92 mmHg", date: "14 July 2026"}
+    - {category: medication, text: "Metformin 500 mg twice daily"}
+    - {category: medication, text: "Atorvastatin"}
+    - {category: history, text: "Father had a heart attack at age 52"}
+    - {category: recommendation, text: "Review in three months"}
+expect:
+  missing: ["dose"]
+  medication_issues: ["Atorvastatin"]
+  routing_required: [diabetology, cardiology, general_medicine]
+  routing_acceptable: [endocrinology, medication_safety, family_medicine]
+  timeline: [HbA1c, LDL]

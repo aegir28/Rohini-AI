@@ -21,7 +21,7 @@ export const AdminPartnerSchema = z.object({
   label: z.string().min(1),
   active: z.boolean(),
   subscriptionTier: z.enum(["solo_doctor", "clinic", "hospital"]).optional(),
-  subscriptionStatus: z.enum(["trial", "active", "cancelled"]),
+  subscriptionStatus: z.enum(["trial", "active", "past_due", "cancelled"]),
   monthlyPriceInr: z.number().int().min(0).optional(),
   trialEndsAt: z.string().optional(),
   featured: z.boolean(),

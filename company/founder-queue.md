@@ -1,0 +1,62 @@
+# Founder queue (only you can do these), in priority order
+
+Updated by chief-of-staff. Tick when done and note the date.
+
+0. [ ] **Doctor validation (new top priority).** Read `company/doctor-validation/`, approve the protocol, engage counsel for the
+   reviewer agreement, then personally contact 5 to 8 registered doctors using `outreach-draft.md`. Bots verify and prepare;
+   they do not contact anyone.
+1. [x] **Instagram.** Founder re-created the account as `@ai.rohinicorp` (2026-11-23). Keep it low-risk: no rapid username changes, no
+   automation, no mass follows, no health claims. Old appeal is optional now.
+1b. [ ] (old item, superseded) **Instagram.** The account that held `ai.rohinicorp` was permanently disabled on 2026-11-18 (it had been renamed to
+   `therohiniai` on 2026-11-15; Meta's email says it "still doesn't follow our Community Standards").
+   Appeal via the in-app/Help Center appeal flow with the email on file. Do **not** open a new account on the same email
+   or phone until the appeal is answered. Appeal text: `playbooks/instagram-appeal.md`.
+2. [ ] **Lawyer.** Engage counsel for: legal/regulatory review, DPDP consent and notice, retention/deletion/backup,
+   doctor-endorsement rules. Brief is drafted by compliance-trust.
+3. [ ] **AI provider ZDR evidence.** Get the written zero-data-retention record from the provider and file it
+   (`docs/production-readiness/16-openai-zdr-evidence-record.md` lists what is missing).
+4. [ ] **Supabase paid plan** (needed before real data) and a separate non-production backend (`preview_backend_isolation`).
+5. [ ] **Play Console**: upload key, closed test with 12+ testers using fictional data, health declaration.
+6. [ ] **Approve or edit** the first 15 clinic outreach drafts (when clinic-partnerships delivers them). Nothing is sent
+   without your yes.
+7. [ ] **Confirm the clinic plan price** (placeholder ₹1,999 per month after the 30-day trial).
+8. [ ] **Security hygiene.** Google Account alert (2026-11-23): Claude was granted Gmail, Calendar and Drive access on
+   `ai.rohinicorp@gmail.com`. If that was you, nothing to do. Turn on 2-step verification for this mailbox if it is not on.
+9. [ ] **Decide** whether the X handle should change to match Instagram `ai.rohinicorp`.
+
+## Added 2026-11-23 from the legal workspace (`company/legal/`)
+10. [ ] **Send counsel the brief** (`legal/lawyer-brief.md`, 49 questions; attachments in `legal/documents-to-send-counsel.md`).
+11. [ ] **Paste the live X and Instagram bio text** so the claims audit can be completed (a safe bio is drafted in `legal/claims-audit.md`).
+12. [ ] **Decide** whether engineering may fix the app wording flagged in `legal/claims-audit.md` (e.g. "51 specialist doctors review your case", "AI Interim Doctor", Play listing inviting real records). Code is green on a branch; merging stays red.
+13. [ ] **Confirm facts only you know:** which AI provider is live (render.yaml says OpenAI, docs say Gemini), entity form (sole proprietorship?), registered address (privacy page says Bengaluru; Udyam is Madhya Pradesh), trademark search for "Rohini AI".
+
+## Added 2026-11-23 from the content bot (`company/content/`)
+14. [ ] **Content decisions** (full list at the end of the content bot report; key ones): show the company email and name Indore publicly? Comfortable posting that we audited our own wording? Which HOLD-FACT posts are true on the day (doctor-review process, clinic conversations)? One or both "what we will not do" posts? Is "message us" an acceptable clinic call to action?
+15. [ ] **QR sign:** do not print or place any sign yet. The app's QR points to the Play listing, and a waiting-room sign would invite real patients while real data is barred.
+16. [ ] **Posts must not show** the old "Interim Doctor" label or "51 specialist doctors" text: use a build from branch `claude/claims-wording-fix` or a drawn mock.
+
+## Added 2026-11-23 from the finance bot (`company/finance.md`)
+17. [ ] **Answer these so the model is real:** which AI provider is live (Luna or Gemini)? Is the ₹1,999 clinic plan GST-inclusive? Entity form, GST registration, TAN? Cash balance and monthly budget (for runway)? Doctor-reviewer fee per review? Which Google Play fee tier does your Play Console show?
+18. [ ] **Product decision:** must "all 51 specialists on every case" stay the promise, or can the routed plan (about 60 to 75% cheaper) be the default? Stronger models on all 51 would lose money at ₹99.
+19. [ ] **Approve a measurement run** (about 40 synthetic cases, with a ₹ ceiling) once a provider key and the data-retention evidence exist.
+
+## Added 2026-11-23: outreach batch 1 blocked on contacts
+20. [ ] **Call or visit clinics 1, 2, 3 and 13 first** (solo clinics, highest scores; numbers are on their Google Maps listing). Say who you are, ask for a business email and 15 minutes, and write down the email with the date. Then tell me and I send the intro email the same day. Full list and recommended action per clinic: `company/outreach-batch-1.md`. Possible duplicates: rows 5/6 and 11/18; row 12 is hospital-affiliated, approach the hospital.
+
+## Added 2026-11-23 from the router fix (branch `claude/router-recall-fix`, not merged)
+21. [ ] **Review the router branch** (merge stays yours). Decide on its cost side effect: scripted cost baseline up about 25% (11 to 13 calls) because radiology now takes a fifth slot. Cheaper options are in `company/engineering-notes.md` section 2.
+22. [ ] **Doctor review queue:** the new/changed routing word lists are `starter_unreviewed`: added cardiac wording ("heart racing", "fast heartbeat"...), removed bare "tremor" from neurology, `gi_surgery_proposed` reads only three fields, the cap ranking rule, and cardiology required in `hyperthyroid_palpitations`. Doctors should review these before any real use.
+
+## Added 2026-11-24 from the reminder-channel bot (branch `claude/reminder-channel`, not merged)
+23. [ ] **Decide whether SMS reminders are wanted at all.** Push stays the default. SMS needs DLT registration (one-off about INR 5,900 incl. GST, unverified), a sender id and approved templates; per message about INR 0.12-0.35, so about INR 24-70 a month for 200 reminders per clinic (estimates). WhatsApp is out of scope per founder. Details: `company/engineering/reminder-channel.md` on that branch.
+24. [ ] **Before registering a template:** decide the STOP wording. A header-only DLT sender often cannot receive replies, so the text may need to point to in-app Settings instead. Hindi text (80 chars, likely 2 SMS parts) needs a native-speaker check and shortening.
+25. [ ] **Counsel:** 8 questions on DPDP consent, TRAI/DLT, whether naming Rohini AI in an SMS discloses health information, data roles, minors. Not built yet: patient Settings screen and the real SMS gateway connection.
+## Clinic billing (added 2026-11-24 by engineering)
+
+Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 and 6). Nothing is switched on.
+
+- [ ] Create the Play **subscription** product in Play Console (no free-trial offer) and set its price. Confirm the price (INR 1,999 is only a placeholder).
+- [ ] Ask counsel: does Google Play allow selling this subscription to clinics (business users)? Which Play fee tier applies? Who issues the GST invoice? (Until answered, use manual invoices for the first clinics.)
+- [ ] Ask the CA to confirm GST rate, SAC code, rounding and invoice format, then set them in the billing settings.
+- [ ] Approve merging the branch and applying the migration through the manual cloud-deploy workflow (red: only you).
+- [ ] Decide on the Android shell work for subscriptions (new app release) or stay on manual invoices for now.

@@ -41,6 +41,14 @@ class AuditAction(StrEnum):
     AI_CALL = "ai.call"
     DATA_DELETION = "data.deletion"
     ADMIN_ACCESS = "admin.access"
+    # Clinic billing: ids and counts only, never a name, amount-bearing note or card detail.
+    BILLING_SETTINGS_CHANGE = "billing.settings_change"
+    BILLING_INVOICE_CREATE = "billing.invoice_create"
+    BILLING_INVOICE_VOID = "billing.invoice_void"
+    BILLING_LINK_CREATE = "billing.link_create"
+    BILLING_PAYMENT_RECORD = "billing.payment_record"
+    BILLING_REFUND_RECORD = "billing.refund_record"
+    BILLING_SWEEP = "billing.sweep"
 
 
 ALLOWED_METADATA_KEYS = frozenset(

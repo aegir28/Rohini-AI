@@ -15,7 +15,7 @@ LeadAction = Literal["viewed", "called", "directions", "booked"]
 ReportReason = Literal["no_answer", "wrong_info", "closed", "other"]
 # What a partner pays for: the AI pre-triage tools (Health Book, Doctor Share Link), never a per-patient fee.
 SubscriptionTier = Literal["solo_doctor", "clinic", "hospital"]
-SubscriptionStatus = Literal["trial", "active", "cancelled"]
+SubscriptionStatus = Literal["trial", "active", "past_due", "cancelled"]
 Latitude = Annotated[float, Field(ge=-90, le=90)]
 Longitude = Annotated[float, Field(ge=-180, le=180)]
 

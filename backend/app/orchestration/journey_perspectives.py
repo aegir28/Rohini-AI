@@ -272,7 +272,7 @@ class PerspectiveSections(BuilderBase):
     # ═══ the Interim Doctor: its own first-pass findings, and where the specialists differ from it ═══
     def interim_doctor(self) -> None:
         a, c = self.inp.interim_assessment, self.inp.interim_comparison
-        by = "Interim Doctor (AI, independent first pass)"
+        by = "AI summary reviewer (AI, independent first pass)"
         if a is not None and a.status == "ok" and a.assessment is not None:
             for f in a.assessment.findings[:MAX_INTERIM_FINDINGS]:
                 kind = "patient_fact" if f.kind == "record_fact" and f.fact_refs else "interpretation"
@@ -325,7 +325,7 @@ class PerspectiveSections(BuilderBase):
                     _node(
                         "idoc_unreconciled",
                         S_SPECIALISTS,
-                        "The Interim Doctor could not finish comparing the specialist findings with its own "
+                        "The AI summary reviewer could not finish comparing the specialist findings with its own "
                         "assessment, so that comparison is missing from this report.",
                         "interpretation",
                         [],
@@ -339,7 +339,7 @@ class PerspectiveSections(BuilderBase):
                 _node(
                     "idoc_unreconciled",
                     S_SPECIALISTS,
-                    f"The Interim Doctor compared all but {c.items_unreconciled} specialist findings with its own "
+                    f"The AI summary reviewer compared all but {c.items_unreconciled} specialist findings with its own "
                     "assessment; those were not compared.",
                     "interpretation",
                     [],
@@ -354,13 +354,13 @@ class PerspectiveSections(BuilderBase):
                 _node(
                     "idoc_stance_summary",
                     S_SPECIALISTS,
-                    f"The Interim Doctor compared {len(c.comparison.stances)} specialist findings with its own "
+                    f"The AI summary reviewer compared {len(c.comparison.stances)} specialist findings with its own "
                     f"assessment: {tally.get('agrees', 0)} agreed, {tally.get('partially_agrees', 0)} partly agreed, "
                     f"{tally.get('disagrees', 0)} disagreed, {tally.get('unsupported_by_evidence', 0)} went beyond "
                     f"the evidence and {tally.get('insufficient_information', 0)} lacked enough information.",
                     "interpretation",
                     [],
-                    meta={"by": "Interim Doctor (AI)", "stage": "comparison"}
+                    meta={"by": "AI summary reviewer (AI)", "stage": "comparison"}
                     | {k: str(v) for k, v in tally.items()}
                     | {"total": str(len(c.comparison.stances))},
                 )
@@ -372,11 +372,11 @@ class PerspectiveSections(BuilderBase):
                 _node(
                     f"idoc_stance_{st.item_id}",
                     S_SPECIALISTS,
-                    _sentence(f"{shown[st.item_id].text} The Interim Doctor's view: {st.reasoning}"),
+                    _sentence(f"{shown[st.item_id].text} The AI summary reviewer's view: {st.reasoning}"),
                     "interpretation",
                     st.fact_refs,
                     flag="disagreement" if st.stance == "disagrees" else "uncertain",
-                    meta={"by": "Interim Doctor (AI)", "stage": "comparison", "stance": st.stance},
+                    meta={"by": "AI summary reviewer (AI)", "stage": "comparison", "stance": st.stance},
                 )
             )
         for n, r in enumerate(c.comparison.revisions[:MAX_INTERIM_FINDINGS], 1):
@@ -387,7 +387,7 @@ class PerspectiveSections(BuilderBase):
                     _sentence(f"{r.text} Reason: {r.reason}"),
                     "interpretation",
                     [],
-                    meta={"by": "Interim Doctor (AI)", "stage": "revision"},
+                    meta={"by": "AI summary reviewer (AI)", "stage": "revision"},
                 )
             )
         for n, u in enumerate(c.comparison.unresolved[:MAX_INTERIM_FINDINGS], 1):
@@ -399,7 +399,7 @@ class PerspectiveSections(BuilderBase):
                     "interpretation",
                     [],
                     flag="uncertain",
-                    meta={"by": "Interim Doctor (AI)", "stage": "unresolved"},
+                    meta={"by": "AI summary reviewer (AI)", "stage": "unresolved"},
                 )
             )
 

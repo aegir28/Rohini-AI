@@ -46,6 +46,20 @@ class VoidedPurchase:
     voided_time_ms: int
 
 
+@dataclass(frozen=True, slots=True)
+class PlaySubscription:
+    """What Google itself says about a subscription purchase (subscriptionsv2). Used by clinic billing
+    only."""
+
+    product_id: str
+    state: str  # Google's SUBSCRIPTION_STATE_* word
+    expiry_time: str | None  # RFC 3339
+    auto_renewing: bool
+    acknowledged: bool
+    latest_order_id: str | None
+    obfuscated_account_id: str | None
+
+
 class PlayGateway(Protocol):
     async def get_purchase(self, product_id: str, token: str) -> PlayPurchase: ...
 
@@ -173,3 +187,39 @@ class GooglePlayApi:
                 break
             params = {**params, "token": next_token}
         return found
+
+    # ── subscriptions (clinic billing) ─────────────────────────────────────────────────────────────
+    async def get_subscription(self, token: str) -> PlaySubscription:
+        """purchases.subscriptionsv2.get: the one call that says whether a clinic's subscription is live."""
+        response = await self._call("GET", f"{API}/{self._package}/purchases/subscriptionsv2/tokens/{token}")
+        if response.status_code in (400, 404, 410):
+            raise AppError(ErrorCode.PAYMENT_INVALID, "We could not confirm this purchase.", status_code=400)
+        if response.status_code != 200:
+            logger.warning("google_play_subscription_lookup_failed status=%d", response.status_code)
+            raise unavailable()
+        try:
+            body: dict[str, Any] = response.json()
+            item = (body.get("lineItems") or [{}])[0]
+            ids = body.get("externalAccountIdentifiers") or {}
+            return PlaySubscription(
+                product_id=str(item["productId"]),
+                state=str(body["subscriptionState"]),
+                expiry_time=item.get("expiryTime") or None,
+                auto_renewing=bool((item.get("autoRenewingPlan") or {}).get("autoRenewEnabled", False)),
+                acknowledged=body.get("acknowledgementState") == "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+                latest_order_id=body.get("latestOrderId") or None,
+                obfuscated_account_id=ids.get("obfuscatedExternalAccountId") or None,
+            )
+        except (ValueError, KeyError, TypeError, IndexError):
+            raise unavailable() from None
+
+    async def acknowledge_subscription(self, product_id: str, token: str) -> None:
+        """Google refunds a subscription that is not acknowledged within three days."""
+        response = await self._call(
+            "POST",
+            f"{API}/{self._package}/purchases/subscriptions/{product_id}/tokens/{token}:acknowledge",
+            json={},
+        )
+        if response.status_code not in (200, 204):
+            logger.warning("google_play_subscription_ack_failed status=%d", response.status_code)
+            raise unavailable()
