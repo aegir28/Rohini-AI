@@ -78,3 +78,7 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 33. [ ] **Confirm the USPs.** Open `company/playbooks/positioning.md`, edit the USP list (which 3 to 4 are the real ones, anything missed) and tell me. Nothing goes out until you confirm.
 34. [ ] **Decide on the correction note** (`company/playbooks/clinic-outreach-v2-draft.md`, bottom): 4 clinics received the reminder-led email (Dr. Meet's, Medident, TOTALL, SEWA; the dental one bounced). Send a short correction, or leave it and send the v2 intro later. Your call.
 35. [ ] Reminder-led drafts now marked as paused or needing rewrite: `company/outreach-drafts.md`, `company/website/clinic-page.md`. The content calendar and bios are being re-checked by the growth bot.
+
+## Added 2026-11-24: launch plan (CEO)
+36. [ ] **Read `company/launch/launch-readiness.md`** and approve the stages, the go/no-go checklist and the two USP bets (Confirmed Case File, Accuracy Ledger).
+37. [ ] **12 closed-test testers** (friends, family, doctors you know). I will write the invite and the test script once you say go.
