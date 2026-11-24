@@ -16,7 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { apiErrorText } from "@/lib/api/error-text";
 import { prototype } from "@/lib/prototype";
 import { useCases, useDocuments } from "@/features/case/hooks";
 import { INTENTS, RED_FLAGS } from "@/lib/chat/intake";
@@ -54,7 +55,7 @@ export default function NewCasePage() {
     const failed: string[] = [];
     for (const file of valid) {
       try { await api.uploadDocument(caseId, { name: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)), blob: file }); }
-      catch (e) { failed.push(e instanceof ApiError ? e.message : `${file.name} could not be added.`); }
+      catch (e) { failed.push(apiErrorText(e, `${file.name} could not be added.`)); }
     }
     setErrors((current) => [...current, ...failed]);
     setBusy(false);
@@ -73,7 +74,7 @@ export default function NewCasePage() {
       const created = await api.createCase({ intent, concern: story.trim(), ageYears, sex });
       await api.setReportLanguage(created.id, language);
       setCaseId(created.id);
-    } catch { setErrors([t("new.errSave")]); }
+    } catch (e) { setErrors([apiErrorText(e, t("new.errSave"))]); }
     finally { setBusy(false); }
   };
 
@@ -81,7 +82,7 @@ export default function NewCasePage() {
     if (!caseId || documents.length === 0) return;
     setBusy(true); setErrors([]);
     try { await api.startAnalysis(caseId); setReviewing(true); }
-    catch (e) { setErrors([e instanceof ApiError ? e.message : t("new.startFailed")]); }
+    catch (e) { setErrors([apiErrorText(e, t("new.startFailed"))]); }
     finally { setBusy(false); }
   };
 

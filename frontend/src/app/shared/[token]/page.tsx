@@ -6,6 +6,7 @@ import { CircleAlert, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dashboard } from "@/components/dashboard/dashboard";
+import { DoctorFactsCard } from "@/components/report/doctor-facts-card";
 import { Logo } from "@/components/layout/logo";
 import { Skeleton } from "@/components/medical/states";
 import type { SharedCase } from "@/domain/case-share";
@@ -75,6 +76,7 @@ export default function SharedCasePage() {
         )}
         {state.status === "ok" && (
           <div className="space-y-8">
+            <DoctorFactsCard token={token} />
             <Dashboard report={state.data.caseReport} caseId="shared-case" viewerName="Doctor" />
             <FeedbackCard token={token} />
           </div>

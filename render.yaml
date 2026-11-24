@@ -16,11 +16,17 @@ services:
       - {key: ADVISORAI_DOCS_ENABLED, value: "false"}
       - {key: ADVISORAI_DATA_MODE, value: synthetic_only}
       - {key: ADVISORAI_WORKER_ENABLED, value: "false"}   # no node types exist before the AI phase
+      # Launch safety (company/engineering/launch-safety-fixes.md). Defaults shown; change in the Render dashboard.
+      - {key: ADVISORAI_NEW_CASES_ENABLED, value: "true"}   # false = new cases and uploads paused, reading stays open
+      - {key: ADVISORAI_INVITE_ONLY, value: "false"}        # true = only the ids/emails below may create cases
+      - {key: ADVISORAI_INVITE_USER_IDS, sync: false}
+      - {key: ADVISORAI_INVITE_EMAILS, sync: false}
       - {key: ADVISORAI_STORAGE_BUCKET, value: case-documents}
       - {key: FORWARDED_ALLOW_IPS, value: "10.0.0.0/8"}   # Render's internal proxy range; confirm for your region
       - {key: ADVISORAI_ADMIN_USER_IDS, sync: false}            # optional: admin user ids for GET /api/v1/admin/metrics
       - {key: ADVISORAI_ADMIN_ROLES, sync: false}               # optional: lower admin roles, uuid:viewer,uuid:reviewer
       - {key: ADVISORAI_ALERT_WEBHOOK_URL, sync: false}         # optional: where failure alerts go (no personal data is sent)
+      - {key: ADVISORAI_ERROR_TRACKER_DSN, sync: false}         # optional, OFF when unset: Sentry-compatible DSN; also needs the sentry_sdk package (company/engineering/abuse-and-monitoring.md)
       # Credits: one per analysis; the packs and prices are in the database (credit_settings.packs). Razorpay keys come from the Razorpay dashboard (never commit them).
       - {key: ADVISORAI_CREDITS_ENABLED, value: "true"}
       - {key: ADVISORAI_PAYMENTS_ENABLED, value: "false"}   # the buy switch; set "true" when you are ready to sell

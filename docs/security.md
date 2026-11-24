@@ -1,7 +1,9 @@
 # Security model (summary)
 
-- **Data**: synthetic only. `real_data` mode is refused structurally; the UI says "Demo / Prototype - do not upload
-  real medical information. All data shown is fictional."
+- **Data**: synthetic only. `real_data` mode is refused structurally. The app says "Test version: use sample, fictional
+  records only" on a first-run screen, on every upload box and in the consent text (English and Hindi), and an optional
+  invite-only gate and a new-cases kill switch exist (`company/engineering/launch-safety-fixes.md`). Nothing inspects the content
+  of an upload, so this is a control on people, not a technical block.
 - **Identity and isolation**: Supabase Auth (Google OAuth). Every user-path query runs under Row Level Security as the
   verified user (`app_backend` -> `authenticated`, `set_config`). Another person's case, document, timeline, analysis,
   report, questions, second opinion or comparison is the same 404 as one that does not exist; this is tested

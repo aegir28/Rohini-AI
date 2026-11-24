@@ -246,6 +246,37 @@ def test_admin_set_active_on_an_unknown_partner_is_not_found(keys: KeyPair) -> N
         assert r.status_code == 404
 
 
+def test_admin_set_limits_caps_a_code(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"admin_partner_set_limits": [{"_scalar": True}]})
+    for c in client(fake, keys, admin=True):
+        r = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/limits",
+            json={"max_redemptions": 50, "expires_at": "2027-03-31T00:00:00Z"},
+            headers=auth(keys, ADMIN),
+        )
+        assert r.status_code == 204, r.text
+        bad = c.put(
+            f"/api/v1/admin/partners/{PARTNER_ID}/limits",
+            json={"max_redemptions": 0},
+            headers=auth(keys, ADMIN),
+        )
+        assert bad.status_code == 422  # a cap of zero is not a cap; use the active switch
+
+
+def test_admin_set_limits_on_an_unknown_partner_is_not_found(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"admin_partner_set_limits": [{"_scalar": False}]})
+    for c in client(fake, keys, admin=True):
+        r = c.put(f"/api/v1/admin/partners/{PARTNER_ID}/limits", json={}, headers=auth(keys, ADMIN))
+        assert r.status_code == 404
+
+
+def test_admin_set_limits_is_for_administrators_only(keys: KeyPair) -> None:
+    fake = FakeDb(answers={"admin_partner_set_limits": [{"_scalar": True}]})
+    for c in client(fake, keys, admin=False):
+        r = c.put(f"/api/v1/admin/partners/{PARTNER_ID}/limits", json={}, headers=auth(keys, ADMIN))
+        assert r.status_code == 404
+
+
 def test_admin_set_subscription_moves_a_partner_onto_a_paid_tier(keys: KeyPair) -> None:
     fake = FakeDb(answers={"admin_partner_set_subscription": [{"_scalar": True}]})
     for c in client(fake, keys, admin=True):

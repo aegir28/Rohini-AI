@@ -1,5 +1,6 @@
 "use client";
 
+import { TestVersionBanner } from "@/components/app/test-version-notice";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle } from "lucide-react";
@@ -14,7 +15,8 @@ import { detectReportLanguage, readDefaultLanguage, saveDefaultLanguage, type Re
 import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
 import { offerPushAfterFirstReview } from "@/features/push/push";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { apiErrorText } from "@/lib/api/error-text";
 import { ageDiffers, concernError, statedAge } from "@/lib/chat/intake";
 import { PersonPicker } from "@/components/family/person-picker";
 import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
@@ -121,7 +123,7 @@ export function ChatHome() {
         try {
           await api.uploadDocument(created.id, { name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), blob: f });
         } catch (e) {
-          problems.push(e instanceof ApiError ? e.message : ta("state.uploadFailed", {}, uiLang));
+          problems.push(apiErrorText(e, ta("state.uploadFailed", {}, uiLang)));
         }
         setProgress({ done: i + 1, total: staged.length });
       }
@@ -260,6 +262,7 @@ export function ChatHome() {
             </div>
           )}
           {error && <p role="alert" className="text-base font-medium text-destructive">{error}</p>}
+          <TestVersionBanner className="mb-2" />
           <Composer
             value={draft}
             onChange={setDraft}

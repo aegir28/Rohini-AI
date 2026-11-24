@@ -25,9 +25,9 @@ export const PROFILE: Record<string, Entry> = {
   "profile.pregnancy.not_pregnant": { en: "No", hi: "नहीं", hinglish: "Nahin" },
   "profile.pregnancy.unknown": { en: "Not sure", hi: "पक्का नहीं", hinglish: "Pakka nahin" },
   "profile.consent": {
-    en: "I understand Rohini AI helps me prepare for a conversation with a doctor and is not medical advice or a substitute for one. I will call 112 or 108 in an emergency.",
-    hi: "मैं समझता/समझती हूँ कि Rohini AI डॉक्टर से बातचीत की तैयारी में मदद करता है, यह चिकित्सा सलाह या डॉक्टर का विकल्प नहीं है। आपात स्थिति में मैं 112 या 108 पर कॉल करूँगा/करूँगी।",
-    hinglish: "Main samajhta/samajhti hoon ki Rohini AI doctor se baat ki taiyaari mein madad karta hai, yeh medical advice ya doctor ka vikalp nahin hai. Emergency mein main 112 ya 108 par call karunga/karungi.",
+    en: "I understand Rohini AI helps me prepare for a conversation with a doctor and is not medical advice or a substitute for one. I will call 112 or 108 in an emergency. This is a test version: I will add only sample, fictional records.",
+    hi: "मैं समझता/समझती हूँ कि Rohini AI डॉक्टर से बातचीत की तैयारी में मदद करता है, यह चिकित्सा सलाह या डॉक्टर का विकल्प नहीं है। आपात स्थिति में मैं 112 या 108 पर कॉल करूँगा/करूँगी। यह परीक्षण संस्करण है: मैं केवल नमूना, काल्पनिक रिकॉर्ड जोड़ूँगा/जोड़ूँगी।",
+    hinglish: "Main samajhta/samajhti hoon ki Rohini AI doctor se baat ki taiyaari mein madad karta hai, yeh medical advice ya doctor ka vikalp nahin hai. Emergency mein main 112 ya 108 par call karunga/karungi. Yeh test version hai: main sirf sample, kalpanik records jodunga/jodungi.",
   },
   "profile.continue": { en: "Continue", hi: "आगे बढ़ें", hinglish: "Aage badhein" },
   "profile.save": { en: "Save", hi: "सहेजें", hinglish: "Sahejein" },

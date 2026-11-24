@@ -1,5 +1,6 @@
 "use client";
 
+import { clearHealthDataOnDevice } from "@/lib/app/clear-local-data";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { defaultHttpClient, setAccessTokenGetter } from "@/lib/api/http";
 import { IS_APP } from "@/lib/case-paths";
@@ -146,6 +147,7 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
     setAccessTokenGetter(async () => (await sb.auth.getSession()).data.session?.access_token ?? null);
     void sb.auth.getSession().then(({ data }) => refresh(data.session));
     const { data } = sb.auth.onAuthStateChange((_event, session) => {
+      if (_event === "SIGNED_OUT") clearHealthDataOnDevice();
       // Never call Supabase from inside this callback (it can deadlock); defer.
       setTimeout(() => void refresh(session), 0);
     });
@@ -204,6 +206,7 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(() => {
     void supabase().auth.signOut();
+    clearHealthDataOnDevice();
     setUser(null);
     setStatus("anon");
   }, []);
@@ -255,6 +258,7 @@ function MockAuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(() => {
     writeSession(null);
+    clearHealthDataOnDevice();
     setUser(null);
     setStatus("anon");
   }, []);

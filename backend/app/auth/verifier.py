@@ -34,6 +34,7 @@ class AuthUnavailableError(Exception):
 class VerifiedClaims:
     sub: uuid.UUID
     session_id: str | None
+    email: str | None = None
 
 
 class JwtVerifier:
@@ -93,4 +94,9 @@ class JwtVerifier:
             raise AuthError("bad_subject") from exc
 
         session_id = claims.get("session_id")
-        return VerifiedClaims(sub=subject, session_id=session_id if isinstance(session_id, str) else None)
+        email = claims.get("email")
+        return VerifiedClaims(
+            sub=subject,
+            session_id=session_id if isinstance(session_id, str) else None,
+            email=email if isinstance(email, str) and email else None,
+        )

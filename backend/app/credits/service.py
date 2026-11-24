@@ -19,6 +19,7 @@ from typing import Any, cast
 from pydantic import SecretStr
 
 from app.auth.dependencies import CurrentUser
+from app.core.alerts import Alerts
 from app.core.errors import AppError
 from app.credits.google_play import CANCELLED, PENDING, PURCHASED, PlayGateway, account_hash, token_hash
 from app.credits.ledger import CreditLedger
@@ -58,13 +59,21 @@ class CreditService:
         google_enabled: bool = False,
         google_package: str = "ai.rohini.app",
         google_voided_token: SecretStr | None = None,
+        alerts: Alerts | None = None,
     ) -> None:
+        self._alerts = alerts
         self._ledger = ledger
         self._payments_enabled = payments_enabled
         self._key_id, self._key_secret, self._webhook_secret = key_id, key_secret, webhook_secret
         self._orders = orders
         self._google, self._google_enabled, self._google_package = google, google_enabled, google_package
         self._google_voided_token = google_voided_token
+
+    async def _alert(self, kind: str, reason: str) -> None:
+        """Tell the team through the optional alert webhook (kind and a short code only, never a payload). An
+        alert can never fail the request: Alerts.send already swallows its own transport errors."""
+        if self._alerts is not None:
+            await self._alerts.send(kind, {"reason": reason})
 
     @property
     def can_buy(self) -> bool:
@@ -145,6 +154,7 @@ class CreditService:
             body.razorpay_order_id, body.razorpay_payment_id, body.razorpay_signature, self._key_secret
         ):
             logger.warning("payment_signature_rejected")
+            await self._alert("payment_failure", "checkout_signature_rejected")
             raise invalid
         if await self._ledger.order_owner(body.razorpay_order_id) != user.user_id:
             raise invalid
@@ -224,6 +234,7 @@ class CreditService:
         if self._google is None or secret is None:
             raise unavailable()
         if not token or not hmac.compare_digest(token.encode(), secret.get_secret_value().encode()):
+            await self._alert("webhook_signature_failure", "play_voided_check_token")
             raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
         since_ms = int((time.time() - 30 * 86400) * 1000)
         voided = await self._google.voided_purchases(since_ms)
@@ -244,6 +255,7 @@ class CreditService:
             raise unavailable()
         if not signature or not webhook_signature_ok(raw_body, signature, self._webhook_secret):
             logger.warning("webhook_signature_rejected")
+            await self._alert("webhook_signature_failure", "razorpay")
             return False
         try:
             event: dict[str, Any] = json.loads(raw_body)
@@ -266,6 +278,7 @@ class CreditService:
                     await self._ledger.mark_paid(order_id, payment_id, amount, currency)
                 except AppError:
                     logger.warning("webhook_payment_mismatch")  # wrong amount or currency: nothing is added
+                    await self._alert("payment_failure", "amount_or_currency_mismatch")
         elif kind == "refund.processed":
             refund = (payload.get("refund") or {}).get("entity") or {}
             refund_id, refunded = refund.get("id"), refund.get("amount")
@@ -277,6 +290,8 @@ class CreditService:
                 and refunded > 0
             ):
                 await self._ledger.refund_order(order_id, refund_id, refunded, currency)
+        elif kind == "payment.failed":
+            await self._alert("payment_failure", "razorpay_payment_failed")
         # payment.failed: nothing to add or take; the notice is only recorded below.
         key = event_id or "body:" + hashlib.sha256(raw_body).hexdigest()[:48]
         await self._ledger.record_event(key, str(kind), order_id, payment_id)

@@ -3,6 +3,7 @@
 subscription for the AI pre-triage tools (never a per-patient fee — see migration 20261119000001)."""
 
 import uuid
+from datetime import datetime
 from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Query, Request, Response
@@ -27,6 +28,7 @@ from app.schemas.partners import (
     AdminPartnerList,
     AdminPartnerOut,
     AdminPartnerSetActive,
+    AdminPartnerSetLimits,
     AdminPartnerSetSubscription,
     AdminSetPhoneVerified,
     CodeChecked,
@@ -240,6 +242,33 @@ async def admin_set_active(
     _admin(request, user)
     active = await partners.admin_set_active(partner_id, body.active)
     return AdminPartnerSetActive(active=active)
+
+
+@router.put(
+    "/admin/partners/{partner_id}/limits",
+    status_code=204,
+    operation_id="adminSetPartnerLimits",
+    summary="Cap how many accounts may redeem a code and when it expires (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def admin_set_limits(
+    partner_id: uuid.UUID,
+    body: AdminPartnerSetLimits,
+    request: Request,
+    user: CurrentUserDep,
+    partners: PartnerServiceDep,
+) -> Response:
+    _admin(request, user)
+    expires = None
+    if body.expires_at is not None:
+        try:
+            expires = datetime.fromisoformat(body.expires_at.replace("Z", "+00:00"))
+        except ValueError:
+            raise AppError(
+                ErrorCode.VALIDATION_ERROR, "Not a valid date and time.", status_code=422
+            ) from None
+    await partners.admin_set_limits(partner_id, body.max_redemptions, expires)
+    return Response(status_code=204)
 
 
 @router.delete(

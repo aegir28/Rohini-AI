@@ -25,6 +25,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.ai.budget import inr_to_micro_usd
 from app.ai.factory import build_gateway
 from app.ai.usage import (
     PostgresDailySpendReader,
@@ -44,6 +45,7 @@ from app.core.alerts import Alerts, NoAlerts, WebhookAlerts
 from app.core.config import API_PREFIX, Settings, get_settings
 from app.core.errors import ErrorBoundaryMiddleware, register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.monitoring import init_error_tracker
 from app.core.ratelimit import RateLimitMiddleware
 from app.core.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
 from app.core.security import BodyLimitMiddleware, SecurityHeadersMiddleware
@@ -88,6 +90,11 @@ def create_app(
     """Build the app. The keyword arguments let tests (and later phases) inject services."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    init_error_tracker(
+        settings.error_tracker_dsn.get_secret_value() if settings.error_tracker_dsn else None,
+        release=settings.version,
+        environment=settings.environment,
+    )
 
     http = httpx.AsyncClient()
     alerts: Alerts = (
@@ -152,7 +159,11 @@ def create_app(
         if database is not None and audit is not None and storage is not None
         else None
     )
-    case_share = CaseShareService(database) if database is not None else None
+    case_share = (
+        CaseShareService(database, audit, facts_enabled=settings.confirmed_case_file_enabled)
+        if database is not None
+        else None
+    )
     partners = PartnerService(database) if database is not None else None
     clinic = ClinicService(database) if database is not None else None
     billing = (
@@ -163,6 +174,7 @@ def create_app(
             package_name=settings.google_play_package_name,
             product_id=settings.clinic_play_product_id,
             rtdn_token=settings.clinic_play_rtdn_token,
+            alerts=alerts,
             play=(
                 GooglePlayApi(settings.google_play_package_name, settings.google_play_service_account_json)
                 if settings.google_play_service_account_json
@@ -223,6 +235,7 @@ def create_app(
             google_enabled=settings.google_billing_enabled,
             google_package=settings.google_play_package_name,
             google_voided_token=settings.google_play_voided_check_token,
+            alerts=alerts,
         )
         if credit_ledger is not None
         else None
@@ -278,6 +291,10 @@ def create_app(
         from app.router.signals import SignalExtractor
 
         charging = credit_ledger if settings.credits_enabled else None
+        user_cap = int(
+            inr_to_micro_usd(settings.ai_daily_budget_inr, settings.ai_inr_per_usd)
+            * settings.ai_per_user_daily_share
+        )
         workflow_defs = WorkflowRegistry.from_file()
         store = PostgresOrchestrationStore(
             database,
@@ -319,6 +336,7 @@ def create_app(
                 workflow_defs,
                 charging,
                 settings.credits_per_analysis,
+                user_daily_cap_micro_usd=user_cap,
             )
             runner.set_recovery(analysis_starter.recover_failed_runs)
             if push is not None:
@@ -351,6 +369,7 @@ def create_app(
                 workflow_defs,
                 charging,
                 settings.credits_per_analysis,
+                user_daily_cap_micro_usd=user_cap,
             )
 
     sweeper = (
@@ -456,7 +475,12 @@ def create_app(
     )
 
     app.add_middleware(ErrorBoundaryMiddleware)
-    app.add_middleware(RateLimitMiddleware, enabled=settings.rate_limits_enabled)
+    app.add_middleware(
+        RateLimitMiddleware,
+        enabled=settings.rate_limits_enabled,
+        verifier=verifier,
+        trusted_proxy_hops=settings.trusted_proxy_hops,
+    )
     app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.environment == "production")
     app.add_middleware(

@@ -18,6 +18,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { applyTextSize, readTextSize } from "@/features/settings/preferences";
 import { guardRedirect } from "@/lib/auth/redirect";
 import { Onboarding } from "@/components/profile/onboarding";
+import { TestVersionFirstRun, useTestNoticeAccepted } from "@/components/app/test-version-notice";
 import { useSelfProfile } from "@/features/profile/hooks";
 import { refreshPush } from "@/features/push/push";
 import { NearbyFirstRunPrompt } from "@/components/nearby/first-run-prompt";
@@ -61,6 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const profile = useSelfProfile(status === "authed");
   const lang = useUiLang();
+  const [noticeAccepted, acceptNotice] = useTestNoticeAccepted();
 
   useEffect(() => {
     const to = guardRedirect(status, user);
@@ -94,13 +96,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("rohini-open-case", open);
   }, [status, router]);
 
+  // The test-version notice comes first, on every device until it is accepted (and again after a sign-out).
+  if (status === "authed" && user && noticeAccepted === false) return <TestVersionFirstRun onDone={acceptNotice} />;
+
   // First sign-in, or an account whose own age and sex are still missing: the one "about you" screen, in place. It never
   // shows again once saved, and a failed read of the profile never locks anyone out.
-  if (status === "authed" && user && (!user.consentedAt || profile.incomplete) && !profile.loading) {
+  if (status === "authed" && user && noticeAccepted !== null && (!user.consentedAt || profile.incomplete) && !profile.loading) {
     return <Onboarding self={profile.self} />;
   }
 
-  if (status !== "authed" || profile.loading) {
+  if (status !== "authed" || profile.loading || noticeAccepted === null) {
     return (
       <main id="main" className="mx-auto max-w-2xl p-6">
         {wakeup !== "idle" && (

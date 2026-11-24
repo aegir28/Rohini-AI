@@ -27,11 +27,14 @@ Supabase. Links to other sites open in the phone's browser.
 ## Permissions (merged manifest of the release build)
 | Permission | Reason |
 | --- | --- |
-| `android.permission.INTERNET` | Talk to the backend and to sign-in. The only permission the app asks for. |
+| `android.permission.INTERNET` | Talk to the backend and to sign-in. |
+| `com.android.vending.BILLING` | Google Play Billing library. Declared in the manifest; the purchase screens exist only in a build made with `ROHINI_GOOGLE_BILLING=1`. |
+| `android.permission.POST_NOTIFICATIONS` | Android 13+: show "Your summary is ready". Asked only when the person turns notices on. |
+| `android.permission.ACCESS_COARSE_LOCATION`, `android.permission.ACCESS_FINE_LOCATION` | "Find care near you": the phone's coordinates are sent to the backend to list clinics by distance. Asked when the person opens it. |
 | `ai.rohini.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Added automatically by AndroidX so that only this app can message its own receivers. Not shown to the user. |
 
 Not requested, on purpose: camera (the system camera app takes the photo and hands the file back), storage and photos (the
-system picker hands over only the file the person chose), microphone, location, contacts, notifications.
+system picker hands over only the file the person chose), microphone, contacts.
 `<queries>` lists the camera intent so Android 11+ lets the app find the camera app (this is not a permission).
 
 ## Other

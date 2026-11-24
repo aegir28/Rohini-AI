@@ -268,6 +268,20 @@ class PartnerService:
             raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
         return bool(row)
 
+    async def admin_set_limits(
+        self, partner_id: uuid.UUID, max_redemptions: int | None, expires_at: datetime | None
+    ) -> None:
+        """Cap how many accounts may redeem a code and/or when it stops working (None clears)."""
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            ok = (
+                await conn.execute(
+                    text("select public.admin_partner_set_limits(:i, :m, :e)"),
+                    {"i": partner_id, "m": max_redemptions, "e": expires_at},
+                )
+            ).scalar()
+        if not ok:
+            raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+
     async def admin_list(self) -> list[PartnerRow]:
         async with self._db.system_session(SystemOperation.PARTNERS) as conn:
             rows = (await conn.execute(text("select * from public.admin_partner_list()"))).mappings().all()

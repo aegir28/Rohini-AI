@@ -21,6 +21,7 @@ import { buildCrossReview, buildEvidence, buildPerspectives, buildReport, buildT
 import { scenarioBlurbs, scenarioList, scenarios, seededCaseIds } from "./scenarios";
 import type { ScenarioData } from "./scenarios/types";
 import type { CaseReport } from "@/domain/case-report";
+import type { CaseFacts, FactState } from "@/domain/case-facts";
 import type { ShareLinkFeedback, ShareLinkSummary } from "@/domain/case-share";
 import type { NearbyPartner } from "@/domain/partners";
 import type { AdminApplication, AdminPartner } from "@/domain/admin-partners";
@@ -122,6 +123,8 @@ interface Store {
   shareTokens: Record<string, { caseId: string; linkId: string }>;
   /** A doctor's rating, by case id (at most one per link). */
   shareFeedback: Record<string, ShareLinkFeedback[]>;
+  /** Confirmed Case File (offline developer mode, off unless setMockConfirmedCaseFile(true)): a doctor's answers, by token. */
+  shareFacts?: Record<string, Record<string, { state: FactState; correction?: string; at: string }>>;
   /** Whether this demo account has already redeemed a partner code (once per account, ever). */
   partnerRedeemed: boolean;
   /** How many leads each demo partner has received, by partner id (the mock's stand-in for the real
@@ -137,6 +140,20 @@ interface Store {
   /** Listings this demo account has reported (the real backend hides one after three different accounts do). */
   partnerReports: Record<string, boolean>;
 }
+
+let confirmedCaseFileOn = false;
+/** Test hook: the offline developer mode mirrors the backend flag, which is OFF by default. */
+export function setMockConfirmedCaseFile(on: boolean): void {
+  confirmedCaseFileOn = on;
+}
+const mockFactsOn = () => confirmedCaseFileOn;
+const factsGone = () => new ApiError(404, "NOT_FOUND", "This is not available.", "mock");
+/** Synthetic facts for the offline developer mode. */
+const MOCK_FACTS: CaseFacts["facts"] = [
+  { key: "medicine_0a1b2c3d4e", kind: "medicine", label: "Sample medicine 500 mg tablet" },
+  { key: "condition_1a2b3c4d5e", kind: "condition", label: "Sample condition as written in the records" },
+  { key: "result_2a3b4c5d6e", kind: "result", label: "Sample result 7.9 % (4-5.6), 12 Mar 2026" },
+];
 
 const emptyStore = (): Store => ({
   createdCases: [], caseOverrides: {}, documents: {}, runs: {}, questionState: {}, secondOpinion: {}, deleted: [], pendingOutcome: {}, people: [], chats: {},
@@ -869,6 +886,55 @@ export const mockApi: AdvisorApi = {
     link.viewCount += 1;
     save();
     return { caseReport: { ...(sampleCaseReport as unknown as CaseReport), case_id: found.caseId } };
+  },
+
+  // Confirmed Case File v0: OFF unless setMockConfirmedCaseFile(true), like the backend flag.
+  async listSharedCaseFacts(token) {
+    await delay(150);
+    const found = mockFactsOn() ? store().shareTokens[token] : undefined;
+    if (!found) throw factsGone();
+    const answers = store().shareFacts?.[token] ?? {};
+    const facts: CaseFacts["facts"] = MOCK_FACTS.map((f) => ({ ...f, ...(answers[f.key] ? { state: answers[f.key].state, correction: answers[f.key].correction } : {}) }));
+    return { facts, overall: Object.keys(answers).length === MOCK_FACTS.length };
+  },
+
+  async answerSharedCaseFact(token, key, input) {
+    await delay(150);
+    if (!mockFactsOn() || !store().shareTokens[token] || !MOCK_FACTS.some((f) => f.key === key)) throw factsGone();
+    if ((input.state === "corrected") !== Boolean(input.correction?.trim())) throw new ApiError(400, "BAD_REQUEST", "A correction is needed when a fact is marked corrected, and only then.", "mock");
+    const s = store();
+    s.shareFacts = { ...(s.shareFacts ?? {}), [token]: { ...(s.shareFacts?.[token] ?? {}), [key]: { state: input.state, correction: input.correction?.trim() || undefined, at: new Date().toISOString() } } };
+    save();
+  },
+
+  async confirmSharedCaseOverall(token) {
+    await delay(150);
+    if (!mockFactsOn() || !store().shareTokens[token]) throw factsGone();
+    const s = store();
+    const now = new Date().toISOString();
+    const mine = { ...(s.shareFacts?.[token] ?? {}) };
+    for (const f of MOCK_FACTS) mine[f.key] ??= { state: "confirmed", at: now };
+    s.shareFacts = { ...(s.shareFacts ?? {}), [token]: mine };
+    save();
+  },
+
+  async getCaseFactReview(caseId) {
+    await delay(150);
+    const s = store();
+    const token = Object.keys(s.shareFacts ?? {}).find((t) => s.shareTokens[t]?.caseId === caseId);
+    if (!mockFactsOn() || !token) throw factsGone();
+    const answers = Object.entries(s.shareFacts?.[token] ?? {});
+    const count = (st: FactState) => answers.filter(([, a]) => a.state === st).length;
+    return {
+      reviewedAt: answers.map(([, a]) => a.at).sort().at(-1) ?? new Date().toISOString(),
+      confirmed: count("confirmed"),
+      corrected: count("corrected"),
+      notSure: count("not_sure"),
+      correctedFacts: answers.flatMap(([key, a]) => {
+        const f = MOCK_FACTS.find((x) => x.key === key);
+        return f && a.state === "corrected" && a.correction ? [{ key, kind: f.kind, label: f.label, correction: a.correction }] : [];
+      }),
+    };
   },
 
   async submitSharedCaseFeedback(token, input) {

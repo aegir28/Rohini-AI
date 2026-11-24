@@ -60,3 +60,56 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 - [ ] Ask the CA to confirm GST rate, SAC code, rounding and invoice format, then set them in the billing settings.
 - [ ] Approve merging the branch and applying the migration through the manual cloud-deploy workflow (red: only you).
 - [ ] Decide on the Android shell work for subscriptions (new app release) or stay on manual invoices for now.
+
+## Added 2026-11-24 after merging PR #127 into `develop`
+26. [ ] **CI is broken repo-wide, not just on this PR.** All 13 GitHub Actions checks on PR #127 failed within 1 to 5 seconds with no logs, and `develop`'s own runs (push and scheduled, since 2026-11-18) fail the same way. This looks like Actions itself (billing or spending limit, disabled runners, or a settings issue), so CI currently verifies nothing. Check Settings > Actions and Billing; until fixed, rely on local test runs.
+27. [ ] **Nothing is live from this merge.** New features are flagged off; migrations (reminder `...000001`, billing `...000002`) are not applied to Supabase; Netlify publishing and Render deploys are still yours.
+
+## Added 2026-11-24 after applying the migrations to the live database
+28. [x] Billing (...000002) and reminder channel (...000001) migrations applied to the live Supabase project, in order, history recorded. Nothing is switched on: `ADVISORAI_CLINIC_BILLING_ENABLED` and the reminder flags stay off.
+29. [ ] **Before turning billing on:** CA confirms price, GST rate and SAC code, then set `tax_confirmed`; create the Play subscription product (no free-trial offer) and the Pub/Sub topic; set the RTDN secret on Render; ship the Android release with subscription methods. See `company/engineering/clinic-billing.md`.
+30. [ ] **Supabase advisor warnings, not new:** leaked-password protection is off (Auth settings); by-design findings for RLS-without-policy tables and signed-in-callable functions apply to the new tables too. Free plan has no backups: consider the paid plan before real data.
+
+## Added 2026-11-24 from the inbox check
+31. [ ] **Instagram `@ai.rohinicorp` is restricted again and the Meta Account is suspended.** Emails (2026-11-24): "Confirm that you're human to use your profile" (profile hidden; 180 days to confirm or it is permanently disabled), "Your Meta Account was suspended for your protection ... someone else may have accessed it", and "Did you just add a profile to your Meta Account?" These look genuine (mail.instagram.com, email.meta.com) but do not use links in emails: open the Instagram app or accountscenter.meta.com yourself and complete recovery (code, review details, new password), turn on 2-step verification, and avoid any automation or rapid changes. Until it is clear, post on X and LinkedIn only.
+32. [ ] **Rajeshwari Dental email bounced.** Call the clinic or use the contact form on its site to get a working address.
+
+## Added 2026-11-24: positioning correction (TOP PRIORITY)
+33. [ ] **Confirm the USPs.** Open `company/playbooks/positioning.md`, edit the USP list (which 3 to 4 are the real ones, anything missed) and tell me. Nothing goes out until you confirm.
+34. [ ] **Decide on the correction note** (`company/playbooks/clinic-outreach-v2-draft.md`, bottom): 4 clinics received the reminder-led email (Dr. Meet's, Medident, TOTALL, SEWA; the dental one bounced). Send a short correction, or leave it and send the v2 intro later. Your call.
+35. [ ] Reminder-led drafts now marked as paused or needing rewrite: `company/outreach-drafts.md`, `company/website/clinic-page.md`. The content calendar and bios are being re-checked by the growth bot.
+
+## Added 2026-11-24: launch plan (CEO)
+36. [ ] **Read `company/launch/launch-readiness.md`** and approve the stages, the go/no-go checklist and the two USP bets (Confirmed Case File, Accuracy Ledger).
+37. [ ] **12 closed-test testers** (friends, family, doctors you know). I will write the invite and the test script once you say go.
+
+## Added 2026-11-24 from the Accuracy Ledger spec (`company/launch/accuracy-ledger-spec.md`, `doctor-validation-timeline.md`)
+38. [ ] **Decide the poor-results policy:** publish an honest regression log, or delay the whole ledger. Selective omission is not allowed.
+39. [ ] **Approve a provider key and a small budget for synthetic-data-only live-model runs.** Today every packet and every "100%" score uses a scripted stand-in; no publishable accuracy number exists.
+40. [ ] **Consider a method-only first edition** (method, rubric, regression log, no doctor-rated numbers), possible around mid-January to February 2027. First full ledger realistic range: late March to April 2027 (estimate; optimistic 2027-02-22).
+
+## Added 2026-11-24 from the launch QA audit (`company/launch/qa-report.md`: 6 P0, 13 P1, 10 P2)
+41. [ ] **Founder-only blockers (P0):** (a) host the privacy policy and deletion page at a public URL and fill the support email, grievance officer and `[OWNER: ...]` placeholders; (b) test the release build, Google/email sign-in, Play billing and push on a REAL phone (closed test); (c) rehearse account deletion and backup restore against a copy of the database (never run yet); (d) confirm the Play Data safety and content-rating answers (they currently contradict the manifest: location, push, billing).
+42. [ ] **Hosting:** Render and Supabase are on free tiers (last measured run took 299 s against a 300 s limit and ended partial; no automatic backups). Decide on paid plans before real users.
+43. [ ] **Engineering is fixing the code-side defects on branches** (first-run fictional-data notice, invite-only list and kill switch, rate-limit and free-report abuse, Hindi error messages, stale release text). Review and merge are yours.
+
+## Added 2026-11-24 from the abuse-and-monitoring branch (`claude/abuse-and-monitoring`, not merged)
+44. [ ] **Set up monitoring (free, 15 minutes):** an uptime monitor on `https://<backend>/api/v1/health/ready` that alerts on non-200; an incoming webhook (Slack, Discord, Google Chat or Teams) set as `ADVISORAI_ALERT_WEBHOOK_URL` in Render (payment-failure and bad-webhook-signature alerts use it).
+45. [ ] **Optional error tracker** (`ADVISORAI_ERROR_TRACKER_DSN`): needs a follow-up PR adding `sentry_sdk` and counsel's view first, because it becomes a sub-processor.
+46. [ ] **After that branch is merged and deployed:** run the proxy check once (31 requests with a forged X-Forwarded-For to `/api/v1/shared/test`; expect 429 on the 31st) to confirm Render's address handling. Never set `FORWARDED_ALLOW_IPS` to `*`.
+47. [ ] **Open security item (pre-existing):** the request log writes full paths, so share-link tokens (`/api/v1/shared/{token}`) reach the logs. Redact that segment; I will assign it to engineering.
+48. [ ] **Counsel:** the re-signup free-report problem (a keyed-hash option) is in `company/engineering/abuse-controls.md`. Migration `20261126000001_partner_code_limits.sql` has never run on any database.
+## Launch safety fixes (added 2026-11-24 by engineering, branch `claude/launch-safety-fixes`, not merged)
+
+Full detail: `company/engineering/launch-safety-fixes.md`.
+
+- [ ] **Decide the tester list**, then set in the Render dashboard: `ADVISORAI_INVITE_USER_IDS` and/or `ADVISORAI_INVITE_EMAILS`, then `ADVISORAI_INVITE_ONLY=true`. Emails are only safe if Supabase email confirmation is on. Do this before any outside tester (red: it changes who can use the product).
+- [ ] **Know the kill switch:** `ADVISORAI_NEW_CASES_ENABLED=false` in Render pauses new cases, uploads and new analyses; saved records stay readable.
+- [ ] **Per feature, choose for the Play build: location (Nearby), push, Play Billing** (`docs/launch/play-data-safety.md` section 2). Keep and declare, or remove the permission. The forms must match the uploaded build.
+- [ ] **Answer in Play Console** every item marked `[FOUNDER CONFIRM IN PLAY CONSOLE]` in `play-data-safety.md` and `play-content-rating.md`, and check on a phone each line of the new "What's new" in `play-store-listing.md`.
+- [ ] **Counsel:** is the consent sentence ("This is a test version: I will add only sample, fictional records") acceptable, does it need a new consent version, and does clinic sharing count as "shared" in the Data safety form.
+- [ ] **Check Render's request logs:** do they keep URL query strings? (Nearby sends latitude and longitude in the query; decides the "ephemeral" answer for Location.)
+- [ ] **Native-speaker check** of the new Hindi texts (error messages, test-version notice, consent sentence, What's new).
+- [ ] Approve merging the branch (red: only you).
+## Added 2026-11-24 from Confirmed Case File v0 (`company/engineering/confirmed-case-file.md`)
+- [ ] **Counsel questions** (section 5 of that file): doctor confirming facts vs endorsement, retention of doctors' answers, children's data, use of corrections to improve reading. Decide whether to add them to the lawyer brief. The feature stays OFF until then. Merging and applying the migration (`20261126000002`, run its pgTAP test on a throwaway database first) are red.

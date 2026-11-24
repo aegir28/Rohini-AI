@@ -3,9 +3,10 @@
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.api.dependencies import CaseServiceDep, client_ip
+from app.api.launch_gate import require_new_work_allowed
 from app.auth.dependencies import CurrentUserDep
 from app.safety.red_flags import check
 from app.schemas.case_api import (
@@ -64,6 +65,7 @@ async def list_cases(
     status_code=status.HTTP_201_CREATED,
     summary="Create a case",
     operation_id="createCase",
+    dependencies=[Depends(require_new_work_allowed)],
     responses=_AUTH,
 )
 async def create_case(

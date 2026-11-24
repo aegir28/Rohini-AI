@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { RunOutcome, ScenarioId } from "@/domain/types";
 import { useCase, useDocuments } from "@/features/case/hooks";
-import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
+import { api, ApiNotAvailableError } from "@/lib/api";
+import { apiErrorText } from "@/lib/api/error-text";
 import { prototype } from "@/lib/prototype";
 import { caseHref } from "@/lib/case-routes";
 import { useCaseId } from "@/lib/case-routes";
@@ -53,7 +54,7 @@ export default function UploadPage() {
       try {
         await api.uploadDocument(caseId, { name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), blob: f });
       } catch (e) {
-        failed.push(e instanceof ApiError ? e.message : t("up.fileFailed", { name: f.name }));
+        failed.push(apiErrorText(e, t("up.fileFailed", { name: f.name })));
       }
     }
     if (failed.length) setErrors((prev) => [...prev, ...failed]);
@@ -72,9 +73,7 @@ export default function UploadPage() {
       setErrors([
         e instanceof ApiNotAvailableError
           ? t("up.noReview")
-          : e instanceof ApiError
-            ? e.message
-            : t("new.startFailed"),
+          : apiErrorText(e, t("new.startFailed")),
       ]);
       setBusy(false);
       return;

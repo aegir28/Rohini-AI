@@ -91,6 +91,20 @@ class AdminPartnerSetActive(WireModel):
     active: bool
 
 
+class AdminPartnerSetLimits(WireModel):
+    """A full replacement: a field left out clears that limit (no cap / never expires)."""
+
+    max_redemptions: Annotated[int, Field(ge=1, le=1_000_000)] | None = None
+    # ISO 8601 with a time zone, for example 2027-03-31T00:00:00Z.
+    expires_at: (
+        Annotated[
+            str,
+            StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$"),
+        ]
+        | None
+    ) = None
+
+
 class AdminPartnerSetSubscription(WireModel):
     subscription_tier: SubscriptionTier
     monthly_price_inr: Annotated[int, Field(ge=0)]
