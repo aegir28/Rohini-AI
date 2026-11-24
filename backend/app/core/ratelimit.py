@@ -34,6 +34,7 @@ RULES: tuple[Rule, ...] = (
     Rule("payment", "POST", re.compile(rf"^{API}/credits/(orders|confirm|play/confirm)$"), 10, 60),
     Rule("webhook", "POST", re.compile(rf"^{API}/payments/google-play/voided-check$"), 30, 60),
     Rule("webhook", "POST", re.compile(rf"^{API}/payments/razorpay/webhook$"), 120, 60),
+    Rule("webhook", "POST", re.compile(rf"^{API}/payments/google-play/clinic-rtdn$"), 120, 60),
     Rule("analysis", "POST", re.compile(rf"^{API}/cases/[^/]+/(analysis|runs).*$"), 10, 60),
     # The one unauthenticated route: a doctor opening a shared case, or leaving a rating. Keyed by address
     # (no bearer token exists here), tighter than GENERAL, even though a token's own entropy already makes

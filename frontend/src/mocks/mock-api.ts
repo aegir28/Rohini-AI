@@ -949,6 +949,18 @@ export const mockApi: AdvisorApi = {
     save();
   },
 
+  async getClinicBilling(partnerId) {
+    await delay(150);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    return { subscriptionStatus: "trial" as const, trialEndsAt: new Date(Date.now() + 23 * 86_400_000).toISOString(), graceDays: 7, invoices: [] };
+  },
+
+  async confirmClinicPlaySubscription(partnerId) {
+    await delay(150);
+    if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");
+    return "active" as const;
+  },
+
   async getClinicStats(partnerId) {
     await delay(150);
     if (partnerId !== MOCK_CLINIC.id) throw new Error("NOT_FOUND");

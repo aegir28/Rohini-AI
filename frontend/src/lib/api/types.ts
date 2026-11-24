@@ -13,7 +13,7 @@ import type {
   OpenDay,
   ScheduleRow,
 } from "@/domain/appointments";
-import type { ClinicLookup, ClinicStats, ClinicSummary, InboxItem } from "@/domain/clinic";
+import type { ClinicBilling, ClinicLookup, ClinicStats, ClinicSummary, InboxItem, SubscriptionStatus } from "@/domain/clinic";
 import type {
   AnalysisRun,
   CaseOverview,
@@ -340,6 +340,10 @@ export interface AdvisorApi {
   sendCaseToClinic(code: string, caseId: string, runId: string, label?: string): Promise<void>;
   /** GET /clinic/{id}/stats: the clinic's own numbers for the last 30 days (members only). */
   getClinicStats(partnerId: string): Promise<ClinicStats>;
+  /** GET /clinic/{id}/billing: the clinic's own plan (status, trial end, paid-through, invoices; no price). Members only. */
+  getClinicBilling(partnerId: string): Promise<ClinicBilling>;
+  /** POST /clinic/{id}/billing/play/confirm: report a Google Play subscription purchase; the server asks Google. */
+  confirmClinicPlaySubscription(partnerId: string, productId: string, token: string): Promise<SubscriptionStatus>;
   /** GET /clinic/{id}/inbox: cases patients have sent to this clinic, newest first (members only). */
   getClinicInbox(partnerId: string): Promise<InboxItem[]>;
   /** GET /clinic/{id}/inbox/{link}: open one case a patient sent (members only). */

@@ -124,6 +124,46 @@ export const playBilling = {
     );
   },
 
+  /**
+   * Google Play's own details (price text) for one SUBSCRIPTION product. The Android shell must implement the
+   * "subscriptionProducts", "buySubscription" and "subscriptions" requests (company/engineering/clinic-billing.md); a shell
+   * that does not answers "error", which reads as "not available here" and the screen falls back to its other ways to pay.
+   */
+  async subscriptionProduct(productId: string): Promise<PlayProductInfo | null> {
+    const answer = await ask("subscriptionProducts", { productIds: [productId] }, 20_000);
+    if (!isObject(answer) || !Array.isArray(answer.products)) return null;
+    const found = answer.products.find((p: unknown) => isObject(p) && p.productId === productId && typeof p.price === "string");
+    return isObject(found) ? { productId, price: String(found.price) } : null;
+  },
+
+  /** Opens Google's subscribe screen. `accountId` is the clinic's obfuscated account id the server gave us. */
+  async subscribe(productId: string, accountId: string): Promise<BuyOutcome> {
+    const answer = await ask("buySubscription", { productId, accountId }, null);
+    if (!isObject(answer)) return { status: "error" };
+    switch (answer.status) {
+      case "purchased":
+        return typeof answer.productId === "string" && typeof answer.token === "string"
+          ? { status: "purchased", productId: answer.productId, token: answer.token }
+          : { status: "error" };
+      case "cancelled":
+      case "pending":
+      case "already_owned":
+      case "unavailable":
+        return { status: answer.status };
+      default:
+        return { status: "error" };
+    }
+  },
+
+  /** Subscription purchases Google holds for this Google account (so a purchase made while the app was closed is reported). */
+  async subscriptions(): Promise<UnconsumedPurchase[]> {
+    const answer = await ask("subscriptions", {}, 20_000);
+    if (!isObject(answer) || !Array.isArray(answer.purchases)) return [];
+    return answer.purchases.flatMap((p: unknown) =>
+      isObject(p) && typeof p.productId === "string" && typeof p.token === "string" ? [{ productId: p.productId, token: p.token }] : [],
+    );
+  },
+
   /** Tells Google the purchase is finished so it can be bought again. Called only after the server confirmed it. */
   async consume(token: string): Promise<boolean> {
     const answer = await ask("consume", { token }, 20_000);

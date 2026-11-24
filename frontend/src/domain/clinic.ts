@@ -6,7 +6,7 @@ import { PartnerKindSchema } from "./partners";
  * cases, and it sees its own numbers. `estimatedMinutesSaved` is an ESTIMATE (about two minutes of history-taking per
  * case a doctor opened), never a measurement, and every screen that shows it says so.
  */
-export const SubscriptionStatusSchema = z.enum(["trial", "active", "cancelled"]);
+export const SubscriptionStatusSchema = z.enum(["trial", "active", "past_due", "cancelled"]);
 export type SubscriptionStatus = z.infer<typeof SubscriptionStatusSchema>;
 
 export const ClinicSummarySchema = z.object({
@@ -52,3 +52,32 @@ export const InboxItemSchema = z.object({
   patientLabel: z.string().optional(),
 });
 export type InboxItem = z.infer<typeof InboxItemSchema>;
+
+/** One invoice a clinic can see (the manual-invoice fallback). Amounts are whole paise, INR only. */
+export const ClinicInvoiceSchema = z.object({
+  id: z.string().min(1),
+  invoiceNumber: z.string().min(1),
+  periodMonths: z.number().int().min(1),
+  totalPaise: z.number().int().min(0),
+  status: z.enum(["issued", "paid", "void", "partially_refunded", "refunded"]),
+  createdAt: z.string().min(1),
+  paidAt: z.string().optional(),
+});
+export type ClinicInvoice = z.infer<typeof ClinicInvoiceSchema>;
+
+/**
+ * A clinic's own plan. There is NO price here on purpose: the price of a Google Play subscription is Google's, shown by Play
+ * itself. `playProductId` / `playAccountId` are present only while a new subscription can be bought.
+ */
+export const ClinicBillingSchema = z.object({
+  subscriptionStatus: SubscriptionStatusSchema,
+  trialEndsAt: z.string().optional(),
+  paidThrough: z.string().optional(),
+  graceEndsAt: z.string().optional(),
+  graceDays: z.number().int().min(0),
+  playProductId: z.string().optional(),
+  playAccountId: z.string().optional(),
+  manageUrl: z.string().optional(),
+  invoices: z.array(ClinicInvoiceSchema),
+});
+export type ClinicBilling = z.infer<typeof ClinicBillingSchema>;

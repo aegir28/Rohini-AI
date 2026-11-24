@@ -51,3 +51,12 @@ Updated by chief-of-staff. Tick when done and note the date.
 23. [ ] **Decide whether SMS reminders are wanted at all.** Push stays the default. SMS needs DLT registration (one-off about INR 5,900 incl. GST, unverified), a sender id and approved templates; per message about INR 0.12-0.35, so about INR 24-70 a month for 200 reminders per clinic (estimates). WhatsApp is out of scope per founder. Details: `company/engineering/reminder-channel.md` on that branch.
 24. [ ] **Before registering a template:** decide the STOP wording. A header-only DLT sender often cannot receive replies, so the text may need to point to in-app Settings instead. Hindi text (80 chars, likely 2 SMS parts) needs a native-speaker check and shortening.
 25. [ ] **Counsel:** 8 questions on DPDP consent, TRAI/DLT, whether naming Rohini AI in an SMS discloses health information, data roles, minors. Not built yet: patient Settings screen and the real SMS gateway connection.
+## Clinic billing (added 2026-11-24 by engineering)
+
+Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 and 6). Nothing is switched on.
+
+- [ ] Create the Play **subscription** product in Play Console (no free-trial offer) and set its price. Confirm the price (INR 1,999 is only a placeholder).
+- [ ] Ask counsel: does Google Play allow selling this subscription to clinics (business users)? Which Play fee tier applies? Who issues the GST invoice? (Until answered, use manual invoices for the first clinics.)
+- [ ] Ask the CA to confirm GST rate, SAC code, rounding and invoice format, then set them in the billing settings.
+- [ ] Approve merging the branch and applying the migration through the manual cloud-deploy workflow (red: only you).
+- [ ] Decide on the Android shell work for subscriptions (new app release) or stay on manual invoices for now.

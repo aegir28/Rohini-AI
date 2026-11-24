@@ -16,7 +16,7 @@
 4. **Clinics and doctors** lists everyone with their plan, reports and verification. From each row you can confirm the
    phone, save a location, and clear reports after checking a hidden listing.
 
-Paid plans are still set in SQL (below) until billing for clinics is built.
+Paid plans: clinic billing is built but OFF (see `company/engineering/clinic-billing.md`). Until the founder switches it on, record a paid clinic with a manual invoice (owner API in that note) or with the SQL below.
 
 ## The same thing in SQL (a fallback)
 

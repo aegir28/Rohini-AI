@@ -138,6 +138,58 @@ export const CLINIC: Record<string, Entry> = {
     hi: "हम इसे भेज नहीं पाए। कृपया फिर से कोशिश करें।",
     hinglish: "Hum ise bhej nahin paaye. Kripya phir se koshish karein.",
   },
+  "clinic.pastDue": {
+    en: "Payment not received. Fix it in Google Play to keep taking new cases.",
+    hi: "भुगतान नहीं मिला। नए केस लेते रहने के लिए इसे Google Play में ठीक करें।",
+    hinglish: "Payment nahin mila. Naye case lete rehne ke liye ise Google Play mein theek karein.",
+  },
+  "clinic.pastDueUntil": {
+    en: "Payment not received. Fix it in Google Play by {date} to keep taking new cases.",
+    hi: "भुगतान नहीं मिला। नए केस लेते रहने के लिए {date} तक इसे Google Play में ठीक करें।",
+    hinglish: "Payment nahin mila. Naye case lete rehne ke liye {date} tak ise Google Play mein theek karein.",
+  },
+  "billing.title": { en: "Your plan", hi: "आपका प्लान", hinglish: "Aapka plan" },
+  "billing.trialEnds": { en: "Free trial ends on {date}.", hi: "मुफ़्त ट्रायल {date} को खत्म होगा।", hinglish: "Free trial {date} ko khatam hoga." },
+  "billing.trialOnce": {
+    en: "The free trial is given once.",
+    hi: "मुफ़्त ट्रायल एक ही बार मिलता है।",
+    hinglish: "Free trial sirf ek baar milta hai.",
+  },
+  "billing.paidThrough": { en: "Paid until {date}.", hi: "{date} तक भुगतान हो चुका है।", hinglish: "{date} tak payment ho chuka hai." },
+  "billing.priceFromPlay": {
+    en: "Price shown by Google Play: {price}",
+    hi: "Google Play में दिखने वाली कीमत: {price}",
+    hinglish: "Google Play mein dikhne wali keemat: {price}",
+  },
+  "billing.subscribe": { en: "Subscribe in Google Play", hi: "Google Play में सब्सक्राइब करें", hinglish: "Google Play mein subscribe karein" },
+  "billing.manage": { en: "Manage in Google Play", hi: "Google Play में मैनेज करें", hinglish: "Google Play mein manage karein" },
+  "billing.working": { en: "Checking with Google Play…", hi: "Google Play से जाँच हो रही है…", hinglish: "Google Play se jaanch ho rahi hai…" },
+  "billing.done": { en: "Your plan is active.", hi: "आपका प्लान चालू हो गया है।", hinglish: "Aapka plan chalu ho gaya hai." },
+  "billing.pending": {
+    en: "Google Play is still taking the payment. Your plan starts when it finishes.",
+    hi: "Google Play अभी भुगतान ले रहा है। यह पूरा होते ही आपका प्लान शुरू होगा।",
+    hinglish: "Google Play abhi payment le raha hai. Yeh poora hote hi aapka plan shuru hoga.",
+  },
+  "billing.failed": {
+    en: "We could not confirm this. Nothing was changed. Please try again.",
+    hi: "हम इसकी पुष्टि नहीं कर पाए। कुछ नहीं बदला। कृपया फिर से कोशिश करें।",
+    hinglish: "Hum iski pushti nahin kar paaye. Kuch nahin badla. Kripya phir se koshish karein.",
+  },
+  "billing.howTitle": { en: "How to pay", hi: "भुगतान कैसे करें", hinglish: "Payment kaise karein" },
+  "billing.howPlay": {
+    en: "In the Android app, subscribe in Google Play. Google handles the payment: Rohini AI never sees or stores your card details.",
+    hi: "Android ऐप में Google Play से सब्सक्राइब करें। भुगतान Google संभालता है: Rohini AI आपकी कार्ड जानकारी न देखता है, न रखता है।",
+    hinglish: "Android app mein Google Play se subscribe karein. Payment Google sambhalta hai: Rohini AI aapki card details na dekhta hai, na rakhta hai.",
+  },
+  "billing.howInvoice": {
+    en: "Cannot use Google Play? Ask the Rohini AI team for an invoice and pay it by bank transfer or UPI. We never ask for card details in the app.",
+    hi: "Google Play इस्तेमाल नहीं कर सकते? Rohini AI टीम से इनवॉइस माँगें और बैंक ट्रांसफ़र या UPI से भुगतान करें। ऐप में हम कार्ड जानकारी कभी नहीं माँगते।",
+    hinglish: "Google Play use nahin kar sakte? Rohini AI team se invoice maangein aur bank transfer ya UPI se payment karein. App mein hum card details kabhi nahin maangte.",
+  },
+  "billing.invoices": { en: "Invoices", hi: "इनवॉइस", hinglish: "Invoice" },
+  "billing.invoiceIssued": { en: "Waiting for payment", hi: "भुगतान का इंतज़ार", hinglish: "Payment ka intezaar" },
+  "billing.invoicePaid": { en: "Paid", hi: "भुगतान हुआ", hinglish: "Payment hua" },
+  "billing.invoiceRefunded": { en: "Refunded", hi: "वापस किया गया", hinglish: "Wapas kiya gaya" },
 };
 
 export function tcl(key: string, vars: Record<string, string | number> = {}, lang: Lang = "en"): string {
