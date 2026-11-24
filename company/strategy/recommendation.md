@@ -1,3 +1,5 @@
+> **CORRECTION 2026-11-24 (founder):** source links in the brief make it longer to read, so they are wrong for patients and doctors. Also, most USPs listed below (prepared patients, checked statements, neutral/ethical, doctor brief) ALREADY exist in the product; they are not new. Only the Confirmed Case File and the per-clinic measured proof are candidate additions, and the founder has not approved them. Treat this file as a draft to rework.
+
 # Recommendation: the business upgrade for clinics, hospitals and doctors (CEO, 2026-11-24)
 
 Built from `research-landscape.md`, `research-buyers.md`, `research-regulation.md`. **Caveat: all three rest on web-search summaries; no primary page was opened, so no figure here may be quoted externally until verified. This is not legal advice; counsel confirms every regulatory point.**
@@ -8,10 +10,10 @@ Built from `research-landscape.md`, `research-buyers.md`, `research-regulation.m
 * Reminders and scheduling are cheap and crowded (a reminder costs about INR 0.12 to 0.15, nobody pays much for it alone). Never the lead.
 
 ## 2. The product to build: Rohini Case-Ready, with a Confirmed Case File
-**What the clinic gets:** before the visit, a one-page, source-linked brief of the patient's own records (timeline, medicines as written, results next to printed ranges, what is missing, where records disagree), delivered through the clinic's QR or share link to the clinic inbox, exportable into the doctor's own notes or EMR. The doctor reads one page instead of a pile of photos.
+**What the clinic gets:** before the visit, a one-page brief of the patient's own records (timeline, medicines as written, results next to printed ranges, what is missing, where records disagree), delivered through the clinic's QR or share link to the clinic inbox, exportable into the doctor's own notes or EMR. The doctor reads one page instead of a pile of photos.
 
 **What makes it different, and what is honestly defensible (none of it proven yet):**
-1. **Every line traces to a page of the patient's own document.** Unsupported lines are removed. A doctor can click through to the source. General chatbots do not give a clinic a checkable brief.
+1. **Checked behind the scenes, simple on screen.** Statements are checked against the person's own documents and unsupported ones are removed, but the brief itself stays short and plain. NO source links, chips or click-throughs in the doctor or patient view: they add reading time. (Already how the product works: `docs/sevoai-upgrade-brief.md` removed source chips on purpose.)
 2. **Treating-doctor confirmation loop (the unique idea).** The doctor can mark facts "confirmed / corrected" (one tap) at the visit. The patient then carries a *Confirmed Case File*: AI-read facts plus the treating doctor's confirmations, travelling to the next clinic. Over time this is a clinician-confirmed record layer that a chatbot cannot produce alone, and each confirmation improves our measured reading accuracy on Indian documents. This is the data and trust moat, and it needs consent, a measured benchmark and real clinics.
 3. **Measured Indian-record accuracy.** We publish only measured, method-stated results on consented Indian records (a benchmark nobody has shown). Honest status: not yet measured; real data is gated.
 4. **Neutral and patient-controlled.** No commission, no referrals, no lead selling, delete-your-data; works across clinics and labs because the patient holds it.

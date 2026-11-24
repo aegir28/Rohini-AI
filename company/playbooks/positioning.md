@@ -8,7 +8,7 @@
 ## What it does (facts from the repo)
 1. A person adds their medical records (PDFs and photos of reports and prescriptions; for themselves or family members).
 2. AI reads them and builds a plain-language report: key findings, lab values next to their printed ranges, medicines in plain words, what looks missing, unclear or conflicting across records (dates, medicine lists, reports that disagree).
-3. Many specialist AI perspectives each read the case, then a separate AI step brings them together. Statements are checked back against the person's own documents; unsupported ones are removed.
+3. Many specialist AI perspectives each read the case, then a separate AI step brings them together. Statements are checked back against the person's own documents behind the scenes and unsupported ones are removed; the report itself shows no source links, so it stays short and easy to read.
 4. The person gets personalised, prioritised questions to take to a qualified doctor, and can compare two doctors' plans without the AI picking a winner.
 5. They can send the case to a doctor or clinic, so the doctor sees a structured brief before the visit (the doctor decides).
 6. English, Hindi (Hinglish). Family profiles. Delete-your-data option.
