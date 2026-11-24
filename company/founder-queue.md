@@ -60,3 +60,16 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 - [ ] Ask the CA to confirm GST rate, SAC code, rounding and invoice format, then set them in the billing settings.
 - [ ] Approve merging the branch and applying the migration through the manual cloud-deploy workflow (red: only you).
 - [ ] Decide on the Android shell work for subscriptions (new app release) or stay on manual invoices for now.
+
+## Launch safety fixes (added 2026-11-24 by engineering, branch `claude/launch-safety-fixes`, not merged)
+
+Full detail: `company/engineering/launch-safety-fixes.md`.
+
+- [ ] **Decide the tester list**, then set in the Render dashboard: `ADVISORAI_INVITE_USER_IDS` and/or `ADVISORAI_INVITE_EMAILS`, then `ADVISORAI_INVITE_ONLY=true`. Emails are only safe if Supabase email confirmation is on. Do this before any outside tester (red: it changes who can use the product).
+- [ ] **Know the kill switch:** `ADVISORAI_NEW_CASES_ENABLED=false` in Render pauses new cases, uploads and new analyses; saved records stay readable.
+- [ ] **Per feature, choose for the Play build: location (Nearby), push, Play Billing** (`docs/launch/play-data-safety.md` section 2). Keep and declare, or remove the permission. The forms must match the uploaded build.
+- [ ] **Answer in Play Console** every item marked `[FOUNDER CONFIRM IN PLAY CONSOLE]` in `play-data-safety.md` and `play-content-rating.md`, and check on a phone each line of the new "What's new" in `play-store-listing.md`.
+- [ ] **Counsel:** is the consent sentence ("This is a test version: I will add only sample, fictional records") acceptable, does it need a new consent version, and does clinic sharing count as "shared" in the Data safety form.
+- [ ] **Check Render's request logs:** do they keep URL query strings? (Nearby sends latitude and longitude in the query; decides the "ephemeral" answer for Location.)
+- [ ] **Native-speaker check** of the new Hindi texts (error messages, test-version notice, consent sentence, What's new).
+- [ ] Approve merging the branch (red: only you).
