@@ -2,9 +2,9 @@
 
 **Before you take a second opinion, know exactly what to ask.**
 
-Rohini AI is a decision-support and second-opinion **preparation** platform. A person adds their
-medical records; specialist AI perspectives read them, every important claim is checked against
-evidence, and the person receives a calm plain-language report plus personalised, prioritised
+Rohini AI is a second-opinion **preparation** platform. A person adds their
+medical records; specialist AI perspectives read them, important claims are checked against
+evidence by design (not yet independently measured), and the person receives a calm plain-language report plus personalised, prioritised
 questions to take to a qualified doctor.
 
 Rohini AI is **not** a doctor. It does not diagnose, prescribe, tell anyone to stop a medicine, say

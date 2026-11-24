@@ -40,7 +40,7 @@ export function UrgentCareScreen({ result }: { result: SafetyCheckResult }) {
           {t("urgent.backHome")}
         </Link>
       </div>
-      <p className="border-t border-urgent/20 pt-4 text-sm text-muted-foreground">{t("urgent.note")}</p>
+      {/* Internal: this emergency wording must be reviewed by a clinician before any real-user launch (see docs/launch/disclaimer-check.md). Not shown to users. */}
     </section>
   );
 }
