@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rohini AI: clinic leave-behind (DRAFT v0)</title>
+<!--
+  DRAFT v0 for founder approval. Nothing here is printed, sent or published.
+  Version T (test): for a meeting with a clinic owner, on fictional data only.
+  Sources: company/content/brand-kit.md (voice, colours, fonts, disclaimer), company/playbooks/marketing-guardrails.md,
+  company/content/clinic-qr-sign.md (what not to put on it), docs/launch/clinic-onboarding.md (how a clinic is approved and what
+  the clinic screen does), company/engineering/clinic-billing.md (billing is OFF).
+  Open items before this is handed over are in the notes block at the bottom of this comment.
+
+  OPEN ITEMS (founder / counsel):
+  1. Disclaimer wording is draft; counsel has not confirmed it (claims-audit.md item 7).
+  2. Price after the trial is NOT stated (the Rs 1,999 figure is an unconfirmed placeholder). Decide before this is handed over.
+  3. "No payment during the 30-day trial" is true by design (our own trial, billing off). Founder to confirm they want to say it.
+  4. SMS/WhatsApp reminders are NOT promised: only the in-app evening-before notice is described.
+  5. Fill [FOUNDER NAME] and [PHONE]. The mailbox is the company mailbox from company/README.md.
+  6. Hindi text should be read by a native Hindi speaker before it goes to a clinic.
+  7. Print or send is a red action: founder approves.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#ffffff; --paper:#f6f8f7; --tint:#eaf0ee; --ink:#0e2523; --muted:#4a5755; --border:#d9e0de; --teal:#0e7c74; --amber:#e39a1c;
+  }
+  @page{ size:A4 portrait; margin:0; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; background:#dfe5e3; }
+  body{ font-family:"Instrument Sans","Noto Sans Devanagari",system-ui,sans-serif; color:var(--ink); }
+  .page{
+    width:210mm; height:297mm; margin:8mm auto; padding:11mm 12mm 9mm; background:var(--canvas);
+    display:flex; flex-direction:column; gap:3.6mm; overflow:hidden; position:relative;
+  }
+  @media print{ html,body{ background:#fff; } .page{ margin:0; } }
+
+  .top{ display:flex; align-items:center; justify-content:space-between; gap:8mm; }
+  .top img{ height:9mm; width:auto; display:block; }
+  .tag{ font-size:8.6pt; font-weight:600; color:var(--ink); background:var(--tint); border:0.3mm solid var(--border); border-radius:99px; padding:1.2mm 3.4mm; white-space:nowrap; }
+
+  .head{ display:grid; grid-template-columns:1fr 1fr; gap:7mm; border-top:0.5mm solid var(--teal); padding-top:3.2mm; }
+  h1{ margin:0 0 1.6mm; font-size:15pt; line-height:1.22; font-weight:600; letter-spacing:-0.01em; }
+  .lead{ margin:0; font-size:9.6pt; line-height:1.42; color:var(--muted); }
+  .hi{ font-family:"Noto Sans Devanagari","Instrument Sans",system-ui,sans-serif; }
+  .hi h1{ font-size:14pt; line-height:1.34; }
+  .hi .lead{ line-height:1.55; }
+
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:7mm; flex:1; min-height:0; }
+  .col{ display:flex; flex-direction:column; gap:2.9mm; }
+  .col.hi{ border-right:0.3mm solid var(--border); padding-right:7mm; }
+
+  h2{ margin:0 0 1mm; font-size:9.6pt; font-weight:600; color:var(--teal); text-transform:none; letter-spacing:0.01em; }
+  .hi h2{ font-size:10pt; }
+  p{ margin:0; font-size:9.4pt; line-height:1.42; }
+  .hi p{ line-height:1.55; }
+  ul{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:1.5mm; }
+  li{ font-size:9.4pt; line-height:1.4; padding-left:3.6mm; position:relative; }
+  .hi li{ line-height:1.52; }
+  li::before{ content:""; position:absolute; left:0; top:1.55mm; width:1.5mm; height:1.5mm; background:var(--teal); border-radius:50%; }
+  li b{ font-weight:600; }
+  ol{ margin:0; padding:0; list-style:none; counter-reset:s; display:flex; flex-direction:column; gap:1.5mm; }
+  ol li{ counter-increment:s; padding-left:5mm; }
+  ol li::before{ content:counter(s); background:none; color:var(--teal); font-weight:600; width:auto; height:auto; top:0; border-radius:0; font-size:9.4pt; }
+
+  .box{ background:var(--paper); border:0.3mm solid var(--border); border-radius:1.6mm; padding:2.6mm 3.2mm; }
+  .box h2{ color:var(--ink); }
+  .never{ color:var(--muted); }
+
+  .foot{ border-top:0.3mm solid var(--border); padding-top:2.6mm; display:grid; grid-template-columns:1fr 1fr; gap:7mm; }
+  .disc{ font-size:8.6pt; line-height:1.42; color:var(--ink); }
+  .hi .disc{ line-height:1.55; }
+  .contact{ display:flex; justify-content:space-between; align-items:flex-end; gap:6mm; font-size:9pt; color:var(--ink); }
+  .contact span{ color:var(--muted); }
+  .draftmark{ position:absolute; right:12mm; bottom:3.2mm; font-size:7.6pt; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <img src="../../frontend/public/brand/rohini-logo-light.svg" alt="Rohini AI">
+    <div class="tag">Test version: sample data only &nbsp;·&nbsp; <span class="hi">परीक्षण संस्करण: केवल नमूना डेटा</span></div>
+  </div>
+
+  <div class="head">
+    <div class="hi">
+      <h1>मरीज़ तैयार होकर आएँ, क्लीनिक का दिन व्यवस्थित रहे।</h1>
+      <p class="lead">Rohini AI मरीज़ को मुलाक़ात से पहले अपने रिकॉर्ड समझने और सवाल लिखने में मदद करता है, और क्लीनिक को अपना दिन सँभालने का एक सरल औज़ार देता है।</p>
+    </div>
+    <div>
+      <h1>Patients who arrive prepared. A clinic day that is easier to plan.</h1>
+      <p class="lead">Rohini AI helps a patient understand their own records and write down their questions before a visit, and gives the clinic a simple tool to run its day.</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <!-- HINDI -->
+    <div class="col hi">
+      <div>
+        <h2>समस्या</h2>
+        <p>मरीज़ अक्सर बिखरी हुई रिपोर्टें लेकर आते हैं और उन्हें पता नहीं होता कि क्या पूछना है। मुलाक़ात का समय काग़ज़ छाँटने में चला जाता है।</p>
+      </div>
+      <div>
+        <h2>आपके क्लीनिक को क्या मिलता है</h2>
+        <ul>
+          <li><b>आज की सूची:</b> सुबह, दोपहर, शाम के हिसाब से पक्की मुलाक़ातें। "आया" या "नहीं आया" दर्ज करें।</li>
+          <li><b>मुलाक़ात से पहले का सार:</b> मरीज़ के अपने रिकॉर्ड से बना सारांश और उनके सवाल। इसमें ग़लतियाँ हो सकती हैं; जाँच आपकी है।</li>
+          <li><b>आपके घंटे, आपकी सीमा:</b> कौन-से दिन और हिस्से खुले हैं, और हर हिस्से में कितने अनुरोध लेने हैं, यह आप तय करते हैं।</li>
+          <li><b>पिछली शाम की सूचना:</b> पक्की मुलाक़ात वाले मरीज़ को ऐप में एक सूचना मिलती है। उसमें नाम या स्वास्थ्य की जानकारी नहीं होती।</li>
+          <li><b>QR और क्लीनिक कोड:</b> मरीज़ स्कैन करके आपके क्लीनिक का कोड डालते हैं।</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>यह क्या नहीं है</h2>
+        <p>Rohini AI डॉक्टर नहीं है। यह मेडिकल सलाह नहीं देता और किसी के लिए फ़ैसला नहीं करता। फ़ैसला डॉक्टर का होता है।</p>
+      </div>
+      <div>
+        <h2>शुरुआत कैसे होती है</h2>
+        <ol>
+          <li>हम आपके क्लीनिक का फ़ोन नंबर और पंजीकरण खुद जाँचते हैं।</li>
+          <li>30 दिन का परीक्षण। इस दौरान कोई भुगतान नहीं लिया जाता।</li>
+          <li>आप अपने घंटे और सीमा तय करते हैं, और एक-दो दिन आज़माते हैं।</li>
+          <li>परीक्षण के बाद एक तय मासिक योजना। कीमत परीक्षण ख़त्म होने से पहले आपसे तय की जाएगी।</li>
+        </ol>
+        <p class="never" style="margin-top:1.4mm">हम प्रति-मरीज़ शुल्क, कमीशन या मरीज़ों की सूची की बिक्री नहीं करते।</p>
+      </div>
+      <div>
+        <h2>हम अभी कहाँ हैं, सच-सच</h2>
+        <p>हम अभी केवल काल्पनिक नमूना डेटा पर चल रहे हैं। असली मरीज़ों के रिकॉर्ड तब तक नहीं लेंगे जब तक हमारी कानूनी और गोपनीयता जाँच पूरी नहीं हो जाती। समय की बचत, छूटी मुलाक़ातों में बदलाव और रिपोर्ट की गुणवत्ता, इनमें से कुछ भी हमने अभी नापा नहीं है। हम इसे आपके साथ नापना चाहते हैं।</p>
+      </div>
+    </div>
+
+    <!-- ENGLISH -->
+    <div class="col">
+      <div>
+        <h2>The problem</h2>
+        <p>Patients often arrive with scattered reports and no idea what to ask. The visit goes on sorting paper.</p>
+      </div>
+      <div>
+        <h2>What your clinic gets</h2>
+        <ul>
+          <li><b>Today list:</b> confirmed appointments by morning, afternoon and evening. Mark "Came" or "Did not come".</li>
+          <li><b>Pre-visit brief:</b> a summary built from the patient's own records, with their questions. It can contain mistakes; you check it.</li>
+          <li><b>Your hours, your limits:</b> you decide which days and parts of the day are open, and how many requests each part takes.</li>
+          <li><b>Evening-before notice:</b> a patient with a confirmed appointment gets one notice in the app. It carries no name and no health details.</li>
+          <li><b>QR and clinic code:</b> patients scan and enter your clinic's code.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>What it is not</h2>
+        <p>Rohini AI is not a doctor. It does not give medical advice and does not decide anything for anyone. Your doctor decides.</p>
+      </div>
+      <div>
+        <h2>How a start works</h2>
+        <ol>
+          <li>We check your clinic's phone number and registration ourselves.</li>
+          <li>A 30-day trial. No payment is taken during it.</li>
+          <li>You set your hours and limits and try it for a day or two.</li>
+          <li>After the trial, a flat monthly plan. We will agree the price with you before the trial ends.</li>
+        </ol>
+        <p class="never" style="margin-top:1.4mm">We do not charge per patient, take commission, or sell patient lists.</p>
+      </div>
+      <div>
+        <h2>Where we are, honestly</h2>
+        <p>We are running only on fictional sample data. We will not take real patient records until our legal and privacy reviews are complete. We have not yet measured time saved, change in missed appointments, or report quality. We want to measure these with you.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="disc hi">Rohini AI तैयारी का साधन है, डॉक्टर नहीं। फ़ैसला आपके डॉक्टर का होता है। यह परीक्षण संस्करण है: केवल नमूना डेटा।</div>
+    <div class="disc">Rohini AI is a preparation tool, not a doctor. Your doctor decides. Test version: sample data only.</div>
+  </div>
+  <div class="contact">
+    <div><span>Contact / संपर्क:</span> [FOUNDER NAME] &nbsp;·&nbsp; [PHONE] &nbsp;·&nbsp; ai.rohinicorp@gmail.com</div>
+  </div>
+  <div class="draftmark">DRAFT v0 · not approved · 2026-11-24</div>
+</div>
+</body>
+</html>
