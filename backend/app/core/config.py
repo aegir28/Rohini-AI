@@ -53,6 +53,26 @@ class Settings(BaseSettings):
     stale_upload_sweep_enabled: bool = True
     # The day-before appointment reminder (a push notice, sent 17:00 to 20:00 India time). Off: none is sent.
     appointment_reminders_enabled: bool = True
+    # Reminder channel beyond the in-app push (SMS): company/engineering/reminder-channel.md.
+    # EVERYTHING here is off by default and makes no network call: the provider adapters are stubs until a
+    # transport is wired and the founder's registrations (DLT) are complete.
+    reminder_channel_enabled: bool = False
+    # "off" sends nothing; "log" records the send in the log by type only (no number, no text) for dry runs;
+    # "sms" selects the (still stub) provider.
+    reminder_provider: Literal["off", "log", "sms"] = "off"
+    # Most external reminders one clinic may cost per India day (a runaway guard, not a quota).
+    reminder_daily_cap_per_clinic: int = Field(default=100, ge=1, le=5000)
+    # Estimated cost per message in paise, incl. GST, written to the cost ledger. ASSUMPTIONS from
+    # company/finance.md (vendor blogs, unverified); replace with the provider's invoiced rate.
+    reminder_cost_paise_sms: int = Field(default=24, ge=0)
+    # Delivery-status and STOP webhook: HMAC-SHA256 of the raw body with this secret. Unset: no route.
+    reminder_webhook_secret: SecretStr | None = None
+    # Provider credentials: never in the repo. Unset: the provider refuses to send.
+    reminder_sms_api_key: SecretStr | None = None
+    reminder_sms_sender_id: str | None = None
+    reminder_sms_dlt_entity_id: str | None = None
+    reminder_sms_dlt_template_id_en: str | None = None
+    reminder_sms_dlt_template_id_hi: str | None = None
     # Lower admin roles: "uuid:viewer,uuid:reviewer" (see app/auth/roles.py). The ids above are owners.
     admin_roles: Annotated[dict[uuid.UUID, Literal["viewer", "reviewer", "owner"]], NoDecode] = {}
     # Reference evidence retrieval: "off" retrieves nothing (the stage is skipped and says so); "pgvector"

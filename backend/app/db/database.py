@@ -100,6 +100,11 @@ class SystemOperation(StrEnum):
     # gated in the API layer; the webhook is gated by its signature.
     BILLING = "billing.clinic"
 
+    # Reminder channel (migration 20261125000001): EXECUTE on SECURITY DEFINER functions that read a
+    # patient's channel preference, claim a send exactly once under the clinic's daily cap, record the cost
+    # ledger row, update delivery status and apply a STOP. No table privilege. Off unless flag is on.
+    REMINDER_CHANNEL = "reminders.channel"
+
 
 def _unique_statement_name() -> str:
     """A prepared-statement name no other pooled server connection can already hold (see `connect_args`)."""
