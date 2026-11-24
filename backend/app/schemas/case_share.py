@@ -62,3 +62,48 @@ class SharedCase(WireModel):
     about this app's internals. No owner id, no case id, no run id: a doctor never needs them."""
 
     case_report: dict[str, Any]
+
+
+# ── Confirmed Case File v0 (behind ADVISORAI_CONFIRMED_CASE_FILE_ENABLED) ──────────
+FactKind = Literal["medicine", "condition", "allergy", "result", "date"]
+FactState = Literal["confirmed", "corrected", "not_sure"]
+
+
+class CaseFact(WireModel):
+    """One key fact, in the report's own words, and the doctor's answer so far (absent until they tap)."""
+
+    key: Annotated[str, Field(pattern=r"^[a-z]{3,12}_[0-9a-f]{10}$")]
+    kind: FactKind
+    label: NonEmpty
+    state: FactState | None = None
+    correction: str | None = None
+
+
+class CaseFacts(WireModel):
+    facts: list[CaseFact]
+    # True once the doctor has tapped "Looks right overall".
+    overall: bool = False
+
+
+class FactAnswerInput(WireModel):
+    state: FactState
+    # Required for "corrected" (a short typed value), refused for the other two.
+    correction: Annotated[str, Field(max_length=200)] | None = None
+
+
+class CorrectedFact(WireModel):
+    key: str
+    kind: FactKind
+    label: NonEmpty
+    correction: NonEmpty
+
+
+class FactReviewSummary(WireModel):
+    """What the patient sees on their own case: the doctor's review of the key facts. The AI text is never
+    rewritten; a corrected value is listed beside the original, as "corrected by your doctor"."""
+
+    reviewed_at: IsoDate
+    confirmed: int
+    corrected: int
+    not_sure: int
+    corrected_facts: list[CorrectedFact]

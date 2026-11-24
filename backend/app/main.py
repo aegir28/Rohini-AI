@@ -152,7 +152,11 @@ def create_app(
         if database is not None and audit is not None and storage is not None
         else None
     )
-    case_share = CaseShareService(database) if database is not None else None
+    case_share = (
+        CaseShareService(database, audit, facts_enabled=settings.confirmed_case_file_enabled)
+        if database is not None
+        else None
+    )
     partners = PartnerService(database) if database is not None else None
     clinic = ClinicService(database) if database is not None else None
     billing = (

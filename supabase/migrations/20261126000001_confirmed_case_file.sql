@@ -57,9 +57,9 @@ revoke all on public.case_share_fact_reviews from public, anon, authenticated, s
 -- Same answer as case_share_resolve, but WITHOUT counting a view: the doctor's taps must not use up a view cap.
 -- Zero rows for every failure (no oracle), exactly like case_share_resolve.
 create or replace function public.case_share_peek(p_token text)
-returns table (owner_user_id uuid, case_id uuid, run_id uuid, case_report jsonb)
+returns table (link_id uuid, owner_user_id uuid, case_id uuid, run_id uuid, case_report jsonb)
 language sql stable security definer set search_path = '' as $$
-  select l.owner_user_id, l.case_id, l.run_id, a.payload
+  select l.id, l.owner_user_id, l.case_id, l.run_id, a.payload
     from public.case_share_links l
     join public.analysis_artifacts a on a.run_id = l.run_id and a.kind = 'case_report'
    where l.token_hash = encode(sha256(convert_to(p_token, 'utf8')), 'hex')
