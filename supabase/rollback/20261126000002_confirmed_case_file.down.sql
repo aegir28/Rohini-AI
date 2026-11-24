@@ -1,4 +1,4 @@
--- Reverses 20261126000001_confirmed_case_file.sql. Every doctor confirmation and correction is dropped; audit_logs
+-- Reverses 20261126000002_confirmed_case_file.sql. Every doctor confirmation and correction is dropped; audit_logs
 -- rows are append-only and stay. Links, ratings and reports are untouched.
 drop function if exists public.admin_list_fact_corrections(integer);
 drop function if exists public.case_fact_review_for_case(uuid);

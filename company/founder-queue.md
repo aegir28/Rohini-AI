@@ -62,4 +62,4 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 - [ ] Decide on the Android shell work for subscriptions (new app release) or stay on manual invoices for now.
 
 ## Added 2026-11-24 from Confirmed Case File v0 (`company/engineering/confirmed-case-file.md`)
-- [ ] **Counsel questions** (section 5 of that file): doctor confirming facts vs endorsement, retention of doctors' answers, children's data, use of corrections to improve reading. Decide whether to add them to the lawyer brief. The feature stays OFF until then. Merging and applying the migration (`20261126000001`, run its pgTAP test on a throwaway database first) are red.
+- [ ] **Counsel questions** (section 5 of that file): doctor confirming facts vs endorsement, retention of doctors' answers, children's data, use of corrections to improve reading. Decide whether to add them to the lawyer brief. The feature stays OFF until then. Merging and applying the migration (`20261126000002`, run its pgTAP test on a throwaway database first) are red.

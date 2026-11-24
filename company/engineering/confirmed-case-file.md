@@ -1,7 +1,7 @@
 # Confirmed Case File v0: design, privacy notes, questions for counsel (DRAFT for founder review)
 
 Status: built on branch `claude/confirmed-case-file`, behind the backend flag `ADVISORAI_CONFIRMED_CASE_FILE_ENABLED`, **OFF by
-default**. Migration `20261126000001_confirmed_case_file.sql` is a new file with a rollback and a pgTAP test and has **not** been
+default**. Migration `20261126000002_confirmed_case_file.sql` is a new file with a rollback and a pgTAP test and has **not** been
 applied to any database (no database was touched). Nothing merged, nothing deployed. Synthetic data only.
 
 ## 1. What it is, in one paragraph
@@ -43,7 +43,7 @@ A fact key is `kind_` plus ten hex characters of a SHA-256 of kind and normalise
 position. The **server** derives the facts on every call; a client can only answer a key the report produced, and the stored label
 is the server's, never the client's.
 
-### 3.2 Data (migration `20261126000001`)
+### 3.2 Data (migration `20261126000002`)
 
 * `case_share_fact_checks`: one row per (link, fact): key, kind, label shown, state, correction (required for `corrected`, absent
   otherwise: a table check), timestamps. Unique on (link, key): the latest tap replaces the earlier one.
@@ -58,7 +58,7 @@ is the server's, never the client's.
   own case.
 * `admin_list_fact_corrections(limit)`: `app_system` only; returns only kind, label, correction, time (no owner, case, link or run
   id).
-* Rollback: `supabase/rollback/20261126000001_confirmed_case_file.down.sql` drops the six functions and two tables.
+* Rollback: `supabase/rollback/20261126000002_confirmed_case_file.down.sql` drops the six functions and two tables.
 
 ### 3.3 API (all return 404 "not available" while the flag is off, and touch nothing)
 

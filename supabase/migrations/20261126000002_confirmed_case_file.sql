@@ -3,7 +3,7 @@
 -- a plain line on their own case. NOT APPLIED to any database by this change; the feature is also behind the
 -- backend flag ADVISORAI_CONFIRMED_CASE_FILE_ENABLED, which is off by default.
 -- ADDITIVE: two new tables and six functions; nothing existing is edited. Rollback:
--- supabase/rollback/20261126000001_confirmed_case_file.down.sql.
+-- supabase/rollback/20261126000002_confirmed_case_file.down.sql.
 --
 --   * case_share_fact_checks: one row per (share link, fact). A fact is a line the BACKEND derives from the frozen
 --     case report (medicine as written, condition as written in the records, allergy, key result, date); the row
