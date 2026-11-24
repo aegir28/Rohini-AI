@@ -21,8 +21,8 @@ use, please add only information you are comfortable sharing, and do not rely on
 
 ## What we collect, and why
 
-**1. Your account.** Your email address, the name you choose to show, and, if you sign in with Google, the name and email Google
-gives us. Your password is handled by our sign-in service and we cannot read it. _Why:_ to create and protect your account.
+**1. Your account.** You sign in only with Google. We receive the email address and name Google gives us, and the display name you
+choose to show. We never see your Google password. _Why:_ to create and protect your account.
 
 **2. Your health records and cases.** The documents (such as PDF reports) and photos (such as a report, prescription or X-ray) you
 upload; the notes, questions and details you type into a case (for example age and sex); records you add for family members you

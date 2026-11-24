@@ -9,17 +9,16 @@ import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
 import { AuthTabs } from "@/features/auth/auth-tabs";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
-import { PasswordSignInForm } from "@/features/auth/password-sign-in";
 import { useUiLang } from "@/features/family/language";
 import { REPORT_LANGUAGES, saveDefaultLanguage } from "@/features/settings/report-language";
 import { ta } from "@/i18n/app-text";
 import { tap } from "@/i18n/appointments-text";
 import { thp } from "@/i18n/help-text";
 
-/** Welcome to Rohini AI: Google first, email as the second choice, the Terms and Privacy links under the buttons. */
+/** Welcome to Rohini AI: Google is the only way in; the Terms and Privacy links under the buttons. */
 export default function LoginPage() {
   const router = useRouter();
-  const { status, mode } = useAuth();
+  const { status } = useAuth();
   const lang = useUiLang();
   useEffect(() => {
     if (status === "authed") router.replace("/home");
@@ -40,16 +39,6 @@ export default function LoginPage() {
         <AuthTabs current="login" />
         <div className="w-full space-y-4">
           <GoogleSignInButton />
-          {mode === "supabase" && (
-            <>
-              <div role="separator" className="flex items-center gap-3 text-sm text-muted-foreground">
-                <span aria-hidden className="h-px flex-1 bg-border" />
-                {ta("auth.or", {}, lang)}
-                <span aria-hidden className="h-px flex-1 bg-border" />
-              </div>
-              <PasswordSignInForm />
-            </>
-          )}
         </div>
         <div role="radiogroup" aria-label={thp("login.language", {}, lang)} className="flex flex-wrap items-center justify-center gap-2" data-testid="login-language">
           {REPORT_LANGUAGES.map((l) => (

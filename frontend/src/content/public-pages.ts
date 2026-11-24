@@ -119,7 +119,7 @@ export const PUBLIC_PAGES: InfoPage[] = [
       {
         heading: "What we collect, and why",
         paragraphs: [
-          "Your account: email, the name you choose, and the name and email Google gives us if you sign in with Google. We cannot read your password.",
+          "Your account: you sign in only with Google. We receive the email address and name Google gives us, and the display name you choose. We never see your Google password.",
           "Your records and cases: the documents and photos you upload, what you type into a case, records you add for family you look after, and what we make for you (summary, report, chat, questions). This is to prepare what you asked for.",
           "Nearby clinics: only when you tap Show nearby care, your phone's location is sent to our server to sort the list by distance. It is not saved to your account and not written in our logs.",
           "Clinics and appointments: when you ask for an appointment we share with that clinic the day and time you chose, the name or phone ending you typed, and, only if you attach it, your case report. The clinic never sees your email or phone. A case you send stays open to that clinic for up to 60 days.",

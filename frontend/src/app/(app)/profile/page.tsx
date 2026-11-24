@@ -251,7 +251,6 @@ export default function ProfilePage() {
       <SettingsSheet title={ta("set.security", {}, lang)} open={panel === "security"} onOpenChange={(o) => !o && setPanel(null)}>
         <p className="text-base">{ta("set.signedInAs", { email: user?.email ?? "" }, lang)}</p>
         <ul className="divide-y overflow-hidden rounded-2xl border">
-          <SettingsRow icon={KeyRound} label={ta("set.password", {}, lang)} href="/reset-password" />
           <SettingsRow icon={LogOut} label={ta("set.switch", {}, lang)} onClick={leave} />
         </ul>
       </SettingsSheet>

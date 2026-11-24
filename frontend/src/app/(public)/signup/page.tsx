@@ -12,14 +12,13 @@ import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
 import { AuthTabs } from "@/features/auth/auth-tabs";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
-import { PasswordSignUpForm } from "@/features/auth/password-sign-up";
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { tp } from "@/i18n/profile-text";
 
 export default function SignupPage() {
   const router = useRouter();
-  const { status, mode } = useAuth();
+  const { status } = useAuth();
   const lang = useUiLang();
   const consentId = useId();
   const [consent, setConsent] = useState(false);
@@ -42,7 +41,7 @@ export default function SignupPage() {
       <LogoMark className="size-14" />
       <div className="space-y-3">
         <h1 className="text-3xl">{ta("auth.signupTitle", {}, lang)}</h1>
-        <p className="text-lg text-muted-foreground">{mode === "supabase" ? ta("auth.signupSub", {}, lang) : ta("auth.google", {}, lang)}</p>
+        <p className="text-lg text-muted-foreground">{ta("auth.google", {}, lang)}</p>
       </div>
 
       <AuthTabs current="signup" />
@@ -60,18 +59,6 @@ export default function SignupPage() {
         </div>
         <GoogleSignInButton consentGiven={consent} disabled={!consent} />
         {!consent && <p className="text-center text-sm text-muted-foreground">{ta("auth.tickConsent", {}, lang)}</p>}
-        {mode === "supabase" && (
-          <>
-            {(
-              <div role="separator" className="flex items-center gap-3 text-sm text-muted-foreground">
-                <span aria-hidden className="h-px flex-1 bg-border" />
-                {ta("auth.orEmail", {}, lang)}
-                <span aria-hidden className="h-px flex-1 bg-border" />
-              </div>
-            )}
-            <PasswordSignUpForm consentGiven={consent} />
-          </>
-        )}
       </div>
 
       </div>
