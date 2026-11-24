@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     # Where alerts go when a review fails or a background job breaks (see app/core/alerts.py). Empty:
     # no alerts.
     alert_webhook_url: str | None = None
+    # Optional error tracker (Sentry-compatible DSN). OFF when unset. Needs the sentry_sdk package, which this
+    # repository does not install; events are scrubbed of bodies, headers, users and messages
+    # (app/core/monitoring.py). A DSN is a credential: set it in the host's environment, never in the repo.
+    error_tracker_dsn: SecretStr | None = None
     # Unfinished uploads older than this are cleaned up (minutes; never below 15 in the database).
     stale_upload_minutes: int = Field(default=120, ge=15, le=10_080)
     stale_upload_sweep_enabled: bool = True

@@ -45,6 +45,7 @@ from app.core.alerts import Alerts, NoAlerts, WebhookAlerts
 from app.core.config import API_PREFIX, Settings, get_settings
 from app.core.errors import ErrorBoundaryMiddleware, register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.monitoring import init_error_tracker
 from app.core.ratelimit import RateLimitMiddleware
 from app.core.request_id import REQUEST_ID_HEADER, RequestIdMiddleware
 from app.core.security import BodyLimitMiddleware, SecurityHeadersMiddleware
@@ -89,6 +90,11 @@ def create_app(
     """Build the app. The keyword arguments let tests (and later phases) inject services."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    init_error_tracker(
+        settings.error_tracker_dsn.get_secret_value() if settings.error_tracker_dsn else None,
+        release=settings.version,
+        environment=settings.environment,
+    )
 
     http = httpx.AsyncClient()
     alerts: Alerts = (
