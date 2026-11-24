@@ -1,19 +1,22 @@
 -- Clinic subscription billing, so the first paid clinics do not depend on hand-run SQL.
--- DESIGN: company/engineering/clinic-billing.md. Everything here is inert until the backend flag
--- ADVISORAI_CLINIC_BILLING_ENABLED is turned on; the tables are written only by the owner's tools and by a signed
--- provider notice, never by a clinic.
---   * partners gains `paid_through` (the end of the period last paid for) and `grace_ends_at` (set when a paid plan
---     lapses), and a fourth status, `past_due`. Status moves: trial -> active (a payment) -> past_due (period over)
---     -> cancelled (grace over); a payment from past_due or cancelled returns to active. Nothing returns to trial.
---   * one-time trial: a trigger refuses any move back to `trial`, so no function, now or later, can give it twice.
---   * clinic_billing_settings: ONE row. The default monthly price (a PLACEHOLDER the founder confirms), the GST rate,
---     the SAC code and the invoice prefix are VALUES, not code. `tax_confirmed` stays false until the accountant has
---     confirmed rate, SAC code and invoice format; a live-mode payment link is refused while it is false.
---   * clinic_invoices: one row per invoice, with the tax figures copied at the time (so a later change of rate never
---     rewrites an old invoice), a gap-free number from clinic_invoice_counters, and the buyer's business name/GSTIN
---     (a business, never a patient). No patient data exists in any billing table.
---   * clinic_invoice_payments / clinic_invoice_refunds: one row per provider payment / refund, unique by provider id,
---     so a repeated notice changes nothing. clinic_billing_events is the audit trail of notices (ids only).
+-- DESIGN: company/engineering/clinic-billing.md. Inert until the backend flag ADVISORAI_CLINIC_BILLING_ENABLED is on.
+-- THE PAYING PATH IS GOOGLE PLAY (the founder's decision): a clinic subscribes in Google Play; the backend asks Google
+-- about the purchase and records its state here. A manual invoice (bank/UPI) stays as a documented FALLBACK for the first
+-- clinics, and the invoice record is also what the founder's CA reads.
+--   * partners gains `paid_through` (the end of the period last paid for) and `grace_ends_at`, and a fourth status,
+--     `past_due`. Status moves: trial -> active (a payment) -> past_due (payment problem, or period over) -> cancelled
+--     (grace over, expired, refunded); a payment from past_due or cancelled returns to active. Nothing returns to trial.
+--   * one-time trial: OUR OWN 30 days, given when the partner is created (Play cannot enforce "once per clinic": its
+--     free-trial offers are per Google account). A trigger refuses any move back to `trial`.
+--   * clinic_play_subscriptions: one row per Google purchase token, stored ONLY as a SHA-256 hash (never the token), with
+--     the state Google reported. billing_play_apply() maps it onto the partner. A purchase is bound to a clinic by the
+--     obfuscated account id the app attaches (sha256 of 'clinic:<partner id>'), never by what the phone says.
+--   * clinic_billing_settings: ONE row. The default price used on MANUAL invoices (a PLACEHOLDER the founder confirms), the GST
+--     rate, the SAC code and the invoice prefix are VALUES, not code. `tax_confirmed` stays false until the accountant has
+--     confirmed rate, SAC code and invoice format. The price a clinic pays in Play is set in Play Console, never here.
+--   * clinic_invoices / payments / refunds: the manual-invoice path and the CA's record. Tax figures are copied at the
+--     time, the number is gap-free, the buyer is a business (name, GSTIN), never a patient. No patient data in any table.
+--   * clinic_billing_events: audit trail of notices (ids only), unique per id so a repeat changes nothing.
 --   * clinic_billing_plan / clinic_billing_invoices: what a clinic MEMBER may read about its own plan (as themselves).
 -- Rollback: supabase/rollback/20261125000001_clinic_billing.down.sql.
 
@@ -82,14 +85,11 @@ create table public.clinic_invoices (
   buyer_gstin         text check (buyer_gstin is null or buyer_gstin ~ '^[0-9A-Z]{15}$'),
   status              text not null default 'issued'
                       check (status in ('issued', 'paid', 'void', 'partially_refunded', 'refunded')),
-  provider_link_id    text check (provider_link_id is null or char_length(provider_link_id) <= 200),
-  provider_link_url   text check (provider_link_url is null or (char_length(provider_link_url) <= 500 and provider_link_url ~ '^https://')),
   created_by          uuid,
   created_at          timestamptz not null default now(),
   paid_at             timestamptz
 );
 create index clinic_invoices_partner_idx on public.clinic_invoices (partner_id, created_at desc);
-create unique index clinic_invoices_link_uidx on public.clinic_invoices (provider_link_id) where provider_link_id is not null;
 alter table public.clinic_invoices enable row level security;
 alter table public.clinic_invoices force row level security;
 revoke all on public.clinic_invoices from public, anon, authenticated, service_role;
@@ -98,7 +98,7 @@ create table public.clinic_invoice_payments (
   id                  uuid primary key default gen_random_uuid(),
   invoice_id          uuid not null references public.clinic_invoices (id) on delete restrict,
   partner_id          uuid not null references public.partners (id) on delete restrict,
-  provider            text not null check (provider in ('razorpay', 'manual')),
+  provider            text not null check (provider in ('manual')),
   provider_payment_id text not null check (char_length(provider_payment_id) between 1 and 200),
   amount_paise        integer not null check (amount_paise > 0),
   currency            text not null default 'INR' check (currency = 'INR'),
@@ -133,6 +133,99 @@ create table public.clinic_billing_events (
 alter table public.clinic_billing_events enable row level security;
 alter table public.clinic_billing_events force row level security;
 revoke all on public.clinic_billing_events from public, anon, authenticated, service_role;
+
+-- ── Google Play subscriptions ──────────────────────────────────────────────────────────────────
+-- One row per Google purchase token (hash only). `state` is OUR word for what Google reported: active, canceling (the clinic
+-- turned renewal off: access until the end of the period), grace (payment failed, Google still gives access), on_hold and
+-- paused (no access), expired, refunded (revoked), pending (not paid yet).
+create table public.clinic_play_subscriptions (
+  token_hash      text primary key check (token_hash ~ '^[0-9a-f]{64}$'),
+  partner_id      uuid not null references public.partners (id) on delete restrict,
+  product_id      text not null check (product_id ~ '^[a-z0-9_.-]{3,100}$'),
+  latest_order_id text check (latest_order_id is null or char_length(latest_order_id) <= 100),
+  state           text not null check (state in ('active', 'canceling', 'grace', 'on_hold', 'paused', 'expired', 'refunded', 'pending')),
+  expiry_time     timestamptz,
+  auto_renewing   boolean not null default false,
+  acknowledged    boolean not null default false,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+create index clinic_play_subscriptions_partner_idx on public.clinic_play_subscriptions (partner_id, updated_at desc);
+alter table public.clinic_play_subscriptions enable row level security;
+alter table public.clinic_play_subscriptions force row level security;
+revoke all on public.clinic_play_subscriptions from public, anon, authenticated, service_role;
+
+-- The clinic a purchase belongs to, from the obfuscated account id the app attached: sha256('clinic:' || partner id).
+create or replace function public.billing_play_partner(p_account_hash text)
+returns uuid
+language sql stable security definer set search_path = '' as $$
+  select p.id from public.partners p
+   where encode(sha256(convert_to('clinic:' || p.id::text, 'utf8')), 'hex') = lower(p_account_hash)
+$$;
+
+-- Records what Google says about one subscription token and maps it onto the clinic:
+--   active / canceling -> active, paid until the period's end;  grace -> past_due, access until the grace end;
+--   on_hold / paused -> past_due, no access;  expired / refunded -> cancelled;  pending -> recorded, clinic unchanged.
+-- Safe to repeat (it states a fact, it does not add). A token cannot move to another clinic (BL008). An old token ending
+-- never cancels a clinic that has another live subscription (a clinic that re-subscribed). p_force_ended = true is for a
+-- revocation notice (a refund), which ends access at once.
+create or replace function public.billing_play_apply(
+  p_partner uuid, p_token_hash text, p_product_id text, p_order_id text, p_state text, p_expiry timestamptz,
+  p_auto_renewing boolean, p_acknowledged boolean, p_force_ended boolean default false
+)
+returns table (o_partner uuid, o_status text, o_changed boolean)
+language plpgsql security definer set search_path = '' as $$
+declare
+  prev public.clinic_play_subscriptions%rowtype;
+  v_state text := case when p_force_ended then 'refunded' else p_state end;
+  v_other boolean := false;
+  v_status text;
+  v_before text;
+begin
+  if not exists (select 1 from public.partners p where p.id = p_partner) then
+    raise exception 'invoice_partner_not_found' using errcode = 'BL002';
+  end if;
+  select * into prev from public.clinic_play_subscriptions s where s.token_hash = p_token_hash for update;
+  if found and prev.partner_id <> p_partner then
+    raise exception 'play_token_other_clinic' using errcode = 'BL008';
+  end if;
+  insert into public.clinic_play_subscriptions as s
+    (token_hash, partner_id, product_id, latest_order_id, state, expiry_time, auto_renewing, acknowledged)
+  values (p_token_hash, p_partner, p_product_id, p_order_id, v_state, p_expiry, p_auto_renewing, p_acknowledged)
+  on conflict (token_hash) do update
+    set state = excluded.state, expiry_time = excluded.expiry_time,
+        latest_order_id = coalesce(excluded.latest_order_id, s.latest_order_id),
+        auto_renewing = excluded.auto_renewing, acknowledged = s.acknowledged or excluded.acknowledged, updated_at = now();
+  select p.subscription_status into v_before from public.partners p where p.id = p_partner;
+  if v_state in ('active', 'canceling') then
+    update public.partners
+       set subscription_status = 'active', paid_through = p_expiry, grace_ends_at = null, trial_ends_at = null,
+           featured = (subscription_tier = 'hospital')
+     where id = p_partner;
+  elsif v_state = 'grace' then
+    update public.partners
+       set subscription_status = 'past_due', paid_through = p_expiry, grace_ends_at = p_expiry, trial_ends_at = null, featured = false
+     where id = p_partner;
+  elsif v_state in ('on_hold', 'paused') then
+    update public.partners
+       set subscription_status = 'past_due', grace_ends_at = null, trial_ends_at = null, featured = false
+     where id = p_partner;
+  elsif v_state in ('expired', 'refunded') then
+    select exists (
+      select 1 from public.clinic_play_subscriptions s
+       where s.partner_id = p_partner and s.token_hash <> p_token_hash and s.state in ('active', 'canceling', 'grace')
+         and s.expiry_time > now()
+    ) into v_other;
+    if p_force_ended or not v_other then
+      update public.partners
+         set subscription_status = 'cancelled', grace_ends_at = null, trial_ends_at = null,
+             paid_through = case when p_force_ended then null else paid_through end, featured = false
+       where id = p_partner;
+    end if;
+  end if;
+  select p.subscription_status into v_status from public.partners p where p.id = p_partner;
+  return query select p_partner, v_status, v_status is distinct from v_before;
+end $$;
 
 -- ── status helpers ─────────────────────────────────────────────────────────────────────────────
 -- A partner takes cases while trialling, while paid up, and through the grace days after a paid period ends.
@@ -260,13 +353,13 @@ create or replace function public.admin_invoice_list(p_partner_id uuid default n
 returns table (
   id uuid, partner_id uuid, partner_code text, invoice_number text, period_months integer, base_amount_paise integer,
   gst_rate_bp integer, gst_amount_paise integer, total_paise integer, currency text, sac_code text, tax_confirmed boolean,
-  buyer_name text, buyer_gstin text, status text, provider_link_id text, provider_link_url text, created_at timestamptz,
+  buyer_name text, buyer_gstin text, status text, created_at timestamptz,
   paid_at timestamptz, payment_provider text, provider_payment_id text, refunded_paise integer
 )
 language sql stable security definer set search_path = '' as $$
   select i.id, i.partner_id, p.code, i.invoice_number, i.period_months, i.base_amount_paise, i.gst_rate_bp,
          i.gst_amount_paise, i.total_paise, i.currency, i.sac_code, i.tax_confirmed, i.buyer_name, i.buyer_gstin, i.status,
-         i.provider_link_id, i.provider_link_url, i.created_at, i.paid_at, pay.provider, pay.provider_payment_id,
+         i.created_at, i.paid_at, pay.provider, pay.provider_payment_id,
          coalesce((select sum(r.amount_paise) from public.clinic_invoice_refunds r where r.payment_id = pay.id), 0)::int
     from public.clinic_invoices i
     join public.partners p on p.id = i.partner_id
@@ -276,16 +369,24 @@ language sql stable security definer set search_path = '' as $$
    limit greatest(1, least(coalesce(p_limit, 200), 1000))
 $$;
 
--- Records the provider's payment link on an unpaid invoice (once; a second link needs a new invoice).
-create or replace function public.admin_invoice_attach_link(p_invoice_id uuid, p_link_id text, p_link_url text)
-returns boolean
-language plpgsql security definer set search_path = '' as $$
-begin
-  update public.clinic_invoices
-     set provider_link_id = p_link_id, provider_link_url = p_link_url
-   where id = p_invoice_id and status = 'issued' and provider_link_id is null;
-  return found;
-end $$;
+-- One invoice by id, in the same shape as the list.
+create or replace function public.admin_invoice_get(p_invoice_id uuid)
+returns table (
+  id uuid, partner_id uuid, partner_code text, invoice_number text, period_months integer, base_amount_paise integer,
+  gst_rate_bp integer, gst_amount_paise integer, total_paise integer, currency text, sac_code text, tax_confirmed boolean,
+  buyer_name text, buyer_gstin text, status text, created_at timestamptz,
+  paid_at timestamptz, payment_provider text, provider_payment_id text, refunded_paise integer
+)
+language sql stable security definer set search_path = '' as $$
+  select i.id, i.partner_id, p.code, i.invoice_number, i.period_months, i.base_amount_paise, i.gst_rate_bp,
+         i.gst_amount_paise, i.total_paise, i.currency, i.sac_code, i.tax_confirmed, i.buyer_name, i.buyer_gstin, i.status,
+         i.created_at, i.paid_at, pay.provider, pay.provider_payment_id,
+         coalesce((select sum(r.amount_paise) from public.clinic_invoice_refunds r where r.payment_id = pay.id), 0)::int
+    from public.clinic_invoices i
+    join public.partners p on p.id = i.partner_id
+    left join public.clinic_invoice_payments pay on pay.invoice_id = i.id
+   where i.id = p_invoice_id
+$$;
 
 create or replace function public.admin_invoice_void(p_invoice_id uuid)
 returns boolean
@@ -416,13 +517,6 @@ begin
   return found;
 end $$;
 
--- An invoice by the id of the provider's payment link (the webhook's way in).
-create or replace function public.billing_invoice_by_link(p_link_id text)
-returns uuid
-language sql stable security definer set search_path = '' as $$
-  select i.id from public.clinic_invoices i where i.provider_link_id = p_link_id
-$$;
-
 -- ── what a clinic member reads about its own plan (as themselves) ──────────────────────────────
 create or replace function public.clinic_billing_plan(p_partner_id uuid)
 returns table (
@@ -439,11 +533,11 @@ $$;
 create or replace function public.clinic_billing_invoices(p_partner_id uuid)
 returns table (
   id uuid, invoice_number text, period_months integer, base_amount_paise integer, gst_rate_bp integer,
-  gst_amount_paise integer, total_paise integer, status text, pay_url text, created_at timestamptz, paid_at timestamptz
+  gst_amount_paise integer, total_paise integer, status text, created_at timestamptz, paid_at timestamptz
 )
 language sql stable security definer set search_path = '' as $$
   select i.id, i.invoice_number, i.period_months, i.base_amount_paise, i.gst_rate_bp, i.gst_amount_paise, i.total_paise,
-         i.status, case when i.status = 'issued' then i.provider_link_url end, i.created_at, i.paid_at
+         i.status, i.created_at, i.paid_at
     from public.clinic_invoices i
    where i.partner_id = p_partner_id and public.clinic_is_member(p_partner_id) and i.status <> 'void'
    order by i.created_at desc
@@ -454,18 +548,24 @@ revoke all on function
   public.clinic_accepting(uuid), public.admin_partner_set_subscription(uuid, text, integer, text),
   public.admin_billing_settings_get(), public.admin_billing_settings_set(integer, integer, text, text, integer, boolean),
   public.admin_invoice_create(uuid, integer, uuid, text, text), public.admin_invoice_list(uuid, integer),
-  public.admin_invoice_attach_link(uuid, text, text), public.admin_invoice_void(uuid),
+  public.admin_invoice_get(uuid),
+  public.admin_invoice_void(uuid),
   public.billing_payment_apply(uuid, text, text, integer, text), public.billing_refund_apply(text, text, text, integer),
-  public.admin_billing_sweep(), public.billing_event_record(text, text, text), public.billing_invoice_by_link(text),
+  public.admin_billing_sweep(), public.billing_event_record(text, text, text),
+  public.billing_play_apply(uuid, text, text, text, text, timestamptz, boolean, boolean, boolean),
+  public.billing_play_partner(text),
   public.clinic_billing_plan(uuid), public.clinic_billing_invoices(uuid)
   from public, anon, authenticated, service_role;
 grant execute on function
   public.admin_partner_set_subscription(uuid, text, integer, text),
   public.admin_billing_settings_get(), public.admin_billing_settings_set(integer, integer, text, text, integer, boolean),
   public.admin_invoice_create(uuid, integer, uuid, text, text), public.admin_invoice_list(uuid, integer),
-  public.admin_invoice_attach_link(uuid, text, text), public.admin_invoice_void(uuid),
+  public.admin_invoice_get(uuid),
+  public.admin_invoice_void(uuid),
   public.billing_payment_apply(uuid, text, text, integer, text), public.billing_refund_apply(text, text, text, integer),
-  public.admin_billing_sweep(), public.billing_event_record(text, text, text), public.billing_invoice_by_link(text)
+  public.admin_billing_sweep(), public.billing_event_record(text, text, text),
+  public.billing_play_apply(uuid, text, text, text, text, timestamptz, boolean, boolean, boolean),
+  public.billing_play_partner(text)
   to app_system;
 grant execute on function public.clinic_billing_plan(uuid), public.clinic_billing_invoices(uuid) to authenticated;
 -- clinic_accepting stays an internal helper (called from inside other functions), as before.

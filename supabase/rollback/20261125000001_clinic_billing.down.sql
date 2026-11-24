@@ -3,20 +3,22 @@
 -- list has no past_due) and its paid period is forgotten.
 
 drop function if exists public.clinic_billing_invoices(uuid);
+drop function if exists public.billing_play_apply(uuid, text, text, text, text, timestamptz, boolean, boolean, boolean);
+drop function if exists public.billing_play_partner(text);
 drop function if exists public.clinic_billing_plan(uuid);
-drop function if exists public.billing_invoice_by_link(text);
 drop function if exists public.billing_event_record(text, text, text);
 drop function if exists public.admin_billing_sweep();
 drop function if exists public.billing_refund_apply(text, text, text, integer);
 drop function if exists public.billing_payment_apply(uuid, text, text, integer, text);
 drop function if exists public.admin_invoice_void(uuid);
-drop function if exists public.admin_invoice_attach_link(uuid, text, text);
+drop function if exists public.admin_invoice_get(uuid);
 drop function if exists public.admin_invoice_list(uuid, integer);
 drop function if exists public.admin_invoice_create(uuid, integer, uuid, text, text);
 drop function if exists public.admin_billing_settings_set(integer, integer, text, text, integer, boolean);
 drop function if exists public.admin_billing_settings_get();
 
 drop table if exists public.clinic_billing_events;
+drop table if exists public.clinic_play_subscriptions;
 drop table if exists public.clinic_invoice_refunds;
 drop table if exists public.clinic_invoice_payments;
 drop table if exists public.clinic_invoices;
