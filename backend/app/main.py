@@ -164,6 +164,7 @@ def create_app(
             package_name=settings.google_play_package_name,
             product_id=settings.clinic_play_product_id,
             rtdn_token=settings.clinic_play_rtdn_token,
+            alerts=alerts,
             play=(
                 GooglePlayApi(settings.google_play_package_name, settings.google_play_service_account_json)
                 if settings.google_play_service_account_json
@@ -224,6 +225,7 @@ def create_app(
             google_enabled=settings.google_billing_enabled,
             google_package=settings.google_play_package_name,
             google_voided_token=settings.google_play_voided_check_token,
+            alerts=alerts,
         )
         if credit_ledger is not None
         else None
