@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CaseReportSchema } from "@/domain/case-report";
+import type { CaseFacts, FactReview, FactState } from "@/domain/case-facts";
 import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
 
 /**
@@ -86,5 +87,44 @@ export function encodeCreateShareLinkInput(input: {
 export function encodeSubmitFeedbackInput(input: { rating: string; note?: string }): Record<string, unknown> {
   const body: Record<string, unknown> = { rating: input.rating };
   if (input.note) body.note = input.note;
+  return body;
+}
+
+const FactKindWire = z.enum(["medicine", "condition", "allergy", "result", "date"]);
+
+export const CaseFactsWireSchema = z.strictObject({
+  facts: z.array(
+    z.strictObject({
+      key: z.string().min(1),
+      kind: FactKindWire,
+      label: z.string().min(1),
+      state: z.enum(["confirmed", "corrected", "not_sure"]).optional(),
+      correction: z.string().optional(),
+    }),
+  ),
+  overall: z.boolean().optional(),
+});
+
+export const FactReviewWireSchema = z.strictObject({
+  reviewed_at: z.string().min(1),
+  confirmed: z.number().int().min(0),
+  corrected: z.number().int().min(0),
+  not_sure: z.number().int().min(0),
+  corrected_facts: z.array(z.strictObject({ key: z.string().min(1), kind: FactKindWire, label: z.string().min(1), correction: z.string().min(1) })),
+});
+
+export function decodeCaseFacts(wire: unknown): CaseFacts {
+  const w = CaseFactsWireSchema.parse(wire);
+  return { facts: w.facts, overall: w.overall ?? false };
+}
+
+export function decodeFactReview(wire: unknown): FactReview {
+  const w = FactReviewWireSchema.parse(wire);
+  return { reviewedAt: w.reviewed_at, confirmed: w.confirmed, corrected: w.corrected, notSure: w.not_sure, correctedFacts: w.corrected_facts };
+}
+
+export function encodeFactAnswer(input: { state: FactState; correction?: string }): Record<string, unknown> {
+  const body: Record<string, unknown> = { state: input.state };
+  if (input.state === "corrected" && input.correction?.trim()) body.correction = input.correction.trim();
   return body;
 }

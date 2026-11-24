@@ -44,11 +44,14 @@ import { decodeChat } from "./chat";
 import { decodeCreditOrder, decodeCreditPaid, decodeCredits, decodePlayConfirmed, encodePaymentProof } from "./credits";
 import { decodePeople, decodePerson, decodeHealthBook, encodeNewPerson, encodePersonPatch } from "./people";
 import {
+  decodeCaseFacts,
   decodeCreatedShareLink,
+  decodeFactReview,
   decodeShareLinkFeedback,
   decodeShareLinkSummary,
   decodeSharedCase,
   encodeCreateShareLinkInput,
+  encodeFactAnswer,
   encodeSubmitFeedbackInput,
 } from "./case-share";
 import { decodeCodeChecked, decodeCodeRedeemed, decodeNearbyPartner } from "./partners";
@@ -132,6 +135,10 @@ export const ADVISOR_API_METHODS = [
   "listShareFeedback",
   "openSharedCase",
   "submitSharedCaseFeedback",
+  "listSharedCaseFacts",
+  "answerSharedCaseFact",
+  "confirmSharedCaseOverall",
+  "getCaseFactReview",
   "checkPartnerCode",
   "redeemPartnerCode",
   "getNearbyPartners",
@@ -467,6 +474,18 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
     },
     async submitSharedCaseFeedback(token, input) {
       await client.request("POST", `/shared/${enc(token)}/feedback`, { body: encodeSubmitFeedbackInput(input) });
+    },
+    async listSharedCaseFacts(token) {
+      return decodeCaseFacts(await client.request("GET", `/shared/${enc(token)}/facts`));
+    },
+    async answerSharedCaseFact(token, key, input) {
+      await client.request("PUT", `/shared/${enc(token)}/facts/${enc(key)}`, { body: encodeFactAnswer(input) });
+    },
+    async confirmSharedCaseOverall(token) {
+      await client.request("POST", `/shared/${enc(token)}/facts/overall`);
+    },
+    async getCaseFactReview(caseId) {
+      return decodeFactReview(await client.request("GET", `/cases/${enc(caseId)}/share-links/fact-review`));
     },
     async getNearbyPartners(lat, lng, radiusKm) {
       const r = radiusKm !== undefined ? `&radius_km=${enc(String(radiusKm))}` : "";

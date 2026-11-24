@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CaseReportSchema } from "@/domain/case-report";
+import { CaseFactsSchema, FactReviewSchema } from "@/domain/case-facts";
 import { CreatedShareLinkSchema, ShareLinkFeedbackSchema, ShareLinkSummarySchema, SharedCaseSchema } from "@/domain/case-share";
 import { CodeCheckedSchema, CodeRedeemedSchema, NearbyPartnerSchema } from "@/domain/partners";
 import { AdminApplicationSchema, AdminPartnerSchema } from "@/domain/admin-partners";
@@ -134,6 +135,8 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
   listShareLinks: z.array(ShareLinkSummarySchema),
   listShareFeedback: z.array(ShareLinkFeedbackSchema),
   openSharedCase: SharedCaseSchema,
+  listSharedCaseFacts: CaseFactsSchema,
+  getCaseFactReview: FactReviewSchema,
   checkPartnerCode: CodeCheckedSchema,
   redeemPartnerCode: CodeRedeemedSchema,
   getNearbyPartners: z.array(NearbyPartnerSchema),

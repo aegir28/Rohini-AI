@@ -427,3 +427,24 @@ async def mark_rating(
         _admin(request, user, "reviewer"), rating_id, body.status, body.draft_case
     ):
         raise _hidden()
+
+
+@router.get(
+    "/fact-corrections",
+    response_model=list[dict[str, Any]],
+    operation_id="listAdminFactCorrections",
+    summary="What doctors corrected on shared key facts: reading-mistakes list (administrators only)",
+    responses={
+        404: {
+            "description": "Not found (also for anyone who is not an administrator, or the feature is off)."
+        }
+    },
+)
+async def get_fact_corrections(
+    request: Request, user: CurrentUserDep, limit: Annotated[int, Query(ge=1, le=200)] = 50
+) -> list[dict[str, Any]]:
+    _may(request, user, "reviewer")
+    service = request.app.state.case_share
+    if service is None:
+        raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
+    return cast(list[dict[str, Any]], await service.corrections_for_admin(limit))

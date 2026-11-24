@@ -49,6 +49,9 @@ class AuditAction(StrEnum):
     BILLING_PAYMENT_RECORD = "billing.payment_record"
     BILLING_REFUND_RECORD = "billing.refund_record"
     BILLING_SWEEP = "billing.sweep"
+    # Confirmed Case File: ids and the state only, never the fact text or a doctor's typed correction.
+    SHARE_FACT_CHECK = "share.fact_check"
+    SHARE_FACT_OVERALL = "share.fact_overall"
 
 
 ALLOWED_METADATA_KEYS = frozenset(

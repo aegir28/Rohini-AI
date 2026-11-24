@@ -8,7 +8,15 @@ from fastapi import APIRouter, Response, status
 
 from app.api.dependencies import CaseShareServiceDep
 from app.auth.dependencies import CurrentUserDep
-from app.schemas.case_share import CreatedShareLink, CreateShareLinkInput, ShareLinkFeedback, ShareLinkSummary
+from app.core.errors import AppError
+from app.schemas.case_share import (
+    CreatedShareLink,
+    CreateShareLinkInput,
+    FactReviewSummary,
+    ShareLinkFeedback,
+    ShareLinkSummary,
+)
+from app.schemas.errors import ErrorCode
 from app.services.case_share import LinkRow
 
 router = APIRouter(prefix="/cases/{case_id}/share-links", tags=["case-share"])
@@ -113,3 +121,20 @@ async def list_share_feedback(
             body["note"] = r.note
         out.append(ShareLinkFeedback.model_validate(body))
     return out
+
+
+@router.get(
+    "/fact-review",
+    response_model=FactReviewSummary,
+    response_model_exclude_none=True,
+    operation_id="getCaseFactReview",
+    summary="What a doctor confirmed or corrected on this case's key facts (404 if none, or feature off)",
+    responses=_AUTH | {404: {"description": "No doctor review yet, or the feature is switched off."}},
+)
+async def get_case_fact_review(
+    case_id: uuid.UUID, user: CurrentUserDep, service: CaseShareServiceDep
+) -> FactReviewSummary:
+    summary = await service.owner_review(user, case_id)
+    if summary is None:
+        raise AppError(ErrorCode.NOT_FOUND, "No doctor review yet.", status_code=404)
+    return FactReviewSummary.model_validate({**summary, "reviewed_at": summary["reviewed_at"].isoformat()})

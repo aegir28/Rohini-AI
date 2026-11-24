@@ -67,6 +67,14 @@ class Settings(BaseSettings):
     stale_upload_sweep_enabled: bool = True
     # The day-before appointment reminder (a push notice, sent 17:00 to 20:00 India time). Off: none is sent.
     appointment_reminders_enabled: bool = True
+    # Confirmed Case File v0 (company/engineering/confirmed-case-file.md): a doctor who opens a shared case
+    # can mark each key fact Confirmed / Corrected / Not sure; the patient sees the result on their own case.
+    # OFF by default: while off, every route of it answers "not available" and nothing is read or written.
+    # Env: ADVISORAI_CONFIRMED_CASE_FILE_ENABLED.
+    confirmed_case_file_enabled: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("CONFIRMED_CASE_FILE_ENABLED", "ADVISORAI_CONFIRMED_CASE_FILE_ENABLED"),
+    )
     # Reminder channel beyond the in-app push (SMS): company/engineering/reminder-channel.md.
     # EVERYTHING here is off by default and makes no network call: the provider adapters are stubs until a
     # transport is wired and the founder's registrations (DLT) are complete.

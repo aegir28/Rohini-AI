@@ -10,6 +10,7 @@ import { BRAND } from "@/config/brand";
 import { Legend } from "@/components/medical/legend";
 import { LoadingState } from "@/components/medical/states";
 import { DoctorLinkPanel } from "@/components/report/doctor-link-panel";
+import { DoctorReviewLine } from "@/components/report/doctor-review-line";
 import { ReportErrorButton } from "@/components/report/report-error-button";
 import { ResultSummary } from "@/components/report/result-summary";
 import { QuestionsPanel } from "@/components/case/questions-panel";
@@ -89,6 +90,8 @@ export default function ReportPage() {
             <DoctorLinkPanel caseId={caseId} runId={currentRunId} />
           </section>
         )}
+
+        <DoctorReviewLine caseId={caseId} />
 
         <section id="analysis" aria-labelledby="analysis-heading" className="scroll-mt-28 border-t pt-8">
           <details open={printing}>

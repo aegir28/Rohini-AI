@@ -111,3 +111,5 @@ Full detail: `company/engineering/launch-safety-fixes.md`.
 - [ ] **Check Render's request logs:** do they keep URL query strings? (Nearby sends latitude and longitude in the query; decides the "ephemeral" answer for Location.)
 - [ ] **Native-speaker check** of the new Hindi texts (error messages, test-version notice, consent sentence, What's new).
 - [ ] Approve merging the branch (red: only you).
+## Added 2026-11-24 from Confirmed Case File v0 (`company/engineering/confirmed-case-file.md`)
+- [ ] **Counsel questions** (section 5 of that file): doctor confirming facts vs endorsement, retention of doctors' answers, children's data, use of corrections to improve reading. Decide whether to add them to the lawyer brief. The feature stays OFF until then. Merging and applying the migration (`20261126000002`, run its pgTAP test on a throwaway database first) are red.

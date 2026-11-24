@@ -12,12 +12,15 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from app.audit.writer import AuditAction, AuditRecorder
 from app.auth.dependencies import CurrentUser
 from app.core.errors import AppError
 from app.db.database import Database, SystemOperation
 from app.schemas.errors import ErrorCode
+from app.services.case_facts import derive_facts
 
 _RATINGS = {"accurate", "needs_correction", "not_useful"}
+_FACT_STATES = {"confirmed", "corrected", "not_sure"}
 
 
 def not_ready() -> AppError:
@@ -79,8 +82,12 @@ class Resolved:
 
 
 class CaseShareService:
-    def __init__(self, database: Database) -> None:
+    def __init__(
+        self, database: Database, audit: AuditRecorder | None = None, *, facts_enabled: bool = False
+    ) -> None:
         self._db = database
+        self._audit = audit
+        self._facts_enabled = facts_enabled
 
     # ── the owner's own management, on the normal RLS path ────────────────────────────────────────
     async def create(
@@ -151,6 +158,147 @@ class CaseShareService:
             )
         if not accepted:
             raise _not_found()
+
+    # ── Confirmed Case File v0 (flag ADVISORAI_CONFIRMED_CASE_FILE_ENABLED, off by default) ──────
+    def _require_facts(self) -> None:
+        if not self._facts_enabled:
+            raise AppError(ErrorCode.NOT_FOUND, "This is not available.", status_code=404)
+
+    async def _peek(self, token: str) -> tuple[uuid.UUID, list[dict[str, str]]]:
+        """The link id and the facts of the frozen report, without counting a view."""
+        async with self._db.system_session(SystemOperation.CASE_SHARE) as conn:
+            row = (
+                (await conn.execute(text("select * from public.case_share_peek(:t)"), {"t": token}))
+                .mappings()
+                .first()
+            )
+        if row is None:
+            raise _not_found()
+        payload = row["case_report"]
+        report = payload if isinstance(payload, dict) else json.loads(payload)
+        return row["link_id"], derive_facts(report)
+
+    async def _audit_fact(self, action: AuditAction, link_id: uuid.UUID, **metadata: str | int) -> None:
+        if self._audit is not None:
+            await self._audit.record_completed(
+                action, actor=None, target_type="case_share_link", target_id=str(link_id), metadata=metadata
+            )
+
+    async def facts(self, token: str) -> tuple[list[dict[str, Any]], bool]:
+        """The facts to show a doctor with answers so far, and whether "looks right overall" was said."""
+        self._require_facts()
+        _, facts = await self._peek(token)
+        async with self._db.system_session(SystemOperation.CASE_SHARE) as conn:
+            rows = (
+                (await conn.execute(text("select * from public.case_share_fact_list(:t)"), {"t": token}))
+                .mappings()
+                .all()
+            )
+        answers = {r["fact_key"]: r for r in rows}
+        overall = any(r["overall_at"] is not None for r in rows)
+        out: list[dict[str, Any]] = []
+        for fact in facts:
+            item: dict[str, Any] = dict(fact)
+            if (a := answers.get(fact["key"])) is not None:
+                item["state"] = a["state"]
+                if a["correction"]:
+                    item["correction"] = a["correction"]
+            out.append(item)
+        return out, overall
+
+    async def answer_fact(self, token: str, key: str, state: str, correction: str | None) -> None:
+        self._require_facts()
+        if state not in _FACT_STATES:
+            raise AppError(ErrorCode.BAD_REQUEST, "Unrecognised answer.", status_code=400)
+        correction = (correction or "").strip() or None
+        if (state == "corrected") != (correction is not None):
+            raise AppError(
+                ErrorCode.BAD_REQUEST,
+                "A correction is needed when a fact is marked corrected, and only then.",
+                status_code=400,
+            )
+        link_id, facts = await self._peek(token)
+        fact = next((f for f in facts if f["key"] == key), None)
+        if fact is None:
+            # The key must be one the report produced; the label comes from the report, not the client.
+            raise _not_found()
+        async with self._db.system_session(SystemOperation.CASE_SHARE) as conn:
+            accepted = bool(
+                (
+                    await conn.execute(
+                        text("select public.case_share_fact_set(:t, :k, :f, :l, :s, :c)"),
+                        {
+                            "t": token,
+                            "k": key,
+                            "f": fact["kind"],
+                            "l": fact["label"],
+                            "s": state,
+                            "c": correction,
+                        },
+                    )
+                ).scalar_one()
+            )
+        if not accepted:
+            raise _not_found()
+        await self._audit_fact(AuditAction.SHARE_FACT_CHECK, link_id, status=state)
+
+    async def confirm_overall(self, token: str) -> int:
+        """ "Looks right overall": every fact not yet answered is confirmed. Returns how many were added."""
+        self._require_facts()
+        link_id, facts = await self._peek(token)
+        async with self._db.system_session(SystemOperation.CASE_SHARE) as conn:
+            added = int(
+                (
+                    await conn.execute(
+                        text("select public.case_share_fact_overall(:t, cast(:f as jsonb))"),
+                        {"t": token, "f": json.dumps(facts)},
+                    )
+                ).scalar_one()
+            )
+        if added < 0:
+            raise _not_found()
+        await self._audit_fact(AuditAction.SHARE_FACT_OVERALL, link_id, count=added)
+        return added
+
+    async def owner_review(self, user: CurrentUser, case_id: uuid.UUID) -> dict[str, Any] | None:
+        """The patient's own view of the doctor's review of this case, or None when there is none."""
+        self._require_facts()
+        async with self._db.user_session(user) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text("select * from public.case_fact_review_for_case(:c)"), {"c": case_id}
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        if not rows:
+            return None
+        counts = {"confirmed": 0, "corrected": 0, "not_sure": 0}
+        corrected: list[dict[str, Any]] = []
+        for r in rows:
+            counts[r["state"]] += 1
+            if r["state"] == "corrected" and r["correction"]:
+                corrected.append(
+                    {
+                        "key": r["fact_key"],
+                        "kind": r["fact_kind"],
+                        "label": r["label"],
+                        "correction": r["correction"],
+                    }
+                )
+        reviewed_at = max(r["updated_at"] for r in rows)
+        return {"reviewed_at": reviewed_at, **counts, "corrected_facts": corrected}
+
+    async def corrections_for_admin(self, limit: int) -> list[dict[str, Any]]:
+        """The internal list of reading mistakes (shown vs typed by a doctor). No identities."""
+        self._require_facts()
+        async with self._db.system_session(SystemOperation.CASE_SHARE) as conn:
+            raw: Any = (
+                await conn.execute(text("select public.admin_list_fact_corrections(:n)"), {"n": limit})
+            ).scalar_one()
+        return [dict(x) for x in (raw if isinstance(raw, list) else json.loads(raw))]
 
     # `list` is defined LAST: Python evaluates a method's return annotation (`list[LinkRow]`, using the
     # builtin) at `def` time, in the class body's own namespace; a method of this same name defined any
