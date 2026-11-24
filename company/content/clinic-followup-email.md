@@ -4,7 +4,7 @@ Status: draft only. Sending is a red action: the founder reviews, fills the brac
 placed in any mailbox. Pair it with `clinic-leave-behind-DRAFT.pdf` (attach it).
 
 Fill before sending: `[CLINIC NAME]`, `[DR. NAME]`, `[DATE OF MEETING]`, the "What I heard" lines (in the clinic's own words, never
-invented), `[FOUNDER NAME]`, `[PHONE]`.
+invented). The founder's name and phone are already filled in.
 
 Checks done against `company/playbooks/marketing-guardrails.md` and `company/content/brand-kit.md`: no price, no accuracy or
 time-saved claim, no user or clinic count, no endorsement, no SMS or WhatsApp promise, disclaimer in both languages.
@@ -49,9 +49,9 @@ We have not yet measured time saved or any change in missed appointments, and I 
 If it helps, I am happy to come back for 20 minutes and set up your hours with you. Please tell me a day that suits.
 
 With thanks and regards,
-[FOUNDER NAME]
+Akshat Gupta
 Rohini AI
-[PHONE] · ai.rohinicorp@gmail.com
+6266613244 · ai.rohinicorp@gmail.com
 
 Attachment: Rohini AI clinic summary (one page, Hindi and English)
 
@@ -97,8 +97,8 @@ Rohini AI तैयारी का साधन है, डॉक्टर न�
 अगर सुविधाजनक हो तो मैं 20 मिनट के लिए दोबारा आकर आपके घंटे साथ बैठकर तय कर सकता हूँ। कृपया कोई दिन बता दीजिए।
 
 धन्यवाद सहित,
-[FOUNDER NAME]
+Akshat Gupta
 Rohini AI
-[PHONE] · ai.rohinicorp@gmail.com
+6266613244 · ai.rohinicorp@gmail.com
 
 संलग्न: Rohini AI क्लीनिक सार (एक पन्ना, हिंदी और अंग्रेज़ी)
