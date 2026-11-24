@@ -1,5 +1,6 @@
 "use client";
 
+import { TestVersionBanner } from "@/components/app/test-version-notice";
 import { useId, useRef, useState } from "react";
 import { ChevronDown, Trash2, Upload } from "lucide-react";
 import { CameraCapture } from "@/components/case/camera-capture";
@@ -29,6 +30,8 @@ export function UploadDropzone({ onFiles, busy, prompt = tr("Drop files here") }
   };
 
   return (
+    <div className="space-y-3">
+    <TestVersionBanner />
     <div
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
@@ -51,6 +54,7 @@ export function UploadDropzone({ onFiles, busy, prompt = tr("Drop files here") }
         {busy ? "Adding…" : "Choose files"}
       </Button>
       <CameraCapture onFiles={onFiles} disabled={busy} />
+    </div>
     </div>
   );
 }

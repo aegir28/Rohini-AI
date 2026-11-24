@@ -1,5 +1,6 @@
 "use client";
 
+import { TestVersionBanner } from "@/components/app/test-version-notice";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,7 +21,8 @@ import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
 import { ta } from "@/i18n/app-text";
 import { tc } from "@/i18n/chat-text";
-import { api, ApiError, ApiNotAvailableError } from "@/lib/api";
+import { api, ApiNotAvailableError } from "@/lib/api";
+import { apiErrorText } from "@/lib/api/error-text";
 import { markSeen } from "@/lib/app/seen";
 import { isReanalyseRequest, routeIntent, type CaseSection } from "@/lib/chat/intent";
 import { conversationStage, documentIssues, resultIsArriving } from "@/lib/chat/stages";
@@ -169,7 +171,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
           try {
             await api.uploadDocument(caseId, { name: f.name, sizeKb: Math.max(1, Math.round(f.size / 1024)), blob: f });
           } catch (e) {
-            problems.push(e instanceof ApiError ? e.message : ta("state.uploadFailed", {}, lang));
+            problems.push(apiErrorText(e, ta("state.uploadFailed", {}, lang)));
           }
         }
         setNotes(problems);
@@ -204,9 +206,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       setNotes([
         e instanceof ApiNotAvailableError
           ? t("up.noReview")
-          : e instanceof ApiError
-            ? e.message
-            : t("conv.startFailed"),
+          : apiErrorText(e, t("conv.startFailed")),
       ]);
     } finally {
       setBusy(false);
@@ -445,6 +445,7 @@ export function CaseConversation({ caseId }: { caseId: string }) {
         {stage.hasResults && remaining !== null && (
           <p data-testid="chat-left" className="bg-background pb-1 text-center text-sm text-muted-foreground">{ta("ask.questionsLeft", { n: remaining }, lang)}</p>
         )}
+        <TestVersionBanner className="mb-2" />
         <Composer
           value={draft}
           onChange={setDraft}

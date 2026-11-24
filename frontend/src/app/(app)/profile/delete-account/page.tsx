@@ -1,5 +1,6 @@
 "use client";
 
+import { clearHealthDataOnDevice } from "@/lib/app/clear-local-data";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ export default function DeleteAccountPage() {
       setFailed(true);
       return;
     }
+    clearHealthDataOnDevice(); // before sign-out too: nothing may stay if sign-out fails halfway
     signOut();
     router.replace("/");
   };

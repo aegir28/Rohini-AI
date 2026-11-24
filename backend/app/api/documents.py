@@ -3,9 +3,10 @@
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.api.dependencies import DocumentServiceDep, client_ip
+from app.api.launch_gate import require_new_work_allowed
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.schemas.case_api import DocumentItem, UploadUrlRequest, UploadUrlResponse
@@ -63,6 +64,7 @@ async def get_view_url(
     response_model=UploadUrlResponse,
     summary="Get a short-lived signed URL to upload one file straight to private storage",
     operation_id="createUploadUrl",
+    dependencies=[Depends(require_new_work_allowed)],
     responses=_AUTH | _NOT_FOUND | {409: {"description": "Document limit reached."}},
 )
 async def create_upload_url(
@@ -77,6 +79,7 @@ async def create_upload_url(
     response_model_exclude_none=True,
     summary="Register the finished upload and validate the file (type, size, hash, pages)",
     operation_id="completeUpload",
+    dependencies=[Depends(require_new_work_allowed)],
     responses=_AUTH | _NOT_FOUND | {409: {"description": "The file has not been uploaded yet."}},
 )
 async def complete_upload(

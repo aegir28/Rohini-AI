@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { TestVersionBanner } from "@/components/app/test-version-notice";
 import { SafetyButton } from "@/components/app/safety-sheet";
 import { LogoMark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ export function Onboarding({ self }: { self: Person | null }) {
           {needDetails && <p className="text-base text-muted-foreground">{tp("profile.onboard.why", {}, lang)}</p>}
         </div>
         {needDetails && <DetailsFields value={details} onChange={setDetails} lang={lang} errorId={errId} />}
+        <TestVersionBanner />
         {needConsent && (
           <div className="flex items-start gap-3 rounded-xl bg-card-raised p-4">
             <Checkbox id={consentId} checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-1" />

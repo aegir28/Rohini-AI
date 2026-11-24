@@ -25,6 +25,8 @@ _bearer = HTTPBearer(auto_error=False, description="Supabase access token (Googl
 @dataclass(frozen=True, slots=True)
 class CurrentUser:
     user_id: uuid.UUID
+    # From the verified token. Used only by the invite-only allowlist; never logged or stored.
+    email: str | None = None
 
 
 def _unauthenticated() -> AppError:
@@ -61,7 +63,7 @@ async def get_current_user(
             "Sign-in is not available right now.",
             status_code=503,
         ) from exc
-    return CurrentUser(user_id=claims.sub)
+    return CurrentUser(user_id=claims.sub, email=claims.email)
 
 
 CurrentUserDep = Annotated[CurrentUser, Depends(get_current_user)]

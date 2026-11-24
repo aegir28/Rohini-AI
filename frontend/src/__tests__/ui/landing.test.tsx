@@ -10,7 +10,8 @@ describe("the landing page", () => {
   const html = renderToStaticMarkup(<LandingPage />);
   it("has the headline and the short promise", () => {
     expect(html).toContain("Before your second opinion, know exactly what to ask.");
-    expect(html).toContain("51 AI specialist perspectives read your records.");
+    expect(html).toContain("AI specialist perspectives, chosen for your case, read your records.");
+    expect(html).not.toMatch(/\b51\b/);
   });
   it("has the Start your review button and a Sign in link, and the menu has them too", () => {
     expect(html).toContain("Start your review");

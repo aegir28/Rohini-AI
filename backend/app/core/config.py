@@ -45,6 +45,16 @@ class Settings(BaseSettings):
     # Supabase user ids (comma-separated) who may read GET /admin/metrics. Empty: nobody can. Ids are not
     # secrets.
     admin_user_ids: Annotated[list[uuid.UUID], NoDecode] = []
+    # Launch safety (company/engineering/launch-safety-fixes.md). Both default to today's behaviour.
+    # Kill switch: false makes new cases and new uploads answer "temporarily paused" (reading stays open).
+    # ADVISORAI_NEW_CASES_ENABLED. Flip it in the host's environment; the service restarts, no code deploy.
+    new_cases_enabled: bool = True
+    # Invite-only: true lets only the people below create cases or upload. ADVISORAI_INVITE_ONLY.
+    invite_only: bool = False
+    # Allowed Supabase user ids and emails (comma-separated). Emails are compared in lower case and need
+    # Supabase email confirmation to be on. Empty with invite_only on: nobody is let in.
+    invite_user_ids: Annotated[list[uuid.UUID], NoDecode] = []
+    invite_emails: Annotated[list[str], NoDecode] = []
     # Where alerts go when a review fails or a background job breaks (see app/core/alerts.py). Empty:
     # no alerts.
     alert_webhook_url: str | None = None
@@ -361,7 +371,16 @@ class Settings(BaseSettings):
             return parse_roles(value)
         return value
 
-    @field_validator("admin_user_ids", mode="before")
+    @field_validator("invite_emails", mode="before")
+    @classmethod
+    def _split_invite_emails(cls, value: object) -> object:
+        if isinstance(value, str):
+            value = value.split(",")
+        if isinstance(value, list):
+            return [str(item).strip().lower() for item in value if str(item).strip()]
+        return value
+
+    @field_validator("admin_user_ids", "invite_user_ids", mode="before")
     @classmethod
     def _split_admin_ids(cls, value: object) -> object:
         if isinstance(value, str):

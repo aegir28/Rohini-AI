@@ -37,7 +37,11 @@ before you add anything. [OWNER: privacy policy URL]
 
 Contact: [OWNER: support email]
 
-**What's new (500) for 1.0.2:** Save as PDF now opens inside the app, so you stay signed in and can save or share a real PDF. The Questions and Second opinion buttons on a case now open their own pages. Performance improvements and bug fixes.
+**What's new (500) for 1.0.8 (versionCode 15):** A shorter result: the answer first, what was found and the questions to ask, with the rest one tap away. New "Health book" and "Find care near you" in the menu; the second asks for your location to list clinics close to you. Settings are grouped and easier to read. Back from Home now closes the app. Fixes. (307 characters counted; limit 500.)
+
+> Source for each line: `mobile/RELEASE.md` (short result), commits 9ea28d4, 3b8905f (result, Back), 58e5780 (location prompt, Nearby), 0455c51 (Settings), menu labels `nav.healthBook` and `nav.nearby`. Nothing about payments, notifications, clinic appointments or reminders is claimed: billing and push are server flags that are off by default, and the clinic side is not public.
+> [OWNER: before uploading, confirm on the phone build that each line is true. If push notices are switched on for the test, you may add "Optional notice when your summary is ready", only if you have seen it work.]
+> The earlier 1.0.2 text promised "Save as PDF inside the app"; the 1.0.6 notes say Download/PDF was removed, so it is gone from this text.
 
 ## हिन्दी (hi-IN)
 
@@ -73,7 +77,9 @@ Rohini AI तैयारी का साधन है। यह डॉक्�
 
 संपर्क: [OWNER: support email]
 
-**नया क्या है (500), 1.0.2:** PDF सेव करना अब ऐप के अंदर खुलता है, इसलिए आप साइन-इन रहते हैं और असली PDF सेव या शेयर कर सकते हैं। केस पर "सवाल" और "दूसरी राय" के बटन अब अपने पन्ने खोलते हैं। प्रदर्शन में सुधार और बग फ़िक्स।
+**नया क्या है (500), 1.0.8 (versionCode 15):** छोटा नतीजा: पहले जवाब, क्या मिला और डॉक्टर से पूछने के सवाल; बाक़ी एक टैप दूर। मेनू में नया "हेल्थ बुक" और "आपके पास की देखभाल"; दूसरा आपके पास के क्लिनिक दिखाने के लिए आपकी लोकेशन माँगता है। सेटिंग्स समूहों में हैं और पढ़ने में आसान। होम से Back दबाने पर ऐप बंद होता है। सुधार।
+
+> [OWNER: भेजने से पहले किसी हिन्दी जानने वाले से पढ़वा लें और फ़ोन पर हर पंक्ति जाँच लें।]
 
 ## Other fields
 

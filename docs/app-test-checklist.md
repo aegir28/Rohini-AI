@@ -62,4 +62,4 @@ the real network drop during an upload, account deletion against the real databa
 ## 7. The release build itself
 - [ ] No crash anywhere in the above. (R8 shrinking can break things that only fail on a phone. If something works in the debug build
       but not here, note the screen.)
-- [ ] `adb shell dumpsys package ai.rohini.app` lists only INTERNET as a requested permission.
+- [ ] `adb shell dumpsys package ai.rohini.app` lists exactly these requested permissions and no others: INTERNET, com.android.vending.BILLING, POST_NOTIFICATIONS, ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION (plus the AndroidX DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION). Location and notifications are asked only when you use Nearby or turn notices on.
