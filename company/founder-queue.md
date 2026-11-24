@@ -82,3 +82,8 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 ## Added 2026-11-24: launch plan (CEO)
 36. [ ] **Read `company/launch/launch-readiness.md`** and approve the stages, the go/no-go checklist and the two USP bets (Confirmed Case File, Accuracy Ledger).
 37. [ ] **12 closed-test testers** (friends, family, doctors you know). I will write the invite and the test script once you say go.
+
+## Added 2026-11-24 from the Accuracy Ledger spec (`company/launch/accuracy-ledger-spec.md`, `doctor-validation-timeline.md`)
+38. [ ] **Decide the poor-results policy:** publish an honest regression log, or delay the whole ledger. Selective omission is not allowed.
+39. [ ] **Approve a provider key and a small budget for synthetic-data-only live-model runs.** Today every packet and every "100%" score uses a scripted stand-in; no publishable accuracy number exists.
+40. [ ] **Consider a method-only first edition** (method, rubric, regression log, no doctor-rated numbers), possible around mid-January to February 2027. First full ledger realistic range: late March to April 2027 (estimate; optimistic 2027-02-22).
