@@ -188,4 +188,4 @@ function build(n, spec, vo, kit) {
   const doc = `<!doctype html><html><head><meta charset=utf-8><style>${css}</style></head><body>${bgLayers(kit, n)}<div class=stage>${stageX}${ph}${frs}</div>${overX}${tops}${keys}${pills}${wmk}${badges}${outro}${disc}<div class=vig></div><script>${SCRIPT5}</script></body></html>`;
   return { doc, total, B, E, EV, ctx };
 }
-module.exports = { build, OUT, FPS, VO0, S, FR, icon, ico, IC, K, r2, HANDLE };
+module.exports = { build, OUT, FPS, VO0, S, FR, icon, ico, IC, K, r2, HANDLE, fontCss, CSS5, bgLayers };
