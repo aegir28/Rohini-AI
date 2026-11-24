@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     # Where alerts go when a review fails or a background job breaks (see app/core/alerts.py). Empty:
     # no alerts.
     alert_webhook_url: str | None = None
+    # Optional error tracker (Sentry-compatible DSN). OFF when unset. Needs the sentry_sdk package, which this
+    # repository does not install; events are scrubbed of bodies, headers, users and messages
+    # (app/core/monitoring.py). A DSN is a credential: set it in the host's environment, never in the repo.
+    error_tracker_dsn: SecretStr | None = None
     # Unfinished uploads older than this are cleaned up (minutes; never below 15 in the database).
     stale_upload_minutes: int = Field(default=120, ge=15, le=10_080)
     stale_upload_sweep_enabled: bool = True
@@ -238,6 +242,10 @@ class Settings(BaseSettings):
     rate_limits_enabled: bool = Field(
         default=True, validation_alias=AliasChoices("RATE_LIMITS_ENABLED", "ADVISORAI_RATE_LIMITS_ENABLED")
     )
+    # How many proxies in front of the app append to X-Forwarded-For (0 = ignore the header and use the socket
+    # peer, which uvicorn corrects with --proxy-headers/--forwarded-allow-ips). Only the entry that many hops
+    # from the RIGHT is trusted. See company/engineering/abuse-and-monitoring.md.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     credits_per_analysis: int = Field(default=1, ge=1, le=10)
     razorpay_key_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]{6,64}$")
     razorpay_key_secret: SecretStr | None = None
@@ -315,6 +323,10 @@ class Settings(BaseSettings):
     # A daily cap on top of the cumulative one (INR, UTC day). 0 turns it off. A day's spend is read from
     # the ledger.
     ai_daily_budget_inr: Decimal = Field(default=Decimal("0"), ge=0, le=Decimal("10000000"))
+    # The most of the daily budget ONE account may use, as a share (0.10 = 10 percent). Stops one account
+    # (or a farmed batch from one account) exhausting the shared daily budget. 0 = off (default); it needs
+    # ai_daily_budget_inr > 0 to mean anything.
+    ai_per_user_daily_share: float = Field(default=0.0, ge=0, le=1)
     ai_inr_per_usd: Decimal = Field(default=Decimal("95"), gt=0, le=Decimal("1000"))
     # Share of the budget kept unspent so a fix or a re-run is always affordable.
     ai_budget_reserve_fraction: float = Field(default=0.10, ge=0, lt=1)

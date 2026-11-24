@@ -22,6 +22,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.schemas.errors import ErrorBody, ErrorCode, ErrorEnvelope
 
 from .logging import exception_summary
+from .monitoring import error_fields, report_exception
 from .request_id import get_request_id
 
 logger = logging.getLogger("advisorai.errors")
@@ -138,7 +139,18 @@ class ErrorBoundaryMiddleware:
         # broad on purpose: the last-resort handler: any error becomes the safe error envelope
         except Exception as exc:
             # Type and location only: an exception message can quote a row or a request field.
-            logger.error("Unhandled error: %s", exception_summary(exc))
+            settings = scope.get("app") and getattr(scope["app"].state, "settings", None)
+            logger.error(
+                "Unhandled error: %s %s",
+                exception_summary(exc),
+                error_fields(
+                    exc,
+                    scope,
+                    release=getattr(settings, "version", "-"),
+                    environment=getattr(settings, "environment", "-"),
+                ),
+            )
+            report_exception(exc, scope)
             if response_started:
                 raise
             response = error_response(500, ErrorCode.INTERNAL_ERROR, "Something went wrong on our side.")

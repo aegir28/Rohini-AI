@@ -7,6 +7,7 @@ and does not trigger n8n a second time. If n8n cannot be reached the run is fail
 
 import asyncio
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import text
@@ -31,6 +32,27 @@ def has_written_description(case: case_repo.CaseRow) -> bool:
     return len(" ".join(p for p in parts if p)) >= own_description.MIN_CHARS
 
 
+async def user_over_daily_share(conn: Any, owner: uuid.UUID, cap_micro_usd: int) -> bool:
+    """True when this person's recorded model spend since 00:00 UTC has reached their share of the daily budget.
+
+    Read from the person's own `model_usage` rows (visible to them under RLS), so no extra table and no extra
+    personal data. 0 turns the cap off. Spend is recorded as calls finish, so a run still in flight is not yet
+    counted: the cap stops the NEXT analysis, it does not abort one that has started."""
+    if cap_micro_usd <= 0:
+        return False
+    start = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    spent = (
+        await conn.execute(
+            text(
+                "select coalesce(sum(cost_micro_usd), 0)::bigint from public.model_usage"
+                " where owner_user_id = :o and created_at >= :s"
+            ),
+            {"o": owner, "s": start},
+        )
+    ).scalar_one()
+    return int(spent) >= cap_micro_usd
+
+
 # What a quick re-analysis reuses: the text of every document, the structured reading of every image and the facts
 # taken from them (artifact kinds written by the document_text and fact_extraction stages).
 REUSED_KINDS = ("document_text", "image_evidence", "facts", "extraction_stats", "document_issues")
@@ -46,9 +68,11 @@ class AnalysisStarter:
         workflows: WorkflowRegistry,
         credits: CreditLedger | None = None,
         cost: int = 1,
+        user_daily_cap_micro_usd: int = 0,
     ) -> None:
         self._db, self._store, self._n8n, self._wf = database, store, n8n, workflows
         self._credits, self._cost = credits, cost
+        self._user_cap = user_daily_cap_micro_usd  # 0 = off (the default: behaviour unchanged)
         # One start at a time per case in this process: the "is a run active?" check and the run's creation must not
         # interleave, or two requests with different keys both start (and both charge).
         self._case_locks: dict[uuid.UUID, asyncio.Lock] = {}
@@ -105,6 +129,15 @@ class AnalysisStarter:
                     {"c": case_id, "o": user.user_id},
                 )
             ).first()
+            over_share = await user_over_daily_share(conn, user.user_id, self._user_cap)
+        if over_share:
+            # Before any run row or charge exists: nothing to refund, and the shared budget is left for others.
+            raise AppError(
+                ErrorCode.HTTP_ERROR,
+                "You have reached today's limit for reviews. Your case is saved; please try again tomorrow.",
+                status_code=429,
+                headers={"Retry-After": "3600"},
+            )
         # A document is optional for a standard review: the person's own written description is evidence enough
         # to start (the pipeline reads it as its own source and the report says it rests on nothing else). A
         # second-opinion comparison still needs the second doctor's document.

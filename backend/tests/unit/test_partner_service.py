@@ -102,6 +102,22 @@ def test_redeem_returns_the_bonus_and_the_new_balance() -> None:
     assert (result.label, result.bonus_credits, result.balance) == ("Apollo", 3, 4)
 
 
+def test_redeem_a_capped_or_expired_code_is_the_same_error_as_an_unknown_one() -> None:
+    # The database raises partner_code_invalid for exhausted and expired codes alike: no oracle.
+    db = FakeDb(fail={"partner_redeem": "partner_code_invalid"})
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    with pytest.raises(AppError) as exc:
+        asyncio.run(svc.redeem(OWNER, "apollo2026"))
+    assert exc.value.message == invalid_code().message
+
+
+def test_set_limits_passes_both_values_and_none_clears() -> None:
+    db = FakeDb(answers={"admin_partner_set_limits": [{"_scalar": True}]})
+    svc = PartnerService(db)  # type: ignore[arg-type]
+    asyncio.run(svc.admin_set_limits(PARTNER_ID, None, None))
+    assert db.log == ["admin_partner_set_limits"]
+
+
 def test_redeem_twice_by_the_same_owner_is_already_used() -> None:
     db = FakeDb(fail={"partner_redeem": "partner_already_used"})
     svc = PartnerService(db)  # type: ignore[arg-type]

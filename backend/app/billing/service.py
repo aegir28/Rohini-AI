@@ -33,6 +33,7 @@ from sqlalchemy.exc import DBAPIError
 
 from app.audit.writer import AuditAction, AuditRecorder
 from app.auth.dependencies import CurrentUser
+from app.core.alerts import Alerts
 from app.core.errors import AppError
 from app.credits.google_play import PlaySubscription, token_hash
 from app.credits.razorpay import unavailable
@@ -122,7 +123,9 @@ class BillingService:
         product_id: str | None = None,
         rtdn_token: SecretStr | None = None,
         play: SubscriptionGateway | None = None,
+        alerts: Alerts | None = None,
     ) -> None:
+        self._alerts = alerts
         self._db = database
         self._audit = audit
         self._enabled = enabled
@@ -489,6 +492,8 @@ class BillingService:
         if not query_token or not hmac.compare_digest(
             query_token.encode(), secret.get_secret_value().encode()
         ):
+            if self._alerts is not None:
+                await self._alerts.send("webhook_signature_failure", {"reason": "play_rtdn_token"})
             raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
         try:
             envelope = json.loads(raw_body)
