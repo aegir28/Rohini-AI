@@ -8,7 +8,8 @@ import { ComparisonView } from "@/components/medical/comparison-view";
 import { ErrorState, LoadingState } from "@/components/medical/states";
 import { Button } from "@/components/ui/button";
 import { useCase, useComparison, useQuestions, useSecondOpinion } from "@/features/case/hooks";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { apiErrorText } from "@/lib/api/error-text";
 import { prototype } from "@/lib/prototype";
 import { useCaseId } from "@/lib/case-routes";
 import { t } from "@/i18n";
@@ -36,7 +37,7 @@ export default function SecondOpinionPage() {
     try {
       await api.submitSecondOpinion(caseId, { name, blob });
     } catch (e) {
-      setErrors([e instanceof ApiError ? e.message : t("so.addFailed")]);
+      setErrors([apiErrorText(e, t("so.addFailed"))]);
     }
     setBusy(false);
   };

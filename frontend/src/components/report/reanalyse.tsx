@@ -6,6 +6,7 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api, ApiError } from "@/lib/api";
+import { apiErrorText } from "@/lib/api/error-text";
 import type { ReanalysisMode } from "@/lib/api/types";
 import { afterStart } from "@/features/credits/hooks";
 import { caseHref } from "@/lib/case-routes";
@@ -15,9 +16,8 @@ const MAX_NOTE = 1000;
 
 /** Plain words for a failed start. A request the server could not read is never shown as a technical message. */
 export function friendlyReanalysisMessage(e: unknown): string {
-  if (e instanceof ApiError) {
-    if (/expected format|validation/i.test(`${e.code ?? ""} ${e.message}`)) return t("reanalyse.failed");
-    if (e.message && e.message.length < 140) return e.message;
+  if (e instanceof ApiError && e.code !== "VALIDATION_ERROR" && !/expected format/i.test(e.message)) {
+    return apiErrorText(e, t("reanalyse.failed"));
   }
   return t("reanalyse.failed");
 }
