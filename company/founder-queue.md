@@ -60,3 +60,7 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 - [ ] Ask the CA to confirm GST rate, SAC code, rounding and invoice format, then set them in the billing settings.
 - [ ] Approve merging the branch and applying the migration through the manual cloud-deploy workflow (red: only you).
 - [ ] Decide on the Android shell work for subscriptions (new app release) or stay on manual invoices for now.
+
+## Added 2026-11-24 after merging PR #127 into `develop`
+26. [ ] **CI is broken repo-wide, not just on this PR.** All 13 GitHub Actions checks on PR #127 failed within 1 to 5 seconds with no logs, and `develop`'s own runs (push and scheduled, since 2026-11-18) fail the same way. This looks like Actions itself (billing or spending limit, disabled runners, or a settings issue), so CI currently verifies nothing. Check Settings > Actions and Billing; until fixed, rely on local test runs.
+27. [ ] **Nothing is live from this merge.** New features are flagged off; migrations (reminder `...000001`, billing `...000002`) are not applied to Supabase; Netlify publishing and Render deploys are still yours.
