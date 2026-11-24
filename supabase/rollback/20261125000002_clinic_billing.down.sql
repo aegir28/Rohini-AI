@@ -1,4 +1,4 @@
--- Rollback for 20261125000001_clinic_billing.sql. DESTRUCTIVE: invoices, payments and refunds are dropped. Export them for
+-- Rollback for 20261125000002_clinic_billing.sql. DESTRUCTIVE: invoices, payments and refunds are dropped. Export them for
 -- the accountant first (GET /admin/billing/invoices.csv). A partner on `past_due` is moved to `cancelled` (the old status
 -- list has no past_due) and its paid period is forgotten.
 

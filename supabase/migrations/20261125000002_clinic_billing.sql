@@ -18,7 +18,7 @@
 --     time, the number is gap-free, the buyer is a business (name, GSTIN), never a patient. No patient data in any table.
 --   * clinic_billing_events: audit trail of notices (ids only), unique per id so a repeat changes nothing.
 --   * clinic_billing_plan / clinic_billing_invoices: what a clinic MEMBER may read about its own plan (as themselves).
--- Rollback: supabase/rollback/20261125000001_clinic_billing.down.sql.
+-- Rollback: supabase/rollback/20261125000002_clinic_billing.down.sql.
 
 -- ── partners: status and period ────────────────────────────────────────────────────────────────
 alter table public.partners drop constraint if exists partners_subscription_status_check;

@@ -42,7 +42,7 @@ from app.schemas.errors import ErrorCode
 logger = logging.getLogger("advisorai.billing")
 REVOKED = 12  # RTDN notificationType: the subscription was revoked (a refund): access ends at once
 
-# Google's subscription state -> our word (see migration 20261125000001). None: not understood, change
+# Google's subscription state -> our word (see migration 20261125000002). None: not understood, change
 # nothing.
 _PLAY_STATES = {
     "SUBSCRIPTION_STATE_ACTIVE": "active",

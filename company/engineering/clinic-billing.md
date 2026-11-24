@@ -8,7 +8,7 @@ database. Written by the engineering bot. Founder decision (2026-11-24): clinics
 
 | Layer | What | Where |
 | --- | --- | --- |
-| Database | partner status `past_due`, `paid_through`, `grace_ends_at`; one-time-trial trigger; Play subscription table (token hash only); invoice, payment, refund and notice tables; settings row; all RLS-forced | `supabase/migrations/20261125000001_clinic_billing.sql`, rollback `supabase/rollback/20261125000001_clinic_billing.down.sql`, tests `supabase/tests/database/35_clinic_billing.test.sql` |
+| Database | partner status `past_due`, `paid_through`, `grace_ends_at`; one-time-trial trigger; Play subscription table (token hash only); invoice, payment, refund and notice tables; settings row; all RLS-forced | `supabase/migrations/20261125000002_clinic_billing.sql`, rollback `supabase/rollback/20261125000002_clinic_billing.down.sql`, tests `supabase/tests/database/35_clinic_billing.test.sql` |
 | Backend | Play subscription verification + acknowledge, Pub/Sub notice endpoint, manual-invoice fallback, CA CSV, lapse sweep, audit entries | `backend/app/billing/service.py`, `backend/app/api/billing.py`, `backend/app/schemas/billing.py`, additions in `backend/app/credits/google_play.py` |
 | Clinic screen | "Your plan" card on the Clinic screen: status, trial end, paid-until, grace warning, Subscribe / Manage in Google Play, how to pay, invoices | `frontend/src/components/clinic/clinic-billing.tsx`, strings in `frontend/src/i18n/clinic-text.ts` (English, Hindi, Hinglish) |
 

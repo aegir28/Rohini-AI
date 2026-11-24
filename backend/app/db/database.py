@@ -94,7 +94,7 @@ class SystemOperation(StrEnum):
     # run as
     # themselves, never here.
     APPOINTMENTS = "appointments.notify"
-    # Clinic subscription billing (migration 20261125000001): EXECUTE on SECURITY DEFINER functions (settings,
+    # Clinic subscription billing (migration 20261125000002): EXECUTE on SECURITY DEFINER functions (settings,
     # invoices, payment/refund apply, sweep, notice record), no table privilege. Who may call the admin
     # ones is
     # gated in the API layer; the webhook is gated by its signature.
