@@ -64,3 +64,8 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 ## Added 2026-11-24 after merging PR #127 into `develop`
 26. [ ] **CI is broken repo-wide, not just on this PR.** All 13 GitHub Actions checks on PR #127 failed within 1 to 5 seconds with no logs, and `develop`'s own runs (push and scheduled, since 2026-11-18) fail the same way. This looks like Actions itself (billing or spending limit, disabled runners, or a settings issue), so CI currently verifies nothing. Check Settings > Actions and Billing; until fixed, rely on local test runs.
 27. [ ] **Nothing is live from this merge.** New features are flagged off; migrations (reminder `...000001`, billing `...000002`) are not applied to Supabase; Netlify publishing and Render deploys are still yours.
+
+## Added 2026-11-24 after applying the migrations to the live database
+28. [x] Billing (...000002) and reminder channel (...000001) migrations applied to the live Supabase project, in order, history recorded. Nothing is switched on: `ADVISORAI_CLINIC_BILLING_ENABLED` and the reminder flags stay off.
+29. [ ] **Before turning billing on:** CA confirms price, GST rate and SAC code, then set `tax_confirmed`; create the Play subscription product (no free-trial offer) and the Pub/Sub topic; set the RTDN secret on Render; ship the Android release with subscription methods. See `company/engineering/clinic-billing.md`.
+30. [ ] **Supabase advisor warnings, not new:** leaked-password protection is off (Auth settings); by-design findings for RLS-without-policy tables and signed-in-callable functions apply to the new tables too. Free plan has no backups: consider the paid plan before real data.
