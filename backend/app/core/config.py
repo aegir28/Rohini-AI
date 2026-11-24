@@ -228,6 +228,10 @@ class Settings(BaseSettings):
     rate_limits_enabled: bool = Field(
         default=True, validation_alias=AliasChoices("RATE_LIMITS_ENABLED", "ADVISORAI_RATE_LIMITS_ENABLED")
     )
+    # How many proxies in front of the app append to X-Forwarded-For (0 = ignore the header and use the socket
+    # peer, which uvicorn corrects with --proxy-headers/--forwarded-allow-ips). Only the entry that many hops
+    # from the RIGHT is trusted. See company/engineering/abuse-and-monitoring.md.
+    trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     credits_per_analysis: int = Field(default=1, ge=1, le=10)
     razorpay_key_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_]{6,64}$")
     razorpay_key_secret: SecretStr | None = None

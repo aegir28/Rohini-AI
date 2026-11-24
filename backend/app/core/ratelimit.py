@@ -1,10 +1,20 @@
 """Per-caller rate limits on calls that cost money or can be abused: failed sign-ins, uploads, chat, payments.
 
-A sliding window kept in memory (one backend instance; a second would need a shared store). The caller is the
-bearer token's hash when there is one, otherwise the client address. Over the limit the answer is 429 with
-`Retry-After`; nothing about the request is logged."""
+A sliding window kept in memory (one backend instance; a second would need a shared store).
 
-import hashlib
+Who is counted:
+* a request with a bearer token that VERIFIES is counted against the token's subject (the user id), so a new
+  sign-in or refresh does not give a new allowance;
+* anything else (no token, a token that does not verify, a forged one) is counted against the client address,
+  so rotating or inventing an `Authorization` header never gives a fresh allowance either.
+
+The client address is the socket peer (`scope["client"]`), which uvicorn already rewrites from
+`X-Forwarded-For` when started with `--proxy-headers --forwarded-allow-ips=<proxy range>` (Render: see
+company/engineering/abuse-and-monitoring.md). A client-supplied `X-Forwarded-For` is never read unless
+`trusted_proxy_hops` is set, and then only the entry that many hops from the RIGHT (the one the platform's own
+proxy appended), never the left-most, client-written one. Over the limit the answer is 429 with `Retry-After`;
+nothing about the request is logged."""
+
 import re
 import time
 from collections import defaultdict, deque
@@ -14,6 +24,7 @@ from dataclasses import dataclass
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.auth.verifier import AuthError, AuthUnavailableError, JwtVerifier
 from app.core.errors import error_response
 from app.schemas.errors import ErrorCode
 
@@ -95,13 +106,29 @@ class SlidingWindow:
             del self._hits[key]
 
 
-def _caller(headers: Headers, scope: Scope) -> tuple[str, str]:
-    auth = headers.get("authorization")
-    forwarded = headers.get("x-forwarded-for", "").split(",")[0].strip()
+def client_address(headers: Headers, scope: Scope, trusted_proxy_hops: int = 0) -> str:
+    """The real client address. With no trusted hops the socket peer (already corrected by uvicorn for a
+    configured proxy range). With N trusted hops, the entry N from the right of X-Forwarded-For: the part
+    of the header written by our own proxies, which the client cannot forge."""
     client = scope.get("client")
-    address = forwarded or (client[0] if client else "unknown")
-    token = hashlib.sha256(auth.encode()).hexdigest()[:16] if auth else address
-    return token, address
+    peer = client[0] if client else "unknown"
+    if trusted_proxy_hops > 0:
+        parts = [p.strip() for p in headers.get("x-forwarded-for", "").split(",") if p.strip()]
+        if len(parts) >= trusted_proxy_hops:
+            return parts[-trusted_proxy_hops][:64]
+    return peer
+
+
+async def _subject(headers: Headers, verifier: JwtVerifier | None) -> str | None:
+    """The verified user id behind a bearer token, or None (no token, no verifier, or a token that fails)."""
+    auth = headers.get("authorization", "")
+    scheme, _, token = auth.partition(" ")
+    if verifier is None or scheme.lower() != "bearer" or not token.strip():
+        return None
+    try:
+        return "user:" + str((await verifier.verify(token.strip())).sub)
+    except (AuthError, AuthUnavailableError):
+        return None
 
 
 def _applicable(method: str, path: str) -> list[Rule]:
@@ -114,15 +141,25 @@ def _applicable(method: str, path: str) -> list[Rule]:
 
 
 class RateLimitMiddleware:
-    def __init__(self, app: ASGIApp, *, window: SlidingWindow | None = None, enabled: bool = True) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        window: SlidingWindow | None = None,
+        enabled: bool = True,
+        verifier: JwtVerifier | None = None,
+        trusted_proxy_hops: int = 0,
+    ) -> None:
         self.app, self.window, self.enabled = app, window or SlidingWindow(), enabled
+        self.verifier, self.hops = verifier, trusted_proxy_hops
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or not self.enabled:
             await self.app(scope, receive, send)
             return
         headers = Headers(scope=scope)
-        who, address = _caller(headers, scope)
+        address = client_address(headers, scope, self.hops)
+        who = await _subject(headers, self.verifier) or "ip:" + address
         method, path = scope["method"], scope["path"]
         wait = self.window.over(AUTH_FAILURES.bucket, address, AUTH_FAILURES.limit, AUTH_FAILURES.window_s)
         applicable = _applicable(method, path)

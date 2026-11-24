@@ -456,7 +456,12 @@ def create_app(
     )
 
     app.add_middleware(ErrorBoundaryMiddleware)
-    app.add_middleware(RateLimitMiddleware, enabled=settings.rate_limits_enabled)
+    app.add_middleware(
+        RateLimitMiddleware,
+        enabled=settings.rate_limits_enabled,
+        verifier=verifier,
+        trusted_proxy_hops=settings.trusted_proxy_hops,
+    )
     app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.environment == "production")
     app.add_middleware(
