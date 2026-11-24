@@ -1,3 +1,5 @@
+> **NEEDS REWRITE 2026-11-24: this page leads with reminders, which misstates the product. See company/playbooks/positioning.md.**
+
 # Website clinic page: DRAFT (copy, English only)
 
 **DRAFT: not published. Founder approves; compliance-trust audits; counsel sees the privacy and trial lines first.**

@@ -73,3 +73,8 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 ## Added 2026-11-24 from the inbox check
 31. [ ] **Instagram `@ai.rohinicorp` is restricted again and the Meta Account is suspended.** Emails (2026-11-24): "Confirm that you're human to use your profile" (profile hidden; 180 days to confirm or it is permanently disabled), "Your Meta Account was suspended for your protection ... someone else may have accessed it", and "Did you just add a profile to your Meta Account?" These look genuine (mail.instagram.com, email.meta.com) but do not use links in emails: open the Instagram app or accountscenter.meta.com yourself and complete recovery (code, review details, new password), turn on 2-step verification, and avoid any automation or rapid changes. Until it is clear, post on X and LinkedIn only.
 32. [ ] **Rajeshwari Dental email bounced.** Call the clinic or use the contact form on its site to get a working address.
+
+## Added 2026-11-24: positioning correction (TOP PRIORITY)
+33. [ ] **Confirm the USPs.** Open `company/playbooks/positioning.md`, edit the USP list (which 3 to 4 are the real ones, anything missed) and tell me. Nothing goes out until you confirm.
+34. [ ] **Decide on the correction note** (`company/playbooks/clinic-outreach-v2-draft.md`, bottom): 4 clinics received the reminder-led email (Dr. Meet's, Medident, TOTALL, SEWA; the dental one bounced). Send a short correction, or leave it and send the v2 intro later. Your call.
+35. [ ] Reminder-led drafts now marked as paused or needing rewrite: `company/outreach-drafts.md`, `company/website/clinic-page.md`. The content calendar and bios are being re-checked by the growth bot.
