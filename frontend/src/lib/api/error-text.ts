@@ -42,15 +42,15 @@ export const ERROR_CODE_KEYS: Record<string, MessageKey> = {
   NOT_INVITED: "apierr.notInvited",
 };
 
-/** Codes whose short server sentence is specific and useful ("Add at least one document before starting."). */
-const SPECIFIC_FOR_ENGLISH = new Set(["CONFLICT"]);
+/** Generic or technical codes: their server sentence is never shown, in any language. */
+const NEVER_RAW = new Set(["VALIDATION_ERROR", "BAD_REQUEST", "INTERNAL_ERROR", "HTTP_ERROR", "METHOD_NOT_ALLOWED"]);
 
 /**
  * Words for a failed request, in the language the person chose. Never shows the server's own text to a Hindi reader.
  *  1. a call that failed on this phone already carries a text in the chosen language (status 0 or a local id);
  *  2. a rate limit or a known code maps to the catalogue;
- *  3. English readers keep the short server sentence of a code that is specific (a conflict), Hindi readers get the
- *     catalogue text of the code;
+ *  3. English readers keep the short server sentence ("Add at least one document before starting.") unless the code
+ *     is generic or technical; Hindi readers get the catalogue text of the code;
  *  4. an unknown code gets `fallback`, a text the caller already has in the chosen language.
  */
 export function apiErrorText(e: unknown, fallback: string): string {
@@ -59,7 +59,7 @@ export function apiErrorText(e: unknown, fallback: string): string {
   if (e.status === 429) return t("apierr.rateLimited");
   const translated = tr(e.message);
   if (translated !== e.message) return translated;
-  if (currentLocale() === "en" && SPECIFIC_FOR_ENGLISH.has(e.code) && e.message && e.message.length < 140) {
+  if (currentLocale() === "en" && !NEVER_RAW.has(e.code) && e.message && e.message.length < 140) {
     return e.message;
   }
   const key = ERROR_CODE_KEYS[e.code];
