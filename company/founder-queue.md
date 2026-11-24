@@ -87,3 +87,8 @@ Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 a
 38. [ ] **Decide the poor-results policy:** publish an honest regression log, or delay the whole ledger. Selective omission is not allowed.
 39. [ ] **Approve a provider key and a small budget for synthetic-data-only live-model runs.** Today every packet and every "100%" score uses a scripted stand-in; no publishable accuracy number exists.
 40. [ ] **Consider a method-only first edition** (method, rubric, regression log, no doctor-rated numbers), possible around mid-January to February 2027. First full ledger realistic range: late March to April 2027 (estimate; optimistic 2027-02-22).
+
+## Added 2026-11-24 from the launch QA audit (`company/launch/qa-report.md`: 6 P0, 13 P1, 10 P2)
+41. [ ] **Founder-only blockers (P0):** (a) host the privacy policy and deletion page at a public URL and fill the support email, grievance officer and `[OWNER: ...]` placeholders; (b) test the release build, Google/email sign-in, Play billing and push on a REAL phone (closed test); (c) rehearse account deletion and backup restore against a copy of the database (never run yet); (d) confirm the Play Data safety and content-rating answers (they currently contradict the manifest: location, push, billing).
+42. [ ] **Hosting:** Render and Supabase are on free tiers (last measured run took 299 s against a 300 s limit and ended partial; no automatic backups). Decide on paid plans before real users.
+43. [ ] **Engineering is fixing the code-side defects on branches** (first-run fictional-data notice, invite-only list and kill switch, rate-limit and free-report abuse, Hindi error messages, stale release text). Review and merge are yours.
