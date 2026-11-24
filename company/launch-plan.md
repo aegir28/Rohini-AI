@@ -28,7 +28,7 @@ Read with `plan-90-days.md`. This file answers: when can Rohini AI earn money, f
 3. **Doctor check add-on** (later): needs contracted reviewers and counsel.
 Not allowed: paid referrals, selling patient data, ads before cost per case is known, any "AI doctor" claim.
 
-## 4. Outreach rules (founder instruction: start outreach)
+## 4. Outreach rules (PAUSED 2026-11-24: positioning must be confirmed first, see playbooks/positioning.md)
 Founder said on 2026-11-23 to start outreach. Standing approval, narrowed by the CEO for safety:
 * **Who:** clinics in `clinic-tracker.md` whose name, business email (publicly listed) and registration are verified. No personal mobiles, no home addresses, nobody contacted through a directory's private channel.
 * **What:** the unchanged draft from `outreach-drafts.md`: intro and demo offer only. No trial activation, no patient data, no pricing promises, no endorsement requests.

@@ -1,3 +1,5 @@
+> **PAUSED 2026-11-24: these drafts lead with reminders, which misstates the product. Do not use. See company/playbooks/positioning.md and clinic-outreach-v2-draft.md.**
+
 # Outreach drafts (Indore): 15 warm intros, fully written
 
 **DRAFT: founder approves and sends; do not send.** Nothing here has been sent. Bots never send (red, see `company/README.md`).
