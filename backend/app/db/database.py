@@ -94,6 +94,10 @@ class SystemOperation(StrEnum):
     # run as
     # themselves, never here.
     APPOINTMENTS = "appointments.notify"
+    # Reminder channel (migration 20261125000001): EXECUTE on SECURITY DEFINER functions that read a consenting
+    # patient's channel preference, claim a send exactly once under the clinic's daily cap, record the cost
+    # ledger row, update delivery status and apply a STOP. No table privilege. Off unless the channel flag is on.
+    REMINDER_CHANNEL = "reminders.channel"
 
 
 def _unique_statement_name() -> str:
