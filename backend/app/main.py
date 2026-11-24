@@ -25,6 +25,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.ai.budget import inr_to_micro_usd
 from app.ai.factory import build_gateway
 from app.ai.usage import (
     PostgresDailySpendReader,
@@ -278,6 +279,10 @@ def create_app(
         from app.router.signals import SignalExtractor
 
         charging = credit_ledger if settings.credits_enabled else None
+        user_cap = int(
+            inr_to_micro_usd(settings.ai_daily_budget_inr, settings.ai_inr_per_usd)
+            * settings.ai_per_user_daily_share
+        )
         workflow_defs = WorkflowRegistry.from_file()
         store = PostgresOrchestrationStore(
             database,
@@ -319,6 +324,7 @@ def create_app(
                 workflow_defs,
                 charging,
                 settings.credits_per_analysis,
+                user_daily_cap_micro_usd=user_cap,
             )
             runner.set_recovery(analysis_starter.recover_failed_runs)
             if push is not None:
@@ -351,6 +357,7 @@ def create_app(
                 workflow_defs,
                 charging,
                 settings.credits_per_analysis,
+                user_daily_cap_micro_usd=user_cap,
             )
 
     sweeper = (

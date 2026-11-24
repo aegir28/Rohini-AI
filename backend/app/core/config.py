@@ -309,6 +309,10 @@ class Settings(BaseSettings):
     # A daily cap on top of the cumulative one (INR, UTC day). 0 turns it off. A day's spend is read from
     # the ledger.
     ai_daily_budget_inr: Decimal = Field(default=Decimal("0"), ge=0, le=Decimal("10000000"))
+    # The most of the daily budget ONE account may use, as a share (0.10 = 10 percent). Stops one account
+    # (or a farmed batch from one account) exhausting the shared daily budget. 0 = off (default); it needs
+    # ai_daily_budget_inr > 0 to mean anything.
+    ai_per_user_daily_share: float = Field(default=0.0, ge=0, le=1)
     ai_inr_per_usd: Decimal = Field(default=Decimal("95"), gt=0, le=Decimal("1000"))
     # Share of the budget kept unspent so a fix or a re-run is always affordable.
     ai_budget_reserve_fraction: float = Field(default=0.10, ge=0, lt=1)
