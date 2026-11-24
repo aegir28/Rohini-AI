@@ -46,3 +46,13 @@ Updated by chief-of-staff. Tick when done and note the date.
 ## Added 2026-11-23 from the router fix (branch `claude/router-recall-fix`, not merged)
 21. [ ] **Review the router branch** (merge stays yours). Decide on its cost side effect: scripted cost baseline up about 25% (11 to 13 calls) because radiology now takes a fifth slot. Cheaper options are in `company/engineering-notes.md` section 2.
 22. [ ] **Doctor review queue:** the new/changed routing word lists are `starter_unreviewed`: added cardiac wording ("heart racing", "fast heartbeat"...), removed bare "tremor" from neurology, `gi_surgery_proposed` reads only three fields, the cap ranking rule, and cardiology required in `hyperthyroid_palpitations`. Doctors should review these before any real use.
+
+## Clinic billing (added 2026-11-24 by engineering)
+
+Full list and exact steps: `company/engineering/clinic-billing.md` (sections 5 and 6). Nothing is switched on.
+
+- [ ] Create the Play **subscription** product in Play Console (no free-trial offer) and set its price. Confirm the price (INR 1,999 is only a placeholder).
+- [ ] Ask counsel: does Google Play allow selling this subscription to clinics (business users)? Which Play fee tier applies? Who issues the GST invoice? (Until answered, use manual invoices for the first clinics.)
+- [ ] Ask the CA to confirm GST rate, SAC code, rounding and invoice format, then set them in the billing settings.
+- [ ] Approve merging the branch and applying the migration through the manual cloud-deploy workflow (red: only you).
+- [ ] Decide on the Android shell work for subscriptions (new app release) or stay on manual invoices for now.
