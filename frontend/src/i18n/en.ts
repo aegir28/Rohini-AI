@@ -933,7 +933,7 @@ export const en = {
   "land.top": "Here to help you prepare. Not to replace your doctor. In an emergency call 112 or 108.",
   "land.free": "Your first review is free.",
   "land.simple": "Simple on the surface. Careful underneath.",
-  "land.51": "51 AI specialist perspectives read your records. A separate AI step brings them together. No doctor has reviewed your report.",
+  "land.perspectives": "AI specialist perspectives, chosen for your case, read your records. A separate AI step brings them together. No doctor has reviewed your report.",
   "land.help": "Here to help you prepare. Not to replace your doctor.",
   "land.doesnt": "doesn’t diagnose, prescribe, or tell you what to do. It shows you where things are clear, where they’re uncertain, and where they differ, so you can ask better questions.",
   "land.urgent": "If you ever have urgent symptoms, such as chest pain right now or trouble breathing, please call 112 or 108 or go to the nearest emergency department. Don’t wait for an online tool.",

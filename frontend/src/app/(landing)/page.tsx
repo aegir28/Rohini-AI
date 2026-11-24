@@ -70,7 +70,7 @@ export default function LandingPage() {
             ))}
           </ol>
           <p className="mt-12 max-w-xl text-[#b8b5a8]">
-            {t("land.51")}
+            {t("land.perspectives")}
           </p>
         </div>
       </section>
