@@ -136,3 +136,35 @@ Research date: 2026-11-24. Public information only (no logins, no private system
 - Very unlikely: different domain (mental health), no record-reading stack disclosed. Their intake chatbot (Gateway) plus clinician Copilot shows they can build pre-visit summaries for mental-health clinics in months (inferred), but a general-record second-opinion preparation product would be a new product line. Risk: low. Value to Rohini: safety and evidence playbook only.
 
 ---
+
+## 4. Comparison table
+
+| Dimension | Eka Care | Innovaccer | Wysa | Rohini AI (for contrast) |
+| --- | --- | --- | --- | --- |
+| Who pays | Doctors/clinics (Rs 19,999 to 1,00,000+ per year); NHA; consumers free | Health systems, payers (PMPM or custom) | Employers, insurers, NHS, platforms; consumer premium | Patient credits and flat clinic seat (proposed) |
+| Scale (claims) | ~65K doctors, ~18M users, ~$3M revenue (YourStory, Nov 2025, claim) | >$200M ARR (Fortune, 2026-07-23, press) | ~4.5M users (2022); ~$4.7M modelled revenue 2024 (aggregator) | Pre-launch |
+| Funding | ~$19.8M total (2021, 2022) | ~$675M total; ~$3.45B valuation (TechCrunch, reported) | ~$25M plus grants | n/a |
+| Patient-facing | Yes: PHR, ABHA, vitals tracking | No consumer app found; agents for access | Yes: chatbot app | Yes |
+| Doctor-facing | EMR, scribe | Provider Copilot, pre-visit summary from own data | Gateway intake, Copilot | Brief and share link |
+| Reads paper/photo records | Yes (Parrotlet-v, English; PHR upload) | Not their model (data feeds) | No | Yes, Hindi/English |
+| Indian languages | 15+ for speech (claim) | Unverified | 10 for enterprise (Hindi unverified) | English, Hindi/Hinglish |
+| Standards | ABDM, FHIR, SNOMED, LOINC | FHIR R4 | Not found | None required now |
+| Open source | Models (Apache-2.0), SDKs, protocol, MCP (MIT); BODHI CC BY-NC; Lo-INcly AGPL | MCP spec (MIT), design system (MIT) | None found | n/a |
+| Independent validation | None found | None found (KLAS is survey-based) | Mixed RCTs, mostly affiliated authors | None yet |
+| Safety stance | Doc parsing "not diagnostic"; BODHI used for differential diagnosis | Staff-augmenting, HIPAA/SOC 2 | Rule-based guardrails, SOS, DCB0129 | Not diagnostic; doctor decides |
+| Copy threat to Rohini | High, 3 to 6 months for a basic version (inferred) | Low in India | Very low | n/a |
+
+## 5. Five most credible NEW differentiators for Rohini (be critical)
+
+Basis: none of the three offers these today, as far as public sources show (search 2026-11-24; absence of evidence, not proof). Items 1 to 3 already exist in the product; I list them because founders should know competitors do not match them. Item 4 is a candidate, not approved by the founder. Item 5 needs work to earn.
+
+1. Patient-originated conflict and gap report across all of a person's records (dates, medicine lists, reports that disagree), from photos and Hindi/Indian formats. Competitor status: Eka extracts fields per document and charts vitals; no cross-record conflict logic found (unverified); Innovaccer reconciles inside provider data; Wysa none. Rules: fits (short, no source links, not diagnostic: "records disagree", not "wrong"). Hard to copy? Medium. Eka could add rules in months; the hard part is reliability on messy images and not creating false alarms. Moat only if measured.
+2. Questions for the doctor as the main output, plus comparing two doctors' plans without picking a winner. Competitor status: none found; Eka's and Innovaccer's AI is doctor-side; Wysa is therapy. Rules: fits and reinforces "doctor decides". Copy difficulty: easy technically, awkward commercially (EMR vendors do not want to make patients challenge doctors); a general chatbot (ChatGPT Health, Claude) can imitate within weeks, so this is a UX and trust edge, not a technical moat.
+3. No-login, expiring, revocable doctor share link plus send to a specific clinic by QR. Competitor status: Eka sharing runs through ABHA consent/QR scan-and-share (needs ABHA flows), Innovaccer inside institutions; none found with a one-tap link to a doctor who has no account. Rules: fits (simple). Copy difficulty: easy to build (days), so it is a convenience edge, not a moat; value is that it works with doctors outside any EMR network.
+4. Treating-doctor confirmation loop and a patient-carried Confirmed Case File (candidate, founder has not approved). Competitor status: Eka's EMR could do it inside its own network; nobody offers a patient-held, cross-clinic, clinician-confirmed layer. Rules: tension with simple UX (extra doctor tap must take seconds); not diagnostic and doctor decides are respected. Copy difficulty: hard for others because it needs a neutral, cross-clinic network and consent; risky for Rohini because it needs real clinics and consent first. Test before claiming.
+5. Independent, published Indian-record reading benchmark with stated method, failure modes and Hindi handwriting results, repeated each quarter. Competitor status: Eka publishes internal benchmarks (1,147 pages, LLM judge; speech tests) on its own data; no third-party or patient-photo benchmark found. Rules: fits (no UI cost). Copy difficulty: hard because it requires consented, diverse real records and honest reporting; Eka could publish a bigger one. Do not claim accuracy until measured (positioning rule).
+
+Rejected as conflicting or weak: source-linked answers (breaks no-source-links rule); symptom or differential engines (Eka BODHI-style: breaks not diagnostic); employer or insurer channels (Wysa-style: patient privacy conflict and not our lane); data marketplaces (Datashop-style: breaks consent); per-patient or per-task pricing (breaks flat-fee ethics).
+
+## 6. Sources I could not open (host not allowed in this session)
+eka.care and developer.eka.care (docs, pricing, blog), yourstory.com (Nov 2025 article), aninews.in, apps.apple.com, arxiv.org, innovaccer.com, businesswire.com, medcitynews.com, fortune.com, pubmed, PMC, clinicaltrials.gov, blogs.wysa.io, wysa.com, legal.wysa.io, imperial.ac.uk, theithacan.org, Capterra, G2, builtin, Keka job pages, Play Store pages. All claims from these rely on search-result summaries and must be opened before external use. Readable: github.com, huggingface.co.
