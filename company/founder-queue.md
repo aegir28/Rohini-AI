@@ -113,3 +113,6 @@ Full detail: `company/engineering/launch-safety-fixes.md`.
 - [ ] Approve merging the branch (red: only you).
 ## Added 2026-11-24 from Confirmed Case File v0 (`company/engineering/confirmed-case-file.md`)
 - [ ] **Counsel questions** (section 5 of that file): doctor confirming facts vs endorsement, retention of doctors' answers, children's data, use of corrections to improve reading. Decide whether to add them to the lawyer brief. The feature stays OFF until then. Merging and applying the migration (`20261126000002`, run its pgTAP test on a throwaway database first) are red.
+## Added 2026-11-26 from the on-device redaction spike (`company/engineering/on-device-redaction-spike.md`)
+- [ ] **Counsel:** the lawyer brief says images are "OCR'd locally, raw files not sent"; the code does neither (photos go to the vision model as pixels, only while data is synthetic). Correct the brief before counsel relies on it. Also confirm the section 5 wording rules and `docs/launch/play-data-safety.md:72` ("names and contact details removed first").
+- [ ] **Decide** whether doctor names are redacted by default, and approve (or not) the "build narrow" plan: v1 about 3 weeks (estimate), photo path 6 to 8 weeks. Spend items: counsel read, labelled synthetic set, low-end test phones.
