@@ -777,6 +777,7 @@ export const en = {
   "apimsg.freq": "Use short shorthand such as BD, TDS or 1-0-1",
   "apimsg.atLeastOne": "Add at least one value",
   "apierr.paused": "New cases and uploads are temporarily paused. Your saved records are still available.",
+  "apierr.urgent": "This may be an emergency. Please get urgent medical help now: call 112 or go to the nearest hospital.",
   "apierr.notInvited": "This test version is invite-only for now. Please check back later.",
   "apierr.rateLimited": "Too many requests. Please wait a moment and try again.",
   "apierr.outOfReports": "You are out of reports. Your case is saved.",
