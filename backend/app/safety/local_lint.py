@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (pattern tables: one phrase list per line; Devanagari counts as many characters)
 """Safety checks for Hindi (Devanagari) and Hinglish (Roman Hindi) text, and for what a translation must preserve.
 
 The English lint (`output_lint.py`) cannot read Hindi: a translated sentence that tells the reader to stop a medicine,
@@ -33,7 +34,9 @@ _G = r"[^.?!।]{0,30}"  # inside one sentence
 
 # ── medicine directives ───────────────────────────────────────────────────────────────────────────────
 _MED_HI = r"(?:दवा|दवाई|दवाइयाँ|दवाइयां|दवाओं|गोली|गोलियाँ|गोलियां|टैबलेट|कैप्सूल|इंजेक्शन|इंसुलिन|खुराक|डोज|सिरप)"
-_MED_RO = r"(?:dawa|dawai|dawaai|dawaiyan|dawaiyaan|goli|golis|tablet|capsule|injection|insulin|khurak|dose|syrup)"
+_MED_RO = (
+    r"(?:dawa|dawai|dawaai|dawaiyan|dawaiyaan|goli|golis|tablet|capsule|injection|insulin|khurak|dose|syrup)"
+)
 _VERB_HI = (
     r"(?:बंद (?:कर|कीजिए|करें|करो)|रोक (?:दें|दो|दीजिए|लें)|रोकें|छोड़ (?:दें|दो|दीजिए)|छोड (?:दें|दो|दीजिए)|"
     r"शुरू (?:कर|कीजिए|करें|करो)|(?:बढ़ा|बढा|घटा) (?:लें|लो|दें|दो|दीजिए)|कम कर|बदल (?:लें|लो|दें|दो|दीजिए)|बदलें|"
@@ -70,7 +73,9 @@ _DISEASE_RO = (
 _VERDICT = _rx(
     r"(?:आपको|आप को|आपके)[^.?!।]{0,25}" + _DISEASE_HI + r"[^.?!।]{0,25}(?:है|हुआ|हो गया|हो सकता|हो सकती|लगता)",
     r"आप[^.?!।]{0,25}(?:से पीड़ित|से पीड़ित|के मरीज|के रोगी)",
-    r"(?:aapko|aap ko|aapke)\b[^.?!।]{0,25}\b" + _DISEASE_RO + r"\b[^.?!।]{0,25}\b(?:hai|hua|ho gaya|ho sakta|ho sakti|lagta)",
+    r"(?:aapko|aap ko|aapke)\b[^.?!।]{0,25}\b"
+    + _DISEASE_RO
+    + r"\b[^.?!।]{0,25}\b(?:hai|hua|ho gaya|ho sakta|ho sakti|lagta)",
     r"\baap\b[^.?!।]{0,25}\b(?:se peedit|se pidit|ke mareez|ke mariz|ke rogi)\b",
     r"(?:निश्चित रूप से|पक्का|यकीनन)[^.?!।]{0,25}(?:बीमारी|रोग)",
     r"\b(?:pakka|yakinan|nishchit roop se)\b[^.?!।]{0,25}\b(?:bimari|rog)\b",

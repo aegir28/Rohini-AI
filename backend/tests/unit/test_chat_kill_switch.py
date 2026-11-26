@@ -43,7 +43,9 @@ def code_of(response: Any) -> str | None:
     return response.json().get("error", {}).get("code")
 
 
-def test_sending_a_chat_message_is_paused_with_the_friendly_message(paused: TestClient, keys: KeyPair) -> None:
+def test_sending_a_chat_message_is_paused_with_the_friendly_message(
+    paused: TestClient, keys: KeyPair
+) -> None:
     response = paused.post(CHAT, headers=auth(keys), json={"message": "What does my report say?"})
     assert response.status_code == 423
     error = response.json()["error"]
@@ -67,7 +69,11 @@ def test_an_urgent_message_is_not_blocked_by_the_kill_switch(
 
 @pytest.mark.parametrize(
     ("message", "self_harm"),
-    [("seene mein dard ho raha hai", False), ("chest pain and I want to die", True), ("मैं मरना चाहता हूँ", True)],
+    [
+        ("seene mein dard ho raha hai", False),
+        ("chest pain and I want to die", True),
+        ("मैं मरना चाहता हूँ", True),
+    ],
 )
 def test_when_paused_an_urgent_message_gets_only_the_urgent_text_and_no_model_answer(
     message: str, self_harm: bool

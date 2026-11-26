@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (pattern tables: one phrase list per line; Devanagari counts as many characters)
 """The safety gate: a deterministic, rule-based red-flag screen. No AI, no network, nothing stored.
 
 It is a port of the frontend prototype's rules (`frontend/src/mocks/mock-api.ts`), kept identical by a
@@ -67,7 +68,9 @@ _INDIC_RULES: Final[tuple[tuple[re.Pattern[str], Category], ...]] = (
     ),
     (
         _rx(
-            "(?:सीने|छाती) ?(?:में|का|की|मे) (?:[^ ]+ ){0,2}(?:दर्द|भारीपन|जकड़न)" + _GAP + "(?:हो रहा|हो रही|अभी|है)",
+            "(?:सीने|छाती) ?(?:में|का|की|मे) (?:[^ ]+ ){0,2}(?:दर्द|भारीपन|जकड़न)"
+            + _GAP
+            + "(?:हो रहा|हो रही|अभी|है)",
             "अभी" + _GAP + "(?:सीने|छाती)" + _GAP + "(?:दर्द|भारी)",
             "(?:seene|sine|seena|chhati|chati) ?(?:mein|me|main|ka|ki) (?:[a-z]+ ){0,2}(?:dard|bhaari|bhari|jakdan)"
             + _GAP

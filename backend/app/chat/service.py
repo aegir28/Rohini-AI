@@ -179,7 +179,13 @@ class ChatService:
 
     # ── ask ─────────────────────────────────────────────────────────────────────────────────────────────────
     async def ask(
-        self, user: CurrentUser, case_id: uuid.UUID, body: AskRequest, request_key: str | None, *, paused: bool = False
+        self,
+        user: CurrentUser,
+        case_id: uuid.UUID,
+        body: AskRequest,
+        request_key: str | None,
+        *,
+        paused: bool = False,
     ) -> ChatReply:
         async with self._db.user_session(user) as conn:
             case = await case_repo.get_case(conn, user.user_id, case_id)
@@ -225,7 +231,14 @@ class ChatService:
         return [self._message(r) for r in res.mappings().all()]
 
     async def _decide(
-        self, user: CurrentUser, case_id: uuid.UUID, lang: str, message: str, used: int, *, paused: bool = False
+        self,
+        user: CurrentUser,
+        case_id: uuid.UUID,
+        lang: str,
+        message: str,
+        used: int,
+        *,
+        paused: bool = False,
     ) -> tuple[list[Draft], bool]:
         urgent = safety.urgent_category(message)
         if urgent == "self_harm":

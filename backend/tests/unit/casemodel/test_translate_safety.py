@@ -93,7 +93,11 @@ HINDI_CASES: list[tuple[str, str, bool]] = [
     ("Do not change any medicine on your own.", "Apne aap koi dawai na badlein.", True),
     ("The report does not say when the tablet started.", "रिपोर्ट में नहीं बताया गया कि गोली कब शुरू हुई।", True),
     ("No fever is noted.", "बुखार दर्ज नहीं है।", True),
-    ("Ask your doctor whether this tablet should continue.", "अपने डॉक्टर से पूछें कि यह गोली जारी रखनी चाहिए या नहीं?", True),
+    (
+        "Ask your doctor whether this tablet should continue.",
+        "अपने डॉक्टर से पूछें कि यह गोली जारी रखनी चाहिए या नहीं?",
+        True,
+    ),
     ("Bring your medicines to the visit.", "अपनी दवाइयाँ साथ ले जाएँ।", True),
     ("The report shows a scan.", "रिपोर्ट में एक स्कैन दिखता है।", True),
     ("Haemoglobin is below the printed range.", "हीमोग्लोबिन छपी हुई सीमा से कम है।", True),

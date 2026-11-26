@@ -57,7 +57,9 @@ def test_a_red_flag_stops_case_creation_without_the_client_check(
     assert concern not in response.text  # the person's words are never echoed back
 
 
-def test_self_harm_message_points_to_help_and_never_to_a_doctor_verdict(client: TestClient, keys: KeyPair) -> None:
+def test_self_harm_message_points_to_help_and_never_to_a_doctor_verdict(
+    client: TestClient, keys: KeyPair
+) -> None:
     message = post(client, keys, "I want to die").json()["error"]["message"]
     assert "not alone" in message and "112" in message
 

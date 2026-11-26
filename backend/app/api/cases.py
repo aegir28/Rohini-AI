@@ -11,7 +11,6 @@ from app.auth.dependencies import CurrentUserDep
 from app.chat.text import SELF_HARM, URGENT
 from app.core.errors import AppError
 from app.safety.red_flags import check
-from app.schemas.errors import ErrorCode
 from app.schemas.case_api import (
     CaseSettingsInput,
     CaseSummary,
@@ -20,6 +19,7 @@ from app.schemas.case_api import (
     SafetyCheckRequest,
     SafetyCheckResult,
 )
+from app.schemas.errors import ErrorCode
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -74,8 +74,9 @@ async def list_cases(
 async def create_case(
     body: NewCaseInput, request: Request, user: CurrentUserDep, cases: CaseServiceDep
 ) -> CaseSummary:
-    # The server runs the red-flag screen itself: a client that skipped it, or an old one, cannot start a case that
-    # says "I want to die" or "chest pain right now". Nothing is stored or logged; only the category is returned.
+    # The server runs the red-flag screen itself: a client that skipped it (or an old one) cannot start a
+    # case that says "I want to die" or "chest pain right now". Nothing is stored or logged; only the
+    # category is returned.
     screen = check(f"{body.concern}\n{body.proposed_treatment or ''}", [])
     if screen.red_flag:
         message = URGENT["en"] + (("\n\n" + SELF_HARM["en"]) if screen.category == "self_harm" else "")
