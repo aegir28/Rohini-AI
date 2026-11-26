@@ -124,3 +124,8 @@ Full detail: `company/engineering/launch-safety-fixes.md`.
 
 ## Added 2026-11-26 from the Eka benchmark harness (branch `claude/eka-baseline-benchmark`, not merged)
 53. [ ] **Decide whether to run it.** Eka's model is 11 GB and needs a GPU with about 12 GB VRAM and about 12 GB disk (one-off rental, spending is red; no paid API or key needed). The harness and scorer are ready. Until then there is NO Eka-versus-ours result and none may be quoted. Also read Google's Gemma Prohibited Use Policy before any commercial use of that model.
+
+## Added 2026-11-26 from the on-device redaction spike (branch `claude/redaction-spike`, not merged)
+54. [ ] **Recommendation: build narrow, in stages; never promise "names removed".** v1 (about 3 weeks, estimate): on-device rules for typed text and digital-PDF text, a "what we hid" review screen, server step kept as a second layer; photo redaction later (about 6 to 8 weeks total, needs a plugin and real low-end phone tests). Prototype pin: 47 of 50 invented identifiers removed, 0 of 51 clinical strings damaged (n=20 invented documents; regression pin, NOT accuracy). Say go to build v1.
+55. [ ] **Real blocker for real data:** photos go to the AI vision model as raw images with no OCR and no scrubbing. Server-side text removal does nothing for them. The lawyer brief and Play data-safety text were wrong about this and are now corrected; if the old brief was shared with anyone, tell them.
+56. [ ] Confirm with counsel the wording rule and whether doctor names are redacted by default (the prototype redacts them).
