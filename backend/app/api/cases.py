@@ -8,7 +8,10 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from app.api.dependencies import CaseServiceDep, client_ip
 from app.api.launch_gate import require_new_work_allowed
 from app.auth.dependencies import CurrentUserDep
+from app.chat.text import SELF_HARM, URGENT
+from app.core.errors import AppError
 from app.safety.red_flags import check
+from app.schemas.errors import ErrorCode
 from app.schemas.case_api import (
     CaseSettingsInput,
     CaseSummary,
@@ -71,6 +74,17 @@ async def list_cases(
 async def create_case(
     body: NewCaseInput, request: Request, user: CurrentUserDep, cases: CaseServiceDep
 ) -> CaseSummary:
+    # The server runs the red-flag screen itself: a client that skipped it, or an old one, cannot start a case that
+    # says "I want to die" or "chest pain right now". Nothing is stored or logged; only the category is returned.
+    screen = check(f"{body.concern}\n{body.proposed_treatment or ''}", [])
+    if screen.red_flag:
+        message = URGENT["en"] + (("\n\n" + SELF_HARM["en"]) if screen.category == "self_harm" else "")
+        raise AppError(
+            ErrorCode.URGENT_HELP_NEEDED,
+            message,
+            status_code=422,
+            details={"red_flag": True, "category": screen.category},
+        )
     return await cases.create(user, body, client_ip=client_ip(request))
 
 

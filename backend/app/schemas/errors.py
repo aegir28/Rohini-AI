@@ -53,6 +53,9 @@ class ErrorCode(StrEnum):
     # Launch safety (company/engineering/launch-safety-fixes.md): the kill switch and the invite-only gate.
     NEW_CASES_PAUSED = "NEW_CASES_PAUSED"
     NOT_INVITED = "NOT_INVITED"
+    # The server's own red-flag screen found an urgent-help phrase in the new case's text (the client check was skipped
+    # or missed it). The case is NOT created; details carry `red_flag` and `category` (never the person's words).
+    URGENT_HELP_NEEDED = "URGENT_HELP_NEEDED"
 
 
 class ErrorBody(WireModel):
