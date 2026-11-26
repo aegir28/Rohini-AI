@@ -1,0 +1,9 @@
+# Self-contained, dev-only requirements for the Eka Parrotlet baseline harness.
+# NOT part of backend/pyproject.toml. Install into a throwaway venv, never into the backend env.
+# Only needed to RUN the model (needs ~11 GB download and a GPU with ~11 GB VRAM; see README).
+# Rendering (--dry-run) and scoring need only Pillow and the standard library.
+pillow>=10
+torch
+torchvision
+transformers>=5.14   # model card: below 5.6 lacks the gemma4 architecture, 5.5.0 loads with re-initialised layers
+accelerate
