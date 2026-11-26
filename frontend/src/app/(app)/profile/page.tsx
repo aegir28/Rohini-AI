@@ -16,6 +16,7 @@ import { FamilyManager } from "@/components/family/family-manager";
 import { personLabel } from "@/components/family/person-chips";
 import { PageHeader } from "@/components/layout/page-header";
 import { SettingsCard, SettingsControlRow, SettingsRow } from "@/components/settings/settings-row";
+import { SupportContactRow } from "@/components/app/support-contact";
 import { ThemeSwitch } from "@/components/layout/theme-switch";
 import { useAuth } from "@/features/auth/auth-context";
 import { useCases } from "@/features/case/hooks";
@@ -191,6 +192,7 @@ export default function ProfilePage() {
         <SettingsRow icon={Database} label={ta("set.storage", {}, lang)} onClick={() => setPanel("storage")} />
         <SettingsRow icon={KeyRound} label={ta("set.privacy", {}, lang)} href="/privacy" />
         <SettingsRow icon={FileText} label={ta("set.legal", {}, lang)} onClick={() => setPanel("legal")} />
+        <SupportContactRow lang={lang} />
       </SettingsCard>
 
       <SettingsCard label={ta("set.family", {}, lang)} testId="settings-people">

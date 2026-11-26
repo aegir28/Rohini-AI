@@ -317,6 +317,7 @@ export const APP: Record<string, Entry> = {
   "set.storage": { en: "Storage and data", hi: "स्टोरेज और डेटा", hinglish: "Storage aur data" },
   "set.storageBody": { en: "Your cases, documents and photos are kept in your account, not only on this phone.", hi: "आपके केस, दस्तावेज़ और फ़ोटो आपके खाते में रखे जाते हैं, सिर्फ़ इस फ़ोन पर नहीं।", hinglish: "Aapke cases, documents aur photos aapke account mein rakhe jaate hain, sirf is phone par nahin." },
   "set.privacy": { en: "Privacy", hi: "गोपनीयता", hinglish: "Privacy" },
+  "set.support": { en: "Support and grievance contact", hi: "सहायता और शिकायत संपर्क", hinglish: "Support aur shikayat sampark" },
   "auth.new": { en: "New here?", hi: "नए हैं?", hinglish: "Naye hain?" },
   "auth.create": { en: "Create an account", hi: "खाता बनाइए", hinglish: "Account banaiye" },
 };

@@ -68,6 +68,11 @@ export function apiErrorText(e: unknown, fallback: string): string {
   return key ? t(key) : fallback;
 }
 
+/** True when the server's kill switch is on (new cases, uploads and chat messages are paused; reading stays open). */
+export function isPaused(e: unknown): boolean {
+  return e instanceof ApiError && e.code === "NEW_CASES_PAUSED";
+}
+
 const URGENT_CATEGORIES = ["cardiac", "stroke", "breathing", "bleeding", "self_harm"] as const;
 
 /**

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CircleAlert, Inbox, RefreshCcw, TriangleAlert, type LucideIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SupportContactNote } from "@/components/app/support-contact";
 import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ export function ErrorState({ title, body, onRetry }: { title?: string; body?: st
       </span>
       <h2 className="text-xl">{title ?? t("common.somethingWrong")}</h2>
       <p className="max-w-md text-muted-foreground">{body ?? t("common.somethingWrongBody")}</p>
+      <SupportContactNote />
       {onRetry && (
         <Button variant="outline" size="lg" onClick={onRetry}>
           <RefreshCcw aria-hidden data-icon="inline-start" /> {t("common.retry")}

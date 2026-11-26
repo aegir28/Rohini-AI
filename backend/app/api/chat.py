@@ -7,10 +7,12 @@ errors: a reply that could not be given is a calm message."""
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Header, Request
 
 from app.api.dependencies import ChatServiceDep
+from app.api.launch_gate import chat_paused
 from app.auth.dependencies import CurrentUserDep
+from app.chat import safety
 from app.schemas.chat import AskRequest, ChatHistory, ChatReply
 
 router = APIRouter(prefix="/cases/{case_id}/chat", tags=["chat"])
@@ -42,10 +44,16 @@ async def get_chat(case_id: uuid.UUID, user: CurrentUserDep, chat: ChatServiceDe
 async def ask(
     case_id: uuid.UUID,
     body: AskRequest,
+    request: Request,
     user: CurrentUserDep,
     chat: ChatServiceDep,
     idempotency_key: Annotated[
         str | None, Header(alias="Idempotency-Key", pattern=r"^[A-Za-z0-9_.:-]{8,128}$")
     ] = None,
 ) -> ChatReply:
-    return await chat.ask(user, case_id, body, idempotency_key)
+    # Kill switch (ADVISORAI_NEW_CASES_ENABLED off): sending a message answers the friendly "paused" message, reading stays
+    # open. The one exception is an urgent-help message (a red flag or self-harm words), which still gets the urgent text.
+    paused = chat_paused(request)
+    if paused is not None and safety.urgent_category(body.message) is None:
+        raise paused
+    return await chat.ask(user, case_id, body, idempotency_key, paused=paused is not None)

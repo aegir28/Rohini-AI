@@ -301,6 +301,7 @@ export const en = {
   "auth.resetIntro": "We’ll email you a 6-digit code to type here.",
   "auth.resetPreview": "Password reset needs the real sign-in service, which this preview doesn’t use.",
   "error.goHome": "Go to home",
+  "support.note": "If this keeps happening, or for a complaint or grievance, contact us:",
   "error.pageMoved": "The page may have moved, or the link may be out of date.",
   "error.backStart": "Back to the start",
   "cards.loadFailed": "I couldn’t load this part just now. Your case is saved.",
