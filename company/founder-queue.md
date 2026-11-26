@@ -117,3 +117,7 @@ Full detail: `company/engineering/launch-safety-fixes.md`.
 ## Added 2026-11-24 from the competitor research (`company/strategy/borrow-and-differentiate.md`)
 49. [ ] **Approve the next green builds:** Clinical Safety Case v1; Parrotlet-v baseline benchmark on our gold set (Apache-2.0 only); on-device redaction design spike (the most promising NEW USP: names and identifiers removed on the phone before upload). Say go and I start them on branches.
 50. [ ] Note: Eka Care is the real threat (could ship a patient "prepare for visit" feature in about 3 to 6 months, my estimate). Speed to clinic partners and trust evidence matter more than features.
+
+## Added 2026-11-26 from the Clinical Safety Case (`company/launch/clinical-safety-case.md`: 17 hazards, 50 open actions)
+51. [ ] **Real safety gaps found in the controls (engineering can fix on a branch; say go):** (a) the urgent-help check at case creation is English-only and runs on the client, the server does not refuse a case if it was skipped; (b) `registry/case_types.yaml` maps `mental_health` to default warning signs that omit self-harm; (c) the Hindi/Hinglish translation check only verifies numbers and the English lint, so a Hindi sentence that drops a negation or gives a directive would pass; (d) no "report under review" notice, no published error-report or grievance contact, no breach plan or rehearsal.
+52. [ ] **Appoint a clinical lead** (a registered doctor) for the Safety Case sign-off block; also needs counsel and you. Nothing in the registry is clinically reviewed yet.
