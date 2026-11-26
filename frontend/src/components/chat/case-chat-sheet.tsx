@@ -11,6 +11,7 @@ import { useCase } from "@/features/case/hooks";
 import { useUiLang } from "@/features/family/language";
 import { questionsLeft, tc } from "@/i18n/chat-text";
 import { api } from "@/lib/api";
+import { apiErrorText, isPaused } from "@/lib/api/error-text";
 import { routeIntent, type CaseSection } from "@/lib/chat/intent";
 import { cn } from "@/lib/utils";
 import { caseHref } from "@/lib/case-routes";
@@ -82,7 +83,11 @@ export function CaseChatSheet({ caseId, open, onOpenChange }: { caseId: string; 
       setMessages((prev) => [...prev, ...reply.messages]);
       setRemaining(reply.remaining);
       setDraft("");
-    } catch {
+    } catch (e) {
+      if (isPaused(e)) {
+        setLocal([{ id: `local-${Date.now()}`, text: apiErrorText(e, tc("chat.retry", {}, lang)) }]);
+        return;
+      }
       const section = routeIntent(message);
       const path = section ? FALLBACK_PATH[section] : undefined;
       setLocal([

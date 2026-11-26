@@ -87,6 +87,9 @@ def seek_help_for(types: list[str]) -> Say:
     signs = registries.urgent_signs(types)[:6]
     listed = "; ".join(signs)
     en = f"Get urgent help right away if you notice: {listed}. Otherwise, tell your doctor if things get worse instead of better."
+    extras = registries.urgent_extras(types)
+    if extras:
+        en = f"{en} {' '.join(extras)}"
     return {"en": en, "simple": en, "hi": en, "hinglish": en}
 
 

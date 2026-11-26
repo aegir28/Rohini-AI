@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReportLanguage, SafetyCheckResult, Sex } from "@/domain/types";
 import { api } from "@/lib/api";
-import { apiErrorText } from "@/lib/api/error-text";
+import { apiErrorText, urgentFromError } from "@/lib/api/error-text";
 import { prototype } from "@/lib/prototype";
 import { useCases, useDocuments } from "@/features/case/hooks";
 import { INTENTS, RED_FLAGS } from "@/lib/chat/intake";
@@ -74,7 +74,11 @@ export default function NewCasePage() {
       const created = await api.createCase({ intent, concern: story.trim(), ageYears, sex });
       await api.setReportLanguage(created.id, language);
       setCaseId(created.id);
-    } catch (e) { setErrors([apiErrorText(e, t("new.errSave"))]); }
+    } catch (e) {
+      const fromServer = urgentFromError(e);
+      if (fromServer) setUrgent(fromServer);
+      else setErrors([apiErrorText(e, t("new.errSave"))]);
+    }
     finally { setBusy(false); }
   };
 

@@ -6,13 +6,15 @@ template wrote once: pack text, questions, chart titles. This module finds those
 otherwise the English stays, so a bad translation can never change a fact.
 
 Checks per item: not empty, not absurdly longer than the original, every number of the original is present and no
-number is added, and the safety lint finds nothing. Only counts and codes are logged, never text."""
+number is added, the English safety lint finds nothing, the Hindi/Hinglish rules find nothing (a medicine directive, a
+diagnosis verdict, a doctor called wrong, false reassurance) and no negation was lost or added. Only counts and codes are logged, never text."""
 
 import logging
 import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+from app.safety.local_lint import local_violations, negation_mismatch
 from app.safety.output_lint import lint_text
 
 log = logging.getLogger("advisorai.casemodel.translate")
@@ -49,7 +51,14 @@ def faithful(original: str, translated: str) -> bool:
         return False
     if _numbers(original) != _numbers(t):
         return False
-    return not lint_text(t, "template")
+    if lint_text(t, "template"):
+        return False
+    # Hindi / Hinglish gaps of the English lint: a medicine directive, a diagnosis verdict, a doctor called wrong,
+    # false reassurance (company/engineering/safety-fixes.md). Any hit keeps the English line.
+    if local_violations(t):
+        return False
+    # A "not" lost (or added) in translation reverses the meaning: keep the English.
+    return not negation_mismatch(original, t)
 
 
 Slot = tuple[str, str, Callable[[str], None]]

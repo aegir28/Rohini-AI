@@ -22,7 +22,7 @@ import { afterStart } from "@/features/credits/hooks";
 import { ta } from "@/i18n/app-text";
 import { tc } from "@/i18n/chat-text";
 import { api, ApiNotAvailableError } from "@/lib/api";
-import { apiErrorText } from "@/lib/api/error-text";
+import { apiErrorText, isPaused } from "@/lib/api/error-text";
 import { markSeen } from "@/lib/app/seen";
 import { isReanalyseRequest, routeIntent, type CaseSection } from "@/lib/chat/intent";
 import { conversationStage, documentIssues, resultIsArriving } from "@/lib/chat/stages";
@@ -144,7 +144,12 @@ export function CaseConversation({ caseId }: { caseId: string }) {
       const reply = await api.askAboutCase(caseId, text, lang);
       setChat((prev) => [...prev, ...reply.messages]);
       setRemaining(reply.remaining);
-    } catch {
+    } catch (e) {
+      if (isPaused(e)) {
+        // The kill switch is on: say so kindly. Reading the report and the earlier answers stays open.
+        setLocal([{ id: `l-${Date.now()}`, text: apiErrorText(e, tc("chat.retry", {}, lang)) }]);
+        return;
+      }
       const section = routeIntent(text);
       const path = section ? FALLBACK_PATH[section] : undefined;
       setLocal([
