@@ -1,4 +1,5 @@
 import { ApiError } from "./http/client";
+import type { SafetyCheckResult } from "@/domain/types";
 import { currentLocale, t, tr, type MessageKey } from "@/i18n";
 
 /**
@@ -40,6 +41,7 @@ export const ERROR_CODE_KEYS: Record<string, MessageKey> = {
   PARTNER_CODE_ALREADY_USED: "apierr.invalid",
   NEW_CASES_PAUSED: "apierr.paused",
   NOT_INVITED: "apierr.notInvited",
+  URGENT_HELP_NEEDED: "apierr.urgent",
 };
 
 /** Generic or technical codes: their server sentence is never shown, in any language. */
@@ -64,4 +66,21 @@ export function apiErrorText(e: unknown, fallback: string): string {
   }
   const key = ERROR_CODE_KEYS[e.code];
   return key ? t(key) : fallback;
+}
+
+/** True when the server's kill switch is on (new cases, uploads and chat messages are paused; reading stays open). */
+export function isPaused(e: unknown): boolean {
+  return e instanceof ApiError && e.code === "NEW_CASES_PAUSED";
+}
+
+const URGENT_CATEGORIES = ["cardiac", "stroke", "breathing", "bleeding", "self_harm"] as const;
+
+/**
+ * The server runs its own red-flag screen when a case is created (URGENT_HELP_NEEDED). When it fires, the screens show the
+ * same urgent-care page as the client check does. Only the category comes back, never the person's words.
+ */
+export function urgentFromError(e: unknown): SafetyCheckResult | null {
+  if (!(e instanceof ApiError) || e.code !== "URGENT_HELP_NEEDED") return null;
+  const category = URGENT_CATEGORIES.find((c) => c === e.details?.category);
+  return { redFlag: true, matched: [], ...(category ? { category } : {}) };
 }

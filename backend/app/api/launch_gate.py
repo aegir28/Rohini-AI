@@ -32,6 +32,17 @@ def check_new_work_allowed(settings: Settings, user: CurrentUser) -> None:
             raise AppError(ErrorCode.NOT_INVITED, NOT_INVITED_MESSAGE, status_code=403)
 
 
+def chat_paused(request: Request) -> AppError | None:
+    """The kill-switch error for a chat message, or None when sending is open. Only the kill switch
+    applies here: the invite-only list never blocks a person's own existing case."""
+    settings = cast(Settings, request.app.state.settings)
+    if settings.new_cases_enabled:
+        return None
+    return AppError(
+        ErrorCode.NEW_CASES_PAUSED, PAUSED_MESSAGE, status_code=423, headers={"Retry-After": "3600"}
+    )
+
+
 async def require_new_work_allowed(request: Request, user: CurrentUserDep) -> None:
     check_new_work_allowed(cast(Settings, request.app.state.settings), user)
 

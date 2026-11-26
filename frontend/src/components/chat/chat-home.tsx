@@ -16,7 +16,7 @@ import { useDraft } from "@/lib/use-draft";
 import { afterStart } from "@/features/credits/hooks";
 import { offerPushAfterFirstReview } from "@/features/push/push";
 import { api } from "@/lib/api";
-import { apiErrorText } from "@/lib/api/error-text";
+import { apiErrorText, urgentFromError } from "@/lib/api/error-text";
 import { ageDiffers, concernError, statedAge } from "@/lib/chat/intake";
 import { PersonPicker } from "@/components/family/person-picker";
 import { readLastPerson, saveLastPerson, usePeople } from "@/features/family/hooks";
@@ -143,7 +143,13 @@ export function ChatHome() {
         afterStart(e);
       }
       router.push(caseHref(created.id));
-    } catch {
+    } catch (e) {
+      const fromServer = urgentFromError(e); // the server's own screen found a red flag the client check did not
+      if (fromServer) {
+        setUrgent(fromServer);
+        setPhase("safety");
+        return;
+      }
       setError(ta("new.saveFailed", {}, uiLang));
       setPhase("compose");
     }

@@ -112,6 +112,21 @@ def urgent_signs(types: list[str]) -> list[str]:
     return signs or list(flags["default"]["signs"])
 
 
+def urgent_extras(types: list[str]) -> list[str]:
+    """Extra urgent-help sentences for these case types (for example the self-harm line for a mental-health case).
+
+    Kept apart from `urgent_signs` so the report's cap on listed signs can never cut it off."""
+    flags = red_flags()
+    extras: list[str] = []
+    for t in types:
+        key = case_type(t)["urgent"]
+        entry = flags["types"].get(key) if key != "default" else flags["default"]
+        extra = (entry or {}).get("extra")
+        if isinstance(extra, str) and extra and extra not in extras:
+            extras.append(extra)
+    return extras
+
+
 def gap_is_relevant(types: list[str], text: str) -> bool:
     """False when the check is one this kind of case never raises (every type must block it to drop it)."""
     return not all(any(rx.search(text) for rx in case_type(t)["_never_gap"]) for t in (types or ["general"]))
@@ -253,7 +268,7 @@ def review_items() -> dict[str, list[dict[str, Any]]]:
                 "group": "",
                 "status": e.get("status", "draft"),
                 "text": "; ".join(e["signs"]),
-                "watch": "",
+                "watch": str(e.get("reviewer_note", "")),
             }
         )
     for k, e in case_types().items():

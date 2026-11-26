@@ -29,3 +29,16 @@ def test_unknown_symptom_keys_are_never_echoed() -> None:
 def test_a_match_is_short() -> None:
     result = check("suicid" + "e" * 500, [])
     assert result.matched == ["suicid" + "e" * 0] or all(len(m) <= 60 for m in result.matched)
+
+
+INDIC: list[dict[str, Any]] = json.loads(
+    (Path(__file__).parent.parent / "fixtures" / "safety_cases_indic.json").read_text()
+)["cases"]
+
+
+@pytest.mark.parametrize("case", INDIC, ids=[c["name"] for c in INDIC])
+def test_hindi_and_hinglish_rules(case: dict[str, Any]) -> None:
+    result = check(case["text"], [])
+    assert result.red_flag is case["redFlag"]
+    assert result.category == case["category"]
+    assert all(len(m) <= 60 for m in result.matched)

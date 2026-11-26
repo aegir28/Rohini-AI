@@ -69,7 +69,7 @@ Until you decide, the form must follow the manifest as it stands: **all three de
 | App info and performance | none collected by the app | No | n/a | n/a | n/a | No crash or analytics SDK found |
 | Contacts, Calendar, Audio, Web browsing, Search history | not collected | No | n/a | n/a | n/a | No permission for them |
 
-\* Text taken from the person's documents (names and contact details removed first) is processed by the AI model provider to
+\* Text taken from the person's documents (a server-side step tries to remove names and contact details first; it is not a guarantee) and, in this test version, photos of documents as images are processed by the AI model provider to
 write the report. If the provider acts only as your processor, Play treats this as **not shared**. **[OWNER + counsel: confirm
 against the provider's terms and the zero-retention status. `render.yaml` says the account is NOT zero-retention today, and
 `registry/release_gates.yaml` has no gate passed. If the provider keeps data for its own purposes, answer "Shared".]**

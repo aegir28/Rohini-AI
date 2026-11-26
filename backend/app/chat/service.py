@@ -179,7 +179,13 @@ class ChatService:
 
     # ── ask ─────────────────────────────────────────────────────────────────────────────────────────────────
     async def ask(
-        self, user: CurrentUser, case_id: uuid.UUID, body: AskRequest, request_key: str | None
+        self,
+        user: CurrentUser,
+        case_id: uuid.UUID,
+        body: AskRequest,
+        request_key: str | None,
+        *,
+        paused: bool = False,
     ) -> ChatReply:
         async with self._db.user_session(user) as conn:
             case = await case_repo.get_case(conn, user.user_id, case_id)
@@ -208,7 +214,7 @@ class ChatService:
                     used = await self._used(conn, user, case_id)
                     return ChatReply(messages=thread, remaining=max(0, self._limit - used), limit=self._limit)
             used = await self._used(conn, user, case_id)
-        drafts, counted = await self._decide(user, case_id, lang, body.message, used)
+        drafts, counted = await self._decide(user, case_id, lang, body.message, used, paused=paused)
         return await self._store(user, case_id, lang, body.message, request_key, drafts, counted)
 
     async def _thread(
@@ -225,12 +231,21 @@ class ChatService:
         return [self._message(r) for r in res.mappings().all()]
 
     async def _decide(
-        self, user: CurrentUser, case_id: uuid.UUID, lang: str, message: str, used: int
+        self,
+        user: CurrentUser,
+        case_id: uuid.UUID,
+        lang: str,
+        message: str,
+        used: int,
+        *,
+        paused: bool = False,
     ) -> tuple[list[Draft], bool]:
         urgent = safety.urgent_category(message)
         if urgent == "self_harm":
             return [Draft("urgent", f"{pick(URGENT, lang)}\n\n{pick(SELF_HARM, lang)}")], False
         first = [Draft("urgent", pick(URGENT, lang))] if urgent else []
+        if paused:  # kill switch on: an urgent-help message is still shown, nothing else is answered
+            return first, False
         if safety.ask_kind(message) is not None:
             return [*first, Draft("declined", pick(DECLINED, lang), "questions")], False
         if used >= self._limit:
