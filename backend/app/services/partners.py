@@ -75,8 +75,9 @@ class NearbyRow:
     specialty: str | None
     phone: str | None
     booking_url: str | None
-    featured: bool
     distance_km: float
+    # Always false from the database now; kept only so an older database function still maps. Never exposed.
+    featured: bool = False
 
 
 @dataclass(frozen=True, slots=True)

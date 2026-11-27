@@ -296,6 +296,18 @@ class Settings(BaseSettings):
     # environment only.
     # ADVISORAI_PUSH_ENABLED, ADVISORAI_FCM_SERVICE_ACCOUNT_JSON (the Firebase project's service-account key).
     push_enabled: bool = False
+    # Visit Flow v2 (company/engineering/visit-flow-api.md): clock slots, atomic bookings, the in-app notice
+    # inbox, clinic roles,
+    # booking health. OFF by default; while off every Visit Flow v2 route answers 404 and the sweep does not
+    # run. The old
+    # /appointments routes are unaffected. ADVISORAI_VISIT_FLOW_ENABLED.
+    visit_flow_enabled: bool = False
+    # How often the sweep expires unanswered bookings (seconds).
+    visit_sweep_interval_seconds: int = Field(default=300, ge=30, le=3600)
+    # Patient details of finished visits are removed this many days after the slot; 0 keeps them (a retention
+    # decision for counsel).
+    # Details of bookings that never became a visit are always removed a week after they ended.
+    visit_details_retention_days: int = Field(default=0, ge=0, le=3650)
     fcm_service_account_json: SecretStr | None = None
     # Family members: how many people besides the owner one account may add (ADVISORAI_MAX_FAMILY_MEMBERS).
     max_family_members: int = Field(default=4, ge=0, le=10)
