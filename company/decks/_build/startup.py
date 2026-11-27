@@ -1,5 +1,5 @@
 from lib import *
-prs=new_deck(); T=21; n=[0]
+prs=new_deck(); T=24; n=[0]
 def S(bg=PAPER,dark=False,src=None,chrome_on=True):
     n[0]+=1; s=blank(prs,bg)
     if chrome_on: chrome(s,n[0],T,dark,src)
@@ -29,28 +29,30 @@ text(s,0.6,5.3,8,0.6,'Amazon-style test: if we cannot write this headline honest
 notes(s,"Bezos method: write the press release first. The three boxes are the whole product promise. The red box is the brand: we never cross into diagnosis. That boundary is also our regulatory safety (CDSCO device line, NMC rules).")
 
 # 3 HOOK ---------------------------------------------------------------
-s=S(PAPER,False,'Source: cross-sectional OPD study, tertiary hospital, Kolkata; Indian J Community Medicine, Apr 2024')
-title(s,'The 6.5-minute problem','A patient waits 98.6 minutes to be heard for 6.5.',False,w=8.5)
-total=6.9
-rect(s,0.6,2.5,total,0.7,TEAL,rad=0.12); text(s,0.8,2.5,6,0.7,'WAITING   98.6 min',18,True,WHITE,anchor='m')
-rect(s,0.6,3.45,total*6.5/98.6,0.7,AMBER,rad=0.08); text(s,0.6+total*6.5/98.6+0.15,3.45,5,0.7,'WITH THE DOCTOR   6.5 min',18,True,INK,anchor='m')
-text(s,0.6,4.5,7,1.2,'In those 6.5 minutes the doctor must understand years of history, and the “history” is a folder of photos, slips and PDFs. Whoever walks in best prepared gets the best consultation.',14,color=INK,ls=1.05)
-pill(s,0.6,5.95,3.6,0.42,'15× more waiting than care',SOFTAMB,INK,11)
-# folder pile
-labels=[('Handwritten parchi',-7,AMBER),('Lab report (photo, 2024)',4,MINT),('WhatsApp PDF',-3,'FFFFFF'),('Discharge slip',6,'FFFFFF'),('Old scan report',-5,SOFT)]
-for i,(l,r,c) in enumerate(labels):
-    x,y=8.75+(i%2)*0.35,1.75+i*0.9
+s=S(PAPER,False,'Sources: Indian J Community Med (Apr 2024); North India OPD-flow study; two medicine-OPD studies')
+title(s,'The minutes problem','Across Indian hospitals, patients wait for hours and are heard for minutes.',False,w=8.6,size=27)
+mx=6.4/242.8
+for k,(lab,wt,ct) in enumerate([('Government teaching hospital, North India',242.8,12.8),('Tertiary hospital, Kolkata (2024)',98.6,6.5)]):
+    y=2.45+k*1.55
+    text(s,0.6,y,7,0.3,lab,12,True,MUTE)
+    rect(s,0.6,y+0.35,wt*mx,0.45,TEAL,rad=0.08); text(s,0.75,y+0.35,5,0.45,f'WAIT  {wt:g} min',13,True,WHITE,anchor='m')
+    rect(s,0.6,y+0.9,max(ct*mx,0.12),0.45,AMBER,rad=0.06); text(s,0.6+ct*mx+0.12,y+0.9,5,0.45,f'DOCTOR  {ct:g} min',13,True,INK,anchor='m')
+card(s,0.6,5.65,7.1,1.2,SOFTAMB,'E8C98C',shadow=False)
+text(s,0.85,5.7,6.7,1.1,[[('Two more OPD studies: ',{'bold':True}),('a medicine OPD averaged 6.2 minutes per consult, another 7.0. ',{}),('There is no national survey of consult time in India. ',{'bold':True,'color':RED}),('That gap is the opportunity: nobody measures the first minutes.',{})]],12,anchor='m',ls=1.05)
+labels=[('Handwritten parchi',-7,AMBER),('Lab report (photo)',4,MINT),('WhatsApp PDF',-3,'FFFFFF'),('Discharge slip',6,'FFFFFF'),('Old scan report',-5,SOFT)]
+for i,(lb,r,c) in enumerate(labels):
+    x,y=8.85+(i%2)*0.35,1.75+i*0.9
     rect(s,x,y,3.9,1.0,c,LINE,1,rad=0.06,rot=r)
-    text(s,x+0.25,y+0.25,3.4,0.5,l,13,True,INK).rotation=r
-stamp(s,4.7,5.85,2.7,'PARCHI','= the prescription slip',AMBER,-4)
-notes(s,"Real 2024 data from a Kolkata tertiary-hospital OPD study: mean consultation 6.5 minutes (SD 13.7), waiting 98.6 minutes. This is one hospital, not all of India - say so. 'Parchi' is the everyday word for the prescription slip; it is the unit of Indian medical records. We use it as a mnemonic on the next slide.")
+    text(s,x+0.25,y+0.25,3.4,0.5,lb,13,True,INK).rotation=r
+stamp(s,10.3,0.45,2.5,'PARCHI','= the prescription slip',AMBER,5)
+notes(s,"We deliberately use two different hospitals, not one: Kolkata 2024 (wait 98.6 min, consult 6.5) and a North India government teaching hospital (wait 242.8 min, consult 12.8). Two medicine-OPD studies show 6.2 and 7.0 minutes. Be honest: there is NO nationally representative survey of consultation time in India. Say that is why we will measure it ourselves with a stopwatch test. 'Parchi' = prescription slip.")
 
 # 4 PARCHI -------------------------------------------------------------
-s=S(PAPER,False,'Sources: Kolkata OPD study 2024; BCG consumer survey via The Week, Apr 2026; ABDM/PIB 2026; Rohini research (observed patterns, unmeasured)')
+s=S(PAPER,False,'Sources: OPD studies 2024-26; NMC via Parliament 2025; BCG survey via The Week, Apr 2026; ABDM/PIB 2026; Rohini research (observed, unmeasured)')
 title(s,'Problem mnemonic  ·  P.A.R.C.H.I','Six reasons good care gets lost between the folder and the doctor.',False,w=10.5,size=26)
 cards=[('P','Paper everywhere','Prescriptions, scans and lab sheets live as paper and phone photos. Patients carry folders between clinics.'),
-('A','Appointments are short','6.5 min with the doctor vs 98.6 min waiting (Kolkata OPD, 2024).'),
-('R','Records don’t talk','94 crore ABHA IDs exist, yet cross-facility retrieval is still thin; hospital systems rarely connect.'),
+('A','Appointments are short','Hospital studies: waits of 1.6 to 4 hours, consults of 6 to 13 minutes. India has 1 doctor per 1,263 people.'),
+('R','Records don’t talk','93.95 crore ABHA IDs and 104 crore linked records exist, yet cross-facility retrieval is still thin.'),
 ('C','Chatbots guess','85% of Indian consumers already use AI for health; 61% prefer an instant answer to waiting (BCG, 2026). Generic AI has not seen your records.'),
 ('H','Handwriting & formats','Handwritten, regional-language and photo records are the hardest input. Rohini’s focus (observed, accuracy not yet measured).'),
 ('I','Inconsistent results','Dates, doses and medicine lists differ across reports. Patients cannot spot it; a tired doctor may miss it.')]
@@ -63,17 +65,35 @@ for i,(L,h,b) in enumerate(cards):
 notes(s,"Mnemonic: PARCHI. Each letter is a real, observable failure. R, C and A are backed by 2024-2026 data; P, H and I are observed patterns from Indian clinics and our own product research - we have NOT measured them yet and say so. Note the Hindi word is used once, as a memory hook.")
 
 # 5 COST ---------------------------------------------------------------
-s=S(INK,True,'Sources: NHA 2021-22 (MoHFW, released Sep 2024); Govt reply to Parliament 2025 (NMC); IRDAI data via Moneylife (FY24)')
-title(s,'What the gap costs','Families still carry the cost of confusion.',True,w=9)
-big_stat(s,0.6,2.0,3.9,'₹3.56 lakh Cr','household out-of-pocket health spending','39.4% of all health spend, 2021-22 (NHA, provisional)',MINT,True,34)
-big_stat(s,4.6,2.0,3.9,'1 : 1,263','allopathic doctors per person','13.86 lakh registered doctors (NMC); WHO benchmark is 1:1,000',GOLD,True,34)
-big_stat(s,8.6,2.0,4.1,'₹26,038 Cr','health-insurance claims rejected, FY24','about 11% of claims; many fail on paperwork and waiting-period issues',MINT,True,34)
-text(s,0.6,4.1,5,0.3,'OUT-OF-POCKET SHARE OF HEALTH SPEND (%)',10,True,GOLD)
-ch=bar_chart(s,0.5,4.3,6.2,2.5,['2013-14','2017-18','2021-22'],[('OOPE %',[64.2,48.8,39.4])],[MINT],dark=True,fmt='0.0"%"',gap=80)
+s=S(INK,True,'Sources: NSO/MoSPI health survey, NSS 80th round, Jan-Dec 2025 (released Apr 2026); NHA 2021-22 (Sep 2024); IRDAI-reported FY24 data via Moneylife')
+title(s,'What the gap costs, nationally','Indian families pay for confusion in cash.',True,w=9,size=29)
+big_stat(s,0.6,1.95,3.9,'₹34,064','out-of-pocket per hospital stay','Private ₹50,508 vs public ₹6,631 (NSS 2025, excl. childbirth)',MINT,True,34)
+big_stat(s,4.6,1.95,3.9,'₹3.56 lakh Cr','household out-of-pocket spend, a year','39.4% of all health spending, 2021-22 (NHA, provisional)',GOLD,True,34)
+big_stat(s,8.6,1.95,4.1,'₹26,038 Cr','insurance claims rejected, FY24','about 11% of claims; many fail on paperwork and waiting periods',MINT,True,34)
+text(s,0.6,4.15,6,0.3,'OUT-OF-POCKET SHARE OF ALL HEALTH SPEND (%)',10,True,GOLD)
+ch=bar_chart(s,0.5,4.4,6.2,2.45,['2013-14','2017-18','2021-22'],[('OOPE %',[64.2,48.8,39.4])],[MINT],dark=True,fmt='0.0"%"',gap=80)
 color_points(ch,['2C6F68','2C9F94',MINT])
-card(s,7.2,4.25,5.5,2.35,INK2,'2C4A45',shadow=False)
-text(s,7.5,4.45,5,2.0,[[('The honest read: ',{'bold':True,'color':GOLD,'size':13})],[('Out-of-pocket share is falling, but absolute household spend is still ₹3.5 lakh crore. Every avoidable repeat test, missed record and unasked question is paid for by a family. We do not claim a savings number: we will measure it per clinic.',{'size':12,'color':WHITE})]],spacing=5,ls=1.05)
-notes(s,"Three anchors. NHA 2021-22 figures are provisional. Claim-rejection figures differ by source (11% IRDAI-reported vs 16% in another dataset) - quote 11% and name the source. We deliberately do not claim 'we save X rupees' - nothing is measured yet. That honesty is a feature in diligence.")
+card(s,7.2,4.3,5.5,2.5,INK2,'2C4A45',shadow=False)
+text(s,7.45,4.45,5.0,2.3,[[('In plain words',{'bold':True,'color':GOLD,'size':14})],[('The share paid from pockets is falling, but a private hospital stay still costs 7.6 times a public one. Every missed record, repeat test or unasked question lands on a family. We will not claim a savings number until we measure it.',{'size':12,'color':WHITE})]],spacing=6,ls=1.05)
+notes(s,"All national numbers. NSS 80th round (Jan-Dec 2025, released April 2026): average out-of-pocket per hospitalisation (excluding childbirth) Rs 34,064; private (incl. government-empanelled private) Rs 50,508; public Rs 6,631; medians Rs 24,000 vs Rs 1,100. NHA 2021-22: out-of-pocket Rs 3,56,254 crore, 39.4% of total health spend (provisional). Claims rejected FY24: about Rs 26,038 crore, about 11% (another dataset says 16%).")
+
+# 6 INDIA BY THE NUMBERS ----------------------------------------------
+s=S(PAPER,False,'Sources: NMC via Parliament 2025; Health Dynamics of India 2022-23; PIB Sep 2026; Union Budget 2026-27; Parliament Aug 2025; ABDM Jul 2026; IAMAI-Kantar; MoHFW Oct 2026')
+title(s,'India by the numbers','The patients, the doctors and the digital pipes: all national figures.',False,w=11.5,size=27)
+tiles=[('13.86 lakh','registered allopathic doctors','1 doctor per 1,263 people (WHO: 1,000)',TEAL),
+('79.9%','specialist shortfall in rural CHCs','4,413 available vs 21,964 needed',RED),
+('48.5 crore','Ayushman Bharat cards','13.25 crore admissions, ₹2.03 lakh Cr paid',TEAL),
+('₹1,06,530 Cr','Union health budget 2026-27','about 10% more than last year',TEAL),
+('5 cr + 3 cr','adults diagnosed with high BP and diabetes','in government screening, 2025',AMBER),
+('93.95 crore','ABHA digital health IDs','104 crore health records linked',TEAL),
+('958 million','internet users, 57% in rural India','98% of users go online in Indian languages',AMBER),
+('50 crore','eSanjeevani teleconsultations','crossed in Sep 2026',TEAL)]
+for i,(num,lab,sub,c) in enumerate(tiles):
+    x=0.6+(i%4)*3.08; y=2.0+(i//4)*2.3
+    card(s,x,y,2.95,2.1); rect(s,x,y,2.95,0.09,c)
+    text(s,x+0.2,y+0.25,2.6,0.6,num,24,True,c); text(s,x+0.2,y+0.95,2.6,0.5,lab,12.5,True,INK,ls=1.0); text(s,x+0.2,y+1.5,2.6,0.55,sub,10.5,color=MUTE,ls=1.0)
+text(s,0.6,6.6,12,0.4,'So what: India has the patients, the doctors’ scarcity and the digital pipes. What is missing is understanding.',12.5,True,TEAL)
+notes(s,"Everything on this slide is national. Doctors: 13.86 lakh allopathic (NMC, Parliament 2025), 1:1,263 (1:811 including AYUSH). Rural CHC specialists: 4,413 of 21,964 needed in March 2023, a 79.9% shortfall (Health Dynamics of India 2022-23). PM-JAY: 48.5 crore cards, 13.25 crore admissions worth Rs 2.03 lakh crore as of Aug-Sep 2026. Budget 2026-27: Rs 1,06,530.42 crore. NCD screening: over 5 crore hypertension and 3 crore diabetes diagnosed (Parliament, Aug 2025). ABDM: 93.95 crore ABHA IDs, 104 crore records linked (Jul 2026). IAMAI-Kantar: 958M users in 2025; 98% of 2024 users used Indic languages. eSanjeevani crossed 50 crore consults in Sep 2026.")
 
 # 6 WHY NOW ------------------------------------------------------------
 s=S(PAPER,False,'Sources: PIB/NHA/ABDM 2025-26; IAMAI-Kantar Internet in India 2025; OpenAI Jan 2026; DPDP Rules Nov 2025; MoHFW eSanjeevani Oct 2026')
@@ -82,8 +102,8 @@ text(s,0.6,2.0,5.6,0.3,'HEALTH RECORDS LINKED TO ABHA (CRORE)',10,True,AMBER)
 ch=bar_chart(s,0.5,2.2,5.9,3.4,['Feb 2025','Jul 2025','May 2026','Jul 2026'],[('Records',[49.06,61,100,104])],[TEAL],fmt='0',gap=55)
 color_points(ch,['8CC9C3','5FB3AB',TEAL,INK])
 text(s,0.6,5.75,5.8,0.9,'Digital records are exploding, but a record linked is not a record understood. Rohini sits on top of this plumbing, not against it.',11.5,color=MUTE,ls=1.0)
-items=[('1','AI-first health behaviour','230M people ask ChatGPT health questions every week; ChatGPT Health launched Jan 2026, with record linking US-only.',MINT),
-('2','India is online','958M internet users in 2025, 57% rural (IAMAI-Kantar).',AMBER),
+items=[('1','AI-first health behaviour','230M people ask ChatGPT health questions weekly; ChatGPT Health (Jan 2026) links records in the US only.',MINT),
+('2','India is online, in its own languages','958M internet users in 2025, 57% rural; 98% of users use Indic languages (IAMAI-Kantar).',AMBER),
 ('3','Remote care is normal','50 crore eSanjeevani teleconsultations crossed in Sep 2026.',MINT),
 ('4','Trust is becoming law','DPDP Rules notified 13 Nov 2025; core duties apply from 13 May 2027. Privacy by design is a moat.',AMBER)]
 for i,(k,h,b,c) in enumerate(items):
@@ -92,6 +112,19 @@ for i,(k,h,b,c) in enumerate(items):
     oval(s,7.1,y+0.27,0.5,fill=c); text(s,7.1,y+0.27,0.5,0.5,k,16,True,INK,align='c',anchor='m')
     text(s,7.8,y+0.1,4.8,0.3,h,13,True,INK); text(s,7.8,y+0.4,4.8,0.65,b,10.5,color=MUTE,ls=1.0)
 notes(s,"Uber's deck won on 'why now' (GPS in every phone). Ours: records are digital, behaviour is AI-first, remote care is normal, and DPDP makes trust a requirement. ABDM: 93.95 crore ABHA IDs, 104 crore records linked (Jul 2026). The competitive risk (OpenAI and Anthropic launched consumer record features in Jan 2026) is on the competition slide - say it before the investor does.")
+
+# 8 AI WAVE ------------------------------------------------------------
+s=S(DEEP,True,'Sources: Elsevier Clinician of the Future 2025/2026; BCG via The Week Apr 2026; OpenAI Jan 2026; PIB Feb 2026; Inc42; Digital Health News; Venture Intelligence')
+title(s,'The AI wave and the money','Doctors and patients already use AI. Capital is picky but still moving.',True,w=11,size=27)
+text(s,0.6,2.0,6,0.3,'INDIAN CLINICIANS WHO USE AI FOR WORK (%)',10,True,GOLD)
+ch=bar_chart(s,0.5,2.2,5.4,3.4,['2024','2025','2026'],[('Clinicians using AI',[12,41,42])],[MINT],dark=True,fmt='0"%"',gap=70)
+color_points(ch,['2C6F68','2C9F94',MINT])
+text(s,0.6,5.7,5.4,1.0,'Only about 16% use AI for clinical decisions: most use is admin and research. Doctors are ready for tools that save time, not tools that decide.',11.5,color=MUTE_D,ls=1.05)
+rows=[('85%','of Indian consumers use AI tools for personal health (BCG, 2026)'),('230M','people ask ChatGPT health questions every week, worldwide (OpenAI, Jan 2026)'),('Feb 2026','Government launched SAHI and BODH to guide and validate health AI; CDSCO issued draft AI-software rules (Oct 2025)'),('$1.1B','raised by Indian AI startups in Jan-Sep 2026; Q3 alone up 265% year on year (Inc42)'),('$447–700M','Indian healthtech funding in 2025, down from about $707M in 2024; H1 2026 about $310M. Fewer, bigger bets.')]
+for i,(a_,b_) in enumerate(rows):
+    y=2.0+i*0.95; rect(s,6.4,y,6.35,0.85,INK2,'2C4A45',0.75,rad=0.1)
+    text(s,6.55,y,1.9,0.85,a_,17,True,GOLD,anchor='m'); text(s,8.5,y,4.1,0.85,b_,10.5,color=WHITE,anchor='m',ls=1.0)
+notes(s,"Elsevier Clinician of the Future: 12% of Indian clinicians used AI in 2024, 41% in 2025 (292 Indian respondents), 42% in the 2026 edition (other write-ups say 48%; sources differ). Only 16% used it for clinical decision support in 2025. Funding: Inc42 counts about $700M across 54 healthtech deals in 2025; Venture Intelligence counts $447M versus $707M in 2024 (methods differ); Digital Health News reports about $310M for H1 2026. Capital favours tools that fit clinical workflow and show proof.")
 
 # 7 ROHINI ------------------------------------------------------------
 s=S(DEEP,True)
@@ -121,7 +154,7 @@ rect(s,1.15,5.25,3.2,1.3,TEAL,rad=0.14); text(s,1.3,5.33,2.95,1.2,[[('A QUESTION
 # doctor paper
 rect(s,5.4,1.95,3.9,4.85,WHITE,LINE,1,rad=0.06,rot=-2)
 text(s,5.7,2.2,3.4,0.3,'DOCTOR’S ONE-PAGE BRIEF',9,True,AMBER).rotation=-2
-rows=[('Timeline','Feb ECG → Apr admission → angiography'),('Medicines as written','5 listed, 1 dose differs between papers'),('Results vs printed range','HbA1c, lipids shown next to range'),('Missing','No echocardiogram in file'),('Records disagree','Admission date differs by 1 day')]
+rows=[('Timeline','ECG, admission, angiography'),('Medicines as written','5 listed, 1 dose differs between papers'),('Results vs printed range','HbA1c, lipids shown next to range'),('Missing','No echocardiogram in file'),('Records disagree','Admission date differs by 1 day')]
 for i,(a,b) in enumerate(rows):
     y=2.65+i*0.8; rect(s,5.7,y,3.35,0.7,SOFT,rad=0.08,rot=-2)
     text(s,5.85,y+0.08,3.1,0.25,a,9.5,True,TEAL).rotation=-2; text(s,5.85,y+0.34,3.1,0.3,b,9.5,color=INK).rotation=-2
@@ -143,7 +176,7 @@ stamp(s,10.5,0.5,2.2,'BHAROSA','= trust',GOLD,5)
 notes(s,"Wysa-style clinical safety case is our next document. Gate status (honest): no AI provider zero-data-retention evidence yet; legal counsel brief ready but not sent; Play health declaration pending. Until those close, no real patient data touches the system. 'Bharosa' is the Hindi word for trust - a single stamp, used once.")
 
 # 10 MARKET ------------------------------------------------------------
-s=S(PAPER,False,'Bottom-up illustration. Doctors: NMC via Parliament 2025. Internet users: IAMAI 2025. Seat price ₹1,999/mo is a placeholder.')
+s=S(PAPER,False,'Doctors: NMC 2025. Internet users: IAMAI 2025. Seat price is a placeholder.')
 title(s,'Market size','Start with one clinic seat. Size it bottom-up.',False,w=9,size=28)
 oval(s,0.7,1.9,4.9,fill=SOFT,line=TEAL,lw=1); oval(s,1.5,2.9,3.3,fill='BFE3DF',line=TEAL,lw=1); oval(s,2.15,3.95,2.0,fill=TEAL)
 text(s,0.7,2.15,4.9,0.4,'TAM  ₹3,325 Cr / yr',14,True,INK,align='c'); text(s,1.5,3.25,3.3,0.4,'SAM  ₹332 Cr',13,True,INK,align='c'); text(s,2.15,4.5,2.0,0.5,'SOM  ₹2.4 Cr',13,True,WHITE,align='c')
@@ -152,8 +185,8 @@ rows=[('TAM (upper bound)','13.86 lakh registered allopathic doctors × ₹23,98
 ('SOM (3-year goal)','1,000 clinic seats ≈ ₹2.4 Cr gross a year. A deliberately small, provable start.'),
 ('Patient side (extra)','If just 1 in 1,000 of 958M internet users (≈ 9.6 lakh) buys one ₹99 report a year ≈ ₹9.5 Cr.')]
 for i,(a,b) in enumerate(rows):
-    y=1.95+i*1.2; card(s,6.1,y,6.65,1.05); text(s,6.3,y+0.12,2.1,0.8,a,12,True,TEAL,anchor='m'); text(s,8.4,y+0.1,4.2,0.85,b,10.5,color=INK,anchor='m',ls=1.0)
-text(s,6.1,6.75,6.6,0.3,'Illustrative arithmetic, not a forecast. No reliable count of standalone clinics exists (sources conflict).',9.5,italic=True,color=MUTE)
+    y=1.9+i*1.15; card(s,6.1,y,6.65,1.02); text(s,6.3,y+0.12,2.1,0.8,a,12,True,TEAL,anchor='m'); text(s,8.4,y+0.1,4.2,0.85,b,10.5,color=INK,anchor='m',ls=1.0)
+text(s,6.1,6.55,6.6,0.3,'Illustrative arithmetic, not a forecast. No reliable clinic count exists.',9.5,italic=True,color=MUTE)
 notes(s,"Ashneer-style: do not pretend. We did not find a trustworthy number of small clinics (sources range from 35,000 nursing homes/clinics to ~70,000 hospitals depending on definition). So we size from the doctor count. The point: even a 0.07% share of the doctor universe is a business; the patient side is upside, not the plan.")
 
 # 11 THREE DOORS ------------------------------------------------------
@@ -264,23 +297,26 @@ for i,(a,b) in enumerate(risks):
 notes(s,"Name the risks yourself - sophisticated investors trust founders who do. The strongest are #1 (copycat) and #7 (no real-world proof). The raise is explicitly sized to retire #2, #3 and #7.")
 
 # 18 TEAM --------------------------------------------------------------
-s=S(INK,True,'Source: company/roster.md. Agents prepare and draft; the founder approves anything outward-facing.')
-title(s,'Team','One founder. Seven AI specialists. Humans decide.',True,w=9,size=28)
-cx,cy=3.2,4.35
+s=S(INK,True,'Founder details from the founder’s résumé (12 Sep 2026). Agent roster: company/roster.md. Agents draft; the founder approves.')
+title(s,'Team','A founder who turns messy data into trusted decisions, plus seven AI specialists.',True,w=11.5,size=26)
+card(s,0.6,2.0,6.6,4.75,INK2,'2C7A72',shadow=False)
+oval(s,0.9,2.25,1.0,fill=GOLD); text(s,0.9,2.25,1.0,1.0,'AG',26,True,INK,align='c',anchor='m')
+text(s,2.1,2.3,5.0,0.4,'Akshat Gupta',22,True,WHITE); text(s,2.1,2.78,5.0,0.4,'Founder & CEO, Rohini AI  ·  Indore',12,color=MINT)
+bullets(s,0.95,3.5,6.0,['B.Tech, AI & Data Science (2022–2026), Chameli Devi Group of Institutions, Indore','Built data pipelines: cut data-prep time 60% (PinnacleAI); cut pipeline delay from about 280 ms to under 100 ms (AIMS360)','Adobe Analytics Global Challenge: user-journey analysis, +14% engagement','Led a 6-member engineering team at Smart India Hackathon 2023'],11.5,WHITE,dot=GOLD,gap=5)
+text(s,0.95,6.1,6.0,0.55,'Why this fit: Rohini is a messy-data problem. Reading, checking and ordering scattered records is the founder’s craft.',11,True,MINT,ls=1.0)
+cx,cy=10.0,3.25
 roster=['Chief of staff','Clinic partnerships','Growth & content','Compliance & trust','Clinical quality','Engineering','Finance & analytics']
 import math
 pts=[]
 for i,r in enumerate(roster):
-    a=-math.pi/2+i*2*math.pi/7; pts.append((cx+2.2*math.cos(a),cy+1.85*math.sin(a)))
+    a_=-math.pi/2+i*2*math.pi/7; pts.append((cx+2.25*math.cos(a_),cy+1.15*math.sin(a_)))
 for (px,py) in pts: line(s,cx,cy,px,py,MINT,1.2)
 for (px,py),r in zip(pts,roster):
-    oval(s,px-0.12,py-0.12,0.24,fill=AMBER); text(s,px-0.9,py+(-0.5 if py<cy else 0.17),1.8,0.3,r,9.5,True,WHITE,align='c')
-oval(s,cx-0.75,cy-0.75,1.5,fill=INK2,line=GOLD,lw=2.5); text(s,cx-0.75,cy-0.75,1.5,1.5,'FOUNDER\n& CEO',10,True,GOLD,align='c',anchor='m')
-card(s,6.7,2.1,6.05,2.1,INK2,'2C4A45',shadow=False)
-text(s,6.95,2.2,5.6,1.9,[[('Founder',{'bold':True,'size':13,'color':GOLD})],[('Profile: linkedin.com/in/akshat2803',{'size':11.5,'color':MINT})],[('[Add 2 lines: background, and why this problem matters to you.]',{'size':11.5,'color':MUTE_D,'italic':True})],[('Gap we will hire first: a clinical advisor (registered doctor) and counsel.',{'size':11.5,'color':WHITE})]],spacing=5,ls=1.0)
-card(s,6.7,4.4,6.05,2.2,INK2,'2C4A45',shadow=False)
-text(s,6.95,4.5,5.6,2.0,[[('Operating rule',{'bold':True,'size':13,'color':MINT})],[('Agents never contact anyone, publish, merge, deploy, pay or touch real patient data without the founder’s yes. Unsure = treat as red.',{'size':11.5,'color':WHITE})],[('Result: a small team that moves like a larger one, with a human on every decision that matters.',{'size':11.5,'color':MUTE_D})]],spacing=6,ls=1.0)
-notes(s,"The founder slide must be filled in by the founder - we did not invent a bio. Investors fund founders first; add the personal 'why'. The agents are an operating-leverage story; the red-action rules are the governance story.")
+    oval(s,px-0.1,py-0.1,0.2,fill=AMBER); text(s,px-0.95,py+(-0.42 if py<cy else 0.14),1.9,0.3,r,10,True,WHITE,align='c')
+oval(s,cx-0.6,cy-0.6,1.2,fill=INK2,line=GOLD,lw=2.5); text(s,cx-0.6,cy-0.6,1.2,1.2,'FOUNDER',10,True,GOLD,align='c',anchor='m')
+card(s,7.6,4.75,5.15,2.0,INK2,'2C4A45',shadow=False)
+text(s,7.8,4.85,4.8,1.9,[[('Operating rule',{'bold':True,'size':13,'color':MINT})],[('Agents never contact anyone, publish, merge, deploy, pay or touch real patient data without the founder’s yes.',{'size':11.5,'color':WHITE})],[('First hires: a registered-doctor advisor and counsel.',{'size':11.5,'color':GOLD})]],spacing=5,ls=1.03)
+notes(s,"Founder facts come from the founder's own resume (PinnacleAI 2024-25, AIMS360 2023-24, Adobe Analytics Global Challenge 2024, Smart India Hackathon 2023, B.Tech AI and Data Science 2022-2026). They are self-reported; be ready to explain each. The 'why this fit' line is our framing, add your personal reason for choosing healthcare in your own words.")
 
 # 19 ASK ---------------------------------------------------------------
 s=S(PAPER,False,'PROPOSAL for the founder to confirm. Allocation is a planning draft, not a commitment.')
@@ -303,26 +339,47 @@ notes(s,"The size is a proposal sized to the plan: low fixed costs (₹3,090-12,
 # 20 CLOSE -------------------------------------------------------------
 n[0]+=1; s=blank(prs,DEEP)
 constellation(s,[(1.0,1.0),(2.4,1.7),(3.6,1.1),(5.0,1.9),(6.2,1.2),(7.5,2.0),(8.7,1.3),(10.0,2.1),(11.4,1.4),(12.5,2.0)],r=0.07,lw=1.2)
-logo(s,3.4,2.6,6.5,True)
-text(s,1.5,4.6,10.3,1.2,'We are not building a doctor. We are building the best-prepared patient and the best-informed first two minutes of every consultation.',20,True,WHITE,align='c',ls=1.05)
-text(s,1.5,6.0,10.3,0.5,'Founder & CEO  ·  ai.rohinicorp@gmail.com  ·  +91 62666 13244  ·  linkedin.com/in/akshat2803',12,color=GOLD,align='c')
+logo(s,3.4,2.4,6.5,True)
+text(s,1.5,4.3,10.3,1.2,'We are not building a doctor. We are building the best-prepared patient and the best-informed first two minutes of every consultation.',20,True,WHITE,align='c',ls=1.05)
+text(s,1.0,5.75,11.3,1.0,[[('Akshat Gupta  ·  Founder & CEO',{'bold':True,'size':14,'color':WHITE})],[('ai.rohinicorp@gmail.com   ·   +91 62666 13244',{'size':12,'color':GOLD})],[('linkedin.com/company/therohiniai   ·   linkedin.com/in/akshat2803',{'size':12,'color':GOLD})]],align='c',spacing=3)
 text(s,0.5,7.0,12.3,0.3,f'{n[0]:02d} / {T:02d}',9,color=MUTE_D,align='r')
 notes(s,"Close on the guiding-star idea: Rohini is the star that guides. Ask for the next step: a 30-minute call with 3 clinic design partners, and a pre-seed conversation.")
 
-# 21 SOURCES ----------------------------------------------------------
+# 22 GLOSSARY -----------------------------------------------------------
+s=S(PAPER)
+title(s,'Plain-English glossary','Every hard word in this deck, in one line.',False,w=9,size=28)
+terms=[('TAM / SAM / SOM','Biggest possible market / the part we can reach / the part we aim to win first.'),
+('Pre-seed','The first small investment, before the product has real customers.'),
+('Unit economics','Does one sale make or lose money? Price minus the cost of serving it.'),
+('CAC','Customer acquisition cost: what it costs to win one customer.'),
+('ABHA / ABDM','India’s digital health ID and the national system that links health records.'),
+('DPDP Act','India’s privacy law: you must ask clearly before using someone’s data.'),
+('CDSCO','The regulator for medical devices and some medical software.'),
+('NMC','National Medical Commission: the doctors’ regulator.'),
+('NSS / NSO','The government’s national household surveys and the office that runs them.'),
+('EMR / PHR','Doctor’s digital record of a patient / the patient’s own health record.'),
+('Routed plan','Ask only the few relevant AI specialists, not all 51. Cheaper.'),
+('Confirmed Case File','Records the patient’s own doctor has tapped “confirm” on.')]
+for i,(a_,b_) in enumerate(terms):
+    x=0.6+(i%3)*4.1; y=1.95+(i//3)*1.2
+    card(s,x,y,3.9,1.05); text(s,x+0.2,y+0.1,3.5,0.3,a_,12.5,True,TEAL); text(s,x+0.2,y+0.42,3.5,0.65,b_,10.5,color=INK,ls=1.0)
+
+# 23 SOURCES ----------------------------------------------------------
 s=S(PAPER)
 title(s,'Appendix','Sources and how to read the numbers.',False,w=9,size=28)
-src=[('Time with doctor / waiting','Cross-sectional OPD study, tertiary hospital Kolkata (Indian J Community Medicine, Apr 2024). Single site.'),
-('Out-of-pocket, health spend','National Health Accounts 2020-21 & 2021-22, MoHFW, released 25 Sep 2024 (provisional).'),
-('Doctors and ratio','NMC data in Govt replies to Parliament, 2025: 13.86 lakh allopathic doctors; 1:1,263 (1:811 incl. AYUSH).'),
-('Claims rejected','IRDAI-reported FY24 data via Moneylife / Govt: ₹26,037.65 Cr (≈11%). A second dataset shows 16%.'),
-('ABDM / ABHA','PIB, NHA, IBEF 2025-26: 93.95 crore ABHA IDs; 104 crore records linked (Jul 2026); 49.06 crore (Feb 2025).'),
-('Internet, AI behaviour','IAMAI-Kantar 2025 (958M users, 57% rural); OpenAI Jan 2026 (230M weekly health askers); BCG survey via The Week, Apr 2026 (85% use AI for health; 61% prefer instant AI).'),
-('DPDP','DPDP Rules notified 13 Nov 2025; core duties from 13 May 2027 (YourStory, Legal500).'),
-('Competitors','YourStory Nov 2025 on Eka Care (≈65k doctors, 18M users, ≈$3M revenue, $19.8M raised); company press for others.'),
-('Funding climate','Healthtech funding fell to a five-year low in 2025: ≈$447M vs ≈$707M in 2024 (Venture Intelligence); Inc42 counts ≈$700M. Methods differ.'),
-('Rohini figures','Repo docs: finance.md, credits.md, recommendation.md, PROGRESS.md. Cost figures are ESTIMATES.')]
-for i,(a,b) in enumerate(src):
-    col=i%2; row=i//2; x=0.6+col*6.15; y=1.95+row*0.95
-    text(s,x,y,5.9,0.3,a,10.5,True,TEAL); text(s,x,y+0.27,5.9,0.65,b,9,color=INK,ls=1.0)
+src=[('Waiting vs consult time','Kolkata hospital (Indian J Community Med, Apr 2024); North India govt hospital OPD study; two medicine-OPD studies.'),
+('Hospital cost','NSO/MoSPI Health survey, NSS 80th round (Jan-Dec 2025, released Apr 2026): ₹34,064 average per stay; private ₹50,508, public ₹6,631.'),
+('Health spend','National Health Accounts 2020-22 (MoHFW, 25 Sep 2024): ₹3,56,254 Cr out-of-pocket, 39.4%; provisional.'),
+('Doctors, specialists','NMC data in Parliament replies 2025: 13.86 lakh doctors; 1:1,263. Health Dynamics of India 2022-23: 4,413 of 21,964 CHC specialists.'),
+('Insurance, budget','PIB Sep 2026: 48.5 crore Ayushman cards, 13.25 crore admissions. Union Budget 2026-27: ₹1,06,530 Cr health ministry.'),
+('Claims','IRDAI-reported FY24 via Moneylife: ₹26,037.65 Cr (≈11%); a second dataset shows 16%.'),
+('Disease, screening','Govt NCD screening (Parliament, Aug 2025): over 5 crore hypertension, 3 crore diabetes diagnosed. Counts, not total prevalence.'),
+('Digital India','ABDM/PIB Jul 2026: 93.95 crore ABHA, 104 crore records. IAMAI-Kantar: 958M users, 57% rural, 98% Indic. eSanjeevani 50 crore (Oct 2026).'),
+('AI behaviour','Elsevier Clinician of the Future 2025/26 (41-42% Indian clinicians use AI); BCG via The Week Apr 2026; OpenAI Jan 2026 (230M weekly).'),
+('Rules','DPDP Rules 13 Nov 2025 (core duties 13 May 2027); SAHI and BODH Feb 2026; CDSCO draft AI-software rules Oct 2025. Counsel to confirm.'),
+('Money, competitors','Inc42, Venture Intelligence, Digital Health News (funding; methods differ); YourStory Nov 2025 (Eka Care).'),
+('Rohini figures','Repo docs: finance.md, credits.md, recommendation.md, PROGRESS.md. Cost figures are ESTIMATES; scenarios are illustrative.')]
+for i,(a_,b_) in enumerate(src):
+    col=i%2; row=i//2; x=0.6+col*6.15; y=1.9+row*0.85
+    text(s,x,y,5.9,0.3,a_,11.5,True,TEAL); text(s,x,y+0.28,5.9,0.6,b_,9.5,color=INK,ls=1.0)
 prs.save('../startup/Rohini-AI_Startup-Pitch-Deck.pptx'); print('saved',n[0])

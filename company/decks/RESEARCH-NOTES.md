@@ -1,6 +1,6 @@
 # Rohini AI decks: research notes (26 Nov 2026)
 
-Two decks: `startup/Rohini-AI_Startup-Pitch-Deck.pptx` (21 slides) and `business/Rohini-AI_Business-Model-Deck.pptx` (16 slides). PDFs sit beside them. Speaker notes are in every slide. Rebuild with `python3 _build/startup.py` and `python3 _build/business.py` (python-pptx).
+Two decks: `startup/Rohini-AI_Startup-Pitch-Deck.pptx` (24 slides) and `business/Rohini-AI_Business-Model-Deck.pptx` (18 slides). PDFs sit beside them. Speaker notes are in every slide. Rebuild with `python3 _build/startup.py` and `python3 _build/business.py` (python-pptx).
 
 ## What top decks and investors reward (and how we used it)
 | Lens | Lesson | Where used |
@@ -39,3 +39,18 @@ These are our design lenses, not quotes from any person.
 * Ask of Rs 2 Cr, fund split, 3-year scenario, kill criteria are PROPOSALS for the founder to confirm.
 * Founder bio, contact details are placeholders. No traction, testimonials or accuracy figures were invented.
 * Hindi used sparingly as design: PARCHI (problem mnemonic and stamp), BHAROSA (trust stamp), plus the brand name Rohini.
+
+## Round 2: national (all-India) data added, 27 Nov 2026
+* NSS 80th round (Jan-Dec 2025, released Apr 2026): average out-of-pocket per hospitalisation Rs 34,064; private Rs 50,508 vs public Rs 6,631; medians Rs 24,000 vs Rs 1,100. Govt-empanelled private hospitals count as private.
+* Doctors: 13.86 lakh allopathic, 1:1,263 (Parliament 2025). Rural CHC specialists: 4,413 of 21,964 needed (79.9% shortfall; Health Dynamics of India 2022-23).
+* PM-JAY: 48.5 crore cards (21 Sep 2026); 13.25 crore admissions worth Rs 2.03 lakh crore (31 Aug 2026).
+* Union Budget 2026-27: Health Ministry Rs 1,06,530.42 crore (about +10%). Some outlets print 1,05,530; most sources agree on 1,06,530.
+* NCD screening (Parliament, Aug 2025): over 5 crore hypertension and 3 crore diabetes diagnosed. These are screening counts, not prevalence (ICMR-INDIAB 2023 estimated about 10 crore diabetes, 31 crore hypertension).
+* Clinician AI use (Elsevier): 12% (2024), 41% (2025), 42% (2026; some outlets say 48%). Only about 16% use it for clinical decisions.
+* IAMAI-Kantar: 958M internet users 2025 (57% rural); 98% of 2024 users (870M of 886M) use Indic languages.
+* WhatsApp India users: estimates 535-550M; no official figure, so not used.
+* Policy: SAHI and BODH launched 17 Feb 2026; CDSCO draft software-as-medical-device rules Oct 2025 (final status unchecked). NMC AI guidance not found.
+* Funding: Indian AI startups about $1.1B in Jan-Sep 2026 (Inc42); India tech funding $10.3B Jan-Sep 2026, deals down 38% (Tracxn); healthtech H1 2026 about $310M (Digital Health News).
+* Diagnostics market 2025: USD 10.95B (IMARC), 12.4B (Ken), 18.55B (MarkNtel); about 12% yearly growth (CARE Ratings).
+* Consult/wait time: no nationally representative survey exists. Used three sites: Kolkata 2024 (wait 98.6, consult 6.5), North India govt teaching hospital (wait 242.8, consult 12.8), two medicine-OPD studies (6.2 and 7.0 min).
+* Founder facts come from the founder's résumé (12 Sep 2026), self-reported. Company contact as given by the founder.

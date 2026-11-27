@@ -50,7 +50,10 @@ def line(s,x1,y1,x2,y2,color=MINT,lw=1.5,dash=False,alpha=None):
         ln=c.line._get_or_add_ln(); d=etree.SubElement(ln,qn('a:prstDash')); d.set('val','dash')
     return c
 
-def text(s,x,y,w,h,t,size=14,bold=False,color=INK,align='l',anchor='t',font=FONT,italic=False,ls=None,spacing=None,wrap=True):
+def _bump(z):
+    return z+2.5 if z<=10.5 else (z+1.5 if z<=12.5 else (z+0.5 if z<=14 else z))
+
+def text(s,x,y,w,h,t,size=14,bold=False,color=INK,align='l',anchor='t',font=FONT,italic=False,ls=None,spacing=None,wrap=True,bump=True):
     """t can be str, or list of paragraphs; each paragraph str or list of runs (text,{opts})."""
     tb=s.shapes.add_textbox(Inches(x),Inches(y),Inches(w),Inches(h)); tf=tb.text_frame; tf.word_wrap=wrap
     tf.margin_left=tf.margin_right=tf.margin_top=tf.margin_bottom=0
@@ -64,7 +67,7 @@ def text(s,x,y,w,h,t,size=14,bold=False,color=INK,align='l',anchor='t',font=FONT
         runs=p if isinstance(p,list) else [(p,{})]
         for rt,o in runs:
             r=para.add_run(); r.text=rt; f=r.font
-            f.name=o.get('font',font); f.size=Pt(o.get('size',size)); f.bold=o.get('bold',bold); f.italic=o.get('italic',italic)
+            f.name=o.get('font',font); f.size=Pt(_bump(o.get('size',size)) if bump else o.get('size',size)); f.bold=o.get('bold',bold); f.italic=o.get('italic',italic)
             f.color.rgb=C(o.get('color',color))
     return tb
 
@@ -95,9 +98,9 @@ STAR=[(10.2,0.7),(11.0,1.25),(11.9,0.95),(12.6,1.7),(11.8,2.5),(12.7,3.3),(11.5,
 def chrome(s,page,total,dark=False,src=None):
     col=MUTE_D if dark else MUTE
     mark(s,0.5,7.0,0.3,dark=dark)
-    text(s,0.9,7.07,3,0.25,'Rohini AI  ·  Help your doctor help you',9,color=col)
-    text(s,W-1.5,7.07,1.0,0.25,f'{page:02d} / {total:02d}',9,color=col,align='r')
-    if src: text(s,3.9,7.07,W-5.6,0.3,src,8,color=col,align='r',italic=True)
+    text(s,0.9,7.07,3,0.25,'Rohini AI  ·  Help your doctor help you',9,color=col,bump=False)
+    text(s,W-1.5,7.07,1.0,0.25,f'{page:02d} / {total:02d}',9,color=col,align='r',bump=False)
+    if src: text(s,3.9,7.02,W-5.6,0.4,src,8,color=col,align='r',italic=True,bump=False)
 
 def title(s,kicker,head,dark=False,w=9.2,size=30):
     text(s,0.6,0.45,w,0.3,kicker.upper(),11,True,AMBER if not dark else GOLD)
@@ -154,9 +157,9 @@ def bullets(s,x,y,w,items,size=13,color=INK,gap=7,dot=AMBER,h=None):
     cur=y
     for it in items:
         oval(s,x,cur+0.07,0.11,fill=dot)
-        lines=max(1,math.ceil(len(it if isinstance(it,str) else ''.join(r[0] for r in it))*size*0.0072/ (w-0.3)))
+        zz=_bump(size); lines=max(1,math.ceil(len(it if isinstance(it,str) else ''.join(r[0] for r in it))*zz*0.0072/ (w-0.3)))
         text(s,x+0.25,cur,w-0.25,0.3*lines,it if isinstance(it,list) else [it],size,color=color,ls=1.0)
-        cur+=0.26*lines*size/13+gap/72*1.0+0.1
+        cur+=0.26*lines*zz/13+gap/72*1.0+0.1
     return cur
 
 def stamp(s,x,y,w,t,sub=None,color=AMBER,rot=-6):

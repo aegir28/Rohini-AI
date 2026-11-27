@@ -1,6 +1,6 @@
 from lib import *
 import math
-prs=new_deck(); T=16; n=[0]
+prs=new_deck(); T=18; n=[0]
 def S(bg=PAPER,dark=False,src=None):
     n[0]+=1; s=blank(prs,bg); chrome(s,n[0],T,dark,src); return s
 def arrow(s,x1,y1,x2,y2,color=MINT,lw=2):
@@ -11,8 +11,9 @@ n[0]+=1; s=blank(prs,DEEP)
 constellation(s,[(7.9,1.0),(9.2,1.8),(10.5,1.2),(11.7,2.2),(10.6,3.3),(12.2,4.2),(9.3,4.4),(8.4,3.2)],edges=[(0,1),(1,2),(2,3),(3,4),(4,5),(4,6),(6,7),(7,1)],r=0.08)
 logo(s,0.7,1.3,6.3,True)
 text(s,0.75,3.2,6.8,1.6,'The Business Model',34,True,WHITE); text(s,0.75,3.95,6.8,1.2,'How a patient-side preparation product becomes a durable, honest, profitable company.',16,color=MUTE_D,ls=1.05)
-pill(s,0.75,5.5,3.1,0.4,'BUSINESS MODEL DECK  ·  NOV 2026',AMBER,INK,10)
-text(s,0.75,6.55,11.5,0.5,'Figures are estimates from our finance model unless marked as sourced. No revenue, users or accuracy have been measured yet.',10,color=MUTE_D)
+pill(s,0.75,5.45,4.3,0.4,'BUSINESS MODEL DECK  ·  NOV 2026',AMBER,INK,10)
+text(s,0.75,6.15,11.5,0.4,'Akshat Gupta, Founder & CEO  ·  ai.rohinicorp@gmail.com  ·  +91 62666 13244  ·  linkedin.com/company/therohiniai',11,color=GOLD)
+text(s,0.75,6.6,11.5,0.5,'Figures are estimates from our finance model unless marked as sourced. No revenue, users or accuracy have been measured yet.',10,color=MUTE_D)
 notes(s,"Audience: partners, advisors and investors who want the machinery, not the story. Everything priced here is traceable to company/finance.md, docs/credits.md and the 24 Nov recommendation memo.")
 
 # 2 CANVAS
@@ -48,6 +49,19 @@ for i,(k,h,j,p,tag,c) in enumerate(segs):
     text(s,x+0.25,3.2,2.5,0.8,h,15,True,WHITE,ls=1.0); text(s,x+0.25,4.05,2.5,1.2,j,11,italic=True,color=MUTE_D,ls=1.05)
     rect(s,x+0.25,5.4,2.45,0.02,c); text(s,x+0.25,5.55,2.5,0.7,p,11.5,True,c,ls=1.0)
 notes(s,"Insurers/TPAs, employer benefits and pharma programmes are deliberately NOT here: long sales cycles, thin per-head revenue, and ethics/legal exposure. Say 'not now' out loud; it shows focus.")
+
+# 3b DEMAND CHECK
+s=S(PAPER,False,'Sources: PIB Sep 2026; Parliament Aug 2025; BCG via The Week Apr 2026; IAMAI-Kantar; NMC 2025; Elsevier 2025/26; Ministry of Tourism 2026; IMARC, Ken Research, MarkNtel, CARE Ratings')
+title(s,'Demand check, all-India','Is there enough demand behind each door? National numbers say yes.',False,w=11.5,size=26)
+cols=[('P','PATIENT DOOR',MINT,[('958M','internet users (57% rural); 98% use Indic languages'),('5 cr + 3 cr','adults diagnosed with high BP and diabetes in govt screening'),('85%','of consumers already use AI for health (BCG, 2026)')]),
+('C','CLINIC DOOR',AMBER,[('13.86 lakh','registered allopathic doctors; 1 per 1,263 people'),('41–42%','of Indian clinicians use AI at work (Elsevier 2025/26)'),('79.9%','specialist shortfall in rural CHCs: scarcity of doctor time')]),
+('N','NETWORK DOOR',TEAL,[('48.5 crore','Ayushman cards; 13.25 crore admissions in 38,000+ hospitals'),('5.07 lakh','foreigners who came for treatment in 2025'),('$11–19B','diagnostics market in 2025 (estimates vary by publisher); about 12% yearly growth (CARE)')])]
+for i,(L,h,c,its) in enumerate(cols):
+    x=0.6+i*4.15; card(s,x,2.0,3.95,4.7); rect(s,x,2.0,3.95,0.7,c,rad=0.12)
+    text(s,x+0.25,2.0,3.5,0.7,f'{L}  ·  {h}',14,True,INK if c!=TEAL else WHITE,anchor='m')
+    for k,(num,lab) in enumerate(its):
+        y=2.9+k*1.25; text(s,x+0.25,y,3.5,0.5,num,24,True,TEAL if c!=TEAL else INK); text(s,x+0.25,y+0.5,3.5,0.7,lab,11,color=INK,ls=1.0)
+notes(s,"Demand evidence per door. Patient: 958M users (IAMAI-Kantar 2025); govt NCD screening diagnosed over 5 crore hypertension and 3 crore diabetes (Parliament Aug 2025); 85% of Indian consumers use AI for health (BCG 2026). Clinic: 13.86 lakh doctors; Elsevier says 41% of Indian clinicians used AI in 2025, 42% in 2026; rural CHC specialists 4,413 of 21,964 needed. Network: 48.5 crore Ayushman cards, 13.25 crore admissions; 507,244 medical-purpose foreign arrivals in 2025; diagnostics estimates USD 11B (IMARC), 12.4B (Ken), 18.55B (MarkNtel), about 12% growth (CARE Ratings). These are demand signals, not our revenue.")
 
 # 4 REVENUE STREAMS
 s=S(PAPER,False,'Patient plans: docs/credits.md (GST included, one-time, rupees only). Clinic price is a placeholder pending founder decision.')
@@ -131,10 +145,10 @@ for i,(a,b,w_) in enumerate(fun):
     y=2.1+i*1.05; x=0.6+(5.8-w_)/2
     rect(s,x,y,w_,0.9,[TEAL,MINT,AMBER,GOLD][i],rad=0.12); text(s,x,y+0.08,w_,0.4,a,13,True,INK if i else WHITE,align='c'); text(s,x,y+0.46,w_,0.4,b,10,color=INK if i else WHITE,align='c')
 text(s,0.6,6.35,6.2,0.5,'Marginal patient CAC through a clinic ≈ the clinic’s QR cost, not an ad auction (to be measured).',10.5,italic=True,color=MUTE)
-card(s,7.0,2.05,5.75,2.15); text(s,7.25,2.15,5.3,0.3,'WHAT WE USE',10,True,TEAL)
-bullets(s,7.25,2.55,5.3,['Clinic QR and share link','Hindi + English educational content','Doctor-to-doctor word of mouth after the time-saved proof','Founder-led clinic onboarding in Indore'],11,INK,dot=MINT,gap=4)
-card(s,7.0,4.35,5.75,2.3,'FBE9EA','E7B9BF',shadow=False); text(s,7.25,4.45,5.3,0.3,'WHAT WE REFUSE',10,True,RED)
-bullets(s,7.25,4.85,5.3,['Paid doctor ranking or “first in nearby care”','Selling patient leads to clinics or labs','Doctor names, testimonials or endorsements in marketing','“AI doctor” positioning'],11,INK,dot=RED,gap=4)
+card(s,7.0,1.95,5.75,2.55); text(s,7.25,2.05,5.3,0.3,'WHAT WE USE',10,True,TEAL)
+bullets(s,7.25,2.45,5.3,['Clinic QR and share link','Hindi + English educational content','Doctor-to-doctor word of mouth after the time-saved proof','Founder-led clinic onboarding in Indore'],11,INK,dot=MINT,gap=4)
+card(s,7.0,4.65,5.75,2.2,'FBE9EA','E7B9BF',shadow=False); text(s,7.25,4.75,5.3,0.3,'WHAT WE REFUSE',10,True,RED)
+bullets(s,7.25,5.15,5.3,['Paid doctor ranking or “first in nearby care”','Selling patient leads to clinics or labs','Doctor names, testimonials or endorsements in marketing','“AI doctor” positioning'],11,INK,dot=RED,gap=4)
 notes(s,"Aman Gupta lens: distribution and brand trust. The clinic QR is a zero-cost, high-intent channel. The refuse list protects the brand AND avoids NMC and consumer-law exposure.")
 
 # 11 COST STRUCTURE
@@ -189,9 +203,11 @@ text(s,3.6,1.62,4,0.3,'MEASURE',9,True,MUTE_D); text(s,8.5,1.62,4,0.3,'KILL / CH
 notes(s,"Elon first-principles: list the assumptions, then try to break them cheaply and fast. Every bet maps to a test in the 18-month plan. The right column is what keeps the company honest.")
 
 # 15 INTEGRITY & REGULATION
-s=S(DEEP,True,'Sources: DPDP Rules notified 13 Nov 2025 (YourStory, Legal500); Rohini safety rules. Counsel must confirm every regulatory point; this is not legal advice.')
+s=S(DEEP,True,'Sources: DPDP Rules 13 Nov 2025; SAHI/BODH launch Feb 2026 (PIB); CDSCO draft AI-software rules Oct 2025. Counsel must confirm; not legal advice.')
 title(s,'Trust is the business','Compliance is the moat, and the calendar is already running.',True,w=10.5,size=27)
+text(s,0.6,1.75,12,0.35,'Also new: SAHI and BODH (Feb 2026) to guide and validate health AI; CDSCO draft rules for AI software (Oct 2025). Stay on the “preparation” side.',11,color=GOLD)
 tl=[('13 Nov 2025','DPDP Rules notified',MINT),('13 Nov 2026','Consent-manager rules start',AMBER),('13 May 2027','Core duties apply: notice, consent, security, breach',MINT)]
+safe=True
 line(s,1.2,3.0,12.2,3.0,MUTE_D,2)
 for i,(d,t,c) in enumerate(tl):
     x=1.8+i*4.85; oval(s,x-0.18,2.82,0.36,fill=c); text(s,x-1.2,2.2,2.4,0.4,d,13,True,c,align='c'); text(s,x-1.4,3.3,2.8,0.7,t,10.5,color=WHITE,align='c',ls=1.0)
@@ -199,18 +215,38 @@ for i,(h,b,c) in enumerate([('We will not',['sell or share patient data','take r
     x=0.6+i*6.2; rect(s,x,4.25,5.95,2.4,INK2,c,1.5,rad=0.14); text(s,x+0.3,4.35,5.3,0.3,h.upper(),11,True,c); bullets(s,x+0.3,4.8,5.4,b,11,WHITE,dot=c,gap=3)
 notes(s,"Health data is SPDI until DPDP duties start (around May 2027). Our rule: design to the stricter future standard now. Open gates: AI-provider zero-data-retention evidence, counsel brief, Play health declaration.")
 
-# 16 SOURCES
+# 17 GLOSSARY
+s=S(PAPER)
+title(s,'Plain-English glossary','Every hard word in this deck, in one line.',False,w=9,size=28)
+terms=[('Unit economics','Does one sale make or lose money? Price minus the cost of serving it.'),
+('Contribution','Money left after variable costs, fixed costs and AI cost. Before tax.'),
+('Seat','One clinic’s monthly subscription, like a phone plan.'),
+('Fair use','A sensible monthly limit of briefs included in a seat.'),
+('Routed plan','Ask only the few relevant AI specialists, not all 51. Cheaper.'),
+('Net received','Money we keep after GST, store fee and refunds.'),
+('Run-rate (ARR)','Today’s monthly revenue, multiplied to a yearly figure.'),
+('CAC','Customer acquisition cost: what it costs to win one customer.'),
+('Flywheel','A loop where each turn makes the next turn easier.'),
+('Kill criteria','The number that tells us to stop or change a plan.'),
+('ABDM / ABHA','India’s digital health system and the health ID that links records.'),
+('DPDP Act','India’s privacy law: you must ask clearly before using someone’s data.')]
+for i,(a_,b_) in enumerate(terms):
+    x=0.6+(i%3)*4.1; y=1.95+(i//3)*1.2
+    card(s,x,y,3.9,1.05); text(s,x+0.2,y+0.1,3.5,0.3,a_,12.5,True,TEAL); text(s,x+0.2,y+0.42,3.5,0.65,b_,10.5,color=INK,ls=1.0)
+
+# 18 SOURCES
 s=S(PAPER)
 title(s,'Appendix','Sources and status of every number.',False,w=9,size=28)
 src=[('Rohini pricing','docs/credits.md: Free, ₹99, ₹499, ₹1,399; GST included; Razorpay / Play Billing.'),
-('Unit economics','company/finance.md (23 Nov 2026): measured offline token pattern; output tokens, conversion, fees ASSUMED; model prices from aggregators, unverified.'),
-('Clinic pricing','company/strategy/recommendation.md: seat + patient credits; ₹1,999 is a placeholder, test range ₹999–1,999.'),
-('Competitors & moat','company/strategy/borrow-and-differentiate.md; YourStory Nov 2025 (Eka Care).'),
-('Market & behaviour','NHA 2021-22 (Sep 2024); NMC via Parliament 2025; IAMAI-Kantar 2025; ABDM/PIB 2026; OpenAI Jan 2026; BCG via The Week Apr 2026.'),
-('Funding climate','Healthtech funding ≈$447M in 2025 vs ≈$707M in 2024 (Venture Intelligence); Inc42 ≈$700M; methods differ.'),
-('Regulatory','DPDP Rules 13 Nov 2025; NMC / CDSCO points reported, counsel to confirm.'),
-('Scenario numbers','Computed in this deck from the stated assumptions; illustrative, not forecasts.')]
-for i,(a,b) in enumerate(src):
-    col=i%2; row=i//2; x=0.6+col*6.15; y=1.95+row*1.15
-    text(s,x,y,5.9,0.3,a,11,True,TEAL); text(s,x,y+0.3,5.9,0.8,b,9.5,color=INK,ls=1.0)
+('Unit economics','company/finance.md (23 Nov 2026): output tokens, conversion, fees ASSUMED; model prices unverified.'),
+('Clinic pricing','company/strategy/recommendation.md: seat + patient credits; ₹1,999 is a placeholder.'),
+('Competitors, moat','company/strategy/borrow-and-differentiate.md; YourStory Nov 2025 (Eka Care).'),
+('National health data','NSS 80th round (Apr 2026); NHA 2021-22; NMC via Parliament 2025; Health Dynamics of India 2022-23; PIB Sep 2026; Budget 2026-27.'),
+('Digital and AI','ABDM Jul 2026; IAMAI-Kantar; Elsevier 2025/26; BCG via The Week Apr 2026; OpenAI Jan 2026; Parliament Aug 2025 (NCD screening).'),
+('Market and money','IMARC, Ken Research, MarkNtel, CARE Ratings (diagnostics); Ministry of Tourism 2026; Inc42, Venture Intelligence (funding).'),
+('Rules','DPDP Rules 13 Nov 2025; SAHI/BODH Feb 2026; CDSCO draft AI-software rules Oct 2025. Counsel to confirm.'),
+('Scenario numbers','Computed in this deck from stated assumptions; illustrative, not forecasts.')]
+for i,(a_,b_) in enumerate(src):
+    col=i%2; row=i//2; x=0.6+col*6.15; y=1.95+row*0.95
+    text(s,x,y,5.9,0.3,a_,11.5,True,TEAL); text(s,x,y+0.3,5.9,0.65,b_,10,color=INK,ls=1.0)
 prs.save('../business/Rohini-AI_Business-Model-Deck.pptx'); print('saved',n[0])
