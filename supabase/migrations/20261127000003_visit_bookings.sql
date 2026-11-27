@@ -444,7 +444,10 @@ language sql stable security definer set search_path = '' as $$
          l.created_at, l.expires_at, l.revoked_at, l.revoked_at is null and l.expires_at > now(), l.view_count, l.last_viewed_at
     from public.case_share_links l
     join public.partners p on p.id = l.partner_id
-    left join public.appointment_requests b on b.link_id = l.id
+    left join lateral (
+      select x.id, x.status, x.expires_at from public.appointment_requests x
+       where x.link_id = l.id order by x.created_at desc limit 1
+    ) b on true
    where l.owner_user_id = auth.uid() and l.partner_id is not null
    order by l.created_at desc
    limit 100
@@ -459,6 +462,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   l public.case_share_links%rowtype;
   b public.appointment_requests%rowtype;
+  v_first uuid;
 begin
   select * into l from public.case_share_links x
    where x.id = p_link_id and x.owner_user_id = auth.uid() and x.partner_id is not null and x.revoked_at is null
@@ -468,9 +472,11 @@ begin
     return;
   end if;
   update public.case_share_links set revoked_at = now() where id = l.id;
-  select * into b from public.appointment_requests x
-   where x.link_id = l.id and x.status in ('requested', 'confirmed', 'proposed_other_time') for update;
-  if found then
+  for b in
+    select * from public.appointment_requests x
+     where x.link_id = l.id and x.status in ('requested', 'confirmed', 'proposed_other_time') for update
+  loop
+    v_first := coalesce(v_first, b.id);
     if b.slot_start is not null then
       update public.appointment_requests set status = 'cancelled_by_patient', decided_at = now() where id = b.id;
       perform public.visit_notice_members(b.partner_id, null, 'cancelled_by_patient', 'Appointment cancelled',
@@ -479,11 +485,11 @@ begin
       update public.appointment_requests set status = 'cancelled', decided_at = now() where id = b.id;
     end if;
     perform public.visit_audit_add(auth.uid(), l.partner_id, 'share_revoked_booking_cancelled', 'booking', b.id);
-    return query select true, b.id, l.partner_id;
-  else
+  end loop;
+  if v_first is null then
     perform public.visit_audit_add(auth.uid(), l.partner_id, 'share_revoked', 'share', l.id);
-    return query select true, null::uuid, l.partner_id;
   end if;
+  return query select true, v_first, l.partner_id;
 end $$;
 
 -- ── blocks ────────────────────────────────────────────────────────────────────────────────────
