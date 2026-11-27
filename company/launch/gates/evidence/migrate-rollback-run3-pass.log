@@ -1,0 +1,73 @@
+[16:43:53] DROP+CREATE rehearsal_migr on the throwaway server
+[16:43:53] STEP 1: stub + migrations + seed
+[16:43:57] applied 61 migrations
+[16:43:57] seed applied
+[16:43:57] fingerprint after full apply:
+    tables=57
+    columns=570
+    functions=132
+    policies=56
+    rls_tables=57
+    indexes=183
+    constraints=424
+[16:43:57] STEP 2: rollbacks in reverse order (newest first)
+  rolled back  20261126000002_confirmed_case_file.down.sql
+  rolled back  20261126000001_partner_code_limits.down.sql
+  rolled back  20261125000002_clinic_billing.down.sql
+  rolled back  20261125000001_reminder_channel.down.sql
+  rolled back  20261124000001_reference_sync_guard.down.sql
+  rolled back  20261123000001_clinic_schedule.down.sql
+  rolled back  20261122000001_clinic_appointments.down.sql
+  rolled back  20261121000001_clinic_safety.down.sql
+  rolled back  20261120000001_clinic_workspace.down.sql
+  rolled back  20261119000001_partner_subscriptions.down.sql
+  rolled back  20261118000001_partner_discovery.down.sql
+  rolled back  20261117000001_partner_codes.down.sql
+  rolled back  20261112000001_case_share_links.down.sql
+  rolled back  20261111000001_stale_upload_sweep.down.sql
+  rolled back  20261110000001_push_devices.down.sql
+  rolled back  20261109000001_case_for_someone_else.down.sql
+  rolled back  20261106000001_google_play_billing.down.sql
+  rolled back  20261105000001_credit_pack_final_prices.down.sql
+  rolled back  20261104000001_credit_pack_currencies.down.sql
+  rolled back  20261103000001_razorpay_credit_packs_and_refunds.down.sql
+  rolled back  20261102000001_account_deletion.down.sql
+  rolled back  20261101000002_admin_run_health.down.sql
+  rolled back  20261101000001_admin_run_costs.down.sql
+  rolled back  20261030000001_credits.down.sql
+  rolled back  20261029000001_case_chat_messages.down.sql
+  rolled back  20261028000001_family_people.down.sql
+  rolled back  20261027000001_evidence_review_and_snapshot.down.sql
+  rolled back  20261026000001_patient_profile.down.sql
+  rolled back  20261025000001_specific_photo_notes.down.sql
+  rolled back  20261024000001_specialist_pack_reviews.down.sql
+  rolled back  20261023000001_accuracy_and_clinical_review.down.sql
+  rolled back  20261022000001_case_title_source.down.sql
+  rolled back  20261021000001_report_downloads.down.sql
+  rolled back  20261020000001_reanalysis_and_error_reports.down.sql
+  rolled back  20261019000002_admin_run_diagnostics.down.sql
+  rolled back  20261019000001_case_report_language.down.sql
+  rolled back  20261018000001_eval_runs.down.sql
+[16:43:59] rollbacks ok=37 failed=0
+[16:43:59] fingerprint after rollbacks:
+    tables=20
+    columns=226
+    functions=8
+    policies=45
+    rls_tables=20
+    indexes=87
+    constraints=142
+[16:43:59] STEP 2b: compare with a reference database built only from the migrations that have NO rollback file
+[16:44:01] RESULT: schema after full rollback equals the reference (rollbacks are complete)
+[16:44:01] STEP 3: re-apply the migrations that have a rollback file, in order
+[16:44:03] re-applied 37
+[16:44:03] fingerprint after re-apply:
+    tables=57
+    columns=570
+    functions=132
+    policies=56
+    rls_tables=57
+    indexes=183
+    constraints=424
+[16:44:03] RESULT: fingerprint after re-apply equals the original
+[16:44:03] REHEARSAL PASSED
