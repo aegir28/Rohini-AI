@@ -12,6 +12,7 @@ import { LoadingState } from "@/components/medical/states";
 import { DoctorLinkPanel } from "@/components/report/doctor-link-panel";
 import { DoctorReviewLine } from "@/components/report/doctor-review-line";
 import { ReportErrorButton } from "@/components/report/report-error-button";
+import { WrongReportButton } from "@/components/privacy/wrong-report-button";
 import { ResultSummary } from "@/components/report/result-summary";
 import { QuestionsPanel } from "@/components/case/questions-panel";
 import { SecondOpinionBrief } from "@/components/medical/second-opinion-brief";
@@ -62,6 +63,7 @@ export default function ReportPage() {
     return (
       <div className="space-y-10">
         <ResultSummary report={r} caseId={caseId} caseReport={dashboard} />
+        <div className="no-print"><WrongReportButton caseId={caseId} /></div>
 
         <details className="no-print group/more rounded-2xl border bg-card" data-testid="more-details">
           <summary className="cursor-pointer list-none px-5 py-4 font-heading text-xl text-ink">{t("rs.moreDetails")}</summary>

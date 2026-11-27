@@ -6,6 +6,7 @@ const links = () => [
   { href: "/admin/errors", label: t("admin.errors") },
   { href: "/admin/accuracy", label: t("admin.accuracy") },
   { href: "/admin/clinical-review", label: t("admin.clinicalReview") },
+  { href: "/admin/support", label: "Privacy requests" },
 ];
 
 /** The administrator's pages, one line (administrators only: each page checks this itself). */

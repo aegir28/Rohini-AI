@@ -27,6 +27,7 @@ import type { NearbyPartner } from "@/domain/partners";
 import type { AdminApplication, AdminPartner } from "@/domain/admin-partners";
 import type { Appointment, ClinicAppointment, ClinicApplication, OpenDay, ScheduleRow } from "@/domain/appointments";
 import { ApiError } from "@/lib/api/http/client";
+import { summariseExport, type SupportTicket } from "@/lib/api/http/data-rights";
 import type { InboxItem } from "@/domain/clinic";
 import sampleCaseReport from "./scenarios/case-report-acc001.json";
 
@@ -368,6 +369,8 @@ function secondOpinionState(c: CaseSummary): SecondOpinionState {
   return { status: ready ? "ready" : "processing", documentName: so.documentName };
 }
 
+const mockTickets: SupportTicket[] = [];
+
 export const mockApi: AdvisorApi = {
   async listCases() {
     await delay();
@@ -571,6 +574,52 @@ export const mockApi: AdvisorApi = {
 
   async deleteAccount() {
     await delay();
+    return {
+      deletedAt: new Date().toISOString(),
+      removed: { people: 1, cases: allCases().length, documents: 0, reports: 0, chat_messages: 0, share_links: 0, appointments: 0, notice_devices: 0, tickets: mockTickets.length, credit_orders: 0 },
+      filesRemoved: 0,
+      alsoRemoved: ["profile", "sign-in account", "credit balance history", "notices on this phone"],
+      retained: [
+        { item: "paid_orders", reason: "A money record of paid credit purchases without your name." },
+        { item: "audit_log", reason: "Earlier activity entries with codes only." },
+        { item: "backups", reason: "Database backups age out on the provider's schedule." },
+      ],
+    };
+  },
+
+  async exportMyData() {
+    await delay();
+    const text = JSON.stringify({ format: "rohini-ai-export-v1", note: "sample data", cases: allCases().map((c) => ({ id: c.id, title: c.title })), support_tickets: mockTickets }, null, 2);
+    return summariseExport(text);
+  },
+
+  async withdrawAllConsents() {
+    await delay();
+    return { shareLinksRevoked: 0, noticeDevicesRemoved: 0, remindersStopped: 0, appConsentCleared: true };
+  },
+
+  async createSupportTicket(input) {
+    await delay();
+    const now = new Date().toISOString();
+    const id = `tk_${mockTickets.length + 1}`;
+    mockTickets.unshift({ id, kind: input.kind, caseId: input.caseId ?? null, message: input.message, status: "open", resolution: null, createdAt: now, updatedAt: now });
+    return id;
+  },
+
+  async listMySupportTickets() {
+    await delay();
+    return [...mockTickets];
+  },
+
+  async listAdminSupportTickets() {
+    await delay();
+    return mockTickets.map((tk) => ({ ...tk, ownerUserId: "sample-owner" }));
+  },
+
+  async updateAdminSupportTicket(id, input) {
+    await delay();
+    const found = mockTickets.find((tk) => tk.id === id);
+    if (found) Object.assign(found, { status: input.status, resolution: input.resolution ?? found.resolution, updatedAt: new Date().toISOString() });
   },
 
   async registerPushDevice() {

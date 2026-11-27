@@ -10,6 +10,9 @@ import { HistoryBack } from "@/components/layout/history-back";
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/features/auth/auth-context";
 import { api } from "@/lib/api";
+import { DeletionReceiptView } from "@/components/privacy/deletion-receipt";
+import { useUiLang } from "@/features/family/language";
+import type { DeletionReceipt } from "@/lib/api/http/data-rights";
 import { t } from "@/i18n";
 
 const WORD = "DELETE";
@@ -21,21 +24,42 @@ export default function DeleteAccountPage() {
   const [word, setWord] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [receipt, setReceipt] = useState<DeletionReceipt | null>(null);
+  const lang = useUiLang();
 
   const confirm = async () => {
     setBusy(true);
     setFailed(false);
+    let issued: DeletionReceipt | null = null;
     try {
-      await api.deleteAccount();
+      issued = await api.deleteAccount();
     } catch {
       setBusy(false);
       setFailed(true);
       return;
     }
     clearHealthDataOnDevice(); // before sign-out too: nothing may stay if sign-out fails halfway
+    if (issued) {
+      // Show what was removed and what is kept before the person leaves; signing out waits for "Done".
+      setReceipt(issued);
+      return;
+    }
     signOut();
     router.replace("/");
   };
+
+  if (receipt) {
+    return (
+      <DeletionReceiptView
+        receipt={receipt}
+        lang={lang}
+        onDone={() => {
+          signOut();
+          router.replace("/");
+        }}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto max-w-lg space-y-8">
