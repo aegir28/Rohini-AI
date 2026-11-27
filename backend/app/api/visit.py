@@ -115,6 +115,7 @@ async def _need(user: CurrentUser, visit: VisitService, partner_id: uuid.UUID, *
 @router.get(
     "/visit/slots",
     response_model=SlotList,
+    response_model_exclude_none=True,
     operation_id="getVisitSlots",
     summary="Bookable clock slots of a clinic, by its code, for the next days (India time; never says how "
     "many are taken)",
@@ -135,6 +136,7 @@ async def slots(
     "/visit/bookings",
     status_code=status.HTTP_201_CREATED,
     response_model=BookingCreated,
+    response_model_exclude_none=True,
     operation_id="createVisitBooking",
     summary="Ask a clinic for one specific slot (a request: the clinic decides). Consent v2, shares and "
     "details travel with it",
@@ -226,6 +228,7 @@ def _mine(r: dict[str, Any]) -> BookingItem:
 @router.get(
     "/visit/bookings",
     response_model=BookingList,
+    response_model_exclude_none=True,
     operation_id="getMyVisitBookings",
     summary="This account's own bookings (new-style), newest first",
     responses=_AUTH | _NOT_FOUND,
@@ -293,6 +296,7 @@ def _share(r: dict[str, Any]) -> ShareItem:
 @router.get(
     "/visit/shares",
     response_model=ShareList,
+    response_model_exclude_none=True,
     operation_id="getMyClinicShares",
     summary="Every case this account sent to a clinic, with its expiry and whether the clinic opened it",
     responses=_AUTH | _NOT_FOUND,
@@ -304,6 +308,7 @@ async def my_shares(user: CurrentUserDep, visit: VisitServiceDep) -> ShareList:
 @router.post(
     "/visit/shares/{link_id}/revoke",
     response_model=ShareRevoked,
+    response_model_exclude_none=True,
     operation_id="revokeClinicShare",
     summary="Stop sharing a case with a clinic: the clinic loses access at once and a waiting or upcoming "
     "booking that used it is cancelled",
@@ -348,6 +353,7 @@ def _notice(r: dict[str, Any]) -> NoticeItem:
 @router.get(
     "/notices",
     response_model=NoticeList,
+    response_model_exclude_none=True,
     operation_id="getNotices",
     summary="The in-app inbox: newest first. audience=patient or clinic keeps the two inboxes apart",
     responses=_AUTH | _NOT_FOUND,
@@ -369,6 +375,7 @@ async def notices(
 @router.get(
     "/notices/unread-count",
     response_model=UnreadCount,
+    response_model_exclude_none=True,
     operation_id="getUnreadNoticeCount",
     summary="How many unread notices (for the badge)",
     responses=_AUTH | _NOT_FOUND,
@@ -384,6 +391,7 @@ async def unread_count(
 @router.post(
     "/notices/read",
     response_model=MarkedCount,
+    response_model_exclude_none=True,
     operation_id="markNoticesRead",
     summary="Mark some of your notices as read",
     responses=_AUTH | _NOT_FOUND,
@@ -395,6 +403,7 @@ async def mark_read(body: MarkRead, user: CurrentUserDep, visit: VisitServiceDep
 @router.post(
     "/notices/read-all",
     response_model=MarkedCount,
+    response_model_exclude_none=True,
     operation_id="markAllNoticesRead",
     summary="Mark all your notices (of one audience, if given) as read",
     responses=_AUTH | _NOT_FOUND,
@@ -438,6 +447,7 @@ def _clinic_item(r: dict[str, Any]) -> ClinicBookingItem:
 @router.get(
     "/clinic/{partner_id}/visit/bookings",
     response_model=ClinicBookingList,
+    response_model_exclude_none=True,
     operation_id="getClinicVisitBookings",
     summary="This clinic's bookings: waiting first, then by slot. Filter by status and by slot time "
     "(members only)",
@@ -587,6 +597,7 @@ async def block(
 @router.get(
     "/clinic/{partner_id}/visit/blocks",
     response_model=BlockList,
+    response_model_exclude_none=True,
     operation_id="getVisitBlocks",
     summary="Patients this clinic has blocked (owner or doctor)",
     responses=_AUTH | _NOT_FOUND | _ROLE,
@@ -606,6 +617,7 @@ async def blocks(partner_id: uuid.UUID, user: CurrentUserDep, visit: VisitServic
 @router.get(
     "/clinic/{partner_id}/visit/slots",
     response_model=ClinicSlotList,
+    response_model_exclude_none=True,
     operation_id="getClinicVisitSlots",
     summary="This clinic's own slots with how many are held, to pick a time to propose (members only)",
     responses=_AUTH | _NOT_FOUND,
@@ -634,6 +646,7 @@ async def clinic_slots(
 @router.get(
     "/clinic/{partner_id}/visit/settings",
     response_model=BookingSettings,
+    response_model_exclude_none=True,
     operation_id="getVisitSettings",
     summary="Slot length, capacity, horizon, least notice and answer time (members only)",
     responses=_AUTH | _NOT_FOUND,
@@ -667,6 +680,7 @@ async def put_settings(
 @router.get(
     "/clinic/{partner_id}/visit/availability",
     response_model=Availability,
+    response_model_exclude_none=True,
     operation_id="getVisitAvailability",
     summary="Weekly windows (India time) in which this clinic takes bookings (members only)",
     responses=_AUTH | _NOT_FOUND,
@@ -702,6 +716,7 @@ async def put_availability(
 @router.get(
     "/clinic/{partner_id}/visit/closures",
     response_model=Closures,
+    response_model_exclude_none=True,
     operation_id="getVisitClosures",
     summary="Closed (leave or holiday) days from today on (members only)",
     responses=_AUTH | _NOT_FOUND,
@@ -714,6 +729,7 @@ async def get_closures(partner_id: uuid.UUID, user: CurrentUserDep, visit: Visit
 @router.put(
     "/clinic/{partner_id}/visit/closures/{day}",
     response_model=ClosureSet,
+    response_model_exclude_none=True,
     operation_id="setVisitClosure",
     summary="Close or reopen one whole day. Existing bookings on it are not cancelled; the count is "
     "returned (members only)",
@@ -733,6 +749,7 @@ async def put_closure(
 @router.get(
     "/clinic-roles",
     response_model=MyRoles,
+    response_model_exclude_none=True,
     operation_id="getMyClinicRoles",
     summary="This account's role (owner, doctor or staff) at each clinic it belongs to",
     responses=_AUTH | _NOT_FOUND,
@@ -746,6 +763,7 @@ async def my_roles(user: CurrentUserDep, visit: VisitServiceDep) -> MyRoles:
 @router.get(
     "/clinic/{partner_id}/members",
     response_model=MemberList,
+    response_model_exclude_none=True,
     operation_id="getClinicMembers",
     summary="The team of this clinic (owner only)",
     responses=_AUTH | _NOT_FOUND | _ROLE,
@@ -792,6 +810,7 @@ async def remove_member(
     "/clinic/{partner_id}/invites",
     status_code=status.HTTP_201_CREATED,
     response_model=InviteCreated,
+    response_model_exclude_none=True,
     operation_id="inviteClinicMember",
     summary="Invite a person by email as owner, doctor or staff. Always pending until they accept; nothing "
     "is emailed from here (owner only)",
@@ -810,6 +829,7 @@ async def invite(
 @router.get(
     "/clinic/{partner_id}/invites",
     response_model=InviteList,
+    response_model_exclude_none=True,
     operation_id="getClinicInvites",
     summary="Pending invites of this clinic (owner only)",
     responses=_AUTH | _NOT_FOUND | _ROLE,
@@ -847,6 +867,7 @@ async def revoke_invite(
 @router.get(
     "/clinic-invites",
     response_model=MyInvites,
+    response_model_exclude_none=True,
     operation_id="getMyClinicInvites",
     summary="Invites waiting for this account (matched on its sign-in email)",
     responses=_AUTH | _NOT_FOUND,
@@ -882,6 +903,7 @@ async def respond_invite(
 @router.get(
     "/admin/visit/booking-health",
     response_model=BookingHealth,
+    response_model_exclude_none=True,
     operation_id="adminBookingHealth",
     summary="Per clinic: requests, answered within 24 hours, unanswered, cancelled, expired (counts only; "
     "administrators only)",
