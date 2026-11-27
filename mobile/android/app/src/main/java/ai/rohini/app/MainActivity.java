@@ -130,25 +130,53 @@ public class MainActivity extends BridgeActivity {
       Pattern.compile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
 
   /**
-   * Opens the case a "summary is ready" notice is about. Firebase puts the notice's data in the intent extras when the
-   * person taps it. Only a well-formed case id is handed to the page (which still checks it belongs to the signed-in
-   * account), and the extra is removed so it is used once.
+   * Opens what a tapped notice is about. Firebase puts the notice's data in the intent extras when the person taps it.
+   *
+   * <p>"Summary is ready" (kind summary_ready): only a well-formed case id is handed to the page (which still checks it
+   * belongs to the signed-in account).
+   *
+   * <p>Appointment and visit notices (kind visit_notice): the data carries target_kind and target_id only (never a name or
+   * anything about health). A booking notice opens /appointments?booking=ID and a clinic request notice opens
+   * /clinic?request=ID. This code builds the path itself from a well-formed UUID, so nothing the notice says can steer the
+   * page anywhere else; the page checks the path again against the same two shapes, and the screen behind it checks the
+   * booking belongs to the signed-in account. Needs a device test (see company/engineering/visit-flow-phone-test.md).
+   *
+   * <p>Either way the extras are removed so the tap is used once.
    */
   private void deliverPushOpen(Intent intent) {
     if (intent == null || intent.getExtras() == null) return;
-    final String caseId = intent.getStringExtra("case_id");
-    if (caseId == null || !"summary_ready".equals(intent.getStringExtra("kind")) || !CASE_ID.matcher(caseId).matches()) {
+    final String kind = intent.getStringExtra("kind");
+    final String script;
+    if ("summary_ready".equals(kind)) {
+      final String caseId = intent.getStringExtra("case_id");
+      if (caseId == null || !CASE_ID.matcher(caseId).matches()) return;
+      intent.removeExtra("case_id");
+      script =
+          "window.__rohiniOpenCaseId=" + JSONObject.quote(caseId) + ";window.dispatchEvent(new Event('rohini-open-case'));";
+    } else if ("visit_notice".equals(kind)) {
+      final String path = visitNoticePath(intent.getStringExtra("target_kind"), intent.getStringExtra("target_id"));
+      if (path == null) return;
+      intent.removeExtra("target_id");
+      intent.removeExtra("target_kind");
+      script =
+          "window.__rohiniOpenPath=" + JSONObject.quote(path) + ";window.dispatchEvent(new Event('rohini-open-path'));";
+    } else {
       return;
     }
-    intent.removeExtra("case_id");
-    final String script =
-        "window.__rohiniOpenCaseId=" + JSONObject.quote(caseId) + ";window.dispatchEvent(new Event('rohini-open-case'));";
     final WebView view = getBridge() != null ? getBridge().getWebView() : null;
     if (view == null) return;
     // The page may still be loading when the app is started by the tap, so the hand-over is repeated; the page uses it once.
     for (long delay : new long[] {0, 1500, 4000}) {
       view.postDelayed(() -> view.evaluateJavascript(script, null), delay);
     }
+  }
+
+  /** The in-app path for a visit notice, or null when the target is not a well-formed booking or request id. */
+  static String visitNoticePath(String targetKind, String targetId) {
+    if (targetKind == null || targetId == null || !CASE_ID.matcher(targetId).matches()) return null;
+    if ("booking".equals(targetKind)) return "/appointments?booking=" + targetId;
+    if ("clinic_request".equals(targetKind)) return "/clinic?request=" + targetId;
+    return null;
   }
 
   private void replyToPage(String requestId, JSONObject answer) {

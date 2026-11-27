@@ -37,7 +37,9 @@ export function RescheduleFlow({ bookingId }: { bookingId: string }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "taken" | "error" | "done">("idle");
   const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => headingRef.current?.focus(), [state === "done", Boolean(booking)]);
+  const sent = state === "done";
+  const found = Boolean(booking);
+  useEffect(() => headingRef.current?.focus(), [sent, found]);
 
   if (mine.status === "loading" && !mine.data) return <LoadingState label={tvp("common.loading", {}, lang)} rows={2} />;
   if (mine.status === "error" && !mine.data) return <ErrorState body={tvp("bk.fail", {}, lang)} onRetry={mine.reload} />;

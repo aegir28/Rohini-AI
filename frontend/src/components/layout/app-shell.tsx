@@ -30,6 +30,7 @@ import { Logo } from "./logo";
 import { t } from "@/i18n";
 import { NoticeBell } from "@/components/visit/notices";
 import { visitFlowEnabled } from "@/lib/visit-flow";
+import { safePushOpenPath } from "@/lib/push-open";
 
 // The website's "Add credits" window. The app build removes this branch, so no payment code or text is shipped in it.
 // A build with NEXT_PUBLIC_BUY_CREDITS=false does the same: it shows the information sheet and sells nothing.
@@ -96,6 +97,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     open(); // the tap may have started the app before this screen was ready
     window.addEventListener("rohini-open-case", open);
     return () => window.removeEventListener("rohini-open-case", open);
+  }, [status, router]);
+
+  // Tapping an appointment or visit notice opens that booking or request. The Android shell builds the path from a UUID;
+  // only the two known shapes are followed (lib/push-open.ts). Used once.
+  useEffect(() => {
+    if (status !== "authed") return;
+    const open = () => {
+      const w = window as unknown as { __rohiniOpenPath?: string };
+      const path = safePushOpenPath(w.__rohiniOpenPath);
+      w.__rohiniOpenPath = undefined;
+      if (path) router.push(path);
+    };
+    open(); // the tap may have started the app before this screen was ready
+    window.addEventListener("rohini-open-path", open);
+    return () => window.removeEventListener("rohini-open-path", open);
   }, [status, router]);
 
   // The test-version notice comes first, on every device until it is accepted (and again after a sign-out).
