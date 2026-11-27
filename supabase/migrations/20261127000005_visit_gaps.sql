@@ -80,7 +80,8 @@ language sql security definer set search_path = '' as $$
    where r.id = s.request_id and r.link_id = p_link
 $$;
 
--- ... and with the patient details of a booking that never became a visit (same retention rule as before).
+-- ... and when the booking ended without a visit, or the share the patient chose has run out (the daily housekeeping calls
+-- this). The patient details of a booking that never became a visit follow the same retention rule as before.
 create or replace function public.visit_details_purge(p_ended_days integer default 7, p_visit_days integer default 0)
 returns integer
 language plpgsql security definer set search_path = '' as $$
@@ -89,7 +90,9 @@ declare
   v_m integer := 0;
 begin
   delete from public.visit_brief_snapshots s using public.appointment_requests r
-   where r.id = s.request_id and r.status in ('declined', 'cancelled_by_patient', 'cancelled_by_clinic', 'expired');
+   where r.id = s.request_id
+     and (r.status in ('declined', 'cancelled_by_patient', 'cancelled_by_clinic', 'expired')
+          or r.share_expires_at < now());  -- the patient chose how long the clinic may keep it: after that it is gone
   delete from public.appointment_patient_details d using public.appointment_requests r
    where r.id = d.request_id and r.status in ('declined', 'cancelled_by_patient', 'cancelled_by_clinic', 'expired')
      and r.decided_at < now() - make_interval(days => greatest(coalesce(p_ended_days, 7), 1));

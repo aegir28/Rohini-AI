@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/medical/states";
 import type { Lang } from "@/domain/case-report";
 import type { ClinicBooking, ClinicBrief } from "@/domain/visit-clinic";
 import { useBrief, useClinicSlots } from "@/features/visit-clinic/hooks";
 import { visitClinicApi } from "@/lib/api/visit-clinic";
-import { clinicCaseHref } from "@/lib/clinic-paths";
 import { istDay, istDayLabel, istTime, istWhen, previewLines } from "@/lib/visit-clinic/logic";
 import { tvc } from "@/i18n/visit-clinic-text";
 import { cn } from "@/lib/utils";
@@ -215,11 +213,6 @@ export function RequestView({ pid, booking, lang, canBlock, onBack, onChanged }:
         {booking.linkId && brief.status === "loading" && !brief.data && <LoadingState rows={2} />}
         {booking.linkId && brief.data === null && <p data-testid="brief-state">{tvc("vc.brief.gone", {}, lang)}</p>}
         {brief.data && <BriefBlocks brief={brief.data} lang={lang} />}
-        {booking.linkId && brief.data && (
-          <Link href={clinicCaseHref(pid, booking.linkId)} className={cn("inline-flex items-center gap-2 rounded-full border px-4 text-base font-medium hover:bg-foreground/5", TAP)}>
-            <FileText aria-hidden className="size-4" /> {tvc("vc.brief.full", {}, lang)}
-          </Link>
-        )}
       </section>
 
       {waiting && (

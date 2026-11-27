@@ -4,7 +4,7 @@ do $$
 declare
   ow uuid; doc uuid; p1 uuid; p2 uuid; part uuid; r record; n integer; j jsonb;
   today date := public.ist_today(); t1 timestamptz; t2 timestamptz; t3 timestamptz;
-  b1 uuid; cs uuid; run1 uuid; pat uuid; lk uuid;
+  b1 uuid; b2 uuid; cs uuid; run1 uuid; pat uuid; lk uuid;
 begin
   insert into auth.users (id, email) values (gen_random_uuid(), 'gow@example.com') returning id into ow;
   insert into auth.users (id, email) values (gen_random_uuid(), 'gdoc@example.com') returning id into doc;
@@ -134,6 +134,18 @@ begin
   set local role authenticated;
   assert public.visit_clinic_brief(part, b1) is null, 'clinic reads nothing after the patient cancelled';
   reset role;
+  -- ── the snapshot also goes when the share the patient chose has run out (daily housekeeping)
+  perform set_config('request.jwt.claim.sub', p1::text, true);
+  set local role authenticated;
+  b2 := public.visit_request('GAP1', t2, true, 'vf2.1', true, false, 7, 'Asha K', 40, 'female', 'self', null, cs, run1);
+  assert public.visit_brief_snapshot_set(b2, '{"reason":["x"]}'::jsonb);
+  reset role;
+  select count(*) into n from public.visit_brief_snapshots where request_id = b2; assert n = 1;
+  perform public.visit_details_purge(7, 0);
+  select count(*) into n from public.visit_brief_snapshots where request_id = b2; assert n = 1, 'a live share keeps its snapshot';
+  update public.appointment_requests set share_expires_at = now() - interval '1 minute' where id = b2;
+  perform public.visit_details_purge(7, 0);
+  select count(*) into n from public.visit_brief_snapshots where request_id = b2; assert n = 0, 'an expired share loses its snapshot';
   raise notice 'VISIT GAPS OK';
   raise exception 'rollback the test data' using errcode = 'P0001';
 end $$;

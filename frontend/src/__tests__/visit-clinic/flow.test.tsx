@@ -158,7 +158,8 @@ describe("HOME: the approvals queue comes first", () => {
     expect(within(view).getByTestId("brief-medicines").textContent).toContain("Metformin 500 mg tablet");
     expect(within(view).getByRole("button", { name: "Approve" })).toBeTruthy();
     expect(within(view).getByText("Do not type health details here.")).toBeTruthy();
-    expect(within(view).getByRole("link", { name: "Open the full report" }).getAttribute("href")).toBe("/clinic/p1/l1");
+    // The clinic reads exactly what the patient saw: there is no link to the full report from the request page.
+    expect(within(view).queryByRole("link", { name: "Open the full report" })).toBeNull();
   });
 
   it("a notice that has gone stale says so and refreshes instead of failing silently", async () => {
