@@ -19,6 +19,7 @@ from app.services.clinic import ClinicService
 from app.services.documents import DocumentService
 from app.services.partners import PartnerService
 from app.services.people import PeopleService
+from app.services.visit import VisitService
 
 
 def _service[T](value: T | None) -> T:
@@ -71,6 +72,13 @@ def get_appointment_service(request: Request) -> AppointmentService:
     return cast(AppointmentService, _service(request.app.state.appointments))
 
 
+def get_visit_service(request: Request) -> VisitService:
+    """Visit Flow v2. While the flag is off every route that needs it answers 404, as if it did not exist."""
+    if not request.app.state.settings.visit_flow_enabled:
+        raise AppError(ErrorCode.NOT_FOUND, "Not found.", status_code=404)
+    return cast(VisitService, _service(request.app.state.visit))
+
+
 def get_clinic_service(request: Request) -> ClinicService:
     return cast(ClinicService, _service(request.app.state.clinic))
 
@@ -97,4 +105,5 @@ CaseShareServiceDep = Annotated[CaseShareService, Depends(get_case_share_service
 PartnerServiceDep = Annotated[PartnerService, Depends(get_partner_service)]
 ClinicServiceDep = Annotated[ClinicService, Depends(get_clinic_service)]
 AppointmentServiceDep = Annotated[AppointmentService, Depends(get_appointment_service)]
+VisitServiceDep = Annotated[VisitService, Depends(get_visit_service)]
 BillingServiceDep = Annotated[BillingService, Depends(get_billing_service)]

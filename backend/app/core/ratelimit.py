@@ -69,6 +69,28 @@ RULES: tuple[Rule, ...] = (
         "appointment_decide", "POST", re.compile(rf"^{API}/clinic/[^/]+/appointments/[^/]+/decision$"), 30, 60
     ),
     Rule("clinic_apply", "POST", re.compile(rf"^{API}/clinic/apply$"), 3, 60),
+    # Visit Flow v2: a booking request writes to a clinic's inbox; slot lists hit the database; the clinic's
+    # actions and invites
+    # are human-speed; revoking and cancelling are rare.
+    Rule("visit_request", "POST", re.compile(rf"^{API}/visit/bookings$"), 6, 60),
+    Rule("visit_slots", "GET", re.compile(rf"^{API}/visit/slots$"), 30, 60),
+    Rule(
+        "visit_clinic_act",
+        "POST",
+        re.compile(
+            rf"^{API}/clinic/[^/]+/visit/bookings/[^/]+/(confirm|decline|propose|cancel|attendance|block)$"
+        ),
+        60,
+        60,
+    ),
+    Rule(
+        "visit_patient_act",
+        "POST",
+        re.compile(rf"^{API}/visit/(bookings/[^/]+/(cancel|respond)|shares/[^/]+/revoke)$"),
+        20,
+        60,
+    ),
+    Rule("visit_invite", "POST", re.compile(rf"^{API}/clinic/[^/]+/invites$"), 10, 60),
 )
 AUTH_FAILURES = Rule("auth_failure", "*", re.compile(".*"), 20, 60)  # failed sign-ins per address
 # Applied IN ADDITION to the rule above. A person (or a script) cannot make more than GENERAL calls a

@@ -59,7 +59,6 @@ def _nearby_out(r: NearbyRow) -> NearbyPartner:
         code=r.code,
         label=r.label,
         kind=cast(PartnerKind, r.kind),
-        featured=r.featured,
         distance_km=r.distance_km,
         **optional,
     )
@@ -135,7 +134,8 @@ async def redeem(body: RedeemCode, user: CurrentUserDep, partners: PartnerServic
     "/partners/nearby",
     response_model=NearbyPartners,
     operation_id="getNearbyPartners",
-    summary="Tied-up hospitals, clinics, labs and doctors near a point, featured ones first",
+    summary="Tied-up hospitals, clinics, labs and doctors near a point, nearest first (distance only, never "
+    "paid ranking)",
     responses=_AUTH,
 )
 async def nearby(

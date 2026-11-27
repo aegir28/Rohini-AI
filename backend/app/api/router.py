@@ -26,6 +26,7 @@ from . import (
     results,
     second_opinion,
     shared,
+    visit,
 )
 
 api_v1 = APIRouter(prefix=API_PREFIX)
@@ -49,5 +50,6 @@ api_v1.include_router(partners.router)
 api_v1.include_router(clinic.router)
 api_v1.include_router(billing.router)
 api_v1.include_router(appointments.router)
+api_v1.include_router(visit.router)
 api_v1.include_router(aliases.cases_router)
 api_v1.include_router(aliases.runs_router)
