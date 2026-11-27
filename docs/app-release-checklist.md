@@ -17,7 +17,7 @@ Simple words. Items marked **[you]** only you can do. App id: **ai.rohini.app**.
   screenshots. The release app blocks screenshots, so take them from a debug build or an emulator. Do not promise diagnosis, treatment
   or medical advice; say it helps you understand your records and prepare for a doctor.
 - **Privacy policy URL:** the address from step A5.
-- **App access:** give Google a test account (email + password) with fictional data so reviewers can get past sign-in.
+- **App access:** the app signs in with Google only, so reviewers need a **Google test account** (a plain Gmail address made for this, with a password and no 2-step verification, or one you can approve). Choose "All or some functionality is restricted", and paste the instructions in `company/engineering/google-only-signin.md`. Fictional data only.
 - **Ads:** none. **Content rating:** answer the questionnaire honestly (health information, no user-to-user chat).
 - **Target audience:** adults. Say it is not designed for children. [LAWYER REVIEW]
 - **Data safety form:** collected: email, the name you give, health information, photos, files, and app diagnostics if any [TO CONFIRM];
@@ -45,8 +45,7 @@ Simple words. Items marked **[you]** only you can do. App id: **ai.rohini.app**.
   not claim to be ready for real patient records until the gates are closed. [LAWYER REVIEW: what the store listing may say]
 - **Play Billing:** not implemented (`docs/play-billing-plan.md`). The app cannot sell credits.
 - **Google sign-in:** built (browser hand-off and return link) but never run against your real Supabase and Google settings. Add `ai.rohini.app://auth/callback` to the Supabase redirect URLs first (`docs/auth-app.md`) and test it on a real phone.
-- **Custom SMTP in Supabase:** not set up, so the 6-digit sign-up codes go through Supabase's shared sender, which is rate-limited and not
-  meant for production. Set up your own sender before real users (`docs/auth-app.md`).
+- **Custom SMTP in Supabase:** no longer needed for sign-in (Google only, no e-mailed codes). Only needed if you later send other e-mail.
 - **Keystore-backed session storage:** not done (`docs/security-app.md`).
 - **On-phone behaviour:** the release build, secure screens, camera, keyboard, Back button and font scaling were never run on a real phone.
 - **Account deletion SQL:** written, not applied, not run against a database.

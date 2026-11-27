@@ -7,17 +7,15 @@ import { WakeBackend } from "@/components/layout/wake-backend";
 import { LogoFull } from "@/components/layout/logo";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/features/auth/auth-context";
-import { AuthTabs } from "@/features/auth/auth-tabs";
 import { GoogleSignInButton } from "@/features/auth/google-sign-in";
-import { PasswordSignInForm } from "@/features/auth/password-sign-in";
 import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { tap } from "@/i18n/appointments-text";
 
-/** Welcome to Rohini AI: Google first, email as the second choice, the Terms and Privacy links under the buttons. */
+/** Welcome to Rohini AI: Google is the only way in; the Terms and Privacy links under the buttons. */
 export default function LoginPage() {
   const router = useRouter();
-  const { status, mode } = useAuth();
+  const { status } = useAuth();
   const lang = useUiLang();
   useEffect(() => {
     if (status === "authed") router.replace("/home");
@@ -35,19 +33,8 @@ export default function LoginPage() {
         <h1 className="m-0 p-0">
           <LogoFull className="mx-auto max-w-xs" />
         </h1>
-        <AuthTabs current="login" />
         <div className="w-full space-y-4">
           <GoogleSignInButton />
-          {mode === "supabase" && (
-            <>
-              <div role="separator" className="flex items-center gap-3 text-sm text-muted-foreground">
-                <span aria-hidden className="h-px flex-1 bg-border" />
-                {ta("auth.or", {}, lang)}
-                <span aria-hidden className="h-px flex-1 bg-border" />
-              </div>
-              <PasswordSignInForm />
-            </>
-          )}
         </div>
         <p className="text-sm text-muted-foreground" data-testid="clinic-hint">{tap("apply.loginHint", {}, lang)}</p>
         <p className="text-sm text-muted-foreground" data-testid="legal-line">

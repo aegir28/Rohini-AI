@@ -14,7 +14,6 @@ import { en } from "@/i18n/en";
 import { hi } from "@/i18n/hi";
 import { LocaleBoundary } from "@/i18n/locale-boundary";
 import { setLocale, t } from "@/i18n";
-import { friendlyAuthError } from "@/lib/auth/credentials";
 import { validateFiles } from "@/lib/upload-rules";
 import { ResultsGate } from "@/components/case/results-gate";
 
@@ -45,8 +44,6 @@ describe("the app in Hindi", () => {
 
   it("turns errors that the code builds in English into Hindi at the moment they are shown", () => {
     setLocale("hi");
-    expect(friendlyAuthError({ code: "invalid_credentials" })).toBe(hi["authmsg.wrong"]);
-    expect(friendlyAuthError({ status: 429 })).toBe(hi["authmsg.tooMany"]);
     const file = new File(["x"], "notes.txt", { type: "text/plain" });
     const check = validateFiles([file]);
     expect(check.errors.join(" ")).toMatch(/[ऀ-ॿ]/);

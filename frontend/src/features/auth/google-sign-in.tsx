@@ -9,6 +9,7 @@ import { useUiLang } from "@/features/family/language";
 import { ta } from "@/i18n/app-text";
 import { useAuth } from "./auth-context";
 import { t } from "@/i18n";
+import { deployContext } from "@/lib/environment";
 
 /** A neutral "G" mark. The real flow will use Google's official button. */
 function GMark() {
@@ -28,6 +29,8 @@ function GoogleSignInButtonInner({ consentGiven, disabled, label }: { consentGiv
   const { signIn, signInWithGoogle, mode } = useAuth();
   const lang = useUiLang();
   const [open, setOpen] = useState(false);
+  // The simulated account chooser is for local and preview builds only; a production build never offers it.
+  const demoBlocked = mode !== "supabase" && deployContext() === "production";
 
   const choose = () => {
     signIn(DEMO_ACCOUNT, consentGiven);
@@ -37,7 +40,7 @@ function GoogleSignInButtonInner({ consentGiven, disabled, label }: { consentGiv
 
   return (
     <>
-      <Button type="button" variant="outline" size="lg" className="h-12 w-full gap-3 rounded-full bg-card text-base" disabled={disabled} onClick={() => (mode === "supabase" ? void signInWithGoogle({ consent: consentGiven }) : setOpen(true))}>
+      <Button type="button" variant="outline" size="lg" className="h-12 w-full gap-3 rounded-full bg-card text-base" disabled={disabled || demoBlocked} onClick={() => (mode === "supabase" ? void signInWithGoogle({ consent: consentGiven }) : setOpen(true))}>
         <GMark /> {label ?? ta("auth.google", {}, lang)}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>

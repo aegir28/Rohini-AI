@@ -37,10 +37,10 @@ describe("the Hindi catalogue", () => {
     setLocale("hi");
     expect(t("nav.home")).toBe(hi["nav.home"]);
     expect(t("evidence.pageLabel", { page: 2 })).toContain("2");
-    expect(tr(en["authmsg.wrong"])).toBe(hi["authmsg.wrong"]);
+    expect(tr(en["common.back"])).toBe(hi["common.back"]);
     expect(tr("a sentence nobody translated")).toBe("a sentence nobody translated");
     setLocale("en");
     expect(t("nav.home")).toBe(en["nav.home"]);
-    expect(tr(en["authmsg.wrong"])).toBe(en["authmsg.wrong"]);
+    expect(tr(en["common.back"])).toBe(en["common.back"]);
   });
 });

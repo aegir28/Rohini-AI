@@ -49,7 +49,7 @@ few calm screens; the detail is there when they choose to open it.
 | Screen | Route |
 | --- | --- |
 | Landing | `/` |
-| Sign in / Create your space (Google, consent) | `/login`, `/signup`, `/welcome` |
+| Sign in / Create your space (Google only, consent) | `/login`, `/signup`, `/welcome` |
 | Home | `/home` |
 | All cases | `/cases` |
 | New case: intent → what your doctor said → urgent-symptom check | `/cases/new` |
