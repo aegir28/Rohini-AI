@@ -311,6 +311,11 @@ lists every operation id.) The booking-health route above is the only new admini
 `GET /partners/nearby` is ordered by **distance only** and **no longer returns `featured`** to patients. The `partners.featured` column
 stays in the database, unused. A hospital-tier plan buys no ranking.
 
+**Deploy coupling (not behind the flag):** this change takes effect as soon as the new backend runs. The current frontend's wire schema
+(`frontend/src/lib/api/http/partners.ts`, `frontend/src/domain/partners.ts`) still requires `featured: z.boolean()` and `nearby-care.tsx`
+shows a "Featured" badge, so **Nearby would fail to parse until the frontend drops `featured`**. Merge the patient-flow branch (which
+removes the badge and the field) no later than this one. The `/admin/partners` response still carries `featured` for administrators.
+
 ## 11. Error reasons (`error.details.reason`)
 
 | HTTP | `error.code` | `details.reason` | When |
