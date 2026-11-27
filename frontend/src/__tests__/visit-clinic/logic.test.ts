@@ -179,8 +179,8 @@ describe("small helpers", () => {
     expect(parseDeepLink("/clinic/?partner=p1")).toEqual({ partnerId: "p1", requestId: undefined });
     expect(parseDeepLink("/appointments?booking=1")).toEqual({});
   });
-  it("is off unless the flag is exactly 1", () => {
-    expect([visitFlowEnabled(undefined), visitFlowEnabled(""), visitFlowEnabled("0"), visitFlowEnabled("true"), visitFlowEnabled("1")]).toEqual([false, false, false, false, true]);
+  it("is off unless the shared flag is 1 or true", () => {
+    expect([visitFlowEnabled(undefined), visitFlowEnabled(""), visitFlowEnabled("0"), visitFlowEnabled("true"), visitFlowEnabled("1")]).toEqual([false, false, false, true, true]);
   });
   it("gives a rounded share, and none when there are no requests", () => {
     expect([answerRate(10, 7), answerRate(0, 0), answerRate(3, 1)]).toEqual([70, null, 33]);
