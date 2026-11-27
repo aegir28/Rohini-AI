@@ -226,7 +226,7 @@ export function RequestView({ pid, booking, lang, canBlock, onBack, onChanged }:
             <input id="vc-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} className={inputClass} />
             <p className="text-sm text-muted-foreground">{tvc("vc.noHealth", {}, lang)}</p>
           </div>
-          <RequestActions pid={pid} booking={booking} lang={lang} note={note} onChanged={onChanged} onAnswered={onBack} />
+          <RequestActions pid={pid} booking={booking} lang={lang} note={note || undefined} onChanged={onChanged} onAnswered={onBack} />
         </section>
       )}
       {canBlock && (

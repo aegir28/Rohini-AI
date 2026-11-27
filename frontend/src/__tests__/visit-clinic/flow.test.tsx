@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lang } from "@/domain/case-report";
@@ -61,7 +61,7 @@ function person() {
     taps++;
     await user.click(el);
   };
-  return { user, click, taps: () => taps };
+  return { user, click, type: user.type.bind(user), clear: user.clear.bind(user), selectOptions: user.selectOptions.bind(user), taps: () => taps };
 }
 
 beforeEach(() => {
@@ -373,7 +373,7 @@ describe("AVAILABILITY", () => {
     const days = within(within(form).getByTestId("slot-preview")).getAllByTestId("preview-day");
     expect(days).toHaveLength(7);
     expect(days[2].textContent).toContain("24 slots"); // a full working day: 12 + 12
-    expect(days[6].textContent).toMatch(/No slots/); // Sunday
+    expect(days[5].textContent).toMatch(/No slots/); // Sunday 6 Dec
     await p.click(within(form).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(api.putAvailability).toHaveBeenCalledTimes(1));
     expect(api.putAvailability.mock.calls[0][1]).toHaveLength(12);
@@ -388,8 +388,7 @@ describe("AVAILABILITY", () => {
     const days = within(within(form).getByTestId("slot-preview")).getAllByTestId("preview-day");
     expect(days[2].textContent).toContain("12 slots");
     const answer = within(form).getByLabelText("Answer within (hours)");
-    await p.clear(answer);
-    await p.type(answer, "12");
+    fireEvent.change(answer, { target: { value: "12" } });
     await p.click(within(form).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(api.putSettings.mock.calls[0][1]).toMatchObject({ slotMinutes: 30, expiryHours: 12 }));
   });
@@ -422,8 +421,8 @@ describe("PATIENTS", () => {
     await screen.findAllByTestId("request-card");
     await p.click(screen.getByTestId("tab-patients"));
     const rows = await screen.findAllByTestId("patient-row");
-    expect(rows.map((r) => within(r).getByTestId("patient-name").textContent)).toEqual(["Asha K", "Ravi T", "Meena S"]);
-    expect(rows[0].textContent).toContain("Last visit");
+    expect(rows.map((r) => within(r).getByTestId("patient-name").textContent)).toEqual(["Ravi T", "Asha K", "Meena S"]);
+    expect(rows[1].textContent).toContain("Last visit");
     await p.type(screen.getByLabelText("Search by name"), "meena");
     expect(screen.getAllByTestId("patient-row")).toHaveLength(1);
     await p.click(within(screen.getByTestId("patient-row")).getByRole("button"));

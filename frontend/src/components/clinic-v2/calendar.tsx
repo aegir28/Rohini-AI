@@ -13,7 +13,7 @@ import { tvc } from "@/i18n/visit-clinic-text";
 import { cn } from "@/lib/utils";
 import { errorKey, inputClass, Message, patientLine, Section, StatusBadge, TAP } from "./parts";
 
-function BookingRow({ pid, b, lang, onChanged }: { pid: string; b: ClinicBooking; lang: Lang; onChanged: () => void }) {
+function BookingRow({ pid, b, lang, onChanged }: { pid: string; b: ClinicBooking; lang: Lang; onChanged: (message?: string) => void }) {
   const [confirming, setConfirming] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,9 +23,10 @@ function BookingRow({ pid, b, lang, onChanged }: { pid: string; b: ClinicBooking
     setMessage(null);
     try {
       await visitClinicApi.cancel(pid, b.id, note);
-      setMessage({ kind: "ok", text: tvc("vc.cal.cancelled", {}, lang) });
+      const text = tvc("vc.cal.cancelled", {}, lang);
+      setMessage({ kind: "ok", text });
       setConfirming(false);
-      onChanged();
+      onChanged(text);
     } catch (e) {
       setMessage({ kind: "error", text: tvc(errorKey(e), {}, lang) });
     } finally {
@@ -107,7 +108,7 @@ export function DayView({ pid, bookings, reload, lang, now, initialDay }: { pid:
         {!bookings && <LoadingState rows={2} />}
         {bookings && list.length === 0 && <p className="text-muted-foreground">{tvc("vc.cal.none", {}, lang)}</p>}
         <ul className="space-y-3">
-          {list.map((b) => <BookingRow key={b.id} pid={pid} b={b} lang={lang} onChanged={reload} />)}
+          {list.map((b) => <BookingRow key={b.id} pid={pid} b={b} lang={lang} onChanged={(m) => { if (m) setMessage({ kind: "ok", text: m }); reload(); }} />)}
         </ul>
       </Section>
 
