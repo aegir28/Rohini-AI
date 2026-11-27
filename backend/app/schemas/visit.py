@@ -46,6 +46,7 @@ NoticeType = Literal[
     "cancelled_by_clinic",
     "expired",
     "share_revoked",
+    "rescheduled",
 ]
 # An ISO 8601 date-time WITH an offset, for example 2026-12-01T10:30:00+05:30 (a "Z" is accepted too).
 IsoDateTime = Annotated[
@@ -145,6 +146,10 @@ class BookingItem(WireModel):
     share_active: bool
     link_id: Id | None = None
     created_at: IsoDate
+    # The clinic's code (the one on its QR sign), so "change time" opens the slot picker on the same clinic.
+    clinic_code: str | None = None
+    # The clinic's address, only once the booking is confirmed or done (from the clinic's own profile).
+    clinic_address: str | None = None
 
 
 class BookingList(WireModel):
@@ -153,6 +158,12 @@ class BookingList(WireModel):
 
 class RespondToProposal(WireModel):
     accept: bool
+
+
+class RescheduleBody(WireModel):
+    """Move a waiting or confirmed booking to another time at the SAME clinic. It becomes a new request."""
+
+    slot_start: IsoDateTime
 
 
 # ── shares the patient has made ─────────────────────────────────────────────────────────────────
@@ -337,6 +348,14 @@ class RespondToInvite(WireModel):
 
 
 # ── notices (the in-app inbox) ──────────────────────────────────────────────────────────────────
+class NoticeParams(WireModel):
+    """What the app needs to write the notice in the patient's language: the clinic's name and the time (an
+    instant). Never a patient name, never anything about health."""
+
+    clinic: str | None = None
+    at: IsoDateTime | None = None
+
+
 class NoticeItem(WireModel):
     id: Id
     audience: Literal["patient", "clinic"]
@@ -348,6 +367,8 @@ class NoticeItem(WireModel):
     deep_link: str
     created_at: IsoDateTime
     read: bool
+    # Absent on notices written before params were stored; then the app shows the English `body`.
+    params: NoticeParams | None = None
 
 
 class NoticeList(WireModel):
@@ -385,3 +406,25 @@ class BookingHealthItem(WireModel):
 class BookingHealth(WireModel):
     days: Annotated[int, Field(ge=1, le=365)]
     clinics: list[BookingHealthItem] = Field(default_factory=list)
+
+
+# ── the clinic's profile and the stored brief ───────────────────────────────────────────────────
+_ProfileText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class ClinicProfile(WireModel):
+    """What a clinic says about itself. Free text the clinic types (the screen says not to put health
+    details in it). Optional means absent; a PUT replaces the whole profile, so an absent field clears it."""
+
+    speciality: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] | None
+    ) = None
+    address: _ProfileText | None = None
+    phone: Phone | None = None
+    languages: Annotated[
+        list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]],
+        Field(max_length=8),
+    ] = Field(default_factory=list)
+    description: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)] | None
+    ) = None

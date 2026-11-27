@@ -87,6 +87,11 @@ VISIT_BODIES: dict[str, dict[str, str]] = {
         "hi": "नया समय मंज़ूर नहीं किया गया।",
         "hinglish": "Naya time accept nahi kiya gaya.",
     },
+    "rescheduled": {
+        "en": "A patient asked to change their appointment time.",
+        "hi": "एक मरीज़ ने अपने अपॉइंटमेंट का समय बदलने को कहा है।",
+        "hinglish": "Ek patient ne apne appointment ka time badalne ko kaha hai.",
+    },
     "share_revoked": {
         "en": "A patient stopped sharing their summary with you.",
         "hi": "एक मरीज़ ने आपके साथ अपना सार साझा करना बंद कर दिया है।",

@@ -161,8 +161,26 @@ def test_create_a_booking(keys: KeyPair) -> None:
         assert r.status_code == 201 and r.json() == {"id": str(BOOKING)}
 
 
-def test_create_with_a_brief_and_contact_shared(keys: KeyPair) -> None:
-    fake = FakeDb(answers={"select public.visit_request": [{"_scalar": BOOKING}]})
+def test_create_with_a_brief_and_contact_shared(keys: KeyPair, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from app.services import visit as visit_service
+    from tests.unit.test_doctor_brief import REPORT
+
+    class Reader:
+        def __init__(self, database: Any) -> None:
+            del database
+
+        async def load(self, *args: Any, **kwargs: Any) -> Any:
+            return SimpleNamespace(case_report=REPORT)
+
+    monkeypatch.setattr(visit_service, "ResultReader", Reader)
+    fake = FakeDb(
+        answers={
+            "select public.visit_request": [{"_scalar": BOOKING}],
+            "visit_brief_snapshot_set": [{"_scalar": True}],
+        }
+    )
     body = _create_body(
         share={"brief": True, "contact": True, "days": 14},
         patient={

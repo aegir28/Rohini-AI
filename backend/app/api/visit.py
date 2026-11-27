@@ -31,6 +31,7 @@ from app.schemas.visit import (
     BookingSettings,
     ClinicBookingItem,
     ClinicBookingList,
+    ClinicProfile,
     ClinicSlotItem,
     ClinicSlotList,
     Closures,
@@ -51,7 +52,9 @@ from app.schemas.visit import (
     NoteBody,
     NoticeItem,
     NoticeList,
+    NoticeParams,
     ProposeBody,
+    RescheduleBody,
     RespondToInvite,
     RespondToProposal,
     SetClosure,
@@ -64,6 +67,8 @@ from app.schemas.visit import (
     UnreadCount,
     VisitStatus,
 )
+from app.services.case_share import not_ready
+from app.services.doctor_brief import DoctorBrief
 from app.services.visit import VisitService, parse_instant
 
 router = APIRouter(tags=["visit"])
@@ -183,6 +188,15 @@ async def create_booking(body: CreateBooking, user: CurrentUserDep, visit: Visit
             status_code=422,
             details={"reason": "details_invalid"},
         )
+    case_id = uuid.UUID(body.case_id) if body.case_id else None
+    run_id = uuid.UUID(body.run_id) if body.run_id else None
+    # The brief the clinic will see is taken NOW from the finished case (the pure `build_doctor_brief`) and
+    # stored with the request, so the clinic sees exactly what the patient was shown. Built first: an
+    # unfinished case stops here,
+    # before any booking exists.
+    brief: dict[str, Any] | None = None
+    if body.share.brief and case_id is not None and run_id is not None:
+        brief = await visit.snapshot_brief(user, case_id, run_id)
     created = await visit.request(
         user,
         code=body.code,
@@ -196,11 +210,20 @@ async def create_booking(body: CreateBooking, user: CurrentUserDep, visit: Visit
         sex=body.patient.sex,
         booked_for=body.patient.booked_for,
         contact=body.patient.contact,
-        case_id=uuid.UUID(body.case_id) if body.case_id else None,
-        run_id=uuid.UUID(body.run_id) if body.run_id else None,
+        case_id=case_id,
+        run_id=run_id,
     )
     if created is None:
         raise _not_found()
+    if brief is not None:
+        try:
+            stored = await visit.store_brief(user, created, brief)
+        except Exception:
+            await visit.cancel(user, created)  # never leave a booking whose brief cannot be shown
+            raise
+        if not stored:
+            await visit.cancel(user, created)
+            raise not_ready()
     return BookingCreated(id=str(created))
 
 
@@ -222,6 +245,8 @@ def _mine(r: dict[str, Any]) -> BookingItem:
     _opt(body, "reply", r["reply_note"])
     _opt(body, "share_expires_at", r["share_expires_at"], convert=_iso)
     _opt(body, "link_id", r["link_id"], convert=str)
+    _opt(body, "clinic_code", r.get("clinic_code"))
+    _opt(body, "clinic_address", r.get("clinic_address"))
     return BookingItem.model_validate(body)
 
 
@@ -262,6 +287,24 @@ async def respond(
     booking_id: uuid.UUID, body: RespondToProposal, user: CurrentUserDep, visit: VisitServiceDep
 ) -> Response:
     if not await visit.respond(user, booking_id, body.accept):
+        raise _not_found()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/visit/bookings/{booking_id}/reschedule",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="rescheduleVisitBooking",
+    summary="Change the time of a waiting or confirmed booking at the same clinic. It becomes a new request: "
+    "the old time is released and the clinic decides again (the clinic is told)",
+    responses=_AUTH
+    | _NOT_FOUND
+    | {409: {"description": "details.reason slot_unavailable: that time is not free."}},
+)
+async def reschedule_booking(
+    booking_id: uuid.UUID, body: RescheduleBody, user: CurrentUserDep, visit: VisitServiceDep
+) -> Response:
+    if not await visit.reschedule(user, booking_id, parse_instant(body.slot_start)):
         raise _not_found()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -347,6 +390,11 @@ def _notice(r: dict[str, Any]) -> NoticeItem:
         "read": r["read_at"] is not None,
     }
     _opt(body, "partner_id", r["partner_id"], convert=str)
+    params = r.get("params")
+    if isinstance(params, dict):
+        known = {k: v for k, v in params.items() if k in ("clinic", "at") and isinstance(v, str)}
+        if known:
+            body["params"] = NoticeParams.model_validate(known)
     return NoticeItem.model_validate(body)
 
 
@@ -467,6 +515,28 @@ async def clinic_bookings(
         user, partner_id, status=booking_status, since=since, until=until, limit=limit
     )
     return ClinicBookingList(items=[_clinic_item(r) for r in rows])
+
+
+@router.get(
+    "/clinic/{partner_id}/visit/bookings/{booking_id}/brief",
+    response_model=DoctorBrief,
+    operation_id="getClinicVisitBrief",
+    summary="The one-page brief the patient shared for this booking, exactly as they saw it when they asked "
+    "(members only; 404 once the patient revoked, the share ended or the booking ended without a visit)",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def clinic_brief(
+    partner_id: uuid.UUID,
+    booking_id: uuid.UUID,
+    user: CurrentUserDep,
+    visit: VisitServiceDep,
+    opened: Annotated[bool, Query(alias="open")] = False,
+) -> DoctorBrief:
+    await _role(user, visit, partner_id)
+    snapshot = await visit.clinic_brief(user, partner_id, booking_id, record_view=opened)
+    if snapshot is None:
+        raise _not_found()
+    return DoctorBrief.model_validate(snapshot)
 
 
 async def _act(done: bool) -> Response:
@@ -675,6 +745,42 @@ async def put_settings(
     await _need(user, visit, partner_id, "owner", "doctor")
     values = body.model_dump(exclude={"timezone"})
     return await _act(await visit.set_settings(user, partner_id, values))
+
+
+@router.get(
+    "/clinic/{partner_id}/visit/profile",
+    response_model=ClinicProfile,
+    response_model_exclude_none=True,
+    operation_id="getClinicProfile",
+    summary="The clinic's own profile: speciality, address, phone, languages, short description "
+    "(members only)",
+    responses=_AUTH | _NOT_FOUND,
+)
+async def get_profile(partner_id: uuid.UUID, user: CurrentUserDep, visit: VisitServiceDep) -> ClinicProfile:
+    await _role(user, visit, partner_id)
+    row = await visit.profile(user, partner_id)
+    if row is None:
+        raise _not_found()
+    body: dict[str, Any] = {"languages": list(row["languages"] or [])}
+    for key in ("speciality", "address", "phone", "description"):
+        _opt(body, key, row[key])
+    return ClinicProfile.model_validate(body)
+
+
+@router.put(
+    "/clinic/{partner_id}/visit/profile",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="setClinicProfile",
+    summary="Replace the clinic's profile (owners only). An omitted field clears it. Patients see the "
+    "speciality "
+    "and the address; do not type health details",
+    responses=_AUTH | _NOT_FOUND | _ROLE,
+)
+async def put_profile(
+    partner_id: uuid.UUID, body: ClinicProfile, user: CurrentUserDep, visit: VisitServiceDep
+) -> Response:
+    await _need(user, visit, partner_id, "owner")
+    return await _act(await visit.set_profile(user, partner_id, body.model_dump(exclude_none=True)))
 
 
 @router.get(

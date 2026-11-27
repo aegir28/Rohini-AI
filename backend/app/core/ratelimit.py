@@ -86,7 +86,7 @@ RULES: tuple[Rule, ...] = (
     Rule(
         "visit_patient_act",
         "POST",
-        re.compile(rf"^{API}/visit/(bookings/[^/]+/(cancel|respond)|shares/[^/]+/revoke)$"),
+        re.compile(rf"^{API}/visit/(bookings/[^/]+/(cancel|respond|reschedule)|shares/[^/]+/revoke)$"),
         20,
         60,
     ),

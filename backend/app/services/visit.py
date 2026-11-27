@@ -20,9 +20,12 @@ from sqlalchemy.exc import DBAPIError
 from app.auth.dependencies import CurrentUser
 from app.core.errors import AppError
 from app.db.database import Database, SystemOperation
+from app.orchestration.reader import ResultReader
+from app.orchestration.results import KINDS_FOR
 from app.push.service import PushService
 from app.schemas.errors import ErrorCode
 from app.services.case_share import not_ready
+from app.services.doctor_brief import build_doctor_brief
 
 logger = logging.getLogger("advisorai.visit")
 
@@ -88,6 +91,15 @@ _REFUSALS: tuple[tuple[str, AppError], ...] = (
             ErrorCode.CONFLICT,
             "You already have a request or visit with this clinic.",
             "already_requested_here",
+        ),
+    ),
+    (
+        "profile_invalid",
+        _reason(
+            422,
+            ErrorCode.VALIDATION_ERROR,
+            "Check the phone number and the length of the text.",
+            "profile_invalid",
         ),
     ),
     (
@@ -246,6 +258,73 @@ class VisitService:
             return None
         await self._flush_push()
         return new_id if isinstance(new_id, uuid.UUID) else uuid.UUID(str(new_id))
+
+    async def snapshot_brief(
+        self, user: CurrentUser, case_id: uuid.UUID, run_id: uuid.UUID
+    ) -> dict[str, Any]:
+        """The doctor brief of the patient's OWN finished run, built now by the pure `build_doctor_brief` (no
+        model, no network). This is what the patient is shown and what the clinic will see: it is stored with
+        the request. Not finished: the same 409 as sharing an unfinished case."""
+        results = await ResultReader(self._db).load(
+            user, run_id, case_id, "case_analysis", KINDS_FOR["case-report"]
+        )
+        if results.case_report is None:
+            raise not_ready()
+        return build_doctor_brief(results.case_report).model_dump(mode="json")
+
+    async def store_brief(self, user: CurrentUser, booking_id: uuid.UUID, brief: dict[str, Any]) -> bool:
+        return bool(
+            await self._user_scalar(
+                user,
+                "select public.visit_brief_snapshot_set(:i, cast(:b as jsonb))",
+                {"i": booking_id, "b": json.dumps(brief)},
+            )
+        )
+
+    async def clinic_brief(
+        self, user: CurrentUser, partner_id: uuid.UUID, booking_id: uuid.UUID, *, record_view: bool
+    ) -> dict[str, Any] | None:
+        value = await self._user_scalar(
+            user,
+            "select public.visit_clinic_brief(:p, :i, :v)",
+            {"p": partner_id, "i": booking_id, "v": record_view},
+        )
+        if value is None:
+            return None
+        return value if isinstance(value, dict) else json.loads(value)
+
+    async def reschedule(self, user: CurrentUser, booking_id: uuid.UUID, slot_start: datetime) -> bool:
+        done = bool(
+            await self._user_scalar(
+                user,
+                "select public.visit_patient_reschedule(:i, :s)",
+                {"i": booking_id, "s": slot_start},
+            )
+        )
+        if done:
+            await self._flush_push()
+        return done
+
+    # ── the clinic's profile ────────────────────────────────────────────────────────────────────
+    async def profile(self, user: CurrentUser, partner_id: uuid.UUID) -> dict[str, Any] | None:
+        rows = await self._user_rows(user, "select * from public.clinic_profile_get(:p)", {"p": partner_id})
+        return rows[0] if rows else None
+
+    async def set_profile(self, user: CurrentUser, partner_id: uuid.UUID, values: dict[str, Any]) -> bool:
+        return bool(
+            await self._user_scalar(
+                user,
+                "select public.clinic_profile_set(:p, :sp, :ad, :ph, cast(:lg as text[]), :ds)",
+                {
+                    "p": partner_id,
+                    "sp": values.get("speciality"),
+                    "ad": values.get("address"),
+                    "ph": values.get("phone"),
+                    "lg": values.get("languages") or [],
+                    "ds": values.get("description"),
+                },
+            )
+        )
 
     async def mine(self, user: CurrentUser) -> list[dict[str, Any]]:
         return await self._user_rows(user, "select * from public.visit_my_list()")

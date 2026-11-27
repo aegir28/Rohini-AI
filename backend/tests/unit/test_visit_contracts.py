@@ -25,6 +25,7 @@ ROLLBACKS = ROOT / "supabase" / "rollback"
 M1 = (MIGRATIONS / "20261127000001_visit_roles_notices.sql").read_text()
 M2 = (MIGRATIONS / "20261127000002_visit_slots.sql").read_text()
 M3 = (MIGRATIONS / "20261127000003_visit_bookings.sql").read_text()
+M5 = (MIGRATIONS / "20261127000005_visit_gaps.sql").read_text()
 USER = uuid.UUID("11111111-1111-4111-8111-111111111111")
 FORBIDDEN_WORDS = re.compile(
     r"diagnos|prescri|treatment|cure|doctor says|medicine|dose|symptom|result|report", re.I
@@ -40,8 +41,10 @@ def _quoted_list(sql: str, anchor: str) -> list[str]:
 
 # ── SQL <-> wire schema ─────────────────────────────────────────────────────────────────────────
 def test_notice_types_match_between_sql_schema_and_push_texts() -> None:
-    sql_types = set(_quoted_list(M1, "type        text not null check (type in ("))
+    # migration 5 replaced the type list (it added `rescheduled`); it is the list in force after all five
+    sql_types = set(_quoted_list(M5, "add constraint notices_type_check check (type in ("))
     assert sql_types == set(get_args(NoticeType)) == set(VISIT_BODIES)
+    assert set(_quoted_list(M1, "type        text not null check (type in (")) < sql_types
 
 
 def test_booking_statuses_match_between_sql_and_schema() -> None:
@@ -54,7 +57,7 @@ def test_booking_statuses_match_between_sql_and_schema() -> None:
 
 def test_every_migration_has_a_rollback_and_a_database_test() -> None:
     names = sorted(p.name for p in MIGRATIONS.glob("20261127*.sql"))
-    assert len(names) == 4
+    assert len(names) == 5
     for name in names:
         assert (ROLLBACKS / name.replace(".sql", ".down.sql")).exists(), f"{name} has no rollback"
     tests = {p.name for p in (ROOT / "supabase" / "tests" / "database").glob("*.sql")}
@@ -62,6 +65,7 @@ def test_every_migration_has_a_rollback_and_a_database_test() -> None:
         "37_visit_roles_notices.test.sql",
         "38_visit_slots_bookings.test.sql",
         "39_nearby_distance_only.test.sql",
+        "40_visit_gaps.test.sql",
     } <= tests
 
 
@@ -71,7 +75,7 @@ def test_the_new_migrations_come_after_the_last_existing_one() -> None:
 
 
 def test_every_new_table_has_forced_row_level_security_and_no_client_grants() -> None:
-    sql = M1 + M2 + M3
+    sql = M1 + M2 + M3 + M5
     tables = re.findall(r"create table public\.(\w+)", sql)
     assert set(tables) >= {
         "visit_audit",
@@ -82,6 +86,8 @@ def test_every_new_table_has_forced_row_level_security_and_no_client_grants() ->
         "clinic_closures",
         "appointment_patient_details",
         "clinic_patient_blocks",
+        "visit_brief_snapshots",
+        "partner_profiles",
     }
     for table in tables:
         assert f"alter table public.{table} enable row level security" in sql, table
@@ -92,7 +98,7 @@ def test_every_new_table_has_forced_row_level_security_and_no_client_grants() ->
 
 
 def test_every_new_function_pins_its_search_path() -> None:
-    for sql in (M1, M2, M3):
+    for sql in (M1, M2, M3, M5):
         for header in re.findall(
             r"create or replace function [\w.]+\((.*?)\)\s*returns.*?(?:as \$\$|as \$\$)", sql, re.S
         ):
@@ -107,7 +113,7 @@ def test_notices_and_audit_never_take_a_name_or_a_note() -> None:
     """Every notice and audit call in the SQL is built from fixed words, a clinic label, a time and an id."""
     calls = [
         c
-        for sql in (M1, M2, M3)
+        for sql in (M1, M2, M3, M5)
         for c in re.findall(
             r"perform public\.visit_(?:notice_emit|notice_members|audit_add)\((.*?)\);", sql, re.S
         )
@@ -317,3 +323,33 @@ def test_parse_instant_needs_an_offset_and_normalises_to_utc() -> None:
 
 def test_the_visit_service_is_constructible_without_push() -> None:
     assert VisitService(object(), None)  # type: ignore[arg-type]
+
+
+def test_the_brief_snapshot_is_deleted_with_the_request_and_with_the_share() -> None:
+    assert "request_id uuid primary key references public.appointment_requests (id) on delete cascade" in M5
+    revoke = M5.split("create or replace function public.visit_revoke_link", 1)[1].split("$$;", 1)[0]
+    assert "delete from public.visit_brief_snapshots" in revoke
+
+
+def test_the_clinic_brief_needs_membership_a_share_and_a_valid_link() -> None:
+    head = M5.split("create or replace function public.visit_clinic_brief", 1)[1].split("$$;", 1)[0]
+    assert head.index("clinic_member_role") < head.index("visit_brief_snapshots")
+    assert "share_brief is true" in head and "revoked_at is null and l.expires_at > now()" in head
+
+
+def test_notice_params_hold_only_the_clinic_label_and_the_time() -> None:
+    trigger = M5.split("create or replace function app_private.notices_fill_params", 1)[1].split("$$;", 1)[0]
+    assert "'clinic', p.label" in trigger and "'at'," in trigger
+    assert not re.search(r"\b(name|age|sex|contact|note|reply)\b", trigger.replace("p.label", ""))
+
+
+def test_only_an_owner_writes_the_profile_and_the_public_read_is_system_only() -> None:
+    head = M5.split("create or replace function public.clinic_profile_set", 1)[1].split("$$;", 1)[0]
+    assert "v_role <> 'owner'" in head and "clinic_owner_required" in head
+    assert "grant execute on function public.partner_profiles_public(uuid[]) to app_system;" in M5
+
+
+def test_reschedule_locks_the_clinic_before_it_counts_and_excludes_its_own_hold() -> None:
+    head = M5.split("create or replace function public.visit_patient_reschedule", 1)[1].split("$$;", 1)[0]
+    assert head.index("visit_lock_clinic") < head.index("from public.visit_slots")
+    assert "r.id)" in head, "the booking's own hold is not counted against the slot"
