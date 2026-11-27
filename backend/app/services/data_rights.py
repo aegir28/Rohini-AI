@@ -1,7 +1,7 @@
 """A person's data rights, in the app: export everything held about them, withdraw every consent, and write
 to us (a privacy concern, a wrong report, a correction request) with a status they can see.
 
-(`auth.uid()`), so another person's data cannot appear (migration 20261127000006). Audit rows say that it
+(`auth.uid()`), so another person's data cannot appear (migration 20261128000001). Audit rows say that it
 happened, never what the data said: counts and codes only.
 never what the data said: counts and codes only.
 """

@@ -1,6 +1,6 @@
 -- Run against a LOCAL/scratch database with migrations applied (never the live one); ends in a deliberate
 -- exception so nothing is kept. Synthetic accounts only. NOT run in the session that wrote it (no database there).
--- Covers 20261127000006_data_rights.sql: export is owner-only, tickets are capped and owner-scoped, withdrawal clears
+-- Covers 20261128000001_data_rights.sql: export is owner-only, tickets are capped and owner-scoped, withdrawal clears
 -- consents, and account_erase_prepare removes the rows that have no cascade.
 do $$
 declare

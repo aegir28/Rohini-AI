@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[3]
 MIGRATIONS_DIR = ROOT / "supabase" / "migrations"
-NAME = "20261127000006_data_rights"
+NAME = "20261128000001_data_rights"
 SQL = (MIGRATIONS_DIR / f"{NAME}.sql").read_text(encoding="utf-8")
 ROLLBACK = (ROOT / "supabase" / "rollback" / f"{NAME}.down.sql").read_text(encoding="utf-8")
 

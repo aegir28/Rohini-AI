@@ -1,6 +1,6 @@
 -- Data rights (gate data_rights_workflows): export, withdraw consent, privacy/grievance tickets, complete erasure.
 -- ADDITIVE: one new table, seven new functions, one replaced function. NOT applied to any live database: it waits for the
--- founder's review. Design note: company/engineering/gate-data-rights.md. Rollback: supabase/rollback/20261127000006_data_rights.down.sql.
+-- founder's review. Design note: company/engineering/gate-data-rights.md. Rollback: supabase/rollback/20261128000001_data_rights.down.sql.
 --   * support_tickets: what a person writes to us (a privacy concern, a wrong report, a correction request) with a status
 --     they can see. No table grant at all: every read and write is a SECURITY DEFINER function with an empty search_path.
 --     The patient's functions run as the patient (auth.uid()); the administrator's list and status change are app_system

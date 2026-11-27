@@ -1,4 +1,4 @@
--- Undo 20261127000006_data_rights.sql. The backend must be on code that does not call these functions first.
+-- Undo 20261128000001_data_rights.sql. The backend must be on code that does not call these functions first.
 -- Dropping support_tickets deletes every privacy concern and wrong-report ticket: export them first.
 -- account_erase_prepare goes back to the 20261102000001 body (paid-order anonymisation only).
 create or replace function public.account_erase_prepare(p_owner uuid) returns integer
