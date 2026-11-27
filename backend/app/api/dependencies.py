@@ -16,6 +16,7 @@ from app.services.appointments import AppointmentService
 from app.services.case_share import CaseShareService
 from app.services.cases import CaseService
 from app.services.clinic import ClinicService
+from app.services.data_rights import DataRightsService
 from app.services.documents import DocumentService
 from app.services.partners import PartnerService
 from app.services.people import PeopleService
@@ -49,6 +50,10 @@ def get_chat_service(request: Request) -> ChatService:
 
 def get_credit_service(request: Request) -> CreditService:
     return cast(CreditService, _service(request.app.state.credits))
+
+
+def get_data_rights_service(request: Request) -> DataRightsService:
+    return cast(DataRightsService, _service(request.app.state.data_rights))
 
 
 def get_account_service(request: Request) -> AccountService:
@@ -92,6 +97,7 @@ PeopleServiceDep = Annotated[PeopleService, Depends(get_people_service)]
 ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]
 CreditServiceDep = Annotated[CreditService, Depends(get_credit_service)]
 AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]
+DataRightsServiceDep = Annotated[DataRightsService, Depends(get_data_rights_service)]
 PushServiceDep = Annotated[PushService, Depends(get_push_service)]
 CaseShareServiceDep = Annotated[CaseShareService, Depends(get_case_share_service)]
 PartnerServiceDep = Annotated[PartnerService, Depends(get_partner_service)]

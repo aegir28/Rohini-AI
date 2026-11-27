@@ -66,6 +66,7 @@ from app.services.appointments import AppointmentService
 from app.services.case_share import CaseShareService
 from app.services.cases import CaseService
 from app.services.clinic import ClinicService
+from app.services.data_rights import DataRightsService
 from app.services.documents import DocumentService
 from app.services.partners import PartnerService
 from app.services.people import PeopleService
@@ -141,6 +142,7 @@ def create_app(
         if database is not None and audit is not None
         else None
     )
+    data_rights = DataRightsService(database, audit) if database is not None and audit is not None else None
     from app.push.fcm import FcmGateway
     from app.push.service import PushService
 
@@ -505,6 +507,7 @@ def create_app(
     app.state.chat = chat
     app.state.credits = credits
     app.state.accounts = accounts
+    app.state.data_rights = data_rights
     app.state.push = push
     app.state.case_share = case_share
     app.state.partners = partners

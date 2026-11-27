@@ -6,8 +6,10 @@ of paid orders (a unique key makes a repeat change nothing), then the auth user 
 then the audit row. If a step fails the person gets a calm 503 and can press the button again."""
 
 import hashlib
+import json
 import logging
 import uuid
+from typing import Any
 
 from sqlalchemy import text
 
@@ -17,6 +19,7 @@ from app.auth.dependencies import CurrentUser
 from app.core.errors import AppError
 from app.db.database import Database, SystemOperation
 from app.schemas.errors import ErrorCode
+from app.services.data_rights import build_receipt
 from app.storage.gateway import StorageError, StorageGateway, StoragePath
 
 logger = logging.getLogger("advisorai.account")
@@ -42,7 +45,8 @@ class AccountService:
         self._storage = storage
         self._auth_admin = auth_admin
 
-    async def delete(self, user: CurrentUser, *, client_ip: str | None) -> None:
+    async def delete(self, user: CurrentUser, *, client_ip: str | None) -> dict[str, Any]:
+        """Returns the deletion receipt: counts of what was removed and what is kept and why (no content)."""
         if self._auth_admin is None or self._storage is None:
             raise AppError(ErrorCode.SERVICE_UNAVAILABLE, _RETRY, status_code=503)
 
@@ -53,6 +57,7 @@ class AccountService:
                     {"owner": user.user_id},
                 )
             ).all()
+            counts = await self._counts(connection)
         paths = [StoragePath(user.user_id, case_id, document_id) for case_id, document_id in rows]
         try:
             await self._storage.delete_objects(paths)
@@ -80,3 +85,16 @@ class AccountService:
             client_ip=client_ip,
             metadata={"scope": "account", "count": len(paths)},
         )
+        return build_receipt(counts, len(paths))
+
+    @staticmethod
+    async def _counts(connection: Any) -> dict[str, Any] | None:
+        """How much of each kind there is, for the receipt. A failure here never blocks the deletion."""
+        try:
+            raw = (await connection.execute(text("select public.my_data_counts()"))).scalar_one()
+            value = json.loads(raw) if isinstance(raw, str) else raw
+            return dict(value) if isinstance(value, dict) else None
+        # broad on purpose: the receipt is a courtesy; the person's deletion must still go ahead
+        except Exception:
+            logger.warning("account deletion: the receipt counts are unavailable")
+            return None

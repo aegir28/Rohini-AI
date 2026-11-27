@@ -448,3 +448,53 @@ async def get_fact_corrections(
     if service is None:
         raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
     return cast(list[dict[str, Any]], await service.corrections_for_admin(limit))
+
+
+# ── privacy concerns and wrong-report tickets (administrators only) ─────────────────────────────────
+def _rights(request: Request) -> Any:
+    service = request.app.state.data_rights
+    if service is None:
+        raise AppError(ErrorCode.SERVICE_UNAVAILABLE, "The service is not ready.", status_code=503)
+    return service
+
+
+@router.get(
+    "/support-tickets",
+    response_model=list[dict[str, Any]],
+    operation_id="listAdminSupportTickets",
+    summary="Privacy concerns, wrong-report and correction requests, newest first (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def get_support_tickets(
+    request: Request, user: CurrentUserDep, limit: Annotated[int, Query(ge=1, le=200)] = 100
+) -> list[dict[str, Any]]:
+    _may(request, user, "reviewer")
+    return cast(list[dict[str, Any]], await _rights(request).admin_list(limit))
+
+
+class SupportTicketUpdate(WireModel):
+    status: Literal["open", "in_review", "resolved", "closed"]
+    resolution: str | None = Field(default=None, max_length=500)
+
+
+@router.patch(
+    "/support-tickets/{ticket_id}",
+    status_code=204,
+    operation_id="updateAdminSupportTicket",
+    summary="Set a ticket's status and a short answer the person can see (administrators only)",
+    responses={404: {"description": "Not found (also for anyone who is not an administrator)."}},
+)
+async def update_support_ticket(
+    ticket_id: uuid.UUID, body: SupportTicketUpdate, request: Request, user: CurrentUserDep
+) -> Response:
+    _may(request, user, "reviewer")
+    found = await _rights(request).admin_set(
+        user.user_id,
+        ticket_id,
+        body.status,
+        body.resolution,
+        client_ip=request.client.host if request.client else None,
+    )
+    if not found:
+        raise _hidden()
+    return Response(status_code=204)
