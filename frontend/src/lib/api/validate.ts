@@ -111,6 +111,11 @@ export const RESPONSE_SCHEMAS: ResponseSchemas = {
     reported: z.array(z.object({ day: z.string(), code: z.string(), count: z.number() })),
     mistake_codes: z.array(z.string()),
   }),
+  exportMyData: z.object({ text: z.string(), sections: z.array(z.object({ key: z.string(), count: z.number() })) }),
+  withdrawAllConsents: z.object({ shareLinksRevoked: z.number(), noticeDevicesRemoved: z.number(), remindersStopped: z.number(), appConsentCleared: z.boolean() }),
+  createSupportTicket: z.string(),
+  listMySupportTickets: z.array(z.object({ id: z.string(), kind: z.string(), status: z.string(), message: z.string() }).passthrough()),
+  listAdminSupportTickets: z.array(z.object({ id: z.string(), kind: z.string(), status: z.string(), ownerUserId: z.string() }).passthrough()),
   listAdminErrorReports: z.array(z.object({ id: z.string(), created_at: z.string(), mistake: z.string(), status: z.string() }).passthrough()),
   adminReanalyze: z.record(z.string(), z.string()),
   getAdminAccuracy: z.object({
