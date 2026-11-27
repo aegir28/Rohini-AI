@@ -144,3 +144,8 @@ Full detail: `company/engineering/launch-safety-fixes.md`.
 ## Added 2026-11-27 from the patient result screen and doctor brief (branch `claude/visit-flow-patient`, not merged)
 63. [ ] **Decide: "Listen" (read aloud) on the first result screen?** The bot moved it behind "More details" to keep ONE clear button. CEO recommendation: keep a small Listen icon next to the summary, because low-literacy and Hindi-first users may rely on it.
 64. [ ] **Native Hindi/Hinglish review** of the new strings (disclaimer, Book button, doctor-brief preview) and counsel/doctor wording check of "None known in your records" (means none stated, not that the patient has no allergy).
+
+## Added 2026-11-27: Visit Flow v2 (PR #130, draft)
+66. [ ] **Review PR #130**, then tell me to merge. After merging, enabling needs, in order: apply migrations `20261126000001`, `20261126000002`, `20261127000001` to `20261127000005` (backup first); deploy the backend; set `ADVISORAI_VISIT_FLOW_ENABLED` and `ADVISORAI_DOCTOR_BRIEF_ENABLED`; ship the frontend with `NEXT_PUBLIC_VISIT_FLOW_ENABLED=1`. Full steps in `company/engineering/visit-flow-final.md`.
+67. [ ] **Run the real-phone test** `company/engineering/visit-flow-phone-test.md` (part D is the first Android push run ever) and have a native Hindi speaker read the new strings.
+68. [ ] **Counsel:** consent `vf2.1`, children, retention, clinic note free text, reschedule, and the older clinic inbox route that returns the whole report (restrict it?).
