@@ -75,6 +75,13 @@ class Settings(BaseSettings):
         default=False,
         validation_alias=AliasChoices("CONFIRMED_CASE_FILE_ENABLED", "ADVISORAI_CONFIRMED_CASE_FILE_ENABLED"),
     )
+    # Doctor brief (company/engineering/visit-flow-patient.md): GET /cases/{id}/doctor-brief, a one-page
+    # factual summary of the patient's own finished case. OFF by default: while off the route answers 404.
+    # Env: ADVISORAI_DOCTOR_BRIEF_ENABLED.
+    doctor_brief_enabled: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("DOCTOR_BRIEF_ENABLED", "ADVISORAI_DOCTOR_BRIEF_ENABLED"),
+    )
     # Reminder channel beyond the in-app push (SMS): company/engineering/reminder-channel.md.
     # EVERYTHING here is off by default and makes no network call: the provider adapters are stubs until a
     # transport is wired and the founder's registrations (DLT) are complete.
