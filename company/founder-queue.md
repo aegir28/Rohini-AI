@@ -140,3 +140,7 @@ Full detail: `company/engineering/launch-safety-fixes.md`.
 60. [ ] **Existing email-only users lose access** unless their Google account email matches. Run the read-only SQL in section 3 of that doc to count them; decide what to tell them.
 61. [ ] **Play Console App access:** create a dedicated Gmail review account (2-step verification off), sign in once yourself and add one fictional case, paste the instructions from section 4 of the doc, test on a clean phone.
 62. [ ] **Decision pending:** open beta now (honest "beta, sample records" notice) versus the full launch path (legal, provider retention evidence, photo privacy, doctor review). Production with the test notice removed and "final" wording is NOT built: the server stays in synthetic-only mode until the gates close; see decision log 2026-11-27.
+
+## Added 2026-11-27 from the patient result screen and doctor brief (branch `claude/visit-flow-patient`, not merged)
+63. [ ] **Decide: "Listen" (read aloud) on the first result screen?** The bot moved it behind "More details" to keep ONE clear button. CEO recommendation: keep a small Listen icon next to the summary, because low-literacy and Hindi-first users may rely on it.
+64. [ ] **Native Hindi/Hinglish review** of the new strings (disclaimer, Book button, doctor-brief preview) and counsel/doctor wording check of "None known in your records" (means none stated, not that the patient has no allergy).
