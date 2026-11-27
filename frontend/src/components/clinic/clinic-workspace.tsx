@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
+import { Check, Copy, Inbox, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApplyClinic } from "@/components/appointments/apply-clinic";
 import { ClinicAppointments } from "@/components/appointments/clinic-appointments";
@@ -88,11 +88,10 @@ function Stats({ partnerId, lang }: { partnerId: string; lang: Lang }) {
   );
 }
 
-/** The link a patient opens to send this clinic their case: shared on WhatsApp, or kept at reception. */
+/** The link a patient opens to send this clinic their case: kept at reception. */
 function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
   const [copied, setCopied] = useState(false);
   const link = clinicInstallLink(clinic.code);
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(tcl("clinic.whatsappText", { clinic: clinic.label, link, code: clinic.code }, lang))}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -122,14 +121,6 @@ function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
           {copied ? tcl("clinic.copied", {}, lang) : tcl("clinic.copy", {}, lang)}
         </Button>
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          <MessageCircle aria-hidden className="size-4" /> {tcl("clinic.whatsapp", {}, lang)}
-        </a>
         <Button
           variant="outline"
           onClick={() => printClinicSign({ clinic: clinic.label, line: tcl("clinic.signLine", { clinic: clinic.label, code: clinic.code }, lang), link, code: clinic.code })}

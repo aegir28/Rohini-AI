@@ -2,7 +2,7 @@ import type { Lang } from "@/domain/case-report";
 
 /**
  * "Find care near you": hospitals, clinics, labs and doctors tied up with Rohini AI, shown by distance. Plain
- * words, never a sales pitch; the person always sees why a listing is there (featured ones say so).
+ * words, never a sales pitch; the person always sees why a listing is there.
  */
 type Entry = { en: string; hi: string; hinglish: string };
 export const NEARBY: Record<string, Entry> = {
@@ -36,7 +36,6 @@ export const NEARBY: Record<string, Entry> = {
     hi: "अभी पास में कोई जुड़ा हुआ अस्पताल या क्लीनिक नहीं मिला। हम हर महीने और जोड़ रहे हैं।",
     hinglish: "Abhi paas mein koi tied-up hospital ya clinic nahin mila. Hum har mahine aur jod rahe hain.",
   },
-  "nearby.featured": { en: "Partner", hi: "पार्टनर", hinglish: "Partner" },
   "nearby.distance": { en: "{km} km away", hi: "{km} किमी दूर", hinglish: "{km} km door" },
   "nearby.call": { en: "Call", hi: "कॉल करें", hinglish: "Call karein" },
   "nearby.directions": { en: "Directions", hi: "रास्ता दिखाएँ", hinglish: "Raasta dikhayein" },

@@ -9,11 +9,9 @@ afterEach(() => {
 });
 
 describe("nearby partner discovery (mock)", () => {
-  it("returns tied-up partners within the radius, featured first", async () => {
-    // Narayana Health City (the seeded featured partner) sits at 12.8151, 77.6479.
+  it("returns tied-up partners within the radius, nearest first", async () => {
     const results = await mockApi.getNearbyPartners(12.8151, 77.6479, 25);
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0].featured).toBe(true);
     for (let i = 1; i < results.length; i++) {
       expect(results[i - 1].distanceKm).toBeLessThanOrEqual(results[i].distanceKm + 0.0001);
     }

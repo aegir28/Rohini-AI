@@ -63,9 +63,24 @@ describe("NearbyCare", () => {
     render(<NearbyCare />);
     await userEvent.click(screen.getByRole("button", { name: "Show nearby care" }));
     expect(await screen.findByText("Narayana Health City")).toBeTruthy();
-    expect(screen.getByText("Partner")).toBeTruthy();
+    expect(screen.queryByText("Partner")).toBeNull(); // no "Featured"/"Partner" badge: nothing implies paid ranking
+    expect(screen.queryByText(/featured/i)).toBeNull();
     expect(screen.getByText("4.2 km away")).toBeTruthy();
     expect(m.getNearbyPartners).toHaveBeenCalledWith(12.97, 77.59);
+  });
+
+  it("lists nearest first even if the server sends a featured one first", async () => {
+    mockGeolocation("success");
+    m.getNearbyPartners.mockResolvedValue([
+      { ...PARTNER, id: "far", label: "Far Hospital", featured: true, distanceKm: 9 },
+      { ...PARTNER, id: "near", label: "Near Clinic", featured: false, distanceKm: 1 },
+    ]);
+    render(<NearbyCare />);
+    await userEvent.click(screen.getByRole("button", { name: "Show nearby care" }));
+    await screen.findByText("Near Clinic");
+    const names = screen.getAllByTestId("nearby-partner-card").map((c) => c.textContent ?? "");
+    expect(names[0]).toContain("Near Clinic");
+    expect(names[1]).toContain("Far Hospital");
   });
 
   it("falls back to a default area and says so when location is denied", async () => {
