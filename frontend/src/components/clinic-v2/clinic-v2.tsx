@@ -32,7 +32,9 @@ function useNow(everyMs = 30_000): number {
 
 const ICONS = { today: Home, calendar: CalendarDays, patients: Users, notices: Bell, settings: Settings } as const;
 
-function Workspace({ initialPartner, initialRequest }: { initialPartner?: string; initialRequest?: string }) {
+const TABS: Tab[] = ["today", "calendar", "patients", "notices", "settings"];
+
+function Workspace({ initialPartner, initialRequest, initialTab }: { initialPartner?: string; initialRequest?: string; initialTab?: Tab }) {
   const lang = useUiLang();
   const now = useNow();
   const { user } = useAuth();
@@ -40,7 +42,7 @@ function Workspace({ initialPartner, initialRequest }: { initialPartner?: string
   const clinics = useMyClinics();
   const roles = useRoles();
   const [picked, setPicked] = useState<string | undefined>(initialPartner);
-  const [tab, setTab] = useState<Tab>("today");
+  const [tab, setTab] = useState<Tab>(initialTab ?? "today");
   const [settingsPage, setSettingsPage] = useState<SettingsPage>("hub");
   const [openRequest, setOpenRequest] = useState<string | undefined>(initialRequest);
   const [day, setDay] = useState<string | undefined>(undefined);
@@ -129,7 +131,8 @@ function Workspace({ initialPartner, initialRequest }: { initialPartner?: string
 
 function FromUrl() {
   const params = useSearchParams();
-  return <Workspace initialPartner={params.get("partner") ?? undefined} initialRequest={params.get("request") ?? undefined} />;
+  const tab = params.get("tab");
+  return <Workspace initialPartner={params.get("partner") ?? undefined} initialRequest={params.get("request") ?? undefined} initialTab={TABS.find((t) => t === tab)} />;
 }
 
 /**
