@@ -192,6 +192,7 @@ export const VISIT_CLINIC: Record<string, Entry> = {
   "vc.team.intro": { en: "Owners manage the team and settings. Doctors manage hours and answer requests. Front desk can approve, decline and mark who came.", hi: "मालिक टीम और सेटिंग संभालते हैं। डॉक्टर समय संभालते और अनुरोधों का जवाब देते हैं। फ़्रंट डेस्क मंज़ूर, मना और आए/नहीं आए चिह्नित कर सकता है।", hinglish: "Owner team aur settings sambhalte hain. Doctor time sambhalte aur requests ka jawab dete hain. Front desk approve, decline aur aaye/nahin aaye mark kar sakta hai." },
   "vc.team.you": { en: "you", hi: "आप", hinglish: "aap" },
   "vc.team.role": { en: "Role of {email}", hi: "{email} की भूमिका", hinglish: "{email} ka role" },
+  "vc.team.roleField": { en: "Role", hi: "भूमिका", hinglish: "Role" },
   "vc.team.remove": { en: "Remove {email}", hi: "{email} को हटाएँ", hinglish: "{email} ko hatayein" },
   "vc.team.removeYes": { en: "Yes, remove", hi: "हाँ, हटाएँ", hinglish: "Haan, hatayein" },
   "vc.team.removed": { en: "Removed.", hi: "हटा दिया गया।", hinglish: "Hata diya gaya." },

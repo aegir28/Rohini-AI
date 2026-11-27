@@ -28,6 +28,9 @@ export function istTime(iso: string, lang: Lang = "en"): string {
 export function istDayLabel(day: string, lang: Lang = "en"): string {
   return new Intl.DateTimeFormat(LOCALES[lang], { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(`${day}T00:00:00Z`));
 }
+export function istWeekdayShort(day: string, lang: Lang = "en"): string {
+  return new Intl.DateTimeFormat(LOCALES[lang], { timeZone: "UTC", weekday: "short" }).format(new Date(`${day}T00:00:00Z`));
+}
 export function istWhen(iso: string, lang: Lang = "en"): string {
   return `${istDayLabel(istDay(iso), lang)}, ${istTime(iso, lang)}`;
 }

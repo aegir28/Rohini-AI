@@ -36,7 +36,7 @@ export function createVisitClinicMock(now: () => number = () => Date.now(), role
     patientBlocked: false,
     ...over,
   });
-  let bookings: ClinicBooking[] = [
+  const bookings: ClinicBooking[] = [
     mk("b1", "requested", 26, { patientName: "Asha K", patientAge: 41, patientSex: "female", shareBrief: true, linkId: "l1", createdAt: at(-5) }),
     mk("b2", "requested", 28, { patientName: "Ravi T", patientAge: 8, patientSex: "male", bookedFor: "someone_else", isNewPatient: false }),
     mk("b3", "confirmed", 2, { patientName: "Meena S", patientAge: 63, patientSex: "female", answeredAt: at(-2), isNewPatient: false, shareBrief: true }),

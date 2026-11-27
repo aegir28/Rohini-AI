@@ -32,7 +32,7 @@ export function useLiveQuery<T>(key: string, fn: () => Promise<T>, enabled = tru
 }
 
 export const useRoles = () => useQuery("vc-roles", () => visitClinicApi.getRoles());
-export const useBookings = (pid: string): QueryResult<ClinicBooking[]> => useLiveQuery(`vc-bookings:${pid}`, () => visitClinicApi.listBookings(pid, { limit: 500 }));
+export const useBookings = (pid: string): QueryResult<ClinicBooking[]> => useLiveQuery(`vc-bookings:${pid}`, () => visitClinicApi.listBookings(pid, { limit: 500 }), Boolean(pid));
 export const useSettings = (pid: string) => useQuery(`vc-settings:${pid}`, () => visitClinicApi.getSettings(pid));
 export const useAvailability = (pid: string) => useQuery(`vc-availability:${pid}`, () => visitClinicApi.getAvailability(pid));
 export const useClosures = (pid: string) => useQuery(`vc-closures:${pid}`, () => visitClinicApi.getClosures(pid));
