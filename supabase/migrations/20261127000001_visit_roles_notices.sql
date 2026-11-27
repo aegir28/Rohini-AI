@@ -29,7 +29,7 @@ alter table public.visit_audit force row level security;
 revoke all on public.visit_audit from public, anon, authenticated, service_role;
 
 create or replace function app_private.visit_audit_is_append_only() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   raise exception 'visit_audit is append-only' using errcode = '42501';
 end $$;
