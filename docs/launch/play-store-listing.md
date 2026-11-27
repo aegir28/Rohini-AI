@@ -37,11 +37,11 @@ before you add anything. [OWNER: privacy policy URL]
 
 Contact: [OWNER: support email]
 
-**What's new (500) for 1.0.8 (versionCode 15):** A shorter result: the answer first, what was found and the questions to ask, with the rest one tap away. New "Health book" and "Find care near you" in the menu; the second asks for your location to list clinics close to you. Settings are grouped and easier to read. Back from Home now closes the app. Fixes. (307 characters counted; limit 500.)
+**What's new (500) for 1.0.9 (versionCode 19), CLOSED TESTING (Alpha) only:** Test version: sample, fictional records only. A notice when you first open the app and a reminder banner on the upload screen. Improved urgent-help screen: if your message mentions an emergency warning sign, the app shows urgent-help information (English, Hindi and Hinglish). Clearer error messages in Hindi and English. Health drafts kept on your phone are now cleared when you sign out. Bug fixes.
 
-> Source for each line: `mobile/RELEASE.md` (short result), commits 9ea28d4, 3b8905f (result, Back), 58e5780 (location prompt, Nearby), 0455c51 (Settings), menu labels `nav.healthBook` and `nav.nearby`. Nothing about payments, notifications, clinic appointments or reminders is claimed: billing and push are server flags that are off by default, and the clinic side is not public.
-> [OWNER: before uploading, confirm on the phone build that each line is true. If push notices are switched on for the test, you may add "Optional notice when your summary is ready", only if you have seen it work.]
-> The earlier 1.0.2 text promised "Save as PDF inside the app"; the 1.0.6 notes say Download/PDF was removed, so it is gone from this text.
+> Source for each line: commits 60528a5 (first-run notice, upload banner), 3e4d915 and 45f6062 (urgent-help screen, server-checked), cedd73a (Hindi/Hinglish phrases), d638f4f (error messages), bc39225 (drafts cleared at sign-out and account deletion). Nothing about payments, clinics, reminders, WhatsApp or accuracy is claimed.
+> [OWNER: before uploading, confirm on the phone build that each line is true.]
+> RELEASE STATUS: this build is for the Closed testing (Alpha) track, FICTIONAL data only. The launch gates in `registry/release_gates.yaml` are NOT met (owner_approval.approved = false; as of 2026-10-10 none of the zero-data-retention, legal/regulatory, retention/deletion/backup, clinical validation, clinician oversight or independent security gates is PASS_WITH_EVIDENCE). Do not promote this build to Production.
 
 ## हिन्दी (hi-IN)
 
@@ -77,7 +77,7 @@ Rohini AI तैयारी का साधन है। यह डॉक्�
 
 संपर्क: [OWNER: support email]
 
-**नया क्या है (500), 1.0.8 (versionCode 15):** छोटा नतीजा: पहले जवाब, क्या मिला और डॉक्टर से पूछने के सवाल; बाक़ी एक टैप दूर। मेनू में नया "हेल्थ बुक" और "आपके पास की देखभाल"; दूसरा आपके पास के क्लिनिक दिखाने के लिए आपकी लोकेशन माँगता है। सेटिंग्स समूहों में हैं और पढ़ने में आसान। होम से Back दबाने पर ऐप बंद होता है। सुधार।
+**नया क्या है (500), 1.0.9 (versionCode 19), केवल क्लोज़्ड टेस्टिंग (Alpha):** परीक्षण संस्करण: केवल नमूना, काल्पनिक रिकॉर्ड। ऐप पहली बार खोलने पर एक सूचना और अपलोड स्क्रीन पर याद दिलाने वाला बैनर। बेहतर तत्काल-सहायता स्क्रीन: अगर आपके संदेश में आपातकाल का कोई चेतावनी-संकेत हो, तो ऐप तुरंत मदद की जानकारी दिखाता है (अंग्रेज़ी, हिन्दी और हिंग्लिश)। हिन्दी और अंग्रेज़ी में ज़्यादा साफ़ त्रुटि संदेश। साइन-आउट करने पर फ़ोन में रखे स्वास्थ्य ड्राफ़्ट हट जाते हैं। सुधार।
 
 > [OWNER: भेजने से पहले किसी हिन्दी जानने वाले से पढ़वा लें और फ़ोन पर हर पंक्ति जाँच लें।]
 
