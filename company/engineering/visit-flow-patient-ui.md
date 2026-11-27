@@ -31,12 +31,11 @@ First time with no saved place: +1 ("Use my location", plus the phone's own perm
 Result screen Book button; first-run location allow and deny; city chips; doctor list order; day and time chips; tick agree and Send; Request sent and waiting card; cancel; clinic confirm then Add to calendar (file opens in the calendar app) and Get directions; clinic proposes then accept and decline; decline and expiry states; bell count updates within 60 s and on returning to the app; notice opens the booking; Settings, Shared with doctors, Stop sharing; TalkBack names on chips, ticks and bell; booking for a child.
 
 ## Gaps and questions
-* The API gives no clinic address: the confirmed card shows the clinic name and Directions searches by name. Backend should add an address.
-* Reschedule is cancel then choose again: a booking carries no clinic code, so the clinic cannot be pre-selected.
+* **Closed on `claude/visit-flow-gaps`:** the confirmed card shows the clinic's address and Directions and the calendar file use it (clinic profile, migration 5); "Change time" is one step at the same clinic (`/book?reschedule=<id>`, `POST /visit/bookings/{id}/reschedule`; the booking carries `clinic_code`); notice title and body render in Hindi from type and params; a tapped push opens the booking (Android shell, needs a device test).
 * Name, age and sex cannot be withheld (the API requires them): shown as locked ticks "needed to book". Phone tick is built but hidden because the account has no phone and no field may be added.
 * Brief tick is preselected ON when a case is attached (the agree tick is not). For counsel.
 * "Shared with doctors" lists only brief shares (a booking without the brief makes no link).
 * Area typing is not possible; 12 city chips only. Up to 8 slot calls per list load against a 30 per minute limit.
 * The bell polls every 60 s on every patient screen (extra requests; consider cost).
-* Push tap deep links in the Android shell are not wired; the inbox is the path. Notice bodies are English from the server; Hindi shows the localised title only.
+* Push never run on a device; the inbox is the sure path.
 * Consent wording (`consent.*`, version vf2.1) is a draft for counsel; Hindi and Hinglish need a native read. Not run on a real device.

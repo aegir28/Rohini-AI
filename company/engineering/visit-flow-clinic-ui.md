@@ -16,7 +16,7 @@ Tabs: Today, Calendar, Patients, Notices (unread badge), Settings (owner and doc
 3. Availability: presets, weekly windows, slot length, capacity, answer time, horizon, least notice, closed days, live 7-day slot preview (same grid rule as the server), overlap/order checks before save.
 4. Patients: grouped by shared name and sex (two people with the same name can merge; the screen says so), last visit, status, search, request history. A share that was ticked but has no link reads "Access withdrawn".
 5. Team (owner): members, role change, remove (second tap), invites, copy-the-instructions helper (no email is sent), last-owner and 25-member errors explained.
-6. Profile: name and code from registration; speciality, address, phone, languages, description as a draft kept on this phone, with the patient-facing preview.
+6. Profile: name and code from registration; speciality, address, phone, languages, description stored on the server (owners edit, other members read; `claude/visit-flow-gaps`), with the patient-facing preview.
 7. Notices: unread count, mark all read, refresh on focus and every 60 s (hook `useLiveQuery`), localised titles by type, deep link `/clinic?partner=..&request=..` opens the request page (also `&tab=notices`). Phone-notification status: asked once, "OFF" shown clearly, "not available" shown plainly; the page never depends on push.
 8. Insights: requests, answered within the promised time, not answered, cancelled, did not come, this month, counts only.
 9. Owner: booking-health panel (counts and answer rate, server order, no score) and, per clinic, Add owner (member add) and Set plan. Phone verified and Location buttons already existed in the console and are kept. Billing card moved under Settings (owner).
@@ -26,9 +26,8 @@ Tabs: Today, Calendar, Patients, Notices (unread badge), Settings (owner and doc
 * Notice to Approve: push notice opens the request page, then Approve = 2 taps including the notification tap. In-app inbox: notice row, Approve = 2 taps (test counts clicks). From home: 1.
 
 ## Gaps and risks
-* No profile endpoint exists: profile extras are a local draft, not shown to patients yet. Needs a backend route.
-* The brief is built in the browser from the shared case report (`briefFromCaseReport`), because the backend builder is only on the patient's own route. It states no allergy or condition lines. Recommend a clinic-side brief route reusing `build_doctor_brief`.
-* Android shell does not handle the deep link yet; push never run on a device. The inbox is the sure path.
+* **Closed on `claude/visit-flow-gaps`:** the profile is stored on the server (`GET/PUT /clinic/{id}/visit/profile`, migration 5) and patients see the speciality and address; the brief is the server's stored snapshot (`GET /clinic/{id}/visit/bookings/{id}/brief`), the browser-side `briefFromCaseReport` is removed, the request page has no link to the full report, and notices render from type and params in Hindi. The Android shell now handles the tap (needs a device test).
+* Push never run on a device. The inbox is the sure path.
 * Hindi and Hinglish text needs a native-speaker read. 44 px targets and the 360 px layout are checked by class names in tests, not on a device or in a browser; a real-phone pass is still needed.
 * Patient grouping by name is a heuristic (the clinic never gets account identity).
 * Suggest-another-time uses the clinic's own slot list (14 days).

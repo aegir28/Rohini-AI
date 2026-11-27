@@ -94,6 +94,11 @@ the clinic's least-notice rule. Send the `start` back unchanged to book.
   `patient.contact`. `share.days` 1 to 60, default 30: how long the clinic keeps access to the brief (the patient chooses).
 * `patient` is stored **with the request** (own table, deleted with it), never in the case row. `age` 0 to 120; `sex` `female|male|other`;
   `booked_for` `self|someone_else` (default `self`); `contact` optional, stored only if `share.contact` is true.
+* **Brief snapshot (migration 5).** When `share.brief` is true the server builds the one-page brief at request time from the finished case with
+  the pure `build_doctor_brief` (the same function as the patient's preview) and stores it with the request, so the clinic sees exactly
+  what the patient saw. Built before the booking exists: an unfinished case is 409 `SHARE_LINK_NOT_READY` and nothing is written. If the
+  snapshot cannot be stored the booking is cancelled again. It is deleted with the request, when the share is revoked, cancelled, declined
+  or expires, and by the daily housekeeping when the chosen share period ends.
 * Response: `{"id": "<booking id>"}`. The clinic's members get a `new_request` notice.
 * The request is held until `expires_at` = the earlier of (now + the clinic's answer time, default 24 hours) and the slot time.
 * Abuse limits (all return 409 with `details.reason`): `slot_unavailable` (slot taken, off the grid, closed, or **the clinic has blocked
@@ -108,11 +113,23 @@ the clinic's least-notice rule. Send the `start` back unchanged to book.
   "id": "...", "clinic_label": "City Clinic", "clinic_phone": "+919800011122",
   "slot_start": "...", "slot_end": "...", "requested_start": "...",
   "status": "confirmed", "reply": "Come at 10:30", "expires_at": "...",
-  "share_brief": true, "share_contact": false, "share_expires_at": "...", "share_active": true, "link_id": "...", "created_at": "..."}]}
+  "share_brief": true, "share_contact": false, "share_expires_at": "...", "share_active": true, "link_id": "...", "created_at": "...",
+  "clinic_code": "CLINICA1", "clinic_address": "12 Example Road, Indore"}]}
 ```
+`clinic_code` (migration 5) lets "change time" open the slot picker on the same clinic. `clinic_address` (from the clinic's own profile)
+appears only when `status` is `confirmed` or `completed`; "Get directions" uses it. `clinic_phone` is the profile phone when set, else the
+partner phone.
 `clinic_phone` appears only when `status` is `confirmed` or `completed`. `reply` is the clinic's own words (at most 200 characters; the
 clinic is warned not to type health details). `share_active` is false once the share was revoked, expired, or the booking ended without a
 visit. Newest first, at most 100.
+
+### `POST /visit/bookings/{id}/reschedule`  (204)  (migration 5)
+Body `{"slot_start": "<instant>"}`. A one-step "change time" at the SAME clinic for a booking that is `requested` or `confirmed`. It is a new
+request: the old time is released, the booking goes back to `requested` at the new time (so a confirmed visit is **not** kept while the
+clinic has not answered), `answered_at` and the clinic's note are cleared, the answer time restarts, the brief share and its snapshot are
+unchanged, and every clinic member gets a `rescheduled` notice. 404 when the booking is not this account's or not in that state; 409
+`slot_unavailable` when the time is not free, is the same time, or the clinic stopped taking patients or blocked this account
+(indistinguishable). Rate limit 20 per minute with cancel and respond.
 
 ### `POST /visit/bookings/{id}/cancel`  (204)
 Waiting, proposed or confirmed, before the slot ends. Revokes the clinic's access to the brief, tells the clinic (`cancelled_by_patient`).
@@ -162,8 +179,13 @@ to). Omit it for both. Notices older than 90 days are removed.
 Item:
 ```json
 {"id": "...", "audience": "patient", "partner_id": "...", "type": "confirmed", "title": "Appointment confirmed",
- "body": "City Clinic confirmed your request for 01 Dec, 10:30.", "deep_link": "/appointments?booking=<id>", "created_at": "...", "read": false}
+ "body": "City Clinic confirmed your request for 01 Dec, 10:30.", "deep_link": "/appointments?booking=<id>", "created_at": "...", "read": false,
+ "params": {"clinic": "City Clinic", "at": "2026-12-01T05:00:00+00:00"}}
 ```
+`params` (migration 5) is what the app needs to write the notice in the person's language: the clinic's name and the booking's time as an
+instant, stored with the notice when it is written (a database trigger fills it; never a patient name, never anything about health). The
+app renders title and body from `type` and `params` in English, Hindi and Hinglish and shows the server's English `body` only as the
+fallback (a notice written before migration 5 has no `params`; an unknown `type`).
 `partner_id` is present on clinic notices. **Deep links** (paths in the web app): patient notices `/appointments?booking=<booking id>`;
 clinic notices `/clinic?partner=<partner id>&request=<booking id>`. The frontend decides what those routes show.
 
@@ -180,6 +202,7 @@ clinic notices `/clinic?partner=<partner id>&request=<booking id>`. The frontend
 | `cancelled_by_clinic` | the patient | a member cancels a confirmed booking | Appointment cancelled | Your appointment was cancelled by the clinic. |
 | `cancelled_by_patient` | every clinic member | the patient cancels or revokes the share | Appointment cancelled | A booking was cancelled by the patient. |
 | `expired` | the patient and every clinic member | the sweep expires an unanswered booking | Request expired | An appointment request expired without an answer. |
+| `rescheduled` | every clinic member | the patient changes the time of a waiting or confirmed booking (migration 5) | Appointment time changed | A patient asked to change their appointment time. |
 | `share_revoked` | (reserved, not written yet) | | | A patient stopped sharing their summary with you. |
 
 Each push line is distinct, fixed words only (no name, no clinic, no date or time). The day-before reminder (`You have an appointment
@@ -208,9 +231,24 @@ filter the slot time (ISO instants). `limit` 1 to 500.
 ```
 The **patient-details block** (`patient_name`, `patient_age`, `patient_sex`, `booked_for`) is present while the booking is alive or done
 and **absent after a decline, cancellation or expiry**. `patient_contact` is present only if the patient chose to share it and the
-booking is `confirmed`, `completed` or `no_show`. `link_id` is the brief: open it with the existing `GET /clinic/{partner_id}/inbox/{link_id}` (the web page is
-`/clinic/{partnerId}/{linkId}`), present only while the share is valid (not revoked, not expired, patient said yes).
+booking is `confirmed`, `completed` or `no_show`. `link_id` says a brief is available (present only while the share is valid: not revoked, not expired, patient said yes). Read it with
+`GET /clinic/{pid}/visit/bookings/{id}/brief` (below), **not** by opening the legacy inbox link, which returns the whole case report.
 The clinic never receives the patient's account identity.
+
+### `GET /clinic/{partner_id}/visit/bookings/{booking_id}/brief[?open=true]`  (migration 5)
+The brief the patient shared **for this booking, as it was when they asked** (the stored snapshot; the `DoctorBrief` shape of
+`GET /cases/{id}/doctor-brief`: reason, medicines, conditions, allergies, allergies_none_known, results, done, pending, questions). Any
+member of the clinic. 404 when you are not a member, the booking is not this clinic's, the patient did not share the brief, the share was
+revoked or expired, the booking ended without a visit, or the request expired. `?open=true` counts one "opened" on the patient's Shared with
+doctors screen (the request page sends it; the queue cards do not). The clinic dashboard uses only this route; nothing is derived in the browser.
+
+### Clinic profile  (migration 5)
+`GET /clinic/{pid}/visit/profile` (any member) returns `{"speciality"?, "address"?, "phone"?, "languages": [], "description"?}` (absent when
+empty). `PUT /clinic/{pid}/visit/profile` (**owner only**, 204; 403 `owner_required` for a doctor or front-desk member, 404 for a stranger)
+replaces the whole profile: speciality up to 80 characters, address 200, phone as elsewhere, up to 8 languages (30 each), description 300;
+an absent field clears it; 422 `profile_invalid`. Free text the clinic types (the screen says not to put health details). Patients see the
+speciality and address on `GET /partners/nearby` (`specialty` is overridden by the profile speciality when set; new `address`; both only
+while the Visit Flow flag is on) and the address on a confirmed booking.
 
 ### Actions (all `204`; 404 when the booking is not in the right state, not the clinic's, or you are not a member)
 | Call | Body | Effect |
@@ -361,8 +399,9 @@ decision for counsel**, default 0 = keep).
 | `20261127000002_visit_slots.sql` | availability, settings, closures, slot generation, booking columns, patient-details table | `...000002_visit_slots.down.sql` (deletes new-style bookings) | `38_visit_slots_bookings.test.sql` (with 3) |
 | `20261127000003_visit_bookings.sql` | request, confirm/decline/propose/cancel/attendance, patient cancel/respond, lists, shares list/revoke, blocks, expiry sweep, retention purge, booking health; the old `appointment_cancel` and `clinic_appointment_decide` also handle new-style rows | `...000003_visit_bookings.down.sql` (restores the old function bodies) | `38_visit_slots_bookings.test.sql` |
 | `20261127000004_nearby_distance_only.sql` | `partners_nearby` orders by distance only, returns `featured = false` | `...000004_nearby_distance_only.down.sql` | `39_nearby_distance_only.test.sql` |
+| `20261127000005_visit_gaps.sql` | brief snapshots, clinic profile, notice `params` and the `rescheduled` type, reschedule, address and clinic code on the patient list | `...000005_visit_gaps.down.sql` (deletes snapshots, profiles and `rescheduled` notices) | `40_visit_gaps.test.sql` |
 
-Apply in order; roll back in reverse. They are additive: an older backend keeps working after they are applied (`clinic_my()` was left as
+Apply in order (five files); roll back in reverse. They are additive: an older backend keeps working after they are applied (`clinic_my()` was left as
 it was; the old functions keep their signatures). Deploying the new backend **before** the migrations is safe because the flag is off
 (every new route is 404 and the sweep does not run). The founder applies migrations (red). New SQL functions are `SECURITY DEFINER` with
 `search_path` pinned; client functions are granted to `authenticated`, system functions (`visit_expire_sweep`, `visit_details_purge`,
@@ -370,7 +409,7 @@ it was; the old functions keep their signatures). Deploying the new backend **be
 `visit.flow`).
 
 ### How it was checked
-The four migrations, the three database tests and the existing clinic tests 33 to 35 were run on a **throwaway local PostgreSQL 16
+The five migrations, the four database tests (37 to 40) and the existing clinic tests 33 to 35 were run on a **throwaway local PostgreSQL 16
 cluster** (never a live database); the rollbacks were run in reverse and the migrations re-applied cleanly. The pgvector extension was not
 installed there, so the two reference-evidence migrations were skipped. A 30-connection race on one slot (capacity 2) booked exactly 2
 (`supabase/tests/concurrency/`). pgTAP itself was not installed, so the new tests are plain `do $$ ... assert` blocks like tests 33 and 34.
