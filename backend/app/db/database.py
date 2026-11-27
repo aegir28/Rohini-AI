@@ -104,6 +104,13 @@ class SystemOperation(StrEnum):
     # patient's channel preference, claim a send exactly once under the clinic's daily cap, record the cost
     # ledger row, update delivery status and apply a STOP. No table privilege. Off unless flag is on.
     REMINDER_CHANNEL = "reminders.channel"
+    # Visit Flow v2 (migrations 20261127000001 to 20261127000003): EXECUTE on SECURITY DEFINER functions that
+    # list the notices
+    # still to be pushed and mark them pushed, remove old notices, expire unanswered bookings, remove old
+    # patient details and
+    # count booking health per clinic. No table privilege. A patient's or clinic member's own calls run as
+    # themselves.
+    VISIT = "visit.flow"
 
 
 def _unique_statement_name() -> str:

@@ -320,7 +320,7 @@ def test_admin_set_subscription_is_hidden_from_a_non_administrator(keys: KeyPair
 
 
 # ── nearby discovery and leads ──────────────────────────────────────────────────────────────────
-def test_nearby_returns_featured_first(keys: KeyPair) -> None:
+def test_nearby_never_returns_a_featured_flag(keys: KeyPair) -> None:
     fake = FakeDb(
         answers={
             "partners_nearby": [
@@ -343,7 +343,8 @@ def test_nearby_returns_featured_first(keys: KeyPair) -> None:
         r = c.get("/api/v1/partners/nearby?lat=12.9716&lng=77.5946&radius_km=25", headers=auth(keys))
         assert r.status_code == 200, r.text
         body = r.json()["partners"]
-        assert len(body) == 1 and body[0]["code"] == "NARAYANABGLR" and body[0]["featured"] is True
+        assert len(body) == 1 and body[0]["code"] == "NARAYANABGLR"
+        assert "featured" not in body[0], "no paid ranking and no featured flag for patients"
         assert body[0]["distance_km"] == 4.2
 
 

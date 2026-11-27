@@ -49,17 +49,20 @@ router = APIRouter(tags=["partners"])
 _AUTH: dict[int | str, dict[str, Any]] = {401: {"description": "Missing, invalid or expired token."}}
 
 
-def _nearby_out(r: NearbyRow) -> NearbyPartner:
+def _nearby_out(r: NearbyRow, profile: dict[str, Any] | None = None) -> NearbyPartner:
     # WireModel rejects an explicit null for a declared field (ADR 0001): build the dict with only the keys
     # this row actually has, rather than passing `city=None` etc. straight through.
     candidates = {"city": r.city, "specialty": r.specialty, "phone": r.phone, "booking_url": r.booking_url}
+    if profile is not None:
+        # The clinic's own profile wins over the registration value when it has filled it in.
+        candidates["specialty"] = profile.get("speciality") or r.specialty
+        candidates["address"] = profile.get("address")
     optional = {k: v for k, v in candidates.items() if v is not None}
     return NearbyPartner(
         id=r.id,
         code=r.code,
         label=r.label,
         kind=cast(PartnerKind, r.kind),
-        featured=r.featured,
         distance_km=r.distance_km,
         **optional,
     )
@@ -135,12 +138,14 @@ async def redeem(body: RedeemCode, user: CurrentUserDep, partners: PartnerServic
     "/partners/nearby",
     response_model=NearbyPartners,
     operation_id="getNearbyPartners",
-    summary="Tied-up hospitals, clinics, labs and doctors near a point, featured ones first",
+    summary="Tied-up hospitals, clinics, labs and doctors near a point, nearest first (distance only, never "
+    "paid ranking)",
     responses=_AUTH,
 )
 async def nearby(
     user: CurrentUserDep,
     partners: PartnerServiceDep,
+    request: Request,
     lat: Annotated[float, Query(ge=-90, le=90)],
     lng: Annotated[float, Query(ge=-180, le=180)],
     radius_km: Annotated[float, Query(ge=1, le=200)] = 25,
@@ -148,7 +153,11 @@ async def nearby(
 ) -> NearbyPartners:
     del user  # signed-in only to keep this on the same rate-limit and audit posture as the rest of the app
     rows = await partners.nearby(lat, lng, radius_km, limit)
-    return NearbyPartners(partners=[_nearby_out(r) for r in rows])
+    profiles: dict[uuid.UUID, dict[str, Any]] = {}
+    if request.app.state.settings.visit_flow_enabled:
+        # Speciality and address come from migration 20261127000005: read only while Visit Flow is on.
+        profiles = await partners.profiles_public([r.id for r in rows])
+    return NearbyPartners(partners=[_nearby_out(r, profiles.get(r.id)) for r in rows])
 
 
 @router.post(

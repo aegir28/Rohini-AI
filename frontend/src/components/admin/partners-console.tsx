@@ -9,6 +9,8 @@ import { useAdminApplications, useAdminPartners } from "@/features/appointments/
 import { useIsAdmin } from "@/features/case/hooks";
 import { api } from "@/lib/api";
 import { parseLatLng } from "@/lib/admin/parse-location";
+import { visitFlowEnabled } from "@/lib/visit-clinic/flag";
+import { BookingHealthPanel, PartnerOwnerTools } from "./booking-health";
 
 const input = "block h-11 w-full rounded-xl border bg-card px-3 text-base";
 
@@ -119,6 +121,7 @@ function PartnerRow({ p }: { p: AdminPartner }) {
         <Button variant="outline" disabled={!located} onClick={() => located && void run(() => api.adminSetPartnerLocation(p.id, located.lat, located.lng), "Location saved.")}>Save location</Button>
       </div>
       {note && <p role="status" className="text-sm text-muted-foreground">{note}</p>}
+      {visitFlowEnabled() && <PartnerOwnerTools partnerId={p.id} label={p.label} />}
     </li>
   );
 }
@@ -140,6 +143,7 @@ export function PartnersConsole() {
         {applications.data && waiting.length === 0 && <p className="text-muted-foreground">Nothing waiting.</p>}
         <ul className="space-y-3">{waiting.map((a) => <ApplicationCard key={a.id} app={a} />)}</ul>
       </section>
+      {visitFlowEnabled() && <BookingHealthPanel />}
       <section className="space-y-3" aria-label="Clinics">
         <h2 className="font-heading text-lg text-ink">Clinics and doctors ({partners.data?.length ?? 0})</h2>
         {partners.status === "loading" && !partners.data && <LoadingState rows={2} />}

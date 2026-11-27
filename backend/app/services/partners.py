@@ -8,6 +8,7 @@ API layer alone decides who may call those three, same as the existing `/admin/c
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -75,8 +76,9 @@ class NearbyRow:
     specialty: str | None
     phone: str | None
     booking_url: str | None
-    featured: bool
     distance_km: float
+    # Always false from the database now; kept only so an older database function still maps. Never exposed.
+    featured: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,6 +140,22 @@ class PartnerService:
                 .all()
             )
         return [NearbyRow(**dict(r)) for r in rows]
+
+    async def profiles_public(self, ids: list[uuid.UUID]) -> dict[uuid.UUID, dict[str, Any]]:
+        """Speciality and address from each listed clinic's own profile (system path, read only)."""
+        if not ids:
+            return {}
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text("select * from public.partner_profiles_public(cast(:i as uuid[]))"), {"i": ids}
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        return {r["partner_id"]: dict(r) for r in rows}
 
     async def record_lead(self, owner: uuid.UUID, partner_id: uuid.UUID, action: str) -> bool:
         async with self._db.system_session(SystemOperation.PARTNERS) as conn:

@@ -57,4 +57,3 @@ export function questionsText(heading: string, questions: string[]): string {
   return [heading, "", ...questions.map((q, i) => `${i + 1}. ${q}`)].join("\n");
 }
 
-export const whatsappHref = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;

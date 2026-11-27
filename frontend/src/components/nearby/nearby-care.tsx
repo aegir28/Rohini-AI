@@ -83,11 +83,6 @@ function PartnerCard({ partner, lang, pick }: { partner: NearbyPartner; lang: Re
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-medium">
             <span className="truncate">{partner.label}</span>
-            {partner.featured && (
-              <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
-                {tn("nearby.featured", {}, lang)}
-              </span>
-            )}
           </p>
           <p className="text-sm text-muted-foreground">
             {tn(`nearby.kind.${partner.kind}`, {}, lang)}
@@ -142,8 +137,8 @@ function PartnerCard({ partner, lang, pick }: { partner: NearbyPartner; lang: Re
 }
 
 /**
- * "Find care near you": an opt-in location prompt, then a distance-sorted list of tied-up hospitals, clinics
- * and labs, featured ones first. Nothing here touches a model (a plain nearest-match lookup), and the
+ * "Find care near you": an opt-in location prompt, then a list of tied-up hospitals, clinics
+ * and labs, nearest first. Nothing is ranked by payment. Nothing here touches a model (a plain nearest-match lookup), and the
  * location is used only to sort this one list — never stored, never sent anywhere else.
  */
 export function NearbyCare({ pick }: { pick?: { caseId: string; runId: string } } = {}) {
@@ -213,7 +208,8 @@ export function NearbyCare({ pick }: { pick?: { caseId: string; runId: string } 
       )}
       {result.status === "success" && (result.data?.length ?? 0) > 0 && (
         <ul className="space-y-2">
-          {(result.data ?? []).map((p) => (
+          {/* Nearest first, whatever order the server sent: no listing is ranked above another by payment. */}
+          {[...(result.data ?? [])].sort((a, b) => a.distanceKm - b.distanceKm).map((p) => (
             <PartnerCard key={p.id} partner={p} lang={lang} pick={pick} />
           ))}
         </ul>

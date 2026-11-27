@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Inbox, MessageCircle, Printer } from "lucide-react";
+import { Check, Copy, Inbox, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApplyClinic } from "@/components/appointments/apply-clinic";
 import { ClinicAppointments } from "@/components/appointments/clinic-appointments";
 import { ClinicToday } from "@/components/appointments/clinic-today";
+import { ClinicV2 } from "@/components/clinic-v2/clinic-v2";
+import { visitFlowEnabled } from "@/lib/visit-clinic/flag";
 import { ClinicBillingCard } from "@/components/clinic/clinic-billing";
 import { ClinicScheduleCard } from "@/components/clinic/clinic-schedule";
 import { ClinicQr, printClinicSign } from "@/components/clinic/clinic-qr";
@@ -88,11 +90,10 @@ function Stats({ partnerId, lang }: { partnerId: string; lang: Lang }) {
   );
 }
 
-/** The link a patient opens to send this clinic their case: shared on WhatsApp, or kept at reception. */
+/** The link a patient opens to send this clinic their case: kept at reception. */
 function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
   const [copied, setCopied] = useState(false);
   const link = clinicInstallLink(clinic.code);
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(tcl("clinic.whatsappText", { clinic: clinic.label, link, code: clinic.code }, lang))}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -122,14 +123,6 @@ function ShareCard({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
           {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
           {copied ? tcl("clinic.copied", {}, lang) : tcl("clinic.copy", {}, lang)}
         </Button>
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          <MessageCircle aria-hidden className="size-4" /> {tcl("clinic.whatsapp", {}, lang)}
-        </a>
         <Button
           variant="outline"
           onClick={() => printClinicSign({ clinic: clinic.label, line: tcl("clinic.signLine", { clinic: clinic.label, code: clinic.code }, lang), link, code: clinic.code })}
@@ -186,7 +179,7 @@ function InboxList({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
  * A clinic's own workspace: whether its plan is running, its numbers for the last 30 days, the link patients use
  * to send it a case, and the cases that have arrived. Shown only to the clinic's own members.
  */
-export function ClinicWorkspace() {
+function LegacyClinicWorkspace() {
   const lang = useUiLang();
   const clinics = useMyClinics();
   if (clinics.status === "loading" && !clinics.data) return <LoadingState rows={3} />;
@@ -213,4 +206,9 @@ export function ClinicWorkspace() {
       ))}
     </div>
   );
+}
+
+/** Visit Flow v2 dashboard when NEXT_PUBLIC_VISIT_FLOW_ENABLED is on; otherwise today's workspace, unchanged. */
+export function ClinicWorkspace() {
+  return visitFlowEnabled() ? <ClinicV2 /> : <LegacyClinicWorkspace />;
 }

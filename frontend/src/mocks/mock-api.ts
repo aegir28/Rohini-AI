@@ -68,7 +68,7 @@ function mockOpenDays(s: { clinicSchedule: ScheduleRow[]; appointments: { date: 
 const MOCK_CLINIC = { id: "clinic-demo", code: "DEMOCLINIC", label: "Demo Clinic", kind: "clinic" as const };
 
 /** Demo tie-ups, Bengaluru-area (the "near you" feature works the same anywhere; these are fixed points so the
- * prototype has something to show without a real partner directory). Featured ones are a paid placement. */
+ * prototype has something to show without a real partner directory). No listing is ranked by payment. */
 const MOCK_PARTNERS: (Omit<NearbyPartner, "distanceKm"> & { lat: number; lng: number })[] = [
   {
     id: "partner-narayana", code: "NARAYANABGLR", label: "Narayana Health City", kind: "hospital",
@@ -969,7 +969,7 @@ export const mockApi: AdvisorApi = {
     await delay(300);
     return MOCK_PARTNERS.map(({ lat: plat, lng: plng, ...p }): NearbyPartner => ({ ...p, distanceKm: distanceKm(lat, lng, plat, plng) }))
       .filter((p) => p.distanceKm <= radiusKm)
-      .sort((a, b) => Number(b.featured) - Number(a.featured) || a.distanceKm - b.distanceKm);
+      .sort((a, b) => a.distanceKm - b.distanceKm);
   },
 
   async recordPartnerLead(partnerId) {

@@ -19,7 +19,7 @@ export function DisclaimerNote() {
   return (
     <>
       <div data-no-print className="no-print flex items-center justify-center gap-2 border-t px-4 pt-6 text-sm text-muted-foreground">
-        <p className="text-center">{t("disclaimer.short")}</p>
+        <p className="text-center">{t("disclaimer.brief")}</p>
         <Button variant="ghost" size="xs" onClick={() => setOpen(true)}>
           {t("disclaimer.learnMore")}
         </Button>

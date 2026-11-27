@@ -121,7 +121,10 @@ class NearbyPartner(WireModel):
     specialty: str | None = None
     phone: str | None = None
     booking_url: str | None = None
-    featured: bool
+    # From the clinic's own profile (Visit Flow); absent until the clinic fills it in.
+    address: str | None = None
+    # No `featured` flag: near-you is ordered by distance only and nothing a patient sees depends on a paid
+    # plan.
     distance_km: Annotated[float, Field(ge=0)]
 
 

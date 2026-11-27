@@ -81,12 +81,9 @@ describe("ClinicWorkspace", () => {
     const link = screen.getByTestId("clinic-link").textContent ?? "";
     expect(link).toBe("https://play.google.com/store/apps/details?id=ai.rohini.app&referrer=clinic%3DCLINICA1");
     expect(link).not.toContain("localhost"); // inside the app the page's own address is the phone's: a dead link
-    const wa = screen.getByRole("link", { name: /Share on WhatsApp/ });
-    const text = decodeURIComponent(wa.getAttribute("href") ?? "");
-    expect(wa.getAttribute("href")).toContain("https://wa.me/?text=");
-    expect(text).toContain("play.google.com");
-    expect(text).toContain("CLINICA1"); // the code to type once the app is installed
-    expect(text).toContain("City Clinic");
+    expect(screen.queryByText(/WhatsApp/i)).toBeNull(); // no WhatsApp share, anywhere on this screen
+    expect(document.querySelector('a[href*="wa.me"]')).toBeNull();
+    expect(screen.getByRole("button", { name: /Copy link/ })).toBeTruthy();
   });
 
   it("lists the cases patients sent, newest first, marking the unopened ones new", async () => {

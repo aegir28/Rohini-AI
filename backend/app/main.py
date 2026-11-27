@@ -70,6 +70,8 @@ from app.services.documents import DocumentService
 from app.services.partners import PartnerService
 from app.services.people import PeopleService
 from app.services.upload_sweeper import UploadSweeper
+from app.services.visit import VisitService
+from app.services.visit_sweep import VisitSweep
 from app.services.workflows import WorkflowService
 from app.storage.gateway import StorageGateway, SupabaseStorageGateway
 from app.storage.service import DocumentUrlService
@@ -185,6 +187,11 @@ def create_app(
         else None
     )
     appointments = AppointmentService(database, push) if database is not None else None
+    visit = (
+        VisitService(database, push, details_retention_days=settings.visit_details_retention_days)
+        if database is not None
+        else None
+    )
 
     definitions = DefinitionRegistry.from_directory(settings.workflows_dir)
     ai_gateway = build_gateway(
@@ -434,9 +441,20 @@ def create_app(
         else None
     )
 
+    visit_sweep = (
+        VisitSweep(
+            visit,
+            interval_seconds=settings.visit_sweep_interval_seconds,
+            on_error=lambda code: alerts.send("visit_sweep_failed", {"code": code}),
+        )
+        if visit is not None and settings.system_database_url is not None and settings.visit_flow_enabled
+        else None
+    )
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         stop = asyncio.Event()
+        visit_task = asyncio.create_task(visit_sweep.run_forever(stop)) if visit_sweep is not None else None
         sweep_task = asyncio.create_task(sweeper.run_forever(stop)) if sweeper is not None else None
         reminder_task = asyncio.create_task(reminders.run_forever(stop)) if reminders is not None else None
         if reference_sync is not None:
@@ -452,6 +470,8 @@ def create_app(
             await asyncio.gather(sweep_task, return_exceptions=True)
         if reminder_task is not None:
             await asyncio.gather(reminder_task, return_exceptions=True)
+        if visit_task is not None:
+            await asyncio.gather(visit_task, return_exceptions=True)
         if task is not None:
             task.cancel()  # a run in progress is handed back by the worker's cancellation path
             await asyncio.gather(task, return_exceptions=True)
@@ -511,6 +531,7 @@ def create_app(
     app.state.clinic = clinic
     app.state.billing = billing
     app.state.appointments = appointments
+    app.state.visit = visit
     app.state.alerts = alerts
     app.state.documents = documents
     app.state.workflows = workflows

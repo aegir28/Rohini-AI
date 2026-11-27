@@ -228,7 +228,7 @@ def test_admin_list_returns_aggregate_rows_with_no_owner_identifiers() -> None:
     assert not hasattr(rows[0], "owner_user_id")
 
 
-def test_nearby_returns_rows_sorted_by_the_database_featured_first() -> None:
+def test_nearby_returns_rows_in_the_databases_distance_order() -> None:
     db = FakeDb(
         answers={
             "partners_nearby": [
@@ -249,7 +249,6 @@ def test_nearby_returns_rows_sorted_by_the_database_featured_first() -> None:
     )
     svc = PartnerService(db)  # type: ignore[arg-type]
     rows = asyncio.run(svc.nearby(12.9716, 77.5946, 25, 10))
-    assert rows[0].featured is True
     assert rows[0].distance_km == 4.2
 
 

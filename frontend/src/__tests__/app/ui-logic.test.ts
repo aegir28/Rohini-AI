@@ -9,7 +9,6 @@ import {
   litStars,
   questionsText,
   tipIndex,
-  whatsappHref,
 } from "@/lib/app/ui-logic";
 
 describe("finding labels", () => {
@@ -85,9 +84,6 @@ describe("cases by date", () => {
 describe("sharing the questions", () => {
   it("numbers them under a heading", () => {
     expect(questionsText("Questions", ["A?", "B?"])).toBe("Questions\n\n1. A?\n2. B?");
-  });
-  it("builds a WhatsApp link that carries the text safely", () => {
-    expect(whatsappHref("a b&c")).toBe("https://wa.me/?text=a%20b%26c");
   });
 });
 

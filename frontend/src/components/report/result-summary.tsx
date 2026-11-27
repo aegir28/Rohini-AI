@@ -4,6 +4,7 @@ import { Share2 } from "lucide-react";
 import type { PatientReport } from "@/domain/types";
 import type { CaseReport } from "@/domain/case-report";
 import { Button } from "@/components/ui/button";
+import { BookDoctorButton } from "@/components/report/book-doctor-button";
 import { ReanalyseButton } from "@/components/report/reanalyse";
 import { t } from "@/i18n";
 import { ListenButton } from "./listen-button";
@@ -16,21 +17,23 @@ function summaryText(report: PatientReport): string {
   return items.filter((i) => i.kind !== "template").slice(0, 1).map((i) => i.text.trim()).join(" ");
 }
 
-/**
- * The top of the Result screen: a short summary, the top questions for the doctor, and Share and Re-analyse. There is
- * no download or PDF: the result is read on the screen. Everything else on the screen is below this and optional.
- */
-export function ResultSummary({ report, caseId, caseReport }: { report: PatientReport | null; caseId: string; caseReport?: CaseReport | null }) {
-  const share = async () => {
-    const data = { title: t("rs.shareTitle"), text: t("rs.shareText"), url: window.location.href };
-    if (navigator.share) await navigator.share(data).catch(() => undefined);
-    else await navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
-  };
+type Props = { report: PatientReport | null; caseId: string; caseReport?: CaseReport | null; runId?: string | null };
+
+function useSpoken({ report, caseReport }: Pick<Props, "report" | "caseReport">) {
   const lang = caseReport?.lang ?? "en";
   const overview = buildOverview(caseReport ?? null, report ? summaryText(report) : "", lang);
-  // What "Listen" reads: exactly what is on the screen here, the short result and then the questions for the doctor.
+  // What "Listen" reads: exactly what the short result shows, then the questions for the doctor.
   const questions = report ? topQuestions(report).map((q) => q.text) : [];
   const spoken = [...overview, ...(questions.length ? [t("rv.topQuestions"), ...questions] : [])];
+  return { lang, overview, spoken };
+}
+
+/**
+ * The Result screen, and nothing else: a short summary, the top questions for the doctor, and ONE button, "Book another
+ * doctor". Share, Listen and Re-analyse are in `ResultTools`, which the page puts behind "More details".
+ */
+export function ResultSummary({ report, caseId, caseReport, runId }: Props) {
+  const { lang, overview } = useSpoken({ report, caseReport });
   return (
     <div className="space-y-5" data-testid="result-summary">
       {overview.length > 0 && (
@@ -44,13 +47,28 @@ export function ResultSummary({ report, caseId, caseReport }: { report: PatientR
         </ul>
       )}
       {report && <TopQuestions report={report} />}
-      <div className="no-print flex flex-wrap gap-3">
-        <Button type="button" size="lg" onClick={share} className="h-14 flex-1 rounded-2xl px-8 text-base sm:flex-none">
-          <Share2 aria-hidden data-icon="inline-start" /> {t("sticky.share")}
-        </Button>
-        <ListenButton lines={spoken} lang={lang} />
-        <ReanalyseButton caseId={caseId} size="lg" className="h-14 rounded-2xl px-6 text-base" />
+      <div className="no-print">
+        <BookDoctorButton caseId={caseId} runId={runId} lang={lang} />
       </div>
+    </div>
+  );
+}
+
+/** Share, Listen and Re-analyse. Not on the main result screen: they live behind "More details". */
+export function ResultTools({ report, caseId, caseReport }: Props) {
+  const { lang, spoken } = useSpoken({ report, caseReport });
+  const share = async () => {
+    const data = { title: t("rs.shareTitle"), text: t("rs.shareText"), url: window.location.href };
+    if (navigator.share) await navigator.share(data).catch(() => undefined);
+    else await navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
+  };
+  return (
+    <div className="no-print flex flex-wrap gap-3" data-testid="result-tools">
+      <Button type="button" variant="outline" size="lg" onClick={share} className="h-14 flex-1 rounded-2xl px-8 text-base sm:flex-none">
+        <Share2 aria-hidden data-icon="inline-start" /> {t("sticky.share")}
+      </Button>
+      <ListenButton lines={spoken} lang={lang} />
+      <ReanalyseButton caseId={caseId} size="lg" className="h-14 rounded-2xl px-6 text-base" />
     </div>
   );
 }

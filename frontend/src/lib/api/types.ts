@@ -334,7 +334,7 @@ export interface AdvisorApi {
   checkPartnerCode(code: string): Promise<CodeChecked>;
   /** POST /partners/redeem: redeem a partner code (once per account, ever). */
   redeemPartnerCode(code: string): Promise<CodeRedeemed>;
-  /** GET /partners/nearby: tied-up hospitals, clinics, labs and doctors near a point, featured ones first. */
+  /** GET /partners/nearby: tied-up hospitals, clinics, labs and doctors near a point, nearest first. */
   getNearbyPartners(lat: number, lng: number, radiusKm?: number): Promise<NearbyPartner[]>;
   /** POST /partners/{id}/lead: records a tap on a partner's card (a billable lead for that partner). */
   recordPartnerLead(partnerId: string, action: LeadAction): Promise<void>;
