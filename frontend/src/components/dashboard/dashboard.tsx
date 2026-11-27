@@ -57,7 +57,7 @@ export function UrgentBanner({ report }: { report: CaseReport }) {
 }
 
 function Body({ viewerName, checksOpen, hideQuestions, hideUrgent }: { viewerName: string; checksOpen?: boolean; hideQuestions?: boolean; hideUrgent?: boolean }) {
-  const { report, lang, caseId } = useDashboard();
+  const { report, caseId } = useDashboard();
   const watermark = `${viewerName} · ${caseId.slice(0, 8)}`;
   return (
     <div className="relative" data-testid="case-report">
