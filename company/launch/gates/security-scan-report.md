@@ -105,8 +105,8 @@ test files with fake credentials and `hunter2`-style redaction fixtures; i18n se
 `supabase/config.toml` lines that are `env(NAME)` references or comments (no values); `registry/prompts.yaml` sha256 content hashes (18);
 `scripts/supabase-pooler-url.sh` building a URL from variables; a JWT-shaped string in `test_jwt_verifier.py` that is an invalid-token test ("eyJ..." garbage). **0 real.**
 
-Own regex pass over every added line in the whole history (`sk-`, `AIza`, `rzp_live|test_`, PEM headers, three-part JWTs, `ghp_`, `AKIA`, `xox*`, age secret keys, `postgres://user:pass@host`):
-8 hits, all reviewed: 4 are URL slugs or words inside knowledge-file prose that contain the letters "sk-", 2 are an `sk-or-v1-TEST-...` test placeholder (removed and re-added in a test file), 2 are `-----BEGIN PRIVATE KEY-----` strings inside a test that proves keys are redacted; `postgres://app_backend:hunter2@...` appears only in redaction tests.
+Own regex pass over every added line in the whole history (`sk-`, `AIza`, `rzp_live|test_`, PEM header lines, three-part JWTs, `ghp_`, `AKIA`, `xox*`, age secret keys, `postgres://user:pass@host`):
+8 hits, all reviewed: 4 are URL slugs or words inside knowledge-file prose that contain the letters "sk-", 2 are an `sk-or-v1-TEST-...` test placeholder (removed and re-added in a test file), 2 are PEM private-key header lines inside a test string that proves keys are redacted (a header only, no key body); `postgres://app_backend:hunter2@...` appears only in redaction tests.
 Tracked files matching `.env`, `*.pem`, `*.key`, keystores: only `*.env.example` (3). `.gitignore` excludes `.env*` except examples; Android signing reads an untracked `keystore.properties`. `scripts/repo_guards.py` secrets guard passes.
 Limits: pattern based scans cannot find a secret with no recognisable shape; the age public key and Supabase project ref in docs are public identifiers, not secrets. Secrets pasted in the founder's chats, mail or dashboards are outside git and outside this scan.
 
@@ -147,6 +147,6 @@ Other supply-chain notes: GitHub Actions in `.github/workflows` are pinned by ma
 ## 7. Tests run after the dependency changes
 * Frontend: `npm run typecheck` clean; `npm run lint` clean; `npm test`: 126 files, 1208 tests passed.
 * Mobile: `npm run check` passed.
-* Backend: see the run recorded in the last line of this section.
+* Backend `tests/unit` (full, after the opentelemetry bump): 4193 passed, 2 failed in 20 min. The two failures: the pre-existing one below, and `test_repo_guards.py::test_the_real_repository_is_clean`, which was caused by this report quoting a PEM header line; reworded, guard now passes (`scripts/repo_guards.py` ok). Backend integration tests need a configured database and were not run here.
 * `python3 scripts/repo_guards.py`: ok (naming, secrets, ai-boundary, cloud-deploy, db-backup, n8n).
 * Pre-existing failure, not caused by this branch: `tests/unit/test_evaluation_gates_and_new_metrics.py::test_the_current_pipeline_passes_its_own_gates` fails identically on the untouched `develop` lockfile (report reading-level gate, `section_1_above_limit`). Reported, not fixed here.
