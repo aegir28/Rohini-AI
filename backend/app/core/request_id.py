@@ -21,6 +21,8 @@ from contextvars import ContextVar
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .log_safety import safe_path
+
 REQUEST_ID_HEADER = "X-Request-ID"
 
 # Letters, digits, `_`, `.`, `-`; 1..128 chars. Keeps the value safe for headers and log lines.
@@ -29,6 +31,11 @@ _SAFE_REQUEST_ID = re.compile(r"^[A-Za-z0-9_.\-]{1,128}$")
 _request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 
 logger = logging.getLogger("advisorai.request")
+
+
+def _loggable_path(scope: Scope) -> str:
+    """The path with the query string dropped and every id or token-like segment replaced."""
+    return safe_path(str(scope.get("path", "")))
 
 
 def new_request_id() -> str:
@@ -79,7 +86,7 @@ class RequestIdMiddleware:
             logger.info(
                 "%s %s -> %s in %.1f ms",
                 scope["method"],
-                scope["path"],
+                _loggable_path(scope),
                 status_code,
                 (time.perf_counter() - started) * 1000,
             )
