@@ -48,35 +48,54 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("the report as a message", () => {
-  it("offers to send the case to a clinic near me, with the case and its run, under the questions", () => {
+describe("the report as a message: one simple result", () => {
+  it("has ONE Book button, with the case and its run, right under the questions", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
-    const link = screen.getByRole("link", { name: /Send this to a clinic near me/ });
-    expect(link.getAttribute("href")).toBe("/nearby/?case=c1&run=run-9");
+    const buttons = screen.getAllByTestId("book-doctor");
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]!.getAttribute("href")).toBe("/nearby/?case=c1&run=run-9");
+    expect(buttons[0]!.textContent).toContain("Book another doctor");
     const text = screen.getByTestId("report-message").textContent ?? "";
-    expect(text.indexOf("Send this to a clinic near me")).toBeGreaterThan(text.indexOf("questions to ask your doctor"));
+    expect(text.indexOf("Book another doctor")).toBeGreaterThan(text.indexOf("questions to ask your doctor"));
+    expect(screen.queryByText(/Send this to a clinic/)).toBeNull();
   });
 
-  it("hides that button when the case has no run", () => {
+  it("still shows the Book button when the case has no run (the case is just not attached)", () => {
     h.runId = undefined;
     render(<ReportMessage caseId="c1" lang="en" />);
-    expect(screen.queryByTestId("send-to-clinic")).toBeNull();
+    expect(screen.getByTestId("book-doctor").getAttribute("href")).toBe("/nearby/");
   });
 
-  it("says it in Hindi too", () => {
-    render(<ReportMessage caseId="c1" lang="hi" />);
-    expect(screen.getByTestId("send-to-clinic").textContent).toContain("क्लीनिक");
+  it("says it in Hindi and Hinglish too", () => {
+    const { unmount } = render(<ReportMessage caseId="c1" lang="hi" />);
+    expect(screen.getByTestId("book-doctor").textContent).toContain("डॉक्टर");
+    unmount();
+    render(<ReportMessage caseId="c1" lang="hinglish" />);
+    expect(screen.getByTestId("book-doctor").textContent).toContain("Doosre doctor");
   });
 
-  it("puts the summary, then the findings, then the questions", () => {
+  it("opens with the summary and the top questions only; everything else is behind a closed More details", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
+    const more = screen.getByTestId("more-details") as HTMLDetailsElement;
+    expect(more.open).toBe(false);
+    expect(more.querySelector("summary")?.textContent).toBe("More details");
+    // The findings and the Full report button are inside it, not on the main screen.
+    expect(more.contains(screen.getAllByTestId("finding-row")[0]!)).toBe(true);
+    expect(more.contains(screen.getByRole("link", { name: /Open the full report/ }))).toBe(true);
     const root = screen.getByTestId("report-message");
-    const order = ["Your blood count shows", "What was found", "2 questions to ask your doctor"].map((s) => (root.textContent ?? "").indexOf(s));
+    const order = ["Your blood count shows", "2 questions to ask your doctor", "Book another doctor", "More details"].map((x) => (root.textContent ?? "").indexOf(x));
     expect(order.every((n) => n >= 0)).toBe(true);
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
   });
 
-  it("shows only the first three findings, and says how many more the full report has", () => {
+  it("shows only the top three questions on the main screen", () => {
+    h.questions.data = [4, 3, 2, 1, 5].map((p) => ({ id: `q${p}`, text: `Question ${p}?`, priority: p }));
+    render(<ReportMessage caseId="c1" lang="en" />);
+    const items = within(screen.getByTestId("questions-card")).getAllByRole("listitem").map((li) => li.textContent);
+    expect(items).toEqual(["Question 1?", "Question 2?", "Question 3?"]);
+  });
+
+  it("keeps the findings list short (three) and says how many more the full report has", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
     expect(screen.getAllByTestId("finding-row")).toHaveLength(3);
     expect(screen.getByTestId("more-findings").textContent).toBe("2 more in the full report");
@@ -93,14 +112,12 @@ describe("the report as a message", () => {
     expect(within(rows[0]!).getByText("Fact")).toBeTruthy();
   });
 
-  it("shows the questions right away, after the findings, and then the full-report button", () => {
+  it("carries one short not-a-doctor line and no WhatsApp", () => {
     render(<ReportMessage caseId="c1" lang="en" />);
-    const root = screen.getByTestId("report-message");
-    expect(within(screen.getByTestId("questions-card")).getAllByRole("listitem")).toHaveLength(2);
-    const text = root.textContent ?? "";
-    expect(text.indexOf("What was found")).toBeLessThan(text.indexOf("2 questions to ask your doctor"));
-    expect(text.indexOf("2 questions to ask your doctor")).toBeLessThan(text.indexOf("Open the full report"));
-    expect(text).not.toContain("Your review is ready"); // no filler line before the answer
+    const line = screen.getByTestId("not-a-doctor").textContent ?? "";
+    expect(line).toContain("not a doctor");
+    expect(line.length).toBeLessThan(90);
+    expect(screen.queryByText(/WhatsApp/i)).toBeNull();
   });
 
   it("shows no urgent note unless the report has one", () => {
@@ -121,7 +138,7 @@ describe("the report as a message", () => {
     expect((root.textContent ?? "").indexOf("Urgent")).toBeLessThan((root.textContent ?? "").indexOf("Your blood count shows"));
   });
 
-  it("lists the questions most important first and can copy, share and save them", async () => {
+  it("lists the questions most important first and can copy them", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(<ReportMessage caseId="c1" lang="en" />);
@@ -131,7 +148,7 @@ describe("the report as a message", () => {
     await userEvent.click(within(card).getByRole("button", { name: "Copy" }));
     expect(writeText).toHaveBeenCalledWith("Questions for my doctor\n\n1. Do I need a chest X-ray now?\n2. Is a sputum test needed?");
     expect(await within(card).findByRole("button", { name: "Copied" })).toBeTruthy();
-    expect(within(card).getByRole("link", { name: "WhatsApp" }).getAttribute("href")).toMatch(/^https:\/\/wa\.me\/\?text=/);
+    expect(within(card).queryByRole("link", { name: /WhatsApp/ })).toBeNull();
     expect(within(card).queryByTestId("save-pdf")).toBeNull(); // no PDF button
     expect(within(card).queryByText(/PDF/i)).toBeNull();
   });

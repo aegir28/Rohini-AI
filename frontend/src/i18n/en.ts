@@ -7,6 +7,7 @@ export const en = {
   // ── Global ─────────────────────────────────────────────
   "disclaimer.short": "{brand} helps you prepare for a conversation with a doctor. It is not a doctor and does not diagnose, prescribe or give treatment advice.",
   "disclaimer.long": "AI assists understanding and preparation. Qualified healthcare professionals make medical decisions. {brand} is not a substitute for professional medical care, diagnosis or treatment.",
+  "disclaimer.brief": "{brand} is not a doctor. It does not diagnose or advise treatment.",
   "disclaimer.learnMore": "Read more",
   "common.skipToContent": "Skip to main content",
   "offline.message": "You are offline right now. Your information is saved, and we will be here when you are back.",

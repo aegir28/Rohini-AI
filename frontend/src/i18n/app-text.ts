@@ -190,6 +190,9 @@ export const APP: Record<string, Entry> = {
   "report.findings": { en: "What was found", hi: "क्या मिला", hinglish: "Kya mila" },
   "report.noFindings": { en: "Nothing stood out in the reports you added.", hi: "आपकी जोड़ी हुई रिपोर्ट में कुछ ख़ास नहीं दिखा।", hinglish: "Aapki jodi hui reports mein kuch khaas nahin dikha." },
   "report.sendClinic": { en: "Send this to a clinic near me", hi: "इसे मेरे पास के क्लीनिक को भेजें", hinglish: "Ise mere paas ke clinic ko bhejein" },
+  "report.book": { en: "Book another doctor", hi: "दूसरे डॉक्टर से मिलें", hinglish: "Doosre doctor se milein" },
+  "report.moreDetails": { en: "More details", hi: "और विवरण", hinglish: "Aur details" },
+  "report.notDoctor": { en: "Rohini AI is not a doctor. It does not diagnose or advise treatment.", hi: "Rohini AI डॉक्टर नहीं है। यह जाँच या इलाज की सलाह नहीं देता।", hinglish: "Rohini AI doctor nahin hai. Yeh jaanch ya ilaaj ki salah nahin deta." },
   "report.fullReport": { en: "Open the full report", hi: "पूरी रिपोर्ट खोलें", hinglish: "Poori report kholein" },
   "report.moreFindings": { en: "{n} more in the full report", hi: "पूरी रिपोर्ट में {n} और", hinglish: "Poori report mein {n} aur" },
   "report.showQuestions": { en: "Show the questions", hi: "सवाल दिखाएँ", hinglish: "Sawaal dikhayein" },
@@ -199,7 +202,6 @@ export const APP: Record<string, Entry> = {
   "report.questions.many": { en: "{n} questions to ask your doctor", hi: "डॉक्टर से पूछने के लिए {n} सवाल", hinglish: "Doctor se poochne ke liye {n} sawaal" },
   "report.copy": { en: "Copy", hi: "कॉपी", hinglish: "Copy" },
   "report.copied": { en: "Copied", hi: "कॉपी हो गया", hinglish: "Copy ho gaya" },
-  "report.whatsapp": { en: "WhatsApp", hi: "WhatsApp", hinglish: "WhatsApp" },
   "print.choose": { en: "Choose “Save as PDF” in the print window.", hi: "प्रिंट विंडो में “PDF के रूप में सहेजें” चुनें।", hinglish: "Print window mein “Save as PDF” chuniye." },
   "report.shareTitle": { en: "Questions for my doctor", hi: "डॉक्टर के लिए मेरे सवाल", hinglish: "Doctor ke liye mere sawaal" },
 

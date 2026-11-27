@@ -5,14 +5,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EvidenceReview } from "@/components/case/evidence-review";
 import { ResultsGate } from "@/components/case/results-gate";
-import { Dashboard } from "@/components/dashboard/dashboard";
+import { Dashboard, UrgentBanner } from "@/components/dashboard/dashboard";
 import { BRAND } from "@/config/brand";
 import { Legend } from "@/components/medical/legend";
 import { LoadingState } from "@/components/medical/states";
 import { DoctorLinkPanel } from "@/components/report/doctor-link-panel";
 import { DoctorReviewLine } from "@/components/report/doctor-review-line";
 import { ReportErrorButton } from "@/components/report/report-error-button";
-import { ResultSummary } from "@/components/report/result-summary";
+import { ResultSummary, ResultTools } from "@/components/report/result-summary";
 import { QuestionsPanel } from "@/components/case/questions-panel";
 import { SecondOpinionBrief } from "@/components/medical/second-opinion-brief";
 import { DisclaimerNote } from "@/components/layout/disclaimer-bar";
@@ -28,8 +28,8 @@ import { useCanShareLink } from "@/lib/use-share-origin";
 import { useCaseId } from "@/lib/case-routes";
 
 /**
- * The Result screen: one page with a short summary, the top questions, Share and Re-analyse, then (all below, all
- * optional) every question, "Share with a doctor", the full report and a "How we got this" link to the analysis.
+ * The Result screen: one page with a short summary, the top questions and ONE "Book another doctor" button; then, behind one closed
+ * "More details" (all optional): Share, Listen, Re-analyse, every question, "Share with a doctor", the full report and a "How we got this" link to the analysis.
  * Old addresses (/questions, /second-opinion, /analysis) still work. The report was a dashboard. The simple view shows results and outcomes; the checks are behind one toggle.
  * There is no download or PDF button. Runs made before the dashboard existed have no dashboard data
  * and keep the earlier written report. Older versions (v1, v2 ...) are read by run id; the newest is the default.
@@ -61,11 +61,14 @@ export default function ReportPage() {
     const brief = r?.sections.find((s) => s.number === 10)?.items.find((i) => i.meta?.role === "second_opinion_brief");
     return (
       <div className="space-y-10">
-        <ResultSummary report={r} caseId={caseId} caseReport={dashboard} />
+        {dashboard && <UrgentBanner report={dashboard} />}
+        <ResultSummary report={r} caseId={caseId} caseReport={dashboard} runId={currentRunId} />
 
         <details className="no-print group/more rounded-2xl border bg-card" data-testid="more-details">
           <summary className="cursor-pointer list-none px-5 py-4 font-heading text-xl text-ink">{t("rs.moreDetails")}</summary>
           <div className="space-y-10 px-5 pb-6">
+
+        <ResultTools report={r} caseId={caseId} caseReport={dashboard} />
 
         <section id="questions" aria-labelledby="questions-heading" className="no-print scroll-mt-28 border-t pt-8">
           <details>
@@ -102,7 +105,7 @@ export default function ReportPage() {
               </div>
               <VersionBar caseId={caseId} selected={pickedRun} onSelect={setPickedRun} />
               {dashboard ? (
-                <Dashboard hideQuestions report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
+                <Dashboard hideQuestions hideUrgent report={dashboard} caseId={caseId} viewerName={user?.displayName || user?.email || undefined} />
               ) : r ? (
                 <>
                   <ReportView report={r} caseId={caseId} hideQuestions />

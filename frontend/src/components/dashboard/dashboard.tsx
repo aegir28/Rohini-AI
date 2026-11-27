@@ -25,7 +25,7 @@ const EDGE: Record<string, string> = { discuss: "border-l-watch", tests: "border
  * area, and the questions. Every part reads one `case_report.v3` document and is shown in the language the person chose
  * for this case, in simple words. A click on a card, a point or a chart filters the rest (click again to undo).
  */
-export function Dashboard({ report, caseId, viewerName = "You", imageUrls = {}, checksOpen, hideQuestions }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string>; checksOpen?: boolean; hideQuestions?: boolean }) {
+export function Dashboard({ report, caseId, viewerName = "You", imageUrls = {}, checksOpen, hideQuestions, hideUrgent }: { report: CaseReport; caseId: string; viewerName?: string; imageUrls?: Record<string, string>; checksOpen?: boolean; hideQuestions?: boolean; hideUrgent?: boolean }) {
   if (report.blocked || report.guard.status === "blocked") {
     return (
       <p role="alert" className="rounded-xl border border-watch/50/40 bg-[var(--uncertain-soft)] p-4 text-sm" data-testid="case-report-blocked">
@@ -36,13 +36,27 @@ export function Dashboard({ report, caseId, viewerName = "You", imageUrls = {}, 
   return (
     <DashboardProvider report={report} caseId={caseId} imageUrls={imageUrls}>
       <MotionConfig reducedMotion="user">
-        <Body viewerName={viewerName} checksOpen={checksOpen} hideQuestions={hideQuestions} />
+        <Body viewerName={viewerName} checksOpen={checksOpen} hideQuestions={hideQuestions} hideUrgent={hideUrgent} />
       </MotionConfig>
     </DashboardProvider>
   );
 }
 
-function Body({ viewerName, checksOpen, hideQuestions }: { viewerName: string; checksOpen?: boolean; hideQuestions?: boolean }) {
+/** The urgent banner (only when the report has an urgent note). The Result page shows it above everything; the dashboard shows it itself otherwise. */
+export function UrgentBanner({ report }: { report: CaseReport }) {
+  if (!report.urgent.show || !report.urgent.text) return null;
+  return (
+    <div role="alert" className="surface flex gap-3 border-l-[3px] border-l-alert p-4 sm:p-6" data-testid="urgent-banner">
+      <AlertOctagon aria-hidden className="mt-0.5 size-6 shrink-0 text-alert" />
+      <div>
+        <p className="font-semibold">{ui(report.lang, "urgent")}</p>
+        <p className="text-sm">{pick(report.urgent.text, report.lang)}</p>
+      </div>
+    </div>
+  );
+}
+
+function Body({ viewerName, checksOpen, hideQuestions, hideUrgent }: { viewerName: string; checksOpen?: boolean; hideQuestions?: boolean; hideUrgent?: boolean }) {
   const { report, lang, caseId } = useDashboard();
   const watermark = `${viewerName} · ${caseId.slice(0, 8)}`;
   return (
@@ -56,15 +70,7 @@ function Body({ viewerName, checksOpen, hideQuestions }: { viewerName: string; c
         </div>
       </div>
       <div className="relative z-10 space-y-7">
-        {report.urgent.show && report.urgent.text && (
-          <div role="alert" className="surface flex gap-3 border-l-[3px] border-l-alert p-4 sm:p-6" data-testid="urgent-banner">
-            <AlertOctagon aria-hidden className="mt-0.5 size-6 shrink-0 text-alert" />
-            <div>
-              <p className="font-semibold">{ui(lang, "urgent")}</p>
-              <p className="text-sm">{pick(report.urgent.text, lang)}</p>
-            </div>
-          </div>
-        )}
+        {!hideUrgent && <UrgentBanner report={report} />}
         {!report.default_sections.includes("prescription") && <Notes />}
         <SimpleView />
         <NextStepsSimple />
