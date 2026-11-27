@@ -80,7 +80,6 @@ export const VISIT_PATIENT: Record<string, Entry> = {
   "bk.empty": { en: "No bookings yet.", hi: "अभी कोई बुकिंग नहीं।", hinglish: "Abhi koi booking nahin." },
   "bk.error": { en: "We could not load your bookings.", hi: "आपकी बुकिंग नहीं खुल पाई।", hinglish: "Aapki bookings nahin khul payi." },
   "bk.chooseDoctor": { en: "Choose another doctor", hi: "दूसरा डॉक्टर चुनें", hinglish: "Doosra doctor chunein" },
-  "bk.when": { en: "{day}, {time}", hi: "{day}, {time}", hinglish: "{day}, {time}" },
   "bk.waiting.title": { en: "Waiting for the clinic", hi: "क्लीनिक के जवाब का इंतज़ार", hinglish: "Clinic ke jawab ka intezaar" },
   "bk.waiting.by": { en: "{clinic} will answer here in the app. If there is no answer by {by}, the request ends by itself.", hi: "{clinic} यहीं ऐप में जवाब देगा। {by} तक जवाब न मिले तो अनुरोध अपने आप खत्म हो जाएगा।", hinglish: "{clinic} yahin app mein jawab dega. {by} tak jawab na mile to request apne aap khatam ho jayegi." },
   "bk.waiting.next": { en: "What happens next: the clinic confirms, says no, or suggests another time. You will see it here and in your notices.", hi: "आगे क्या होगा: क्लीनिक पक्का करेगा, मना करेगा या दूसरा समय सुझाएगा। आप इसे यहाँ और सूचनाओं में देखेंगे।", hinglish: "Aage kya hoga: clinic confirm karega, mana karega ya doosra time sujhayega. Aap ise yahan aur notices mein dekhenge." },

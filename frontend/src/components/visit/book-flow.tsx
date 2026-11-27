@@ -146,7 +146,6 @@ function DoctorStep({ lang, headingRef, onPick }: { lang: ReturnType<typeof useU
       .catch(() => undefined)
       .finally(done);
     return () => void (cancelled = true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function locate(silent = false) {
