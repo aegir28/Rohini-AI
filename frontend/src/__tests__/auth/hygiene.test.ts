@@ -14,13 +14,15 @@ const read = (f: string) => readFileSync(f, "utf8");
 const FORBIDDEN_KEY_NAMES = new RegExp(["SERVICE_ROLE", "service_role_key", `OPENAI${"_"}API_KEY`].join("|"), "i");
 
 describe("no credential leakage", () => {
-  it("one module talks to Supabase with a password, and the form only goes through the auth provider", () => {
-    const direct = sources.filter((f) => /\.auth\.signInWithPassword\s*\(/.test(read(f)));
-    expect(direct).toEqual([`${SRC}/features/auth/password-auth.ts`]);
-    const created = sources.filter((f) => /\.auth\.signUp\s*\(/.test(read(f)));
-    expect(created).toEqual([`${SRC}/features/auth/password-auth.ts`]);
-    const supabaseUsers = sources.filter((f) => /from "@\/features\/auth\/supabase"/.test(read(f)));
-    expect(supabaseUsers.every((f) => !/password-sign-(in|up)\.tsx$/.test(f))).toBe(true);
+  it("no source file signs in, signs up, resets or confirms with an email and a password", () => {
+    for (const f of sources) {
+      const code = read(f);
+      expect(code, f).not.toMatch(/\.auth\.(signInWithPassword|signUp|resetPasswordForEmail|verifyOtp|resend|updateUser)\s*\(/);
+    }
+    for (const gone of ["password-auth.ts", "password-sign-in.tsx", "password-sign-up.tsx", "password-recovery.tsx", "email-code-form.tsx", "auth-tabs.tsx"])
+      expect(existsSync(join(SRC, "features/auth", gone)), gone).toBe(false);
+    expect(existsSync(join(SRC, "lib/auth/credentials.ts"))).toBe(false);
+    expect(existsSync(join(SRC, "app/(public)/reset-password"))).toBe(false);
   });
 
   it("the auth code never logs, and never writes a password to storage, a URL or a cookie", () => {
@@ -32,14 +34,6 @@ describe("no credential leakage", () => {
       expect(code, f).not.toMatch(/document\.cookie/);
       expect(code, f).not.toMatch(/(local|session)Storage\.setItem\([^)]*password/i);
     }
-  });
-
-  it("the form uses a real password field and the browser's password manager hints", () => {
-    const form = read(join(SRC, "features/auth/password-sign-in.tsx"));
-    expect(form).toMatch(/autoComplete="current-password"/);
-    expect(form).toMatch(/autoComplete="username"/);
-    expect(form).toMatch(/type=\{reveal \? "text" : "password"\}/);
-    expect(form).not.toMatch(/defaultValue|value="[^"{]/); // nothing pre-filled
   });
 
   it("no source file, example env file or doc holds a demo password or a real demo address", () => {
@@ -62,22 +56,24 @@ describe("no credential leakage", () => {
 });
 
 describe("Google sign-in stays", () => {
-  it("the login page still offers Continue with Google", () => {
+  it("the login and sign-up pages offer Continue with Google and nothing else to sign in with", () => {
     const login = read(join(SRC, "app/(public)/login/page.tsx"));
     expect(login).toMatch(/GoogleSignInButton/);
-    expect(login).toMatch(/PasswordSignInForm/);
     const button = read(join(SRC, "features/auth/google-sign-in.tsx"));
     expect(button).toMatch(/auth\.google/);
-    // The words themselves live with the rest of the app's text, in all three languages.
     expect(read(join(SRC, "i18n/app-text.ts"))).toMatch(/Continue with Google/);
+    for (const page of [login, read(join(SRC, "app/(public)/signup/page.tsx"))]) {
+      expect(page).not.toMatch(/Password|<input|type="email"|AuthTabs/);
+    }
   });
 
-  it("the sign-up page offers Google and an email form, both behind the consent box", () => {
+  it("the sign-up page keeps Google behind the consent box", () => {
     const signup = read(join(SRC, "app/(public)/signup/page.tsx"));
     expect(signup).toMatch(/GoogleSignInButton[^>]*consentGiven=\{consent\}[^>]*disabled=\{!consent\}/);
-    expect(signup).toMatch(/PasswordSignUpForm consentGiven=\{consent\}/);
-    const form = read(join(SRC, "features/auth/password-sign-up.tsx"));
-    expect(form).toMatch(/autoComplete="new-password"/);
-    expect(form).toMatch(/disabled=\{busy \|\| !consentGiven\}/);
+  });
+
+  it("the simulated account chooser is refused in a production build", () => {
+    expect(read(join(SRC, "features/auth/google-sign-in.tsx"))).toMatch(/deployContext\(\) === "production"/);
+    expect(read(join(SRC, "features/auth/auth-context.tsx"))).toMatch(/deployContext\(\) === "production"\) return/);
   });
 });

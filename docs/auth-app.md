@@ -1,99 +1,39 @@
-# Sign-up, sign-in and password reset in the Rohini AI app
+# Sign-in in the Rohini AI app: Google only
 
-The app has no website. Nobody is ever sent to a web address to confirm an account or reset a password. Instead the
-person types a **6-digit code** from their email into the app.
+Founder decision: the app (Android build and website) signs people in and signs them up with **Google only**. There is no
+email-and-password box, no "forgot password", no e-mailed confirmation code and no password screen anywhere in the
+frontend or the app build. Details of what the founder must set in Supabase and Google:
+`company/engineering/google-only-signin.md`.
 
 ## What the app does
 
-| Step | App call | Where the code comes from |
-|---|---|---|
-| Create an account | `auth.signUp({ email, password })` (no return address) | Supabase emails the **Confirm signup** template |
-| Confirm the account | `auth.verifyOtp({ email, token, type: "signup" })` | the 6 digits in that email; signs the person in |
-| Send a new confirmation code | `auth.resend({ type: "signup", email })` | allowed again after **60 seconds** |
-| Forgot password | `auth.resetPasswordForEmail(email)` (no return address) | Supabase emails the **Reset password** template |
-| Check the reset code | `auth.verifyOtp({ email, token, type: "recovery" })` | the 6 digits in that email |
-| Choose a new password | `auth.updateUser({ password })` | needs 12 or more characters, typed twice |
-| Sign in | `auth.signInWithPassword` | email and password only |
+**Continue with Google** is the only button on the sign-in screen (`/login`). The sign-up screen (`/signup`) shows the
+consent tick box and the same Google button, which stays greyed out until the box is ticked.
 
-**Continue with Google** is shown in the app. Google refuses to sign anyone in inside an embedded web view, so the app opens
-Google's page in the phone's own browser. Google then sends the person to Supabase, and Supabase sends them back to the app
-through the link `ai.rohini.app://auth/callback?code=...` (only this app opens that link; `AndroidManifest.xml`). The app
-swaps the code for a session (PKCE). Code: `frontend/src/features/auth/google-auth.ts`, `MainActivity.deliverAuthLink`.
+Google refuses to sign anyone in inside an embedded web view, so on Android the app opens Google's page in the phone's own
+browser. Google then sends the person to Supabase, and Supabase sends them back to the app through the link
+`ai.rohini.app://auth/callback?code=...` (only this app opens that link; `AndroidManifest.xml`). The app swaps the code for a
+session (PKCE). Code: `frontend/src/features/auth/google-auth.ts`, `MainActivity.deliverAuthLink`. On the website the browser
+is redirected to Google and back to the site, and the Supabase client reads the session from the address bar once
+(`detectSessionInUrl` is on for the website and off in the app). None of this changed.
 
-**You must do this once in Supabase** (Authentication, URL Configuration, Redirect URLs): add `ai.rohini.app://auth/callback`.
-The Google provider must already be switched on there with your own Google OAuth client (the same one the website used; its
-authorised redirect stays Supabase's own `https://<project>.supabase.co/auth/v1/callback`). Without the redirect entry, Supabase
-sends the person to the site address instead and sign-in does not return to the app. Not tested against the real Supabase.
+Kept as they were: sign-out (Settings, Security, "Switch account"), session handling (Supabase session in the browser
+store, refreshed automatically), account deletion (`/profile/delete-account`), the consent screen, and the urgent-help and
+safety features. The backend is unchanged: it only verifies the Supabase token.
 
-The auth code sends no `emailRedirectTo` and no `redirectTo`, and the app's Supabase client never reads a session out of
-the address bar (`detectSessionInUrl` is off). A test (`frontend/src/__tests__/auth/email-codes.test.ts`) fails if a
-return address appears again in the e-mail flows.
+**Mock sign-in.** With `NEXT_PUBLIC_AUTH_MODE` unset (local development and tests) the Google button opens a simulated
+account chooser. That chooser is refused when `NEXT_PUBLIC_DEPLOY_CONTEXT=production`: the button is disabled and the mock
+sign-in does nothing. A production build must set `NEXT_PUBLIC_AUTH_MODE=supabase`.
 
-## Manual steps in Supabase (nothing here is done from the repository)
+## You must do this once in Supabase and Google
 
-Project: `advisorai`. Open **Dashboard → Authentication**.
+See `company/engineering/google-only-signin.md` for the full list: Google provider switched on, redirect URL
+`ai.rohini.app://auth/callback` added, Google OAuth client, and what to do with the Email provider.
 
-### 1. Email templates: use the code, not the link
+## Check it works (about five minutes, on a phone or the emulator)
 
-Open **Emails → Templates**. For each of the two templates below, replace the whole body with the text shown. The
-important part is `{{ .Token }}`; do **not** use `{{ .ConfirmationURL }}` (that is a link, and a link opens a website).
-
-**Confirm signup**
-
-Subject: `Your Rohini AI confirmation code`
-
-```html
-<h2>Welcome to Rohini AI</h2>
-<p>Your confirmation code is:</p>
-<p style="font-size:28px;letter-spacing:6px;font-weight:bold">{{ .Token }}</p>
-<p>Type this code in the app to finish creating your account. It works for a short time only.</p>
-<p>If you did not ask for this, you can ignore this email.</p>
-```
-
-**Reset password**
-
-Subject: `Your Rohini AI password reset code`
-
-```html
-<h2>Reset your password</h2>
-<p>Your reset code is:</p>
-<p style="font-size:28px;letter-spacing:6px;font-weight:bold">{{ .Token }}</p>
-<p>Type this code in the app, then choose a new password. It works for a short time only.</p>
-<p>If you did not ask for this, you can ignore this email. Your password has not changed.</p>
-```
-
-### 2. Sign-in settings
-
-**Sign In / Providers → Email**
-
-- **Enable Email provider**: on.
-- **Confirm email**: **on** (the app shows the code screen only when Supabase does not return a session at sign-up).
-- **Minimum password length**: **12**. This matches the app, so the server enforces the rule even if someone bypasses the app.
-- **Password requirements**: lower and upper case, digits and symbols are your choice. The app only asks for 12 or more
-  characters and says "a passphrase works well". If you require more, change the hint in
-  `frontend/src/features/auth/password-sign-up.tsx` to match.
-- **Prevent use of leaked passwords**: turn it on if your plan offers it (it is a Dashboard-only toggle).
-- **Email OTP length**: **6** (the app reads exactly 6 digits).
-- **Email OTP expiration**: 600 to 3600 seconds. A shorter time is safer; 10 minutes (600) is a good start.
-
-**Google**: keep the provider on (see above); add the app link to the redirect URLs.
-
-### 3. Site URL and redirect URLs
-
-The app never uses them. You may leave them, but they must not point at a website you do not control. If you have no
-website, set **Site URL** to a placeholder you own and keep **Redirect URLs** empty.
-
-### 4. Email sending limit (this will block real users)
-
-Supabase's built-in email sender allows only a few emails per hour. Set up your own SMTP sender under
-**Project Settings → Authentication → SMTP Settings** (any transactional provider), then raise **Rate limits** under
-**Authentication → Rate Limits** to something sensible. Until then a sign-up or reset code may not arrive and the app will
-show "Too many tries. Please wait a minute, then try again."
-
-## Check it works (about ten minutes, on a phone or the emulator)
-
-1. Create an account with a fictional address you can read. A 6-digit code arrives; type it; you land on the home screen.
-2. Sign out. Sign in again with the password.
-3. "Forgot password?": enter the address, type the code, choose a new 12+ character password, you land on the home screen.
-4. Wrong code: the message is calm and the box clears. "Send a new code" is greyed out for 60 seconds and then works.
-5. Look at the email: it shows only the code and no link.
+1. Open the app, tap **Continue with Google**, choose a Google test account in the phone's browser. You return to the app
+   and see the consent screen, then the home screen.
+2. Close the app completely and open it again: still signed in.
+3. Settings, Security, "Switch account": you return to the sign-in screen, which shows only the Google button.
+4. Check there is no email field, no password field and no "Forgot password" link on `/login` or `/signup`.

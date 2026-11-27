@@ -7,18 +7,9 @@ import { IS_APP } from "@/lib/case-paths";
 import { postConsent } from "@/lib/api/http/me";
 import { isDefinite, loadMe } from "./load-me";
 import { CONSENT_VERSION, PENDING_CONSENT_KEY } from "./consent";
-import {
-  signInWithEmailPassword,
-  resendSignUpCode,
-  signUpWithEmailPassword,
-  verifySignUpCode,
-  type CodeResult,
-  type PasswordSignInResult,
-  type SignUpResult,
-} from "./password-auth";
 import { finishAppGoogleSignIn, startAppGoogleSignIn, startGoogleSignIn } from "./google-auth";
+import { deployContext } from "@/lib/environment";
 import { AUTH_MODE, supabase, type AuthMode } from "./supabase";
-import { t } from "@/i18n";
 
 /**
  * Mock authentication. The product will use Google sign-in (OAuth) with no
@@ -49,20 +40,6 @@ interface AuthContextValue {
   signIn: (account: { email: string; displayName: string }, consent?: boolean) => void;
   /** Real Google sign-in (supabase mode): redirects to Google. `consent` = ticked before leaving. */
   signInWithGoogle: (options?: { consent?: boolean }) => Promise<void>;
-  /**
-   * Email and password (supabase mode only). Resolves with a fixed, safe message on failure; it never throws and
-   * never returns the password or the provider's own error text.
-   */
-  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>;
-  /**
-   * Create an account with email and password (supabase mode only). `consent` is the ticked prototype notice; it is
-   * recorded once the person is signed in. Like sign-in, it never throws and never returns secrets.
-   */
-  signUpWithPassword: (email: string, password: string, consent: boolean) => Promise<SignUpResult>;
-  /** Confirm a new account with the 6-digit code from the email. On success the person is signed in. */
-  confirmSignUpCode: (email: string, code: string) => Promise<CodeResult>;
-  /** Send another confirmation code. */
-  resendSignUpCode: (email: string) => Promise<CodeResult>;
   acceptConsent: () => void;
   signOut: () => void;
   wakeup: Wakeup;
@@ -182,22 +159,6 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("rohini-auth", finish);
   }, []);
 
-  const signInWithPassword = useCallback<AuthContextValue["signInWithPassword"]>(
-    (email, password) => signInWithEmailPassword(supabase(), email, password),
-    [],
-  );
-
-  const signUpWithPassword = useCallback<AuthContextValue["signUpWithPassword"]>(async (email, password, consent) => {
-    // Set before the call: with confirmation switched off the session arrives immediately.
-    if (consent) window.sessionStorage.setItem(PENDING_CONSENT_KEY, "1");
-    const result = await signUpWithEmailPassword(supabase(), email, password, consent);
-    if (!result.ok) window.sessionStorage.removeItem(PENDING_CONSENT_KEY);
-    return result;
-  }, []);
-
-  const confirmSignUpCode = useCallback<AuthContextValue["confirmSignUpCode"]>((email, code) => verifySignUpCode(supabase(), email, code), []);
-  const resendCode = useCallback<AuthContextValue["resendSignUpCode"]>((email) => resendSignUpCode(supabase(), email), []);
-
   const acceptConsent = useCallback(() => {
     void postConsent(defaultHttpClient(), CONSENT_VERSION).then((me) => {
       setUser((current) => (current ? { ...current, consentedAt: me.consentedAt } : current));
@@ -216,8 +177,8 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, confirmSignUpCode, resendSignUpCode: resendCode, acceptConsent, signOut, wakeup, retry, mode: "supabase" as const }),
-    [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, confirmSignUpCode, resendCode, acceptConsent, signOut, wakeup, retry],
+    () => ({ status, user, signIn, signInWithGoogle, acceptConsent, signOut, wakeup, retry, mode: "supabase" as const }),
+    [status, user, signIn, signInWithGoogle, acceptConsent, signOut, wakeup, retry],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -233,6 +194,8 @@ function MockAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signIn = useCallback<AuthContextValue["signIn"]>((account, consent) => {
+    // The simulated account chooser never signs anyone in on a production build.
+    if (deployContext() === "production") return;
     const previous = readSession();
     const next: SessionUser = {
       ...account,
@@ -267,30 +230,9 @@ function MockAuthProvider({ children }: { children: React.ReactNode }) {
     throw new Error("Real Google sign-in needs NEXT_PUBLIC_AUTH_MODE=supabase.");
   }, []);
 
-  // The mock has no credential store, so it can never accept a password.
-  const signInWithPassword = useCallback<AuthContextValue["signInWithPassword"]>(
-    async () => ({ ok: false, message: t("auth.previewSignIn") }),
-    [],
-  );
-
-  const signUpWithPassword = useCallback<AuthContextValue["signUpWithPassword"]>(
-    async () => ({ ok: false, message: t("auth.previewSignUp") }),
-    [],
-  );
-
-  const confirmSignUpCode = useCallback<AuthContextValue["confirmSignUpCode"]>(
-    async () => ({ ok: false, message: t("auth.previewConfirm") }),
-    [],
-  );
-
-  const resendSignUpCode = useCallback<AuthContextValue["resendSignUpCode"]>(
-    async () => ({ ok: false, message: t("auth.previewConfirm") }),
-    [],
-  );
-
   const value = useMemo(
-    () => ({ status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, confirmSignUpCode, resendSignUpCode, acceptConsent, signOut, wakeup: "idle" as const, retry: () => {}, mode: "mock" as const }),
-    [status, user, signIn, signInWithGoogle, signInWithPassword, signUpWithPassword, confirmSignUpCode, resendSignUpCode, acceptConsent, signOut],
+    () => ({ status, user, signIn, signInWithGoogle, acceptConsent, signOut, wakeup: "idle" as const, retry: () => {}, mode: "mock" as const }),
+    [status, user, signIn, signInWithGoogle, acceptConsent, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

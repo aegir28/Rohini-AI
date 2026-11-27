@@ -8,7 +8,7 @@ Tick each line. Write down what went wrong, with the phone model and Android ver
 ## Already checked on an Android 17 emulator (not a real phone)
 Run against the signed, shrunk (R8) release build and a debug build with the built-in sample data (no real backend):
 - Starts without a crash; dark start; secure window (screenshots blank, `FLAG_SECURE` confirmed).
-- Landing, sign-up, sign-in screens; sign-up links to the privacy notice and terms open, and the in-page Back button returns.
+- Landing, sign-up, sign-in screens (Google button only, no email or password box); sign-up links to the privacy notice and terms open, and the in-page Back button returns.
 - Signed-in home, drawer, case page, new-chat flow with the safety check, Settings, About and privacy pages, Delete my account
   screen (button stays off until DELETE is typed; "Keep my account" works; the sample-data delete signs out).
 - Back button: closes the drawer first, closes a pop-up first, then goes back, then leaves the app.
@@ -23,7 +23,8 @@ the real network drop during an upload, account deletion against the real databa
 
 ## 1. Start and sign in
 - [ ] App opens on a dark screen, no white flash. Status bar and navigation bar are dark with light icons.
-- [ ] Sign up with email + password; the 6-digit code arrives and works. Sign out, sign in again.
+- [ ] Tap Continue with Google, pick a Google test account in the phone's browser; you come back to the app (consent, then home). Sign out, sign in again.
+- [ ] The sign-in and sign-up screens show no email box, no password box and no "Forgot password".
 - [ ] Close the app completely (swipe away), open again: still signed in.
 - [ ] Switch to airplane mode, open the app: a calm message, no raw error. Turn it back on: it recovers by itself.
 - [ ] First start after the backend slept (wait 20 minutes idle): you see "Starting up, please wait", then the app loads by itself.

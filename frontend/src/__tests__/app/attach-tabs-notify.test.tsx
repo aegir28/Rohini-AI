@@ -8,24 +8,11 @@ vi.mock("@/features/auth/auth-context", () => ({ useAuth: () => ({ user: { email
 
 import { Composer } from "@/components/chat/composer";
 import { Switch } from "@/components/ui/switch";
-import { AuthTabs } from "@/features/auth/auth-tabs";
 import { NOTIFY_KEY_PREFIX, readNotify, saveNotify } from "@/features/settings/notify";
 
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
-});
-
-describe("the sign-in tabs", () => {
-  it("link the two screens and mark the current one", () => {
-    render(<AuthTabs current="signup" />);
-    const nav = screen.getByRole("navigation", { name: "Sign in or create an account" });
-    const [signIn, create] = within(nav).getAllByRole("link");
-    expect(signIn.getAttribute("href")).toBe("/login");
-    expect(create.getAttribute("href")).toBe("/signup");
-    expect(create.getAttribute("aria-current")).toBe("page");
-    expect(signIn.getAttribute("aria-current")).toBeNull();
-  });
 });
 
 describe("the attach sheet", () => {
