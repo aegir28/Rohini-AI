@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ApplyClinic } from "@/components/appointments/apply-clinic";
 import { ClinicAppointments } from "@/components/appointments/clinic-appointments";
 import { ClinicToday } from "@/components/appointments/clinic-today";
+import { ClinicV2 } from "@/components/clinic-v2/clinic-v2";
+import { visitFlowEnabled } from "@/lib/visit-clinic/flag";
 import { ClinicBillingCard } from "@/components/clinic/clinic-billing";
 import { ClinicScheduleCard } from "@/components/clinic/clinic-schedule";
 import { ClinicQr, printClinicSign } from "@/components/clinic/clinic-qr";
@@ -177,7 +179,7 @@ function InboxList({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
  * A clinic's own workspace: whether its plan is running, its numbers for the last 30 days, the link patients use
  * to send it a case, and the cases that have arrived. Shown only to the clinic's own members.
  */
-export function ClinicWorkspace() {
+function LegacyClinicWorkspace() {
   const lang = useUiLang();
   const clinics = useMyClinics();
   if (clinics.status === "loading" && !clinics.data) return <LoadingState rows={3} />;
@@ -204,4 +206,9 @@ export function ClinicWorkspace() {
       ))}
     </div>
   );
+}
+
+/** Visit Flow v2 dashboard when NEXT_PUBLIC_VISIT_FLOW_ENABLED is on; otherwise today's workspace, unchanged. */
+export function ClinicWorkspace() {
+  return visitFlowEnabled() ? <ClinicV2 /> : <LegacyClinicWorkspace />;
 }
