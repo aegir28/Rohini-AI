@@ -28,6 +28,8 @@ import { useRole } from "@/features/role/use-role";
 import { Sidebar } from "./sidebar";
 import { Logo } from "./logo";
 import { t } from "@/i18n";
+import { NoticeBell } from "@/components/visit/notices";
+import { visitFlowEnabled } from "@/lib/visit-flow";
 
 // The website's "Add credits" window. The app build removes this branch, so no payment code or text is shipped in it.
 // A build with NEXT_PUBLIC_BUY_CREDITS=false does the same: it shows the information sheet and sells nothing.
@@ -166,6 +168,7 @@ function Frame({ children, drawer, setDrawer }: { children: React.ReactNode; dra
             <Suspense fallback={<Logo href="/home" />}><HeaderTitle /></Suspense>
           </p>
           <SafetyButton />
+          {visitFlowEnabled() && role.mode === "patient" && <NoticeBell />}
           <Link href="/home" aria-label={ta("nav.newCase", {}, lang)} className="inline-flex size-12 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
             <SquarePen aria-hidden className="size-5" />
           </Link>
@@ -176,7 +179,10 @@ function Frame({ children, drawer, setDrawer }: { children: React.ReactNode; dra
           <p className="min-w-0 truncate pt-1 text-base font-medium text-ink" data-testid="header-title-desktop">
             <Suspense fallback={null}><DesktopTitle /></Suspense>
           </p>
-          <SafetyButton />
+          <div className="flex items-center">
+            {visitFlowEnabled() && role.mode === "patient" && <NoticeBell />}
+            <SafetyButton />
+          </div>
         </div>
 
         <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-8 pt-4 sm:pt-6">

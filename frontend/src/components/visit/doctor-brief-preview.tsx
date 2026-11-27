@@ -20,6 +20,9 @@ export type DoctorBriefPreviewProps = {
   ticks: DetailTicks;
   /** Called when the patient ticks or unticks one field. The component keeps no state of its own. */
   onTick: (field: DetailField, checked: boolean) => void;
+  /** Fields the booking cannot be made without (name, age, sex): shown ticked and locked, with `requiredLabel` beside them. */
+  required?: DetailField[];
+  requiredLabel?: string;
 };
 
 function resultLine(r: BriefResult, lang: Lang): string {
@@ -48,7 +51,7 @@ function Block({ title, lines, testId }: { title: string; lines: string[]; testI
  * own tick. Presentational only: it takes the brief and the ticks as props and reports ticks through `onTick`.
  * It is not wired into booking yet. It shows facts as written and never a possible condition, a link or advice.
  */
-export function DoctorBriefPreview({ brief, lang, details, ticks, onTick }: DoctorBriefPreviewProps) {
+export function DoctorBriefPreview({ brief, lang, details, ticks, onTick, required = [], requiredLabel }: DoctorBriefPreviewProps) {
   const fields: DetailField[] = details.phone === undefined ? ["name", "age", "sex"] : ["name", "age", "sex", "phone"];
   const blocks: { id: string; title: string; lines: string[] }[] = [
     { id: "reason", title: tv("brief.reason", {}, lang), lines: brief.reason },
@@ -80,18 +83,20 @@ export function DoctorBriefPreview({ brief, lang, details, ticks, onTick }: Doct
           {fields.map((f) => {
             const value = (details[f] ?? "").trim();
             const label = tv(`brief.field.${f}`, {}, lang);
+            const locked = required.includes(f) && value !== "";
             return (
               <li key={f} className="flex min-h-12 items-center justify-between gap-3" data-testid={`detail-${f}`}>
                 <span className="min-w-0">
                   <span className="block text-sm text-muted-foreground">{label}</span>
                   <span className="block truncate text-base">{value || tv("brief.notAdded", {}, lang)}</span>
+                  {locked && requiredLabel && <span className="block text-sm text-muted-foreground">{requiredLabel}</span>}
                 </span>
                 <input
                   type="checkbox"
                   className="size-6 shrink-0 accent-[var(--primary)]"
                   aria-label={tv("brief.share", { field: label }, lang)}
-                  checked={ticks[f] && value !== ""}
-                  disabled={value === ""}
+                  checked={(ticks[f] || locked) && value !== ""}
+                  disabled={value === "" || locked}
                   onChange={(e) => onTick(f, e.target.checked)}
                 />
               </li>
