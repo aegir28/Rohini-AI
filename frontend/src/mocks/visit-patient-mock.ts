@@ -187,6 +187,8 @@ export function createMockVisitPatientApi(): VisitPatientApi {
           bookingStatus: h.booking.status,
           createdAt: h.booking.createdAt,
           expiresAt: h.booking.shareExpiresAt ?? h.booking.createdAt,
+          // cancelling, declining, expiry and a revoke all end the share on purpose, as the server does
+          revokedAt: h.booking.shareActive ? undefined : new Date().toISOString().replace(".000Z", "+00:00"),
           active: h.booking.shareActive,
           viewCount: 0,
         }));
