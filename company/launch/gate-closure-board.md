@@ -1,8 +1,8 @@
 # Gate closure board (CEO, 2026-11-27)
 
-Source: `registry/release_gates.yaml` (20 gates; 5 pass; 15 open; `owner_approval.approved: false`). A gate closes ONLY when evidence exists outside the code and a person edits the registry in a reviewed change. Bots prepare evidence and drafts; they never mark a gate PASS.
+Source: `registry/release_gates.yaml` (20 gates: 4 pass, 16 open; `owner_approval.approved: false`). Passing: repository_private, preview_frontend_guard, server_side_gate_enforcement, content_security_policy. A gate closes ONLY when evidence exists outside the code and a person edits the registry in a reviewed change. Bots prepare evidence and drafts; they never mark a gate PASS.
 
-## The 15 open gates
+## The 16 open gates
 | # | Gate | Status | Owner | Evidence that closes it | What the CEO/bots do | What the founder does |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | openai_zdr_approved | EXTERNAL | Founder (OpenAI account) | Written zero-data-retention approval or account record for the org, with the account/org id and date | Draft the exact request and the evidence-record checklist (`docs/production-readiness/16-openai-zdr-evidence-record.md`) | Request it from OpenAI, file the reply (outside git), give me the document id |
@@ -22,7 +22,6 @@ Source: `registry/release_gates.yaml` (20 gates; 5 pass; 15 open; `owner_approva
 | 15 | registered_clinician_oversight | NOT_TESTED | Clinical lead | A named registered doctor with the oversight role and sign-off | Safety Case ready for sign-off | Appoint the clinical lead |
 | 16 | modality_validation | NOT_TESTED | Clinical lead | Validation per input type (typed text, PDF, photo) | Plan per modality; photos need the on-device privacy work or a scrubbing step first | Doctors review per modality |
 
-(The registry lists 15 open gates plus 5 passing; the table splits modality validation out, so the count is 16 here because `registered_clinician_oversight` and `clinical_validation` are separate rows: 16 rows, 15 distinct open ids plus `owner_approval`. Passing: repository_private, preview_frontend_guard, server_side_gate_enforcement, content_security_policy.)
 
 ## Shortest critical path
 1. Counsel engaged (gates 4, 7, 10, 13) and OpenAI evidence requested (gates 1, 2, 3): start today, longest lead times.
