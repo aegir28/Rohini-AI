@@ -38,8 +38,12 @@ export const useAvailability = (pid: string) => useQuery(`vc-availability:${pid}
 export const useClosures = (pid: string) => useQuery(`vc-closures:${pid}`, () => visitClinicApi.getClosures(pid));
 export const useClinicSlots = (pid: string, enabled = true) => useQuery(`vc-slots:${pid}`, () => visitClinicApi.getClinicSlots(pid, 14), { enabled });
 export const useNotices = () => useLiveQuery("vc-notices", () => visitClinicApi.listNotices({ limit: 50 }));
-export const useBrief = (pid: string, linkId: string | undefined) =>
-  useQuery(`vc-brief:${pid}:${linkId ?? "none"}`, () => (linkId ? visitClinicApi.getBrief(pid, linkId) : Promise.resolve(null)), { enabled: Boolean(linkId) });
+/**
+ * The brief the patient saw when they asked (stored by the server with the request). Fetched only while the booking's
+ * share is valid (it carries a link id); the request page asks with `open` so the patient's "opened" count moves once.
+ */
+export const useBrief = (pid: string, booking: { id: string; linkId?: string } | undefined, open = false) =>
+  useQuery(`vc-brief:${pid}:${booking?.id ?? "none"}:${booking?.linkId ?? "none"}:${open ? "open" : "card"}`, () => (booking?.linkId ? visitClinicApi.getBrief(pid, booking.id, { open }) : Promise.resolve(null)), { enabled: Boolean(booking?.linkId) });
 
 export function roleFor(roles: { partnerId: string; role: ClinicRole }[] | undefined, pid: string): ClinicRole | undefined {
   return roles?.find((r) => r.partnerId === pid)?.role;

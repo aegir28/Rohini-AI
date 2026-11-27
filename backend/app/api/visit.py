@@ -218,7 +218,7 @@ async def create_booking(body: CreateBooking, user: CurrentUserDep, visit: Visit
     if brief is not None:
         try:
             stored = await visit.store_brief(user, created, brief)
-        except Exception:
+        except Exception:  # undo the booking, then re-raise unchanged
             await visit.cancel(user, created)  # never leave a booking whose brief cannot be shown
             raise
         if not stored:

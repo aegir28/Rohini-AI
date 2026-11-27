@@ -3,14 +3,13 @@ import { createVisitClinicMock } from "@/mocks/visit-clinic-mock";
 import { effectiveApiMode } from "@/lib/environment";
 import { invalidateQueries } from "../use-query";
 import { ApiError, type HttpClient } from "./http/client";
-import { decodeSharedCase } from "./http/case-share";
+import { decodeDoctorBrief } from "@/domain/doctor-brief";
 import { defaultHttpClient } from "./http";
 import {
   ClosureSetWireSchema,
   ClosuresWireSchema,
   CountWireSchema,
   InviteCreatedWireSchema,
-  briefFromCaseReport,
   decodeAvailability,
   decodeBlocks,
   decodeBookingHealth,
@@ -19,9 +18,11 @@ import {
   decodeInvites,
   decodeMembers,
   decodeNotices,
+  decodeProfile,
   decodeRoles,
   decodeSettings,
   encodeAvailability,
+  encodeProfile,
   encodeSettings,
 } from "./visit-clinic-wire";
 
@@ -56,15 +57,21 @@ export function createHttpVisitClinicApi(client: HttpClient): VisitClinicApi {
     async listBlocks(pid) {
       return decodeBlocks(await client.request("GET", `${visit(pid)}/blocks`));
     },
-    /** The brief is the case the patient shared: opened through the clinic inbox with the booking's link id. 404 = access withdrawn. */
-    async getBrief(pid, linkId) {
+    /** The brief the patient saw when they asked, stored by the server with the request. 404 = access withdrawn (revoked, ended, expired). */
+    async getBrief(pid, bookingId, opts = {}) {
       try {
-        const wire = await client.request("GET", `${base(pid)}/inbox/${enc(linkId)}`);
-        return briefFromCaseReport(decodeSharedCase(wire).caseReport);
+        const wire = await client.request("GET", `${visit(pid)}/bookings/${enc(bookingId)}/brief${opts.open ? "?open=true" : ""}`);
+        return decodeDoctorBrief(wire);
       } catch (e) {
         if (e instanceof ApiError && e.status === 404) return null;
         throw e;
       }
+    },
+    async getProfile(pid) {
+      return decodeProfile(await client.request("GET", `${visit(pid)}/profile`));
+    },
+    async putProfile(pid, profile) {
+      await client.request("PUT", `${visit(pid)}/profile`, { body: encodeProfile(profile) });
     },
     async getSettings(pid) {
       return decodeSettings(await client.request("GET", `${visit(pid)}/settings`));
@@ -132,7 +139,7 @@ export function createHttpVisitClinicApi(client: HttpClient): VisitClinicApi {
 }
 
 const MUTATIONS: ReadonlySet<string> = new Set([
-  "confirm", "decline", "propose", "cancel", "attendance", "block", "putSettings", "putAvailability", "setClosure",
+  "confirm", "decline", "propose", "cancel", "attendance", "block", "putSettings", "putAvailability", "putProfile", "setClosure",
   "setMemberRole", "removeMember", "createInvite", "deleteInvite", "markNoticesRead", "markAllNoticesRead", "adminAddMember", "adminSetPlan",
 ]);
 

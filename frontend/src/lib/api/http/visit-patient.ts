@@ -42,6 +42,8 @@ export const BookingItemWireSchema = z.strictObject({
   share_active: z.boolean(),
   link_id: z.string().optional(),
   created_at: z.string().min(1),
+  clinic_code: z.string().optional(),
+  clinic_address: z.string().optional(),
 });
 export const BookingListWireSchema = z.strictObject({ items: z.array(BookingItemWireSchema) });
 
@@ -62,6 +64,8 @@ export function decodeBookings(wire: unknown): VisitBooking[] {
     shareActive: i.share_active,
     linkId: i.link_id,
     createdAt: i.created_at,
+    clinicCode: i.clinic_code,
+    clinicAddress: i.clinic_address,
   }));
 }
 
@@ -121,12 +125,14 @@ export const NoticeItemWireSchema = z.strictObject({
     "cancelled_by_clinic",
     "expired",
     "share_revoked",
+    "rescheduled",
   ]),
   title: z.string(),
   body: z.string(),
   deep_link: z.string(),
   created_at: z.string().min(1),
   read: z.boolean(),
+  params: z.strictObject({ clinic: z.string().optional(), at: z.string().optional() }).optional(),
 });
 export const NoticeListWireSchema = z.strictObject({ items: z.array(NoticeItemWireSchema), unread: z.number().int().min(0) });
 
@@ -144,6 +150,7 @@ export function decodeNotices(wire: unknown): NoticeList {
       deepLink: n.deep_link,
       createdAt: n.created_at,
       read: n.read,
+      params: n.params,
     })),
   };
 }

@@ -1,70 +1,97 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/medical/states";
 import type { Lang } from "@/domain/case-report";
 import type { ClinicSummary } from "@/domain/clinic";
+import type { ClinicProfileData } from "@/domain/visit-clinic";
+import { visitClinicApi } from "@/lib/api/visit-clinic";
+import { useQuery } from "@/lib/use-query";
 import { tvc } from "@/i18n/visit-clinic-text";
-import { inputClass, Message, Section, TAP } from "./parts";
+import { errorKey, inputClass, Message, Section, TAP } from "./parts";
 
-export interface ProfileDraft {
+/** The form's text fields: the languages are one comma-separated line on screen and a short list on the wire. */
+export interface ProfileForm {
   speciality: string;
   address: string;
   phone: string;
   languages: string;
   about: string;
 }
-const EMPTY: ProfileDraft = { speciality: "", address: "", phone: "", languages: "", about: "" };
-const key = (pid: string) => `rohini.clinic-profile-draft.v1.${pid}`;
+const EMPTY: ProfileForm = { speciality: "", address: "", phone: "", languages: "", about: "" };
 
-export function readProfileDraft(pid: string): ProfileDraft {
-  try {
-    const raw = window.localStorage.getItem(key(pid));
-    return raw ? { ...EMPTY, ...(JSON.parse(raw) as Partial<ProfileDraft>) } : EMPTY;
-  } catch {
-    return EMPTY;
-  }
-}
-export function saveProfileDraft(pid: string, d: ProfileDraft): void {
-  try {
-    window.localStorage.setItem(key(pid), JSON.stringify(d));
-  } catch {
-    /* storage blocked: the draft lasts for this page only */
-  }
-}
+export const formFromProfile = (p: ClinicProfileData): ProfileForm => ({
+  speciality: p.speciality ?? "",
+  address: p.address ?? "",
+  phone: p.phone ?? "",
+  languages: p.languages.join(", "),
+  about: p.description ?? "",
+});
+export const profileFromForm = (f: ProfileForm): ClinicProfileData => ({
+  speciality: f.speciality.trim() || undefined,
+  address: f.address.trim() || undefined,
+  phone: f.phone.trim() || undefined,
+  languages: f.languages.split(",").map((l) => l.trim()).filter(Boolean).slice(0, 8),
+  description: f.about.trim() || undefined,
+});
 
-/** What a patient would read about this clinic. Plain text only; nothing here claims quality, a ranking or a result. */
-export function ProfilePreview({ clinic, draft, lang }: { clinic: ClinicSummary; draft: ProfileDraft; lang: Lang }) {
+/** What a patient reads about this clinic. Plain text only; nothing here claims quality, a ranking or a result. */
+export function ProfilePreview({ clinic, form, lang }: { clinic: ClinicSummary; form: ProfileForm; lang: Lang }) {
   return (
     <div className="surface space-y-1 p-4" data-testid="profile-preview">
       <p className="font-heading text-xl text-ink">{clinic.label}</p>
-      {draft.speciality && <p className="text-base">{draft.speciality}</p>}
-      {draft.address && <p className="text-base text-muted-foreground">{draft.address}</p>}
-      {draft.phone && <p className="text-base">{tvc("vc.pf.phone", {}, lang)}: {draft.phone}</p>}
-      {draft.languages && <p className="text-base">{tvc("vc.pf.languages", {}, lang)}: {draft.languages}</p>}
-      {draft.about && <p className="pt-1 text-base">{draft.about}</p>}
+      {form.speciality && <p className="text-base">{form.speciality}</p>}
+      {form.address && <p className="text-base text-muted-foreground">{form.address}</p>}
+      {form.phone && <p className="text-base">{tvc("vc.pf.phone", {}, lang)}: {form.phone}</p>}
+      {form.languages && <p className="text-base">{tvc("vc.pf.languages", {}, lang)}: {form.languages}</p>}
+      {form.about && <p className="pt-1 text-base">{form.about}</p>}
     </div>
   );
 }
 
 /**
- * CLINIC PROFILE. The name and code come from the registration. The server has no profile fields yet, so the extra
- * details are kept as a draft on this phone and the screen says so; the preview shows what patients will see once the
- * server can hold them.
+ * CLINIC PROFILE, stored on the server. The name and code come from the registration. An owner edits the speciality,
+ * address, phone, languages and short description; other members read them. Patients see the speciality and the address
+ * on the doctor list and the address once a visit is confirmed.
  */
-export function ClinicProfile({ clinic, lang }: { clinic: ClinicSummary; lang: Lang }) {
-  const [draft, setDraft] = useState<ProfileDraft>(() => (typeof window === "undefined" ? EMPTY : readProfileDraft(clinic.id)));
+export function ClinicProfile({ clinic, lang, canEdit = true }: { clinic: ClinicSummary; lang: Lang; canEdit?: boolean }) {
+  const stored = useQuery(`vc-profile:${clinic.id}`, () => visitClinicApi.getProfile(clinic.id));
+  const [form, setForm] = useState<ProfileForm>(EMPTY);
+  const [loaded, setLoaded] = useState(false);
   const [saved, setSaved] = useState(false);
-  const field = (id: keyof ProfileDraft, label: string, long = false) => (
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    // Fill the form once, when the stored profile arrives; later edits are the person's own.
+    if (stored.data && !loaded) {
+      setForm(formFromProfile(stored.data));
+      setLoaded(true);
+    }
+  }, [stored.data, loaded]);
+  if (!loaded) return stored.status === "error" ? <Message kind="error">{tvc("vc.err.generic", {}, lang)}</Message> : <LoadingState rows={3} />;
+
+  const field = (id: keyof ProfileForm, label: string, long = false, hint?: string) => (
     <div className="space-y-1">
       <label htmlFor={`pf-${id}`} className="text-sm font-medium">{label}</label>
       {long ? (
-        <textarea id={`pf-${id}`} rows={3} maxLength={300} value={draft[id]} onChange={(e) => { setSaved(false); setDraft({ ...draft, [id]: e.target.value }); }} className="block w-full rounded-xl border bg-card px-3 py-2 text-base" />
+        <textarea id={`pf-${id}`} rows={3} maxLength={300} readOnly={!canEdit} value={form[id]} onChange={(e) => { setSaved(false); setForm({ ...form, [id]: e.target.value }); }} className="block w-full rounded-xl border bg-card px-3 py-2 text-base" />
       ) : (
-        <input id={`pf-${id}`} value={draft[id]} maxLength={120} onChange={(e) => { setSaved(false); setDraft({ ...draft, [id]: e.target.value }); }} className={inputClass} />
+        <input id={`pf-${id}`} value={form[id]} readOnly={!canEdit} maxLength={id === "address" ? 200 : id === "speciality" ? 80 : 120} onChange={(e) => { setSaved(false); setForm({ ...form, [id]: e.target.value }); }} className={inputClass} />
       )}
+      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
+  const save = async () => {
+    setError(null);
+    try {
+      await visitClinicApi.putProfile(clinic.id, profileFromForm(form));
+      setSaved(true);
+      stored.reload();
+    } catch (e) {
+      setSaved(false);
+      setError(tvc(errorKey(e) === "vc.err.generic" ? "vc.pf.saveFail" : errorKey(e), {}, lang));
+    }
+  };
   return (
     <div className="space-y-6" data-testid="profile">
       <div className="space-y-1">
@@ -79,13 +106,18 @@ export function ClinicProfile({ clinic, lang }: { clinic: ClinicSummary; lang: L
       {field("speciality", tvc("vc.pf.speciality", {}, lang))}
       {field("address", tvc("vc.pf.address", {}, lang))}
       {field("phone", tvc("vc.pf.phone", {}, lang))}
-      {field("languages", tvc("vc.pf.languages", {}, lang))}
+      {field("languages", tvc("vc.pf.languages", {}, lang), false, tvc("vc.pf.languagesHint", {}, lang))}
       {field("about", tvc("vc.pf.about", {}, lang), true)}
-      <Message kind="ok">{tvc("vc.pf.draftNote", {}, lang)}</Message>
-      <Button className={TAP} onClick={() => { saveProfileDraft(clinic.id, draft); setSaved(true); }}>{tvc("vc.save", {}, lang)}</Button>
+      <Message kind="ok">{tvc("vc.pf.patientsSee", {}, lang)}</Message>
+      {canEdit ? (
+        <Button className={TAP} onClick={() => void save()}>{tvc("vc.save", {}, lang)}</Button>
+      ) : (
+        <p className="text-sm text-muted-foreground" data-testid="profile-owner-only">{tvc("vc.pf.ownerOnly", {}, lang)}</p>
+      )}
       {saved && <Message kind="ok">{tvc("vc.saved", {}, lang)}</Message>}
+      {error && <Message kind="error">{error}</Message>}
       <Section title={tvc("vc.pf.preview", {}, lang)} id="vc-pf-preview">
-        <ProfilePreview clinic={clinic} draft={draft} lang={lang} />
+        <ProfilePreview clinic={clinic} form={form} lang={lang} />
       </Section>
     </div>
   );

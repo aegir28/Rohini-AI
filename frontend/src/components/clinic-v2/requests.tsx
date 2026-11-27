@@ -110,7 +110,7 @@ function PreviewLines({ brief, lang }: { brief: ClinicBrief; lang: Lang }) {
 
 /** One waiting request: who (as shared), when, a 3-line brief, and the three answers. Tapping the top opens the one-page summary. */
 export function RequestCard({ pid, booking, lang, onOpen, onChanged }: { pid: string; booking: ClinicBooking; lang: Lang; onOpen: (id: string) => void; onChanged: (message?: string) => void }) {
-  const brief = useBrief(pid, booking.linkId);
+  const brief = useBrief(pid, booking);
   return (
     <li className="surface space-y-3 p-4" data-testid="request-card">
       <button type="button" onClick={() => onOpen(booking.id)} className={cn("block w-full space-y-1 rounded-lg text-left", TAP)} aria-label={`${patientLine(booking, lang)}. ${tvc("vc.queue.open", {}, lang)}`}>
@@ -151,12 +151,15 @@ function Block({ title, lines, id }: { title: string; lines: string[]; id: strin
 /** The one-page doctor brief: facts as written in the records, in short blocks. */
 export function BriefBlocks({ brief, lang }: { brief: ClinicBrief; lang: Lang }) {
   const results = brief.results.map((r) => `${r.name} ${r.value}${r.range ? ` (${tvc("vc.brief.range", { range: r.range }, lang)})` : ""}${r.date ? ` · ${r.date}` : ""}`);
-  const empty = [brief.reason, brief.medicines, results, brief.done, brief.pending, brief.questions].every((l) => l.length === 0);
+  const allergies = brief.allergies.length ? brief.allergies : brief.allergiesNoneKnown ? [tvc("vc.brief.allergyNone", {}, lang)] : [];
+  const empty = [brief.reason, brief.medicines, brief.conditions, allergies, results, brief.done, brief.pending, brief.questions].every((l) => l.length === 0);
   return (
     <div className="space-y-4" data-testid="brief-blocks">
       {empty && <p className="text-muted-foreground">{tvc("vc.brief.empty", {}, lang)}</p>}
       <Block id="reason" title={tvc("vc.brief.reason", {}, lang)} lines={brief.reason} />
       <Block id="medicines" title={tvc("vc.brief.medicines", {}, lang)} lines={brief.medicines} />
+      <Block id="conditions" title={tvc("vc.brief.conditions", {}, lang)} lines={brief.conditions} />
+      <Block id="allergies" title={tvc("vc.brief.allergies", {}, lang)} lines={allergies} />
       <Block id="results" title={tvc("vc.brief.results", {}, lang)} lines={results} />
       <Block id="done" title={tvc("vc.brief.done", {}, lang)} lines={brief.done} />
       <Block id="pending" title={tvc("vc.brief.pending", {}, lang)} lines={brief.pending} />
@@ -171,7 +174,7 @@ export function BriefBlocks({ brief, lang }: { brief: ClinicBrief; lang: Lang })
  */
 export function RequestView({ pid, booking, lang, canBlock, onBack, onChanged }: { pid: string; booking: ClinicBooking | undefined; lang: Lang; canBlock: boolean; onBack: () => void; onChanged: (message?: string) => void }) {
   const [note, setNote] = useState("");
-  const brief = useBrief(pid, booking?.linkId);
+  const brief = useBrief(pid, booking, true);
   const [blockMsg, setBlockMsg] = useState<string | null>(null);
   if (!booking) {
     return (

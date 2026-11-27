@@ -12,6 +12,8 @@ import { ApiError } from "@/lib/api/http/client";
 const IST_MS = 5.5 * 3600_000;
 const CURRENT_CONSENT = "vf2.1";
 const HOUR = 3600_000;
+/** A made-up address the mock clinic "typed in its profile" (synthetic). */
+export const MOCK_ADDRESS = "12 Example Road, Indore";
 
 type Held = { booking: VisitBooking; code: string; linkId: string };
 
@@ -50,6 +52,7 @@ const TITLES: Record<NoticeType, string> = {
   cancelled_by_clinic: "Appointment cancelled",
   expired: "Request expired",
   share_revoked: "Sharing stopped",
+  rescheduled: "Appointment time changed",
 };
 
 function addNotice(type: NoticeType, booking: VisitBooking) {
@@ -59,6 +62,7 @@ function addNotice(type: NoticeType, booking: VisitBooking) {
     type,
     title: TITLES[type],
     body: `${booking.clinicLabel}: ${TITLES[type]}.`,
+    params: { clinic: booking.clinicLabel, at: booking.slotStart },
     deepLink: `/appointments?booking=${booking.id}`,
     createdAt: new Date().toISOString(),
     read: false,
@@ -89,7 +93,7 @@ export const mockVisit = {
   /** The clinic confirms the newest waiting booking (or the given one). */
   confirm(id?: string) {
     const h = pick(id);
-    h.booking = { ...h.booking, status: "confirmed", clinicPhone: "+919800011122", reply: "Come at the time shown" };
+    h.booking = { ...h.booking, status: "confirmed", clinicPhone: "+919800011122", clinicAddress: MOCK_ADDRESS, reply: "Come at the time shown" };
     addNotice("confirmed", h.booking);
   },
   decline(id?: string) {
@@ -159,6 +163,7 @@ export function createMockVisitPatientApi(): VisitPatientApi {
         shareActive: input.share.brief,
         linkId: input.share.brief ? linkId : undefined,
         createdAt: new Date(now).toISOString().slice(0, 10),
+        clinicCode: input.code,
       };
       state.held.unshift({ booking, code: input.code, linkId });
       return id;
@@ -171,10 +176,28 @@ export function createMockVisitPatientApi(): VisitPatientApi {
       if (!h || !["requested", "proposed_other_time", "confirmed"].includes(h.booking.status)) throw new ApiError(404, "NOT_FOUND", "Not found", "req_mock");
       end(h, "cancelled_by_patient");
     },
+    async rescheduleBooking(id, slotStart) {
+      const h = state.held.find((x) => x.booking.id === id);
+      if (!h || !["requested", "confirmed"].includes(h.booking.status)) throw new ApiError(404, "NOT_FOUND", "Not found", "req_mock");
+      if (slotStart === h.booking.slotStart || !mockSlotsFor(h.code).some((s) => s.start === slotStart)) throw conflict("slot_unavailable");
+      const slotMs = new Date(slotStart).getTime();
+      // The same booking moves to the new time and is a request again: the old time is released and the clinic decides again.
+      h.booking = {
+        ...h.booking,
+        status: "requested",
+        requestedStart: undefined,
+        reply: undefined,
+        clinicPhone: undefined,
+        clinicAddress: undefined,
+        slotStart,
+        slotEnd: new Date(slotMs + 30 * 60_000).toISOString().replace(".000Z", "+00:00"),
+        expiresAt: new Date(Math.min(Date.now() + 24 * HOUR, slotMs)).toISOString().replace(".000Z", "+00:00"),
+      };
+    },
     async respondToProposal(id, accept) {
       const h = state.held.find((x) => x.booking.id === id);
       if (!h || h.booking.status !== "proposed_other_time") throw new ApiError(404, "NOT_FOUND", "Not found", "req_mock");
-      if (accept) h.booking = { ...h.booking, status: "confirmed", clinicPhone: "+919800011122" };
+      if (accept) h.booking = { ...h.booking, status: "confirmed", clinicPhone: "+919800011122", clinicAddress: MOCK_ADDRESS };
       else end(h, "cancelled_by_patient");
     },
     async listShares() {

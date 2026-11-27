@@ -35,7 +35,7 @@ vi.mock("@/features/settings/notify", () => ({ readNotify: () => h.notify, saveN
 import { ClinicV2 } from "@/components/clinic-v2/clinic-v2";
 
 const T0 = Date.parse("2026-12-01T10:00:00+05:30");
-const MUTATING = new Set(["confirm", "decline", "propose", "cancel", "attendance", "block", "putSettings", "putAvailability", "setClosure", "setMemberRole", "removeMember", "createInvite", "deleteInvite", "markNoticesRead", "markAllNoticesRead"]);
+const MUTATING = new Set(["confirm", "decline", "propose", "cancel", "attendance", "block", "putSettings", "putAvailability", "setClosure", "setMemberRole", "removeMember", "createInvite", "deleteInvite", "markNoticesRead", "markAllNoticesRead", "putProfile"]);
 
 function setup(role: ClinicRole = "owner", lang: Lang = "en") {
   const base = createVisitClinicMock(() => T0, role);
@@ -510,8 +510,8 @@ describe("TEAM", () => {
 });
 
 describe("CLINIC PROFILE", () => {
-  it("previews what patients see as the details are typed, and says the details are kept on this phone for now", async () => {
-    setup();
+  it("previews what patients see as the details are typed, and saves them to the server (not the phone)", async () => {
+    const spies = setup();
     const p = person();
     render(<ClinicV2 />);
     await screen.findAllByTestId("request-card");
@@ -524,8 +524,13 @@ describe("CLINIC PROFILE", () => {
     expect(preview.textContent).toContain("Aarogya Clinic");
     expect(preview.textContent).toContain("General medicine");
     expect(preview.textContent).toContain("Hindi, English");
-    expect(profile.textContent).toContain("kept on this phone only for now");
+    expect(profile.textContent).toContain("Patients see your speciality and address");
+    expect(profile.textContent).not.toContain("kept on this phone");
     expect(within(profile).getByTestId("profile-code").textContent).toContain("AAROGYA");
+    await p.click(within(profile).getByRole("button", { name: "Save" }));
+    expect(await within(profile).findByText(/Saved/)).toBeTruthy();
+    expect(await (spies.getProfile as unknown as (id: string) => Promise<unknown>)("p1")).toMatchObject({ speciality: "General medicine", languages: ["Hindi", "English"] });
+    expect(window.localStorage.getItem("rohini.clinic-profile-draft.v1.p1")).toBeNull();
   });
 });
 

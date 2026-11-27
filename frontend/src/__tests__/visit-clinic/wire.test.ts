@@ -103,11 +103,28 @@ describe("the HTTP client", () => {
     expect(calls[0].path).toBe("/notices?audience=clinic&unread_only=false&limit=20");
     expect(calls[1].path).toBe("/notices/read-all?audience=clinic");
   });
-  it("opens the brief through the inbox link and treats 404 as access withdrawn", async () => {
+  it("reads the brief from the clinic's own route (the stored snapshot), not by deriving it from the case", async () => {
+    const wire = { reason: ["Cough"], medicines: [], conditions: [], allergies: [], allergies_none_known: true, results: [], done: [], pending: [], questions: [] };
+    const { calls, api } = recorder({ "GET /clinic/P1/visit/bookings/B1/brief": wire });
+    const brief = await api.getBrief("P1", "B1");
+    await api.getBrief("P1", "B1", { open: true });
+    expect(calls.map((c) => c.path)).toEqual(["/clinic/P1/visit/bookings/B1/brief", "/clinic/P1/visit/bookings/B1/brief?open=true"]);
+    expect(brief?.reason).toEqual(["Cough"]);
+    expect(brief?.allergiesNoneKnown).toBe(true);
+    expect(calls.some((c) => c.path.includes("/inbox/"))).toBe(false);
+  });
+  it("treats 404 on the brief as access withdrawn and any other failure as an error", async () => {
     const gone: HttpClient = { request: async () => { throw new ApiError(404, "NOT_FOUND", "x", "r"); }, requestBlob: async () => new Blob() };
-    expect(await createHttpVisitClinicApi(gone).getBrief("P1", "L1")).toBeNull();
+    expect(await createHttpVisitClinicApi(gone).getBrief("P1", "B1")).toBeNull();
     const broken: HttpClient = { request: async () => { throw new ApiError(500, "INTERNAL", "x", "r"); }, requestBlob: async () => new Blob() };
-    await expect(createHttpVisitClinicApi(broken).getBrief("P1", "L1")).rejects.toThrow();
+    await expect(createHttpVisitClinicApi(broken).getBrief("P1", "B1")).rejects.toThrow();
+  });
+  it("reads and replaces the clinic profile; an empty field is left out, never null", async () => {
+    const { calls, api } = recorder({ "GET /clinic/P1/visit/profile": { speciality: "Orthopaedics", languages: ["Hindi"] }, "PUT /clinic/P1/visit/profile": undefined });
+    expect(await api.getProfile("P1")).toEqual({ speciality: "Orthopaedics", address: undefined, phone: undefined, languages: ["Hindi"], description: undefined });
+    await api.putProfile("P1", { speciality: " Orthopaedics ", address: "", languages: ["Hindi", " "], description: undefined });
+    const put = calls.find((c) => c.method === "PUT");
+    expect(put?.body).toEqual({ languages: ["Hindi"], speciality: "Orthopaedics" });
   });
   it("sends the admin calls to the existing owner routes", async () => {
     const { calls, api } = recorder();

@@ -43,6 +43,8 @@ export interface VisitPatientApi {
   cancelBooking(id: string): Promise<void>;
   /** POST /visit/bookings/{id}/respond: accept or decline the clinic's other time. */
   respondToProposal(id: string, accept: boolean): Promise<void>;
+  /** POST /visit/bookings/{id}/reschedule: a new time at the same clinic. It becomes a new request the clinic decides. */
+  rescheduleBooking(id: string, slotStart: string): Promise<void>;
   /** GET /visit/shares: every case sent to a clinic by this account. */
   listShares(): Promise<VisitShare[]>;
   /** POST /visit/shares/{link}/revoke */
@@ -78,6 +80,9 @@ export function createHttpVisitPatientApi(client: HttpClient): VisitPatientApi {
     async respondToProposal(id, accept) {
       await client.request("POST", `/visit/bookings/${enc(id)}/respond`, { body: { accept } });
     },
+    async rescheduleBooking(id, slotStart) {
+      await client.request("POST", `/visit/bookings/${enc(id)}/reschedule`, { body: { slot_start: slotStart } });
+    },
     async listShares() {
       return decodeShares(await client.request("GET", "/visit/shares"));
     },
@@ -109,7 +114,7 @@ export function createHttpVisitPatientApi(client: HttpClient): VisitPatientApi {
   };
 }
 
-const MUTATIONS: ReadonlySet<keyof VisitPatientApi> = new Set(["createBooking", "cancelBooking", "respondToProposal", "revokeShare", "markRead", "markAllRead"]);
+const MUTATIONS: ReadonlySet<keyof VisitPatientApi> = new Set(["createBooking", "cancelBooking", "respondToProposal", "rescheduleBooking", "revokeShare", "markRead", "markAllRead"]);
 
 /** Every response is checked against the domain schema before a screen sees it; a mutation refreshes the active queries. */
 export function withVisitValidation(base: VisitPatientApi): VisitPatientApi {
@@ -119,6 +124,7 @@ export function withVisitValidation(base: VisitPatientApi): VisitPatientApi {
     listBookings: async () => (await base.listBookings()).map((b) => VisitBookingSchema.parse(b)),
     cancelBooking: (id) => base.cancelBooking(id),
     respondToProposal: (id, a) => base.respondToProposal(id, a),
+    rescheduleBooking: (id, s) => base.rescheduleBooking(id, s),
     listShares: async () => (await base.listShares()).map((s) => VisitShareSchema.parse(s)),
     revokeShare: async (l) => ShareRevokedSchema.parse(await base.revokeShare(l)),
     listNotices: async (o) => NoticeListSchema.parse(await base.listNotices(o)),

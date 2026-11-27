@@ -80,7 +80,7 @@ export function SettingsScreen({ clinic, role, lang, now, page, onPage }: { clin
       <Button variant="ghost" className={TAP} onClick={() => onPage("hub")}>{tvc("vc.back", {}, lang)}</Button>
       <h2 className="font-heading text-xl text-ink">{tvc(`vc.set.${page}`, {}, lang)}</h2>
       {page === "availability" && <AvailabilitySettings pid={clinic.id} canEdit={can(role, "settings")} lang={lang} now={now} />}
-      {page === "profile" && <ClinicProfile clinic={clinic} lang={lang} />}
+      {page === "profile" && <ClinicProfile clinic={clinic} lang={lang} canEdit={role === "owner"} />}
       {page === "blocks" && <BlocksScreen pid={clinic.id} lang={lang} />}
       {page === "team" && <TeamScreen pid={clinic.id} clinicLabel={clinic.label} lang={lang} />}
       {page === "billing" && <ClinicBillingCard partnerId={clinic.id} />}

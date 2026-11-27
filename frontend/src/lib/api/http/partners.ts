@@ -39,6 +39,7 @@ export const NearbyPartnerWireSchema = z.strictObject({
   specialty: z.string().optional(),
   phone: z.string().optional(),
   booking_url: z.string().optional(),
+  address: z.string().optional(),
   // Visit Flow v2: the server no longer returns it to patients and nothing uses it. Accepted if an older server still sends it.
   featured: z.boolean().optional(),
   distance_km: z.number().min(0),
@@ -55,6 +56,7 @@ export function decodeNearbyPartner(wire: unknown): NearbyPartner {
     specialty: w.specialty,
     phone: w.phone,
     bookingUrl: w.booking_url,
+    address: w.address,
     featured: w.featured ?? false,
     distanceKm: w.distance_km,
   };

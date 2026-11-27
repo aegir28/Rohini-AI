@@ -38,6 +38,8 @@ export const NearbyPartnerSchema = z.object({
   specialty: z.string().optional(),
   phone: z.string().optional(),
   bookingUrl: z.string().optional(),
+  /** From the clinic's own profile; absent until the clinic fills it in. */
+  address: z.string().optional(),
   featured: z.boolean(),
   distanceKm: z.number().min(0),
 });

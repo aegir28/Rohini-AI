@@ -39,6 +39,10 @@ export const VisitBookingSchema = z.object({
   shareActive: z.boolean(),
   linkId: z.string().optional(),
   createdAt: z.string().min(1),
+  /** The clinic's code, so "change time" opens the slot picker on the same clinic. */
+  clinicCode: z.string().optional(),
+  /** From the clinic's own profile, once the booking is confirmed. Directions use it. */
+  clinicAddress: z.string().optional(),
 });
 export type VisitBooking = z.infer<typeof VisitBookingSchema>;
 
@@ -70,6 +74,7 @@ export const NoticeTypeSchema = z.enum([
   "cancelled_by_clinic",
   "expired",
   "share_revoked",
+  "rescheduled",
 ]);
 export type NoticeType = z.infer<typeof NoticeTypeSchema>;
 
@@ -84,6 +89,8 @@ export const VisitNoticeSchema = z.object({
   deepLink: z.string(),
   createdAt: z.string().min(1),
   read: z.boolean(),
+  /** The clinic's name and the time (an instant): the screen writes the sentence in the person's language from these. */
+  params: z.object({ clinic: z.string().optional(), at: z.string().optional() }).optional(),
 });
 export type VisitNotice = z.infer<typeof VisitNoticeSchema>;
 

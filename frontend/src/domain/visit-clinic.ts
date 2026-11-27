@@ -1,3 +1,4 @@
+import type { DoctorBrief } from "@/domain/doctor-brief";
 /**
  * Visit Flow v2, the clinic side: domain types (camelCase, optional = undefined). The wire shapes and decoders live in
  * `@/lib/api/visit-clinic-wire`. Times are real instants (ISO with an offset); the screens show them in Asia/Kolkata.
@@ -25,7 +26,8 @@ export type NoticeType =
   | "cancelled_by_patient"
   | "cancelled_by_clinic"
   | "expired"
-  | "share_revoked";
+  | "share_revoked"
+  | "rescheduled";
 
 /** A request or booking as the clinic sees it. Patient details are present only as far as the patient shared them. */
 export interface ClinicBooking {
@@ -108,6 +110,8 @@ export interface ClinicNotice {
   deepLink: string;
   createdAt: string;
   read: boolean;
+  /** The clinic's name and the time (an instant), for writing the notice in the clinic's language. */
+  params?: { clinic?: string; at?: string };
 }
 
 export interface NoticeFeed {
@@ -129,14 +133,20 @@ export interface BookingHealthRow {
   noShow: number;
 }
 
-/** The one-page brief shown to the doctor: facts as written in the records, never a possible condition or advice. */
-export interface ClinicBrief {
-  reason: string[];
-  medicines: string[];
-  results: { name: string; value: string; range?: string; date?: string }[];
-  done: string[];
-  pending: string[];
-  questions: string[];
+/**
+ * The one-page brief shown to the doctor: the SAME snapshot the patient was shown when they asked, taken by the server
+ * at request time and stored with the request (`GET /clinic/{id}/visit/bookings/{id}/brief`). Facts as written in the
+ * records, never a possible condition, a source link or advice. Nothing is derived in the browser.
+ */
+export type ClinicBrief = DoctorBrief;
+
+/** What a clinic says about itself; owners edit it, patients see the speciality and the address. */
+export interface ClinicProfileData {
+  speciality?: string;
+  address?: string;
+  phone?: string;
+  languages: string[];
+  description?: string;
 }
 
 export type AdminSubscriptionInput = {
@@ -156,7 +166,10 @@ export interface VisitClinicApi {
   attendance(partnerId: string, id: string, attendance: "came" | "no_show"): Promise<void>;
   block(partnerId: string, id: string, blocked: boolean): Promise<void>;
   listBlocks(partnerId: string): Promise<VisitBlock[]>;
-  getBrief(partnerId: string, linkId: string): Promise<ClinicBrief | null>;
+  /** The stored snapshot. `open` counts one "opened" for the patient (the request page); list cards do not. Null: access withdrawn. */
+  getBrief(partnerId: string, bookingId: string, opts?: { open?: boolean }): Promise<ClinicBrief | null>;
+  getProfile(partnerId: string): Promise<ClinicProfileData>;
+  putProfile(partnerId: string, profile: ClinicProfileData): Promise<void>;
   getSettings(partnerId: string): Promise<BookingSettings>;
   putSettings(partnerId: string, s: BookingSettings): Promise<void>;
   getAvailability(partnerId: string): Promise<AvailabilityWindow[]>;

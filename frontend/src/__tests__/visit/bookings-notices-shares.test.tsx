@@ -131,16 +131,14 @@ describe("a booking in each state", () => {
     expect(screen.getByTestId("cancel-appointment")).toBeTruthy();
   });
 
-  it("changing the time cancels first (after a confirm), then goes to choose another", async () => {
+  it("changing the time is one step at the same clinic: a link to the slot picker, nothing is cancelled first", async () => {
     await book();
     mockVisit.confirm();
-    const u = userEvent.setup();
     card(mockVisit.bookings()[0]!);
-    await u.click(screen.getByTestId("change-time"));
-    expect(screen.getByTestId("confirm-ask").textContent).toMatch(/cancelled first/);
-    await u.click(screen.getByRole("button", { name: "Cancel and choose another" }));
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/book/"));
-    expect(mockVisit.bookings()[0]!.status).toBe("cancelled_by_patient");
+    const change = screen.getByTestId("change-time");
+    expect(change.getAttribute("href")).toMatch(new RegExp(`^/book/?\\?reschedule=${mockVisit.bookings()[0]!.id}$`));
+    expect(screen.queryByTestId("confirm-ask")).toBeNull();
+    expect(mockVisit.bookings()[0]!.status).toBe("confirmed");
   });
 
   it.each([
@@ -246,14 +244,16 @@ describe("notices", () => {
     expect(safeNoticeHref("/appointments?booking=<script>")).toBe("/appointments/");
   });
 
-  it("is localised by type in Hindi (no server English body)", async () => {
+  it("is localised in Hindi: title and body from the type and params, not the server English", async () => {
     window.localStorage.setItem("sevoai.reportLanguage.v1", "hi");
     await book();
     mockVisit.confirm();
     render(<Inbox />);
     const row = await screen.findByTestId("notice-row");
     await waitFor(() => expect(row.textContent).toContain("अपॉइंटमेंट पक्का हुआ"));
-    expect(row.textContent).not.toContain("Narayana");
+    // The body is written in Hindi from the type and params (clinic name and time); the server's English sentence is not shown.
+    expect(row.textContent).toContain("के लिए आपका अनुरोध पक्का किया");
+    expect(row.textContent).not.toMatch(/confirmed your request/);
   });
 });
 

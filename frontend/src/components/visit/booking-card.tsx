@@ -17,9 +17,14 @@ const linkBtn = "inline-flex min-h-11 items-center gap-2 rounded-full border px-
 /** Where to send someone to choose another doctor (the booking flow, which keeps the finished case in the session). */
 export const CHOOSE_ANOTHER_HREF = "/book/";
 
-export function directionsHref(clinicLabel: string): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinicLabel)}`;
+/** Directions search the clinic's own address when its profile has one, else its name. */
+export function directionsHref(clinicLabel: string, address?: string): string {
+  const query = address ? `${clinicLabel}, ${address}` : clinicLabel;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
+
+/** "Change time": opens the slot picker on the SAME clinic for this booking (one step, no cancel first). */
+export const rescheduleHref = (bookingId: string) => `/book/?reschedule=${encodeURIComponent(bookingId)}`;
 
 function Ask({ text, yes, no, onYes, onNo, busy }: { text: string; yes: string; no: string; onYes: () => void; onNo: () => void; busy: boolean }) {
   return (
@@ -95,6 +100,7 @@ export function BookingCard({ booking: b, lang, highlight }: { booking: VisitBoo
           <span data-testid="booking-title">{title}</span>
         </p>
         <p className="text-base">{clinic}</p>
+        {b.status === "confirmed" && b.clinicAddress && <p className="text-base text-muted-foreground" data-testid="booking-address">{b.clinicAddress}</p>}
         <p className="text-base" data-testid="booking-when">{when}</p>
       </div>
 
@@ -105,7 +111,12 @@ export function BookingCard({ booking: b, lang, highlight }: { booking: VisitBoo
           {ask === "cancel" ? (
             <Ask text={tvp("bk.cancelAsk", {}, lang)} yes={tvp("bk.cancelYes", {}, lang)} no={tvp("bk.cancelNo", {}, lang)} busy={busy} onYes={() => void run(() => visitApi.cancelBooking(b.id))} onNo={() => setAsk(null)} />
           ) : (
-            <Button variant="outline" size="lg" className="min-h-11" onClick={() => setAsk("cancel")} data-testid="cancel-request">{tvp("bk.cancel", {}, lang)}</Button>
+            <div className="flex flex-wrap gap-2">
+              {b.clinicCode && (
+                <Link href={rescheduleHref(b.id)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "min-h-11")} data-testid="change-time">{tvp("bk.change", {}, lang)}</Link>
+              )}
+              <Button variant="outline" size="lg" className="min-h-11" onClick={() => setAsk("cancel")} data-testid="cancel-request">{tvp("bk.cancel", {}, lang)}</Button>
+            </div>
           )}
         </>
       )}
@@ -125,10 +136,10 @@ export function BookingCard({ booking: b, lang, highlight }: { booking: VisitBoo
         <>
           <p className="text-sm text-muted-foreground">{tvp("bk.confirmed.body", { clinic }, lang)}</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={linkBtn} onClick={() => downloadIcs(buildIcs(b, lang))} data-testid="add-to-calendar">
+            <button type="button" className={linkBtn} onClick={() => downloadIcs(buildIcs({ ...b, address: b.clinicAddress }, lang))} data-testid="add-to-calendar">
               <CalendarPlus aria-hidden className="size-4" /> {tvp("bk.calendar", {}, lang)}
             </button>
-            <a href={directionsHref(clinic)} target="_blank" rel="noreferrer" className={linkBtn} data-testid="directions">
+            <a href={directionsHref(clinic, b.clinicAddress)} target="_blank" rel="noreferrer" className={linkBtn} data-testid="directions">
               <Navigation aria-hidden className="size-4" /> {tvp("bk.directions", {}, lang)}
             </a>
             {b.clinicPhone && (
@@ -148,7 +159,11 @@ export function BookingCard({ booking: b, lang, highlight }: { booking: VisitBoo
             />
           ) : (
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="lg" className="min-h-11" onClick={() => setAsk("change")} data-testid="change-time">{tvp("bk.change", {}, lang)}</Button>
+              {b.clinicCode ? (
+                <Link href={rescheduleHref(b.id)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "min-h-11")} data-testid="change-time">{tvp("bk.change", {}, lang)}</Link>
+              ) : (
+                <Button variant="outline" size="lg" className="min-h-11" onClick={() => setAsk("change")} data-testid="change-time">{tvp("bk.change", {}, lang)}</Button>
+              )}
               <Button variant="outline" size="lg" className="min-h-11" onClick={() => setAsk("cancel")} data-testid="cancel-appointment">{tvp("bk.cancelAppt", {}, lang)}</Button>
             </div>
           )}

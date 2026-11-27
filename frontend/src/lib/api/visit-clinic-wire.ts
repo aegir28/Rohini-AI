@@ -1,11 +1,10 @@
 import { z } from "zod";
-import type { CaseReport } from "@/domain/case-report";
 import type {
   AvailabilityWindow,
   BookingHealthRow,
   BookingSettings,
   ClinicBooking,
-  ClinicBrief,
+  ClinicProfileData,
   ClinicInvite,
   ClinicMember,
   ClinicNotice,
@@ -23,7 +22,7 @@ const Id = z.string().min(1);
 const Instant = z.string().min(10);
 export const STATUS = z.enum(["requested", "confirmed", "declined", "proposed_other_time", "cancelled_by_patient", "cancelled_by_clinic", "expired", "completed", "no_show"]);
 export const ROLE = z.enum(["owner", "doctor", "staff"]);
-const NOTICE_TYPE = z.enum(["new_request", "confirmed", "declined", "proposed_other_time", "proposal_accepted", "proposal_declined", "cancelled_by_patient", "cancelled_by_clinic", "expired", "share_revoked"]);
+const NOTICE_TYPE = z.enum(["new_request", "confirmed", "declined", "proposed_other_time", "proposal_accepted", "proposal_declined", "cancelled_by_patient", "cancelled_by_clinic", "expired", "share_revoked", "rescheduled"]);
 
 export const ClinicBookingWireSchema = z.strictObject({
   id: Id,
@@ -148,13 +147,14 @@ export const NoticesWireSchema = z.strictObject({
       deep_link: z.string(),
       created_at: Instant,
       read: z.boolean(),
+      params: z.strictObject({ clinic: z.string().optional(), at: z.string().optional() }).optional(),
     }),
   ),
   unread: z.number().int().min(0),
 });
 export function decodeNotices(wire: unknown): NoticeFeed {
   const w = NoticesWireSchema.parse(wire);
-  const items: ClinicNotice[] = w.items.map((n) => ({ id: n.id, partnerId: n.partner_id, type: n.type, title: n.title, body: n.body, deepLink: n.deep_link, createdAt: n.created_at, read: n.read }));
+  const items: ClinicNotice[] = w.items.map((n) => ({ id: n.id, partnerId: n.partner_id, type: n.type, title: n.title, body: n.body, deepLink: n.deep_link, createdAt: n.created_at, read: n.read, params: n.params }));
   return { items, unread: w.unread };
 }
 export const CountWireSchema = z.strictObject({ count: z.number().int().min(0) });
@@ -197,47 +197,23 @@ export function decodeBookingHealth(wire: unknown): { days: number; clinics: Boo
   };
 }
 
-const clean = (s: string, max = 160) => s.replace(/\s+/g, " ").trim().slice(0, max);
-const unique = (items: string[], limit: number) => {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const raw of items) {
-    const item = clean(raw);
-    if (item && !seen.has(item.toLowerCase())) {
-      seen.add(item.toLowerCase());
-      out.push(item);
-    }
+export const ProfileWireSchema = z.strictObject({
+  speciality: z.string().optional(),
+  address: z.string().optional(),
+  phone: z.string().optional(),
+  languages: z.array(z.string()),
+  description: z.string().optional(),
+});
+export function decodeProfile(wire: unknown): ClinicProfileData {
+  const w = ProfileWireSchema.parse(wire);
+  return { speciality: w.speciality, address: w.address, phone: w.phone, languages: w.languages, description: w.description };
+}
+/** The whole profile is replaced: an empty field is left OUT (the API rejects an explicit null and clears what is absent). */
+export function encodeProfile(p: ClinicProfileData): Record<string, unknown> {
+  const out: Record<string, unknown> = { languages: p.languages.map((l) => l.trim()).filter(Boolean).slice(0, 8) };
+  for (const key of ["speciality", "address", "phone", "description"] as const) {
+    const v = p[key]?.trim();
+    if (v) out[key] = v;
   }
-  return out.slice(0, limit);
-};
-
-/**
- * The one-page brief from the case the patient chose to share. It reads only what the records or the patient wrote:
- * the patient's own symptoms, medicines as written, flagged results as the lab printed them, papers already in the
- * records, what is still to come, and the patient's top questions. It never carries a possible condition, a verdict
- * or advice, and states no allergy line (the full report, one tap away, holds the rest).
- */
-export function briefFromCaseReport(report: CaseReport): ClinicBrief {
-  const tests = report.test_cards.flatMap((g) => g.tests);
-  const rx = report.prescription;
-  const pending = [...(rx?.follow_up?.date ? [`Follow-up date written: ${rx.follow_up.date}`] : []), ...report.record_requests.map((r) => r.text.en)];
-  const seen = new Set<string>();
-  const results = tests
-    .filter((t) => (t.colour === "amber" || t.colour === "red") && t.value)
-    .filter((t) => {
-      const sig = `${t.name.toLowerCase()}|${t.value}`;
-      if (seen.has(sig)) return false;
-      seen.add(sig);
-      return true;
-    })
-    .slice(0, 8)
-    .map((t) => ({ name: clean(t.name), value: clean(t.value), range: t.range ? clean(t.range) : undefined, date: t.date ? clean(t.date) : undefined }));
-  return {
-    reason: unique(report.symptoms.filter((s) => s.from === "you" || s.from === "both").map((s) => (s.label?.en ?? s.text.en).split(",")[0]), 3),
-    medicines: unique(report.prescription_cards.map((m) => [m.name, m.dose, m.form].filter(Boolean).join(" ")), 12),
-    results,
-    done: unique([...tests.map((t) => (t.date ? `${t.name} (${t.date})` : t.name)), ...(rx?.date ? [`Prescription dated ${rx.date}`] : [])], 10),
-    pending: unique(pending, 5),
-    questions: unique([...report.questions.current].sort((a, b) => b.score - a.score).map((q) => q.text), 5),
-  };
+  return out;
 }

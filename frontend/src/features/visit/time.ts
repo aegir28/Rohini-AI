@@ -58,7 +58,7 @@ const icsStamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "
 const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 
 /** A calendar file made in the browser: one event, no network. UTC times, so every calendar app reads it the same. */
-export function buildIcs(b: { id: string; clinicLabel: string; slotStart: string; slotEnd: string }, lang: Lang, now = new Date()): string {
+export function buildIcs(b: { id: string; clinicLabel: string; slotStart: string; slotEnd: string; address?: string }, lang: Lang, now = new Date()): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -72,7 +72,7 @@ export function buildIcs(b: { id: string; clinicLabel: string; slotStart: string
     `DTEND:${icsStamp(b.slotEnd)}`,
     `SUMMARY:${icsText(tvp("ics.summary", { clinic: b.clinicLabel }, lang))}`,
     `DESCRIPTION:${icsText(tvp("ics.desc", {}, lang))}`,
-    `LOCATION:${icsText(b.clinicLabel)}`,
+    `LOCATION:${icsText(b.address ? `${b.clinicLabel}, ${b.address}` : b.clinicLabel)}`,
     "END:VEVENT",
     "END:VCALENDAR",
     "",

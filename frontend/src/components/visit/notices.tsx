@@ -10,6 +10,7 @@ import type { VisitNotice } from "@/domain/visit-patient";
 import { useUiLang } from "@/features/family/language";
 import { useNotices, useUnreadCount } from "@/features/visit/hooks";
 import { whenLabel } from "@/features/visit/time";
+import { renderNotice } from "@/i18n/notice-text";
 import { tvp } from "@/i18n/visit-patient-text";
 import { visitApi } from "@/lib/api/visit-patient";
 import { cn } from "@/lib/utils";
@@ -41,10 +42,13 @@ export function NoticeBell({ className }: { className?: string }) {
   );
 }
 
-/** What a notice says in the person's language. The server's English body (clinic name and time) is shown in English only. */
+/**
+ * What a notice says in the person's language: title and body are written here from the notice type and its params (the
+ * clinic's name and the time). The server's English body is only the fallback when the params are missing.
+ */
 export function noticeText(n: VisitNotice, lang: Lang): { title: string; body?: string } {
-  const title = tvp(`nt.type.${n.type}`, {}, lang);
-  return { title, body: lang === "en" ? n.body : undefined };
+  const r = renderNotice(n, n.audience, lang, whenLabel);
+  return { title: r.title, body: r.body || undefined };
 }
 
 export function Inbox() {

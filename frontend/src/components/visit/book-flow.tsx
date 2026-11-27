@@ -20,6 +20,7 @@ import { useQuery } from "@/lib/use-query";
 import { VISIT_CONSENT_VERSION } from "@/lib/visit-flow";
 import { BookingCard } from "./booking-card";
 import { ConsentCard, DEFAULT_DAYS, type BriefState, type Who } from "./consent-card";
+import { RescheduleFlow } from "./reschedule-flow";
 import { SlotPicker } from "./slot-picker";
 
 /** How many nearest clinics are asked for free times, and how many bookable ones are shown: a short list. */
@@ -78,7 +79,7 @@ type Step = { kind: "doctor" } | { kind: "time"; partner: NearbyPartner } | { ki
  * No paid ranking, no "Featured", no ratings. Location is asked only when it is not already known; a city can be chosen
  * instead, and no typing is needed.
  */
-export function BookFlow({ caseId: caseIdProp, runId: runIdProp }: { caseId?: string; runId?: string }) {
+export function BookFlow({ caseId: caseIdProp, runId: runIdProp, rescheduleId }: { caseId?: string; runId?: string; rescheduleId?: string }) {
   const lang = useUiLang();
   const [fallbackCase] = useState(() => (typeof window === "undefined" || caseIdProp ? {} : readLastCase()));
   const caseId = caseIdProp ?? fallbackCase.caseId;
@@ -87,6 +88,7 @@ export function BookFlow({ caseId: caseIdProp, runId: runIdProp }: { caseId?: st
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), [step.kind]);
 
+  if (rescheduleId) return <RescheduleFlow bookingId={rescheduleId} />;
   return (
     <div className="space-y-4" data-testid="book-flow">
       {step.kind === "doctor" && <DoctorStep lang={lang} headingRef={headingRef} onPick={(partner) => setStep({ kind: "time", partner })} />}
@@ -292,6 +294,7 @@ function DoctorList({ lang, loc, onPick, onChangeCity }: { lang: ReturnType<type
                   <span className="shrink-0 text-sm text-muted-foreground">{tvp("book.distance", { km }, lang)}</span>
                 </span>
                 {(p.specialty || p.city) && <span className="text-sm text-muted-foreground">{[p.specialty, p.city].filter(Boolean).join(" · ")}</span>}
+                {p.address && <span className="text-sm text-muted-foreground" data-testid="doctor-address">{p.address}</span>}
                 <span className="text-base text-primary">{next}</span>
               </button>
             </li>
@@ -380,6 +383,7 @@ function TimeStep({ lang, partner, caseId, runId, headingRef, onBack, onSent }: 
       <header className="space-y-1">
         <h2 ref={headingRef} tabIndex={-1} className="font-heading text-2xl text-ink outline-none">{partner.label}</h2>
         <p className="text-muted-foreground">{[partner.specialty, partner.city].filter(Boolean).join(" · ")}</p>
+        {partner.address && <p className="text-sm text-muted-foreground">{partner.address}</p>}
       </header>
 
       {slots.status === "loading" && !slots.data ? (

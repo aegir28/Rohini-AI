@@ -5,6 +5,7 @@ import type {
   ClinicInvite,
   ClinicMember,
   ClinicNotice,
+  ClinicProfileData,
   ClinicRole,
   VisitBlock,
   VisitClinicApi,
@@ -53,6 +54,7 @@ export function createVisitClinicMock(now: () => number = () => Date.now(), role
     { userId: "u2", email: "staff@example.com", role: "staff", isMe: false },
   ];
   let invites: ClinicInvite[] = [];
+  let profile: ClinicProfileData = { languages: [] };
   let notices: ClinicNotice[] = [
     { id: "n1", partnerId: "p1", type: "new_request", title: "New appointment request", body: "A new request is waiting.", deepLink: "/clinic?partner=p1&request=b1", createdAt: at(-1), read: false },
   ];
@@ -81,10 +83,27 @@ export function createVisitClinicMock(now: () => number = () => Date.now(), role
       change(id, bookings.map((b) => b.status), { patientBlocked: blocked });
     },
     listBlocks: async (): Promise<VisitBlock[]> => bookings.filter((b) => b.patientBlocked).map((b) => ({ id: `bl-${b.id}`, bookingId: b.id, patientName: b.patientName, blockedAt: at(0) })),
-    getBrief: async (_p, linkId) =>
-      linkId === "gone"
-        ? null
-        : { reason: ["Cough", "Tiredness"], medicines: ["Metformin 500 mg tablet"], results: [{ name: "HbA1c", value: "7.9 %", range: "4-5.6 %", date: "12 Mar 2026" }], done: ["HbA1c (12 Mar 2026)"], pending: ["Follow-up date written: 12 Apr 2026"], questions: ["Do I need a chest X-ray?"] },
+    getBrief: async (_p, bookingId) => {
+      const b = find(bookingId);
+      // Only while the share is valid (a link id on the booking), as the server answers; 404 reads as null.
+      if (!b?.linkId) return null;
+      return {
+        reason: ["Cough", "Tiredness"],
+        medicines: ["Metformin 500 mg tablet"],
+        conditions: [],
+        allergies: [],
+        allergiesNoneKnown: true,
+        results: [{ name: "HbA1c", value: "7.9 %", range: "4-5.6 %", date: "12 Mar 2026" }],
+        done: ["HbA1c (12 Mar 2026)"],
+        pending: ["Follow-up date written: 12 Apr 2026"],
+        questions: ["Do I need a chest X-ray?"],
+      };
+    },
+    getProfile: async () => ({ ...profile, languages: [...profile.languages] }),
+    putProfile: async (_p, p) => {
+      owner();
+      profile = { ...p, languages: [...p.languages] };
+    },
     getSettings: async () => ({ ...settings }),
     putSettings: async (_p, s) => {
       needs("owner", "doctor");

@@ -115,6 +115,17 @@ export const VISIT_PATIENT: Record<string, Entry> = {
   "bk.shareUntil": { en: "The clinic can see your summary until {date}.", hi: "क्लीनिक आपका सार {date} तक देख सकता है।", hinglish: "Clinic aapka summary {date} tak dekh sakta hai." },
   "bk.fail": { en: "That did not go through. Please try again.", hi: "यह नहीं हो पाया। कृपया फिर कोशिश करें।", hinglish: "Yeh nahin ho paya. Kripya phir koshish karein." },
 
+  // ── change time (reschedule at the same clinic)
+  "rs.title": { en: "Change time", hi: "समय बदलें", hinglish: "Time badlein" },
+  "rs.current": { en: "Now: {when}", hi: "अभी: {when}", hinglish: "Abhi: {when}" },
+  "rs.button": { en: "Ask for this time", hi: "यह समय माँगें", hinglish: "Yeh time maangein" },
+  "rs.noteConfirmed": { en: "The clinic will confirm the new time again. Your earlier time is let go.", hi: "क्लीनिक नया समय फिर से पक्का करेगा। आपका पहले वाला समय छोड़ दिया जाएगा।", hinglish: "Clinic naya time phir se confirm karega. Aapka pehle wala time chhod diya jayega." },
+  "rs.noteWaiting": { en: "The clinic will answer for the new time. Your earlier time is let go.", hi: "क्लीनिक नए समय का जवाब देगा। आपका पहले वाला समय छोड़ दिया जाएगा।", hinglish: "Clinic naye time ka jawab dega. Aapka pehle wala time chhod diya jayega." },
+  "rs.sentTitle": { en: "New time requested", hi: "नया समय माँगा गया", hinglish: "Naya time manga gaya" },
+  "rs.sentBody": { en: "{clinic} will answer soon.", hi: "{clinic} जल्द जवाब देगा।", hinglish: "{clinic} jaldi jawab dega." },
+  "rs.cannot": { en: "This booking cannot be changed now.", hi: "यह बुकिंग अभी बदली नहीं जा सकती।", hinglish: "Yeh booking abhi badli nahin ja sakti." },
+  "rs.back": { en: "My bookings", hi: "मेरी बुकिंग", hinglish: "Meri bookings" },
+
   // ── notices inbox
   "nt.title": { en: "Notices", hi: "सूचनाएँ", hinglish: "Notices" },
   "nt.intro": { en: "News about your bookings.", hi: "आपकी बुकिंग की खबरें।", hinglish: "Aapki bookings ki khabrein." },
@@ -134,6 +145,7 @@ export const VISIT_PATIENT: Record<string, Entry> = {
   "nt.type.cancelled_by_patient": { en: "Appointment cancelled", hi: "अपॉइंटमेंट रद्द हुआ", hinglish: "Appointment cancel hua" },
   "nt.type.cancelled_by_clinic": { en: "Appointment cancelled by the clinic", hi: "क्लीनिक ने अपॉइंटमेंट रद्द किया", hinglish: "Clinic ne appointment cancel kiya" },
   "nt.type.expired": { en: "Request expired", hi: "अनुरोध की समय-सीमा खत्म", hinglish: "Request ki time-seema khatam" },
+  "nt.type.rescheduled": { en: "Appointment time changed", hi: "अपॉइंटमेंट का समय बदला", hinglish: "Appointment ka time badla" },
   "nt.type.share_revoked": { en: "Sharing stopped", hi: "साझा करना रोका गया", hinglish: "Sharing roki gayi" },
 
   // ── shared with doctors

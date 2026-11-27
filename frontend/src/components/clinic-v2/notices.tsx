@@ -10,6 +10,7 @@ import { disablePush, enablePush, pushSupported } from "@/features/push/push";
 import { readNotify, saveNotify } from "@/features/settings/notify";
 import { visitClinicApi } from "@/lib/api/visit-clinic";
 import { istWhen } from "@/lib/visit-clinic/logic";
+import { renderNotice } from "@/i18n/notice-text";
 import { tvc } from "@/i18n/visit-clinic-text";
 import { cn } from "@/lib/utils";
 import { Message, TAP } from "./parts";
@@ -25,7 +26,9 @@ export function parseDeepLink(link: string): { partnerId?: string; requestId?: s
   }
 }
 
-export const noticeTitle = (n: ClinicNotice, lang: Lang) => (n.type === "new_request" || n.type === "proposal_accepted" || n.type === "proposal_declined" || n.type === "cancelled_by_patient" || n.type === "expired" || n.type === "share_revoked" ? tvc(`vc.nt.type.${n.type}`, {}, lang) : n.title || tvc("vc.nt.type.other", {}, lang));
+/** Title and body in the clinic's language, written from the notice type and params; the server's English is the fallback. */
+export const noticeText = (n: ClinicNotice, lang: Lang) => renderNotice(n, "clinic", lang, istWhen);
+export const noticeTitle = (n: ClinicNotice, lang: Lang) => noticeText(n, lang).title || tvc("vc.nt.type.other", {}, lang);
 
 type PushState = "unsupported" | "on" | "off" | "unset";
 function usePushState(account: string | null): [PushState, (s: PushState) => void] {
@@ -128,6 +131,7 @@ export function NoticesScreen({ pid, notices, reload, lang, account, onOpenReque
               <span aria-hidden className={cn("mt-2 size-2.5 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-primary")} />
               <span className="space-y-0.5">
                 <span className={cn("block text-base", !n.read && "font-bold")}>{noticeTitle(n, lang)}</span>
+                <span className="block text-sm" data-testid="notice-body">{noticeText(n, lang).body}</span>
                 <span className="block text-sm text-muted-foreground">{istWhen(n.createdAt, lang)}</span>
               </span>
             </button>

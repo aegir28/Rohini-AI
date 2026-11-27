@@ -14,10 +14,12 @@ function Body() {
   // From a finished result: the case and its run ride along so the doctor can be sent the one-page brief (if the patient agrees).
   const caseId = params.get("case") || undefined;
   const runId = params.get("run") || undefined;
+  // "Change time" on a booking: /book?reschedule=<booking id> (the same clinic, one step).
+  const reschedule = params.get("reschedule") || undefined;
   return (
     <>
       <PageHeader title={tvp("book.title", {}, lang)} className="sr-only" />
-      <BookFlow caseId={caseId} runId={runId} />
+      <BookFlow caseId={caseId} runId={runId} rescheduleId={reschedule} />
     </>
   );
 }

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CaseReport } from "@/domain/case-report";
 import type { ClinicBooking } from "@/domain/visit-clinic";
-import { briefFromCaseReport } from "@/lib/api/visit-clinic-wire";
 import { parseDeepLink } from "@/components/clinic-v2/notices";
 import { answerRate } from "@/components/admin/booking-health";
 import { visitFlowEnabled } from "@/lib/visit-clinic/flag";
@@ -164,15 +162,17 @@ describe("availability presets and the live preview", () => {
   });
 });
 
+const NO_BRIEF = { reason: [], medicines: [], conditions: [], allergies: [], allergiesNoneKnown: false, results: [], done: [], pending: [], questions: [] };
+
 describe("small helpers", () => {
   it("shows only the first name", () => {
     expect(firstName("Asha K")).toBe("Asha");
     expect(firstName(undefined)).toBeUndefined();
   });
   it("makes at most three preview lines", () => {
-    const lines = previewLines({ reason: ["Fever", "Cough"], medicines: ["A", "B", "C", "D"], results: [], done: ["x"], pending: ["y"], questions: ["Q1", "Q2"] }, { reason: "Reason", medicines: "Medicines", question: "Question" });
+    const lines = previewLines({ ...NO_BRIEF, reason: ["Fever", "Cough"], medicines: ["A", "B", "C", "D"], done: ["x"], pending: ["y"], questions: ["Q1", "Q2"] }, { reason: "Reason", medicines: "Medicines", question: "Question" });
     expect(lines).toEqual(["Reason: Fever, Cough", "Medicines: A, B, C", "Question: Q1"]);
-    expect(previewLines({ reason: [], medicines: [], results: [], done: [], pending: [], questions: [] }, { reason: "r", medicines: "m", question: "q" })).toEqual([]);
+    expect(previewLines(NO_BRIEF, { reason: "r", medicines: "m", question: "q" })).toEqual([]);
   });
   it("reads a notice's deep link and ignores anything else", () => {
     expect(parseDeepLink("/clinic?partner=p1&request=b9")).toEqual({ partnerId: "p1", requestId: "b9" });
@@ -184,33 +184,5 @@ describe("small helpers", () => {
   });
   it("gives a rounded share, and none when there are no requests", () => {
     expect([answerRate(10, 7), answerRate(0, 0), answerRate(3, 1)]).toEqual([70, null, 33]);
-  });
-});
-
-describe("the brief built from the shared case", () => {
-  const text = (en: string) => ({ en, simple: en, hi: en, hinglish: en });
-  const report = {
-    symptoms: [
-      { label: text("Cough, dry"), text: text("Cough"), from: "you" },
-      { label: text("Rash"), text: text("Rash"), from: "records" },
-    ],
-    prescription_cards: [{ name: "Metformin", dose: "500 mg", form: "tablet" }],
-    test_cards: [{ tests: [{ name: "HbA1c", value: "7.9 %", range: "4-5.6 %", date: "12 Mar 2026", colour: "red" }, { name: "Sodium", value: "140", range: null, date: null, colour: "green" }] }],
-    prescription: { date: "13 Mar 2026", follow_up: { date: "12 Apr 2026" } },
-    record_requests: [{ text: text("Chest scan image") }],
-    questions: { current: [{ text: "Low?", score: 1 }, { text: "Top?", score: 9 }] },
-    conditions: [{ text: text("Possible something"), rank: 1 }],
-  } as unknown as CaseReport;
-  it("carries the patient's own symptoms, medicines as written, flagged results, what is done and pending, and top questions", () => {
-    const brief = briefFromCaseReport(report);
-    expect(brief.reason).toEqual(["Cough"]);
-    expect(brief.medicines).toEqual(["Metformin 500 mg tablet"]);
-    expect(brief.results).toEqual([{ name: "HbA1c", value: "7.9 %", range: "4-5.6 %", date: "12 Mar 2026" }]);
-    expect(brief.done).toContain("HbA1c (12 Mar 2026)");
-    expect(brief.pending).toEqual(["Follow-up date written: 12 Apr 2026", "Chest scan image"]);
-    expect(brief.questions).toEqual(["Top?", "Low?"]);
-  });
-  it("never carries a possible condition", () => {
-    expect(JSON.stringify(briefFromCaseReport(report))).not.toMatch(/possible something/i);
   });
 });
