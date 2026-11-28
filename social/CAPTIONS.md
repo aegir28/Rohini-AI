@@ -125,30 +125,31 @@ Not a replacement for a doctor.
 **Instagram**
 Doctor visits are short. Are your questions ready? ⏱️
 Upload your reports. Rohini AI reads your case and writes your questions, most important first. Copy them, or send them on WhatsApp.
-Walk in prepared. Try it: link in bio 👆
+Walk in prepared. 📌 Save this for your next visit.
+Try it: link in bio 👆 · Follow @ai.rohinicorp
 Not a replacement for a doctor.
-#RohiniAI #QuestionsForYourDoctor #PatientTips #SaveThis #HealthTips #CaregiverIndia #MedicalReports #HealthTech
+#RohiniAI #QuestionsForYourDoctor #PatientTips #SaveThis #DoctorAppointment #HealthTips #CaregiverIndia #MedicalReports #HealthTech
 
 **YouTube Short**
 Title: Doctor visits are short. Are your questions ready? ⏱️ #Shorts
-Description: Rohini AI reads your reports and writes your questions for the doctor, most important first. Copy them or share on WhatsApp. Try it: {LINK}. Not a replacement for a doctor.
-Tags: questions to ask your doctor, Rohini AI, doctor appointment tips, patient tips, health India
+Description: Rohini AI reads your reports and writes your questions for the doctor, most important first. Copy them or share on WhatsApp, then walk in prepared. Try it: {LINK}. Follow @ai.rohinicorp. Not a replacement for a doctor.
+Tags: questions to ask your doctor, doctor appointment tips, Rohini AI, patient tips, medical reports, health tips India
 
 **LinkedIn**
 Doctor visits are short. The questions you forget to ask are the ones you think about on the way home.
 Rohini AI reads your reports, writes personalised questions, puts the most important first, and lets you copy them or send them on WhatsApp.
-Preparation, not diagnosis.
-Not a replacement for a doctor.
+Preparation, not diagnosis: you walk in ready, and your doctor makes the decisions.
+Follow @ai.rohinicorp for more. Not a replacement for a doctor.
 #PatientExperience #HealthTech #Healthcare #AI
 
 **X**
-Doctor visits are short. Are your questions ready? ⏱️ Rohini AI reads your reports and writes your questions, most important first. Copy them or send on WhatsApp. {LINK} Not a replacement for a doctor.
+Doctor visits are short. Are your questions ready? ⏱️ Rohini AI reads your reports and writes your questions, most important first. Copy or send on WhatsApp. {LINK} @ai.rohinicorp Not a replacement for a doctor.
 
 **WhatsApp Channel**
-⏱️ Going to the doctor soon? Rohini AI writes your questions from your reports, most important first. Copy or share them here on WhatsApp. Try it 👉 {LINK}
+⏱️ Going to the doctor soon? Rohini AI writes your questions from your reports, most important first. Copy them or share them here on WhatsApp. Try it 👉 {LINK}
 Not a replacement for a doctor.
 
-**Pinned comment:** Save this for your next visit 📌 {LINK} · Not a replacement for a doctor.
+**Pinned comment:** Save this for your next visit 📌 {LINK} · Follow @ai.rohinicorp · Not a replacement for a doctor.
 
 ---
 ## Post 17: Symptoms that can't wait (Fri 27 Nov)
