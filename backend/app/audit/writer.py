@@ -40,6 +40,11 @@ class AuditAction(StrEnum):
     WORKFLOW_FINISH = "workflow.finish"
     AI_CALL = "ai.call"
     DATA_DELETION = "data.deletion"
+    # Data rights (gate data_rights_workflows): the fact that it happened, never what the data said.
+    DATA_EXPORT = "data.export"
+    CONSENT_WITHDRAW = "consent.withdraw"
+    SUPPORT_TICKET_CREATE = "support.ticket_create"
+    SUPPORT_TICKET_UPDATE = "support.ticket_update"
     ADMIN_ACCESS = "admin.access"
     # Clinic billing: ids and counts only, never a name, amount-bearing note or card detail.
     BILLING_SETTINGS_CHANGE = "billing.settings_change"

@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Request, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import Field, StringConstraints
 from sqlalchemy import text
 
@@ -37,6 +38,8 @@ class ConsentInput(WireModel):
 
 class AccountDeletionInput(WireModel):
     confirm: Literal["DELETE"]
+    # False keeps the original answer (204, no body); true returns the deletion receipt (counts and what is kept).
+    receipt: bool = False
 
 
 class PatientProfileInput(WireModel):
@@ -129,12 +132,19 @@ async def update_patient_profile(
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete my account and everything I stored",
     operation_id="deleteAccount",
-    responses={503: {"description": "Something could not be removed; nothing is lost, try again."}},
+    responses={
+        200: {
+            "description": "Only when the body asks for `receipt`: what was removed and what is kept, and why."
+        },
+        503: {"description": "Something could not be removed; nothing is lost, try again."},
+    },
 )
 async def delete_account(
     body: AccountDeletionInput, request: Request, user: CurrentUserDep, accounts: AccountServiceDep
 ) -> Response:
     """Removes the person's files and rows and their sign-in. Paid orders stay without the owner; see
     docs/account-deletion-plan.md. The body must say `DELETE` so that a stray call cannot do this."""
-    await accounts.delete(user, client_ip=client_ip(request))
+    receipt = await accounts.delete(user, client_ip=client_ip(request))
+    if body.receipt:
+        return JSONResponse(receipt, headers={"Cache-Control": "no-store"})
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,0 +1,24 @@
+[16:45:11] dump (custom format, no owner, grants kept)
+[16:45:11] dump size bytes: 475206, sha256: 4fb3ed6c420cb1a5...
+[16:45:11] restore into new database restore_20261127164511_5536
+[16:45:13] pg_restore exit=1 ; error lines: 1
+    pg_restore: error: could not execute query: ERROR:  schema "public" already exists
+    Command was: CREATE SCHEMA public;
+    
+[16:45:13] 1. row counts per table
+[16:45:18] tables compared: 60, mismatches: 0
+[16:45:18] 2. RLS flags and policies
+[16:45:18] RLS flags identical (58 tables with RLS on)
+[16:45:18] policies identical (57 policies)
+[16:45:18] 3. behaviour as anon and authenticated without a user (must read 0 rows)
+  anon  public.cases -> permission denied (ok)
+  anon  public.documents -> permission denied (ok)
+  anon  public.patients -> permission denied (ok)
+  anon  public.profiles -> permission denied (ok)
+  authenticated  public.cases -> 0 rows (ok)
+  authenticated  public.documents -> 0 rows (ok)
+  authenticated  public.patients -> 0 rows (ok)
+  authenticated  public.profiles -> 0 rows (ok)
+[16:45:19] 3b. owner isolation: the owner of a case sees it, a different user sees none (RLS, grants kept)
+  owner sees 3 case(s); a stranger sees 0
+[16:45:19] RESTORE REHEARSAL PASSED

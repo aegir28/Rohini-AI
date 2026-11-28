@@ -69,6 +69,11 @@ RULES: tuple[Rule, ...] = (
         "appointment_decide", "POST", re.compile(rf"^{API}/clinic/[^/]+/appointments/[^/]+/decision$"), 30, 60
     ),
     Rule("clinic_apply", "POST", re.compile(rf"^{API}/clinic/apply$"), 3, 60),
+    # Data rights: an export reads every table of the person, so it is slow on purpose; a ticket writes to a
+    # person's inbox; withdrawing consent is rare. The database also caps tickets per person.
+    Rule("data_export", "GET", re.compile(rf"^{API}/me/data-export$"), 3, 3_600),
+    Rule("support_ticket", "POST", re.compile(rf"^{API}/me/support-tickets$"), 5, 3_600),
+    Rule("consent_withdraw", "POST", re.compile(rf"^{API}/me/consent/withdraw$"), 5, 3_600),
 )
 AUTH_FAILURES = Rule("auth_failure", "*", re.compile(".*"), 20, 60)  # failed sign-ins per address
 # Applied IN ADDITION to the rule above. A person (or a script) cannot make more than GENERAL calls a
@@ -79,6 +84,7 @@ DAILY: tuple[Rule, ...] = (
     Rule("analysis_day", "POST", re.compile(rf"^{API}/cases/[^/]+/(analysis|runs)$"), 40, 86_400),
     Rule("upload_day", "POST", re.compile(rf"^{API}/cases/[^/]+/documents/upload-url$"), 300, 86_400),
     Rule("chat_day", "POST", re.compile(rf"^{API}/cases/[^/]+/chat$"), 400, 86_400),
+    Rule("data_export_day", "GET", re.compile(rf"^{API}/me/data-export$"), 10, 86_400),
 )
 
 

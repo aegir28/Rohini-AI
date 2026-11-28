@@ -15,6 +15,7 @@ from . import (
     chat,
     clinic,
     credits,
+    data_rights,
     documents,
     evidence,
     health,
@@ -32,6 +33,7 @@ api_v1 = APIRouter(prefix=API_PREFIX)
 api_v1.include_router(health.router)
 api_v1.include_router(admin.router)
 api_v1.include_router(me.router)
+api_v1.include_router(data_rights.router)
 api_v1.include_router(people.router)
 api_v1.include_router(push.router)
 api_v1.include_router(analysis.router)

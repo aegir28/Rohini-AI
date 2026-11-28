@@ -12,7 +12,7 @@ describe("deleteAccount", () => {
         return new Response(null, { status: 204 });
       }) as typeof fetch,
     });
-    await expect(createHttpApi(client).deleteAccount()).resolves.toBeUndefined();
-    expect(calls).toEqual([{ method: "POST", url: "http://api.test/api/v1/me/account-deletion", body: { confirm: "DELETE" } }]);
+    await expect(createHttpApi(client).deleteAccount()).resolves.toBeNull(); // no receipt in a 204
+    expect(calls).toEqual([{ method: "POST", url: "http://api.test/api/v1/me/account-deletion", body: { confirm: "DELETE", receipt: true } }]);
   });
 });

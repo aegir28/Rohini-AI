@@ -22,6 +22,18 @@ from tests.support import ISSUER, KeyPair, StaticKeyProvider, claims, make_keypa
 USER = uuid.UUID("11111111-1111-4111-8111-111111111111")
 CASE = uuid.UUID("33333333-3333-4333-8333-333333333333")
 DOC = uuid.UUID("44444444-4444-4444-8444-444444444444")
+COUNTS = {
+    "people": 2,
+    "cases": 3,
+    "documents": 1,
+    "reports": 2,
+    "chat_messages": 5,
+    "share_links": 1,
+    "appointments": 0,
+    "notice_devices": 1,
+    "tickets": 0,
+    "credit_orders": 1,
+}
 
 
 class Result:
@@ -31,6 +43,9 @@ class Result:
     def all(self) -> list[Any]:
         return self._rows
 
+    def scalar_one(self) -> Any:
+        return self._rows[0]
+
 
 class Connection:
     def __init__(self, log: list[str], rows: list[Any]) -> None:
@@ -39,6 +54,9 @@ class Connection:
 
     async def execute(self, statement: Any, params: dict[str, Any] | None = None) -> Result:
         sql = str(statement)
+        if "my_data_counts" in sql:
+            self._log.append("counts")
+            return Result([COUNTS])
         self._log.append(
             "documents" if "public.documents" in sql else "erase" if "account_erase_prepare" in sql else sql
         )
@@ -109,7 +127,7 @@ def build(
 async def test_the_steps_run_in_a_safe_order_and_remove_the_files() -> None:
     service, log, storage, _, database = build()
     await service.delete(CurrentUser(USER), client_ip=None)
-    assert log == ["documents", "files", "erase", "auth-user", "audit"]
+    assert log == ["documents", "counts", "files", "erase", "auth-user", "audit"]
     assert storage.deleted == [f"{USER}/{CASE}/{DOC}"]
     assert database.operations == [SystemOperation.ACCOUNT_ERASE]
 
@@ -132,7 +150,7 @@ async def test_a_file_failure_stops_before_anything_else_is_removed() -> None:
     with pytest.raises(AppError) as failed:
         await service.delete(CurrentUser(USER), client_ip=None)
     assert failed.value.status_code == 503
-    assert log == ["documents"] and not audit.entries
+    assert log == ["documents", "counts"] and not audit.entries
 
 
 @pytest.mark.anyio

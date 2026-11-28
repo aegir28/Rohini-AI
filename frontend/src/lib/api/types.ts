@@ -1,4 +1,13 @@
 import type { CaseReport } from "@/domain/case-report";
+import type {
+  AdminTicket,
+  ConsentWithdrawal,
+  DataExport,
+  DeletionReceipt,
+  NewTicket,
+  SupportTicket,
+  TicketStatus,
+} from "./http/data-rights";
 import type { CaseFacts, FactReview, FactState } from "@/domain/case-facts";
 import type { CreatedShareLink, ShareLinkFeedback, ShareLinkSummary, SharedCase } from "@/domain/case-share";
 import type { CodeChecked, CodeRedeemed, LeadAction, NearbyPartner, ReportReason } from "@/domain/partners";
@@ -206,8 +215,23 @@ export interface AdvisorApi {
   /** PATCH /cases/{id}: changes only the visible name; the id, code, links and documents are untouched. */
   renameCase(caseId: string, title: string): Promise<CaseSummary>;
   deleteCase(caseId: string): Promise<void>;
-  /** POST /me/account-deletion: removes the signed-in person's account and everything stored (Google Play requires this). */
-  deleteAccount(): Promise<void>;
+  /**
+   * POST /me/account-deletion: removes the signed-in person's account and everything stored (Google Play requires this).
+   * Resolves with the deletion receipt (what was removed, what is kept and why), or null if the server sent none.
+   */
+  deleteAccount(): Promise<DeletionReceipt | null>;
+  /** GET /me/data-export: everything held about the signed-in person as one readable JSON file. */
+  exportMyData(): Promise<DataExport>;
+  /** POST /me/consent/withdraw: revoke share links, stop notices and reminders, clear the app consent. */
+  withdrawAllConsents(): Promise<ConsentWithdrawal>;
+  /** POST /me/support-tickets: a privacy concern, a wrong report or a correction request. Resolves with the ticket id. */
+  createSupportTicket(input: NewTicket): Promise<string>;
+  /** GET /me/support-tickets: my requests and their status. */
+  listMySupportTickets(): Promise<SupportTicket[]>;
+  /** GET /admin/support-tickets (administrators only). */
+  listAdminSupportTickets(): Promise<AdminTicket[]>;
+  /** PATCH /admin/support-tickets/{id} (administrators only): the status and a short answer the person can see. */
+  updateAdminSupportTicket(id: string, input: { status: TicketStatus; resolution?: string }): Promise<void>;
   /** POST /me/push-devices: this phone gets a "your summary is ready" notice. `locale` picks the notice's language. */
   registerPushDevice(token: string, locale: "en" | "hi" | "hinglish"): Promise<void>;
   /** POST /me/push-devices/remove: this phone stops getting notices (the token is in the body, never the URL). */

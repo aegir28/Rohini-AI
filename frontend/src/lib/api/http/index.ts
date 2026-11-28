@@ -11,6 +11,15 @@ import type {
   SampleRatingRow,
 } from "../types";
 import { ApiError, createHttpClient, type HttpClient } from "./client";
+import {
+  fetchAdminTickets,
+  fetchDataExport,
+  fetchMyTickets,
+  patchAdminTicket,
+  postDeleteAccount,
+  postSupportTicket,
+  postWithdrawAllConsents,
+} from "./data-rights";
 import { decodeEvidenceReview, decodeEvidenceReviewResult, encodeReview } from "./evidence";
 import {
   ALLOWED_UPLOAD_TYPES,
@@ -74,6 +83,12 @@ export const ADVISOR_API_METHODS = [
   "renameCase",
   "deleteCase",
   "deleteAccount",
+  "exportMyData",
+  "withdrawAllConsents",
+  "createSupportTicket",
+  "listMySupportTickets",
+  "listAdminSupportTickets",
+  "updateAdminSupportTicket",
   "registerPushDevice",
   "unregisterPushDevice",
   "setReportLanguage",
@@ -300,7 +315,25 @@ export function createHttpApi(client: HttpClient = defaultHttpClient()): Advisor
       await client.request("DELETE", `/cases/${enc(caseId)}`);
     },
     async deleteAccount() {
-      await client.request("POST", "/me/account-deletion", { body: { confirm: "DELETE" } });
+      return postDeleteAccount(client);
+    },
+    async exportMyData() {
+      return fetchDataExport(client);
+    },
+    async withdrawAllConsents() {
+      return postWithdrawAllConsents(client);
+    },
+    async createSupportTicket(input) {
+      return postSupportTicket(client, input);
+    },
+    async listMySupportTickets() {
+      return fetchMyTickets(client);
+    },
+    async listAdminSupportTickets() {
+      return fetchAdminTickets(client);
+    },
+    async updateAdminSupportTicket(id, input) {
+      await patchAdminTicket(client, id, input);
     },
     async registerPushDevice(token, locale) {
       await client.request("POST", "/me/push-devices", { body: { token, locale } });

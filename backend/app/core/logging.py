@@ -7,7 +7,9 @@ the first place; this formatter is the safety net for the day something slips th
 import logging
 import re
 import traceback
+from typing import Any
 
+from .log_safety import safe_path
 from .request_id import RequestIdFilter
 from .run_context import RunIdFilter
 
@@ -22,6 +24,10 @@ _REDACTIONS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"(?i)\b((?:token|apikey|access_token|signature|sig)=)[^&\s\"']+"), r"\1[redacted]"),
     # Provider API keys (sk-..., sk-proj-...): the key itself, wherever it appears
     (re.compile(r"\bsk-[A-Za-z0-9_-]{8,}"), "[redacted-key]"),
+    # Share-link tokens and any token-like path segment (see `safe_path`)
+    (re.compile(r"(?i)(/shared/)[^/\s?\"']+"), r"\1[redacted]"),
+    # Cookies and Authorization header values, if a header dump ever reaches a log line
+    (re.compile(r"(?i)\b(cookie|set-cookie|authorization)\b\s*[:=]\s*[^\r\n]+"), r"\1: [redacted]"),
     # Passwords inside connection strings: scheme://user:password@host
     (re.compile(r"(?i)(://[^:/\s@]+:)[^@\s]+@"), r"\1[redacted]@"),
 ]
@@ -38,6 +44,9 @@ def exception_summary(exc: BaseException, frames: int = 6) -> str:
     return f"{type(exc).__name__} at {where or 'unknown'}"
 
 
+__all__ = ["RedactingFormatter", "configure_logging", "exception_summary", "redact", "safe_path"]
+
+
 def redact(message: str) -> str:
     for pattern, replacement in _REDACTIONS:
         message = pattern.sub(replacement, message)
@@ -45,6 +54,12 @@ def redact(message: str) -> str:
 
 
 class RedactingFormatter(logging.Formatter):
+    def formatException(self, ei: Any) -> str:  # noqa: N802  (stdlib name)
+        """A traceback prints the exception MESSAGE, which can quote a row or a person's text. Print the type
+        and the code locations only, whatever a caller passed as `exc_info`."""
+        exc = ei[1] if ei else None
+        return exception_summary(exc) if isinstance(exc, BaseException) else "exception (no detail)"
+
     def format(self, record: logging.LogRecord) -> str:
         return redact(super().format(record))
 
@@ -63,3 +78,8 @@ def configure_logging(level: str) -> None:
     # httpx logs every request URL at INFO. Keep it quiet: signed-URL calls carry sensitive paths.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
+    # uvicorn's access log prints the raw path AND the query string (share tokens, ids). Our own request log
+    # (path only, redacted) replaces it; the server is also started with --no-access-log.
+    access = logging.getLogger("uvicorn.access")
+    access.disabled = True
+    access.propagate = False

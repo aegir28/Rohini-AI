@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { BookHeart, Building2, CalendarCheck, ChevronRight, Gauge, Globe, KeyRound, LockKeyhole, LogOut, Palette, ShieldAlert, Sparkles, Trash2, Type, Users, Volume2, Bell, Database, FileText, IdCard } from "lucide-react";
+import { BookHeart, Building2, CalendarCheck, ChevronRight, Gauge, Globe, KeyRound, LockKeyhole, LogOut, Palette, ShieldAlert, ShieldCheck, Sparkles, Trash2, Type, Users, Volume2, Bell, Database, FileText, IdCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -36,6 +36,7 @@ import { readTextSize, saveTextSize, type TextSize } from "@/features/settings/p
 import { readDefaultLanguage, REPORT_LANGUAGES, saveDefaultLanguage } from "@/features/settings/report-language";
 import { PUBLIC_PAGES } from "@/content/public-pages";
 import { ta } from "@/i18n/app-text";
+import { tdr } from "@/i18n/data-rights-text";
 import { tap } from "@/i18n/appointments-text";
 import { creditsLabel } from "@/i18n/credits-text";
 import { detailsLine } from "@/lib/profile/details";
@@ -191,6 +192,7 @@ export default function ProfilePage() {
         <SettingsRow icon={LockKeyhole} label={ta("set.security", {}, lang)} onClick={() => setPanel("security")} />
         <SettingsRow icon={Database} label={ta("set.storage", {}, lang)} onClick={() => setPanel("storage")} />
         <SettingsRow icon={KeyRound} label={ta("set.privacy", {}, lang)} href="/privacy" />
+        <SettingsRow icon={ShieldCheck} label={tdr("dr.row", {}, lang)} href="/profile/privacy" testId="privacy-hub-row" />
         <SettingsRow icon={FileText} label={ta("set.legal", {}, lang)} onClick={() => setPanel("legal")} />
         <SupportContactRow lang={lang} />
       </SettingsCard>

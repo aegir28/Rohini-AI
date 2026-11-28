@@ -84,6 +84,7 @@ export function ModeSidebar({ mode, onNavigate }: { mode: Exclude<Mode, "patient
             <NavLink href="/admin/errors" icon={Gauge} label="Errors" onNavigate={onNavigate} />
             <NavLink href="/admin/accuracy" icon={Gauge} label="Accuracy" onNavigate={onNavigate} />
             <NavLink href="/admin/clinical-review" icon={ShieldCheck} label="Clinical review" onNavigate={onNavigate} />
+            <NavLink href="/admin/support" icon={ShieldCheck} label="Privacy requests" onNavigate={onNavigate} />
           </>
         )}
       </nav>
