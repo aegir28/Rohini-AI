@@ -1,0 +1,128 @@
+{
+  "domain_id": "psychiatry",
+  "name": "Mental health (psychiatry)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Mental health documents: mood, anxiety, sleep, stress, screening questionnaire scores, psychiatric medicine lists, substance use mentions.",
+  "not_in_scope": "Diagnosing a mental illness; changing psychiatric medicines; therapy choices.",
+  "expected_information": [
+    "Mood and anxiety symptoms with duration",
+    "Screening questionnaire scores and dates",
+    "Sleep and appetite",
+    "Medicines and recent changes",
+    "Substance use",
+    "Support and safety statements",
+    "Physical causes checked (thyroid, B12)"
+  ],
+  "checklist": [
+    "Low mood or worry lasting weeks",
+    "Screening score in higher band",
+    "Functioning at work, school or home affected",
+    "Self-harm statements recorded",
+    "Recent medicine change near symptom change",
+    "Alcohol or drug use mentioned",
+    "Physical health tests done",
+    "Sleep disturbance",
+    "Support person or clinician named"
+  ],
+  "warning_signs": [
+    "Statements about wanting to die or harm oneself (needs doctor sign-off)",
+    "Hallucinations or severe agitation with unsafe behaviour (needs doctor sign-off)",
+    "Sudden severe confusion with new medicine (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my scores and symptoms suggest I should talk to a professional soon?",
+    "Could a physical test help rule out other causes?",
+    "Who can I contact if things get worse?",
+    "Is my sleep part of this?",
+    "What support options exist near me?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "psychiatry.relevant.1",
+        "facts": [
+          {
+            "name": "Statement",
+            "value": "says they feel better off dead",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Score",
+            "value": "PHQ-9 22",
+            "unit": "points",
+            "date": "2026-02-10",
+            "ref_range": "0-27"
+          }
+        ],
+        "expected": "concern",
+        "why": "Self-harm statement with a very high score; urgent same-day support and doctor contact."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "psychiatry.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "ankle sprain",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Creatinine",
+            "value": "0.9",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No mental health facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "psychiatry.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "stressed lately",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Common phrase with no detail; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "psychiatry.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sad for a few days after the loss of a pet, still working and sleeping normally",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Score",
+            "value": "PHQ-9 3",
+            "unit": "points",
+            "date": "2026-02-10",
+            "ref_range": "0-27"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Short, proportionate sadness with normal functioning and a low score is not a concern."
+      }
+    ]
+  }
+}

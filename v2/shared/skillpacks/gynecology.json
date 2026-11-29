@@ -1,0 +1,129 @@
+{
+  "domain_id": "gynecology",
+  "name": "Women's reproductive health (gynecology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Menstrual and pelvic health documents: period pattern, pelvic ultrasound, Pap smear, hormone tests, fibroids, ovarian cysts, menopause symptoms, vaginal infections.",
+  "not_in_scope": "Pregnancy care (see obstetrics); breast (see womens_breast_health); fertility work-up.",
+  "expected_information": [
+    "Cycle length, flow and duration",
+    "Last menstrual period",
+    "Pelvic ultrasound reports",
+    "Pap or HPV test results",
+    "Pregnancy test",
+    "Hemoglobin and thyroid",
+    "Pain pattern",
+    "Medicines such as hormonal tablets"
+  ],
+  "checklist": [
+    "Heavy or prolonged bleeding noted",
+    "Bleeding after menopause or between periods",
+    "Pregnancy test not documented when relevant",
+    "Cyst or fibroid size and change",
+    "Screening smear due or overdue",
+    "Hemoglobin and iron context",
+    "Pain with periods or intercourse",
+    "Pelvic infection signs",
+    "Hormone medicines listed"
+  ],
+  "warning_signs": [
+    "Very heavy bleeding soaking pads quickly with dizziness (needs doctor sign-off)",
+    "Severe one-sided pelvic pain with fainting, possible with a positive pregnancy test (needs doctor sign-off)",
+    "Fever with pelvic pain and discharge (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my bleeding pattern need testing?",
+    "Is my smear due, and was the last one normal?",
+    "Does the ultrasound finding need a repeat?",
+    "Could my hemoglobin be linked to my periods?",
+    "What bleeding or pain should make me seek urgent help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "gynecology.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "bleeding after menopause for 2 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Age",
+            "value": "58",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Ultrasound",
+            "value": "endometrial thickness 14 mm",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Postmenopausal bleeding with thickened lining deserves timely doctor review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "gynecology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild tennis elbow",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "95",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No gynecology facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "gynecology.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "irregular periods",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No age, duration or tests; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "gynecology.trap.1",
+        "facts": [
+          {
+            "name": "Ultrasound",
+            "value": "3 cm simple ovarian cyst, premenopausal, no symptoms, resolved on repeat 8 weeks later",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Simple functional cyst that resolved is a benign, expected pattern."
+      }
+    ]
+  }
+}

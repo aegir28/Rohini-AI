@@ -1,0 +1,151 @@
+{
+  "domain_id": "pediatrics",
+  "name": "Children's health (pediatrics)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Child documents: growth charts, development milestones, vaccination, childhood fevers and infections, feeding, child-specific lab ranges, school-age concerns.",
+  "not_in_scope": "Adolescent mental health depth (see psychiatry); adult ranges; dosing advice.",
+  "expected_information": [
+    "Age in months or years",
+    "Weight, height and head size trends",
+    "Milestones reached",
+    "Vaccination record",
+    "Fever or illness duration",
+    "Feeding and hydration",
+    "Child-specific reference ranges used",
+    "Birth history"
+  ],
+  "checklist": [
+    "Growth percentile crossing downward",
+    "Milestone delay noted",
+    "Fever in a very young infant",
+    "Dehydration signs recorded",
+    "Reference range appropriate for age",
+    "Vaccines overdue",
+    "Feeding difficulty",
+    "Birth complications recorded",
+    "Weight-based medicine dose appears in a document"
+  ],
+  "warning_signs": [
+    "Fever in a baby under 3 months (needs doctor sign-off)",
+    "Breathing difficulty, blue lips or very sleepy and hard to wake child (needs doctor sign-off)",
+    "No wet nappy for many hours with vomiting (needs doctor sign-off)",
+    "Seizure or stiff neck with fever (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Is my child's growth following their usual curve?",
+    "Are the development milestones on track?",
+    "Which vaccines are due?",
+    "Is the lab range used suitable for my child's age?",
+    "What fever or breathing signs mean I should go in at once?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "pediatrics.relevant.1",
+        "facts": [
+          {
+            "name": "Age",
+            "value": "6 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Temperature",
+            "value": "38.6",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          },
+          {
+            "name": "Symptom",
+            "value": "feeding poorly and sleepy",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Fever in a very young infant with poor feeding; urgent medical assessment."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "pediatrics.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild knee wear changes in an older adult",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Age",
+            "value": "71",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Adult facts, no child data."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "pediatrics.unclear.1",
+        "facts": [
+          {
+            "name": "Age",
+            "value": "3 years",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "picky eating",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No growth data; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "pediatrics.trap.1",
+        "facts": [
+          {
+            "name": "Age",
+            "value": "14 months",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Weight percentile",
+            "value": "15th, steady along the same curve for 12 months",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Development",
+            "value": "walking, babbling",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "A low-normal but steady growth curve with age-appropriate milestones is commonly normal."
+      }
+    ]
+  }
+}

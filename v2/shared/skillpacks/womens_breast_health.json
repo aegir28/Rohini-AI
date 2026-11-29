@@ -1,0 +1,142 @@
+{
+  "domain_id": "womens_breast_health",
+  "name": "Breast health",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Breast documents: lump or pain complaints, mammography and ultrasound reports with BI-RADS style categories, biopsy mentions, screening schedule, family history.",
+  "not_in_scope": "Cancer treatment planning (see oncology); reading images.",
+  "expected_information": [
+    "Symptom: lump, nipple change, pain, discharge",
+    "Imaging category and date",
+    "Prior imaging for comparison",
+    "Biopsy or cytology result",
+    "Family history",
+    "Hormone therapy use",
+    "Age and screening history"
+  ],
+  "checklist": [
+    "Imaging category suggesting further tests",
+    "New lump on exam",
+    "Change since prior imaging",
+    "Biopsy recommended but result not in file",
+    "Nipple discharge or skin change",
+    "Family history of breast or ovarian cancer",
+    "Screening overdue",
+    "Left and right consistent",
+    "Dense breast statement"
+  ],
+  "warning_signs": [
+    "Hard fixed breast lump with skin dimpling or nipple change (needs doctor sign-off)",
+    "Rapidly growing painful red breast with fever (needs doctor sign-off)",
+    "Bloody nipple discharge from one duct (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my imaging category mean more tests are needed?",
+    "Was a biopsy suggested and is the result available?",
+    "Is my family history relevant to screening?",
+    "When is my next screening?",
+    "Which breast changes should I report soon?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "womens_breast_health.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "new firm lump right breast",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Imaging",
+            "value": "ultrasound irregular mass, category 4",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Recommendation",
+            "value": "biopsy",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "New lump with a suspicious imaging category and biopsy recommended; timely doctor follow-up needed."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "womens_breast_health.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild seasonal allergy",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Creatinine",
+            "value": "0.8",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No breast facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "womens_breast_health.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "breast discomfort",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No timing, exam or imaging; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "womens_breast_health.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "bilateral breast tenderness before periods, cyclical",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Exam",
+            "value": "normal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Imaging",
+            "value": "ultrasound category 2 benign cyst",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Cyclical tenderness and a benign-category cyst are commonly benign."
+      }
+    ]
+  }
+}
