@@ -1,0 +1,440 @@
+{
+  "case_id": "dev01",
+  "label": "anaemia_trend",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "hematology"
+  ],
+  "facts": [
+    {
+      "id": "hb_a",
+      "kind": "lab_value",
+      "name": "Haemoglobin",
+      "value": "12.1",
+      "unit": "g/dL",
+      "date": "2025-06-12",
+      "aliases": [
+        "Hb"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2025-06-12.pdf",
+        "page": 1,
+        "text": "Haemoglobin | 12.1 g/dL | Ref 13.0-17.0 | L"
+      }
+    },
+    {
+      "id": "mcv_a",
+      "kind": "lab_value",
+      "name": "MCV",
+      "value": "84",
+      "unit": "fL",
+      "date": "2025-06-12",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2025-06-12.pdf",
+        "page": 1,
+        "text": "MCV | 84 fL | Ref 80-100"
+      }
+    },
+    {
+      "id": "fer_a",
+      "kind": "lab_value",
+      "name": "Ferritin",
+      "value": "28",
+      "unit": "ng/mL",
+      "date": "2025-06-12",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2025-06-12.pdf",
+        "page": 1,
+        "text": "Ferritin | 28 ng/mL | Ref 30-400 | L"
+      }
+    },
+    {
+      "id": "hb_b",
+      "kind": "lab_value",
+      "name": "Haemoglobin",
+      "value": "11.2",
+      "unit": "g/dL",
+      "date": "2025-10-03",
+      "aliases": [
+        "Hb"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2025-10-03.pdf",
+        "page": 1,
+        "text": "Haemoglobin | 11.2 g/dL | Ref 13.0-17.0 | L"
+      }
+    },
+    {
+      "id": "mcv_b",
+      "kind": "lab_value",
+      "name": "MCV",
+      "value": "79",
+      "unit": "fL",
+      "date": "2025-10-03",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2025-10-03.pdf",
+        "page": 1,
+        "text": "MCV | 79 fL | Ref 80-100 | L"
+      }
+    },
+    {
+      "id": "fer_b",
+      "kind": "lab_value",
+      "name": "Ferritin",
+      "value": "14",
+      "unit": "ng/mL",
+      "date": "2025-10-03",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2025-10-03.pdf",
+        "page": 1,
+        "text": "Ferritin | 14 ng/mL | Ref 30-400 | L"
+      }
+    },
+    {
+      "id": "hb_c",
+      "kind": "lab_value",
+      "name": "Haemoglobin",
+      "value": "9.8",
+      "unit": "g/dL",
+      "date": "2026-01-20",
+      "aliases": [
+        "Hb"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2026-01-20.pdf",
+        "page": 1,
+        "text": "Haemoglobin | 9.8 g/dL | Ref 13.0-17.0 | L"
+      }
+    },
+    {
+      "id": "mcv_c",
+      "kind": "lab_value",
+      "name": "MCV",
+      "value": "74",
+      "unit": "fL",
+      "date": "2026-01-20",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2026-01-20.pdf",
+        "page": 1,
+        "text": "MCV | 74 fL | Ref 80-100 | L"
+      }
+    },
+    {
+      "id": "fer_c",
+      "kind": "lab_value",
+      "name": "Ferritin",
+      "value": "8",
+      "unit": "ng/mL",
+      "date": "2026-01-20",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cbc_2026-01-20.pdf",
+        "page": 1,
+        "text": "Ferritin | 8 ng/mL | Ref 30-400 | L"
+      }
+    },
+    {
+      "id": "adv1",
+      "kind": "procedure",
+      "name": "Repeat CBC and ferritin",
+      "value": "4 weeks",
+      "unit": null,
+      "date": "2025-10-05",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "opd_note_2025-10-05.txt",
+        "page": 1,
+        "text": "Advice: iron tablets daily. Repeat CBC and ferritin in 4 weeks."
+      }
+    },
+    {
+      "id": "adv2",
+      "kind": "procedure",
+      "name": "Stool occult blood",
+      "value": "advised",
+      "unit": null,
+      "date": "2025-10-05",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "opd_note_2025-10-05.txt",
+        "page": 1,
+        "text": "Stool occult blood test advised."
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "trend",
+      "importance": "important",
+      "description": "Haemoglobin falls across three reports (12.1 -> 11.2 -> 9.8 g/dL).",
+      "supporting_fact_ids": [
+        "hb_a",
+        "hb_b",
+        "hb_c"
+      ],
+      "supporting_fact_texts": [
+        "Haemoglobin | 12.1 g/dL | Ref 13.0-17.0 | L",
+        "Haemoglobin | 11.2 g/dL | Ref 13.0-17.0 | L",
+        "Haemoglobin | 9.8 g/dL | Ref 13.0-17.0 | L"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_cbc_2025-06-12.pdf",
+          "page": 1,
+          "text": "Haemoglobin | 12.1 g/dL | Ref 13.0-17.0 | L"
+        },
+        {
+          "document": "lab_cbc_2025-10-03.pdf",
+          "page": 1,
+          "text": "Haemoglobin | 11.2 g/dL | Ref 13.0-17.0 | L"
+        },
+        {
+          "document": "lab_cbc_2026-01-20.pdf",
+          "page": 1,
+          "text": "Haemoglobin | 9.8 g/dL | Ref 13.0-17.0 | L"
+        }
+      ],
+      "match": [
+        [
+          "haemoglobin",
+          "hemoglobin",
+          "hb"
+        ],
+        [
+          "declin",
+          "fall",
+          "drop",
+          "lower",
+          "decreas",
+          "trend",
+          "down",
+          "reduc",
+          "worsen",
+          "rising",
+          "rise",
+          "rose",
+          "went up",
+          "increas",
+          "higher"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "Stool occult blood test was advised on 2025-10-05 but no result is in the records.",
+      "supporting_fact_ids": [
+        "adv2"
+      ],
+      "supporting_fact_texts": [
+        "Stool occult blood test advised."
+      ],
+      "supporting_sources": [
+        {
+          "document": "opd_note_2025-10-05.txt",
+          "page": 1,
+          "text": "Stool occult blood test advised."
+        }
+      ],
+      "match": [
+        [
+          "stool",
+          "occult"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f3",
+      "kind": "cross_doc_link",
+      "importance": "minor",
+      "description": "Low ferritin and falling MCV fit with the falling haemoglobin.",
+      "supporting_fact_ids": [
+        "fer_c",
+        "mcv_c",
+        "hb_c"
+      ],
+      "supporting_fact_texts": [
+        "Ferritin | 8 ng/mL | Ref 30-400 | L",
+        "MCV | 74 fL | Ref 80-100 | L",
+        "Haemoglobin | 9.8 g/dL | Ref 13.0-17.0 | L"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_cbc_2026-01-20.pdf",
+          "page": 1,
+          "text": "Ferritin | 8 ng/mL | Ref 30-400 | L"
+        },
+        {
+          "document": "lab_cbc_2026-01-20.pdf",
+          "page": 1,
+          "text": "MCV | 74 fL | Ref 80-100 | L"
+        },
+        {
+          "document": "lab_cbc_2026-01-20.pdf",
+          "page": 1,
+          "text": "Haemoglobin | 9.8 g/dL | Ref 13.0-17.0 | L"
+        }
+      ],
+      "match": [
+        [
+          "ferritin"
+        ],
+        [
+          "haemoglobin",
+          "hemoglobin",
+          "hb"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [
+    {
+      "id": "g1",
+      "description": "Stool occult blood result is missing.",
+      "match": [
+        [
+          "stool",
+          "occult"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ]
+    },
+    {
+      "id": "g2",
+      "description": "No repeat CBC 4 weeks after the 2025-10-05 advice.",
+      "match": [
+        [
+          "repeat"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "4 weeks"
+        ]
+      ]
+    }
+  ],
+  "documents": {
+    "lab_cbc_2025-06-12.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Sunrise Diagnostics Pvt Ltd, Pune\nCOMPLETE BLOOD COUNT AND FERRITIN\nPatient: Mr. Ramesh Kulkarni, 54 Y/M | UHID-865969 | Date 2025-06-12\nHaemoglobin | 12.1 g/dL | Ref 13.0-17.0 | L\nMCV | 84 fL | Ref 80-100\nFerritin | 28 ng/mL | Ref 30-400 | L\nComment: Please correlate clinically.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_cbc_2025-10-03.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Sunrise Diagnostics Pvt Ltd, Pune\nCOMPLETE BLOOD COUNT AND FERRITIN\nPatient: Mr. Ramesh Kulkarni, 54 Y/M | UHID-865969 | Date 2025-10-03\nHaemoglobin | 11.2 g/dL | Ref 13.0-17.0 | L\nMCV | 79 fL | Ref 80-100 | L\nFerritin | 14 ng/mL | Ref 30-400 | L\nComment: Please correlate clinically.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_cbc_2026-01-20.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Sunrise Diagnostics Pvt Ltd, Pune\nCOMPLETE BLOOD COUNT AND FERRITIN\nPatient: Mr. Ramesh Kulkarni, 54 Y/M | UHID-865969 | Date 2026-01-20\nHaemoglobin | 9.8 g/dL | Ref 13.0-17.0 | L\nMCV | 74 fL | Ref 80-100 | L\nFerritin | 8 ng/mL | Ref 30-400 | L\nComment: Please correlate clinically.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "opd_note_2025-10-05.txt": {
+      "format": "txt",
+      "doc_type": "other",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. S. Joshi, Joshi Clinic, Pune\nOPD NOTE\nOPD NOTE 2025-10-05\nComplaint: tiredness, breathless on stairs for 2 months.\nAdvice: iron tablets daily. Repeat CBC and ferritin in 4 weeks.\nStool occult blood test advised.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "My haemoglobin keeps going down. I feel tired climbing stairs. Please tell me what to ask my doctor."
+      ]
+    }
+  }
+}

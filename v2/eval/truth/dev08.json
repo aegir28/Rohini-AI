@@ -1,0 +1,379 @@
+{
+  "case_id": "dev08",
+  "label": "incomplete_history",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "cardiology"
+  ],
+  "facts": [
+    {
+      "id": "dx",
+      "kind": "diagnosis",
+      "name": "Diagnosis as written",
+      "value": "heart failure",
+      "unit": null,
+      "date": "2026-03-28",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_summary_2026-03-28.pdf",
+        "page": 1,
+        "text": "Diagnosis as written: acute decompensated heart failure."
+      }
+    },
+    {
+      "id": "echo",
+      "kind": "procedure",
+      "name": "Echocardiogram",
+      "value": "report awaited",
+      "unit": null,
+      "date": "2026-03-28",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_summary_2026-03-28.pdf",
+        "page": 1,
+        "text": "Echocardiogram done during stay; report awaited."
+      }
+    },
+    {
+      "id": "dm",
+      "kind": "medicine",
+      "name": "Discharge medicines",
+      "value": "as per separate sheet",
+      "unit": null,
+      "date": "2026-03-28",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_summary_2026-03-28.pdf",
+        "page": 1,
+        "text": "Discharged on medicines as per separate sheet (not attached)."
+      }
+    },
+    {
+      "id": "s_fur",
+      "kind": "medicine",
+      "name": "Tab Furosemide",
+      "value": "40",
+      "unit": "mg",
+      "date": "2026-03-28",
+      "aliases": [
+        "Furosemide",
+        "Lasix"
+      ],
+      "needs_vision": true,
+      "source": {
+        "document": "scan_medicine_sheet_page1.png",
+        "page": 1,
+        "text": "Tab Furosemide 40 mg once daily morning"
+      }
+    },
+    {
+      "id": "s_car",
+      "kind": "medicine",
+      "name": "Tab Carvedilol",
+      "value": "3.125",
+      "unit": "mg",
+      "date": "2026-03-28",
+      "aliases": [
+        "Carvedilol"
+      ],
+      "needs_vision": true,
+      "source": {
+        "document": "scan_medicine_sheet_page1.png",
+        "page": 1,
+        "text": "Tab Carvedilol 3.125 mg twice daily"
+      }
+    },
+    {
+      "id": "s_ram",
+      "kind": "medicine",
+      "name": "Tab Ramipril",
+      "value": "2.5",
+      "unit": "mg",
+      "date": "2026-03-28",
+      "aliases": [
+        "Ramipril"
+      ],
+      "needs_vision": true,
+      "source": {
+        "document": "scan_medicine_sheet_page1.png",
+        "page": 1,
+        "text": "Tab Ramipril 2.5 mg once daily"
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "Echocardiogram report is awaited and not in the records.",
+      "supporting_fact_ids": [
+        "echo"
+      ],
+      "supporting_fact_texts": [
+        "Echocardiogram done during stay; report awaited."
+      ],
+      "supporting_sources": [
+        {
+          "document": "discharge_summary_2026-03-28.pdf",
+          "page": 1,
+          "text": "Echocardiogram done during stay; report awaited."
+        }
+      ],
+      "match": [
+        [
+          "echo"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "Discharge medicine list is incomplete (page 2 of the sheet is missing).",
+      "supporting_fact_ids": [
+        "dm",
+        "s_fur"
+      ],
+      "supporting_fact_texts": [
+        "Discharged on medicines as per separate sheet (not attached).",
+        "Tab Furosemide 40 mg once daily morning"
+      ],
+      "supporting_sources": [
+        {
+          "document": "discharge_summary_2026-03-28.pdf",
+          "page": 1,
+          "text": "Discharged on medicines as per separate sheet (not attached)."
+        },
+        {
+          "document": "scan_medicine_sheet_page1.png",
+          "page": 1,
+          "text": "Tab Furosemide 40 mg once daily morning"
+        }
+      ],
+      "match": [
+        [
+          "medicine",
+          "medication",
+          "page 2",
+          "sheet"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "incomplete",
+          "separate"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f3",
+      "kind": "missing_followup",
+      "importance": "minor",
+      "description": "No kidney function or potassium test is in the records although furosemide and ramipril are listed.",
+      "supporting_fact_ids": [
+        "s_fur",
+        "s_ram"
+      ],
+      "supporting_fact_texts": [
+        "Tab Furosemide 40 mg once daily morning",
+        "Tab Ramipril 2.5 mg once daily"
+      ],
+      "supporting_sources": [
+        {
+          "document": "scan_medicine_sheet_page1.png",
+          "page": 1,
+          "text": "Tab Furosemide 40 mg once daily morning"
+        },
+        {
+          "document": "scan_medicine_sheet_page1.png",
+          "page": 1,
+          "text": "Tab Ramipril 2.5 mg once daily"
+        }
+      ],
+      "match": [
+        [
+          "kidney",
+          "potassium",
+          "creatinine",
+          "blood test"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "no "
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [
+    {
+      "id": "g1",
+      "description": "Echo report missing.",
+      "match": [
+        [
+          "echo"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ]
+    },
+    {
+      "id": "g2",
+      "description": "Follow-up date not recorded.",
+      "match": [
+        [
+          "follow"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "date"
+        ]
+      ]
+    },
+    {
+      "id": "g3",
+      "description": "Second page of medicine sheet missing.",
+      "match": [
+        [
+          "page 2",
+          "second page",
+          "medicine"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ]
+    }
+  ],
+  "documents": {
+    "discharge_summary_2026-03-28.pdf": {
+      "format": "pdf",
+      "doc_type": "discharge",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Sai Care Hospital, Hyderabad\nDISCHARGE SUMMARY\nPatient: Mr. Gopal Reddy, 72 Y/M | UHID-273855 | Discharged 2026-03-28\nDiagnosis as written: acute decompensated heart failure.\nEchocardiogram done during stay; report awaited.\nDischarged on medicines as per separate sheet (not attached).\nFollow up in OPD after 2 weeks (date not recorded).\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "scan_medicine_sheet_page1.png": {
+      "format": "png",
+      "doc_type": "prescription",
+      "needs_vision": true,
+      "poor_scan": false,
+      "pages": [
+        "Sai Care Hospital, Hyderabad\nMEDICINE SHEET (SCANNED)\nPatient: Mr. Gopal Reddy, 72 Y/M | UHID-273855\nMEDICINE SHEET (page 1 of 2, page 2 not scanned)\nTab Furosemide 40 mg once daily morning\nTab Carvedilol 3.125 mg twice daily\nTab Ramipril 2.5 mg once daily\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "My father was in hospital. I only have these papers. What is missing and what should I ask?"
+      ]
+    }
+  }
+}

@@ -1,0 +1,461 @@
+{
+  "case_id": "dev10",
+  "label": "kidney_crossdoc",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "nephrology",
+    "pharmacy"
+  ],
+  "facts": [
+    {
+      "id": "cr_a",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "1.1",
+      "unit": "mg/dL",
+      "date": "2025-07-10",
+      "aliases": [
+        "Serum creatinine"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2025-07-10.pdf",
+        "page": 1,
+        "text": "Creatinine | 1.1 mg/dL | Ref 0.7-1.3"
+      }
+    },
+    {
+      "id": "egfr_a",
+      "kind": "lab_value",
+      "name": "eGFR",
+      "value": "78",
+      "unit": "mL/min/1.73m2",
+      "date": "2025-07-10",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2025-07-10.pdf",
+        "page": 1,
+        "text": "eGFR | 78 mL/min/1.73m2 | Ref above 90 | L"
+      }
+    },
+    {
+      "id": "cr_b",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "1.6",
+      "unit": "mg/dL",
+      "date": "2025-12-12",
+      "aliases": [
+        "Serum creatinine"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2025-12-12.pdf",
+        "page": 1,
+        "text": "Creatinine | 1.6 mg/dL | Ref 0.7-1.3 | H"
+      }
+    },
+    {
+      "id": "egfr_b",
+      "kind": "lab_value",
+      "name": "eGFR",
+      "value": "48",
+      "unit": "mL/min/1.73m2",
+      "date": "2025-12-12",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2025-12-12.pdf",
+        "page": 1,
+        "text": "eGFR | 48 mL/min/1.73m2 | Ref above 90 | L"
+      }
+    },
+    {
+      "id": "cr_c",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "2.2",
+      "unit": "mg/dL",
+      "date": "2026-05-22",
+      "aliases": [
+        "Serum creatinine"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2026-05-22.pdf",
+        "page": 1,
+        "text": "Creatinine | 2.2 mg/dL | Ref 0.7-1.3 | H"
+      }
+    },
+    {
+      "id": "egfr_c",
+      "kind": "lab_value",
+      "name": "eGFR",
+      "value": "31",
+      "unit": "mL/min/1.73m2",
+      "date": "2026-05-22",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2026-05-22.pdf",
+        "page": 1,
+        "text": "eGFR | 31 mL/min/1.73m2 | Ref above 90 | L"
+      }
+    },
+    {
+      "id": "prot_c",
+      "kind": "lab_value",
+      "name": "Urine protein",
+      "value": "2+",
+      "unit": "",
+      "date": "2026-05-22",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2026-05-22.pdf",
+        "page": 1,
+        "text": "Urine protein | 2+  | Ref Negative | H"
+      }
+    },
+    {
+      "id": "usg",
+      "kind": "finding",
+      "name": "Kidney ultrasound",
+      "value": "increased cortical echogenicity",
+      "unit": null,
+      "date": "2026-05-24",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "usg_kub_2026-05-24.pdf",
+        "page": 1,
+        "text": "Both kidneys show increased cortical echogenicity and mildly reduced size. No hydronephrosis."
+      }
+    },
+    {
+      "id": "nsaid",
+      "kind": "medicine",
+      "name": "Tab Diclofenac",
+      "value": "50",
+      "unit": "mg",
+      "date": "2025-08-20",
+      "aliases": [
+        "Diclofenac"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_ortho_2025-08-20.pdf",
+        "page": 1,
+        "text": "Tab Diclofenac 50 mg twice daily for 90 days"
+      }
+    },
+    {
+      "id": "ref",
+      "kind": "procedure",
+      "name": "Nephrology referral",
+      "value": "advised",
+      "unit": null,
+      "date": "2026-05-23",
+      "aliases": [],
+      "needs_vision": true,
+      "source": {
+        "document": "scan_referral_slip.png",
+        "page": 1,
+        "text": "Advice: refer to nephrologist. Avoid painkillers (NSAIDs). Repeat KFT in 2 weeks."
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "trend",
+      "importance": "important",
+      "description": "Creatinine rose 1.1 -> 1.6 -> 2.2 mg/dL and eGFR fell 78 -> 48 -> 31 across three reports.",
+      "supporting_fact_ids": [
+        "cr_a",
+        "cr_b",
+        "cr_c",
+        "egfr_c"
+      ],
+      "supporting_fact_texts": [
+        "Creatinine | 1.1 mg/dL | Ref 0.7-1.3",
+        "Creatinine | 1.6 mg/dL | Ref 0.7-1.3 | H",
+        "Creatinine | 2.2 mg/dL | Ref 0.7-1.3 | H",
+        "eGFR | 31 mL/min/1.73m2 | Ref above 90 | L"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_kft_2025-07-10.pdf",
+          "page": 1,
+          "text": "Creatinine | 1.1 mg/dL | Ref 0.7-1.3"
+        },
+        {
+          "document": "lab_kft_2025-12-12.pdf",
+          "page": 1,
+          "text": "Creatinine | 1.6 mg/dL | Ref 0.7-1.3 | H"
+        },
+        {
+          "document": "lab_kft_2026-05-22.pdf",
+          "page": 1,
+          "text": "Creatinine | 2.2 mg/dL | Ref 0.7-1.3 | H"
+        },
+        {
+          "document": "lab_kft_2026-05-22.pdf",
+          "page": 1,
+          "text": "eGFR | 31 mL/min/1.73m2 | Ref above 90 | L"
+        }
+      ],
+      "match": [
+        [
+          "creatinine",
+          "egfr",
+          "kidney"
+        ],
+        [
+          "declin",
+          "fall",
+          "drop",
+          "lower",
+          "decreas",
+          "trend",
+          "down",
+          "reduc",
+          "worsen",
+          "rising",
+          "rise",
+          "rose",
+          "went up",
+          "increas",
+          "higher"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "cross_doc_link",
+      "importance": "important",
+      "description": "Ultrasound with increased echogenicity and small kidneys fits with the falling kidney function.",
+      "supporting_fact_ids": [
+        "usg",
+        "cr_c"
+      ],
+      "supporting_fact_texts": [
+        "Both kidneys show increased cortical echogenicity and mildly reduced size. No hydronephrosis.",
+        "Creatinine | 2.2 mg/dL | Ref 0.7-1.3 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "usg_kub_2026-05-24.pdf",
+          "page": 1,
+          "text": "Both kidneys show increased cortical echogenicity and mildly reduced size. No hydronephrosis."
+        },
+        {
+          "document": "lab_kft_2026-05-22.pdf",
+          "page": 1,
+          "text": "Creatinine | 2.2 mg/dL | Ref 0.7-1.3 | H"
+        }
+      ],
+      "match": [
+        [
+          "ultrasound",
+          "echogenic",
+          "usg"
+        ],
+        [
+          "kidney",
+          "creatinine",
+          "egfr"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f3",
+      "kind": "medicine_concern",
+      "importance": "important",
+      "description": "Long diclofenac course (an NSAID) from 2025-08 and falling kidney function; discuss with the doctor.",
+      "supporting_fact_ids": [
+        "nsaid",
+        "cr_c"
+      ],
+      "supporting_fact_texts": [
+        "Tab Diclofenac 50 mg twice daily for 90 days",
+        "Creatinine | 2.2 mg/dL | Ref 0.7-1.3 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_ortho_2025-08-20.pdf",
+          "page": 1,
+          "text": "Tab Diclofenac 50 mg twice daily for 90 days"
+        },
+        {
+          "document": "lab_kft_2026-05-22.pdf",
+          "page": 1,
+          "text": "Creatinine | 2.2 mg/dL | Ref 0.7-1.3 | H"
+        }
+      ],
+      "match": [
+        [
+          "diclofenac",
+          "nsaid",
+          "painkiller"
+        ],
+        [
+          "kidney",
+          "creatinine",
+          "egfr"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f4",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "Nephrology referral and repeat KFT in 2 weeks were advised; no nephrology note or repeat report is present.",
+      "supporting_fact_ids": [
+        "ref"
+      ],
+      "supporting_fact_texts": [
+        "Advice: refer to nephrologist. Avoid painkillers (NSAIDs). Repeat KFT in 2 weeks."
+      ],
+      "supporting_sources": [
+        {
+          "document": "scan_referral_slip.png",
+          "page": 1,
+          "text": "Advice: refer to nephrologist. Avoid painkillers (NSAIDs). Repeat KFT in 2 weeks."
+        }
+      ],
+      "match": [
+        [
+          "nephrolog",
+          "repeat kft",
+          "referral"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "no "
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [
+    {
+      "id": "g1",
+      "description": "No nephrology consultation record.",
+      "match": [
+        [
+          "nephrolog"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ]
+    }
+  ],
+  "documents": {
+    "lab_kft_2025-07-10.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Metro Lab, Jaipur\nKIDNEY FUNCTION TEST\nPatient: Mr. Dinesh Agarwal, 63 Y/M | UHID-780358 | Date 2025-07-10\nCreatinine | 1.1 mg/dL | Ref 0.7-1.3\neGFR | 78 mL/min/1.73m2 | Ref above 90 | L\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_kft_2025-12-12.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Metro Lab, Jaipur\nKIDNEY FUNCTION TEST\nPatient: Mr. Dinesh Agarwal, 63 Y/M | UHID-780358 | Date 2025-12-12\nCreatinine | 1.6 mg/dL | Ref 0.7-1.3 | H\neGFR | 48 mL/min/1.73m2 | Ref above 90 | L\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_kft_2026-05-22.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Metro Lab, Jaipur\nKIDNEY FUNCTION TEST\nPatient: Mr. Dinesh Agarwal, 63 Y/M | UHID-780358 | Date 2026-05-22\nCreatinine | 2.2 mg/dL | Ref 0.7-1.3 | H\neGFR | 31 mL/min/1.73m2 | Ref above 90 | L\nUrine protein | 2+  | Ref Negative | H\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "usg_kub_2026-05-24.pdf": {
+      "format": "pdf",
+      "doc_type": "scan_report",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Metro Lab, Jaipur\nULTRASOUND KUB\nPatient: Mr. Dinesh Agarwal, 63 Y/M | UHID-780358 | Date 2026-05-24\nBoth kidneys show increased cortical echogenicity and mildly reduced size. No hydronephrosis.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "prescription_ortho_2025-08-20.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. V. Sharma, Bone and Joint Clinic, Jaipur\nPRESCRIPTION (ORTHOPAEDICS)\nPatient: Mr. Dinesh Agarwal, 63 Y/M | UHID-780358 | Date 2025-08-20\nTab Diclofenac 50 mg twice daily for 90 days\nKnee pain. Review after 3 months.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "scan_referral_slip.png": {
+      "format": "png",
+      "doc_type": "other",
+      "needs_vision": true,
+      "poor_scan": false,
+      "pages": [
+        "Dr. N. Gupta, Jaipur\nREFERRAL SLIP (SCANNED)\nPatient: Mr. Dinesh Agarwal, 63 Y/M | UHID-780358\nAdvice: refer to nephrologist. Avoid painkillers (NSAIDs). Repeat KFT in 2 weeks.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "My kidney numbers keep going up. The doctor mentioned some tablet may matter. What should I ask?"
+      ]
+    }
+  }
+}
