@@ -1,0 +1,128 @@
+{
+  "domain_id": "orthopedics",
+  "name": "Bones, joints and injuries (orthopedics)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Fracture and joint documents: X-ray reports, MRI of knee, shoulder or spine, sprains, arthritis wear, post-operative follow-up, cast care dates.",
+  "not_in_scope": "Inflammatory joint disease (see rheumatology_immunology); bone density (see bone_health); rehab plans (see rehabilitation_physio).",
+  "expected_information": [
+    "Injury or pain history and date",
+    "Imaging reports",
+    "Exam findings",
+    "Treatment so far (cast, brace, surgery)",
+    "Weight-bearing and mobility status",
+    "Nerve symptoms such as numbness",
+    "Post-operative dates and wound state"
+  ],
+  "checklist": [
+    "Fracture displacement or instability described",
+    "Imaging versus symptoms side matches",
+    "Degenerative changes described and severity",
+    "Nerve compression findings",
+    "Follow-up imaging schedule",
+    "Pain at night or at rest",
+    "Previous surgery or implant",
+    "Swelling, redness or discharge after surgery",
+    "Mobility aid or restrictions noted"
+  ],
+  "warning_signs": [
+    "Severe pain, swelling or numbness in a limb after cast or surgery (needs doctor sign-off)",
+    "Inability to bear weight after injury with deformity (needs doctor sign-off)",
+    "New leg weakness with loss of bladder or bowel control after back pain (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my imaging match where I feel the pain?",
+    "What restrictions apply while this heals?",
+    "When is my next follow-up scan or visit?",
+    "Could my nerve symptoms be related to this finding?",
+    "Which swelling or colour changes should be reported at once?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "orthopedics.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "new low back pain with numbness between the legs and trouble passing urine",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Back pain with saddle numbness and bladder trouble is an emergency warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "orthopedics.irrelevant.1",
+        "facts": [
+          {
+            "name": "TSH",
+            "value": "2.2",
+            "unit": "mIU/L",
+            "date": "2026-02-10",
+            "ref_range": "0.4-4.0"
+          },
+          {
+            "name": "Finding",
+            "value": "mild acne",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No bone or joint facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "orthopedics.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "knee pain",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No side, duration, imaging; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "orthopedics.trap.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "X-ray knee mild degenerative changes",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Age",
+            "value": "68",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "no pain, incidental",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Mild wear changes on imaging in an older person without pain are common and usually benign."
+      }
+    ]
+  }
+}

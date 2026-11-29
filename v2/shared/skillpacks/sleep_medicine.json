@@ -1,0 +1,128 @@
+{
+  "domain_id": "sleep_medicine",
+  "name": "Sleep",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Sleep documents: insomnia, snoring, daytime sleepiness, sleep study (AHI), shift work effects, sleep medicines listed.",
+  "not_in_scope": "Mental health diagnosis (see psychiatry); choosing sleep medicines.",
+  "expected_information": [
+    "Sleep pattern and duration",
+    "Snoring or witnessed pauses",
+    "Daytime sleepiness score",
+    "Sleep study AHI and oxygen dips",
+    "Caffeine, alcohol and screens",
+    "Medicines affecting sleep",
+    "BP, weight and neck context"
+  ],
+  "checklist": [
+    "AHI band",
+    "Witnessed breathing pauses",
+    "Sleepiness during driving",
+    "Insomnia duration",
+    "Medicines used for sleep regularly",
+    "Mood symptoms alongside",
+    "Shift work",
+    "Restless legs or limb movements",
+    "Oxygen drops during study"
+  ],
+  "warning_signs": [
+    "Falling asleep while driving or at work (needs doctor sign-off)",
+    "Pauses in breathing with gasping and morning headaches plus high BP (needs doctor sign-off)",
+    "Severe insomnia with low mood and thoughts of self-harm (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my sleep study results need follow-up?",
+    "Is my daytime sleepiness safe for driving?",
+    "Could my medicines affect my sleep?",
+    "What habits should I describe for my sleep problem?",
+    "Which sleep symptoms need quick review?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "sleep_medicine.relevant.1",
+        "facts": [
+          {
+            "name": "AHI",
+            "value": "42",
+            "unit": "events/h",
+            "date": "2026-02-10",
+            "ref_range": "<5"
+          },
+          {
+            "name": "Symptom",
+            "value": "falls asleep while driving",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "BP",
+            "value": "162/100",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          }
+        ],
+        "expected": "concern",
+        "why": "Severe sleep apnoea index with sleepiness while driving and high BP; prompt review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "sleep_medicine.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild hay fever",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "96",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No sleep facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "sleep_medicine.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "poor sleep",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No duration, pattern or context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "sleep_medicine.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sleeps 5 hours for one week during exam period, otherwise well, normal energy after",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Short-term sleep curtailment with a clear cause and recovery is common."
+      }
+    ]
+  }
+}

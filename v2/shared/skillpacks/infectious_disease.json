@@ -1,0 +1,135 @@
+{
+  "domain_id": "infectious_disease",
+  "name": "Infections (infectious disease)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Infection-related documents: fever, culture and sensitivity, antibiotic courses, viral tests, hepatitis and HIV tests, CRP, procalcitonin, wound infections.",
+  "not_in_scope": "Choosing or changing antibiotics; TB (see tuberculosis); vaccines (see vaccination).",
+  "expected_information": [
+    "Symptoms with onset, fever pattern",
+    "Cultures and sensitivities",
+    "Inflammation markers (CRP, WBC)",
+    "Antibiotics tried and dates",
+    "Exposure, travel and contact history",
+    "Immune status",
+    "Site of infection"
+  ],
+  "checklist": [
+    "Fever duration beyond several days",
+    "Culture organism and resistance noted",
+    "Inflammation markers high and trend",
+    "Antibiotic course length and response",
+    "Immune suppression noted",
+    "Travel or exposure noted",
+    "Repeated infections at the same site",
+    "Source identified or not",
+    "Test taken before or after antibiotics"
+  ],
+  "warning_signs": [
+    "Fever with confusion, stiff neck, rash that does not fade, or very low BP (needs doctor sign-off)",
+    "Fever in a person with very low white cells or after transplant (needs doctor sign-off)",
+    "Rapidly spreading red hot swelling of skin (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Has the cause of my infection been identified?",
+    "Do my culture results change what to ask my doctor?",
+    "Is a repeat test needed to see if the infection has cleared?",
+    "Could my immune state matter here?",
+    "Which signs mean I should seek urgent help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "infectious_disease.relevant.1",
+        "facts": [
+          {
+            "name": "Temperature",
+            "value": "39.6",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          },
+          {
+            "name": "Symptom",
+            "value": "severe headache and stiff neck",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "confusion",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Fever with stiff neck and confusion is an emergency warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "infectious_disease.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild knee osteoarthritis",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "102",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No infection facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "infectious_disease.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "fever",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No duration, tests or context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "infectious_disease.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "low-grade fever for one day after a vaccine, otherwise well",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Temperature",
+            "value": "37.8",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Brief mild fever after vaccination is commonly expected."
+      }
+    ]
+  }
+}

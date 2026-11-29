@@ -1,0 +1,134 @@
+{
+  "domain_id": "hypertension",
+  "name": "Blood pressure (hypertension)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Blood pressure readings in documents and home logs: level, pattern across visits, measurement context, end-organ related results mentioned.",
+  "not_in_scope": "Choosing or adjusting BP medicines; diagnosing secondary causes.",
+  "expected_information": [
+    "Dated readings with setting (clinic, home)",
+    "Average of several readings",
+    "Medicines for BP currently listed",
+    "Kidney function and urine protein",
+    "Symptoms such as headache or vision change",
+    "Salt, alcohol and weight context"
+  ],
+  "checklist": [
+    "Readings repeated above range on different dates",
+    "Single high reading with no repeat",
+    "Home versus clinic difference",
+    "Readings taken after exercise or stress",
+    "Very high reading recorded",
+    "Kidney function or urine protein abnormal alongside",
+    "BP medicines listed with doses",
+    "Large swings between visits",
+    "Pregnancy status for any high reading"
+  ],
+  "warning_signs": [
+    "A reading recorded far above the usual range with headache, chest pain, vision change or confusion (needs doctor sign-off)",
+    "High BP in pregnancy with swelling or severe headache (needs doctor sign-off)",
+    "A very low reading with fainting (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Are my readings across dates high enough to need review?",
+    "Should I keep a home log, and how?",
+    "Do my kidney results relate to my BP?",
+    "How often should my BP be checked?",
+    "What reading should make me call for help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "hypertension.relevant.1",
+        "facts": [
+          {
+            "name": "BP",
+            "value": "182/118",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          },
+          {
+            "name": "Symptom",
+            "value": "severe headache and blurred vision",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Very high reading with headache and vision change is an urgent warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "hypertension.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild knee swelling",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Hemoglobin",
+            "value": "13",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "12-16"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No BP data."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "hypertension.unclear.1",
+        "facts": [
+          {
+            "name": "BP",
+            "value": "150/95",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          },
+          {
+            "name": "Setting",
+            "value": "unknown",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Single reading without setting or repeat; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "hypertension.trap.1",
+        "facts": [
+          {
+            "name": "BP",
+            "value": "146/92",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          },
+          {
+            "name": "Context",
+            "value": "measured immediately after climbing 3 floors, repeat at rest 124/80",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Elevated reading after exertion with normal repeat at rest is explained by context."
+      }
+    ]
+  }
+}

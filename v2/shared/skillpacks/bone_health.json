@@ -1,0 +1,149 @@
+{
+  "domain_id": "bone_health",
+  "name": "Bone health (osteoporosis)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Bone density scans (T-score, Z-score), fragility fractures, vitamin D and calcium, height loss, bone-affecting medicines and conditions.",
+  "not_in_scope": "Fracture treatment (see orthopedics); choosing bone medicines.",
+  "expected_information": [
+    "DXA result with sites and date",
+    "Fracture history",
+    "Vitamin D, calcium, PTH",
+    "Height loss",
+    "Medicines affecting bone (long-term steroids)",
+    "Age, menopause status, family history",
+    "Falls risk"
+  ],
+  "checklist": [
+    "T-score or Z-score band",
+    "Fracture after minor fall",
+    "Vitamin D low",
+    "Calcium out of range",
+    "Long-term steroid use",
+    "Height loss noted",
+    "Previous DXA for comparison",
+    "Early menopause or low weight",
+    "Falls history"
+  ],
+  "warning_signs": [
+    "Sudden severe back pain after minor strain in someone with known thin bones (needs doctor sign-off)",
+    "Fracture after minimal injury with new weakness (needs doctor sign-off)",
+    "High calcium with confusion and thirst (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my bone density result need follow-up testing?",
+    "Are my vitamin D and calcium levels suitable?",
+    "Do any of my medicines affect my bones?",
+    "How should my falls risk be looked at?",
+    "When should the scan be repeated?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "bone_health.relevant.1",
+        "facts": [
+          {
+            "name": "T-score",
+            "value": "-3.1",
+            "unit": "SD",
+            "date": "2026-02-10",
+            "ref_range": ">-1.0"
+          },
+          {
+            "name": "Fracture",
+            "value": "wrist fracture after standing-height fall",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Age",
+            "value": "66",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Low bone density with a low-impact fracture; doctor discussion advisable."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "bone_health.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild tonsillitis",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "HbA1c",
+            "value": "5.1",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No bone facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "bone_health.unclear.1",
+        "facts": [
+          {
+            "name": "Vitamin D",
+            "value": "18",
+            "unit": "ng/mL",
+            "date": "2026-02-10",
+            "ref_range": "30-100"
+          },
+          {
+            "name": "Context",
+            "value": "none",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Single low vitamin D value without bone data or symptoms; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "bone_health.trap.1",
+        "facts": [
+          {
+            "name": "T-score",
+            "value": "-1.2",
+            "unit": "SD",
+            "date": "2026-02-10",
+            "ref_range": ">-1.0"
+          },
+          {
+            "name": "Age",
+            "value": "35",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Context",
+            "value": "Z-score -0.4, athletic, no fractures",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Z-score near normal in a young active person; T-scores are not meant for this age."
+      }
+    ]
+  }
+}

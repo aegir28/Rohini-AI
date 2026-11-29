@@ -1,0 +1,128 @@
+{
+  "domain_id": "pulmonology",
+  "name": "Lungs (pulmonology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Breathing documents: spirometry, chest X-ray or CT summaries, oxygen levels, cough or wheeze history, asthma, COPD, sleep-related breathing.",
+  "not_in_scope": "Infections in detail (see infectious_disease, tuberculosis); imaging reading detail (see radiology_report_review).",
+  "expected_information": [
+    "Symptoms: cough, breathlessness, wheeze, sputum, duration",
+    "Spirometry values",
+    "Oxygen saturation",
+    "Chest imaging reports",
+    "Smoking and exposure history",
+    "Inhaler or respiratory medicines listed",
+    "Allergy history"
+  ],
+  "checklist": [
+    "FEV1 or FEV1/FVC below range",
+    "Oxygen saturation low",
+    "Cough lasting beyond several weeks",
+    "Blood in sputum",
+    "Imaging finding such as nodule or fluid",
+    "Smoking exposure noted",
+    "Inhaler technique or use frequency unclear",
+    "Night-time symptoms",
+    "Previous admissions for breathing trouble"
+  ],
+  "warning_signs": [
+    "Breathlessness at rest, blue lips or oxygen saturation recorded very low (needs doctor sign-off)",
+    "Coughing blood (needs doctor sign-off)",
+    "Sudden sharp chest pain with breathlessness (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my breathing tests show reduced airflow, and does it need follow-up?",
+    "Is my cough long enough to need a chest test?",
+    "Is my inhaler use enough to bring this up?",
+    "Do my triggers need testing?",
+    "What breathing signs should make me seek urgent help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "pulmonology.relevant.1",
+        "facts": [
+          {
+            "name": "SpO2",
+            "value": "86",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "95-100"
+          },
+          {
+            "name": "Symptom",
+            "value": "breathless while resting",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Low oxygen with breathlessness at rest is an urgent warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "pulmonology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild varicose veins",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Creatinine",
+            "value": "0.9",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No lung facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "pulmonology.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "cough",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No duration or context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "pulmonology.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "dry cough for 4 days after a cold, improving",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "SpO2",
+            "value": "98",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "95-100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Short post-cold cough with normal oxygen and improving course is a common benign pattern."
+      }
+    ]
+  }
+}

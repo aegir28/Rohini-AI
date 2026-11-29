@@ -1,0 +1,135 @@
+{
+  "domain_id": "nephrology",
+  "name": "Kidney (nephrology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Kidney function and urine: creatinine, eGFR, urea, electrolytes, urine protein or albumin, kidney ultrasound, dialysis mentions, medicines affecting kidneys.",
+  "not_in_scope": "Prescribing or stopping kidney-affecting medicines; stone detail (see urology).",
+  "expected_information": [
+    "Creatinine and eGFR with dates",
+    "Urine albumin or protein",
+    "Electrolytes (potassium, sodium, bicarbonate)",
+    "Kidney ultrasound",
+    "BP and diabetes status",
+    "Medicines affecting kidneys (anti-inflammatory pain tablets, some antibiotics)",
+    "Hydration or illness at time of test"
+  ],
+  "checklist": [
+    "eGFR value and trend over time",
+    "Sudden rise in creatinine",
+    "Protein or albumin in urine",
+    "Blood in urine noted",
+    "Potassium out of range",
+    "Ultrasound size or scarring",
+    "Medicines on the list that need kidney checks",
+    "Dehydration context at time of sample",
+    "Staging or follow-up plan stated"
+  ],
+  "warning_signs": [
+    "Creatinine rising quickly with very low urine output or swelling (needs doctor sign-off)",
+    "Potassium very high on the report (needs doctor sign-off)",
+    "Blood in urine with severe flank pain or fever (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Is my kidney function stable across my reports?",
+    "Does the protein in my urine need a repeat test?",
+    "Are any of my medicines hard on kidneys?",
+    "How often should kidney tests be repeated?",
+    "What can I ask about hydration before my next test?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "nephrology.relevant.1",
+        "facts": [
+          {
+            "name": "Creatinine",
+            "value": "2.8",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          },
+          {
+            "name": "Creatinine previous",
+            "value": "1.0",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          },
+          {
+            "name": "Urine output",
+            "value": "markedly reduced",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Creatinine rose sharply with reduced urine output; urgent medical review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "nephrology.irrelevant.1",
+        "facts": [
+          {
+            "name": "HbA1c",
+            "value": "5.2",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          },
+          {
+            "name": "Finding",
+            "value": "dry skin",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No kidney facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "nephrology.unclear.1",
+        "facts": [
+          {
+            "name": "Creatinine",
+            "value": "1.4",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Single value, no date trend, age or hydration context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "nephrology.trap.1",
+        "facts": [
+          {
+            "name": "Creatinine",
+            "value": "1.3",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          },
+          {
+            "name": "Context",
+            "value": "muscular young adult on creatine supplement, eGFR by cystatin C normal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Creatinine can read higher with muscle mass or creatine supplements; normal cystatin-based eGFR suggests a benign explanation."
+      }
+    ]
+  }
+}

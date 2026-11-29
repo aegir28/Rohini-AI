@@ -1,0 +1,128 @@
+{
+  "domain_id": "toxicology",
+  "name": "Poisoning and toxic exposure",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Documents about overdose, accidental ingestion, alcohol and drug effects, carbon monoxide, pesticide or chemical exposure, snake or insect bites, toxic levels of medicines.",
+  "not_in_scope": "Treating poisoning; legal or addiction treatment decisions.",
+  "expected_information": [
+    "Substance, amount and time",
+    "Symptoms and onset",
+    "Vital signs",
+    "Drug levels or screens with timing",
+    "Liver and kidney tests",
+    "Intent (accidental or deliberate) if documented",
+    "Poison centre or emergency contact"
+  ],
+  "checklist": [
+    "Known or possible ingestion of a harmful amount",
+    "Time since exposure documented",
+    "Medicine level above the documented range",
+    "Child access to medicines",
+    "Multiple people ill in the same place (possible gas exposure)",
+    "Liver or kidney values affected",
+    "Altered consciousness",
+    "Deliberate self-harm statement",
+    "Alcohol with sedating medicines"
+  ],
+  "warning_signs": [
+    "Known or suspected overdose or swallowing of a poison, any amount (needs doctor sign-off)",
+    "Headache, drowsiness or collapse with several people ill at home (possible gas leak) (needs doctor sign-off)",
+    "Drowsiness or slow breathing after drugs or alcohol (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Was the amount and time of exposure recorded?",
+    "Do my liver and kidney tests relate to this exposure?",
+    "Who should be called straight away if this happens again?",
+    "Is there a safe way to keep medicines at home?",
+    "Does a medicine level in my reports fit the documented range?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "toxicology.relevant.1",
+        "facts": [
+          {
+            "name": "Exposure",
+            "value": "child swallowed adult tablets, amount unknown, 30 minutes ago",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "drowsy",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Possible ingestion with drowsiness in a child; emergency or poison-centre contact."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "toxicology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild dandruff",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "HbA1c",
+            "value": "5.3",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No toxic exposure facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "toxicology.unclear.1",
+        "facts": [
+          {
+            "name": "Medicine level",
+            "value": "drawn at an unknown time",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No timing or context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "toxicology.trap.1",
+        "facts": [
+          {
+            "name": "Exposure",
+            "value": "took one extra paracetamol 500 mg tablet by mistake within a day, total daily dose within label limit",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "none",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Total within the usual label limit with no symptoms; not a toxic exposure."
+      }
+    ]
+  }
+}

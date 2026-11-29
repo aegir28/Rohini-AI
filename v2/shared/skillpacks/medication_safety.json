@@ -1,0 +1,127 @@
+{
+  "domain_id": "medication_safety",
+  "name": "Medication safety",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Consistency of the medicine list across documents: names, doses, frequency, duplicates, possible interaction pairs worth asking a pharmacist or doctor about, allergy and kidney/liver context for medicines.",
+  "not_in_scope": "Choosing, changing or stopping any medicine; judging a prescriber; dosing advice; diagnosing the condition a medicine treats.",
+  "expected_information": [
+    "Full medicine list with dose, frequency and start date",
+    "Known allergies and past drug reactions",
+    "Recent kidney and liver results",
+    "Age, weight and pregnancy status where relevant",
+    "Over-the-counter and herbal products used",
+    "Who prescribed each item and when"
+  ],
+  "checklist": [
+    "Same medicine written under two brand names (possible duplicate)",
+    "Dose or frequency differs between two documents",
+    "Medicine listed that matches a recorded allergy",
+    "Two medicines from the same class on one list",
+    "Medicine list not dated or not recent",
+    "Kidney or liver result missing where a listed medicine usually needs it checked",
+    "Newly added medicine near the time of a new symptom",
+    "Abbreviations or handwriting that could be misread",
+    "Medicine named in a letter but absent from the list"
+  ],
+  "warning_signs": [
+    "A recorded allergy to a substance that also appears on the current medicine list (needs doctor sign-off)",
+    "A new rash, swelling of lips or face, or breathing trouble after a new medicine (needs doctor sign-off)",
+    "Fainting, confusion or very slow heartbeat noted after a medicine was added (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Could you check my full medicine list for duplicates or items that overlap?",
+    "Are any of my medicines affected by my kidney or liver results?",
+    "Which medicines should I tell every doctor and pharmacist about?",
+    "Can the dose and timing on each document be confirmed with me?",
+    "Is there an interaction between these two medicines that I should know about?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "medication_safety.relevant.1",
+        "facts": [
+          {
+            "name": "Allergy",
+            "value": "penicillin allergy (rash)",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Medicine",
+            "value": "amoxicillin 500 mg three times daily",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Recorded allergy to a penicillin and a penicillin-type medicine listed together; worth asking the doctor to confirm."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "medication_safety.irrelevant.1",
+        "facts": [
+          {
+            "name": "Hemoglobin",
+            "value": "13.4",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "12-16"
+          },
+          {
+            "name": "Finding",
+            "value": "knee X-ray shows mild joint space narrowing",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No medicine facts; orthopaedic and blood facts do not concern medication safety."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "medication_safety.unclear.1",
+        "facts": [
+          {
+            "name": "Medicine",
+            "value": "tablet for blood pressure",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Medicine named without name, dose or other context; cannot judge."
+      }
+    ],
+    "trap": [
+      {
+        "id": "medication_safety.trap.1",
+        "facts": [
+          {
+            "name": "Medicine",
+            "value": "paracetamol 500 mg as needed",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Medicine",
+            "value": "paracetamol 500 mg as needed (pharmacy label)",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Same medicine appearing in two sources is a repeat of one item, not a duplication problem; no extra context to judge."
+      }
+    ]
+  }
+}

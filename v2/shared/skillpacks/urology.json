@@ -1,0 +1,128 @@
+{
+  "domain_id": "urology",
+  "name": "Urinary tract and kidney stones (urology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Urine and bladder documents: urine routine and culture, kidney or bladder stones, prostate enlargement symptoms, urinary retention, ultrasound of urinary tract.",
+  "not_in_scope": "Kidney function disease (see nephrology); male hormone issues (see mens_health).",
+  "expected_information": [
+    "Urinary symptoms: burning, frequency, flow, blood",
+    "Urine routine and culture",
+    "Ultrasound or CT of urinary tract",
+    "Stone size and location",
+    "Post-void residual",
+    "Creatinine",
+    "Medicines and fluid intake"
+  ],
+  "checklist": [
+    "Blood in urine seen or on dipstick",
+    "Culture organism and sensitivity",
+    "Stone size and position",
+    "Hydronephrosis described",
+    "Recurrent infections",
+    "Prostate size noted",
+    "Residual urine volume",
+    "Fever with urinary symptoms",
+    "Creatinine change"
+  ],
+  "warning_signs": [
+    "Fever with severe flank pain and urinary symptoms (needs doctor sign-off)",
+    "Unable to pass urine for many hours (needs doctor sign-off)",
+    "Visible blood with clots or painless blood in urine in an older smoker (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Is my urine culture result consistent with my symptoms?",
+    "How big is my stone and does it need follow-up?",
+    "Should the blood in my urine be investigated further?",
+    "Do I need a repeat scan?",
+    "Which symptoms need same-day review?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "urology.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "severe right flank pain with fever 39C",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Ultrasound",
+            "value": "hydronephrosis with 8 mm stone",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Obstructing stone with fever; urgent medical review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "urology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild scalp dandruff",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "HbA1c",
+            "value": "5.3",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No urinary facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "urology.unclear.1",
+        "facts": [
+          {
+            "name": "Urine routine",
+            "value": "trace blood",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Single trace on dipstick, no symptoms or repeat; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "urology.trap.1",
+        "facts": [
+          {
+            "name": "Urine routine",
+            "value": "few red cells",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Context",
+            "value": "female, during menstruation; repeat sample after period negative",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Blood from menstruation contaminating the sample; repeat is clear."
+      }
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "domain_id": "surgical_perioperative",
+  "name": "Surgery and before/after operations",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Operation and procedure documents: pre-operative tests, anaesthesia notes, operation notes, discharge summaries, wound checks, post-operative follow-up and complications.",
+  "not_in_scope": "Deciding whether surgery is needed; wound dressing instructions in detail (see wound_care).",
+  "expected_information": [
+    "Procedure name, date and surgeon",
+    "Pre-operative blood tests, ECG, imaging",
+    "Medicines and allergies at the time",
+    "Anaesthesia notes",
+    "Pathology of removed tissue",
+    "Discharge summary with follow-up",
+    "Post-operative symptoms"
+  ],
+  "checklist": [
+    "Pre-operative tests present",
+    "Medicines needing planning documented",
+    "Pathology report awaited or present",
+    "Fever or wound redness after surgery",
+    "Pain trend after surgery",
+    "Follow-up date stated",
+    "Drain or stitches removal date",
+    "Allergy noted in anaesthesia record",
+    "Complications recorded"
+  ],
+  "warning_signs": [
+    "Fever with spreading redness or pus at a wound (needs doctor sign-off)",
+    "Calf swelling or breathlessness after surgery (needs doctor sign-off)",
+    "Heavy bleeding or persistent vomiting after discharge (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Have the tests recommended before my operation been done?",
+    "Is the tissue report back and has it been explained?",
+    "What follow-up visits are planned?",
+    "Which symptoms after surgery are expected and which are not?",
+    "Was my allergy history noted in the surgery record?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "surgical_perioperative.relevant.1",
+        "facts": [
+          {
+            "name": "Procedure",
+            "value": "knee replacement 5 days ago",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "calf swelling and breathlessness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Calf swelling with breathlessness days after surgery is an urgent warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "surgical_perioperative.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild hay fever",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "TSH",
+            "value": "2.0",
+            "unit": "mIU/L",
+            "date": "2026-02-10",
+            "ref_range": "0.4-4.0"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No procedure facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "surgical_perioperative.unclear.1",
+        "facts": [
+          {
+            "name": "Procedure",
+            "value": "operation done last year",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No details; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "surgical_perioperative.trap.1",
+        "facts": [
+          {
+            "name": "Procedure",
+            "value": "laparoscopic surgery 4 days ago",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "mild shoulder-tip ache, easing daily",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Temperature",
+            "value": "36.9",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Shoulder-tip pain after keyhole surgery is a well-known expected effect that eases."
+      }
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "domain_id": "arrhythmia_ecg",
+  "name": "Heart rhythm and ECG",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "ECG reports, Holter and monitor summaries, palpitations, pauses, atrial fibrillation mentions, pacemaker or implant follow-up.",
+  "not_in_scope": "Structural heart disease detail (see cardiology); starting rhythm medicines.",
+  "expected_information": [
+    "ECG machine read and clinician read",
+    "Heart rate and rhythm",
+    "Duration of monitor and findings during symptoms",
+    "Symptoms timed against the rhythm record",
+    "Electrolyte results (potassium, magnesium)",
+    "Thyroid result",
+    "Medicines affecting rhythm"
+  ],
+  "checklist": [
+    "Rhythm named irregular or atrial fibrillation",
+    "Pauses or very slow rates recorded",
+    "Very fast rate recorded",
+    "Symptom timing matched with rhythm",
+    "Machine read versus human read differ",
+    "QT interval flagged long",
+    "Potassium out of range",
+    "Stroke-risk factors if AF noted",
+    "Device check results if present"
+  ],
+  "warning_signs": [
+    "Fainting or near-fainting with a documented slow or fast rhythm (needs doctor sign-off)",
+    "Pauses of several seconds recorded (needs doctor sign-off)",
+    "Palpitations with chest pain or breathlessness (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my ECG show anything that needs further tests?",
+    "Were my symptoms recorded during the monitor?",
+    "Do my electrolytes or thyroid affect the rhythm?",
+    "Does an irregular rhythm change my stroke risk discussion?",
+    "When should the ECG be repeated?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "arrhythmia_ecg.relevant.1",
+        "facts": [
+          {
+            "name": "ECG rhythm",
+            "value": "atrial fibrillation, rate 128",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "palpitations and dizziness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Irregular fast rhythm with symptoms; doctor review is advisable."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "arrhythmia_ecg.irrelevant.1",
+        "facts": [
+          {
+            "name": "HbA1c",
+            "value": "5.4",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          },
+          {
+            "name": "Finding",
+            "value": "mild acne",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No rhythm facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "arrhythmia_ecg.unclear.1",
+        "facts": [
+          {
+            "name": "ECG",
+            "value": "reported as abnormal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Does not say what was abnormal; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "arrhythmia_ecg.trap.1",
+        "facts": [
+          {
+            "name": "ECG rhythm",
+            "value": "sinus bradycardia, rate 52",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Context",
+            "value": "marathon runner, no symptoms",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Slow resting rate in a trained athlete without symptoms is commonly a benign variant."
+      }
+    ]
+  }
+}

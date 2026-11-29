@@ -1,0 +1,135 @@
+{
+  "domain_id": "anticoagulation_bleeding",
+  "name": "Blood thinners and bleeding",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Documents about anticoagulant or antiplatelet use, INR logs, bruising or bleeding history, clot history, procedures planned while on such medicines.",
+  "not_in_scope": "Choosing or changing the blood thinner or dose; managing a bleed.",
+  "expected_information": [
+    "Which blood thinner, dose and indication",
+    "INR values with dates when relevant",
+    "Kidney function and hemoglobin",
+    "Bleeding or bruising events",
+    "Planned surgery or dental work",
+    "Other medicines that may affect bleeding",
+    "Falls history"
+  ],
+  "checklist": [
+    "INR outside the documented target",
+    "Recent drop in hemoglobin",
+    "Bleeding event recorded",
+    "Two blood thinners or a thinner plus anti-inflammatory on the list",
+    "Procedure planned with no thinner plan documented",
+    "Kidney function missing or reduced",
+    "Indication for thinner stated",
+    "Missed monitoring dates",
+    "Fall or head injury while on a thinner"
+  ],
+  "warning_signs": [
+    "Head injury, black stools or heavy bleeding while on a blood thinner (needs doctor sign-off)",
+    "INR recorded far above the target with bleeding (needs doctor sign-off)",
+    "Sudden one-sided leg swelling or chest pain with breathlessness (possible clot) (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Is my INR or monitoring on schedule?",
+    "Do I have a plan for upcoming procedures given my blood thinner?",
+    "Do any of my other medicines affect bleeding?",
+    "What bleeding signs should I report straight away?",
+    "Is my kidney function checked often enough for this medicine?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "anticoagulation_bleeding.relevant.1",
+        "facts": [
+          {
+            "name": "INR",
+            "value": "6.2",
+            "unit": "ratio",
+            "date": "2026-02-10",
+            "ref_range": "target 2-3"
+          },
+          {
+            "name": "Symptom",
+            "value": "nosebleed for 40 minutes",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Medicine",
+            "value": "warfarin",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Very high INR with bleeding while on warfarin; urgent review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "anticoagulation_bleeding.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild hay fever",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "98",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No thinner or bleeding facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "anticoagulation_bleeding.unclear.1",
+        "facts": [
+          {
+            "name": "Medicine",
+            "value": "blood thinner",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No name, dose, indication or result; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "anticoagulation_bleeding.trap.1",
+        "facts": [
+          {
+            "name": "INR",
+            "value": "2.4",
+            "unit": "ratio",
+            "date": "2026-02-10",
+            "ref_range": "target 2-3"
+          },
+          {
+            "name": "Finding",
+            "value": "small bruise on shin",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "INR within target and an isolated small bruise is expected."
+      }
+    ]
+  }
+}

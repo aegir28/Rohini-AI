@@ -1,0 +1,128 @@
+{
+  "domain_id": "allergy",
+  "name": "Allergy",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Allergy documents: food and drug allergy history, skin prick or blood IgE tests, hay fever, asthma link, hives, reactions after medicines or stings, anaphylaxis mentions.",
+  "not_in_scope": "Medicine safety cross-checks (see medication_safety); lung disease detail (see pulmonology).",
+  "expected_information": [
+    "Trigger, time to reaction and symptoms",
+    "Skin prick or IgE results",
+    "Previous severe reactions",
+    "Reaction after which medicine or food",
+    "Asthma or eczema history",
+    "Emergency medicine prescribed (such as adrenaline pen) noted",
+    "Whether allergy was confirmed"
+  ],
+  "checklist": [
+    "Reaction with throat or breathing involvement",
+    "Positive test matches a real reaction history",
+    "Positive test with no reaction history",
+    "Drug allergy label verified or only reported",
+    "Multiple trigger foods",
+    "Emergency plan in file",
+    "Asthma coexisting",
+    "Cross-reactivity mentions",
+    "Recent re-exposure"
+  ],
+  "warning_signs": [
+    "Swelling of lips or tongue, wheeze, faintness after a food, sting or medicine (needs doctor sign-off)",
+    "Hives spreading rapidly with breathing trouble (needs doctor sign-off)",
+    "A past severe reaction with no emergency plan documented (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Was my allergy confirmed by testing or only reported?",
+    "Does my positive test mean I react to it?",
+    "Do I have a written plan for a serious reaction?",
+    "Are there related foods or medicines I should ask about?",
+    "Which allergy signs mean I need emergency help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "allergy.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "lip swelling, wheeze and dizziness 10 minutes after eating peanuts",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "IgE peanut",
+            "value": "high positive",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Rapid breathing and lip symptoms after a known trigger; an emergency pattern."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "allergy.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild lower back strain",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "90",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No allergy facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "allergy.unclear.1",
+        "facts": [
+          {
+            "name": "Allergy",
+            "value": "reported sensitivity to a medicine",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No drug name, reaction or time; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "allergy.trap.1",
+        "facts": [
+          {
+            "name": "IgE egg white",
+            "value": "low positive",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "eats baked egg and eggs regularly with no reaction",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "A low positive IgE without any reaction on regular exposure is sensitisation without clinical allergy; not a concern."
+      }
+    ]
+  }
+}

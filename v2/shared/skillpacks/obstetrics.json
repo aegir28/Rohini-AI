@@ -1,0 +1,159 @@
+{
+  "domain_id": "obstetrics",
+  "name": "Pregnancy (obstetrics)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Pregnancy documents: antenatal visits, dating and growth scans, pregnancy blood and urine tests, glucose screening, BP in pregnancy, medicines in pregnancy.",
+  "not_in_scope": "Fertility (not covered here); choosing delivery mode; changing pregnancy medicines.",
+  "expected_information": [
+    "Gestational age and due date",
+    "Scan reports and growth",
+    "BP and urine protein by visit",
+    "Glucose screening",
+    "Hemoglobin and blood group",
+    "Medicines and supplements",
+    "Previous pregnancy complications",
+    "Fetal movement reports"
+  ],
+  "checklist": [
+    "Gestational age consistent across documents",
+    "BP trend and urine protein",
+    "Glucose screening result",
+    "Growth or fluid amount described as outside usual",
+    "Blood group and antibody screen present",
+    "Hemoglobin low",
+    "Infection screening done",
+    "Medicine on the list needing pregnancy review",
+    "Reduced fetal movement noted",
+    "Bleeding or pain reported"
+  ],
+  "warning_signs": [
+    "Heavy vaginal bleeding or severe belly pain in pregnancy (needs doctor sign-off)",
+    "Severe headache, vision change or swelling with raised BP in pregnancy (needs doctor sign-off)",
+    "Reduced or absent baby movements (needs doctor sign-off)",
+    "Leaking fluid or regular strong contractions before term (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Are my BP and urine results across visits in the expected range?",
+    "Is my scan growth following what is usual for my dates?",
+    "Which pregnancy tests are still outstanding?",
+    "Is each medicine on my list reviewed for pregnancy?",
+    "What symptoms mean I should call or go in right away?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "obstetrics.relevant.1",
+        "facts": [
+          {
+            "name": "Gestation",
+            "value": "34 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "BP",
+            "value": "158/104",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          },
+          {
+            "name": "Urine protein",
+            "value": "2+",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "severe headache and flashing lights",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "High BP with protein and visual symptoms in late pregnancy; urgent medical review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "obstetrics.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "knee osteoarthritis",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "TSH",
+            "value": "2.5",
+            "unit": "mIU/L",
+            "date": "2026-02-10",
+            "ref_range": "0.4-4.0"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No pregnancy facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "obstetrics.unclear.1",
+        "facts": [
+          {
+            "name": "Gestation",
+            "value": "unknown",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "mild cramping",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No dates or context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "obstetrics.trap.1",
+        "facts": [
+          {
+            "name": "Gestation",
+            "value": "10 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "morning nausea, mild, eating normally",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Weight",
+            "value": "stable",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Mild nausea in early pregnancy while eating normally is common."
+      }
+    ]
+  }
+}

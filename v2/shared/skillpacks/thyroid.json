@@ -1,0 +1,149 @@
+{
+  "domain_id": "thyroid",
+  "name": "Thyroid",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "TSH, free T4, T3, antibodies, thyroid ultrasound, neck swelling, thyroid medicine list and monitoring.",
+  "not_in_scope": "Other hormone glands (see endocrinology_diabetes); changing thyroid medicine dose.",
+  "expected_information": [
+    "TSH, free T4 with dates",
+    "Thyroid antibodies if done",
+    "Ultrasound or nodule findings",
+    "Current thyroid medicine and timing",
+    "Symptoms: weight, heart rate, tiredness, heat or cold intolerance",
+    "Pregnancy status",
+    "Biotin or supplement use that may affect assays"
+  ],
+  "checklist": [
+    "TSH outside range and direction",
+    "Free T4 consistent or inconsistent with TSH",
+    "Repeat test after earlier abnormal value",
+    "Nodule size and features if reported",
+    "Neck swelling or voice change reported",
+    "Timing of blood draw versus medicine",
+    "Pregnancy planned or present",
+    "Symptoms match test pattern",
+    "Last monitoring date"
+  ],
+  "warning_signs": [
+    "Rapid heartbeat with weight loss and tremor plus very low TSH (needs doctor sign-off)",
+    "Rapidly growing neck lump with hoarseness or swallowing trouble (needs doctor sign-off)",
+    "Extreme drowsiness with very high TSH and low temperature (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my thyroid values suggest a need for repeat testing?",
+    "Does my ultrasound finding need follow-up?",
+    "Could any supplement be affecting my thyroid test?",
+    "How often should my thyroid be checked?",
+    "Do my symptoms fit my results?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "thyroid.relevant.1",
+        "facts": [
+          {
+            "name": "TSH",
+            "value": "0.01",
+            "unit": "mIU/L",
+            "date": "2026-02-10",
+            "ref_range": "0.4-4.0"
+          },
+          {
+            "name": "Free T4",
+            "value": "3.4",
+            "unit": "ng/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.8-1.8"
+          },
+          {
+            "name": "Symptom",
+            "value": "palpitations and weight loss",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Suppressed TSH, high free T4 and matching symptoms; doctor review advisable."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "thyroid.irrelevant.1",
+        "facts": [
+          {
+            "name": "LDL",
+            "value": "88",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          },
+          {
+            "name": "Finding",
+            "value": "ankle sprain",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No thyroid facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "thyroid.unclear.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "feels tired",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "hair thinning",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Common non-specific symptoms without thyroid tests; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "thyroid.trap.1",
+        "facts": [
+          {
+            "name": "TSH",
+            "value": "4.6",
+            "unit": "mIU/L",
+            "date": "2026-02-10",
+            "ref_range": "0.4-4.0"
+          },
+          {
+            "name": "Free T4",
+            "value": "1.1",
+            "unit": "ng/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.8-1.8"
+          },
+          {
+            "name": "Context",
+            "value": "single mildly raised value two days after recovering from a viral illness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Isolated mild TSH rise with normal free T4 after illness often settles; repeat is the usual question, not a concern."
+      }
+    ]
+  }
+}

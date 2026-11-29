@@ -1,0 +1,121 @@
+{
+  "domain_id": "pain",
+  "name": "Pain",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Pain documents: pain scores, location and pattern, chronic pain history, analgesic list, nerve pain descriptions, pain with function loss.",
+  "not_in_scope": "Treating pain or choosing opioids; diagnosing the cause; organ-specific detail.",
+  "expected_information": [
+    "Site, quality, severity score and timing",
+    "What worsens or eases it",
+    "Duration",
+    "Medicines used for pain and how often",
+    "Effect on sleep and function",
+    "Investigations so far",
+    "Mood and stress context"
+  ],
+  "checklist": [
+    "Pain duration beyond three months",
+    "Night pain or pain at rest",
+    "Pain with fever, weight loss or neurological signs",
+    "Frequent use of pain medicines",
+    "Several pain medicines together",
+    "Pain score trend",
+    "Imaging done and relevance",
+    "Sleep and mood affected",
+    "Cause not yet investigated"
+  ],
+  "warning_signs": [
+    "Severe sudden pain in chest, belly or head (needs doctor sign-off)",
+    "Pain with weakness, numbness or loss of bladder control (needs doctor sign-off)",
+    "Pain with fever and a hot swollen area (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Has the cause of my pain been looked for?",
+    "Is my use of pain medicines something to review?",
+    "How can I describe my pain so it is clear?",
+    "Does my pain affect sleep and mood, and who can help?",
+    "What pain signs need urgent attention?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "pain.relevant.1",
+        "facts": [
+          {
+            "name": "Pain",
+            "value": "10/10 sudden belly pain with rigid abdomen",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Temperature",
+            "value": "38.8",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          }
+        ],
+        "expected": "concern",
+        "why": "Severe sudden belly pain with fever; urgent assessment needed."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "pain.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild seasonal rhinitis",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "HbA1c",
+            "value": "5.2",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No pain facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "pain.unclear.1",
+        "facts": [
+          {
+            "name": "Pain",
+            "value": "aching",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No site, score or duration; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "pain.trap.1",
+        "facts": [
+          {
+            "name": "Pain",
+            "value": "mild muscle ache after first gym session, 2 days, easing",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Delayed muscle soreness after new exercise that eases is expected."
+      }
+    ]
+  }
+}

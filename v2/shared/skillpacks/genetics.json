@@ -1,0 +1,142 @@
+{
+  "domain_id": "genetics",
+  "name": "Genetics and inherited conditions",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Documents about inherited traits: family history, genetic test reports, carrier screening, variant of uncertain significance, newborn screening.",
+  "not_in_scope": "Diagnosing inherited disease; reproductive decisions; interpreting raw gene data.",
+  "expected_information": [
+    "Test name, lab and date",
+    "Variants listed with classification",
+    "Family tree facts",
+    "Reason for testing",
+    "Counselling notes",
+    "Result reported as positive, negative or uncertain",
+    "Relatives affected"
+  ],
+  "checklist": [
+    "Variant classification stated",
+    "Uncertain variant wrongly read as a diagnosis",
+    "Family history pattern across relatives",
+    "Test covers the gene relevant to the question",
+    "Carrier versus affected",
+    "Counselling documented",
+    "Early-onset condition in family",
+    "Result age and re-classification possible",
+    "Prenatal or newborn context"
+  ],
+  "warning_signs": [
+    "Positive result for a condition with time-sensitive management and no follow-up arranged (needs doctor sign-off)",
+    "Pregnancy with a result affecting the baby and no counselling (needs doctor sign-off)",
+    "Sudden symptom matching a known inherited risk (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "What does the classification of my variant mean for follow-up?",
+    "Is a variant of uncertain significance something to act on?",
+    "Should my relatives be told?",
+    "Was counselling offered?",
+    "Could the result change over time?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "genetics.relevant.1",
+        "facts": [
+          {
+            "name": "Variant",
+            "value": "pathogenic variant in a hereditary cancer gene",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Family history",
+            "value": "mother and aunt with early breast cancer",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Counselling",
+            "value": "not documented",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Pathogenic variant with family history and no documented counselling; discussion with a clinician needed."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "genetics.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild sinusitis",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "101",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No genetic facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "genetics.unclear.1",
+        "facts": [
+          {
+            "name": "Variant",
+            "value": "variant of uncertain significance",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No gene, history or clinical question; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "genetics.trap.1",
+        "facts": [
+          {
+            "name": "Variant",
+            "value": "carrier of one copy of a recessive variant",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "none",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Partner",
+            "value": "not tested",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "A carrier is typically unaffected; relevance depends on partner testing, so this is not a concern on its own."
+      }
+    ]
+  }
+}

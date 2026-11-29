@@ -1,0 +1,128 @@
+{
+  "domain_id": "vaccination",
+  "name": "Vaccination",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Immunisation records: childhood schedule, adult boosters, travel vaccines, pregnancy vaccines, vaccine reactions, catch-up.",
+  "not_in_scope": "Vaccine safety judgements beyond records; choosing schedules.",
+  "expected_information": [
+    "Vaccine names and dates",
+    "Age and conditions",
+    "Pregnancy or immune status",
+    "Reaction after previous doses",
+    "Travel plans",
+    "Occupation exposure",
+    "Booster due dates"
+  ],
+  "checklist": [
+    "Primary series complete",
+    "Booster overdue",
+    "Reaction recorded previously",
+    "Immune suppression noted",
+    "Pregnancy and vaccine timing",
+    "Travel vaccines needed",
+    "Records missing for early doses",
+    "Live vaccine near immune-lowering treatment",
+    "Batch and date details"
+  ],
+  "warning_signs": [
+    "Severe allergic reaction after a previous vaccine (needs doctor sign-off)",
+    "High fever with seizure after vaccination (needs doctor sign-off)",
+    "Live vaccine given during strong immune suppression (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Which vaccines are due for me or my child?",
+    "Is any dose missing from my record?",
+    "Do my conditions change which vaccines suit me?",
+    "Could my past reaction affect future vaccines?",
+    "Which vaccines should I ask about for travel?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "vaccination.relevant.1",
+        "facts": [
+          {
+            "name": "Reaction history",
+            "value": "throat swelling and faintness within 20 minutes after previous dose",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Next dose",
+            "value": "due",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Past severe allergic reaction with a repeat dose due; doctor discussion needed before the next dose."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "vaccination.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild knee pain",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "97",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No vaccine facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "vaccination.unclear.1",
+        "facts": [
+          {
+            "name": "Vaccine",
+            "value": "tetanus booster",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Date",
+            "value": "unknown",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No date; cannot tell if due."
+      }
+    ],
+    "trap": [
+      {
+        "id": "vaccination.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sore arm and mild tiredness for a day after vaccination",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Sore arm and mild tiredness after vaccination are common expected effects."
+      }
+    ]
+  }
+}

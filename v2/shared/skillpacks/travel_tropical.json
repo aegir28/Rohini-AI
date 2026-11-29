@@ -1,0 +1,142 @@
+{
+  "domain_id": "travel_tropical",
+  "name": "Travel and tropical medicine",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Documents around travel: fever after travel, malaria and dengue tests, travel vaccines, diarrhoea after travel, altitude symptoms, insect bites.",
+  "not_in_scope": "Choosing preventive medicines; treating infections (see infectious_disease).",
+  "expected_information": [
+    "Destination, dates and activities",
+    "Symptom onset relative to return",
+    "Malaria or dengue test results",
+    "Vaccines before travel",
+    "Preventive medicines used",
+    "Insect bite or water exposure",
+    "Blood counts"
+  ],
+  "checklist": [
+    "Fever within weeks after travel to a risk area",
+    "Malaria test done",
+    "Platelets low",
+    "Prophylaxis adherence noted",
+    "Vaccines complete for destination",
+    "Diarrhoea duration and blood",
+    "Altitude symptoms",
+    "Animal or freshwater exposure",
+    "Rash with fever"
+  ],
+  "warning_signs": [
+    "Fever after tropical travel with confusion, jaundice or very low platelets (needs doctor sign-off)",
+    "Bloody diarrhoea with dehydration (needs doctor sign-off)",
+    "Severe headache with vomiting at altitude (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my fever and travel history need specific tests?",
+    "Was malaria tested properly?",
+    "Which vaccines did I miss?",
+    "What exposures should I mention to my doctor?",
+    "What signs after travel are urgent?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "travel_tropical.relevant.1",
+        "facts": [
+          {
+            "name": "Travel",
+            "value": "returned from malaria-risk region 9 days ago",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Temperature",
+            "value": "39.4",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          },
+          {
+            "name": "Platelets",
+            "value": "62",
+            "unit": "x10^3/uL",
+            "date": "2026-02-10",
+            "ref_range": "150-400"
+          },
+          {
+            "name": "Malaria test",
+            "value": "not done",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Fever after travel to a risk area with low platelets and no malaria test; urgent assessment."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "travel_tropical.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild eczema",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "HbA1c",
+            "value": "5.4",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No travel facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "travel_tropical.unclear.1",
+        "facts": [
+          {
+            "name": "Travel",
+            "value": "trip last year",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No dates or symptoms; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "travel_tropical.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "loose stools for one day on arrival, settling, drinking well",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Travel",
+            "value": "domestic trip 2 days",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Brief travel-related loose stools in a well-hydrated person are commonly benign."
+      }
+    ]
+  }
+}

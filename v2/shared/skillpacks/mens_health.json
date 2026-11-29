@@ -1,0 +1,128 @@
+{
+  "domain_id": "mens_health",
+  "name": "Men's health",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Male-specific documents: PSA, prostate symptoms, testosterone tests, testicular lumps, erectile concerns, semen analysis mentions.",
+  "not_in_scope": "Kidney and urinary tract stones (see urology); cancer care (see oncology).",
+  "expected_information": [
+    "Symptoms with duration",
+    "PSA with date and repeat",
+    "Testosterone with time of day",
+    "Testicular or scrotal exam or ultrasound",
+    "Medicines that affect these",
+    "Age and family history",
+    "Diabetes and BP context"
+  ],
+  "checklist": [
+    "PSA above age-based range and trend",
+    "PSA drawn after exercise, infection or procedure",
+    "Testicular lump or pain described",
+    "Testosterone sampled in the morning",
+    "Repeat result to confirm",
+    "Medicine causing sexual side effects",
+    "Urinary symptoms alongside",
+    "Family history of prostate cancer",
+    "Semen analysis details if present"
+  ],
+  "warning_signs": [
+    "Sudden severe testicular pain (needs doctor sign-off)",
+    "Unable to pass urine (needs doctor sign-off)",
+    "Hard painless testicular lump with recent weight loss (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my PSA need a repeat or further assessment?",
+    "Was my testosterone drawn at a suitable time?",
+    "Could my medicines affect these symptoms?",
+    "Do I need a scrotal ultrasound?",
+    "What pain or swelling should be seen urgently?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "mens_health.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sudden severe left testicular pain for 3 hours with vomiting",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Sudden severe testicular pain is an emergency warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "mens_health.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild anaemia",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Hemoglobin",
+            "value": "11.9",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "13.5-17.5"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No male-specific facts to assess."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "mens_health.unclear.1",
+        "facts": [
+          {
+            "name": "PSA",
+            "value": "5.2",
+            "unit": "ng/mL",
+            "date": "2026-02-10",
+            "ref_range": "<4.0"
+          },
+          {
+            "name": "Context",
+            "value": "unknown",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Single value without age, timing or repeat; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "mens_health.trap.1",
+        "facts": [
+          {
+            "name": "PSA",
+            "value": "4.6",
+            "unit": "ng/mL",
+            "date": "2026-02-10",
+            "ref_range": "<4.0"
+          },
+          {
+            "name": "Context",
+            "value": "drawn 2 days after cycling race and urinary infection; repeat after 6 weeks 2.1",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Temporary PSA rise after cycling or infection that normalises on repeat is a benign explanation."
+      }
+    ]
+  }
+}

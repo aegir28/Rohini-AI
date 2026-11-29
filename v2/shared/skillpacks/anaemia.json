@@ -1,0 +1,137 @@
+{
+  "domain_id": "anaemia",
+  "name": "Anaemia and iron",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Hemoglobin, MCV, ferritin, iron studies, B12, folate, reticulocytes, causes of low blood count worth asking about, heavy periods, diet, bleeding.",
+  "not_in_scope": "Blood cancers (see oncology); transfusion decisions.",
+  "expected_information": [
+    "Hemoglobin and MCV with dates",
+    "Ferritin and iron studies",
+    "B12 and folate",
+    "Reticulocytes",
+    "Menstrual history",
+    "Diet pattern",
+    "Stool or digestive symptoms",
+    "Medicines such as anti-inflammatory tablets"
+  ],
+  "checklist": [
+    "Hemoglobin below range and how far",
+    "MCV small, normal or large",
+    "Ferritin low",
+    "B12 or folate low",
+    "Trend over time",
+    "Heavy menstrual bleeding noted",
+    "Digestive blood loss clues",
+    "Pregnancy status",
+    "Symptoms like breathlessness or palpitations on exertion",
+    "Hemoglobin versus recent blood donation or illness"
+  ],
+  "warning_signs": [
+    "Very low hemoglobin with chest pain, fainting or breathlessness at rest (needs doctor sign-off)",
+    "Black stools or vomiting blood with low hemoglobin (needs doctor sign-off)",
+    "New severe fatigue with fever and bruising (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "What type of anaemia do my values point towards, and what needs checking?",
+    "Should the cause be looked for as well as the level?",
+    "Are my iron and B12 levels checked?",
+    "Do my periods or diet matter here?",
+    "When should my blood be tested again?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "anaemia.relevant.1",
+        "facts": [
+          {
+            "name": "Hemoglobin",
+            "value": "6.8",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "12-16"
+          },
+          {
+            "name": "MCV",
+            "value": "68",
+            "unit": "fL",
+            "date": "2026-02-10",
+            "ref_range": "80-100"
+          },
+          {
+            "name": "Symptom",
+            "value": "breathless on mild exertion and palpitations",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Very low hemoglobin with small red cells and symptoms; prompt medical review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "anaemia.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "ear wax impaction",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "BP",
+            "value": "120/78",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No blood count facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "anaemia.unclear.1",
+        "facts": [
+          {
+            "name": "Hemoglobin",
+            "value": "11.5",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "12-16"
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Mildly low, no MCV, ferritin or history; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "anaemia.trap.1",
+        "facts": [
+          {
+            "name": "Hemoglobin",
+            "value": "13.2",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "13.5-17.5"
+          },
+          {
+            "name": "Context",
+            "value": "male, recently donated blood a week ago, ferritin normal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Slightly low value shortly after donation with normal ferritin is expected."
+      }
+    ]
+  }
+}

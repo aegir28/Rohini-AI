@@ -1,0 +1,121 @@
+{
+  "domain_id": "vascular",
+  "name": "Blood vessels (vascular)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Vessel documents: leg pain on walking, varicose veins, clots in veins, arterial disease, ankle-brachial index, Doppler ultrasound, aneurysm mentions.",
+  "not_in_scope": "Heart rhythm and valve issues (see cardiology); blood thinner decisions (see anticoagulation_bleeding).",
+  "expected_information": [
+    "Symptoms: leg pain, swelling, colour change, ulcers",
+    "Pulse and temperature of limbs",
+    "Doppler or duplex findings",
+    "Ankle-brachial index",
+    "Risk factors: smoking, diabetes, lipids",
+    "Previous clot or vessel surgery",
+    "Long travel or immobility history"
+  ],
+  "checklist": [
+    "One-sided leg swelling and pain",
+    "Pain on walking relieved by rest",
+    "Cold, pale or blue limb",
+    "Ulcer on leg or foot",
+    "Duplex shows clot or narrowing",
+    "Aneurysm size and surveillance date",
+    "ABI value below range",
+    "Diabetes or smoking present",
+    "Recent immobility or surgery"
+  ],
+  "warning_signs": [
+    "Sudden cold, pale, painful limb (needs doctor sign-off)",
+    "One-sided leg swelling with chest pain or breathlessness (needs doctor sign-off)",
+    "Sudden severe back or belly pain with a known aneurysm (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my leg pain look related to circulation?",
+    "Does my scan result need follow-up and when?",
+    "How do my smoking and diabetes affect this?",
+    "Is my leg swelling of one side concerning?",
+    "What should I do if my leg suddenly changes colour or becomes painful?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "vascular.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sudden cold pale painful right foot",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Pulse",
+            "value": "absent at foot",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Sudden pale cold limb with absent pulse is an emergency warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "vascular.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild asthma history",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "TSH",
+            "value": "1.8",
+            "unit": "mIU/L",
+            "date": "2026-02-10",
+            "ref_range": "0.4-4.0"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No vascular facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "vascular.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "leg heaviness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No side, timing or exam; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "vascular.trap.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "visible varicose veins both legs, no pain, no ulcer, duplex shows no clot",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Uncomplicated varicose veins with no clot on duplex are commonly benign."
+      }
+    ]
+  }
+}

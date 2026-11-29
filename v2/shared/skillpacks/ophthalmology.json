@@ -1,0 +1,121 @@
+{
+  "domain_id": "ophthalmology",
+  "name": "Eyes (ophthalmology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Eye documents: vision tests, eye pressure, retina or optic nerve notes, diabetic eye screening, red eye, cataract and glaucoma mentions, prescription changes.",
+  "not_in_scope": "Neurological causes of vision change (see neurology); eye surgery decisions.",
+  "expected_information": [
+    "Visual acuity each eye",
+    "Eye pressure",
+    "Retina and optic nerve findings",
+    "Symptoms: pain, floaters, flashes, redness, sudden loss",
+    "Diabetes and BP status",
+    "Glasses prescription",
+    "Eye medicines listed"
+  ],
+  "checklist": [
+    "Sudden or progressive vision loss",
+    "Eye pressure above range",
+    "Retinal findings in a person with diabetes",
+    "Floaters with flashes",
+    "One eye versus both",
+    "Eye pain with redness and light sensitivity",
+    "Contact lens use",
+    "Screening dates",
+    "Family history of glaucoma"
+  ],
+  "warning_signs": [
+    "Sudden vision loss or a curtain over vision (needs doctor sign-off)",
+    "Severe eye pain with redness, nausea and halos (needs doctor sign-off)",
+    "Chemical or sharp object injury to the eye (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my eye pressure and optic nerve results need follow-up?",
+    "Is my diabetic eye screening up to date?",
+    "Do my floaters or flashes need a prompt check?",
+    "Could my vision change relate to other health conditions?",
+    "Which eye symptoms need same-day care?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "ophthalmology.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sudden shadow over the left eye with flashes of light",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Sudden curtain-like shadow with flashes is an urgent warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "ophthalmology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "ankle swelling after long flight",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "99",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No eye facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "ophthalmology.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "eyes feel tired",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No tests or context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "ophthalmology.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "few small floaters for years, unchanged, no flashes",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Exam",
+            "value": "dilated exam normal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Long-standing stable floaters with a normal exam are commonly benign."
+      }
+    ]
+  }
+}

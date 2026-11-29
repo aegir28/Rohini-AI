@@ -1,0 +1,136 @@
+{
+  "domain_id": "wound_care",
+  "name": "Wounds, burns and healing",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Wound documents: cuts, bites, burns, pressure sores, diabetic foot wounds, surgical wounds, dressing notes, healing progress, tetanus status.",
+  "not_in_scope": "Surgical decisions (see surgical_perioperative); infection treatment choices (see infectious_disease).",
+  "expected_information": [
+    "Wound type, size and location",
+    "Date and cause",
+    "Photo or description of edges and colour",
+    "Discharge or odour",
+    "Tetanus status",
+    "Diabetes or poor circulation",
+    "Dressings used and change dates",
+    "Healing progress measurements"
+  ],
+  "checklist": [
+    "Redness spreading beyond the edge",
+    "Pus or foul odour",
+    "Fever with a wound",
+    "Wound not improving after weeks",
+    "Burn size and depth description",
+    "Bite from an animal",
+    "Tetanus status unknown",
+    "Diabetes or poor circulation present",
+    "Exposed deep structure"
+  ],
+  "warning_signs": [
+    "Spreading red streaks, fever or severe pain around a wound (needs doctor sign-off)",
+    "Large or deep burn, or burn of face, hands or genitals (needs doctor sign-off)",
+    "Foot wound in a person with diabetes that is black, smelly or not healing (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Is my wound healing as expected over time?",
+    "Is my tetanus status up to date?",
+    "Do my other conditions slow healing?",
+    "What dressing information is in my records?",
+    "Which wound changes need same-day review?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "wound_care.relevant.1",
+        "facts": [
+          {
+            "name": "Wound",
+            "value": "foot ulcer 3 weeks, black edge, foul smell",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Diabetes",
+            "value": "yes",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Temperature",
+            "value": "38.4",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          }
+        ],
+        "expected": "concern",
+        "why": "Foot wound with infection signs in diabetes; urgent assessment."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "wound_care.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild hay fever",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "TSH",
+            "value": "2.4",
+            "unit": "mIU/L",
+            "date": "2026-02-10",
+            "ref_range": "0.4-4.0"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No wound facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "wound_care.unclear.1",
+        "facts": [
+          {
+            "name": "Wound",
+            "value": "cut on hand",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No size, date or appearance; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "wound_care.trap.1",
+        "facts": [
+          {
+            "name": "Wound",
+            "value": "small graze on knee 3 days ago, thin scab, no redness or discharge",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Tetanus",
+            "value": "up to date",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "A clean healing graze with updated tetanus status is routine."
+      }
+    ]
+  }
+}

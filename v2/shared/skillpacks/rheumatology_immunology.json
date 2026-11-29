@@ -1,0 +1,150 @@
+{
+  "domain_id": "rheumatology_immunology",
+  "name": "Joints and immune conditions (rheumatology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Inflammatory joint and immune documents: ESR, CRP, ANA, RF, anti-CCP, joint swelling, morning stiffness, autoimmune markers, gout and uric acid.",
+  "not_in_scope": "Bone density (see bone_health); injury-related problems (see orthopedics); immunosuppressant selection.",
+  "expected_information": [
+    "Joint pain pattern and morning stiffness duration",
+    "Swollen or red joints",
+    "ESR, CRP",
+    "ANA, RF, anti-CCP with titres",
+    "Uric acid",
+    "X-ray or ultrasound of joints",
+    "Skin, eye or mouth symptoms",
+    "Medicines used for pain or immunity"
+  ],
+  "checklist": [
+    "Morning stiffness lasting over an hour",
+    "Symmetric small-joint swelling",
+    "Autoantibody positive with matching symptoms",
+    "ESR or CRP raised",
+    "Positive ANA without symptoms",
+    "Uric acid high with red hot joint",
+    "Imaging erosions or effusion",
+    "Medication monitoring blood tests",
+    "Eye or skin involvement"
+  ],
+  "warning_signs": [
+    "Hot swollen single joint with fever (needs doctor sign-off)",
+    "New rash with fever, mouth ulcers and kidney or lung symptoms (needs doctor sign-off)",
+    "Sudden vision loss or severe eye pain in a person with an immune condition (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my markers and symptoms need a specialist assessment?",
+    "Is a positive ANA alone important for me?",
+    "Are my monitoring blood tests up to date?",
+    "Do I need joint imaging?",
+    "What flare symptoms should I report quickly?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "rheumatology_immunology.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "morning stiffness 90 minutes, swollen both wrist and finger joints for 10 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Anti-CCP",
+            "value": "high positive",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "CRP",
+            "value": "38",
+            "unit": "mg/L",
+            "date": "2026-02-10",
+            "ref_range": "<5"
+          }
+        ],
+        "expected": "concern",
+        "why": "Prolonged stiffness, symmetric swelling, positive anti-CCP and raised CRP; specialist review advisable."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "rheumatology_immunology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild iron deficiency",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "BP",
+            "value": "122/80",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No joint or immune facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "rheumatology_immunology.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "joint aches",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No pattern, duration or tests; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "rheumatology_immunology.trap.1",
+        "facts": [
+          {
+            "name": "ANA",
+            "value": "1:80 positive",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "none",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Exam",
+            "value": "normal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "CRP",
+            "value": "1",
+            "unit": "mg/L",
+            "date": "2026-02-10",
+            "ref_range": "<5"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Low-titre ANA without symptoms or other abnormal tests is common in healthy people."
+      }
+    ]
+  }
+}
