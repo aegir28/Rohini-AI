@@ -1,0 +1,121 @@
+{
+  "domain_id": "neurology",
+  "name": "Neurology (brain and nerves)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Brain, spinal and nerve documents: headaches, seizures, numbness, weakness, dizziness, memory change, MRI or CT brain reports, nerve conduction results.",
+  "not_in_scope": "Mental health conditions (see psychiatry); stroke prevention medicines choice; pain management (see pain).",
+  "expected_information": [
+    "Symptom description, onset, duration and pattern",
+    "Neurological exam notes",
+    "Brain or spine imaging reports",
+    "Seizure history and event descriptions",
+    "EEG or nerve study results",
+    "Medicines affecting the nervous system",
+    "Head injury or fall history"
+  ],
+  "checklist": [
+    "Sudden versus gradual onset",
+    "One-sided weakness or numbness",
+    "Speech or vision change",
+    "Seizure with or without trigger",
+    "Imaging finding with follow-up advice",
+    "Headache pattern change in a person over 50",
+    "Memory change timeline",
+    "Dizziness with hearing change or neurological signs",
+    "Medicines that lower seizure threshold"
+  ],
+  "warning_signs": [
+    "Sudden weakness, face droop, speech trouble or vision loss (needs doctor sign-off)",
+    "First seizure, or a seizure lasting more than 5 minutes (needs doctor sign-off)",
+    "Sudden severe headache or headache with fever and stiff neck (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my scan explain my symptoms or need follow-up?",
+    "Is the pattern of my headaches something to review?",
+    "Do my symptoms need a nerve test or other study?",
+    "What should happen if I have another episode?",
+    "Which signs mean I should go to emergency care at once?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "neurology.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sudden right arm weakness and slurred speech, started 1 hour ago",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Sudden one-sided weakness with speech change is an emergency warning sign."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "neurology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild iron-deficiency pattern on blood count",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Finding",
+            "value": "nail fungus",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No nervous system facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "neurology.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "dizzy sometimes",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No timing, triggers or tests; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "neurology.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "brief tingling in left foot after sitting cross-legged, resolves in minutes",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Exam",
+            "value": "normal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Positional tingling that resolves quickly with a normal exam is a common benign pattern."
+      }
+    ]
+  }
+}

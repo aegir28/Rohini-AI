@@ -1,0 +1,135 @@
+{
+  "domain_id": "hematology",
+  "name": "Blood disorders (hematology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Blood counts and clotting: hemoglobin, white cells, platelets, smear, bleeding or clotting history, bone marrow test mentions.",
+  "not_in_scope": "Iron-deficiency detail (see anaemia); blood thinners (see anticoagulation_bleeding); blood cancers by name (see oncology).",
+  "expected_information": [
+    "Complete blood count with differential and dates",
+    "Peripheral smear if done",
+    "Clotting tests",
+    "Iron, B12, folate",
+    "Symptoms: bruising, infections, fatigue",
+    "Medicines affecting counts",
+    "Family history of blood disorders"
+  ],
+  "checklist": [
+    "White cell count very high or low",
+    "Platelets outside range",
+    "Several cell lines abnormal together",
+    "Abnormal cells on smear",
+    "Trend over several dates",
+    "Unexplained bruising or bleeding noted",
+    "Recent infection or medicine that can alter counts",
+    "Lab flags for review or repeat",
+    "Previous clots recorded"
+  ],
+  "warning_signs": [
+    "Very low platelets with spontaneous bleeding or bruising (needs doctor sign-off)",
+    "High fever with very low white cells (needs doctor sign-off)",
+    "Several cell lines severely abnormal with weakness and bleeding (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Are my blood count changes persistent across dates?",
+    "Is a smear or repeat test needed?",
+    "Could a medicine or infection explain this?",
+    "Do I need a blood specialist opinion?",
+    "Which signs should make me seek urgent help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "hematology.relevant.1",
+        "facts": [
+          {
+            "name": "Platelets",
+            "value": "12",
+            "unit": "x10^3/uL",
+            "date": "2026-02-10",
+            "ref_range": "150-400"
+          },
+          {
+            "name": "Symptom",
+            "value": "spontaneous gum bleeding and bruises",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Very low platelets with spontaneous bleeding; urgent medical review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "hematology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild reflux symptoms",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "HbA1c",
+            "value": "5.5",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No blood facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "hematology.unclear.1",
+        "facts": [
+          {
+            "name": "WBC",
+            "value": "11.8",
+            "unit": "x10^3/uL",
+            "date": "2026-02-10",
+            "ref_range": "4-11"
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Mildly high white count, single value, no context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "hematology.trap.1",
+        "facts": [
+          {
+            "name": "WBC",
+            "value": "12.4",
+            "unit": "x10^3/uL",
+            "date": "2026-02-10",
+            "ref_range": "4-11"
+          },
+          {
+            "name": "Context",
+            "value": "drawn during a chest cold with sore throat",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "repeat 3 weeks later 7.1",
+            "value": "",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Mild white cell rise during infection that normalises is expected."
+      }
+    ]
+  }
+}

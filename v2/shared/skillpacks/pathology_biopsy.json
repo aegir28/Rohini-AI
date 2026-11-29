@@ -1,0 +1,142 @@
+{
+  "domain_id": "pathology_biopsy",
+  "name": "Pathology and biopsy reports",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Tissue and cell reports: biopsy, cytology, Pap smear, histology, margins, grade, special stains, pending or addended results.",
+  "not_in_scope": "Giving the diagnosis; treatment planning; reading images.",
+  "expected_information": [
+    "Specimen site and date",
+    "Final diagnosis line",
+    "Microscopic description",
+    "Margin, grade, stage fields if present",
+    "Addendum or pending tests",
+    "Clinical question and clinician",
+    "Whether the report is final"
+  ],
+  "checklist": [
+    "Report is final or preliminary",
+    "Wording like atypical, suspicious, dysplasia",
+    "Margin status stated",
+    "Special stains or tests pending",
+    "Specimen site matches clinical document",
+    "Comparison with earlier biopsy",
+    "Recommendation for further sampling",
+    "Sample adequacy statement",
+    "Date versus clinic follow-up"
+  ],
+  "warning_signs": [
+    "Report text stating malignant findings together with no follow-up arranged (needs doctor sign-off)",
+    "Report flagged for urgent communication (needs doctor sign-off)",
+    "Specimen mismatch or limited sample with symptoms ongoing (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "What does the report's final line mean for my next steps?",
+    "Are any tests still pending on this tissue?",
+    "Was the sample enough to give a firm answer?",
+    "Does this report match the site my doctor sampled?",
+    "Who will explain the result to me?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "pathology_biopsy.relevant.1",
+        "facts": [
+          {
+            "name": "Specimen",
+            "value": "skin lesion back",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Final diagnosis line",
+            "value": "atypical melanocytic proliferation, margins involved",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Recommendation",
+            "value": "re-excision",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Atypical finding with involved margin and recommended re-excision; worth timely doctor discussion."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "pathology_biopsy.irrelevant.1",
+        "facts": [
+          {
+            "name": "Medicine",
+            "value": "vitamin D3 supplement",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Finding",
+            "value": "low back strain",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No tissue report facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "pathology_biopsy.unclear.1",
+        "facts": [
+          {
+            "name": "Specimen",
+            "value": "stomach biopsy",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Report status",
+            "value": "pending",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No result yet; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "pathology_biopsy.trap.1",
+        "facts": [
+          {
+            "name": "Specimen",
+            "value": "skin tag",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Final diagnosis line",
+            "value": "benign fibroepithelial polyp, completely excised",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "A benign polyp, completely excised, is not a concern."
+      }
+    ]
+  }
+}
