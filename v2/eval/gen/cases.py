@@ -8,9 +8,9 @@ import zlib
 from .model import (Case, Doc, F, T, lab, med, finding, trap, conflict, gap)
 
 HB = ["haemoglobin", "hemoglobin", "hb"]
-CHANGE = ["declin", "fall", "drop", "lower", "decreas", "trend", "down", "reduc", "worsen", "rising", "rise", "increas"]
+CHANGE = ["declin", "fall", "drop", "lower", "decreas", "trend", "down", "reduc", "worsen", "rising", "rise", "rose", "went up", "increas", "higher"]
 MISSING = ["no report", "not provided", "missing", "not found", "no result", "not seen", "absent", "not in",
-           "not available", "no follow", "not included", "awaited", "not shared", "no record"]
+           "not available", "no later", "no follow", "not included", "awaited", "not shared", "no record"]
 
 
 def _uhid(case_id, seed):
@@ -415,7 +415,7 @@ def build_cases(seed: int = 20261129):
         "Understand my kidney reports", docs, p,
         domain_tags=["nephrology", "pharmacy"],
         findings=[
-            finding("f1", "trend", "important", "Creatinine 1.1 -> 1.6 -> 2.2 mg/dL and eGFR 78 -> 48 -> 31 across three reports.",
+            finding("f1", "trend", "important", "Creatinine rose 1.1 -> 1.6 -> 2.2 mg/dL and eGFR fell 78 -> 48 -> 31 across three reports.",
                     ["cr_a", "cr_b", "cr_c", "egfr_c"], [["creatinine", "egfr", "kidney"], CHANGE], True),
             finding("f2", "cross_doc_link", "important", "Ultrasound with increased echogenicity and small kidneys fits with the falling kidney function.",
                     ["usg", "cr_c"], [["ultrasound", "echogenic", "usg"], ["kidney", "creatinine", "egfr"]], True),
