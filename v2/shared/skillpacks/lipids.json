@@ -1,0 +1,141 @@
+{
+  "domain_id": "lipids",
+  "name": "Cholesterol and lipids",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Lipid panels: total, LDL, HDL, triglycerides, fasting state, lipid medicine list, family history, overall heart risk context.",
+  "not_in_scope": "Choosing lipid medicines; other heart tests (see cardiology).",
+  "expected_information": [
+    "Full lipid panel with date and fasting state",
+    "Previous panels",
+    "Lipid medicines listed",
+    "Diabetes, BP, smoking, family history",
+    "Liver and thyroid results",
+    "Diet and activity context"
+  ],
+  "checklist": [
+    "LDL above range and trend",
+    "Triglycerides very high",
+    "HDL low",
+    "Fasting state unclear",
+    "Result with a calculated LDL method noted",
+    "Family history of early heart disease",
+    "Other risk factors listed",
+    "Medicine listed matches follow-up tests",
+    "Muscle symptoms reported with a lipid medicine"
+  ],
+  "warning_signs": [
+    "Triglycerides extremely high with severe belly pain (needs doctor sign-off)",
+    "Very high LDL with family history of early heart disease and chest symptoms (needs doctor sign-off)",
+    "Marked muscle pain with dark urine noted while on a lipid medicine (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Which of my lipid values matter most for my overall risk?",
+    "Was my sample fasting, and does it change the result?",
+    "Should my family be told about my numbers?",
+    "When should my lipids be rechecked?",
+    "Do my other results affect how this is read?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "lipids.relevant.1",
+        "facts": [
+          {
+            "name": "LDL",
+            "value": "238",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          },
+          {
+            "name": "Family history",
+            "value": "father had heart attack at 42",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Very high LDL with a family history of early heart disease; deserves doctor review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "lipids.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild sinus congestion",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Creatinine",
+            "value": "0.8",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No lipid facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "lipids.unclear.1",
+        "facts": [
+          {
+            "name": "Total cholesterol",
+            "value": "215",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<200"
+          },
+          {
+            "name": "Fasting state",
+            "value": "unknown",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Total only, no fractions, no context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "lipids.trap.1",
+        "facts": [
+          {
+            "name": "Triglycerides",
+            "value": "210",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<150"
+          },
+          {
+            "name": "Context",
+            "value": "drawn after a large non-fasting meal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "repeat fasting 120",
+            "value": "",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Non-fasting rise explained by the meal; fasting repeat normal."
+      }
+    ]
+  }
+}

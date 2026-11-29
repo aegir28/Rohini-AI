@@ -1,0 +1,142 @@
+{
+  "domain_id": "gastroenterology",
+  "name": "Digestive system (gastroenterology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Stomach, gut and food-pipe documents: endoscopy and colonoscopy reports, stool tests, abdominal symptoms, bowel habit change, reflux, inflammatory bowel conditions.",
+  "not_in_scope": "Liver (see hepatology); nutrition detail (see nutrition_metabolic).",
+  "expected_information": [
+    "Symptoms with duration: pain, vomiting, bowel change, weight loss",
+    "Endoscopy or colonoscopy reports",
+    "Stool tests",
+    "Blood count and iron",
+    "Medicines like anti-inflammatory tablets",
+    "Family history of bowel disease",
+    "Age and screening history"
+  ],
+  "checklist": [
+    "Weight loss or blood in stool noted",
+    "Iron deficiency or low hemoglobin with digestive symptoms",
+    "Biopsy result pending or missing",
+    "Endoscopy finding with recommended follow-up",
+    "Persistent change in bowel habit",
+    "Trouble swallowing",
+    "Pain pattern and timing",
+    "Stool test results and infection context",
+    "Screening colonoscopy due date"
+  ],
+  "warning_signs": [
+    "Vomiting blood or black tarry stool (needs doctor sign-off)",
+    "Severe constant belly pain with rigid abdomen or fever (needs doctor sign-off)",
+    "Unable to swallow liquids or persistent vomiting with dehydration (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my symptoms and results need further bowel or stomach tests?",
+    "Is my anaemia likely related to the digestive tract?",
+    "Was a biopsy taken and where is the result?",
+    "When is my next screening due?",
+    "What food or medicine triggers should I raise with my doctor?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "gastroenterology.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "black tarry stools for 3 days",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Hemoglobin",
+            "value": "7.9",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "12-16"
+          },
+          {
+            "name": "Medicine",
+            "value": "ibuprofen daily",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Black stools with low hemoglobin and anti-inflammatory use; urgent medical assessment."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "gastroenterology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "knee osteoarthritis grade 2",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "BP",
+            "value": "118/76",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No digestive facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "gastroenterology.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "occasional bloating",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Common, non-specific, no duration or context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "gastroenterology.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "loose stools for 2 days after street food, now settling",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Vitals",
+            "value": "normal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Weight",
+            "value": "stable",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Brief self-limited loose stools with normal vitals are commonly benign."
+      }
+    ]
+  }
+}

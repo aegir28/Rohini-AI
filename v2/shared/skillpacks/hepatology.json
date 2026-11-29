@@ -1,0 +1,149 @@
+{
+  "domain_id": "hepatology",
+  "name": "Liver (hepatology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Liver tests (ALT, AST, ALP, bilirubin, albumin, INR), hepatitis markers, liver ultrasound or scan reports, fatty liver, alcohol and medicine context.",
+  "not_in_scope": "Digestive tract detail (see gastroenterology); recommending alcohol or medicine changes.",
+  "expected_information": [
+    "ALT, AST, ALP, GGT, bilirubin with dates",
+    "Albumin and INR",
+    "Hepatitis B and C markers",
+    "Ultrasound or elastography report",
+    "Alcohol use as reported",
+    "Medicines and supplements",
+    "Weight, diabetes and lipid context"
+  ],
+  "checklist": [
+    "ALT/AST multiples above range",
+    "Bilirubin raised with yellow eyes noted",
+    "Albumin low or INR high",
+    "Hepatitis marker positive or not done",
+    "Ultrasound describes fatty liver, nodules or scarring",
+    "Trend of liver values",
+    "Medicines or herbal products that can affect the liver",
+    "Alcohol use recorded",
+    "Vaccination status for hepatitis B"
+  ],
+  "warning_signs": [
+    "Yellow skin or eyes with dark urine and confusion or drowsiness (needs doctor sign-off)",
+    "Vomiting blood or swollen belly with fever (needs doctor sign-off)",
+    "Liver values extremely high on the report (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Are my liver values rising or settling?",
+    "Could a medicine or supplement of mine be involved?",
+    "Should I be tested for hepatitis?",
+    "What does the ultrasound mean for follow-up?",
+    "Which signs mean I need help quickly?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "hepatology.relevant.1",
+        "facts": [
+          {
+            "name": "ALT",
+            "value": "640",
+            "unit": "U/L",
+            "date": "2026-02-10",
+            "ref_range": "7-40"
+          },
+          {
+            "name": "Bilirubin",
+            "value": "4.8",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.2-1.2"
+          },
+          {
+            "name": "Symptom",
+            "value": "yellow eyes",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Markedly high liver enzymes and bilirubin with jaundice; needs prompt review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "hepatology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "eczema",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "TSH",
+            "value": "2.1",
+            "unit": "mIU/L",
+            "date": "2026-02-10",
+            "ref_range": "0.4-4.0"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No liver facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "hepatology.unclear.1",
+        "facts": [
+          {
+            "name": "ALT",
+            "value": "52",
+            "unit": "U/L",
+            "date": "2026-02-10",
+            "ref_range": "7-40"
+          },
+          {
+            "name": "Context",
+            "value": "none",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Mildly raised single value with no dates, alcohol or medicine context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "hepatology.trap.1",
+        "facts": [
+          {
+            "name": "ALT",
+            "value": "58",
+            "unit": "U/L",
+            "date": "2026-02-10",
+            "ref_range": "7-40"
+          },
+          {
+            "name": "Context",
+            "value": "measured the day after intense gym session",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "repeat one week later 34",
+            "value": "",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Exercise can transiently raise enzymes; normal repeat supports a benign explanation."
+      }
+    ]
+  }
+}

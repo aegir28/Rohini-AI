@@ -1,0 +1,135 @@
+{
+  "domain_id": "tuberculosis",
+  "name": "Tuberculosis and chronic cough",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Documents mentioning TB testing: sputum tests, chest imaging patterns, skin or blood TB tests, TB contacts, chronic cough with weight loss and night sweats.",
+  "not_in_scope": "Prescribing TB regimens; judging adherence; other lung disease (see pulmonology).",
+  "expected_information": [
+    "Cough duration and sputum",
+    "Fever, night sweats, weight loss",
+    "Sputum or molecular test results",
+    "Chest imaging report",
+    "TB skin or blood test results",
+    "Contact with a known case",
+    "HIV and diabetes status"
+  ],
+  "checklist": [
+    "Cough over two weeks with weight loss",
+    "Sputum test not done despite symptoms",
+    "Imaging with cavity or upper-lobe change",
+    "Positive TB test without clinical correlation noted",
+    "Contact history",
+    "HIV or diabetes status unknown",
+    "Treatment start date and follow-up if on therapy",
+    "Drug resistance result if present",
+    "Household screening not mentioned"
+  ],
+  "warning_signs": [
+    "Coughing blood with weight loss and night sweats (needs doctor sign-off)",
+    "Severe breathlessness with fever (needs doctor sign-off)",
+    "Persistent headache with vomiting and neck stiffness in someone with a TB history (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Do my symptoms and scan need a sputum test?",
+    "Does my positive test mean current illness or past exposure?",
+    "Should my household be checked?",
+    "Which of my other conditions affect this?",
+    "What should I watch for while the test result is awaited?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "tuberculosis.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "cough for 6 weeks with night sweats",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Weight",
+            "value": "down 6 kg in 2 months",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Finding",
+            "value": "chest X-ray upper lobe cavity",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Persistent cough, weight loss, night sweats and cavity on imaging; testing and doctor review needed."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "tuberculosis.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "dental cavity lower molar",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "92",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No TB facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "tuberculosis.unclear.1",
+        "facts": [
+          {
+            "name": "Test",
+            "value": "TB skin test positive",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No context on symptoms, exposure or vaccination; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "tuberculosis.trap.1",
+        "facts": [
+          {
+            "name": "Test",
+            "value": "TB skin test 11 mm positive",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Context",
+            "value": "BCG vaccinated in childhood, no symptoms, normal chest X-ray, blood-based TB test negative",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Skin test can be positive after BCG; negative blood test and normal X-ray with no symptoms point to a benign explanation."
+      }
+    ]
+  }
+}

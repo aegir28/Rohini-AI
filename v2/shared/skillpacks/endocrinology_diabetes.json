@@ -1,0 +1,149 @@
+{
+  "domain_id": "endocrinology_diabetes",
+  "name": "Endocrinology and diabetes",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Blood sugar documents: glucose, HbA1c, home logs, diabetes medicine list, complication screening (eye, kidney, foot), low-sugar episodes.",
+  "not_in_scope": "Thyroid (see thyroid); adjusting insulin or tablets; diagnosing the type of diabetes.",
+  "expected_information": [
+    "HbA1c with dates",
+    "Fasting and after-meal glucose",
+    "Home glucose log",
+    "Diabetes medicines listed",
+    "Kidney function and urine albumin",
+    "Eye and foot screening dates",
+    "Episodes of very low or very high sugar"
+  ],
+  "checklist": [
+    "HbA1c above range and its trend",
+    "Fasting glucose above range on repeated dates",
+    "Single glucose with unknown fasting state",
+    "Low glucose episodes recorded",
+    "Urine albumin or kidney result abnormal",
+    "Eye screening not documented in the last year",
+    "Foot check not documented",
+    "Medicine list matches the logs",
+    "Weight and BP context available"
+  ],
+  "warning_signs": [
+    "Very high glucose with vomiting, drowsiness or fast breathing (needs doctor sign-off)",
+    "Low glucose with confusion or fainting (needs doctor sign-off)",
+    "Foot wound that is red, swollen or not healing in someone with diabetes (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Is my HbA1c trend moving the way my doctor expects?",
+    "Which diabetes screening tests am I due for?",
+    "Do my kidney or eye results need follow-up?",
+    "How should I record my sugar readings for the visit?",
+    "What low or high sugar signs should make me seek urgent help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "endocrinology_diabetes.relevant.1",
+        "facts": [
+          {
+            "name": "HbA1c",
+            "value": "10.8",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          },
+          {
+            "name": "Glucose fasting",
+            "value": "268",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "70-99"
+          },
+          {
+            "name": "Symptom",
+            "value": "increased thirst and weight loss",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Markedly high sugar markers with symptoms; needs doctor review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "endocrinology_diabetes.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "wheeze after cold exposure",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Hemoglobin",
+            "value": "13.8",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "12-16"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No sugar facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "endocrinology_diabetes.unclear.1",
+        "facts": [
+          {
+            "name": "Glucose",
+            "value": "158",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "70-99"
+          },
+          {
+            "name": "Fasting state",
+            "value": "not stated",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Single random value without fasting status; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "endocrinology_diabetes.trap.1",
+        "facts": [
+          {
+            "name": "Glucose",
+            "value": "165",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "70-139"
+          },
+          {
+            "name": "Context",
+            "value": "drawn 1 hour after a meal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "fasting 92 mg/dL same week",
+            "value": "",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "After-meal rise with a normal fasting value is expected."
+      }
+    ]
+  }
+}
