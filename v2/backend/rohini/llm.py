@@ -31,10 +31,15 @@ class ReadPageOut(Out):
     unclear: bool = False
 
 
-class SecondReadOut(Out):
+class SecondItemOut(Out):
+    key: str = ""
     found: bool = False
     value: str | None = None
     exact_text: str | None = None
+
+
+class SecondReadOut(Out):
+    items: list[SecondItemOut] = Field(default_factory=list)
 
 
 class QuestionChoiceOut(Out):
