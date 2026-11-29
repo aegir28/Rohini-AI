@@ -15,9 +15,17 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   Java present; no Docker, no Postgres server (psql client only).
 - Wrote docs 06 (pass/fail rule), 07 (lawyer brief), 08 (agent charter).
 
+- Tooling verified: local PostgreSQL 16 server binaries in /usr/lib/postgresql/16/bin (initdb/pg_ctl; must run as
+  user `postgres`, e.g. `su postgres -c ...`) so RLS tests are possible without Docker. Maven Central, Google Maven and
+  Gradle plugin portal reachable, so a debug APK build is feasible (SDK /opt/android-sdk, platform 35, build-tools 35).
+- Wave 1 started (3 agents, own worktrees, Sonnet for cost): backend phase 1 (core pipeline + CLI + mock gateway + budget
+  guard), evaluator (10 dev cases, scorers, decision tool, runner, dashboard, pack-test runner), packs worker (51 packs).
+  Plan: wave 2 = backend phase 2 (FastAPI, auth, storage, RLS, upload safety, deletion), ux, frontend, ui; then
+  safety/security review (Opus), paid run gate, release report.
+
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in
-`v2/eval/budget/ledger.json`.)
+`v2/backend/budget/ledger.json`.)
 
 ## Needs the owner (collect here; do other work meanwhile)
 - Before first paid run: approve rule (doc 06), estimate, cap mechanism. Paid calls need host `api.openai.com` allowed
