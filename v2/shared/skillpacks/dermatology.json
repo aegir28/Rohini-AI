@@ -1,0 +1,128 @@
+{
+  "domain_id": "dermatology",
+  "name": "Skin (dermatology)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Skin documents: rashes, moles, eczema, psoriasis, acne, fungal infections, skin biopsy mentions, photos described in text, medicine reactions on skin.",
+  "not_in_scope": "Skin cancer diagnosis; choosing creams or tablets; tissue reports detail (see pathology_biopsy).",
+  "expected_information": [
+    "Description: size, colour, border, itch, pain",
+    "Duration and change over time",
+    "Distribution on the body",
+    "New medicines before onset",
+    "Allergy history",
+    "Biopsy report if done",
+    "Fever or other symptoms"
+  ],
+  "checklist": [
+    "Mole changing in size, colour or border",
+    "Sore that does not heal",
+    "Rash after a new medicine",
+    "Rash with fever or mouth sores",
+    "Spread pattern",
+    "Itch severity affecting sleep",
+    "Skin infection signs",
+    "Prior skin cancer history",
+    "Sun exposure history"
+  ],
+  "warning_signs": [
+    "Rash with blisters, skin peeling or mouth sores after a new medicine (needs doctor sign-off)",
+    "Rapidly spreading red painful skin with fever (needs doctor sign-off)",
+    "Mole that is changing quickly, bleeding or ulcerated (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does this mole or spot need to be examined?",
+    "Could a recent medicine be linked to my rash?",
+    "Is a biopsy suggested, and where is the result?",
+    "What triggers should I note?",
+    "What skin changes should be seen quickly?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "dermatology.relevant.1",
+        "facts": [
+          {
+            "name": "Medicine",
+            "value": "new antibiotic started 6 days ago",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "widespread rash with blisters and mouth sores",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Temperature",
+            "value": "38.7",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          }
+        ],
+        "expected": "concern",
+        "why": "Blistering rash with mouth sores after a new medicine; urgent medical review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "dermatology.irrelevant.1",
+        "facts": [
+          {
+            "name": "HbA1c",
+            "value": "5.5",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          },
+          {
+            "name": "Finding",
+            "value": "mild knee pain",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No skin facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "dermatology.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "itchy skin",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No site, duration or description; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "dermatology.trap.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "small dark mole on back, unchanged since childhood, symmetrical, even colour",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "A long-standing, unchanged and regular mole is commonly benign."
+      }
+    ]
+  }
+}

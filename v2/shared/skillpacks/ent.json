@@ -1,0 +1,136 @@
+{
+  "domain_id": "ent",
+  "name": "Ear, nose and throat (ENT)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "ENT documents: hearing tests, ear infections, sinus problems, tonsils, voice change, throat symptoms, vertigo, nasal obstruction, ENT imaging.",
+  "not_in_scope": "Dizziness from brain causes (see neurology); allergy testing detail (see allergy).",
+  "expected_information": [
+    "Symptoms with duration",
+    "Hearing test (audiogram) results",
+    "Ear exam notes",
+    "Sinus or neck imaging",
+    "Voice change duration",
+    "Smoking and alcohol history",
+    "Allergy history",
+    "Swallowing symptoms"
+  ],
+  "checklist": [
+    "Sudden hearing loss on one side",
+    "Hoarseness lasting over several weeks",
+    "Neck lump",
+    "Persistent one-sided nasal block or bleeding",
+    "Ear discharge",
+    "Swallowing trouble",
+    "Vertigo pattern and triggers",
+    "Audiogram asymmetry",
+    "Recurrent infections"
+  ],
+  "warning_signs": [
+    "Sudden one-sided hearing loss (needs doctor sign-off)",
+    "Breathing noise with trouble breathing or drooling (needs doctor sign-off)",
+    "Neck lump with hoarseness or swallowing trouble that persists (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my hearing test need follow-up or a repeat?",
+    "Is my voice change long enough to need examination?",
+    "Should a persistent nasal block be investigated?",
+    "Do I need imaging of my sinuses or neck?",
+    "Which symptoms need prompt attention?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "ent.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "hoarse voice for 9 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Smoking",
+            "value": "20 years",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "painless neck lump",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Long hoarseness with neck lump in a long-term smoker; timely specialist review advisable."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "ent.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild iron deficiency",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "BP",
+            "value": "118/74",
+            "unit": "mmHg",
+            "date": "2026-02-10",
+            "ref_range": "<140/90"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No ENT facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "ent.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "ear blocked",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No side, duration or exam; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "ent.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sore throat 3 days with cold, improving",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Temperature",
+            "value": "37.1",
+            "unit": "C",
+            "date": "2026-02-10",
+            "ref_range": "<37.5"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Short viral-type sore throat improving without fever is commonly benign."
+      }
+    ]
+  }
+}

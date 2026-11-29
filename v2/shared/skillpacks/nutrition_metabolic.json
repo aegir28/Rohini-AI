@@ -1,0 +1,143 @@
+{
+  "domain_id": "nutrition_metabolic",
+  "name": "Nutrition and metabolic health",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Weight, diet pattern, BMI, vitamin and mineral levels, metabolic syndrome features, unintended weight change, feeding concerns, supplements.",
+  "not_in_scope": "Prescribing diets or weight-loss medicines; eating disorder diagnosis; diabetes detail (see endocrinology_diabetes).",
+  "expected_information": [
+    "Height, weight, BMI and trend",
+    "Diet pattern and any restrictions",
+    "Vitamin D, B12, iron results",
+    "Waist, BP, glucose and lipids",
+    "Unintended weight change",
+    "Appetite and digestion",
+    "Supplements used",
+    "Activity level"
+  ],
+  "checklist": [
+    "Weight change over months",
+    "BMI band and context",
+    "Vitamin or mineral low or high",
+    "Several metabolic risk features together",
+    "Supplement doses very high",
+    "Restrictive diet reported",
+    "Appetite change with other symptoms",
+    "Pregnancy or growth context",
+    "Fluid or swelling status"
+  ],
+  "warning_signs": [
+    "Unintended large weight loss with weakness or persistent symptoms (needs doctor sign-off)",
+    "Not eating or drinking for days (needs doctor sign-off)",
+    "Signs of severe nutrient depletion such as swelling, confusion or fainting (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my weight trend need to be looked at?",
+    "Are my vitamin levels in a suitable range?",
+    "Are any supplements I take at risk of excess?",
+    "Do my diet changes need a dietitian?",
+    "Which results link my weight to my wider health?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "nutrition_metabolic.relevant.1",
+        "facts": [
+          {
+            "name": "Weight",
+            "value": "down 12 kg in 3 months, not trying",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Appetite",
+            "value": "poor",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "persistent tiredness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Large unintended weight loss with symptoms; doctor review advisable."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "nutrition_metabolic.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "ear wax",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Finding",
+            "value": "mild eczema",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No nutrition facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "nutrition_metabolic.unclear.1",
+        "facts": [
+          {
+            "name": "Weight",
+            "value": "68",
+            "unit": "kg",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Height",
+            "value": "unknown",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No height or trend; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "nutrition_metabolic.trap.1",
+        "facts": [
+          {
+            "name": "Weight",
+            "value": "drop of 2 kg over 6 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Context",
+            "value": "started a structured exercise plan and reduced sugary drinks, feels well",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Modest intended weight change with matching lifestyle and feeling well is expected."
+      }
+    ]
+  }
+}
