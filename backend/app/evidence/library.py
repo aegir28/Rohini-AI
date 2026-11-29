@@ -59,12 +59,6 @@ def load_library(path: Path = LIBRARY_PATH, *, packs: bool = False) -> Library:
 
         lib.sources.extend(LibrarySource.model_validate(s) for s in knowledge.library_sources())
         lib.library_version = f"{lib.library_version}+packs"
-        from app.evidence import markdown_kb
-
-        kb_sources = markdown_kb.library_sources()
-        if kb_sources:  # the medical knowledge base (knowledge/medical): draft, cited like any reference
-            lib.sources.extend(LibrarySource.model_validate(s) for s in kb_sources)
-            lib.library_version = f"{lib.library_version}+kb{markdown_kb.kb_version()}"
     ids = [s.id for s in lib.sources]
     if len(set(ids)) != len(ids):
         raise ValueError("evidence_library: duplicate source id")

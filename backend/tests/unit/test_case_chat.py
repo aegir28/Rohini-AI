@@ -12,7 +12,7 @@ from app.casemodel.report import build_report
 from app.chat import safety, text
 from app.chat.context import CaseContext, build_context
 from app.chat.contracts import CaseChatModelOutput
-from app.chat.retrieval import KbRetriever, Passage
+from app.chat.retrieval import NoRetriever, Passage
 from app.chat.service import ChatService, shorten
 from app.orchestration import prompt_registry as pr
 from app.orchestration.promptstore import load
@@ -264,12 +264,8 @@ def test_prescription_marks_never_enter_the_context() -> None:
 
 
 # ── background passages ────────────────────────────────────────────────────────────────────────────
-def test_background_passages_come_with_a_citable_draft_source() -> None:
-    found = KbRetriever().retrieve("what is dengue fever", [])
-    assert found and all(p.source_id.startswith("kb.") and p.title.endswith("(draft)") for p in found)
-    assert len({p.source_id for p in found}) >= 1 and len(found) <= 3
-    assert KbRetriever().retrieve("zzzzqq xxyyzz", []) == []
-    assert KbRetriever().retrieve("", []) == []
+def test_no_background_passages_without_a_knowledge_base() -> None:
+    assert NoRetriever().retrieve("what is dengue fever", []) == []
 
 
 # ── the reply check in the service ────────────────────────────────────────────────────────────────

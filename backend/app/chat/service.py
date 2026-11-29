@@ -33,7 +33,7 @@ from app.casemodel import voice
 from app.chat import context as case_context
 from app.chat import safety
 from app.chat.contracts import CaseChatModelOutput
-from app.chat.retrieval import KbRetriever, NoRetriever, Retriever
+from app.chat.retrieval import NoRetriever, Retriever
 from app.chat.text import (
     CANNOT_SAY_SAFELY,
     DECLINED,
@@ -115,7 +115,7 @@ class ChatService:
         self._gw = gateway
         self._limit = limit
         self._timeout_s = timeout_s
-        self._retriever: Retriever = retriever if retriever is not None else KbRetriever()
+        self._retriever: Retriever = retriever if retriever is not None else NoRetriever()
 
     @property
     def limit(self) -> int:

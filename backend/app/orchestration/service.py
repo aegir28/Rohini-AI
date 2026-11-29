@@ -64,7 +64,6 @@ from app.docintel.contracts import (
 )
 from app.docintel.extract import ExtractionError, PypdfTextExtractor
 from app.docintel.normalize import NormalizedFact
-from app.evidence import kb_scopes
 from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
 from app.evidence.embedding import Embedder
 from app.orchestration import (
@@ -235,7 +234,6 @@ PARTIAL_READ = (
 ReadOutcome = tuple[str, float | None] | Literal["stored"]
 MAX_RETRIEVAL_QUERIES, MAX_REFERENCE_PASSAGES = 24, 8
 RETRIEVAL_PARALLEL = 8  # searches in flight at once during evidence retrieval
-SPECIALIST_KB_PASSAGES = 3  # knowledge-base passages added to ONE specialist's prompt (kept small)
 TEXT_ARTIFACT, FACTS_ARTIFACT = "document_text", "facts"
 _FINISHED = frozenset({"done", "warning", "skipped"})
 
@@ -1823,8 +1821,6 @@ class OrchestrationService:
         retrieved = references
         have = {r.id for r in references}
         references = [*references, *(r for r in knowledge.sources_for(agent_id) if r.id not in have)]
-        own_kb = [r for r in await self._specialist_references(run, agent_id) if r.id not in have]
-        references += own_kb
         # Prompt-cache layout: everything that is the SAME for all 51 specialists of this case comes first (shared rules in
         # `system`, the case, its profile, the evidence), everything specific to this specialist comes LAST. The provider
         # then re-reads the long shared prefix from its cache instead of from scratch for every specialist.
@@ -1859,15 +1855,6 @@ class OrchestrationService:
             PromptSegment("<<STRUCTURED REASONING AND YOUR KNOWLEDGE PACK>>", "template"),
             PromptSegment(knowledge.prompt_block(agent_id), "template"),
         ]
-        if own_kb:
-            segments += [
-                PromptSegment(
-                    "<<MEDICAL KNOWLEDGE BASE PASSAGES FOR YOUR SPECIALTY: draft general background, never about this "
-                    "person. To use one, list its id in `source_ids` of a finding of kind external_evidence>>",
-                    "template",
-                ),
-                PromptSegment("\n".join(_reference_line(r) for r in own_kb), "free_text"),
-            ]
         for label, body in render_segments(build_specialist_context(ctx, spec)):
             segments += [PromptSegment(f"<<{label}>>", "template"), PromptSegment(body, "free_text")]
         # The authoritative list of ids, built from the sets the validator checks (agents/validate.py).
@@ -2387,67 +2374,7 @@ class OrchestrationService:
             sources=[r.item.external_source for r in found if r.item.external_source is not None],
         )
         await self._save(run, "reference_evidence", art, "reference_evidence.v1")
-        extra = await self._retrieve_for_specialists(run, ctx, {s.id for s in art.sources})
-        return "ok", None, {"external_sources": len(art.sources), "specialist_passages": extra}, {}
-
-    async def _retrieve_for_specialists(self, run: RunRecord, ctx: CaseContext, have: set[str]) -> int:
-        """Each specialist also searches its own part of the medical knowledge base (registry/kb_scopes.yaml) with the
-        case's own wording. The few best passages are stored per specialist (`specialist_references`), so they can be
-        cited and verified like any reference; they are shown only to that specialist. Never raises: no result is fine."""
-        if self._refs is None:
-            return 0
-        query = " ".join(i.snippet.strip() for i in ctx.evidence_index[:6])[:600]
-        if not query:
-            return 0
-        gate = asyncio.Semaphore(8)
-        total = 0
-
-        async def one(agent_id: str) -> int:
-            scopes = kb_scopes.scopes_for(agent_id)
-            if not scopes:
-                return 0
-            try:
-                async with gate:
-                    assert (
-                        self._refs is not None
-                    )  # references are only retrieved when a retriever is configured
-                    hits = await self._refs.retrieve(
-                        RetrievalQuery(
-                            text=query,
-                            k=SPECIALIST_KB_PASSAGES + 2,
-                            origin="external_reference",
-                            scopes=scopes,
-                        )
-                    )
-            except Exception as exc:  # background knowledge is optional; the review goes on without it
-                logger.warning("kb retrieval failed agent=%s error=%s", agent_id, type(exc).__name__)
-                return 0
-            picked = [
-                h.item.external_source for h in hits if h.item.external_source and h.item.id not in have
-            ]
-            picked = picked[:SPECIALIST_KB_PASSAGES]
-            if not picked:
-                return 0
-            art = ReferenceEvidenceArtifact(
-                schema_version="reference_evidence.v1",
-                library_version=self._library_version,
-                embedding_model=self._embedder.name if self._embedder else "unknown",
-                sources=picked,
-            )
-            await self._store.put_artifact(
-                run.id, "specialist_references", agent_id, "reference_evidence.v1", "ok", _dump(art)
-            )
-            return len(picked)
-
-        counts = await asyncio.gather(*(one(a) for a in self._reg.enabled_ids()))
-        total = sum(counts)
-        return total
-
-    async def _specialist_references(self, run: RunRecord, agent_id: str) -> list[ExternalSource]:
-        stored = await self._store.get_artifact(run.id, "specialist_references", agent_id)
-        if stored is None:
-            return []
-        return ReferenceEvidenceArtifact.model_validate(stored.payload).sources
+        return "ok", None, {"external_sources": len(art.sources)}, {}
 
     async def _reference_sources(self, run: RunRecord) -> list[ExternalSource]:
         """The reference passages retrieved for this run (before routing), or none."""
