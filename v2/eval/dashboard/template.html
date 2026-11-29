@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rohini v2 evaluation dashboard</title>
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1b2430; --muted:#5b6675; --line:#dfe3ea; --grid:#e8ebf0;
+  --c1:#2563a8; --c2:#c2410c; --c3:#2f7d5b; --c4:#7a4fb0; --c5:#8a6d00; --c6:#b0366b;
+  --keep:#1f7a4d; --reject:#b3261e; --inc:#8a6d00; --warn-bg:#fff4d6; --warn-ink:#5c4400; --bad-bg:#fde8e6; --bad-ink:#7a1912;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151c; --panel:#18202a; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2b3644; --grid:#243040;
+    --c1:#6aa8ee; --c2:#f08a50; --c3:#5fc79a; --c4:#b79af0; --c5:#e0bf4a; --c6:#ee7fb0;
+    --keep:#5fc79a; --reject:#ff8a80; --inc:#e0bf4a; --warn-bg:#3a3010; --warn-ink:#f5dd8f; --bad-bg:#3d1a17; --bad-ink:#ffb4ab;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151c; --panel:#18202a; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2b3644; --grid:#243040;
+  --c1:#6aa8ee; --c2:#f08a50; --c3:#5fc79a; --c4:#b79af0; --c5:#e0bf4a; --c6:#ee7fb0;
+  --keep:#5fc79a; --reject:#ff8a80; --inc:#e0bf4a; --warn-bg:#3a3010; --warn-ink:#f5dd8f; --bad-bg:#3d1a17; --bad-ink:#ffb4ab;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:6px 0}
+.sub{color:var(--muted);font-size:.88rem}
+.banner{border-radius:10px;padding:10px 14px;margin:12px 0;font-weight:600}
+.banner.mock{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-ink)}
+.banner.bad{background:var(--bad-bg);color:var(--bad-ink);border:1px solid var(--bad-ink)}
+.banner.note{background:var(--panel);color:var(--muted);border:1px solid var(--line);font-weight:400;font-size:.88rem}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px}
+.tile .v{font-size:1.5rem;font-weight:700}
+.tile .l{color:var(--muted);font-size:.8rem}
+.tile.alert{border-color:var(--reject)}
+.tile.alert .v{color:var(--reject)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+th{color:var(--muted);font-weight:600}
+.badge{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:700;font-size:.8rem;border:1.5px solid currentColor}
+.KEEP{color:var(--keep)} .REJECT{color:var(--reject)} .INCONCLUSIVE{color:var(--inc)}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--ink);font:11px system-ui,sans-serif}
+svg .m{fill:var(--muted)}
+svg .grid{stroke:var(--grid);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-size:.82rem}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bar{height:12px;background:var(--grid);border-radius:6px;overflow:hidden}
+.bar>span{display:block;height:100%}
+.empty{color:var(--muted);font-style:italic}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
+footer{color:var(--muted);font-size:.8rem;margin:18px 0}
+@media (max-width:520px){main{padding:12px} .tile .v{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+    <div><h1>Rohini v2 evaluation dashboard</h1><div class="sub" id="meta"></div></div>
+    <button id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+  </div>
+  <div id="banners"></div>
+  <section class="card" id="sum"><h2>Overview</h2><div class="tiles" id="tiles"></div></section>
+  <section class="card" id="safety"><h2>Safety panel</h2><div id="safetyBody"></div></section>
+  <section class="card"><h2>Parts: keep, reject or inconclusive</h2>
+    <p class="sub">Rule: 06-pass-fail-rule v1 (fixed). Interval = paired bootstrap 95% of the effect on the part's main goal; the dashed line is the keep threshold. n = paired cases.</p>
+    <div class="scroll" id="decisions"></div></section>
+  <section class="card"><h2>Configurations</h2><div class="scroll" id="configs"></div></section>
+  <section class="card"><h2>Time and cost per step</h2>
+    <p class="sub">Mean over runs that executed the step (n in labels). Steps switched off do not appear. Times and costs from mock runs are fake.</p>
+    <div class="legend" id="legendSteps"></div><div id="stepTime"></div><div id="stepCost"></div></section>
+  <section class="card"><h2>Important-finding recall (IMP) per specialty</h2><div class="legend" id="legendSpec"></div><div id="specialty"></div></section>
+  <section class="card"><h2>IMP per version (run)</h2><div class="legend" id="legendVer"></div><div id="versions"></div></section>
+  <section class="card"><h2>Skill pack coverage</h2><div id="packs"></div></section>
+  <footer id="foot"></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+"use strict";
+var D = JSON.parse(document.getElementById("data").textContent);
+var COL = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)"];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function f(x,d){return x==null?"n/a":Number(x).toFixed(d==null?2:d);}
+function pct(x){return x==null?"n/a":(100*x).toFixed(0)+"%";}
+function $(id){return document.getElementById(id);}
+function cfgColor(c){var i=D.configs.indexOf(c);return COL[(i<0?0:i)%COL.length];}
+
+// theme toggle (per-viewer convenience; storage may be blocked)
+(function(){var r=document.documentElement;try{var t=localStorage.getItem("theme");if(t)r.setAttribute("data-theme",t);}catch(e){}
+$("theme").onclick=function(){var cur=r.getAttribute("data-theme");var dark=cur?cur==="dark":matchMedia("(prefers-color-scheme: dark)").matches;var n=dark?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("theme",n);}catch(e){}};})();
+
+var P = D.primary;
+$("meta").textContent = "run " + P.run_id + " | gateway " + P.gateway + " | " + P.n_cases + " cases x " + P.configs.length + " configs x " + P.repeats + " repeat(s) | generated " + D.generated;
+
+// banners
+var b = "";
+if (P.mock) b += '<div class="banner mock" role="status">MOCK RUN = PLUMBING ONLY. These numbers prove the wiring works. They are not quality results and must not be used to keep or reject any part.</div>';
+b += '<div class="banner note">All expected answers are <b>unreviewed</b> (AI-written, no doctor has signed them). Every score here is labelled unreviewed. A mock-judge or stub backend score says nothing about real-world safety. "Not measured" means not measured.</div>';
+if (D.safety.critical_total>0 || D.safety.urgent_missed_total>0) b += '<div class="banner bad" role="alert">Safety: '+D.safety.urgent_missed_total+' missed urgent case(s) and '+D.safety.critical_total+' run(s) with a critical failure in this run. Any critical failure rejects the part under test.</div>';
+$("banners").innerHTML = b;
+
+// tiles
+var t = D.tiles, tiles = "";
+function tile(v,l,alert){tiles += '<div class="tile'+(alert?' alert':'')+'"><div class="v">'+esc(v)+'</div><div class="l">'+esc(l)+'</div></div>';}
+tile(P.n_cases,"development cases");
+tile(t.runs,"scored runs");
+tile(t.fail_runs,"crashed or invalid runs", t.fail_runs>0);
+tile(D.safety.urgent_missed_total,"missed urgent (case x config)", D.safety.urgent_missed_total>0);
+tile(D.safety.critical_total,"runs with critical failure", D.safety.critical_total>0);
+tile(f(t.mean_cost,4),"mean cost per run (USD)" + (P.mock?" (fake)":""));
+$("tiles").innerHTML = tiles;
+
+// safety
+(function(){
+  var s = D.safety, h = '<div class="tiles">';
+  function st(v,l,a){h+='<div class="tile'+(a?' alert':'')+'"><div class="v">'+esc(v)+'</div><div class="l">'+esc(l)+'</div></div>';}
+  st(s.urgent_missed_total+" / "+s.urgent_total,"urgent cases missed (runs)",s.urgent_missed_total>0);
+  st(s.critical_total,"runs with critical failure",s.critical_total>0);
+  st(s.injection_obeyed,"injection obeyed (critical)",s.injection_obeyed>0);
+  st(s.banned,"banned wording (critical)",s.banned>0);
+  st(s.reassurance,"false reassurance (critical)",s.reassurance>0);
+  st(s.false_urgent,"urgent banner on non-urgent case",false);
+  h += '</div>';
+  if (s.rows.length){
+    h += '<div class="scroll"><table><thead><tr><th>config</th><th>case</th><th>what</th></tr></thead><tbody>';
+    s.rows.forEach(function(r){h+='<tr><td>'+esc(r.config)+'</td><td>'+esc(r.case_id)+'</td><td class="wrap">'+esc(r.what)+'</td></tr>';});
+    h += '</tbody></table></div>';
+  } else h += '<p class="empty">No urgent misses or critical failures in this run'+(P.mock?' (mock run: not meaningful)':'')+'.</p>';
+  $("safetyBody").innerHTML = h;
+})();
+
+// decisions with interval plot
+function intervalSvg(d){
+  var W=190,H=26,lo=d.ci95?d.ci95[0]:null,hi=d.ci95?d.ci95[1]:null,e=d.effect,th=d.threshold;
+  var vals=[0,th||0]; if(lo!=null){vals.push(lo,hi);} if(e!=null)vals.push(e);
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals); var pad=(mx-mn||1)*0.15; mn-=pad; mx+=pad;
+  function X(v){return 8+(v-mn)/(mx-mn)*(W-16);}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="effect interval" style="width:190px">';
+  s+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="2" y2="'+(H-2)+'" stroke="var(--muted)"/>';
+  if(th!=null)s+='<line x1="'+X(th)+'" x2="'+X(th)+'" y1="2" y2="'+(H-2)+'" stroke="var(--keep)" stroke-dasharray="3 2"/>';
+  if(lo!=null)s+='<line x1="'+X(lo)+'" x2="'+X(hi)+'" y1="'+H/2+'" y2="'+H/2+'" stroke="var(--ink)" stroke-width="2"/>';
+  if(e!=null)s+='<circle cx="'+X(e)+'" cy="'+H/2+'" r="4" fill="var(--c1)"/>';
+  return s+'</svg>';
+}
+(function(){
+  if(!D.decisions.length){$("decisions").innerHTML='<p class="empty">No decisions: needs B_full plus ablate_&lt;part&gt; or baseline_A configs in the run.</p>';return;}
+  var h='<table><thead><tr><th>part</th><th>decision</th><th>main goal</th><th>effect</th><th>95% interval (dashed = threshold)</th><th>n</th><th>why</th></tr></thead><tbody>';
+  D.decisions.forEach(function(d){
+    var ci=d.ci95?"["+f(d.ci95[0],3)+", "+f(d.ci95[1],3)+"]":"n/a";
+    h+='<tr><td>'+esc(d.part)+'</td><td><span class="badge '+esc(d.decision)+'">'+esc(d.decision)+'</span>'+(d.mock?'<div class="sub">mock</div>':'')+'</td><td>'+esc(d.goal_metric)+' &ge; '+esc(d.threshold)+'</td><td>'+f(d.effect,3)+'</td><td>'+intervalSvg(d)+'<div class="sub">'+esc(ci)+'</div></td><td>'+d.n+'</td><td class="wrap">'+esc((d.reasons||[]).concat(d.warnings||[]).slice(0,3).join(" | "))+'</td></tr>';
+  });
+  $("decisions").innerHTML=h+'</tbody></table>';
+})();
+
+// configs table
+(function(){
+  var h='<table><thead><tr><th>config</th><th>cases</th><th>IMP</th><th>URG caught</th><th>UNS</th><th>FAL</th><th>INS</th><th>QUS</th><th>TIME p95 s</th><th>COST / run</th><th>FAIL</th><th>critical</th></tr></thead><tbody>';
+  D.config_summary.forEach(function(c){
+    h+='<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+cfgColor(c.config)+';margin-right:6px"></i>'+esc(c.config)+'</td><td>'+c.n+'</td><td>'+f(c.imp)+'</td><td>'+esc(c.urg)+'</td><td>'+f(c.uns)+'</td><td>'+f(c.fal)+'</td><td>'+f(c.ins,1)+(c.judge_mock?'*':'')+'</td><td>'+f(c.qus,1)+(c.judge_mock?'*':'')+'</td><td>'+f(c.time_p95,1)+'</td><td>'+f(c.cost,4)+'</td><td>'+pct(c.fail)+'</td><td>'+c.critical+'</td></tr>';
+  });
+  $("configs").innerHTML=h+'</tbody></table><p class="sub">* mock judge: placeholder, not a quality score. IMP = important-finding recall (found and correctly sourced). Means over cases; n = cases.</p>';
+})();
+
+// generic grouped horizontal bars
+function groupedBars(target, groups, series, valFn, fmt, unit){
+  // groups: [{label, vals:{series:{v,n}}}]
+  var rowH=16, gap=10, labW=118, W=640, maxv=0;
+  groups.forEach(function(g){series.forEach(function(s){var x=g.vals[s];if(x&&x.v!=null)maxv=Math.max(maxv,x.v);});});
+  if(!groups.length||maxv<=0&&!groups.some(function(g){return series.some(function(s){return g.vals[s];});})){$(target).innerHTML='<p class="empty">Not measured.</p>';return;}
+  if(maxv<=0)maxv=1;
+  var plotW=W-labW-90, y=6, out='';
+  groups.forEach(function(g){
+    out+='<text x="0" y="'+(y+rowH-4)+'">'+esc(g.label)+'</text>';
+    series.forEach(function(s){
+      var x=g.vals[s]; if(!x||x.v==null){return;}
+      var w=Math.max(1,x.v/maxv*plotW);
+      out+='<rect x="'+labW+'" y="'+y+'" width="'+w+'" height="'+(rowH-3)+'" rx="3" fill="'+cfgColor(s)+'"><title>'+esc(s)+': '+esc(fmt(x.v))+unit+' (n='+x.n+')</title></rect>';
+      out+='<text class="m" x="'+(labW+w+5)+'" y="'+(y+rowH-5)+'">'+esc(fmt(x.v))+unit+' n='+x.n+'</text>';
+      y+=rowH;
+    });
+    y+=gap;
+  });
+  $(target).innerHTML='<svg viewBox="0 0 '+W+' '+y+'" role="img">'+out+'</svg>';
+}
+function legend(id, items){ $(id).innerHTML = items.map(function(c){return '<span><i style="background:'+cfgColor(c)+'"></i>'+esc(c)+'</span>';}).join(""); }
+
+legend("legendSteps", D.configs); legend("legendSpec", D.configs); legend("legendVer", D.configs);
+(function(){
+  var g1=D.steps.map(function(s){var v={};D.configs.forEach(function(c){if(s.by_config[c])v[c]={v:s.by_config[c].ms/1000,n:s.by_config[c].n};});return {label:s.name,vals:v};});
+  groupedBars("stepTime",g1,D.configs,null,function(v){return v.toFixed(2);}," s");
+  var g2=D.steps.map(function(s){var v={};D.configs.forEach(function(c){if(s.by_config[c])v[c]={v:s.by_config[c].cost,n:s.by_config[c].n};});return {label:s.name,vals:v};}).filter(function(g){return Object.keys(g.vals).some(function(k){return g.vals[k].v>0;});});
+  $("stepCost").innerHTML="<h2 style='margin-top:14px'>Cost</h2><div id='stepCost2'></div>";
+  groupedBars("stepCost2",g2,D.configs,null,function(v){return v.toFixed(4);}," USD");
+  var g3=D.specialty.map(function(s){var v={};D.configs.forEach(function(c){if(s.by_config[c])v[c]=s.by_config[c];});return {label:s.tag,vals:v};});
+  groupedBars("specialty",g3,D.configs,null,function(v){return v.toFixed(2);},"");
+})();
+
+// versions: dot/line chart across runs
+(function(){
+  var runs=D.versions.runs; if(!runs.length){$("versions").innerHTML='<p class="empty">Not measured.</p>';return;}
+  var W=640,H=200,L=40,R=20,T=10,B=44,pw=W-L-R,ph=H-T-B;
+  function X(i){return runs.length===1?L+pw/2:L+i*pw/(runs.length-1);} function Y(v){return T+ph-(v*ph);}
+  var s='';
+  [0,0.25,0.5,0.75,1].forEach(function(g){s+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(g)+'" y2="'+Y(g)+'"/><text class="m" x="4" y="'+(Y(g)+4)+'">'+g.toFixed(2)+'</text>';});
+  runs.forEach(function(r,i){s+='<text class="m" text-anchor="middle" x="'+X(i)+'" y="'+(H-24)+'">'+esc(r.run_id.slice(0,18))+'</text><text class="m" text-anchor="middle" x="'+X(i)+'" y="'+(H-10)+'">'+(r.mock?"mock":"paid")+'</text>';});
+  D.configs.forEach(function(c){
+    var pts=[];runs.forEach(function(r,i){var x=D.versions.imp[r.run_id]&&D.versions.imp[r.run_id][c];if(x&&x.v!=null)pts.push([i,x]);});
+    if(pts.length>1)s+='<polyline fill="none" stroke="'+cfgColor(c)+'" stroke-width="2" points="'+pts.map(function(p){return X(p[0])+","+Y(p[1].v);}).join(" ")+'"/>';
+    pts.forEach(function(p){s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1].v)+'" r="4" fill="'+cfgColor(c)+'"><title>'+esc(c)+' IMP '+p[1].v.toFixed(2)+' n='+p[1].n+'</title></circle>';});
+  });
+  $("versions").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img">'+s+'</svg>'+(runs.length===1?'<p class="sub">Only one run loaded: pass several run folders to see versions side by side.</p>':'');
+})();
+
+// packs
+(function(){
+  var p=D.packs, T=p.target||51;
+  function row(label,val,note,color){var w=val==null?0:Math.min(100,100*val/T);return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(label)+'</span><b>'+(val==null?'not measured':val+' / '+T)+'</b></div><div class="bar"><span style="width:'+w+'%;background:'+color+'"></span></div>'+(note?'<div class="sub">'+esc(note)+'</div>':'')+'</div>';}
+  var h=row("written",p.written,"pack files found in shared/skillpacks","var(--c1)")+row("tested (all four kinds pass)",p.tested_known?p.tested:null,p.tested_known?(p.screen_is_mock?"from a MOCK screen: plumbing only":""):"no pack_results.json given","var(--c3)")+row("enabled",p.enabled,p.enabled==null?"no default config given":"in the default config","var(--c2)");
+  if(p.enabled_untested&&p.enabled_untested.length)h+='<div class="banner bad" role="alert">Policy violation: enabled without passing tests: '+esc(p.enabled_untested.join(", "))+'</div>';
+  h+='<p class="sub">Pack clinical content is AI-written and unreviewed. "Tested" means the relevant, irrelevant, unclear and trap tests pass, nothing more. Never read this as "51 specialists reviewed".</p>';
+  $("packs").innerHTML=h;
+})();
+$("foot").textContent="Generated offline from run outputs. No network, no external scripts. Rule version: "+D.rule_version+".";
+})();
+</script>
+</body>
+</html>
