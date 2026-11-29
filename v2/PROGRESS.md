@@ -1,0 +1,27 @@
+# v2 PROGRESS (read this first in a new session)
+
+Branch: `claude/amazing-johnson-pwrqun` (push only here). Product folder: `v2/`. Docs: `v2/docs/` (00-08).
+Owner instruction (2026-11-29): build M1-M5 complete, continue without stopping at milestones; US$15 hard cap on paid
+model runs (incl. judge and retries); mocks first; ask before first paid run; ask before merge/deploy/live/online/new
+accounts/paid services/deletion/copying old material. Old project: not read. Possibilities-to-users: OFF by default.
+
+## Status log (newest last)
+- M0 done and accepted (docs 00-04 committed).
+- Network hosts: the 13 research hosts I added earlier were already absent from the environment allowlist when I went
+  to remove them (nothing left to remove).
+- Found unexpected untracked files in `v2/` (`docs/05-api-contract.md`, `shared/fixed_texts.json`,
+  `android/local.properties`) not written by this session; no other agent was listed. Reviewed content: consistent
+  with v2; adopted as v1 contract (UNREVIEWED texts). Android SDK at /opt/android-sdk (platform 35), Gradle 8.14.3,
+  Java present; no Docker, no Postgres server (psql client only).
+- Wrote docs 06 (pass/fail rule), 07 (lawyer brief), 08 (agent charter).
+
+## Budget ledger
+Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in
+`v2/eval/budget/ledger.json`.)
+
+## Needs the owner (collect here; do other work meanwhile)
+- Before first paid run: approve rule (doc 06), estimate, cap mechanism. Paid calls need host `api.openai.com` allowed
+  and an API key saved as a network credential (never pasted in chat).
+
+## Next steps
+See the task list in the latest report section below.
