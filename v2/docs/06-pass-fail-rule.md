@@ -58,3 +58,12 @@ With 10 development cases most results will be INCONCLUSIVE. That is an honest r
   rule. It is never used to choose parts. Zero critical failures is required. Does not prove real-world safety.
 - All expected answers are "unreviewed" until a qualified doctor signs them. Scores on unreviewed answers are labelled so.
 - Mock-gateway runs prove the plumbing only. They are never counted as quality results.
+
+## Clarifications added 2026-11-29 (before any result existed; no result was seen)
+- n < 20: KEEP is still possible only if the paired bootstrap interval's lower bound is above 0 AND every limit is
+  measured and met. A limit that cannot be measured blocks KEEP. With 10 cases this will rarely happen; that is intended.
+- Whole design (all KEEP parts on, frozen) vs baseline A, confirmed once on the locked set: main goal IMP +10 points, same
+  limits and hard stops. If it fails, the shipped default stays baseline A plus always-on parts.
+- "Complete" shown after a required step failed is a critical failure.
+- Judge scores (INS, QUS, simple language) are "not measured" until a judge model is plugged into the gateway; parts whose
+  main goal is INS or QUS stay INCONCLUSIVE until then.
