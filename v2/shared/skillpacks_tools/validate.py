@@ -136,8 +136,8 @@ def validate_pack(pack, filename=None):
                         if not isinstance(f, dict) or set(f) != FACT_KEYS or not all(isinstance(f[k], str) for k in f):
                             errs.append(f"{tid}: fact must have string keys {sorted(FACT_KEYS)}")
                             break
-                        if not f["name"].strip():
-                            errs.append(f"{tid}: fact without name")
+                        if not f["name"].strip() or not f["value"].strip():
+                            errs.append(f"{tid}: fact without name or value")
     for where, text in _texts(pack):
         for rx, label in BANNED_RE:
             if rx.search(text):

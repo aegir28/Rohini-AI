@@ -1,0 +1,135 @@
+{
+  "domain_id": "sports_medicine",
+  "name": "Sports and exercise medicine",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Documents for active people: sprains, overuse injuries, return to play, exercise-related symptoms, athlete ECG and blood tests, heat illness, supplements.",
+  "not_in_scope": "Fracture surgery (see orthopedics); performance enhancing advice.",
+  "expected_information": [
+    "Sport, training load and recent change",
+    "Injury mechanism and timeline",
+    "Exam and imaging",
+    "Exercise-triggered symptoms (chest, fainting)",
+    "Hydration and heat exposure",
+    "Supplements and medicines",
+    "Return-to-play plan"
+  ],
+  "checklist": [
+    "Pain with training load increase",
+    "Collapse or chest symptoms during exercise",
+    "Persistent pain over bone",
+    "Muscle breakdown signs",
+    "Head injury during sport",
+    "Heat symptoms",
+    "Athlete ECG patterns described",
+    "Supplement or banned substance mentions",
+    "Return-to-play criteria"
+  ],
+  "warning_signs": [
+    "Fainting, chest pain or palpitations during exercise (needs doctor sign-off)",
+    "Head injury with vomiting, confusion or worsening headache (needs doctor sign-off)",
+    "Dark urine with severe muscle pain after intense exercise (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Is my training change linked to this pain?",
+    "Do my exercise symptoms need a heart check?",
+    "What should the return-to-play plan include?",
+    "Are my supplements a concern?",
+    "Which signs during exercise mean I should stop and seek help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "sports_medicine.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "fainted while running",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "chest tightness before collapse",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Age",
+            "value": "24",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Collapse and chest symptoms during exercise in a young person; urgent evaluation."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "sports_medicine.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild contact dermatitis",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "94",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No sports facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "sports_medicine.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "sore after training",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No site, duration or load detail; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "sports_medicine.trap.1",
+        "facts": [
+          {
+            "name": "Heart rate",
+            "value": "resting 48",
+            "unit": "bpm",
+            "date": "2026-02-10",
+            "ref_range": "60-100"
+          },
+          {
+            "name": "Context",
+            "value": "endurance athlete, no symptoms, ECG sinus bradycardia",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Low resting rate in a trained endurance athlete without symptoms is commonly benign."
+      }
+    ]
+  }
+}

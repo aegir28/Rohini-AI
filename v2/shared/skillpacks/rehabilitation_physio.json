@@ -1,0 +1,128 @@
+{
+  "domain_id": "rehabilitation_physio",
+  "name": "Rehabilitation and physiotherapy",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Function and recovery documents: physiotherapy notes, range of motion, strength grades, mobility aids, post-stroke or post-surgery rehab progress, goals.",
+  "not_in_scope": "Choosing exercises; judging therapist plans; acute injury care (see orthopedics).",
+  "expected_information": [
+    "Condition and date of onset or surgery",
+    "Baseline function and goals",
+    "Range of motion and strength",
+    "Progress notes over sessions",
+    "Pain during exercise",
+    "Mobility aids",
+    "Home programme"
+  ],
+  "checklist": [
+    "Progress stalled across sessions",
+    "Function worse than at start",
+    "Pain increasing with therapy",
+    "Goals documented",
+    "Red flag nerve symptoms",
+    "Fall during rehab",
+    "Swelling after exercise",
+    "Aids appropriately documented",
+    "Plan review date"
+  ],
+  "warning_signs": [
+    "New weakness, numbness or loss of bladder control during rehab (needs doctor sign-off)",
+    "Sudden calf swelling or chest pain during recovery (needs doctor sign-off)",
+    "A fall with head strike or new severe pain (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Is my progress in line with the plan?",
+    "Do my pain increases during exercises need review?",
+    "What goals are we working towards?",
+    "When will the plan be reviewed?",
+    "Which symptoms should I report to the team straight away?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "rehabilitation_physio.relevant.1",
+        "facts": [
+          {
+            "name": "Progress",
+            "value": "strength grade fell from 4/5 to 2/5 over 2 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "new numbness in both legs",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Falling strength with new numbness; prompt medical assessment."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "rehabilitation_physio.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild hay fever",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "LDL",
+            "value": "93",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "<100"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No rehabilitation facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "rehabilitation_physio.unclear.1",
+        "facts": [
+          {
+            "name": "Progress",
+            "value": "attending sessions",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No measures or goals; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "rehabilitation_physio.trap.1",
+        "facts": [
+          {
+            "name": "Progress",
+            "value": "knee range improved 70 to 95 degrees over 3 weeks after surgery",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "mild stiffness after sessions, settles",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Steady improvement with expected post-exercise stiffness is normal progress."
+      }
+    ]
+  }
+}

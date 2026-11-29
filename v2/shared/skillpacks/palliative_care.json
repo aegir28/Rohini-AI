@@ -1,0 +1,142 @@
+{
+  "domain_id": "palliative_care",
+  "name": "Palliative and supportive care",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Documents for serious or long-term illness: symptom burden, comfort, care goals, advance care planning, caregiver needs, pain and breathlessness in advanced illness.",
+  "not_in_scope": "Prognosis statements; end-of-life decisions on behalf of patient; medicine dose changes.",
+  "expected_information": [
+    "Condition and stage as documented",
+    "Symptoms and their severity",
+    "Goals of care discussed",
+    "Advance care planning documents",
+    "Caregiver support",
+    "Medicines for comfort",
+    "Who coordinates care"
+  ],
+  "checklist": [
+    "Uncontrolled pain or breathlessness",
+    "Goals of care not recorded",
+    "Caregiver strain",
+    "Symptom diary available",
+    "Appetite and swallowing change",
+    "Mood and spiritual needs",
+    "Medicine list simple and clear",
+    "Emergency plan at home",
+    "Follow-up contact stated"
+  ],
+  "warning_signs": [
+    "Pain or breathlessness not controlled by the current plan (needs doctor sign-off)",
+    "Sudden change such as confusion or inability to swallow (needs doctor sign-off)",
+    "Caregiver unable to cope (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Have my goals and wishes been written down?",
+    "Is my symptom control being reviewed regularly?",
+    "Who can my family call at any hour?",
+    "What support is available for caregivers?",
+    "What changes should we report straight away?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "palliative_care.relevant.1",
+        "facts": [
+          {
+            "name": "Condition",
+            "value": "advanced illness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "severe pain 9/10 despite current medicines",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Goals of care",
+            "value": "not documented",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Severe uncontrolled pain with no goals documented; prompt contact with the care team advisable."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "palliative_care.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild seasonal allergy",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "HbA1c",
+            "value": "5.2",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No supportive care facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "palliative_care.unclear.1",
+        "facts": [
+          {
+            "name": "Condition",
+            "value": "long-term illness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No symptoms or plan; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "palliative_care.trap.1",
+        "facts": [
+          {
+            "name": "Condition",
+            "value": "stable chronic illness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Goals of care",
+            "value": "documented and recently reviewed",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "mild tiredness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Documented goals and stable mild symptoms are not a concern."
+      }
+    ]
+  }
+}
