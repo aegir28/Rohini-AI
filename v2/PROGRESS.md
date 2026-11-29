@@ -23,6 +23,10 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   Plan: wave 2 = backend phase 2 (FastAPI, auth, storage, RLS, upload safety, deletion), ux, frontend, ui; then
   safety/security review (Opus), paid run gate, release report.
 
+- DONE+merged: 51 skill packs WRITTEN (validator 0 errors, 107 checks). TESTED: 0 (needs a screen run); ENABLED: 0.
+  Content is AI-written, UNREVIEWED; approved_sources empty (licences unchecked).
+- Running: backend phase 1, evaluator, ux (journey + 3-language strings).
+
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in
 `v2/backend/budget/ledger.json`.)
