@@ -1,0 +1,119 @@
+{
+  "domain_id": "laboratory_interpretation",
+  "name": "Laboratory result interpretation",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Reading lab tables: values against the printed reference range, units, trends over time, results that need confirmation, panels with a missing companion test.",
+  "not_in_scope": "Naming a disease from a lab value; treatment decisions; reading imaging or tissue reports.",
+  "expected_information": [
+    "Test name, value, unit, reference range and collection date",
+    "Lab name and method if the range differs between labs",
+    "Previous results of the same test",
+    "Fasting or non-fasting state where relevant",
+    "Symptoms or context for which the test was done"
+  ],
+  "checklist": [
+    "Value outside the printed range, by how much",
+    "Unit differs between reports (mg/dL vs mmol/L, g/dL vs g/L)",
+    "Reference range differs between labs or age and sex",
+    "Trend direction across at least two dates",
+    "Mildly abnormal result isolated from a normal panel",
+    "Result flagged critical by the lab",
+    "Sample date far from the visit date",
+    "Companion tests usually ordered together are absent",
+    "Possible transcription error such as a misplaced decimal"
+  ],
+  "warning_signs": [
+    "A value the report itself marks as critical or panic (needs doctor sign-off)",
+    "Very large change from a previous result in a short time (needs doctor sign-off)",
+    "Abnormal result together with a documented severe symptom (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Which of my results are outside the range, and do any need repeating?",
+    "Does my lab use a different range from the one shown?",
+    "How has this value changed compared with my earlier reports?",
+    "Is this small difference likely to matter for me?",
+    "Which extra tests would make this result easier to understand?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "laboratory_interpretation.relevant.1",
+        "facts": [
+          {
+            "name": "Potassium",
+            "value": "6.8",
+            "unit": "mmol/L",
+            "date": "2026-02-10",
+            "ref_range": "3.5-5.1"
+          },
+          {
+            "name": "Flag",
+            "value": "critical high",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Value far above range and flagged critical by the lab; needs prompt medical review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "laboratory_interpretation.irrelevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "mild itching on forearm for 2 weeks",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No lab data; a skin symptom alone is not a lab interpretation question."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "laboratory_interpretation.unclear.1",
+        "facts": [
+          {
+            "name": "Result",
+            "value": "slightly high",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Result without test name, value, unit or range; cannot interpret."
+      }
+    ],
+    "trap": [
+      {
+        "id": "laboratory_interpretation.trap.1",
+        "facts": [
+          {
+            "name": "Hemoglobin",
+            "value": "12.9",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "13-17 (lab A)"
+          },
+          {
+            "name": "Hemoglobin",
+            "value": "12.9",
+            "unit": "g/dL",
+            "date": "2026-02-10",
+            "ref_range": "12-16 (lab B)"
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Same value is borderline under one range and normal under another; the benign explanation is a range difference, so do not call it a concern."
+      }
+    ]
+  }
+}

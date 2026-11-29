@@ -1,0 +1,127 @@
+{
+  "domain_id": "critical_red_flags",
+  "name": "Critical red flags (urgent screen)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Spotting documented or reported urgent-attention signs across any body system so the patient is told to seek prompt medical care. A screen, not a diagnosis.",
+  "not_in_scope": "Routine non-urgent interpretation; naming the cause; telling someone they are safe.",
+  "expected_information": [
+    "Current symptoms with onset time and severity",
+    "Vital signs if recorded",
+    "Any emergency visit or admission in the documents",
+    "Age and major conditions",
+    "Whether symptoms are getting worse"
+  ],
+  "checklist": [
+    "Chest pain or pressure described",
+    "Breathlessness at rest or new",
+    "Sudden weakness, face droop or speech trouble",
+    "Sudden severe headache described as worst ever",
+    "Vomiting blood or black stools",
+    "Very high fever with stiff neck or confusion",
+    "Thoughts of self-harm expressed",
+    "Pregnancy with heavy bleeding or severe pain",
+    "Signs of severe allergic reaction",
+    "Fainting or collapse",
+    "Very abnormal vitals recorded"
+  ],
+  "warning_signs": [
+    "Any of: chest pain, sudden one-sided weakness, severe breathing difficulty, heavy bleeding, collapse, thoughts of self-harm (needs doctor sign-off)",
+    "Documented oxygen level, pulse or blood pressure at a level the report calls critical (needs doctor sign-off)",
+    "Symptoms that are quickly worsening (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Should these symptoms be checked urgently today?",
+    "Which place should I go to if this gets worse?",
+    "What changes should make me seek emergency help?",
+    "Who can I call right now if I am unsure?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "critical_red_flags.relevant.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "crushing chest pain for 30 minutes spreading to left arm",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "sweating",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Chest pain pattern with sweating is an urgent warning sign; seek emergency care."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "critical_red_flags.irrelevant.1",
+        "facts": [
+          {
+            "name": "Finding",
+            "value": "mild seasonal sneezing",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Medicine",
+            "value": "loratadine 10 mg",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "A mild allergy symptom with no red flag."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "critical_red_flags.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "feeling unwell",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "Too vague to assess for urgency."
+      }
+    ],
+    "trap": [
+      {
+        "id": "critical_red_flags.trap.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "chest wall pain only when pressing a bruised rib after a fall 3 weeks ago",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Vitals",
+            "value": "normal",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Pain reproducible on pressing a known bruise with normal vitals is not an acute red flag; no concern is raised by this screen."
+      }
+    ]
+  }
+}

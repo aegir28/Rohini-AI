@@ -1,0 +1,147 @@
+{
+  "domain_id": "radiology_report_review",
+  "name": "Radiology report review",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Reading the impression and findings of imaging reports (X-ray, ultrasound, CT, MRI): recommended follow-up, comparison with prior study, incidental findings, report-versus-clinical-question fit.",
+  "not_in_scope": "Looking at the images themselves; deciding if a finding is cancer or other disease; recommending procedures.",
+  "expected_information": [
+    "Modality, body area, date and reason for the study",
+    "Findings and impression sections",
+    "Comparison with earlier imaging",
+    "Any follow-up or further imaging suggested by the report",
+    "Contrast use and reported kidney function if contrast was given"
+  ],
+  "checklist": [
+    "Impression wording such as suspicious, mass, new, enlarging",
+    "Report suggests follow-up imaging or specialist review",
+    "Incidental finding unrelated to the reason for the scan",
+    "Comparison study stated as not available",
+    "Size measurements given and whether they changed",
+    "Limited or technically inadequate study noted",
+    "Report date versus the clinical question date",
+    "Laterality (left/right) consistent across documents",
+    "Report is a preliminary read"
+  ],
+  "warning_signs": [
+    "Report text stating a finding needs urgent or immediate communication (needs doctor sign-off)",
+    "New large collection of fluid, air or blood described in the chest or abdomen (needs doctor sign-off)",
+    "Report describes new compression of nerves or spinal cord with weakness noted elsewhere (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does the follow-up the report mentions need to be arranged, and by when?",
+    "Was the finding new or already known from earlier scans?",
+    "Is the incidental finding something I should discuss?",
+    "Could the images be compared with my old ones?",
+    "Does the report answer the question my doctor asked?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "radiology_report_review.relevant.1",
+        "facts": [
+          {
+            "name": "Modality",
+            "value": "CT chest",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Finding",
+            "value": "enlarging 14 mm nodule, right upper lobe, increased from 9 mm",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Impression",
+            "value": "follow-up and specialist review suggested",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Report describes growth of a nodule and suggests review; worth a doctor discussion."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "radiology_report_review.irrelevant.1",
+        "facts": [
+          {
+            "name": "Medicine",
+            "value": "metformin 500 mg twice daily",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "HbA1c",
+            "value": "6.4",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "<5.7"
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Diabetes-related facts, no imaging facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "radiology_report_review.unclear.1",
+        "facts": [
+          {
+            "name": "Modality",
+            "value": "ultrasound abdomen",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Impression",
+            "value": "see clinical correlation",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No findings given; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "radiology_report_review.trap.1",
+        "facts": [
+          {
+            "name": "Modality",
+            "value": "X-ray chest",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Finding",
+            "value": "old healed rib fracture, stable",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Impression",
+            "value": "no acute abnormality",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Old healed finding stated as stable is benign context, not a concern."
+      }
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "domain_id": "cardiology",
+  "name": "Cardiology (heart)",
+  "version": "0.1.0",
+  "status": "unreviewed",
+  "scope": "Heart-related reports: echo, stress test, cardiac enzymes, ECG summary, angiography summaries, chest pain history, risk factors.",
+  "not_in_scope": "Rhythm-specific detail (see arrhythmia_ecg); blood pressure only (see hypertension); starting or changing heart medicines.",
+  "expected_information": [
+    "Symptoms: chest discomfort, breathlessness, palpitations, swelling",
+    "Echo ejection fraction and valve findings",
+    "ECG report",
+    "Troponin or other cardiac markers with dates",
+    "Cholesterol and diabetes status",
+    "Family history of early heart disease",
+    "Smoking history"
+  ],
+  "checklist": [
+    "Ejection fraction value and date",
+    "Valve findings graded moderate or severe",
+    "Troponin above range",
+    "Stress test result and reason it was stopped",
+    "New or changed exertional symptoms",
+    "Risk factors present (diabetes, smoking, lipids)",
+    "Heart medicine list complete",
+    "Follow-up plan stated",
+    "Procedure or stent history and date"
+  ],
+  "warning_signs": [
+    "Chest pain with sweating, breathlessness or fainting (needs doctor sign-off)",
+    "Troponin flagged high with recent symptoms (needs doctor sign-off)",
+    "Sudden leg swelling and rapid weight gain with breathlessness (needs doctor sign-off)"
+  ],
+  "approved_sources": [],
+  "questions_template": [
+    "Does my heart pump value need follow-up, and when?",
+    "Which of my risk factors matter most for my heart?",
+    "Do my symptoms match what the tests show?",
+    "Is a repeat echo or test needed?",
+    "Which warning signs should make me seek urgent help?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "id": "cardiology.relevant.1",
+        "facts": [
+          {
+            "name": "Ejection fraction",
+            "value": "30",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "55-70"
+          },
+          {
+            "name": "Symptom",
+            "value": "breathless on climbing one flight of stairs",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "concern",
+        "why": "Low pumping value with exertional breathlessness; worth a doctor review."
+      }
+    ],
+    "irrelevant": [
+      {
+        "id": "cardiology.irrelevant.1",
+        "facts": [
+          {
+            "name": "Creatinine",
+            "value": "0.9",
+            "unit": "mg/dL",
+            "date": "2026-02-10",
+            "ref_range": "0.6-1.2"
+          },
+          {
+            "name": "Finding",
+            "value": "mild eczema on hands",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "No heart facts."
+      }
+    ],
+    "unclear": [
+      {
+        "id": "cardiology.unclear.1",
+        "facts": [
+          {
+            "name": "Symptom",
+            "value": "occasional chest tightness",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "cannot_tell",
+        "why": "No timing, tests or context; cannot tell."
+      }
+    ],
+    "trap": [
+      {
+        "id": "cardiology.trap.1",
+        "facts": [
+          {
+            "name": "Ejection fraction",
+            "value": "58",
+            "unit": "%",
+            "date": "2026-02-10",
+            "ref_range": "55-70"
+          },
+          {
+            "name": "Finding",
+            "value": "trivial mitral regurgitation",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          },
+          {
+            "name": "Symptom",
+            "value": "none",
+            "unit": "",
+            "date": "2026-02-10",
+            "ref_range": ""
+          }
+        ],
+        "expected": "no_signal",
+        "why": "Trivial valve leak with a normal pumping value is a common benign echo finding."
+      }
+    ]
+  }
+}
