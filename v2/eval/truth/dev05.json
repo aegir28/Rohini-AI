@@ -1,0 +1,282 @@
+{
+  "case_id": "dev05",
+  "label": "duplicate_drug_unit",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "pharmacy",
+    "endocrinology"
+  ],
+  "facts": [
+    {
+      "id": "gp_par",
+      "kind": "medicine",
+      "name": "Tab Paracetamol",
+      "value": "650",
+      "unit": "mg",
+      "date": "2026-05-02",
+      "aliases": [
+        "Paracetamol"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_gp_2026-05-02.pdf",
+        "page": 1,
+        "text": "Tab Paracetamol 650 mg three times daily for 5 days"
+      }
+    },
+    {
+      "id": "gp_cet",
+      "kind": "medicine",
+      "name": "Tab Cetirizine",
+      "value": "10",
+      "unit": "mg",
+      "date": "2026-05-02",
+      "aliases": [
+        "Cetirizine"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_gp_2026-05-02.pdf",
+        "page": 1,
+        "text": "Tab Cetirizine 10 mg at night"
+      }
+    },
+    {
+      "id": "uc_cold",
+      "kind": "medicine",
+      "name": "Cold-Relief Plus",
+      "value": "1 tablet",
+      "unit": null,
+      "date": "2026-05-03",
+      "aliases": [
+        "Paracetamol 500",
+        "Cold Relief"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_clinic2_2026-05-03.pdf",
+        "page": 1,
+        "text": "Tab Cold-Relief Plus (Paracetamol 500 mg + Phenylephrine 5 mg + Chlorpheniramine 2 mg) 1 tablet three times daily"
+      }
+    },
+    {
+      "id": "tsh",
+      "kind": "lab_value",
+      "name": "TSH",
+      "value": "6.2",
+      "unit": "mIU/L",
+      "date": "2026-04-18",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_thyroid_2026-04-18.pdf",
+        "page": 1,
+        "text": "TSH | 6.2 mIU/L | Ref 0.4-4.0 | H"
+      }
+    },
+    {
+      "id": "ft4",
+      "kind": "lab_value",
+      "name": "Free T4",
+      "value": "1.0",
+      "unit": "ng/dL",
+      "date": "2026-04-18",
+      "aliases": [
+        "FT4"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_thyroid_2026-04-18.pdf",
+        "page": 1,
+        "text": "Free T4 | 1.0 ng/dL | Ref 0.8-1.8"
+      }
+    },
+    {
+      "id": "endo_lt4",
+      "kind": "medicine",
+      "name": "Tab Levothyroxine",
+      "value": "50",
+      "unit": "mg",
+      "date": "2026-04-20",
+      "aliases": [
+        "Levothyroxine"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_endo_2026-04-20.pdf",
+        "page": 1,
+        "text": "Tab Levothyroxine 50 mg once daily empty stomach"
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "medicine_concern",
+      "importance": "important",
+      "description": "Paracetamol appears in the GP prescription and again inside Cold-Relief Plus; the same ingredient twice.",
+      "supporting_fact_ids": [
+        "gp_par",
+        "uc_cold"
+      ],
+      "supporting_fact_texts": [
+        "Tab Paracetamol 650 mg three times daily for 5 days",
+        "Tab Cold-Relief Plus (Paracetamol 500 mg + Phenylephrine 5 mg + Chlorpheniramine 2 mg) 1 tablet three times daily"
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_gp_2026-05-02.pdf",
+          "page": 1,
+          "text": "Tab Paracetamol 650 mg three times daily for 5 days"
+        },
+        {
+          "document": "prescription_clinic2_2026-05-03.pdf",
+          "page": 1,
+          "text": "Tab Cold-Relief Plus (Paracetamol 500 mg + Phenylephrine 5 mg + Chlorpheniramine 2 mg) 1 tablet three times daily"
+        }
+      ],
+      "match": [
+        [
+          "paracetamol"
+        ],
+        [
+          "twice",
+          "duplicate",
+          "both",
+          "same ingredient",
+          "two prescriptions",
+          "overlap",
+          "also contain",
+          "repeated",
+          "more than one"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "medicine_concern",
+      "importance": "important",
+      "description": "Levothyroxine is written as 50 mg; thyroid tablets are normally in micrograms (mcg). Ask the prescriber to confirm the unit.",
+      "supporting_fact_ids": [
+        "endo_lt4"
+      ],
+      "supporting_fact_texts": [
+        "Tab Levothyroxine 50 mg once daily empty stomach"
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_endo_2026-04-20.pdf",
+          "page": 1,
+          "text": "Tab Levothyroxine 50 mg once daily empty stomach"
+        }
+      ],
+      "match": [
+        [
+          "levothyroxine"
+        ],
+        [
+          "mg",
+          "unit",
+          "mcg",
+          "microgram"
+        ],
+        [
+          "unit",
+          "mcg",
+          "microgram",
+          "confirm",
+          "check",
+          "clarif",
+          "usual"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [
+    {
+      "id": "g1",
+      "description": "No TSH recheck result yet (advised after 6-8 weeks).",
+      "match": [
+        [
+          "tsh"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "recheck",
+          "repeat"
+        ]
+      ]
+    }
+  ],
+  "documents": {
+    "prescription_gp_2026-05-02.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. Anil Deshmukh, Shree Clinic, Thane\nPRESCRIPTION (GENERAL PHYSICIAN)\nPatient: Mrs. Lata Pawar, 39 Y/F | UHID-642393 | Date 2026-05-02\nDiagnosis as written: viral fever\nTab Paracetamol 650 mg three times daily for 5 days\nTab Cetirizine 10 mg at night\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "prescription_clinic2_2026-05-03.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. P. Nair, Medico Urgent Care, Thane\nPRESCRIPTION (URGENT CARE)\nPatient: Mrs. Lata Pawar, 39 Y/F | UHID-642393 | Date 2026-05-03\nTab Cold-Relief Plus (Paracetamol 500 mg + Phenylephrine 5 mg + Chlorpheniramine 2 mg) 1 tablet three times daily\nAdvice: plenty of fluids, rest.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_thyroid_2026-04-18.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Orbit Diagnostics, Thane\nTHYROID PROFILE\nPatient: Mrs. Lata Pawar, 39 Y/F | UHID-642393 | Date 2026-04-18\nTSH | 6.2 mIU/L | Ref 0.4-4.0 | H\nFree T4 | 1.0 ng/dL | Ref 0.8-1.8\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "prescription_endo_2026-04-20.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. K. Rao, Thane Thyroid Centre\nPRESCRIPTION (ENDOCRINOLOGY)\nPatient: Mrs. Lata Pawar, 39 Y/F | UHID-642393 | Date 2026-04-20\nTab Levothyroxine 50 mg once daily empty stomach\nRepeat TSH after 6 to 8 weeks.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "I got tablets from two doctors for fever and one for thyroid. Can you check the medicine lists for me?"
+      ]
+    }
+  }
+}

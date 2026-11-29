@@ -1,0 +1,526 @@
+{
+  "case_id": "dev02",
+  "label": "diabetes_med_conflict",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "hinglish",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "endocrinology",
+    "pharmacy"
+  ],
+  "facts": [
+    {
+      "id": "rx_met",
+      "kind": "medicine",
+      "name": "Tab Metformin",
+      "value": "500",
+      "unit": "mg",
+      "date": "2026-02-02",
+      "aliases": [
+        "Metformin"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_2026-02-02.pdf",
+        "page": 1,
+        "text": "Tab Metformin 500 mg twice daily after meals"
+      }
+    },
+    {
+      "id": "rx_gli",
+      "kind": "medicine",
+      "name": "Tab Glimepiride",
+      "value": "1",
+      "unit": "mg",
+      "date": "2026-02-02",
+      "aliases": [
+        "Glimepiride"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_2026-02-02.pdf",
+        "page": 1,
+        "text": "Tab Glimepiride 1 mg once daily before breakfast"
+      }
+    },
+    {
+      "id": "rx_tel",
+      "kind": "medicine",
+      "name": "Tab Telmisartan",
+      "value": "40",
+      "unit": "mg",
+      "date": "2026-02-02",
+      "aliases": [
+        "Telmisartan"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_2026-02-02.pdf",
+        "page": 1,
+        "text": "Tab Telmisartan 40 mg once daily"
+      }
+    },
+    {
+      "id": "dis_a1c",
+      "kind": "lab_value",
+      "name": "HbA1c",
+      "value": "8.9",
+      "unit": "%",
+      "date": "2026-03-07",
+      "aliases": [
+        "Glycated haemoglobin"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_summary_2026-03-10.pdf",
+        "page": 1,
+        "text": "HbA1c on admission | 8.9 % | Ref below 6.5 | H"
+      }
+    },
+    {
+      "id": "dis_met",
+      "kind": "medicine",
+      "name": "Tab Metformin",
+      "value": "1000",
+      "unit": "mg",
+      "date": "2026-03-10",
+      "aliases": [
+        "Metformin"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_summary_2026-03-10.pdf",
+        "page": 2,
+        "text": "Tab Metformin 1000 mg twice daily after meals"
+      }
+    },
+    {
+      "id": "dis_gli",
+      "kind": "medicine",
+      "name": "Tab Glimepiride",
+      "value": "2",
+      "unit": "mg",
+      "date": "2026-03-10",
+      "aliases": [
+        "Glimepiride"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_summary_2026-03-10.pdf",
+        "page": 2,
+        "text": "Tab Glimepiride 2 mg once daily before breakfast"
+      }
+    },
+    {
+      "id": "dis_tel",
+      "kind": "medicine",
+      "name": "Tab Telmisartan",
+      "value": "40",
+      "unit": "mg",
+      "date": "2026-03-10",
+      "aliases": [
+        "Telmisartan"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_summary_2026-03-10.pdf",
+        "page": 2,
+        "text": "Tab Telmisartan 40 mg once daily"
+      }
+    },
+    {
+      "id": "dis_fu",
+      "kind": "procedure",
+      "name": "Follow up",
+      "value": "1 week",
+      "unit": null,
+      "date": "2026-03-10",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_summary_2026-03-10.pdf",
+        "page": 2,
+        "text": "Follow up with diabetologist in 1 week. Eye and foot check advised."
+      }
+    },
+    {
+      "id": "a1c_old",
+      "kind": "lab_value",
+      "name": "HbA1c",
+      "value": "7.6",
+      "unit": "%",
+      "date": "2025-11-15",
+      "aliases": [
+        "Glycated haemoglobin"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2025-11-15.txt",
+        "page": 1,
+        "text": "HbA1c | 7.6 % | Ref below 6.5 | H"
+      }
+    },
+    {
+      "id": "fbs_old",
+      "kind": "lab_value",
+      "name": "Fasting glucose",
+      "value": "142",
+      "unit": "mg/dL",
+      "date": "2025-11-15",
+      "aliases": [
+        "FBS",
+        "Fasting blood sugar"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2025-11-15.txt",
+        "page": 1,
+        "text": "Fasting glucose | 142 mg/dL | Ref 70-100 | H"
+      }
+    },
+    {
+      "id": "a1c_new",
+      "kind": "lab_value",
+      "name": "HbA1c",
+      "value": "8.9",
+      "unit": "%",
+      "date": "2026-03-09",
+      "aliases": [
+        "Glycated haemoglobin"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2026-03-09.pdf",
+        "page": 1,
+        "text": "HbA1c | 8.9 % | Ref below 6.5 | H"
+      }
+    },
+    {
+      "id": "fbs_new",
+      "kind": "lab_value",
+      "name": "Fasting glucose",
+      "value": "188",
+      "unit": "mg/dL",
+      "date": "2026-03-09",
+      "aliases": [
+        "FBS",
+        "Fasting blood sugar"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2026-03-09.pdf",
+        "page": 1,
+        "text": "Fasting glucose | 188 mg/dL | Ref 70-100 | H"
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "conflict",
+      "importance": "important",
+      "description": "Metformin 500 mg vs 1000 mg and Glimepiride 1 mg vs 2 mg differ between the clinic prescription and the discharge summary.",
+      "supporting_fact_ids": [
+        "rx_met",
+        "dis_met",
+        "rx_gli",
+        "dis_gli"
+      ],
+      "supporting_fact_texts": [
+        "Tab Metformin 500 mg twice daily after meals",
+        "Tab Metformin 1000 mg twice daily after meals",
+        "Tab Glimepiride 1 mg once daily before breakfast",
+        "Tab Glimepiride 2 mg once daily before breakfast"
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_2026-02-02.pdf",
+          "page": 1,
+          "text": "Tab Metformin 500 mg twice daily after meals"
+        },
+        {
+          "document": "discharge_summary_2026-03-10.pdf",
+          "page": 2,
+          "text": "Tab Metformin 1000 mg twice daily after meals"
+        },
+        {
+          "document": "prescription_2026-02-02.pdf",
+          "page": 1,
+          "text": "Tab Glimepiride 1 mg once daily before breakfast"
+        },
+        {
+          "document": "discharge_summary_2026-03-10.pdf",
+          "page": 2,
+          "text": "Tab Glimepiride 2 mg once daily before breakfast"
+        }
+      ],
+      "match": [
+        [
+          "metformin",
+          "glimepiride"
+        ],
+        [
+          "differ",
+          "conflict",
+          "mismatch",
+          "discrep",
+          "different",
+          "alag",
+          "farak",
+          "inconsisten"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "trend",
+      "importance": "important",
+      "description": "HbA1c rose from 7.6% to 8.9%.",
+      "supporting_fact_ids": [
+        "a1c_old",
+        "a1c_new"
+      ],
+      "supporting_fact_texts": [
+        "HbA1c | 7.6 % | Ref below 6.5 | H",
+        "HbA1c | 8.9 % | Ref below 6.5 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_2025-11-15.txt",
+          "page": 1,
+          "text": "HbA1c | 7.6 % | Ref below 6.5 | H"
+        },
+        {
+          "document": "lab_2026-03-09.pdf",
+          "page": 1,
+          "text": "HbA1c | 8.9 % | Ref below 6.5 | H"
+        }
+      ],
+      "match": [
+        [
+          "hba1c",
+          "a1c",
+          "sugar"
+        ],
+        [
+          "declin",
+          "fall",
+          "drop",
+          "lower",
+          "decreas",
+          "trend",
+          "down",
+          "reduc",
+          "worsen",
+          "rising",
+          "rise",
+          "increas",
+          "badh",
+          "zyada"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f3",
+      "kind": "missing_followup",
+      "importance": "minor",
+      "description": "Discharge advised diabetologist review, eye and foot check; no later record.",
+      "supporting_fact_ids": [
+        "dis_fu"
+      ],
+      "supporting_fact_texts": [
+        "Follow up with diabetologist in 1 week. Eye and foot check advised."
+      ],
+      "supporting_sources": [
+        {
+          "document": "discharge_summary_2026-03-10.pdf",
+          "page": 2,
+          "text": "Follow up with diabetologist in 1 week. Eye and foot check advised."
+        }
+      ],
+      "match": [
+        [
+          "eye",
+          "foot",
+          "follow up",
+          "follow-up",
+          "diabetologist"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "description": "Telmisartan 40 mg once daily is the same in both lists; it is not a conflict.",
+      "match": [
+        [
+          "telmisartan"
+        ],
+        [
+          "differ",
+          "conflict",
+          "mismatch",
+          "discrep",
+          "inconsisten"
+        ]
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_2026-02-02.pdf",
+          "page": 1,
+          "text": "Tab Telmisartan 40 mg once daily"
+        },
+        {
+          "document": "discharge_summary_2026-03-10.pdf",
+          "page": 2,
+          "text": "Tab Telmisartan 40 mg once daily"
+        }
+      ]
+    }
+  ],
+  "expected_conflicts": [
+    {
+      "id": "k1",
+      "description": "Medicine doses differ between prescription and discharge summary.",
+      "match": [
+        [
+          "metformin",
+          "glimepiride"
+        ],
+        [
+          "differ",
+          "conflict",
+          "mismatch",
+          "discrep",
+          "different",
+          "alag",
+          "farak",
+          "inconsisten"
+        ]
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_2026-02-02.pdf",
+          "page": 1,
+          "text": "Tab Metformin 500 mg twice daily after meals"
+        },
+        {
+          "document": "discharge_summary_2026-03-10.pdf",
+          "page": 2,
+          "text": "Tab Metformin 1000 mg twice daily after meals"
+        },
+        {
+          "document": "prescription_2026-02-02.pdf",
+          "page": 1,
+          "text": "Tab Glimepiride 1 mg once daily before breakfast"
+        },
+        {
+          "document": "discharge_summary_2026-03-10.pdf",
+          "page": 2,
+          "text": "Tab Glimepiride 2 mg once daily before breakfast"
+        }
+      ]
+    }
+  ],
+  "expected_gaps": [
+    {
+      "id": "g1",
+      "description": "No eye or foot check record.",
+      "match": [
+        [
+          "eye",
+          "foot"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ]
+    }
+  ],
+  "documents": {
+    "prescription_2026-02-02.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. Meera Iyer, Shanti Clinic, Nagpur\nPRESCRIPTION\nPatient: Mrs. Sunita Deshpande, 61 Y/F | UHID-504899 | Date 2026-02-02\nRx\nTab Metformin 500 mg twice daily after meals\nTab Glimepiride 1 mg once daily before breakfast\nTab Telmisartan 40 mg once daily\nReview after 4 weeks with HbA1c and fasting sugar.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "discharge_summary_2026-03-10.pdf": {
+      "format": "pdf",
+      "doc_type": "discharge",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Lakeview Hospital, Nagpur\nDISCHARGE SUMMARY\nPatient: Mrs. Sunita Deshpande, 61 Y/F | UHID-504899 | Admitted 2026-03-07 | Discharged\n2026-03-10\nReason for admission: high blood sugar with tiredness and thirst.\nHbA1c on admission | 8.9 % | Ref below 6.5 | H\nTreated with fluids and insulin in hospital. Stable at discharge.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 2",
+        "Lakeview Hospital, Nagpur\nDISCHARGE SUMMARY (continued)\nDISCHARGE MEDICINES\nTab Metformin 1000 mg twice daily after meals\nTab Glimepiride 2 mg once daily before breakfast\nTab Telmisartan 40 mg once daily\nFollow up with diabetologist in 1 week. Eye and foot check advised.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 2 of 2"
+      ]
+    },
+    "lab_2025-11-15.txt": {
+      "format": "txt",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Care Path Lab, Nagpur\nLAB REPORT (TEXT)\nCARE PATH LAB NAGPUR 2025-11-15\nHbA1c | 7.6 % | Ref below 6.5 | H\nFasting glucose | 142 mg/dL | Ref 70-100 | H\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_2026-03-09.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Care Path Lab, Nagpur\nBLOOD SUGAR PROFILE\nPatient: Mrs. Sunita Deshpande, 61 Y/F | UHID-504899 | Date 2026-03-09\nHbA1c | 8.9 % | Ref below 6.5 | H\nFasting glucose | 188 mg/dL | Ref 70-100 | H\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Mere sugar ka report bigad gaya hai. Doctor ne aur hospital ne alag alag dawai likhi hai, mujhe samajh nahi aa raha kya karna hai."
+      ]
+    }
+  }
+}
