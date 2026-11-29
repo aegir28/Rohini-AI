@@ -36,8 +36,7 @@ maintainer, through the `supabase-cloud-deploy` workflow.
   `Idempotency-Key`; it returns the messages it added and `remaining`.
 * **Answers:** gateway task `case_chat` (registry: tier 2, so `gpt-6-luna` on the openai route), through the existing
   gateway and privacy gate. The model sees ONLY: this case's report (case_report), its Fact Ledger (verified facts), the
-  person's confirmed or corrected prescription lines, the last 10 messages of this chat, and up to three background passages
-  from `knowledge/medical` (draft, cited by `kb.<id>`). Prescription marks are never included.
+  person's confirmed or corrected prescription lines, the last 10 messages of this chat,. Prescription marks are never included.
 * **Safety (code, not prompt):** red-flag words in English, Hindi and Hinglish show the urgent-help message first
   (self-harm: that message and a helpline only, no model). Requests for a diagnosis or to start, stop or change a medicine are
   declined before any model runs. Every model reply passes the output lint and a chat gate (diagnosis, medicine directive,

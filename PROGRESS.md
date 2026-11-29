@@ -221,7 +221,6 @@ Visual change only; no feature, page, flow, data or API changed.
 - **Images**: a failed photo reading is retried once and never blamed on the photo; a truly dark/blurry photo gets a note that names the fix (migration `20261025000001_specific_photo_notes.sql`); shadows are evened out before reading. Gaps and the heavy-model list are in docs/vision-audit.md.
 - **Not measured**: live times and live accuracy at low reasoning effort (no API key here). Gold set and all 11 regressions unchanged.
 
-## Medical knowledge base connected (knowledge/medical, draft)
+## Medical knowledge base removed
 
-- `app/evidence/markdown_kb.py` turns files 01-09 into 230 sources / 513 passages (`kb.<id>#n`), merged into `load_library(packs=True)`; `registry/kb_scopes.yaml` maps each specialist to the parts it searches; `evidence_retrieval` stores each specialist's 3 best passages (`specialist_references`), shown only in that specialist's prompt, citable and verified as background. 155 cited source keys added to `registry/sources.yaml` (`scripts/sync_kb_sources.py`). Backend Dockerfile copies `knowledge/`. Everything stays `draft`. Tests: `test_medical_kb.py`, `test_medical_kb_in_review.py`.
-- Cost: up to 3 passages (about 500 tokens) more in each specialist prompt. Live effect on accuracy unmeasured (no key); no clinician review yet.
+- `knowledge/medical` and everything wired to it (markdown_kb, kb_scopes, per-specialist KB retrieval, chat background passages, KB-only source keys, sync script, Dockerfile copy) were removed: it limited the project. Specialist knowledge packs (`registry/specialists`) are unchanged.
