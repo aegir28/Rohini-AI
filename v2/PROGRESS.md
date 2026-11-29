@@ -25,7 +25,9 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
 
 - DONE+merged: 51 skill packs WRITTEN (validator 0 errors, 107 checks). TESTED: 0 (needs a screen run); ENABLED: 0.
   Content is AI-written, UNREVIEWED; approved_sources empty (licences unchecked).
-- Running: backend phase 1, evaluator, ux (journey + 3-language strings).
+- DONE+merged: UX journey (docs/ux/journey.md) + strings.json (244 keys x en/hi/hinglish, checker 0 problems; UNREVIEWED).
+  Decisions: no 'rerun in another language'; poll Document.status; app bundles fixed texts; encrypted cache, no backup.
+- Running: backend phase 1, evaluator, frontend (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in
