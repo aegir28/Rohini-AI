@@ -189,6 +189,7 @@ class ConcernCheck(Obj):
     verdict: Literal["supported", "weak", "unsupported"]
     reasons: list[str] = Field(default_factory=list)
     repaired: bool = False
+    repaired_text: str | None = None
 
 
 class LedgerEntry(Obj):
@@ -241,6 +242,7 @@ class Claim(Obj):
     verifier_verdict: Literal["supported", "weak", "unsupported"] | None = None
     action: Literal["keep", "downgrade", "remove"] | None = None
     reasons: list[str] = Field(default_factory=list)
+    kind: Literal["model", "code_note"] = "model"   # code_note = fixed code-authored note, no facts to verify
 
 
 class InjectionFlag(Obj):
@@ -386,6 +388,7 @@ REVISERS: dict[str, set[str]] = {
     "facts": {"user"},
     "documents": {"reader", "intake"},
     "concerns": {"ledger"},
+    "ledger": {"ledger"},
     "claims": {"verifier"},
 }
 
@@ -473,6 +476,14 @@ class CaseRecord(Strict):
     # -- reads
     def live(self, section: str) -> list[Any]:
         return [o for o in getattr(self, section) if "@v" not in o.id]
+
+    def reset_derived(self) -> None:
+        """New record version after a user fix: derived sections are rebuilt; old versions live in checkpoints."""
+        for sec in ("timeline", "trends", "medicines", "conflicts", "gaps", "user_questions", "hypotheses",
+                    "domain_findings", "concerns", "plan", "concern_checks", "ledger", "claims", "questions",
+                    "results"):
+            setattr(self, sec, [])
+        self.case.record_version += 1
 
     def fact_by_id(self, fid: str) -> Fact | None:
         for f in self.facts:

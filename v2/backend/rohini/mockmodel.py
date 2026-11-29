@@ -204,7 +204,7 @@ def _composer(p: dict) -> dict:
                            "fact_ids": [f["id"]], "could_change": "tests"})
     summaries = [{"section": s, "text": t["sum"].format(n=sum(1 for i in items if i["section"] == s))}
                  for s in {i["section"] for i in items}]
-    return {"summaries": summaries, "items": items, "questions": qs, "next_steps": [t["next"]]}
+    return {"summaries": summaries, "items": items, "questions": qs, "next_steps": []}
 
 
 _T = {

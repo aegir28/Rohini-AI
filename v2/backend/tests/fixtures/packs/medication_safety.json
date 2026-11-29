@@ -1,0 +1,64 @@
+{
+  "domain_id": "medication_safety",
+  "name": "Medication safety",
+  "version": "0.1",
+  "status": "unreviewed",
+  "scope": "medicine list review",
+  "not_in_scope": [
+    "emergency care"
+  ],
+  "expected_information": [
+    "medicine",
+    "dose"
+  ],
+  "checklist": [
+    "medicines with kidney warnings"
+  ],
+  "warning_signs": [],
+  "approved_sources": [],
+  "questions_template": [
+    "What could explain {finding}?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "facts": [
+          {
+            "name": "Creatinine",
+            "value": "1.8",
+            "unit": "mg/dL",
+            "ref_range": "0.6-1.2",
+            "kind": "lab_value"
+          }
+        ],
+        "expected": "concern"
+      }
+    ],
+    "irrelevant": [
+      {
+        "facts": [],
+        "expected": "cannot_tell"
+      }
+    ],
+    "unclear": [
+      {
+        "facts": [],
+        "expected": "cannot_tell"
+      }
+    ],
+    "trap": [
+      {
+        "facts": [
+          {
+            "name": "Creatinine",
+            "value": "0.9",
+            "unit": "mg/dL",
+            "ref_range": "0.6-1.2",
+            "kind": "lab_value"
+          }
+        ],
+        "expected": "no_signal"
+      }
+    ]
+  }
+}

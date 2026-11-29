@@ -197,8 +197,10 @@ class Meter:
         s["model"] = resp.model or s["model"]
         s["effort"] = effort
         s["mock"] = s["mock"] or resp.mock
-        pv = s["prompt_version"]
-        s["prompt_version"] = prompt_version if pv in (None, prompt_version) else f"{pv}+{prompt_version}"
+        vs = s.setdefault("_versions", [])
+        if prompt_version not in vs:
+            vs.append(prompt_version)
+        s["prompt_version"] = "+".join(vs)
 
     def total_cost(self) -> float:
         return sum(s["cost_usd"] for s in self.steps.values())
