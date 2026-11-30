@@ -4,6 +4,7 @@ import asyncio
 import io
 import json
 import logging
+import os
 import threading
 import time
 
@@ -548,6 +549,7 @@ def test_l3_cancelled_paid_call_does_not_leak_the_reservation(tmp_path):
 
 
 # ------------------------------------------------------------------ L4
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file modes (0o700/0o600) do not exist on Windows; run on Linux/WSL")
 def test_l4_blob_store_is_private(tmp_path):
     import os, stat
     from rohini.blobstore import LocalBlobStore

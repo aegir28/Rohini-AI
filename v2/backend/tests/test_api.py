@@ -187,7 +187,10 @@ def test_upload_rejections(tmp_path):
         w.encrypt("pw")
         b = io.BytesIO(); w.write(b)
         assert_err(upload(c, cid, b.getvalue()), "unsafe_file", 422)                       # encrypted
-        w = PdfWriter(); w.add_blank_page(200, 200); w.add_metadata({"/Title": M}); w.add_js("app.alert(1)")
+        w = PdfWriter(); w.add_blank_page(200, 200); w.add_metadata({"/Title": M})
+        from pypdf.generic import DictionaryObject, NameObject, TextStringObject  # add_js was removed in pypdf 7
+        w._root_object[NameObject("/OpenAction")] = DictionaryObject({NameObject("/S"): NameObject("/JavaScript"),
+                                                                      NameObject("/JS"): TextStringObject("app.alert(1)")})
         b = io.BytesIO(); w.write(b)
         assert_err(upload(c, cid, b.getvalue()), "unsafe_file", 422)                       # JavaScript
         w = PdfWriter(); w.add_blank_page(200, 200); w.add_metadata({"/Title": M}); w.add_attachment("a.txt", b"hi")

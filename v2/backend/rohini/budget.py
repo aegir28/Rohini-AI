@@ -5,7 +5,6 @@ Luna prices (per 1M tokens): input $0.10, cached input $0.01, output $0.50  => n
 """
 from __future__ import annotations
 
-import fcntl
 import json
 import math
 import os
@@ -15,6 +14,30 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
+
+try:  # POSIX
+    import fcntl
+
+    def _lock(f) -> None:
+        fcntl.flock(f, fcntl.LOCK_EX)
+
+    def _unlock(f) -> None:
+        fcntl.flock(f, fcntl.LOCK_UN)
+except ImportError:  # Windows: lock one byte of the lock file (same cross-process effect)
+    import msvcrt
+
+    def _lock(f) -> None:
+        f.seek(0)
+        while True:
+            try:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                return
+            except OSError:
+                time.sleep(0.02)
+
+    def _unlock(f) -> None:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 NANO = 1_000_000_000
 PRICE_IN_NANO = 100      # $0.10 / 1M tokens
@@ -76,7 +99,7 @@ class BudgetGuard:
     def _locked(self) -> Iterator[dict]:
         lock_path = self.path.with_suffix(".lock")
         with open(lock_path, "a+") as lf:
-            fcntl.flock(lf, fcntl.LOCK_EX)
+            _lock(lf)
             try:
                 if self.path.exists() and self.path.stat().st_size > 0:
                     state = json.loads(self.path.read_text(encoding="utf-8"))
@@ -87,7 +110,7 @@ class BudgetGuard:
                 tmp.write_text(json.dumps(state, indent=1), encoding="utf-8")
                 os.replace(tmp, self.path)
             finally:
-                fcntl.flock(lf, fcntl.LOCK_UN)
+                _unlock(lf)
 
     def status(self) -> dict:
         with self._locked() as st:

@@ -69,7 +69,7 @@ class LocalBlobStore:
 
     def list(self, prefix: str = "") -> list[str]:
         base = self._p(prefix) if prefix else self.root
-        return sorted(str(f.relative_to(self.root)) for f in base.rglob("*") if f.is_file()) if base.exists() else []
+        return sorted(f.relative_to(self.root).as_posix() for f in base.rglob("*") if f.is_file()) if base.exists() else []
 
 
 class SupabaseBlobStore:
