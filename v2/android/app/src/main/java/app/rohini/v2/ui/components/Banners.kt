@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
@@ -133,7 +134,7 @@ fun UrgentBanner(onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().heightIn(min = Spacing.target).clickable(onClick = onClick).semantics { role = Role.Button },
     ) {
         Row(
-            Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+            Modifier.statusBarsPadding().padding(horizontal = Spacing.l, vertical = Spacing.m),
             horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Filled.Warning, null, Modifier.size(24.dp))

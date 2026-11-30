@@ -72,11 +72,11 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
 
 /** Low-emphasis action inside a card (show details, remove, retry). 48dp tall. */
 @Composable
-fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, destructive: Boolean = false) {
+fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, destructive: Boolean = false, quiet: Boolean = false) {
     val c = Rohini.colors
     TextButton(
         onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = Spacing.target),
-        colors = ButtonDefaults.textButtonColors(contentColor = if (destructive) c.danger else c.primary, disabledContentColor = c.onDisabled),
+        colors = ButtonDefaults.textButtonColors(contentColor = if (quiet) c.onSurfaceVariant else if (destructive) c.danger else c.primary, disabledContentColor = c.onDisabled),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 

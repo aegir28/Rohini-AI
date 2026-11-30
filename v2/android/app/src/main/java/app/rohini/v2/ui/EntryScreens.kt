@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -65,6 +66,7 @@ import app.rohini.v2.ui.components.SecondaryButton
 import app.rohini.v2.ui.components.SectionHeader
 import app.rohini.v2.ui.components.StatusChip
 import app.rohini.v2.ui.components.TextAction
+import app.rohini.v2.ui.components.isLargeText
 import app.rohini.v2.ui.theme.Rohini
 import app.rohini.v2.ui.theme.Spacing
 import app.rohini.v2.vm.CaseListUiState
@@ -206,11 +208,12 @@ fun CaseListScreen(vm: CaseListViewModel, onOpen: (String) -> Unit, onNew: (Stri
 
 @Composable
 fun CaseListContent(s: CaseListUiState, onOpen: (String) -> Unit, onNew: () -> Unit, onSettings: () -> Unit, onRefresh: () -> Unit, onDelete: (String) -> Unit) {
+    val large = isLargeText() // at large text sizes secondary actions move into the scrolling content so the bottom bar stays small
     AppScaffold(
         stringResource(R.string.cases_title), offline = !s.online || s.fromCache,
         bottomBar = {
             PrimaryButton(stringResource(R.string.cases_new), onNew, enabled = s.online, loading = s.creating)
-            SecondaryButton(stringResource(R.string.settings_title), onSettings)
+            if (!large) SecondaryButton(stringResource(R.string.settings_title), onSettings)
         },
     ) {
         if (s.justCameOnline) NoticeBanner(NoticeKind.Info, stringResource(R.string.state_back_online), live = true)
@@ -243,16 +246,17 @@ fun CaseListContent(s: CaseListUiState, onOpen: (String) -> Unit, onNew: () -> U
                             Text(name, style = MaterialTheme.typography.titleMedium)
                             Text(formatInstant(c.createdAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                                StatusChip(stateText, caseStateKind(c.state))
+                                StatusChip(stateText, if (urgent) ChipKind.Neutral else caseStateKind(c.state))
                                 if (urgent) StatusChip(urgentText, ChipKind.Urgent)
                             }
                             Text(files, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        TextAction(stringResource(R.string.delete_case), { onDelete(c.id) }, enabled = s.online, destructive = true)
+                        TextAction(stringResource(R.string.delete_case), { onDelete(c.id) }, enabled = s.online, quiet = true)
                     }
                 }
             }
         }
+        if (large) SecondaryButton(stringResource(R.string.settings_title), onSettings)
     }
 }
 
@@ -319,7 +323,7 @@ fun UrgentContent(message: String, onCall: () -> Unit, onFindHospital: () -> Uni
     val alert = stringResource(R.string.a11y_urgent_alert)
     Surface(color = c.urgentContainer, contentColor = c.onUrgentContainer, modifier = Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl),
+            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
             Row(

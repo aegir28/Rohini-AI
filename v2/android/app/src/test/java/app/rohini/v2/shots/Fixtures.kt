@@ -35,7 +35,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 
 /** Synthetic fixtures only (made-up lab values, made-up text). Fixed texts come from the bundled fixed_texts.json. */
-enum class Lang(val tag: String, val key: String) { EN("en", "en"), HI("hi", "hi"), HINGLISH("b+hi+Latn", "hinglish") }
+enum class Lang(val tag: String, val key: String) { EN("en", "en"), HI("b+hi+Deva", "hi"), HINGLISH("b+hi+Latn", "hinglish") }
 
 private val fixed: JsonObject by lazy {
     val f = listOf("src/main/assets/fixed_texts.json", "app/src/main/assets/fixed_texts.json").map(::File).first { it.exists() }

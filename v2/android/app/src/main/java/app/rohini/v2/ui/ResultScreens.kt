@@ -58,6 +58,7 @@ import app.rohini.v2.ui.components.SectionHeader
 import app.rohini.v2.ui.components.SourceBlock
 import app.rohini.v2.ui.components.StatusChip
 import app.rohini.v2.ui.components.TextAction
+import app.rohini.v2.ui.components.isLargeText
 import app.rohini.v2.ui.theme.Rohini
 import app.rohini.v2.ui.theme.Spacing
 import app.rohini.v2.vm.ChatUiState
@@ -117,12 +118,13 @@ fun ResultContent(
     initiallyExpanded: Boolean = false,
 ) {
     val r = s.result
+    val large = isLargeText()
     AppScaffold(
         stringResource(R.string.result_title), onBack = onBackToList, offline = !s.online || s.fromCache,
         bottomBar = if (r != null) ({
             val shareDesc = stringResource(R.string.a11y_share_button)
             PrimaryButton(stringResource(R.string.share_title), onShare, enabled = s.online, modifier = Modifier.semantics { contentDescription = shareDesc })
-            SecondaryButton(stringResource(R.string.chat_title), onChat, enabled = s.online)
+            if (!large) SecondaryButton(stringResource(R.string.chat_title), onChat, enabled = s.online)
             if (!s.online) Text(stringResource(R.string.chat_unavailable_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }) else null,
     ) {
@@ -156,6 +158,7 @@ fun ResultContent(
                 Text(r.screenNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (r.disclaimer.isNotBlank()) Text(r.disclaimer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (large) SecondaryButton(stringResource(R.string.chat_title), onChat, enabled = s.online)
             val delDesc = stringResource(R.string.a11y_delete_button)
             TextAction(stringResource(R.string.delete_case), onDelete, Modifier.semantics { contentDescription = delDesc }, enabled = s.online, destructive = true)
         }
@@ -294,13 +297,14 @@ fun ShareScreen(vm: ShareViewModel, onBack: () -> Unit) {
 @Composable
 fun ShareContent(s: ShareUiState, copied: Boolean, onBack: () -> Unit, onCreate: () -> Unit, onSend: (String) -> Unit, onCopy: (String) -> Unit, onRevoke: () -> Unit) {
     val share: ShareInfo? = s.share
+    val large = isLargeText()
     AppScaffold(
         stringResource(R.string.share_title), onBack = onBack, offline = !s.online,
         bottomBar = {
             if (share == null) PrimaryButton(stringResource(R.string.share_create), onCreate, enabled = s.online, loading = s.busy)
             else {
                 PrimaryButton(stringResource(R.string.share_send), { onSend(share.url) })
-                SecondaryButton(stringResource(if (copied) R.string.result_copied else R.string.share_copy), { onCopy(share.url) })
+                if (!large) SecondaryButton(stringResource(if (copied) R.string.result_copied else R.string.share_copy), { onCopy(share.url) })
             }
         },
     ) {
@@ -312,6 +316,7 @@ fun ShareContent(s: ShareUiState, copied: Boolean, onBack: () -> Unit, onCreate:
                 SelectionContainer { Text(share.url, style = MaterialTheme.typography.bodyMedium) }
                 if (share.expiresAt.isNotBlank()) Text(stringResource(R.string.share_expires, formatInstant(share.expiresAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (large) SecondaryButton(stringResource(if (copied) R.string.result_copied else R.string.share_copy), { onCopy(share.url) })
             SecondaryButton(stringResource(R.string.share_revoke), onRevoke, enabled = !s.busy)
         }
     }

@@ -48,12 +48,16 @@ fun StepRow(label: String, statusLabel: String, kind: ChipKind, modifier: Modifi
         border = if (running) BorderStroke(1.dp, Rohini.colors.primary) else null,
         modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label, $statusLabel" },
     ) {
-        FlowRow(
-            Modifier.padding(horizontal = Spacing.s, vertical = Spacing.s).heightIn(min = 40.dp),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        val labelStyle = if (running) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium
+        if (isLargeText()) Column(Modifier.padding(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(label, style = labelStyle)
+            StatusChip(statusLabel, kind)
+        } else Row(
+            Modifier.padding(Spacing.s).heightIn(min = 40.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalAlignment = Alignment.CenterVertically,
         ) {
-            StatusChip(statusLabel, kind, Modifier.align(Alignment.CenterVertically))
-            Text(label, Modifier.align(Alignment.CenterVertically), style = if (running) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
+            StatusChip(statusLabel, kind)
+            Text(label, Modifier.weight(1f), style = labelStyle)
         }
     }
 }

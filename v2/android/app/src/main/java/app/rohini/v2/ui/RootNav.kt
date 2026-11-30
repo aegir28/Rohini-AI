@@ -2,6 +2,9 @@ package app.rohini.v2.ui
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -117,7 +120,10 @@ fun RootNav(graph: AppGraph) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             if (entryForCase != null && entryForCase.acknowledged) UrgentBanner { graph.urgent.reopen(entryForCase.caseId) }
-            NavHost(nav, startDestination = start, modifier = Modifier.weight(1f)) {
+            NavHost(
+                nav, startDestination = start,
+                modifier = Modifier.weight(1f).then(if (entryForCase != null && entryForCase.acknowledged) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
+            ) {
                 composable(R_.SIGNIN) {
                     val vm = vmOf { SignInViewModel(graph.session, graph.googleSource) }
                     var lang by remember { mutableStateOf(language()) }

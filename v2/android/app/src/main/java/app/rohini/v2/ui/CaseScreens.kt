@@ -57,6 +57,7 @@ import app.rohini.v2.ui.components.SectionHeader
 import app.rohini.v2.ui.components.StatusChip
 import app.rohini.v2.ui.components.StepRow
 import app.rohini.v2.ui.components.TextAction
+import app.rohini.v2.ui.components.isLargeText
 import app.rohini.v2.ui.components.errorTextFor
 import app.rohini.v2.ui.theme.Rohini
 import app.rohini.v2.ui.theme.Spacing
@@ -222,6 +223,7 @@ fun ProgressScreen(vm: ProgressViewModel, onNext: (CaseScreen) -> Unit, onSeeEar
 @Composable
 fun ProgressContent(s: ProgressUiState, onNext: (CaseScreen) -> Unit, onSeeEarly: () -> Unit, onBack: () -> Unit, onRetry: () -> Unit, onRefresh: () -> Unit) {
     val analyzing = s.caseState == "analyzing"
+    val large = isLargeText()
     AppScaffold(
         stringResource(if (analyzing) R.string.analyzing_title else R.string.progress_title), onBack = onBack, offline = !s.online,
         bottomBar = {
@@ -231,7 +233,7 @@ fun ProgressContent(s: ProgressUiState, onNext: (CaseScreen) -> Unit, onSeeEarly
                 CaseScreen.RESULT -> PrimaryButton(stringResource(R.string.result_title), { onNext(CaseScreen.RESULT) })
                 else -> if (analyzing) SecondaryButton(stringResource(R.string.progress_see_early), onSeeEarly)
             }
-            SecondaryButton(stringResource(R.string.progress_cancel), onBack)
+            if (!large) SecondaryButton(stringResource(R.string.progress_cancel), onBack)
         },
     ) {
         if (s.reviewRunning || s.caseState == "facts_ready") ReviewRunningBanner()
@@ -254,6 +256,7 @@ fun ProgressContent(s: ProgressUiState, onNext: (CaseScreen) -> Unit, onSeeEarly
         }
         if (s.loaded) Text(stringResource(R.string.progress_elapsed, s.elapsedS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (s.slow) NoticeBanner(NoticeKind.Info, stringResource(R.string.progress_slow))
+        if (large) SecondaryButton(stringResource(R.string.progress_cancel), onBack)
     }
 }
 
