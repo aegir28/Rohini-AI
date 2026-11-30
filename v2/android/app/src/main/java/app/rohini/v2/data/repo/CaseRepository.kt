@@ -37,6 +37,8 @@ class CaseRepository(
     private val local: LocalState,
     private val urgent: UrgentTracker,
     private val nowIso: () -> String = { java.time.Instant.now().toString() },
+    /** Extra local clean-up when a case is deleted (e.g. temporary camera captures). */
+    private val onWipe: () -> Unit = {},
 ) {
     private fun languageOf(caseId: String) = local.loadCase(caseId)?.language ?: "en"
 
@@ -82,6 +84,16 @@ class CaseRepository(
         }
         local.clearCase(id)
         urgent.forget(id)
+        onWipe()
+    }
+
+    /** Best effort at sign-out: turns off every share link this phone knows about (links are bearer URLs valid 24 h). */
+    suspend fun revokeAllShares() {
+        val ids = (local.loadCases() ?: emptyList()).map { it.id }
+        for (id in ids) {
+            val share = local.loadShare(id) ?: continue
+            try { api.revokeShare(id, share.token) } catch (e: ApiException) { /* best effort */ }
+        }
     }
 
     // ---- documents ----
@@ -162,7 +174,11 @@ class CaseRepository(
     suspend fun retry(caseId: String) = api.retry(caseId)
 
     suspend fun chat(caseId: String, message: String): ChatReply =
-        api.chat(caseId, message).also { urgent.report(caseId, it.urgent, languageOf(caseId)) }
+        api.chat(caseId, message).also {
+            // an answer that IS the urgent message is a newly raised alarm: show the full screen again even for the same rule
+            val raisedNow = it.urgent?.active == true && it.answer.trim() == it.urgent.message.trim() && it.answer.isNotBlank()
+            urgent.report(caseId, it.urgent, languageOf(caseId), fresh = raisedNow)
+        }
 
     // ---- share ----
     fun activeShare(caseId: String): ShareInfo? = local.loadShare(caseId)

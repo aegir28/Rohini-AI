@@ -97,8 +97,10 @@ class LocalState(private val cache: SecureCache) {
         get(k(caseId, "decisions"), MapSerializer(String.serializer(), FactDecision.serializer())) ?: emptyMap()
 
     // --- urgent acknowledgement (person pressed "continue") ---
-    fun saveUrgentAck(caseId: String, ack: Boolean) = put(k(caseId, "urgentack"), Boolean.serializer(), ack)
-    fun loadUrgentAck(caseId: String): Boolean = get(k(caseId, "urgentack"), Boolean.serializer()) ?: false
+    fun saveUrgentAcks(caseId: String, alarmKeys: Set<String>) =
+        put(k(caseId, "urgentacks"), kotlinx.serialization.builtins.SetSerializer(String.serializer()), alarmKeys)
+    fun loadUrgentAcks(caseId: String): Set<String> =
+        get(k(caseId, "urgentacks"), kotlinx.serialization.builtins.SetSerializer(String.serializer())) ?: emptySet()
 
     // --- share ---
     fun saveShare(caseId: String, s: ShareInfo?) =
@@ -119,7 +121,7 @@ class LocalState(private val cache: SecureCache) {
     }
 
     fun clearCase(caseId: String) {
-        listOf("case", "facts", "result", "docs", "answers", "goal", "chatdraft", "decisions", "urgentack", "share")
+        listOf("case", "facts", "result", "docs", "answers", "goal", "chatdraft", "decisions", "urgentacks", "share")
             .forEach { cache.remove(k(caseId, it)) }
         removeCaseFromList(caseId)
         if (loadLocation()?.caseId == caseId) saveLocation(null)

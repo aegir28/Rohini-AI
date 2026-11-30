@@ -63,11 +63,19 @@ class HttpRohiniApi(
     baseUrl: String,
     private val tokens: TokenSource,
     private val client: OkHttpClient = defaultHttpClient(),
+    /** Debug builds only: allow http:// (local test backend). Release builds must use https. */
+    allowCleartext: Boolean = false,
 ) : RohiniApi {
     /** `baseUrl` is the server root; `/v1` is appended unless already present. */
     private val root = baseUrl.trimEnd('/').let { if (it.endsWith("/v1")) it else "$it/v1" }
 
-    private fun url(path: String) = ("$root$path").toHttpUrl()
+    private val usable: Boolean = root.startsWith("https://") || (allowCleartext && root.startsWith("http://"))
+
+    /** A missing or non-https base URL (release) fails every call with a typed error instead of crashing or sending cleartext. */
+    private fun url(path: String): HttpUrl {
+        if (!usable) throw ApiException(AppError(ErrorCode.UNKNOWN))
+        return try { ("$root$path").toHttpUrl() } catch (e: IllegalArgumentException) { throw ApiException(AppError(ErrorCode.UNKNOWN), e) }
+    }
 
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 

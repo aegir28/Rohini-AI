@@ -90,7 +90,7 @@ fun ResultScreen(
     ResultContent(
         s, docNames, copied, onBackToList, vm::load, vm::retry, onSources = { sources = it },
         onCopy = {
-            (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("questions", s.questionsText))
+            app.rohini.v2.platform.copySensitive(ctx, "questions", s.questionsText)
             copied = true
         },
         onShare = { if (s.incomplete) confirmShare = true else onShare(false) },
@@ -298,7 +298,7 @@ fun ShareScreen(vm: ShareViewModel, onBack: () -> Unit) {
     ShareContent(
         s, copied, onBack, vm::create,
         onSend = { url -> ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url), null)) },
-        onCopy = { url -> (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", url)); copied = true },
+        onCopy = { url -> app.rohini.v2.platform.copySensitive(ctx, "link", url); copied = true },
         onRevoke = { confirmRevoke = true },
     )
     if (confirmRevoke) {

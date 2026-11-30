@@ -32,7 +32,8 @@ object LenientIntSerializer : KSerializer<Int> {
 
 @Serializable
 data class Urgent(
-    val active: Boolean = false,
+    /** Fail safe: an urgent object that omits `active` (or sends null) is ACTIVE. Only an explicit `false` turns it off. */
+    val active: Boolean = true,
     val message: String = "",
     @SerialName("rule_id") val ruleId: String? = null,
 )

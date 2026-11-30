@@ -62,30 +62,44 @@ fun screenFor(state: String): CaseScreen = when (state) {
 
 // ---- urgent-care state ----
 
-data class UrgentEntry(val caseId: String, val message: String, val ruleId: String?, val acknowledged: Boolean)
+data class UrgentEntry(
+    val caseId: String,
+    val message: String,
+    val ruleId: String?,
+    val acknowledged: Boolean,
+    /** Identifies the alarm (its rule id). A different key means a NEW alarm that must be shown full screen again. */
+    val alarmKey: String = ruleId ?: "unknown",
+)
 
 /**
  * Remembers which cases have an active urgent flag (from Case, Status, Result or Chat). Once active it stays active
- * for that case: nothing here turns it back into "no urgency". Acknowledgement ("continue") is stored per case.
+ * for that case. Acknowledgement ("continue") is stored per ALARM (rule id), not per case: a new rule id, or an alarm
+ * the caller marks `fresh` (a new chat alarm reply), shows the full-screen message again.
  */
 class UrgentTracker(private val local: LocalState, private val fixed: FixedTexts) {
     private val _entries = MutableStateFlow<Map<String, UrgentEntry>>(emptyMap())
     val entries: StateFlow<Map<String, UrgentEntry>> = _entries.asStateFlow()
 
-    fun report(caseId: String, urgent: Urgent?, language: String) {
+    fun report(caseId: String, urgent: Urgent?, language: String, fresh: Boolean = false) {
         if (urgent == null || !urgent.active) return
         val message = urgent.message.ifBlank { fixed.get("urgent", language).orEmpty() }
+        val key = urgent.ruleId ?: "unknown"
         _entries.update { cur ->
             val old = cur[caseId]
-            val ack = old?.acknowledged ?: local.loadUrgentAck(caseId)
-            cur + (caseId to UrgentEntry(caseId, message, urgent.ruleId, ack))
+            val ack = when {
+                fresh -> false
+                old != null && old.alarmKey == key -> old.acknowledged
+                else -> key in local.loadUrgentAcks(caseId)
+            }
+            cur + (caseId to UrgentEntry(caseId, message, urgent.ruleId, ack, key))
         }
     }
 
     fun isActive(caseId: String): Boolean = _entries.value[caseId] != null
 
     fun acknowledge(caseId: String) {
-        local.saveUrgentAck(caseId, true)
+        val e = _entries.value[caseId] ?: return
+        local.saveUrgentAcks(caseId, local.loadUrgentAcks(caseId) + e.alarmKey)
         _entries.update { cur -> cur[caseId]?.let { cur + (caseId to it.copy(acknowledged = true)) } ?: cur }
     }
 

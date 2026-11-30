@@ -112,15 +112,17 @@ fun UploadScreen(vm: UploadViewModel, onStarted: () -> Unit, onBack: () -> Unit)
     var pendingPhoto by rememberSaveable { mutableStateOf<String?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val path = pendingPhoto; pendingPhoto = null
-        if (ok && path != null) {
-            val uri: Uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.captures", File(path))
-            pickedFileFrom(ctx.contentResolver, uri)?.let { vm.add(listOf(it)) }
+        if (path != null) {
+            val file = File(path)
+            val picked = if (ok) pickedFileFrom(ctx.contentResolver, FileProvider.getUriForFile(ctx, "${ctx.packageName}.captures", file)) else null
+            // the plaintext photo is deleted as soon as the upload attempt (or the client check) is over
+            if (picked == null) file.delete() else vm.add(listOf(picked.withCleanup { file.delete() }))
         }
     }
     var cameraRationale by rememberSaveable { mutableStateOf(false) }
     var cameraAccepted by rememberSaveable { mutableStateOf(false) }
     fun launchCamera() {
-        val dir = File(ctx.cacheDir, "captures").apply { mkdirs() }
+        val dir = app.rohini.v2.platform.Captures.dir(ctx)
         val f = File(dir, "photo-${System.currentTimeMillis()}.jpg")
         pendingPhoto = f.absolutePath
         camera.launch(FileProvider.getUriForFile(ctx, "${ctx.packageName}.captures", f))

@@ -39,6 +39,9 @@ interface AuthBackend {
     /** Google ID token -> Supabase session (grant_type=id_token). */
     suspend fun exchangeGoogleIdToken(idToken: String): Session
     suspend fun refresh(refreshToken: String): Session
+
+    /** Best-effort server-side sign-out (revokes the refresh token). Never throws. */
+    suspend fun logout(accessToken: String) {}
 }
 
 @Serializable
@@ -73,6 +76,15 @@ class SupabaseAuth(
 
     override suspend fun refresh(refreshToken: String): Session =
         token("refresh_token", ApiJson.encodeToString(RefreshRequest.serializer(), RefreshRequest(refreshToken)))
+
+    override suspend fun logout(accessToken: String) {
+        if (base.isBlank()) return
+        try {
+            val req = Request.Builder().url("$base/auth/v1/logout").header("apikey", anonKey)
+                .header("Authorization", "Bearer $accessToken").post("{}".toRequestBody(json)).build()
+            client.await(req).close()
+        } catch (e: Exception) { /* best effort */ }
+    }
 
     private suspend fun token(grant: String, body: String): Session {
         if (base.isBlank()) throw ApiException(AppError(ErrorCode.UNKNOWN))
@@ -180,7 +192,18 @@ class SessionManager(
         mutex.withLock { signedIn(Session(t, null, Long.MAX_VALUE, jwtSubject(t) ?: "dev")) }
     }
 
-    suspend fun signOut() {
+    /**
+     * Local data is always cleared. First, best effort and time-boxed: [beforeClear] (e.g. revoke share links) and the
+     * Supabase logout. A network failure never blocks signing out.
+     */
+    suspend fun signOut(beforeClear: suspend () -> Unit = {}) {
+        val token = session?.accessToken
+        try {
+            kotlinx.coroutines.withTimeoutOrNull(6000) {
+                try { beforeClear() } catch (e: Exception) { /* best effort */ }
+                if (token != null) backend.logout(token)
+            }
+        } catch (e: Exception) { /* best effort */ }
         mutex.withLock { set(null) }
         onSignedOut()
     }

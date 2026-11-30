@@ -20,7 +20,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** A file chosen by the person, not yet uploaded. */
-class PickedFile(val name: String, val mime: String?, val sizeBytes: Long, val open: () -> java.io.InputStream)
+class PickedFile(
+    val name: String, val mime: String?, val sizeBytes: Long,
+    /** Called once the file is no longer needed (upload succeeded, failed or was rejected): deletes temporary copies. */
+    val cleanup: () -> Unit = {},
+    val open: () -> java.io.InputStream,
+) {
+    fun withCleanup(c: () -> Unit) = PickedFile(name, mime, sizeBytes, c, open)
+}
 
 /** Source of per-document status for polling. The default asks the server (contract v1.1 `GET /cases/{id}/documents`). */
 fun interface DocumentStatusSource {
@@ -112,8 +119,10 @@ class UploadViewModel(
             val key = "u-${counter++}"
             val counted = _state.value.items.count { it.phase != UploadPhase.REJECTED }
             when (val c = checkUpload(f.name, f.mime, f.sizeBytes, counted)) {
-                is UploadCheck.Rejected ->
+                is UploadCheck.Rejected -> {
+                    f.cleanup()
                     _state.update { it.copy(items = it.items + UploadItem(key, f.name, UploadPhase.REJECTED, error = c.code)) }
+                }
                 UploadCheck.Ok -> {
                     _state.update { it.copy(items = it.items + UploadItem(key, f.name, UploadPhase.UPLOADING)) }
                     viewModelScope.launch { upload(key, f) }
@@ -123,6 +132,14 @@ class UploadViewModel(
     }
 
     private suspend fun upload(key: String, f: PickedFile) {
+        try {
+            uploadInner(key, f)
+        } finally {
+            f.cleanup()
+        }
+    }
+
+    private suspend fun uploadInner(key: String, f: PickedFile) {
         try {
             val doc = repo.upload(caseId, UploadFile(f.name, f.mime ?: "application/octet-stream", f.sizeBytes, f.open))
             replace(key) { it.copy(doc = doc, phase = phaseFor(doc), readFailed = doc.status == "failed") }
@@ -140,7 +157,15 @@ class UploadViewModel(
                 val item = _state.value.items.firstOrNull { it.key == key } ?: return@launch
                 val doc = item.doc ?: return@launch
                 if (item.phase != UploadPhase.CHECKING) return@launch
-                val fresh = try { statusSource.statusOf(caseId, doc.id) } catch (e: ApiException) { null }
+                var rateLimited: AppError? = null
+                val fresh = try { statusSource.statusOf(caseId, doc.id) } catch (e: ApiException) {
+                    if (e.error.code == ErrorCode.RATE_LIMITED) rateLimited = e.error
+                    null
+                }
+                if (rateLimited != null) { // respect retry_after_s, keep waiting
+                    delay(nextPollDelayMs(pollMs, 1, rateLimited))
+                    return@repeat
+                }
                 if (fresh == null) {
                     // no newer information available: treat as accepted; reading continues on the server
                     replace(key) { it.copy(phase = UploadPhase.OK) }

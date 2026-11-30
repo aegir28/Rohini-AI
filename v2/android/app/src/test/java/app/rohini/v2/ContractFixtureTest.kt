@@ -208,7 +208,7 @@ class ContractFixtureTest {
             override suspend fun accessToken() = "t"
             override suspend fun refresh(): String? = null
             override fun onSessionExpired() {}
-        })
+        }, allowCleartext = true)
         fun serve(n: String) = server.enqueue(MockResponse().setResponseCode(status(n)).setHeader("Content-Type", "application/json").setBody(if (status(n) == 204) "" else text(n)))
         serve("case_created"); assertEquals("created", api.createCase("en").state)
         serve("documents_list"); assertEquals("lab_mar_and_rx.pdf", api.documents("c").single().name)

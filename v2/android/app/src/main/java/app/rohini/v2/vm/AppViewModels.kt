@@ -63,6 +63,7 @@ class SettingsViewModel(
     private val settings: SettingsStore,
     private val session: SessionManager,
     private val phoneLanguage: () -> String?,
+    private val beforeSignOut: suspend () -> Unit = {},
     private val applyLocale: (AppLanguage) -> Unit,
 ) : ViewModel() {
     private val _state = MutableStateFlow(
@@ -87,7 +88,7 @@ class SettingsViewModel(
     /** Clears the session, encrypted cache, drafts and share info from this phone. */
     fun signOut() {
         viewModelScope.launch {
-            session.signOut()
+            session.signOut(beforeSignOut)
             _state.update { it.copy(confirmSignOut = false, signedOut = true) }
         }
     }

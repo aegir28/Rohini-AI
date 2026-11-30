@@ -29,7 +29,7 @@ class ApiClientTest {
 
     @Before fun setUp() {
         server = MockWebServer().also { it.start() }
-        api = HttpRohiniApi(server.url("/").toString(), tokens)
+        api = HttpRohiniApi(server.url("/").toString(), tokens, allowCleartext = true)
     }
 
     @After fun tearDown() = server.shutdown()
@@ -199,14 +199,14 @@ class ApiClientTest {
 
     @Test fun slowServer_isTimeout() {
         val fast = okhttp3.OkHttpClient.Builder().readTimeout(200, TimeUnit.MILLISECONDS).retryOnConnectionFailure(false).build()
-        val a = HttpRohiniApi(server.url("/").toString(), tokens, fast)
+        val a = HttpRohiniApi(server.url("/").toString(), tokens, fast, true)
         server.enqueue(MockResponse().setBodyDelay(2, TimeUnit.SECONDS).setBody("[]"))
         val e = runCatching { run { a.listCases() } }.exceptionOrNull() as ApiException
         assertEquals(ErrorCode.TIMEOUT, e.error.code)
     }
 
     @Test fun baseUrlWithV1Suffix_notDoubled() {
-        val a = HttpRohiniApi(server.url("/v1/").toString(), tokens)
+        val a = HttpRohiniApi(server.url("/v1/").toString(), tokens, allowCleartext = true)
         server.enqueue(json("[]"))
         run { a.listCases() }
         assertEquals("/v1/cases", server.takeRequest().path)

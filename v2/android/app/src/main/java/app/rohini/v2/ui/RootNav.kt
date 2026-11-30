@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -122,7 +123,10 @@ fun RootNav(graph: AppGraph) {
             if (entryForCase != null && entryForCase.acknowledged) UrgentBanner { graph.urgent.reopen(entryForCase.caseId) }
             NavHost(
                 nav, startDestination = start,
-                modifier = Modifier.weight(1f).then(if (entryForCase != null && entryForCase.acknowledged) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
+                modifier = Modifier.weight(1f)
+                    .then(if (entryForCase != null && entryForCase.acknowledged) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)
+                    // while the full-screen urgent message is up, TalkBack must not reach the content underneath
+                    .then(if (entryForCase != null && !entryForCase.acknowledged) Modifier.clearAndSetSemantics { } else Modifier),
             ) {
                 composable(R_.SIGNIN) {
                     val vm = vmOf { SignInViewModel(graph.session, graph.googleSource) }
@@ -146,7 +150,7 @@ fun RootNav(graph: AppGraph) {
                     )
                 }
                 composable(R_.SETTINGS) {
-                    val vm = vmOf { SettingsViewModel(graph.settings, graph.session, { phoneLang }, ::applyLocale) }
+                    val vm = vmOf { SettingsViewModel(graph.settings, graph.session, { phoneLang }, graph.repo::revokeAllShares, ::applyLocale) }
                     SettingsScreen(vm, graph) { nav.popBackStack() }
                 }
                 composable(R_.OPEN, listOf(navArgument("caseId") { type = NavType.StringType })) { e ->

@@ -10,7 +10,7 @@ class SettingsStore(private val prefs: SimplePrefs) {
         set(v) = prefs.putString(K_LANG, v?.wire)
 
     var flagSecure: Boolean
-        get() = prefs.getBoolean(K_SECURE, false)
+        get() = prefs.getBoolean(K_SECURE, true) // default ON: no screenshots / recents thumbnails of medical content
         set(v) = prefs.putBoolean(K_SECURE, v)
 
     fun consentAccepted(userId: String): Boolean = prefs.getBoolean("$K_CONSENT$userId", false)

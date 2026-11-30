@@ -21,6 +21,13 @@ import kotlinx.coroutines.launch
 
 const val SLOW_AFTER_S = 120
 
+/** Poll spacing: normal pace; after errors back off (x2 up to 60 s); after rate_limited wait at least `retry_after_s`. */
+fun nextPollDelayMs(baseMs: Long, consecutiveFailures: Int, error: AppError?): Long = when {
+    error?.code == ErrorCode.RATE_LIMITED -> maxOf(baseMs, (error.retryAfterS ?: 30) * 1000L)
+    consecutiveFailures > 0 -> minOf(baseMs * (1L shl minOf(consecutiveFailures, 5)), maxOf(baseMs, 60_000L))
+    else -> baseMs
+}
+
 data class ProgressUiState(
     val loaded: Boolean = false,
     val caseState: String = CaseStates.READING,
@@ -65,6 +72,8 @@ class ProgressViewModel(
     private fun startPolling() {
         job?.cancel()
         job = viewModelScope.launch {
+            var failures = 0
+            var lastError: AppError? = null
             while (true) {
                 try {
                     val s = repo.status(caseId)
@@ -74,15 +83,18 @@ class ProgressViewModel(
                             steps = s.steps.filter { st -> st.status != "skipped" }, error = null,
                         )
                     }
+                    failures = 0; lastError = null
                     if (terminal(s.state)) return@launch
                 } catch (e: ApiException) {
+                    failures++; lastError = e.error
                     when (e.error.code) {
                         ErrorCode.UNAUTHORIZED -> { _state.update { it.copy(error = e.error, unauthorized = true) }; return@launch }
                         ErrorCode.FORBIDDEN_NOT_FOUND -> { _state.update { it.copy(error = e.error, notFound = true) }; return@launch }
-                        else -> _state.update { it.copy(error = e.error) } // keep polling; steps stay on screen
+                        ErrorCode.BUDGET_EXHAUSTED -> { _state.update { it.copy(error = e.error) }; return@launch } // retrying cannot help
+                        else -> _state.update { it.copy(error = e.error) } // keep polling (slower); steps stay on screen
                     }
                 }
-                delay(pollMs)
+                delay(nextPollDelayMs(pollMs, failures, lastError))
             }
         }
     }

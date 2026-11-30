@@ -82,7 +82,9 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   linted, connection pool, L1-L3. Chief probes found 3 more linter gaps (Hinglish 'chhod dijiye', 'insulin not required', 'wrong dose') -> fixed
   + tests. Removed 2 stray .whl files an agent committed. Backend 824 tests pass. KNOWN: linter is a blocklist, will always miss phrasings;
   real protection = Verifier + fixed texts (unproven with a real model); 1 urgent phrasing ('bukhar + peshab kam') not covered.
-- Running: Android fix round (review 3 part B)
+- Android fix round (review 3 part B): agent hit the usage limit; I applied its saved patch + 3 untracked files myself. Round3FixTest 13/13
+  pass (a test with wrong timing had hidden itself as a hang; fixed the test, app code was right). Full suite + lint + APK build: IN PROGRESS
+  at the time of this note (screenshot tests are slow). Release report drafted: v2/docs/10-release-report.md.
 - Next: independent review #3 (round-2 recheck + FIRST Android security review), secret scan, speed/failure report, release report, paid gate re-ask for contract v1.1 (documents list/polling, document_name, kind, chat speaker labels) (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger

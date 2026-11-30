@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.Box
+import android.content.ActivityNotFoundException
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -302,15 +304,28 @@ fun DeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 @Composable
 fun UrgentScreen(entry: UrgentEntry, onContinue: () -> Unit) {
     val ctx = LocalContext.current
+    var noDialer by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
     UrgentContent(
         entry.message,
-        onCall = { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+        onCall = {
+            try { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            catch (e: ActivityNotFoundException) { noDialer = true } // tablet / no dialer: show the number as text instead of crashing
+        },
         onFindHospital = {
             val i = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=hospital")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             try { ctx.startActivity(i) } catch (e: Exception) { /* no maps app: the 112 button still works */ }
         },
         onContinue = onContinue,
     )
+    if (noDialer) {
+        Surface(
+            color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 6.dp,
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().safeDrawingPadding().padding(Spacing.l)
+                .semantics { liveRegion = LiveRegionMode.Assertive },
+        ) { Text(stringResource(R.string.urgent_call_112), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(Spacing.l)) }
+    }
+    }
 }
 
 /**
