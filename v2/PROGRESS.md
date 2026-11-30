@@ -64,7 +64,10 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   en/hi/hinglish x 1.0/2.0 font x light/dark; 30 curated PNGs in v2/android/docs-screens/. Verified by me: testDebugUnitTest lintDebug
   assembleDebug pass, 152 tests; I viewed 3 screens (Hindi urgent at 200%, result, check-facts). Fixed ambiguous "Correct" label.
   NOT TESTED: real device, TalkBack, dialogs/sheets rendering, Compose androidTest, edge-to-edge on device.
-- Running: independent re-review (#2); next: Android follow-up for contract v1.1 (documents list/polling, document_name, kind, chat speaker labels) (Android app, owns v2/android until the ui pass).
+- DONE: independent re-review #2 (docs/review/02-...): 8 of 11 earlier Critical/High confirmed fixed; 5 High / 5 Medium / 7 Low NEW or remaining
+  (unchecked why_ask text, linter hid abnormal findings, rule gaps + over-triggers, anon-callable recovery function, file-name leakage).
+  Round-2 backend fix sent; independent re-check #3 required before any "security PASS" claim.
+- Running: backend fix round 2; Android follow-up (contract v1.1 + real-backend fixtures); next: Android follow-up for contract v1.1 (documents list/polling, document_name, kind, chat speaker labels) (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in
