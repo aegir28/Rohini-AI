@@ -7,17 +7,12 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,43 +22,73 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rohini.v2.R
+import app.rohini.v2.data.api.AppError
 import app.rohini.v2.data.api.ErrorCode
 import app.rohini.v2.data.api.Fact
 import app.rohini.v2.data.api.Question
 import app.rohini.v2.domain.CaseScreen
 import app.rohini.v2.domain.Limits
 import app.rohini.v2.platform.pickedFileFrom
+import app.rohini.v2.ui.components.AppScaffold
+import app.rohini.v2.ui.components.ChipKind
+import app.rohini.v2.ui.components.ChoiceRow
+import app.rohini.v2.ui.components.EmptyState
+import app.rohini.v2.ui.components.ErrorBlock
+import app.rohini.v2.ui.components.FactCard
+import app.rohini.v2.ui.components.Loading
+import app.rohini.v2.ui.components.NoticeBanner
+import app.rohini.v2.ui.components.NoticeKind
+import app.rohini.v2.ui.components.PrimaryButton
+import app.rohini.v2.ui.components.QuestionHeader
+import app.rohini.v2.ui.components.RCard
+import app.rohini.v2.ui.components.ReviewRunningBanner
+import app.rohini.v2.ui.components.SecondaryButton
+import app.rohini.v2.ui.components.SectionHeader
+import app.rohini.v2.ui.components.StatusChip
+import app.rohini.v2.ui.components.StepRow
+import app.rohini.v2.ui.components.TextAction
+import app.rohini.v2.ui.components.errorTextFor
+import app.rohini.v2.ui.theme.Rohini
+import app.rohini.v2.ui.theme.Spacing
+import app.rohini.v2.vm.CaseEntryUiState
 import app.rohini.v2.vm.CaseEntryViewModel
-import app.rohini.v2.vm.FactRow
+import app.rohini.v2.vm.FactsUiState
 import app.rohini.v2.vm.FactsViewModel
+import app.rohini.v2.vm.ProgressUiState
 import app.rohini.v2.vm.ProgressViewModel
+import app.rohini.v2.vm.QuestionsUiState
 import app.rohini.v2.vm.QuestionsViewModel
 import app.rohini.v2.vm.UploadItem
 import app.rohini.v2.vm.UploadPhase
+import app.rohini.v2.vm.UploadUiState
 import app.rohini.v2.vm.UploadViewModel
 import java.io.File
+
+// ---------------------------------------------------------------- case entry (decides the screen from server state)
 
 @Composable
 fun CaseEntryScreen(vm: CaseEntryViewModel, onRoute: (CaseScreen) -> Unit, onBackToList: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(s.screen) { s.screen?.let(onRoute) }
+    CaseEntryContent(s, onRetry = vm::load, onBackToList = onBackToList)
+}
+
+@Composable
+fun CaseEntryContent(s: CaseEntryUiState, onRetry: () -> Unit, onBackToList: () -> Unit) {
     AppScaffold(stringResource(R.string.app_name), onBack = onBackToList) {
         val err = s.error
         if (err == null) Loading() else {
-            ErrorBlock(err, if (s.notFound) null else vm::load)
+            ErrorBlock(err, if (s.notFound) null else onRetry)
             SecondaryButton(stringResource(R.string.btn_back), onBackToList)
         }
     }
@@ -87,7 +112,7 @@ fun UploadScreen(vm: UploadViewModel, onStarted: () -> Unit, onBack: () -> Unit)
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val path = pendingPhoto; pendingPhoto = null
         if (ok && path != null) {
-            val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.captures", File(path))
+            val uri: Uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.captures", File(path))
             pickedFileFrom(ctx.contentResolver, uri)?.let { vm.add(listOf(it)) }
         }
     }
@@ -101,36 +126,15 @@ fun UploadScreen(vm: UploadViewModel, onStarted: () -> Unit, onBack: () -> Unit)
     }
     var removing by remember { mutableStateOf<UploadItem?>(null) }
 
-    AppScaffold(
-        stringResource(R.string.upload_title), onBack = onBack, offline = !s.online,
-        bottomBar = {
-            Column(Modifier.padding(16.dp)) {
-                PrimaryButton(stringResource(R.string.upload_start), vm::start, enabled = s.canStart, loading = s.starting)
-            }
-        },
-    ) {
-        Text(stringResource(R.string.upload_hint, Limits.MAX_FILES, (Limits.MAX_FILE_BYTES / (1024 * 1024)).toInt()))
-        Text(stringResource(R.string.upload_tip_photo), style = MaterialTheme.typography.bodySmall)
-        val cam = stringResource(R.string.a11y_camera_button); val gal = stringResource(R.string.a11y_gallery_button); val pd = stringResource(R.string.a11y_pdf_button)
-        SecondaryButton(stringResource(R.string.upload_camera), { if (cameraAccepted) launchCamera() else cameraRationale = true }, enabled = s.online,
-            modifier = Modifier.semantics { contentDescription = cam })
-        SecondaryButton(stringResource(R.string.upload_gallery), { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = s.online,
-            modifier = Modifier.semantics { contentDescription = gal })
-        SecondaryButton(stringResource(R.string.upload_pdf), { pdf.launch(arrayOf("application/pdf")) }, enabled = s.online,
-            modifier = Modifier.semantics { contentDescription = pd })
-        if (!s.online) Text(stringResource(R.string.err_no_network), style = MaterialTheme.typography.bodySmall)
-        s.error?.let { ErrorBlock(it, vm::dismissError, retryLabel = stringResource(R.string.btn_ok)) }
-        if (s.items.isEmpty()) Text(stringResource(R.string.upload_empty_hint))
-        s.items.forEach { item -> UploadRow(item, onRemove = { if (item.doc != null) removing = item else vm.remove(item.key) }, onRetake = {
-            vm.remove(item.key); cameraRationale = !cameraAccepted; if (cameraAccepted) launchCamera()
-        }) }
-        OutlinedTextField(
-            value = s.goal, onValueChange = vm::setGoal, modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.upload_goal_label)) },
-            placeholder = { Text(stringResource(R.string.upload_goal_hint)) },
-        )
-        Text(stringResource(R.string.progress_body), style = MaterialTheme.typography.bodySmall)
-    }
+    UploadContent(
+        s, onBack = onBack,
+        onCamera = { if (cameraAccepted) launchCamera() else cameraRationale = true },
+        onGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onPdf = { pdf.launch(arrayOf("application/pdf")) },
+        onStart = vm::start, onGoal = vm::setGoal, onDismissError = vm::dismissError,
+        onRemove = { item -> if (item.doc != null) removing = item else vm.remove(item.key) },
+        onRetake = { item -> vm.remove(item.key); cameraRationale = !cameraAccepted; if (cameraAccepted) launchCamera() },
+    )
     if (cameraRationale) {
         AlertDialog(
             onDismissRequest = { cameraRationale = false },
@@ -144,37 +148,65 @@ fun UploadScreen(vm: UploadViewModel, onStarted: () -> Unit, onBack: () -> Unit)
         AlertDialog(
             onDismissRequest = { removing = null },
             text = { Text(stringResource(R.string.upload_remove_confirm)) },
-            confirmButton = { TextButton(onClick = { vm.remove(item.key); removing = null }) { Text(stringResource(R.string.upload_remove)) } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.btn_cancel)) } },
+            confirmButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.btn_cancel)) } },
+            dismissButton = { TextButton(onClick = { vm.remove(item.key); removing = null }) { Text(stringResource(R.string.upload_remove), color = Rohini.colors.danger) } },
         )
     }
 }
 
 @Composable
+fun UploadContent(
+    s: UploadUiState, onBack: () -> Unit, onCamera: () -> Unit, onGallery: () -> Unit, onPdf: () -> Unit,
+    onStart: () -> Unit, onGoal: (String) -> Unit, onDismissError: () -> Unit,
+    onRemove: (UploadItem) -> Unit, onRetake: (UploadItem) -> Unit,
+) {
+    AppScaffold(
+        stringResource(R.string.upload_title), onBack = onBack, offline = !s.online,
+        bottomBar = { PrimaryButton(stringResource(R.string.upload_start), onStart, enabled = s.canStart, loading = s.starting) },
+    ) {
+        Text(stringResource(R.string.upload_hint, Limits.MAX_FILES, (Limits.MAX_FILE_BYTES / (1024 * 1024)).toInt()))
+        Text(stringResource(R.string.upload_tip_photo), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val cam = stringResource(R.string.a11y_camera_button); val gal = stringResource(R.string.a11y_gallery_button); val pd = stringResource(R.string.a11y_pdf_button)
+        // three equal buttons
+        SecondaryButton(stringResource(R.string.upload_camera), onCamera, enabled = s.online, modifier = Modifier.semantics { contentDescription = cam })
+        SecondaryButton(stringResource(R.string.upload_gallery), onGallery, enabled = s.online, modifier = Modifier.semantics { contentDescription = gal })
+        SecondaryButton(stringResource(R.string.upload_pdf), onPdf, enabled = s.online, modifier = Modifier.semantics { contentDescription = pd })
+        s.error?.let { ErrorBlock(it, onDismissError, retryLabel = stringResource(R.string.btn_ok)) }
+        if (s.items.isEmpty()) EmptyState(stringResource(R.string.upload_empty_hint))
+        s.items.forEach { item -> UploadRow(item, onRemove = { onRemove(item) }, onRetake = { onRetake(item) }) }
+        OutlinedTextField(
+            value = s.goal, onValueChange = onGoal, modifier = Modifier.fillMaxWidth(), minLines = 2,
+            label = { Text(stringResource(R.string.upload_goal_label)) },
+            placeholder = { Text(stringResource(R.string.upload_goal_hint)) },
+        )
+        Text(stringResource(R.string.progress_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
 private fun UploadRow(item: UploadItem, onRemove: () -> Unit, onRetake: () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.medium, tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val status = when (item.phase) {
-                UploadPhase.UPLOADING -> stringResource(R.string.upload_uploading, item.name)
-                UploadPhase.CHECKING -> stringResource(R.string.upload_checking, item.name)
-                UploadPhase.OK -> stringResource(R.string.upload_ok, item.name)
-                UploadPhase.REJECTED -> item.name
-            }
-            Text(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            if (item.phase == UploadPhase.REJECTED) {
-                Text(stringResource(R.string.upload_rejected_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
-                Text(if (item.readFailed) stringResource(R.string.doc_status_failed) else errorTextFor(item.error ?: ErrorCode.UNKNOWN))
-                if (item.error != ErrorCode.NOT_SYNTHETIC) Text(stringResource(R.string.upload_rejected_other), style = MaterialTheme.typography.bodySmall)
-            }
-            if (item.poorQuality) {
-                Text(stringResource(R.string.upload_poor_quality))
-                SecondaryButton(stringResource(R.string.upload_retake), onRetake)
-            }
-            val rm = stringResource(R.string.a11y_remove_file, item.name)
-            TextButton(onClick = onRemove, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = rm }) {
-                Text(stringResource(R.string.upload_remove))
-            }
+    RCard {
+        val (status, kind) = when (item.phase) {
+            UploadPhase.UPLOADING -> stringResource(R.string.upload_uploading, item.name) to ChipKind.Progress
+            UploadPhase.CHECKING -> stringResource(R.string.upload_checking, item.name) to ChipKind.Progress
+            UploadPhase.OK -> stringResource(R.string.upload_ok, item.name) to ChipKind.Checked
+            UploadPhase.REJECTED -> item.name to ChipKind.Failed
         }
+        StatusChip(status, kind, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        if (item.phase == UploadPhase.REJECTED) {
+            NoticeBanner(
+                NoticeKind.Caution,
+                (if (item.readFailed) stringResource(R.string.doc_status_failed) else errorTextFor(item.error ?: ErrorCode.UNKNOWN)) +
+                    if (item.error != ErrorCode.NOT_SYNTHETIC) "\n" + stringResource(R.string.upload_rejected_other) else "",
+                title = stringResource(R.string.upload_rejected_title),
+            )
+        }
+        if (item.poorQuality) {
+            NoticeBanner(NoticeKind.Caution, stringResource(R.string.upload_poor_quality))
+            SecondaryButton(stringResource(R.string.upload_retake), onRetake)
+        }
+        val rm = stringResource(R.string.a11y_remove_file, item.name)
+        TextAction(stringResource(R.string.upload_remove), onRemove, Modifier.semantics { contentDescription = rm }, destructive = true)
     }
 }
 
@@ -184,47 +216,44 @@ private fun UploadRow(item: UploadItem, onRemove: () -> Unit, onRetake: () -> Un
 fun ProgressScreen(vm: ProgressViewModel, onNext: (CaseScreen) -> Unit, onSeeEarly: () -> Unit, onBack: () -> Unit, onUnauthorized: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(s.unauthorized) { if (s.unauthorized) onUnauthorized() }
-    val analyzing = s.caseState == "analyzing"
-    AppScaffold(
-        stringResource(if (analyzing) R.string.analyzing_title else R.string.progress_title), onBack = onBack, offline = !s.online,
-    ) {
-        if (s.reviewRunning || s.caseState == "facts_ready") ReviewRunningRibbon()
-        Text(stringResource(if (analyzing) R.string.analyzing_body else R.string.progress_body))
-        if (s.failed) {
-            ErrorBlock(app.rohini.v2.data.api.AppError(ErrorCode.RUN_FAILED), vm::retry)
-        } else s.error?.let { ErrorBlock(it, vm::refreshNow) }
-        if (!s.loaded && s.error == null) Loading()
-        if (s.steps.isNotEmpty()) {
-            val prog = stringResource(R.string.a11y_progress, s.doneCount, s.steps.size)
-            Text(prog, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            s.steps.forEach { st ->
-                val label = stepLabel(st.name)
-                val statusLabel = stringResource(stepStatusRes(st.status))
-                Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(statusLabel)
-                    Text(label, Modifier.weight(1f))
-                }
-            }
-        }
-        if (s.loaded) Text(stringResource(R.string.progress_elapsed, s.elapsedS), style = MaterialTheme.typography.bodySmall)
-        if (s.slow) Text(stringResource(R.string.progress_slow))
-        when (s.next) {
-            CaseScreen.FACTS -> PrimaryButton(stringResource(R.string.progress_first_results), { onNext(CaseScreen.FACTS) })
-            CaseScreen.QUESTIONS -> PrimaryButton(stringResource(R.string.questions_title), { onNext(CaseScreen.QUESTIONS) })
-            CaseScreen.RESULT -> PrimaryButton(stringResource(R.string.result_title), { onNext(CaseScreen.RESULT) })
-            else -> if (analyzing) SecondaryButton(stringResource(R.string.progress_see_early), onSeeEarly)
-        }
-        SecondaryButton(stringResource(R.string.progress_cancel), onBack)
-    }
+    ProgressContent(s, onNext, onSeeEarly, onBack, onRetry = vm::retry, onRefresh = vm::refreshNow)
 }
 
 @Composable
-fun ReviewRunningRibbon() {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp)) {
-            Text(stringResource(R.string.review_running_label), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.review_running_note), style = MaterialTheme.typography.bodySmall)
+fun ProgressContent(s: ProgressUiState, onNext: (CaseScreen) -> Unit, onSeeEarly: () -> Unit, onBack: () -> Unit, onRetry: () -> Unit, onRefresh: () -> Unit) {
+    val analyzing = s.caseState == "analyzing"
+    AppScaffold(
+        stringResource(if (analyzing) R.string.analyzing_title else R.string.progress_title), onBack = onBack, offline = !s.online,
+        bottomBar = {
+            when (s.next) {
+                CaseScreen.FACTS -> PrimaryButton(stringResource(R.string.progress_first_results), { onNext(CaseScreen.FACTS) })
+                CaseScreen.QUESTIONS -> PrimaryButton(stringResource(R.string.questions_title), { onNext(CaseScreen.QUESTIONS) })
+                CaseScreen.RESULT -> PrimaryButton(stringResource(R.string.result_title), { onNext(CaseScreen.RESULT) })
+                else -> if (analyzing) SecondaryButton(stringResource(R.string.progress_see_early), onSeeEarly)
+            }
+            SecondaryButton(stringResource(R.string.progress_cancel), onBack)
+        },
+    ) {
+        if (s.reviewRunning || s.caseState == "facts_ready") ReviewRunningBanner()
+        Text(stringResource(if (analyzing) R.string.analyzing_body else R.string.progress_body))
+        if (s.failed) {
+            ErrorBlock(AppError(ErrorCode.RUN_FAILED), onRetry)
+        } else s.error?.let { ErrorBlock(it, onRefresh) }
+        if (!s.loaded && s.error == null) Loading()
+        if (s.steps.isNotEmpty()) {
+            val prog = stringResource(R.string.a11y_progress, s.doneCount, s.steps.size)
+            LinearProgressIndicator(
+                progress = { s.doneCount.toFloat() / s.steps.size },
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = prog },
+                color = Rohini.colors.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            )
+            Text(prog, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                s.steps.forEach { st -> StepRow(stepLabel(st.name), stringResource(stepStatusRes(st.status)), stepStatusKind(st.status)) }
+            }
         }
+        if (s.loaded) Text(stringResource(R.string.progress_elapsed, s.elapsedS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (s.slow) NoticeBanner(NoticeKind.Info, stringResource(R.string.progress_slow))
     }
 }
 
@@ -254,77 +283,63 @@ fun stepStatusRes(status: String): Int = when (status) {
     else -> R.string.step_status_pending
 }
 
+fun stepStatusKind(status: String): ChipKind = when (status) {
+    "running" -> ChipKind.Progress
+    "done" -> ChipKind.Checked
+    "skipped" -> ChipKind.NotNeeded
+    "failed" -> ChipKind.Failed
+    else -> ChipKind.Waiting
+}
+
 // ---------------------------------------------------------------- facts
 
 @Composable
 fun FactsScreen(vm: FactsViewModel, docNames: Map<String, String>, onDone: () -> Unit, onBack: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<Fact?>(null) }
-    AppScaffold(
-        stringResource(R.string.facts_title), onBack = onBack, offline = s.fromCache,
-        bottomBar = {
-            if (!vm.readOnly) Column(Modifier.padding(16.dp)) { PrimaryButton(stringResource(R.string.fact_done), onDone, enabled = !s.loading) }
-        },
-    ) {
-        if (vm.readOnly) ReviewRunningRibbon() else if (s.rows.isNotEmpty()) ReviewRunningRibbonIfNeeded()
-        Text(stringResource(R.string.facts_intro))
-        s.loadError?.let { ErrorBlock(it, vm::load) }
-        when {
-            s.loading -> Loading()
-            s.rows.isEmpty() && s.loadError == null -> Text(stringResource(R.string.facts_empty))
-            else -> {
-                if (!vm.readOnly && s.remaining > 0) Text(stringResource(R.string.fact_remaining, s.remaining), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                if (s.uncertain.isNotEmpty()) {
-                    SectionTitle(stringResource(R.string.facts_uncertain_header))
-                    s.uncertain.forEach { FactCard(it, docNames, vm.readOnly, vm::confirm, { f -> editing = f }, vm::reject) }
-                }
-                if (s.others.isNotEmpty()) {
-                    SectionTitle(stringResource(R.string.facts_other_header))
-                    s.others.forEach { FactCard(it, docNames, vm.readOnly, vm::confirm, { f -> editing = f }, vm::reject) }
-                }
-            }
-        }
-    }
+    FactsContent(
+        s, vm.readOnly, docNames, onDone, onBack, vm::load, vm::confirm, { f -> editing = f }, vm::reject,
+    )
     editing?.let { f ->
         CorrectDialog(f, onDismiss = { editing = null }, onSave = { n, v, u, d -> vm.correct(f.id, n, v, u, d); editing = null })
     }
 }
 
-@Composable private fun ReviewRunningRibbonIfNeeded() { /* facts_ready: the review is still running in the background */ ReviewRunningRibbon() }
-
 @Composable
-private fun FactCard(row: FactRow, docNames: Map<String, String>, readOnly: Boolean, onConfirm: (String) -> Unit, onCorrect: (Fact) -> Unit, onReject: (String) -> Unit) {
-    val f = row.fact
-    var showSource by remember { mutableStateOf(false) }
-    val statusText = stringResource(
-        when { row.decision == "reject" -> R.string.fact_reject; f.status == "verified" -> R.string.fact_status_verified; f.status == "user_reported" -> R.string.fact_status_user_reported; else -> R.string.fact_status_uncertain },
-    )
-    val readout = listOfNotNull(f.name, f.value, f.unit).joinToString(", ") + ", " + statusText
-    Surface(shape = MaterialTheme.shapes.medium, tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.semantics(mergeDescendants = true) { contentDescription = readout }) {
-                Text(f.name, style = MaterialTheme.typography.titleMedium)
-                Text(listOfNotNull(f.value, f.unit).joinToString(" "))
-                f.date?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                f.refRange?.let { Text(stringResource(R.string.fact_ref_range, it), style = MaterialTheme.typography.bodySmall) }
-                Chip(statusText)
-            }
-            row.error?.let { ErrorBlock(it, null) }
-            if (row.pendingSync && row.error == null) Text(stringResource(R.string.fact_saved), style = MaterialTheme.typography.bodySmall)
-            if (!readOnly && !row.decided) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SecondaryButton(stringResource(R.string.fact_confirm), { onConfirm(f.id) }, Modifier.weight(1f))
-                    SecondaryButton(stringResource(R.string.fact_correct), { onCorrect(f) }, Modifier.weight(1f))
+fun FactsContent(
+    s: FactsUiState, readOnly: Boolean, docNames: Map<String, String>, onDone: () -> Unit, onBack: () -> Unit, onReload: () -> Unit,
+    onConfirm: (String) -> Unit, onCorrect: (Fact) -> Unit, onReject: (String) -> Unit,
+) {
+    AppScaffold(
+        stringResource(R.string.facts_title), onBack = onBack, offline = s.fromCache,
+        bottomBar = if (!readOnly) ({ PrimaryButton(stringResource(R.string.fact_done), onDone, enabled = !s.loading) }) else null,
+    ) {
+        // facts_ready: the review is still running in the background, so this is not a final result
+        if (readOnly || s.rows.isNotEmpty()) ReviewRunningBanner()
+        Text(stringResource(R.string.facts_intro))
+        s.loadError?.let { ErrorBlock(it, onReload) }
+        when {
+            s.loading -> Loading()
+            s.rows.isEmpty() && s.loadError == null -> EmptyState(stringResource(R.string.facts_empty))
+            else -> {
+                if (!readOnly && s.remaining > 0) {
+                    StatusChip(stringResource(R.string.fact_remaining, s.remaining), ChipKind.Attention, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
-                SecondaryButton(stringResource(R.string.fact_reject), { onReject(f.id) })
-            } else if (!readOnly && row.pendingSync) {
-                TextButton(onClick = { onConfirm(f.id) }) { Text(stringResource(R.string.btn_retry)) }
-            } else if (row.decided) Text(stringResource(R.string.fact_saved), style = MaterialTheme.typography.bodySmall)
-            f.source?.let { src ->
-                TextButton(onClick = { showSource = !showSource }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.fact_show_source)) }
-                if (showSource) {
-                    Text(stringResource(R.string.result_source_page, docNames[src.documentId] ?: stringResource(R.string.source_unknown_file, src.documentId.take(8)), src.page ?: 1))
-                    Text(stringResource(R.string.result_source_quote, src.exactText))
+                @Composable
+                fun card(row: app.rohini.v2.vm.FactRow) {
+                    val src = row.fact.source
+                    val page = src?.let {
+                        stringResource(R.string.result_source_page, docNames[it.documentId] ?: stringResource(R.string.source_unknown_file, it.documentId.take(8)), it.page ?: 1)
+                    }
+                    FactCard(row, page, readOnly, { onConfirm(row.fact.id) }, { onCorrect(row.fact) }, { onReject(row.fact.id) })
+                }
+                if (s.uncertain.isNotEmpty()) {
+                    SectionHeader(stringResource(R.string.facts_uncertain_header))
+                    s.uncertain.forEach { card(it) }
+                }
+                if (s.others.isNotEmpty()) {
+                    SectionHeader(stringResource(R.string.facts_other_header))
+                    s.others.forEach { card(it) }
                 }
             }
         }
@@ -341,7 +356,7 @@ private fun CorrectDialog(f: Fact, onDismiss: () -> Unit, onSave: (String?, Stri
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.fact_correct)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.fact_name)) }, singleLine = true)
                 OutlinedTextField(value, { value = it }, label = { Text(stringResource(R.string.fact_value)) }, singleLine = true)
                 OutlinedTextField(unit, { unit = it }, label = { Text(stringResource(R.string.fact_unit)) }, singleLine = true)
@@ -361,25 +376,45 @@ fun QuestionsScreen(vm: QuestionsViewModel, onSubmitted: () -> Unit, onExit: () 
     LaunchedEffect(s.submitted) { if (s.submitted) onSubmitted() }
     // Back = previous question; only from the first question does it leave.
     BackHandler(enabled = s.index > 0) { vm.back() }
-    AppScaffold(stringResource(R.string.questions_title), onBack = { if (s.index > 0) vm.back() else onExit() }) {
-        s.error?.let { ErrorBlock(it, if (s.questions.isEmpty() && !s.none) vm::load else vm::submit) }
-        val q = s.question
+    QuestionsContent(
+        s, onBack = { if (s.index > 0) vm.back() else onExit() }, onReload = vm::load, onSubmit = vm::submit, onNext = vm::next,
+        onChoice = vm::toggleChoice, onText = vm::setText,
+        onSkip = { vm.skip(); if (s.isLast) vm.submit() }, onSkipAll = vm::skipAll,
+    )
+}
+
+@Composable
+fun QuestionsContent(
+    s: QuestionsUiState, onBack: () -> Unit, onReload: () -> Unit, onSubmit: () -> Unit, onNext: () -> Unit,
+    onChoice: (String, Boolean) -> Unit, onText: (String) -> Unit, onSkip: () -> Unit, onSkipAll: () -> Unit,
+) {
+    val q = s.question
+    AppScaffold(
+        stringResource(R.string.questions_title), onBack = onBack,
+        bottomBar = when {
+            s.none -> ({ PrimaryButton(stringResource(R.string.btn_continue), onSubmit, loading = s.submitting) })
+            q != null -> ({
+                PrimaryButton(stringResource(if (s.isLast) R.string.questions_submit else R.string.questions_next), { if (s.isLast) onSubmit() else onNext() }, loading = s.submitting)
+            })
+            else -> null
+        },
+    ) {
+        s.error?.let { ErrorBlock(it, if (s.questions.isEmpty() && !s.none) onReload else onSubmit) }
         when {
             s.loading -> Loading()
-            s.none -> {
-                Text(stringResource(R.string.questions_none))
-                PrimaryButton(stringResource(R.string.btn_continue), vm::submit, loading = s.submitting)
-            }
+            s.none -> EmptyState(stringResource(R.string.questions_none))
             q != null -> {
-                Text(stringResource(R.string.questions_intro), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.questions_progress, s.index + 1, s.questions.size), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                QuestionBody(q, s.current.choiceIds, s.current.text, vm::toggleChoice, vm::setText, isGoal = s.index == 0)
-                PrimaryButton(
-                    stringResource(if (s.isLast) R.string.questions_submit else R.string.questions_next),
-                    { if (s.isLast) vm.submit() else vm.next() }, loading = s.submitting,
+                Text(stringResource(R.string.questions_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val prog = stringResource(R.string.questions_progress, s.index + 1, s.questions.size)
+                Text(prog, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                LinearProgressIndicator(
+                    progress = { (s.index + 1).toFloat() / s.questions.size },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = prog },
+                    color = Rohini.colors.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
-                SecondaryButton(stringResource(R.string.questions_skip), { vm.skip(); if (s.isLast) vm.submit() }, enabled = !s.submitting)
-                SecondaryButton(stringResource(R.string.questions_skip_all), vm::skipAll, enabled = !s.submitting)
+                QuestionBody(q, s.current.choiceIds, s.current.text, onChoice, onText, isGoal = s.index == 0)
+                TextAction(stringResource(R.string.questions_skip), onSkip, enabled = !s.submitting)
+                TextAction(stringResource(R.string.questions_skip_all), onSkipAll, enabled = !s.submitting)
             }
         }
     }
@@ -387,22 +422,15 @@ fun QuestionsScreen(vm: QuestionsViewModel, onSubmitted: () -> Unit, onExit: () 
 
 @Composable
 private fun QuestionBody(q: Question, chosen: List<String>, text: String, onChoice: (String, Boolean) -> Unit, onText: (String) -> Unit, isGoal: Boolean) {
-    Text(q.text, style = MaterialTheme.typography.titleMedium)
-    if (q.why.isNotBlank()) {
-        Text(stringResource(R.string.questions_why), style = MaterialTheme.typography.labelMedium)
-        Text(q.why, style = MaterialTheme.typography.bodySmall)
-    }
-    when (q.type) {
-        "single" -> q.choices.forEach { c ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = c.id in chosen, role = Role.RadioButton) { onChoice(c.id, false) }, verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = c.id in chosen, onClick = null); Text(c.label, Modifier.padding(start = 12.dp))
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m), modifier = Modifier.padding(top = Spacing.xs)) {
+        QuestionHeader(q.text, q.why)
+        when (q.type) {
+            "single" -> q.choices.forEach { c -> ChoiceRow(c.label, c.id in chosen, multi = false, onToggle = { onChoice(c.id, false) }) }
+            "multi" -> q.choices.forEach { c -> ChoiceRow(c.label, c.id in chosen, multi = true, onToggle = { onChoice(c.id, true) }) }
+            else -> OutlinedTextField(
+                text, onText, modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(R.string.questions_text_hint)) }, minLines = if (isGoal) 3 else 2,
+            )
         }
-        "multi" -> q.choices.forEach { c ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = c.id in chosen, role = Role.Checkbox) { onChoice(c.id, true) }, verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = c.id in chosen, onCheckedChange = null); Text(c.label, Modifier.padding(start = 12.dp))
-            }
-        }
-        else -> OutlinedTextField(text, onText, modifier = Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.questions_text_hint)) }, minLines = if (isGoal) 3 else 2)
     }
 }

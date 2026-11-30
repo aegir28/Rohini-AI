@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.rohini.v2.ui.components.SecondaryButton
 
 /** DEBUG BUILDS ONLY: paste a dev token for the local test backend. The release source set has an empty version. */
 @Composable
