@@ -30,6 +30,10 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
 - DONE+merged: evaluator bench: 10 dev cases (dev01-10, truth UNREVIEWED), scorers, decision tool (rule 06), runner with paid
   guards, dashboard, pack-test runner; 148 tests pass, 1 skipped (truth-not-read guard waits for backend). Checked only
   against a stub backend, NOT the real backend yet. Judge not wired (INS/QUS not measured).
+- 2026-11-30: backend and frontend agents were stopped by a usage limit (429, weekly limit, reset 2am UTC); work saved in their
+  worktrees (.claude/worktrees/agent-af8d8b6e14712e150 backend: 4 commits + uncommitted tests; agent-afba810e36a89cf09
+  android: uncommitted). Both resumed with SendMessage. If a new session finds them stopped: resume by SendMessage, or
+  inspect the worktree branches worktree-agent-<id>, run tests, merge.
 - Running: backend phase 1, frontend (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
