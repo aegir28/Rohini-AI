@@ -86,7 +86,7 @@ def validate_dir(directory: str | Path | None = None) -> dict[str, Any]:
     ok, errors, seen, dups, missing = [], {}, {}, [], {}
     if not d.is_dir():
         return {"ok": [], "errors": {}, "duplicates": [], "missing_test_kinds": {}, "directory_missing": True}
-    for p in sorted(d.glob("*.json")):
+    for p in sorted(x for x in d.glob("*.json") if x.name != "index.json"):
         try:
             pack = load_pack(p)
         except (ValidationError, json.JSONDecodeError, ValueError) as e:
@@ -109,7 +109,7 @@ def load_all(directory: str | Path | None = None) -> list[SkillPack]:
     d = Path(directory) if directory else default_dir()
     packs = []
     if d.is_dir():
-        for p in sorted(d.glob("*.json")):
+        for p in sorted(x for x in d.glob("*.json") if x.name != "index.json"):
             try:
                 pack = load_pack(p)
             except (ValidationError, json.JSONDecodeError, ValueError):

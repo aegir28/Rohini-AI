@@ -134,7 +134,9 @@ async def run_composer(ctx: Ctx, step: str = "compose") -> dict[str, int]:
         add(it.section, it.text, _valid(ctx, it.cited_ids), cids, it.detail)
 
     # code verifies none missing: every included concern reaches the result
-    cited_concerns = {c for cl in claims for c in cl.concern_ids}
+    meds = known_medicines(rec)
+    cited_concerns = {c for cl in claims for c in cl.concern_ids
+                      if cl.cited_ids and not code_check(rec, cl.text, cl.cited_ids) and not lint_text(cl.text, meds)}
     added_fallback = 0
     for c in included:
         if c.id not in cited_concerns:

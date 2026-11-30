@@ -41,6 +41,23 @@ def _fact_numbers(f: Fact) -> set[float]:
     return nums
 
 
+def _to_unit(f: Fact, v: float, target: str) -> float | None:
+    """Value of fact f expressed in `target` unit (via canonical), or None if not convertible."""
+    cv, cu, ok = units.convert(f.name, v, f.unit)
+    if not ok:
+        return None
+    if cu == target:
+        return cv
+    key = units.canonical_name(f.name)
+    entry = units._ANALYTES.get(key)
+    if not entry:
+        return None
+    for uk, (fac, off) in entry[2].items():
+        if units.normalise_unit(uk) == target or units._UNIT_CANON.get(uk) == target:
+            return (cv - off) / fac if fac else None
+    return None
+
+
 def _fact_dates(f: Fact) -> set[str]:
     ds = {f.date} if f.date else set()
     for r in f.source_refs:
@@ -87,24 +104,29 @@ def code_check(record: CaseRecord, text: str, cited_ids: Iterable[str]) -> list[
         has_unit = bool(unit) and (unit.lower() in _UNIT_WORDS or unit == "%")
         if not has_unit and num == int(num) and 0 <= num <= SMALL_INT_OK and "." not in m.group(1):
             continue
-        if not any(_close(num, a) for a in allowed):
-            reasons.append("number_not_in_sources")
-            continue
         if has_unit:
-            ok_unit = False
             cu = units.normalise_unit(unit)
+            ok_unit = False
+            number_seen = False
             for f in facts:
                 v = units.to_float(f.value)
                 if f.unit and units.normalise_unit(f.unit) == cu:
-                    ok_unit = True
-                elif v is not None and f.kind == "lab_value":
-                    cv, cunit, ok = units.convert(f.name, v, f.unit)
-                    if ok and cunit == cu and _close(num, cv):
+                    if any(_close(num, a) for a in _fact_numbers(f)):
                         ok_unit = True
-                if not f.unit and f.kind == "medicine" and cu in ("mg", "mcg", "g", "ml"):
-                    ok_unit = True
+                    number_seen = number_seen or any(_close(num, a) for a in _fact_numbers(f))
+                elif v is not None and f.kind == "lab_value":
+                    for tgt in (cu,):
+                        cv = _to_unit(f, v, tgt)
+                        if cv is not None and _close(num, cv):
+                            ok_unit = number_seen = True
+                if not f.unit and f.kind == "medicine" and cu in ("mg", "mcg", "g", "ml") and \
+                        any(_close(num, a) for a in _fact_numbers(f)):
+                    ok_unit = number_seen = True
             if not ok_unit:
-                reasons.append("unit_mismatch")
+                reasons.append("unit_mismatch" if any(_close(num, a) for a in allowed) else "number_not_in_sources")
+            continue
+        if not any(_close(num, a) for a in allowed):
+            reasons.append("number_not_in_sources")
     # dates
     if claim_dates:
         allowed_dates: set[str] = set()
