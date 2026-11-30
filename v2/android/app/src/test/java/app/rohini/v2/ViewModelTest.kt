@@ -148,10 +148,13 @@ class ProgressViewModelTest {
     @Test fun networkError_keepsPolling_keepsSteps_thenRecovers() = runTest(main.dispatcher) {
         val e = TestEnv(); var n = 0
         e.api.status = { n++; when (n) { 1 -> st("reading", 1, listOf(Step("reading", "running"))); 2 -> throw fail(ErrorCode.NO_NETWORK); else -> st("reading", 5, listOf(Step("reading", "done"))) } }
-        val vm = ProgressViewModel("c1", e.repo, e.net, pollMs = 1000); advanceTimeBy(10)
-        advanceTimeBy(1000); assertEquals(ErrorCode.NO_NETWORK, vm.state.value.error?.code); assertEquals(1, vm.state.value.steps.size)
-        advanceTimeBy(1000); assertNull(vm.state.value.error); assertEquals("done", vm.state.value.steps[0].status)
-        vm.stopPolling()
+        val vm = ProgressViewModel("c1", e.repo, e.net, pollMs = 1000)
+        try {
+            advanceTimeBy(10)
+            advanceTimeBy(1000); assertEquals(ErrorCode.NO_NETWORK, vm.state.value.error?.code); assertEquals(1, vm.state.value.steps.size)
+            // after one failure the poll backs off (x2): the next request is 2 s later, not 1 s
+            advanceTimeBy(2000); assertNull(vm.state.value.error); assertEquals("done", vm.state.value.steps[0].status)
+        } finally { vm.stopPolling() }
     }
 
     @Test fun notFoundAndUnauthorized_stopPolling() = runTest(main.dispatcher) {
