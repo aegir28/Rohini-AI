@@ -106,3 +106,12 @@ See the task list in the latest report section below.
 Built and merged: eval bench, backend (824 tests), 51 packs written, Android app (189 tests, debug APK), 3 security reviews + fixes, release report
 (v2/docs/10-release-report.md). Spend US$0.00. BLOCKED on owner: paid-run yes, doctor review, native-speaker review, lawyer, real phone test,
 Google/Supabase/signing setup. Not done: 4th independent review of final Android fixes; real-model results; pack tests; locked set.
+
+## Paid-run status (2026-11-30, later)
+Owner approved real testing ("do the real testing"), saved a network secret for api.openai.com on the environment (header Authorization).
+Smoke attempt through the budget guard: the key authenticates but OpenAI returns 401 "Missing scopes: api.responses.write" (also
+api.model.read) = RESTRICTED KEY lacks scopes. No call succeeded; spend US$0.00 (ledger: 0 calls, cap 15.00). Owner action: give the
+key Responses (api.responses.write) write permission, or use an unrestricted key, then update the environment's network secret
+(new session may be needed). Then: smoke (cfg /tmp/smoke_cfg.json style: base baseline_A, budget_usd 0.10) -> 51 pack tests
+(`python packtests.py --screen rohini.packscreen:screen --gateway openai --paid --budget-usd 0.5`) -> stop and ask before dev-set runs.
+Did NOT touch live Render/Supabase (the only Supabase project "Rohini AI" is the live app's); needs a separate explicit yes.
