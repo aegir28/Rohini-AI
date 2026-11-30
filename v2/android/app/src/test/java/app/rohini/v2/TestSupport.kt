@@ -80,7 +80,7 @@ class TestEnv(val dir: File = Files.createTempDirectory("rohini-test").toFile())
     val fixed = FixedTexts.parse(File("src/main/assets/fixed_texts.json").readText())
     val urgent = UrgentTracker(local, fixed)
     val api = FakeApi()
-    val repo = CaseRepository(api, local, urgent) { "2026-01-02T03:04:05Z" }
+    val repo = CaseRepository(api, local, urgent, nowIso = { "2026-01-02T03:04:05Z" })
     val net = FakeConnectivity()
 }
 
