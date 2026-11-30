@@ -128,7 +128,7 @@ def test_staged_configs_are_cumulative_and_committed_files_match_generator():
 
 def test_stage_names_resolve_and_expand():
     assert R.resolve_config("stage3_planner_deep")[0] == "stage3_planner_deep"
-    assert R.resolve_config("stage3_planner_deep")[1].endswith("configs/stage3_planner_deep.json")
+    assert R.resolve_config("stage3_planner_deep")[1].replace("\\", "/").endswith("configs/stage3_planner_deep.json")
     assert R.resolve_config("baseline_A") == ("baseline_A", "baseline_A")
     with pytest.raises(ValueError):
         R.resolve_config("stage99")
