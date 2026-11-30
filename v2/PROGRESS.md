@@ -41,7 +41,11 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
 - Integration check (mock, free, plumbing only): eval runner x real backend x 10 dev cases x baseline_A/B_full/C_all51: 30 runs,
   0 crashes; extraction recall 0.70, citation support 1.0, urgent dev03/dev04 caught by rules. Mock IMP/UNS are NOT quality.
   Reconciled: facts/result sources now carry document_name; scorer prefers it.
-- Running: backend phase 2 (API, auth, Postgres, RLS, uploads, deletion, share), frontend (Android app, owns v2/android until the ui pass).
+- DONE+merged: backend phase 2: FastAPI for the whole contract, JWT auth (HS256 pinned), Postgres store + RLS on 11 tables (9 real
+  two-user tests on local Postgres 16), upload safety, deletion proof (0 rows, 0 files), share links (hashed token, 24h), job restart
+  recovery, pack screen callable. 255 backend tests pass. NOT TESTED: real Supabase Storage/JWKS/auth.uid, real model latency,
+  malware scan, subprocess sandbox for PDF parsing. Default model id set to gpt-6-luna (unverified against real API).
+- Running: frontend (Android), then independent safety/security review (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in

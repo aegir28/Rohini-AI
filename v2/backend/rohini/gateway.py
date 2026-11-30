@@ -103,7 +103,7 @@ class OpenAIGateway:
                  env: dict[str, str] | None = None) -> None:
         self.env = env if env is not None else dict(os.environ)
         self.budget = budget
-        self.model = model or self.env.get("ROHINI_MODEL", "luna")  # exact snapshot id not confirmed
+        self.model = model or self.env.get("ROHINI_MODEL", "gpt-6-luna")  # model id per OpenAI model page (read 2026-11-29)
         self.base_url = (base_url or self.env.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
         # Key only from env or injected by the proxy (then no header is sent). Never stored, never logged.
         self._api_key = api_key if api_key is not None else self.env.get("OPENAI_API_KEY")
