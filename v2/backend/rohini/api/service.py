@@ -423,12 +423,20 @@ class Service:
         return {"state": c["state"], "elapsed_s": round(elapsed, 3), "review_running": c["state"] in RUNNING,
                 "steps": steps, "urgent": u, "message_key": f"status_{c['state']}"}
 
+    def documents(self, uid: str, cid: str) -> list[dict]:
+        self.case_or_404(uid, cid)
+        return [self.doc_shape(d) for d in self.repo.list_docs(uid, cid)]
+
+    def _names(self, uid: str, cid: str) -> dict[str, str]:
+        return {d["id"]: d["name"] for d in self.repo.list_docs(uid, cid)}
+
     def facts(self, uid: str, cid: str) -> list[dict]:
         c = self.case_or_404(uid, cid)
         rec = self._record(uid, cid)
         if rec is None or c["state"] in ("created", "reading"):
             raise ApiError("case_not_ready")
         dm = self._docmap(uid, cid, rec)
+        names = self._names(uid, cid)
         out = []
         for f in rec.facts:
             if "@v" in f.id or f.status == "rejected":
@@ -436,6 +444,7 @@ class Service:
             d = api_fact(f)
             if d["source"]:
                 d["source"]["document_id"] = dm.get(d["source"]["document_id"], d["source"]["document_id"])
+                d["source"]["document_name"] = names.get(d["source"]["document_id"])
             d.pop("extraction_method", None)
             d.pop("second_read_agrees", None)
             out.append(d)
@@ -465,8 +474,10 @@ class Service:
         if c is not None and c.get("urgent_rule_id"):
             res["urgent"] = self._urgent_obj(c)               # alarms raised later (chat, fact edit) are shown too
         dm = self._docmap(uid, cid, rec)
+        names = self._names(uid, cid)
         for s in res["sources"]:
             s["document_id"] = dm.get(s["document_id"], s["document_id"])
+            s["document_name"] = names.get(s["document_id"])
         return res
 
     async def patch_fact(self, uid: str, cid: str, fid: str, body: Any) -> dict:

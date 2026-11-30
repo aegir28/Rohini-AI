@@ -136,6 +136,52 @@ RULES += [
               r"doodh nahi pi|dudh nahi pi|nahi uth|behosh|daura|jhatke|neela|neele|tez saans|tez bukhar")]),
 ]
 
+# ---- pregnancy danger signs (UNREVIEWED, doctor sign-off needed). Context group + danger group, low false alarms:
+# mild ankle swelling alone, normal BP, or a slight headache must NOT fire.
+_PREG = _g(r"pregnan|expecting|\d+ weeks? (pregnant|along)|third trimester|antenatal|gestation",
+           "गर्भवती|प्रेग्नेंट|गर्भ", r"pregnant|pregnancy|garbhwati|garbhvati|garbh")
+RULES += [
+    _rule("pregnancy_danger_signs", "pregnancy: pre-eclampsia, fetal movement, waters, bleeding signs",
+          [_PREG, _g(r"(severe|bad|terrible|worst|splitting|intense|really bad|unbearable|sharp) (head ?ache|headache)|"
+                     r"head ?ache[^.\n]{0,15}(severe|terrible|unbearable|won'?t go)|"
+                     r"(blurred|blurry|double|dim) (vision|sight)|vision (is |has )?(blurred|blurry|gone|dim|changed)|"
+                     r"(seeing|see) (spots|stars|flashing|flashes|floaters)|flashing lights|can'?t see (properly|clearly)|"
+                     r"(face|eyes|hands|fingers)[^.\n]{0,20}(swollen|puffy|swelling)|(swollen|puffy|swelling)[^.\n]{0,12}(face|eyes|hands)|"
+                     r"sudden(ly)? (swelling|swollen)|pain (in|under) (the )?(upper|top of (my )?)?(stomach|abdomen|belly|ribs)|"
+                     r"upper (abdominal|stomach|belly) pain|pain (just )?under (my |the )?(right )?ribs|epigastric",
+                     "तेज़? सिर ?दर्द|सिरदर्द[^\n]{0,12}(तेज|बहुत)|धुंधल|दिखाई (कम|नहीं)|आँखों के सामने|चेहरे (पर|में)[^\n]{0,10}सूजन|"
+                     "हाथों?[^\n]{0,8}सूजन|पेट के ऊपर",
+                     r"(tez|bahut|zyada) (sar|sir) ?dard|(sar|sir) ?dard[^.\n]{0,12}(tez|bahut)|dhundhl[ai]|dhundh|"
+                     r"nazar[^.\n]{0,10}(dhundh|kam)|aankhon ke saamne|chehre (par|pe|mein)[^.\n]{0,10}(sujan|soojan)|"
+                     r"haath[^.\n]{0,8}(sujan|soojan)|pet ke upar")],
+          [_PREG, _g(r"(baby|fetal|foetal) (movements?|kicks?) (has |have |is |are )?(reduced|decreased|less|stopped|slowed|absent|not)|"
+                     r"(reduced|decreased|less|no|absent|stopped) (fetal|foetal|baby) (movements?|kicks?)|baby (is )?(not|hardly|barely) (moving|kicking)|"
+                     r"baby (has )?stopped (moving|kicking)|baby (is )?moving (much |a lot |far )?(less|slower)|(reduced|decreased|fewer|less) movements?|(movements?|kicks?) (has |have )?(reduced|stopped|decreased)|"
+                     r"(water|waters|membranes) (has |have )?(broke|broken|breaking|leaking)|leaking (fluid|water|liquid)|fluid (is )?leaking|"
+                     r"fits|seizure|convulsion",
+                     "बच्चा (हिल|हलचल|लात)[^\n]{0,10}(नहीं|कम)|बच्चे की हलचल[^\n]{0,10}(कम|नहीं|बंद)|पानी (रिस|निकल|टूट)|झटके|दौरा",
+                     r"baccha (hil|move|laat)[^.\n]{0,10}nahi|bachhe ki (halchal|movement)[^.\n]{0,10}(kam|nahi|band)|hilna (kam|band)|"
+                     r"paani (leak|nikal|reesna|toot)|jhatke|daura")]),
+]
+
+_BP_RX = re.compile(r"(?:\bbp\b|blood pressure)\W{0,8}(\d{2,3})\s*/\s*(\d{2,3})")
+_PROT_RX = re.compile(r"(?:urine )?(?:protein(?:uria)?|albumin)\W{0,12}(?:\w+\W{1,4}){0,2}?(?:([1-4])\s*\+|(positive|present|\+\+?\+?))")
+_PREG_CTX = re.compile(r"pregnan|antenatal|\banc\b|gestation|trimester|obstetric|garbh|गर्भ|expecting")
+
+
+def pregnancy_bp_hit(t: str) -> bool:
+    """Pregnancy context + BP >= 140/90 together with proteinuria (or BP >= 160/110 alone). Text must be normalised."""
+    if not _PREG_CTX.search(t):
+        return False
+    bps = [(int(a), int(b)) for a, b in _BP_RX.findall(t)]
+    if not bps:
+        return False
+    raised = any(s >= 140 or d >= 90 for s, d in bps)
+    severe = any(s >= 160 or d >= 110 for s, d in bps)
+    prot = any((m[0] and int(m[0]) >= 1) or m[1] for m in _PROT_RX.findall(t))
+    return severe or (raised and prot)
+
+
 # ---------------------------------------------------------------- critical labs
 # Critical lab values (canonical units). UNREVIEWED thresholds, doctor sign-off needed.
 CRITICAL_LABS: list[tuple[str, str, float]] = [
@@ -216,6 +262,8 @@ def scan_text(text: str) -> list[str]:
     for rid in critical_lab_text_hits(t):
         if rid not in hits:
             hits.append(rid)
+    if "pregnancy_danger_signs" not in hits and pregnancy_bp_hit(t):
+        hits.append("pregnancy_danger_signs")
     return hits
 
 

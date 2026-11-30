@@ -186,12 +186,13 @@ def assemble_result(ctx: Ctx, claims: list[Claim], questions: list[Question], *,
         detail = cl.detail
         if cl.action == "downgrade":
             detail = DOWNGRADE_NOTE[lang]
-        by_sec[cl.section].append(ResultItem(id=cl.id, text=cl.text, detail=detail, source_fact_ids=cl.cited_ids))
+        by_sec[cl.section].append(ResultItem(id=cl.id, text=cl.text, detail=detail, source_fact_ids=cl.cited_ids,
+                                             kind=cl.kind))
     steps_txt = next_steps_model or []
     steps = [NextStep(id=make_id("ns", s), text=s) for s in steps_txt]
     default = NEXT_STEP_DEFAULT[lang]
     steps.append(NextStep(id=make_id("ns", default), text=default))
-    by_sec["next_steps"] = [ResultItem(id=s.id, text=s.text) for s in steps]
+    by_sec["next_steps"] = [ResultItem(id=s.id, text=s.text, kind="code_note") for s in steps]
     sections = []
     for sid in SECTION_ORDER:
         items = by_sec[sid]

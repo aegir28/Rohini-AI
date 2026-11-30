@@ -47,7 +47,7 @@ Status: `{state, elapsed_s, review_running:bool, steps:[{name, status:"pending|r
 Fact: `{id, kind, name, value, unit, ref_range, date, status:"verified|uncertain|user_reported", confidence, source:{document_id, page, exact_text}}`
 Question: `{id, text, why, type:"single|multi|text", choices:[{id,label}], allow_skip:true}`
 Result: `{case_version, language, completeness:"complete"|"incomplete", disclaimer, screen_note,
- sections:[{id, title, summary, items:[{id, text, detail|null, source_fact_ids:[]}]}],
+ sections:[{id, title, summary, items:[{id, text, detail|null, source_fact_ids:[], kind:"model|code_note"}]}],
  top_questions:[{id, text, why_ask, source_fact_ids:[], could_change:"urgency|understanding|tests|treatment_discussion"}],
  next_steps:[{id,text}], sources:[Fact.source + {fact_id}], urgent:Urgent|null}`
  Section ids (render in this order, hide empty): `attention, connections, changes, conflicts_missing, possibilities, next_steps`.
@@ -65,4 +65,8 @@ text where given and use these same keys for offline screens.
 - `POST /cases/{id}/answers` with `{answers: []}` is valid and starts analysis (used when there are no questions or all are skipped).
 - HTTP codes used (apps key on `error.code`, not the HTTP code): 201 create case/upload/share; 202 + `{run_id}` analyze/answers/retry;
   402 budget_exhausted; 413 file_too_large/too_many_files; 415 unsupported_type; 404 forbidden_not_found; 409 case_not_ready; 429 rate_limited.
-- Urgent is present on Case, Status, Result and Chat at all times once raised, including while analysing (backend fix round pending).
+- Urgent is present on Case, Status, Result and Chat at all times once raised, including while analysing, at `facts_ready`, and after
+  an alarm raised in chat or by a fact correction (implemented; sticky until a new record version).
+- Result items carry `kind`: `model` (written by a model, verified) or `code_note` (fixed text written by code, e.g. unreadable pages,
+  document-instruction notice, next steps). Clients may style or skip `code_note` items; evaluators must not template-match them.
+- Next steps are fixed code text only; model-written next steps are never shown.

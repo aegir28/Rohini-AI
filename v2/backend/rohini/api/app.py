@@ -142,6 +142,12 @@ def create_app(settings: ApiSettings | None = None, *, db=None, blob: BlobStore 
         data = await file.read()
         return await svc.add_document(uid, cid, getattr(file, "filename", None), data)
 
+    @app.get(f"{P}/cases/{{cid}}/documents")
+    async def list_documents(cid: str, request: Request):
+        uid = user(request)
+        svc.rate(uid, "read")
+        return svc.documents(uid, cid)
+
     @app.delete(f"{P}/cases/{{cid}}/documents/{{did}}", status_code=204)
     async def delete_doc(cid: str, did: str, request: Request):
         uid = user(request)

@@ -271,6 +271,7 @@ class ResultItem(Strict):
     text: str
     detail: str | None = None
     source_fact_ids: list[str] = Field(default_factory=list)
+    kind: Literal["model", "code_note"] = "model"      # code_note = fixed text written by code, not by a model
 
 
 class ResultSection(Strict):
@@ -298,6 +299,7 @@ class SourceOut(Strict):
     document_id: str
     page: int
     exact_text: str
+    document_name: str | None = None
 
 
 class Result(Strict):

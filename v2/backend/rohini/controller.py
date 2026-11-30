@@ -250,6 +250,9 @@ class Controller:
         ctx.notes["read_report"] = report.__dict__
         record_rule_alarms(ctx.record, {f"page{i}": p.text for i, p in enumerate(ctx.record.pages) if p.text},
                            where="page")
+        # cross-document: e.g. pregnancy said in the person's text, BP and urine protein on the visit record
+        record_rule_alarms(ctx.record, {"combined": "\n".join([ctx.record.case.user_text, ctx.record.case.goal] +
+                                                              [p.text for p in ctx.record.pages])}, where="record")
         await run_sentinel(self.llm, ctx.record, {}, where="facts", step="reading", facts=live_facts(ctx.record))
 
     async def _f_case_building(self, ctx: Ctx) -> None:
