@@ -2,7 +2,15 @@ package app.rohini.v2.data.api
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 
 /** Wire models for API contract v1 (v2/docs/05-api-contract.md). Unknown fields are ignored. */
 val ApiJson: Json = Json {
@@ -10,6 +18,16 @@ val ApiJson: Json = Json {
     explicitNulls = false
     coerceInputValues = true
     encodeDefaults = true
+}
+
+/** The backend sends elapsed seconds as a number with decimals (e.g. 0.036); the contract says int. Accept both. */
+object LenientIntSerializer : KSerializer<Int> {
+    override val descriptor = PrimitiveSerialDescriptor("LenientInt", PrimitiveKind.INT)
+    override fun deserialize(decoder: Decoder): Int {
+        val el = (decoder as JsonDecoder).decodeJsonElement()
+        return (el as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 0
+    }
+    override fun serialize(encoder: Encoder, value: Int) = encoder.encodeInt(value)
 }
 
 @Serializable
@@ -46,7 +64,7 @@ data class Step(val name: String, val status: String = "pending", val ms: Long? 
 @Serializable
 data class Status(
     val state: String,
-    @SerialName("elapsed_s") val elapsedS: Int = 0,
+    @SerialName("elapsed_s") @Serializable(with = LenientIntSerializer::class) val elapsedS: Int = 0,
     @SerialName("review_running") val reviewRunning: Boolean = false,
     val steps: List<Step> = emptyList(),
     val urgent: Urgent? = null,
@@ -58,6 +76,7 @@ data class FactSource(
     @SerialName("document_id") val documentId: String = "",
     val page: Int? = null,
     @SerialName("exact_text") val exactText: String = "",
+    @SerialName("document_name") val documentName: String? = null,
 )
 
 @Serializable
@@ -93,7 +112,11 @@ data class ResultItem(
     val text: String,
     val detail: String? = null,
     @SerialName("source_fact_ids") val sourceFactIds: List<String> = emptyList(),
-)
+    /** "model" (written by a model and verified) or "code_note" (fixed text written by code: a system note, not a finding). */
+    val kind: String = "model",
+) {
+    val isCodeNote: Boolean get() = kind == "code_note"
+}
 
 @Serializable
 data class Section(
@@ -121,6 +144,7 @@ data class SourceRef(
     @SerialName("document_id") val documentId: String = "",
     val page: Int? = null,
     @SerialName("exact_text") val exactText: String = "",
+    @SerialName("document_name") val documentName: String? = null,
 )
 
 @Serializable

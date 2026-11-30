@@ -22,16 +22,9 @@ import kotlinx.coroutines.launch
 /** A file chosen by the person, not yet uploaded. */
 class PickedFile(val name: String, val mime: String?, val sizeBytes: Long, val open: () -> java.io.InputStream)
 
-/**
- * Source of per-document status for polling. API contract v1 has NO endpoint that returns a single document or a
- * case's document list, so the shipped implementation returns null (= "no newer info"); see the report (contract gap).
- */
+/** Source of per-document status for polling. The default asks the server (contract v1.1 `GET /cases/{id}/documents`). */
 fun interface DocumentStatusSource {
     suspend fun statusOf(caseId: String, docId: String): Document?
-}
-
-object NoDocumentStatusSource : DocumentStatusSource {
-    override suspend fun statusOf(caseId: String, docId: String): Document? = null
 }
 
 enum class UploadPhase { UPLOADING, CHECKING, OK, REJECTED }
@@ -67,19 +60,37 @@ class UploadViewModel(
     private val repo: CaseRepository,
     private val local: LocalState,
     connectivity: Connectivity,
-    private val statusSource: DocumentStatusSource = NoDocumentStatusSource,
+    statusSource: DocumentStatusSource? = null,
     private val pollMs: Long = 2000,
     private val maxPolls: Int = 30,
 ) : ViewModel() {
     private val _state = MutableStateFlow(UploadUiState())
     val state: StateFlow<UploadUiState> = _state.asStateFlow()
     private var counter = 0
+    private val statusSource: DocumentStatusSource = statusSource
+        ?: DocumentStatusSource { c, id -> repo.refreshDocuments(c).firstOrNull { it.id == id } }
 
     init {
         val existing = repo.documents(caseId).map { UploadItem("d-${it.id}", it.name, phaseFor(it), it, readFailed = it.status == "failed") }
         _state.value = UploadUiState(items = existing, goal = local.loadGoalDraft(caseId), online = connectivity.online.value)
         viewModelScope.launch { connectivity.online.collect { o -> _state.update { it.copy(online = o) } } }
-        existing.filter { it.phase == UploadPhase.CHECKING }.forEach { poll(it.key) }
+        restoreFromServer()
+    }
+
+    /** Restart / reopen: the server's file list is the truth; files still being uploaded or rejected on this screen stay. */
+    private fun restoreFromServer() {
+        viewModelScope.launch {
+            val docs = try { repo.refreshDocuments(caseId) } catch (e: ApiException) { return@launch }
+            _state.update { s ->
+                val local = s.items.filter { it.doc == null }
+                val server = docs.map { d ->
+                    s.items.firstOrNull { it.doc?.id == d.id }?.copy(doc = d, phase = phaseFor(d), readFailed = d.status == "failed")
+                        ?: UploadItem("d-${d.id}", d.name, phaseFor(d), d, readFailed = d.status == "failed")
+                }
+                s.copy(items = server + local)
+            }
+            _state.value.items.filter { it.phase == UploadPhase.CHECKING }.forEach { poll(it.key) }
+        }
     }
 
     private fun phaseFor(d: Document) = when (d.status) {
