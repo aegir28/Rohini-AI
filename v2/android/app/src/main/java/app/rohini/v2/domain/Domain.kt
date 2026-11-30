@@ -89,6 +89,11 @@ class UrgentTracker(private val local: LocalState, private val fixed: FixedTexts
         _entries.update { cur -> cur[caseId]?.let { cur + (caseId to it.copy(acknowledged = true)) } ?: cur }
     }
 
+    /** Tapping the pinned banner shows the full screen again (not persisted: "continue" stays recorded). */
+    fun reopen(caseId: String) {
+        _entries.update { cur -> cur[caseId]?.let { cur + (caseId to it.copy(acknowledged = false)) } ?: cur }
+    }
+
     fun forget(caseId: String) = _entries.update { it - caseId }
 
     fun clear() { _entries.value = emptyMap() }

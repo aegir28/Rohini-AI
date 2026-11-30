@@ -30,6 +30,8 @@ data class ResultUiState(
     val retried: Boolean = false,
     val online: Boolean = true,
     val notFound: Boolean = false,
+    val deleting: Boolean = false,
+    val deleted: Boolean = false,
 ) {
     val incomplete: Boolean get() = result?.completeness == "incomplete"
     val allEmpty: Boolean get() = result != null && sections.isEmpty() && result.topQuestions.isEmpty()
@@ -65,6 +67,19 @@ class ResultViewModel(
                         else -> it.copy(loading = false, error = e.error)
                     }
                 }
+            }
+        }
+    }
+
+    fun delete() {
+        if (_state.value.deleting) return
+        _state.update { it.copy(deleting = true, error = null) }
+        viewModelScope.launch {
+            try {
+                repo.deleteCase(caseId)
+                _state.update { it.copy(deleting = false, deleted = true) }
+            } catch (e: ApiException) {
+                _state.update { it.copy(deleting = false, error = e.error) }
             }
         }
     }
