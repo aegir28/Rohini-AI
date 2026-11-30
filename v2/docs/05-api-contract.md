@@ -70,3 +70,8 @@ text where given and use these same keys for offline screens.
 - Result items carry `kind`: `model` (written by a model, verified) or `code_note` (fixed text written by code, e.g. unreadable pages,
   document-instruction notice, next steps). Clients may style or skip `code_note` items; evaluators must not template-match them.
 - Next steps are fixed code text only; model-written next steps are never shown.
+
+## v1.2 clarifications (found by the contract-drift test, 2026-11-30)
+- `Status.elapsed_s` is a JSON number (may be decimal). `Result.screen_note` is `string | null` (null when the domain screen did not run;
+  the app then shows no note). `share.url` should be absolute when the server setting `public_base_url` is set; clients resolve a relative
+  url against the API host. `retry` on a complete case returns 409 `case_not_ready`.
