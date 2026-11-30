@@ -134,7 +134,7 @@ class Repo:
             t.run("DELETE FROM traces WHERE case_id=? AND user_id=? AND run_id=?", (cid, uid, run_id))
             for i, tr in enumerate(traces):
                 t.run("INSERT INTO traces (id,case_id,user_id,run_id,step,body) VALUES (?,?,?,?,?,?)",
-                      (f"{run_id}:{i}", cid, uid, run_id, tr.get("step", ""), json.dumps(tr)))
+                      (f"{cid}:{run_id}:{i}", cid, uid, run_id, tr.get("step", ""), json.dumps(tr)))
 
     # ---- shares
     def create_share(self, uid: str, cid: str, result_json: str, ttl_s: float = SHARE_TTL_S,
