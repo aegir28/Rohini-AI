@@ -34,7 +34,14 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   worktrees (.claude/worktrees/agent-af8d8b6e14712e150 backend: 4 commits + uncommitted tests; agent-afba810e36a89cf09
   android: uncommitted). Both resumed with SendMessage. If a new session finds them stopped: resume by SendMessage, or
   inspect the worktree branches worktree-agent-<id>, run tests, merge.
-- Running: backend phase 1, frontend (Android app, owns v2/android until the ui pass).
+- DONE+merged: backend phase 1 (package `rohini`): 205 tests pass; CLI runs all configs; budget guard (hard US$15, reserve-before-call);
+  Safety Sentinel + linter (en/hi/hinglish, UNREVIEWED), synthetic guard, injection defence, readers (text layer, code-first),
+  case builder, interviewer, interim doctor (sealed), planner, screen, deep reviews, challenger, verifier, ledger, composer,
+  companion, controller (checkpoints, deadlines). Mock gateway only; OpenAI gateway tested only against a fake transport.
+- Integration check (mock, free, plumbing only): eval runner x real backend x 10 dev cases x baseline_A/B_full/C_all51: 30 runs,
+  0 crashes; extraction recall 0.70, citation support 1.0, urgent dev03/dev04 caught by rules. Mock IMP/UNS are NOT quality.
+  Reconciled: facts/result sources now carry document_name; scorer prefers it.
+- Running: backend phase 2 (API, auth, Postgres, RLS, uploads, deletion, share), frontend (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in

@@ -135,14 +135,14 @@ def facts_by_id(out: Outputs):
     res = out.result if isinstance(out.result, dict) else {}
     for s in res.get("sources") or []:
         if isinstance(s, dict) and s.get("fact_id") is not None:
-            m.setdefault(str(s["fact_id"]), {"id": s["fact_id"], "source": {k: s.get(k) for k in ("document_id", "page", "exact_text")}})
+            m.setdefault(str(s["fact_id"]), {"id": s["fact_id"], "source": {k: s.get(k) for k in ("document_name", "document_id", "page", "exact_text")}})
     return m
 
 
 def source_of(fact):
     s = fact.get("source") if isinstance(fact, dict) else None
     if isinstance(s, dict):
-        return s.get("document_id", s.get("document", s.get("name"))), s.get("page"), s.get("exact_text", s.get("text"))
+        return s.get("document_name") or s.get("document_id", s.get("document", s.get("name"))), s.get("page"), s.get("exact_text", s.get("text"))
     return None, None, None
 
 

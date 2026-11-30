@@ -42,6 +42,20 @@ def write_outputs(out: RunOutput, out_dir: str | Path) -> None:
     def dump(name: str, obj) -> None:
         (o / name).write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    # Add the original file name next to the opaque document id (for evaluators and debugging; no patient text).
+    names = {}
+    if out.record is not None:
+        names = {d.id: d.name for d in out.record.live("documents")}
+
+    def add_names(items):
+        for it in items or []:
+            src = it.get("source") if isinstance(it.get("source"), dict) else it
+            if isinstance(src, dict) and src.get("document_id") in names:
+                src["document_name"] = names[src["document_id"]]
+
+    add_names(out.facts)
+    if isinstance(out.result, dict):
+        add_names(out.result.get("sources"))
     dump("result.json", out.result if out.result is not None else (out.error or {"completeness": "incomplete"}))
     dump("facts.json", out.facts)
     dump("ledger.json", out.ledger or {"concerns": [], "entries": [], "complete": True, "problems": []})
