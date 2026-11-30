@@ -48,6 +48,9 @@ Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.p
 `v2/backend/budget/ledger.json`.)
 
 ## Needs the owner (collect here; do other work meanwhile)
+- PAID RUN GATE ASKED 2026-11-30: answer was "[No preference]" = NOT a yes. No paid run, no credential requested. Stay on mocks.
+  Re-ask once near the end. Plan/estimate shown: smoke ~$0.05; 51 pack tests ~$0.30; dev A ~$0.4 + B_full ~$2; cumulative parts ~$5;
+  judge ~$1.5; locked set ~$2; reserve ~$3 (estimates, not measured). Cap US$15 enforced in code.
 - Before first paid run: approve rule (doc 06), estimate, cap mechanism. Paid calls need host `api.openai.com` allowed
   and an API key saved as a network credential (never pasted in chat).
 
