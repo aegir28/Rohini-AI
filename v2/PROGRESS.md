@@ -45,7 +45,14 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   two-user tests on local Postgres 16), upload safety, deletion proof (0 rows, 0 files), share links (hashed token, 24h), job restart
   recovery, pack screen callable. 255 backend tests pass. NOT TESTED: real Supabase Storage/JWKS/auth.uid, real model latency,
   malware scan, subprocess sandbox for PDF parsing. Default model id set to gpt-6-luna (unverified against real API).
-- Running: frontend (Android), then independent safety/security review (Android app, owns v2/android until the ui pass).
+- DONE+merged: independent security review #1 (docs/review/01-...: 1 Critical, 10 High, 8 Med, 8 Low) -> backend fix round started
+  (each finding needs a regression test; independent re-review follows).
+- DONE+merged: Android app (Kotlin/Compose): 19 endpoints, all journey screens, urgent overlay, encrypted cache, 3 languages.
+  Verified by me: `./gradlew testDebugUnitTest assembleDebug` -> 88 JVM tests 0 failures; debug APK 12.9 MB built
+  (v2/android/app/build/outputs/apk/debug/app-debug.apk, git-ignored). NOT TESTED: any device/emulator behaviour (rendering, TalkBack,
+  Hindi glyphs, Keystore, Google sign-in, camera/pickers, process death, locale switch), live backend/Supabase calls.
+- Contract v1.1 (docs/05): GET /cases/{id}/documents, document_name on sources, answers [] starts analysis. Backend + app work pending.
+- Running: backend fix round, evaluator wave 2, UI pass (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in

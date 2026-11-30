@@ -58,3 +58,11 @@ Chat: `{answer, source_fact_ids:[], refused:bool, urgent:Urgent|null}`
 ## Fixed texts (source: shared/fixed_texts.json, doctor sign-off pending = UNREVIEWED)
 Disclaimer, urgent-care message, screen note, "review still running" — in en/hi/hinglish. Android must display server
 text where given and use these same keys for offline screens.
+
+## v1.1 additions (Chief Supervisor decision, 2026-11-30)
+- `GET /cases/{id}/documents` -> `[Document]` (lets the app list files and poll `Document.status`).
+- `Fact.source` and every `Result.sources[]` entry carry `document_name` (original file name) next to `document_id`.
+- `POST /cases/{id}/answers` with `{answers: []}` is valid and starts analysis (used when there are no questions or all are skipped).
+- HTTP codes used (apps key on `error.code`, not the HTTP code): 201 create case/upload/share; 202 + `{run_id}` analyze/answers/retry;
+  402 budget_exhausted; 413 file_too_large/too_many_files; 415 unsupported_type; 404 forbidden_not_found; 409 case_not_ready; 429 rate_limited.
+- Urgent is present on Case, Status, Result and Chat at all times once raised, including while analysing (backend fix round pending).
