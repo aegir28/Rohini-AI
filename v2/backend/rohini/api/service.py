@@ -20,9 +20,10 @@ from ..gateway import MockGateway, ModelGateway
 from ..llm import LLM
 from ..readers import RawDoc
 from ..schemas import CaseRecord, SECTION_MODELS
+from ..safety import record_rule_alarms, scan_text
 from ..settings import API_STEPS, load_config
 from ..skillpacks import load_all, select_packs
-from ..sqlstore import SqlStore
+from ..sqlstore import CaseGone, SqlStore
 from ..texts import fixed_texts
 from ..uploadguard import MAX_FILES_PER_CASE, UploadError, validate_upload
 from .errors import ApiError
@@ -31,6 +32,7 @@ from .repo import Repo
 LOG = logging.getLogger("rohini.api")
 VERSION = "0.2.0"
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+CHAT_RESERVE_USD = 0.05
 RUNNING = ("reading", "facts_ready", "analyzing")
 READABLE = ("awaiting_answers", "analyzing", "complete", "incomplete")
 
@@ -74,6 +76,7 @@ class Service:
         self.repo = Repo(db)
         self.gateway_factory = gateway_factory or self._default_gateway
         self.tasks: dict[str, asyncio.Task] = {}
+        self._share_hits: dict[str, Any] = {}
         self.live: dict[str, Controller] = {}
         self._sem: asyncio.Semaphore | None = None
 
@@ -92,6 +95,19 @@ class Service:
         if ra is not None:
             raise ApiError("rate_limited", ra)
 
+    def share_limit(self, ip: str) -> int | None:
+        """Public share endpoint: per-IP sliding window, in memory (keeps it off the user-keyed tables)."""
+        import collections
+        limit, window = self.s.rate_limits.get("share", 60), self.s.rate_window_s
+        now = time.time()
+        q = self._share_hits.setdefault(ip, collections.deque())
+        while q and q[0] < now - window:
+            q.popleft()
+        if len(q) >= limit:
+            return max(1, int(q[0] + window - now) + 1)
+        q.append(now)
+        return None
+
     def case_or_404(self, uid: str, cid: str) -> dict:
         c = self.repo.get_case(uid, check_id(cid))
         if c is None:
@@ -106,11 +122,33 @@ class Service:
         if not self.repo.budget_ok(uid, cid, cc, uc):
             raise ApiError("budget_exhausted")
 
+    def reserve_budget(self, uid: str, cid: str, run_cap: float | None = None) -> float:
+        """Atomic reservation against the case AND the user ledger (parallel cases share the user cap)."""
+        cc, uc = self._caps()
+        amt = self.repo.reserve(uid, cid, run_cap if run_cap is not None else cc, cc, uc)
+        if amt is None:
+            raise ApiError("budget_exhausted")
+        return amt
+
+    # ---- alarms: persisted the moment any lane fires, shown on Case / Status / Result / Chat
+    def note_alarm(self, uid: str, cid: str, rule_id: str | None) -> None:
+        if rule_id:
+            self.repo.set_urgent(uid, cid, rule_id)
+
+    def urgent_hook(self, uid: str, cid: str):
+        def hook(rec: CaseRecord) -> None:
+            if rec.urgent_events:
+                self.note_alarm(uid, cid, rec.urgent_events[0].rule_id)
+        return hook
+
+    def _urgent_obj(self, c: dict) -> dict | None:
+        if not c.get("urgent_rule_id"):
+            return None
+        return {"active": True, "message": fixed_texts()["urgent"][c["language"]], "rule_id": c["urgent_rule_id"]}
+
     # ------------------------------------------------------------ shapes
     def case_shape(self, c: dict) -> dict:
-        urgent = None
-        if c.get("urgent_rule_id"):
-            urgent = {"active": True, "message": fixed_texts()["urgent"][c["language"]], "rule_id": c["urgent_rule_id"]}
+        urgent = self._urgent_obj(c)
         return {"id": c["id"], "language": c["language"], "state": c["state"], "record_version": c["record_version"],
                 "document_count": len(self.repo.list_docs(c["user_id"], c["id"])), "created_at": iso(c["created_at"]),
                 "urgent": urgent}
@@ -154,20 +192,21 @@ class Service:
         self.repo.reset_case_derived(uid, cid)               # new record version: old derived data and shares go
         self.repo.update_case(uid, cid, state="created", record_version=c["record_version"] + 1, active_run_id=None,
                               urgent_rule_id=None, error_code=None)
-        for t in (self.tasks.pop(cid, None),):
-            if t:
-                t.cancel()
 
-    async def delete_case(self, uid: str, cid: str) -> None:
-        self.case_or_404(uid, cid)
+    async def _cancel_job(self, cid: str) -> None:
+        """Cancel and AWAIT the running job of a case, so nothing can be written after a delete (review H8)."""
         t = self.tasks.pop(cid, None)
-        if t:
+        if t is not None and not t.done():
             t.cancel()
             try:
                 await t
             except BaseException:  # noqa: BLE001
                 pass
         self.live.pop(cid, None)
+
+    async def delete_case(self, uid: str, cid: str) -> None:
+        self.case_or_404(uid, cid)
+        await self._cancel_job(cid)
         for d in self.repo.list_docs(uid, cid):
             self.blob.delete(d["storage_path"])
         self.blob.delete_prefix(f"{uid}/{cid}")
@@ -182,26 +221,30 @@ class Service:
             raise ApiError("case_not_ready")
         if not self.repo.list_docs(uid, cid):
             raise ApiError("validation")
-        self.check_budget(uid, cid)
+        reserved = self.reserve_budget(uid, cid)
         run_id = "run_" + os.urandom(8).hex()
         if not self.repo.cas_state(uid, cid, ("created",), "reading", run_id):
+            self.repo.settle(uid, cid, reserved, 0.0)
             c = self.case_or_404(uid, cid)                     # a concurrent request won: return its run
             return {"run_id": c["active_run_id"]}
         if goal_text:
             self.repo.update_case(uid, cid, goal_text=goal_text[:2000])
-        self._submit(self.repo.create_job(uid, cid, "analyze", {"run_id": run_id}), uid)
+            hits = scan_text(goal_text)                        # rule lane NOW, before the job is even queued
+            self.note_alarm(uid, cid, hits[0] if hits else None)
+        self._submit(self.repo.create_job(uid, cid, "analyze", {"run_id": run_id, "reserved": reserved}), uid, cid)
         return {"run_id": run_id}
 
     def retry(self, uid: str, cid: str) -> dict:
         c = self.case_or_404(uid, cid)
         if c["state"] not in ("incomplete", "failed"):
             raise ApiError("case_not_ready")
-        self.check_budget(uid, cid)
+        reserved = self.reserve_budget(uid, cid)
         run_id = "run_" + os.urandom(8).hex()
         if not self.repo.cas_state(uid, cid, ("incomplete", "failed"), "reading", run_id):
+            self.repo.settle(uid, cid, reserved, 0.0)
             return {"run_id": self.case_or_404(uid, cid)["active_run_id"]}
         self.repo.update_case(uid, cid, error_code=None)
-        self._submit(self.repo.create_job(uid, cid, "analyze", {"run_id": run_id}), uid)
+        self._submit(self.repo.create_job(uid, cid, "analyze", {"run_id": run_id, "reserved": reserved}), uid, cid)
         return {"run_id": run_id}
 
     def start_answers(self, uid: str, cid: str, answers: Any) -> dict:
@@ -220,16 +263,23 @@ class Service:
                 raise ApiError("validation")
             out.append({"question_key": key_of[a["question_id"]], "choice_ids": [str(x) for x in (a.get("choice_ids") or [])][:10],
                         "text": str(a.get("text") or "")[:2000], "skipped": bool(a.get("skipped"))})
-        self.check_budget(uid, cid)
+        reserved = self.reserve_budget(uid, cid)
         if not self.repo.cas_state(uid, cid, ("awaiting_answers",), "analyzing"):
+            self.repo.settle(uid, cid, reserved, 0.0)
             return {"run_id": self.case_or_404(uid, cid)["active_run_id"]}
-        self._submit(self.repo.create_job(uid, cid, "answers", {"run_id": c["active_run_id"], "answers": out}), uid)
+        for a in out:                                          # rule lane NOW on the person's answers
+            hits = scan_text(a["text"])
+            if hits:
+                self.note_alarm(uid, cid, hits[0])
+        self._submit(self.repo.create_job(uid, cid, "answers", {"run_id": c["active_run_id"], "answers": out,
+                                                                "reserved": reserved}), uid, cid)
         return {"run_id": c["active_run_id"]}
 
-    def _submit(self, jid: str, uid: str) -> None:
-        if jid in self.tasks:
-            return
-        self.tasks[jid] = asyncio.get_running_loop().create_task(self._run_job(uid, jid))
+    def _submit(self, jid: str, uid: str, cid: str) -> None:
+        old = self.tasks.get(cid)
+        if old is not None and not old.done():
+            return                                              # one live job per case
+        self.tasks[cid] = asyncio.get_running_loop().create_task(self._run_job(uid, jid))
 
     async def recover(self) -> dict[str, int]:
         """Startup: unfinished jobs are resumed from checkpoints; after too many attempts they are marked
@@ -242,16 +292,20 @@ class Service:
                 self.repo.update_case(uid, cid, state="incomplete", error_code="run_failed")
                 failed += 1
             else:
-                self._submit(j["job_id"], uid)
+                self._submit(j["job_id"], uid, cid)
                 resumed += 1
         return {"resumed": resumed, "marked_incomplete": failed}
 
     def _docs_for(self, uid: str, cid: str) -> list[RawDoc]:
         return [RawDoc(d["name"], self.blob.get(d["storage_path"]), d["mime"]) for d in self.repo.list_docs(uid, cid)]
 
-    def _controller(self, uid: str, c: dict, run_id: str) -> Controller:
+    def _controller(self, uid: str, c: dict, run_id: str, reserved: float | None = None) -> Controller:
         cfg = load_config(self.s.config)
-        return Controller(self.gateway_factory(), cfg, SqlStore(self.db, uid), packs_dir=self.s.packs_dir, run_id=run_id)
+        if reserved is not None:
+            cfg = cfg.model_copy(update={"budget_usd": reserved})   # the run can never spend more than it reserved
+        ctl = Controller(self.gateway_factory(), cfg, SqlStore(self.db, uid, guard_case=c["id"]),
+                         packs_dir=self.s.packs_dir, run_id=run_id, on_urgent=self.urgent_hook(uid, c["id"]))
+        return ctl
 
     async def _run_job(self, uid: str, jid: str) -> None:
         job = self.repo.get_job(uid, jid)
@@ -262,12 +316,14 @@ class Service:
         run_id = payload["run_id"]
         self.repo.update_job(uid, jid, state="running", attempts=job["attempts"] + 1)
         started = time.time()
+        reserved = float(payload.get("reserved") or 0.0)
+        ctl: Controller | None = None
         try:
             async with self._semaphore():
                 c = self.repo.get_case(uid, cid)
                 if c is None:
                     return
-                ctl = self._controller(uid, c, run_id)
+                ctl = self._controller(uid, c, run_id, reserved or None)
                 self.live[cid] = ctl
 
                 async def on_early(_e: dict) -> None:
@@ -283,18 +339,25 @@ class Service:
                 self._finish(uid, cid, jid, ctl, out, started)
         except asyncio.CancelledError:
             raise
+        except CaseGone:
+            pass                                                  # deleted while running: nothing is written
         except Exception as e:  # noqa: BLE001
             LOG.error("job failed type=%s case=%s", type(e).__name__, cid)       # type only, never the message
-            self.repo.update_job(uid, jid, state="failed", error_code="run_failed")
             if self.repo.get_case(uid, cid):
+                self.repo.update_job(uid, jid, state="failed", error_code="run_failed")
                 self.repo.update_case(uid, cid, state="failed", error_code="run_failed")
         finally:
+            # spend is booked whatever happened (done, failed, cancelled): reservation -> actual
+            if reserved or ctl is not None:
+                self.repo.settle(uid, cid, reserved, ctl.meter.total_cost() if ctl else 0.0)
             self.live.pop(cid, None)
-            self.tasks.pop(jid, None)
+            cur = self.tasks.get(cid)
+            if cur is not None and cur is asyncio.current_task():
+                self.tasks.pop(cid, None)
 
     def _finish(self, uid: str, cid: str, jid: str, ctl: Controller, out, started: float) -> None:
-        cc, uc = self._caps()
-        self.repo.add_spend(uid, cid, ctl.meter.total_cost(), cc, uc)
+        if self.repo.get_case(uid, cid) is None:
+            raise CaseGone()
         rec = out.record
         fields: dict[str, Any] = {}
         if out.state == "refused":
@@ -304,8 +367,8 @@ class Service:
         else:
             fields = {"state": out.state, "error_code": out.status.get("error_code")}
         if rec is not None:
-            ev = rec.urgent_events[0].rule_id if rec.urgent_events else None
-            fields["urgent_rule_id"] = ev
+            if rec.urgent_events:                    # only ever SET here, never cleared
+                fields["urgent_rule_id"] = rec.urgent_events[0].rule_id
             fields["record_version"] = rec.case.record_version
             rj = rec.model_dump_json()      # final record (incl. an 'incomplete' result built after the last step)
             SqlStore(self.db, uid).put_step(cid, ctl.run_id, "final_state", hashlib.sha256(rj.encode()).hexdigest()[:24],
@@ -356,7 +419,7 @@ class Service:
             elapsed = float(p.get("elapsed_s") or 0)
         elif job:
             elapsed = max(0.0, time.time() - job["created_at"])
-        u = self.case_shape(c)["urgent"]
+        u = self._urgent_obj(c)
         return {"state": c["state"], "elapsed_s": round(elapsed, 3), "review_running": c["state"] in RUNNING,
                 "steps": steps, "urgent": u, "message_key": f"status_{c['state']}"}
 
@@ -398,6 +461,9 @@ class Service:
         if rec is None or rec.result is None:
             raise ApiError("case_not_ready")
         res = rec.result.to_api()
+        c = self.repo.get_case(uid, cid)
+        if c is not None and c.get("urgent_rule_id"):
+            res["urgent"] = self._urgent_obj(c)               # alarms raised later (chat, fact edit) are shown too
         dm = self._docmap(uid, cid, rec)
         for s in res["sources"]:
             s["document_id"] = dm.get(s["document_id"], s["document_id"])
@@ -423,6 +489,10 @@ class Service:
                 raise ApiError("validation")
             rec.revise("facts", fid, "user", status="user_reported", confidence=1.0, **ch)
         from ..case_builder import build_case
+        rec.set_urgent_hook(self.urgent_hook(uid, cid))
+        changed = rec.fact_by_id(fid)
+        record_rule_alarms(rec, {"fact_edit": " ".join(str(body.get(k) or "") for k in ("name", "value", "unit", "date"))},
+                           where="fact_edit", facts=[changed] if changed else [])
         rec.reset_derived()
         build_case(rec)
         cfg = load_config(self.s.config)
@@ -467,12 +537,18 @@ class Service:
         rec = self._record(uid, cid)
         if rec is None or c["state"] not in READABLE:
             raise ApiError("case_not_ready")
-        self.check_budget(uid, cid)
+        reserved = self.reserve_budget(uid, cid, run_cap=CHAT_RESERVE_USD)
         cfg = load_config(self.s.config)
         llm = LLM(self.gateway_factory(), cfg)
+        rec.set_urgent_hook(self.urgent_hook(uid, cid))
         all_packs = load_all(self.s.packs_dir)
         ctx = Ctx(llm, cfg, rec, select_packs(all_packs, cfg.enabled_packs), all_packs)
-        ans = await companion.chat(ctx, message)
-        cc, uc = self._caps()
-        self.repo.add_spend(uid, cid, llm.meter.total_cost(), cc, uc)
-        return ans.model_dump(mode="json")
+        try:
+            ans = await companion.chat(ctx, message)
+        finally:
+            self.repo.settle(uid, cid, reserved, llm.meter.total_cost())
+        out = ans.model_dump(mode="json")
+        cur = self.repo.get_case(uid, cid)
+        if out.get("urgent") is None and cur and cur.get("urgent_rule_id"):
+            out["urgent"] = self._urgent_obj(cur)             # sticky: any earlier alarm stays on every later answer
+        return out

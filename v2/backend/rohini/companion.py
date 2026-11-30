@@ -28,7 +28,7 @@ async def chat(ctx: Ctx, message: str, step: str = "chat") -> ChatAnswer:
         # urgent text first and always; the question is not answered as if nothing happened
         return ChatAnswer(answer=fixed("urgent", lang), source_fact_ids=[], refused=True, urgent=urgent)
     payload = {"language": lang, "message_data": wrap_document("chat", 0, message),
-               "message": message, "facts": [fact_view(f) for f in facts],
+               "facts": [fact_view(f) for f in facts],
                "approved_sources": _approved_sources(ctx)}
     try:
         out = await ctx.llm.call("chat", step, payload, effort_role="chat", max_out=1200)

@@ -172,8 +172,10 @@ def extract_page(text: str) -> tuple[list[Extracted], str | None, list[dict]]:
     page_date: str | None = None
     current: str | None = None
     for i, line in enumerate(text.splitlines(), start=1):
+        original = line
         if i in bad:
-            continue
+            # flag, but never drop: only the instruction span is removed, the data in the line is still read
+            line = injection.strip_instructions(line)
         ds = find_dates(line)
         if ds and _DATE_LABEL.search(line):
             current = ds[0]
@@ -181,6 +183,7 @@ def extract_page(text: str) -> tuple[list[Extracted], str | None, list[dict]]:
         ex = parse_line(line, i)
         if ex is None:
             continue
+        ex.exact_text = original.strip()       # the quote must be the real page text
         if ex.date is None:
             ex.date = current
         facts.append(ex)

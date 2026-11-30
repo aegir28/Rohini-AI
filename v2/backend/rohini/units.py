@@ -35,9 +35,10 @@ _SYN: dict[str, str] = {}
 for _k, (_syns, _u, _c) in _ANALYTES.items():
     for _s in _syns:
         _SYN[_s] = _k
+_SYN.update({"k": "potassium", "na": "sodium"})
 
 _UNIT_CANON = {
-    "mg/dl": "mg/dL", "g/dl": "g/dL", "g/l": "g/L", "mmol/l": "mmol/L", "meq/l": "mEq/L", "umol/l": "umol/L",
+    "mg/dl": "mg/dL", "g/dl": "g/dL", "gm/dl": "g/dL", "mg%": "mg/dL", "g/l": "g/L", "mmol/l": "mmol/L", "meq/l": "mEq/L", "umol/l": "umol/L",
     "%": "%", "iu/l": "IU/L", "u/l": "U/L", "miu/l": "mIU/L", "uiu/ml": "uIU/mL", "mmol/mol": "mmol/mol",
     "/cumm": "/cumm", "lakh/cumm": "lakh/cumm", "lakhs/cumm": "lakhs/cumm", "10^3/ul": "10^3/uL",
     "x10^3/ul": "10^3/uL", "10^9/l": "10^3/uL", "k/ul": "10^3/uL", "ng/ml": "ng/mL", "pg/ml": "pg/mL",
@@ -65,6 +66,10 @@ def canonical_name(name: str) -> str:
     n = re.sub(r"\s*\(.*?\)\s*", " ", n).strip()
     if n in _SYN:
         return _SYN[n]
+    stripped = re.sub(r"\b(serum|plasma|fasting|random|level|s\.|p\.)\b", " ", n.replace(",", " "))
+    stripped = re.sub(r"\s+", " ", stripped).strip()
+    if stripped in _SYN:
+        return _SYN[stripped]
     return re.sub(r"[^a-z0-9]+", "_", n).strip("_")
 
 

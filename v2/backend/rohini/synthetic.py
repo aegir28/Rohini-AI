@@ -43,9 +43,7 @@ def pdf_has_marker(data: bytes) -> bool:
 
 
 def image_has_marker(data: bytes) -> bool:
-    """PNG text chunks, JPEG comment, EXIF fields. Raw-byte search covers uncompressed chunks/COM/EXIF."""
-    if MARKER.encode() in data:
-        return True
+    """PNG text chunks, JPEG comment, EXIF fields only (not 'anywhere in the bytes': trailing data does not count)."""
     try:
         from PIL import Image
         im = Image.open(io.BytesIO(data))

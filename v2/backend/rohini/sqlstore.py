@@ -7,10 +7,20 @@ import time
 from typing import Any
 
 
+class CaseGone(Exception):
+    """The case was deleted while a job still held a store handle: nothing may be written any more."""
+
+
 class SqlStore:
-    def __init__(self, db, user_id: str) -> None:
+    def __init__(self, db, user_id: str, guard_case: str | None = None) -> None:
         self.db = db
         self.uid = user_id
+        self.guard_case = guard_case
+
+    def _alive(self, case_id: str) -> None:
+        if self.guard_case is not None and not self.db.one(
+                "SELECT 1 AS x FROM cases WHERE id=? AND user_id=?", (case_id, self.uid), uid=self.uid):
+            raise CaseGone()
 
     def get_step(self, case_id: str, step: str, input_hash: str) -> dict[str, Any] | None:
         r = self.db.one("SELECT record_json, trace_json, status FROM checkpoints "
@@ -19,6 +29,7 @@ class SqlStore:
         return {"record_json": r["record_json"], "trace": json.loads(r["trace_json"]), "status": r["status"]} if r else None
 
     def put_step(self, case_id, run_id, step, input_hash, record_json, trace, status) -> None:
+        self._alive(case_id)
         with self.db.tx(self.uid) as t:
             seq = (t.one("SELECT COALESCE(MAX(seq),0)+1 AS n FROM checkpoints WHERE case_id=? AND user_id=?",
                          (case_id, self.uid)) or {"n": 1})["n"]
@@ -29,6 +40,7 @@ class SqlStore:
                   (case_id, self.uid, step, input_hash, run_id, record_json, json.dumps(trace), status, seq, time.time()))
 
     def put_run(self, run_id, case_id, state, info) -> None:
+        self._alive(case_id)
         self.db.run("INSERT INTO runs (run_id,case_id,user_id,state,info_json,updated_at) VALUES (?,?,?,?,?,?) "
                     "ON CONFLICT (run_id) DO UPDATE SET state=excluded.state, info_json=excluded.info_json, "
                     "updated_at=excluded.updated_at WHERE runs.user_id=excluded.user_id",

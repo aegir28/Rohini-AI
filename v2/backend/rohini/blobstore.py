@@ -29,6 +29,7 @@ class LocalBlobStore:
     def __init__(self, root: str | Path) -> None:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
+        os.chmod(self.root, 0o700)
 
     def _p(self, path: str) -> Path:
         p = (self.root / path).resolve()
@@ -39,8 +40,12 @@ class LocalBlobStore:
     def put(self, user_id: str, case_id: str, data: bytes) -> str:
         key = f"{_check_part(user_id)}/{_check_part(case_id)}/{secrets.token_hex(16)}"
         p = self._p(key)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(data)
+        for d in (p.parent.parent, p.parent):
+            d.mkdir(exist_ok=True)
+            os.chmod(d, 0o700)
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
         return key
 
     def get(self, path: str) -> bytes:

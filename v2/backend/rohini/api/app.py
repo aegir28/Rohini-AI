@@ -123,11 +123,24 @@ def create_app(settings: ApiSettings | None = None, *, db=None, blob: BlobStore 
         return Response(status_code=204)
 
     @app.post(f"{P}/cases/{{cid}}/documents", status_code=201)
-    async def upload(cid: str, request: Request, file: UploadFile = File(...)):
-        uid = user(request)
+    async def upload(cid: str, request: Request):
+        uid = user(request)                         # authenticate BEFORE the body is read or parsed (review M1)
         svc.rate(uid, "upload")
-        data = await file.read(MAX_BYTES + 1)
-        return await svc.add_document(uid, cid, file.filename, data)
+        try:
+            declared = int(request.headers.get("content-length", ""))
+        except ValueError:
+            raise ApiError("validation") from None
+        if declared > MAX_BYTES + 256 * 1024:       # refused before reading; multipart overhead allowed
+            raise ApiError("file_too_large")
+        try:
+            form = await request.form()
+        except Exception:
+            raise ApiError("validation") from None
+        file = form.get("file")
+        if file is None or not hasattr(file, "read"):
+            raise ApiError("validation")
+        data = await file.read()
+        return await svc.add_document(uid, cid, getattr(file, "filename", None), data)
 
     @app.delete(f"{P}/cases/{{cid}}/documents/{{did}}", status_code=204)
     async def delete_doc(cid: str, did: str, request: Request):
@@ -213,7 +226,10 @@ def create_app(settings: ApiSettings | None = None, *, db=None, blob: BlobStore 
         return Response(status_code=204)
 
     @app.get(f"{P}/share/{{token}}")
-    async def shared(token: str):
+    async def shared(token: str, request: Request):
+        ra = svc.share_limit(request.client.host if request.client else "?")
+        if ra is not None:
+            raise ApiError("rate_limited", ra)
         return svc.shared_result(token)
 
     return app

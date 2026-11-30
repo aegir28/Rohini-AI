@@ -233,7 +233,7 @@ _T = {
 
 
 def _chat(p: dict) -> dict:
-    msg = p.get("message", "").lower()
+    msg = unwrap(p.get("message_data", "")).lower()
     hits = [f for f in p.get("facts", []) if f["name"].lower() in msg or f["name"].lower().split()[0] in msg]
     if not hits:
         return {"answer": "", "source_fact_ids": [], "unknown": True}

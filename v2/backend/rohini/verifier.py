@@ -228,6 +228,8 @@ async def verify_claims(ctx: Ctx, step: str = "final_checks") -> dict[str, int]:
     meds = known_medicines(rec)
     counts = {"supported": 0, "weak": 0, "unsupported": 0, "repaired": 0}
     for cl in list(rec.live("claims")):
+        if cl.verifier_verdict is not None:
+            continue                                  # already judged (second pass only judges new fallbacks)
         if cl.kind == "code_note":
             if lint_text(cl.text, meds):
                 rec.revise("claims", cl.id, "verifier", verifier_verdict="unsupported", action="remove",
@@ -251,6 +253,13 @@ async def verify_claims(ctx: Ctx, step: str = "final_checks") -> dict[str, int]:
                     verdict, reasons, new_text = v2, r2, cand
         action = {"supported": "keep", "weak": "downgrade", "unsupported": "remove"}[verdict]
         counts[verdict] += 1
-        rec.revise("claims", cl.id, "verifier", text=new_text, verifier_verdict=verdict, action=action,
-                   reasons=reasons)
+        new_detail = cl.detail
+        if cl.detail and verdict != "unsupported":
+            # the detail is model text too: it must pass the same code + fresh-context checks, or it is dropped
+            dv, dr = await judge(ctx, step, cl.detail, cl.cited_ids, meds)
+            if dv != "supported":
+                new_detail = None
+                reasons = reasons + ["detail_dropped"]
+        rec.revise("claims", cl.id, "verifier", text=new_text, detail=new_detail, verifier_verdict=verdict,
+                   action=action, reasons=reasons)
     return counts

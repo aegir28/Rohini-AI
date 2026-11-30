@@ -57,19 +57,10 @@ async def run_ledger(ctx: Ctx, step: str = "ledger") -> dict:
                 e = entries.get(d.concern_id)
                 if e is None or d.fate not in FATES:
                     continue
-                if e.fate in ("unsupported",) and d.fate != "unsupported":
-                    continue   # evidence failed in code: the model cannot rescue it
-                if e.fate == "unresolved" and d.fate == "included":
-                    continue   # overflow items stay visible as unresolved
-                if d.fate == "merged_into":
-                    tgt = entries.get(d.merged_into or "")
-                    if tgt is None or tgt.fate != "included" or d.merged_into == d.concern_id:
-                        continue
-                    entries[d.concern_id] = LedgerEntry(id=e.id, concern_id=e.concern_id, fate="merged_into",
-                                                        merged_into=d.merged_into, reason="adjudicator: " + d.reason[:80])
-                    adj_applied += 1
-                elif d.fate in ("unsupported", "unresolved") and e.fate == "included":
-                    entries[d.concern_id] = LedgerEntry(id=e.id, concern_id=e.concern_id, fate=d.fate,
+                # The model may only ADD visibility: included -> unresolved (still shown, marked open). It can never
+                # hide (unsupported), merge away, or rescue; merging needs a code reason (same cited facts).
+                if e.fate == "included" and d.fate == "unresolved":
+                    entries[d.concern_id] = LedgerEntry(id=e.id, concern_id=e.concern_id, fate="unresolved",
                                                         reason="adjudicator: " + d.reason[:80])
                     adj_applied += 1
         except Exception:

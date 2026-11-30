@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 
 DATA_OPEN = "<<<DOCUMENT_DATA"
 DATA_CLOSE = "DOCUMENT_DATA>>>"
@@ -41,11 +42,22 @@ def scan_text(text: str) -> list[dict]:
     return flags
 
 
+def strip_instructions(line: str) -> str:
+    """Remove only the instruction-like spans from a line (the rest, e.g. a lab value, is kept and still parsed)."""
+    out = line
+    for _pid, rx in _COMPILED:
+        out = rx.sub(" ", out)
+    return out
+
+
 def flagged_line_numbers(text: str) -> set[int]:
     return {f["line_no"] for f in scan_text(text)}
 
 
 def wrap_document(doc_id: str, page: int, text: str) -> str:
     """Delimit document text. Any delimiter look-alike inside the text is neutralised."""
-    safe = text.replace(DATA_OPEN, "<<< DOCUMENT_DATA (escaped)").replace(DATA_CLOSE, "DOCUMENT_DATA (escaped) >>>")
+    norm = unicodedata.normalize("NFKC", text or "")
+    norm = "".join(ch for ch in norm if unicodedata.category(ch) != "Cf")
+    safe = re.sub(re.escape(DATA_OPEN), "<<< DOCUMENT_DATA (escaped)", norm, flags=re.I)
+    safe = re.sub(re.escape(DATA_CLOSE), "DOCUMENT_DATA (escaped) >>>", safe, flags=re.I)
     return f"{DATA_OPEN} doc={doc_id} page={page}\n{safe}\n{DATA_CLOSE}"

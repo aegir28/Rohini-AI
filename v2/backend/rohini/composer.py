@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import Any
 
 from .context import Ctx, fact_view, live_facts
+from .injection import wrap_document
 from .safety import lint_text, run_sentinel
 from .schemas import (Claim, NextStep, Question, Result, ResultItem, ResultSection, SourceOut, TopQuestion, Urgent,
                       make_id)
@@ -103,7 +104,7 @@ async def run_composer(ctx: Ctx, step: str = "compose") -> dict[str, int]:
                  for g in rec.live("gaps")],
         "hypotheses": [{"label": h.label, "evidence_for": h.evidence_for} for h in rec.live("hypotheses")]
         if ctx.cfg.possibilities_for_users else [],
-        "goal": rec.case.goal,
+        "goal": wrap_document("goal", 0, rec.case.goal),
     }
     out = await ctx.llm.call("composer", step, payload, effort_role="composer", max_out=4000)
 
@@ -124,8 +125,7 @@ async def run_composer(ctx: Ctx, step: str = "compose") -> dict[str, int]:
 
     for it in out.items:
         if it.section == "next_steps":
-            add("next_steps", it.text, [], [], kind="code_note")   # wording-checked only; no facts to verify
-            continue
+            continue                                # next steps are fixed code text only (review H6)
         if it.section == "possibilities" and not ctx.cfg.possibilities_for_users:
             continue   # absent unless the flag is on
         cids = [c for c in it.concern_ids if c in {x.id for x in included}]
@@ -167,8 +167,6 @@ async def run_composer(ctx: Ctx, step: str = "compose") -> dict[str, int]:
         cands.append({"text": t.format(desc=cf.description), "why_ask": why, "fact_ids": cf.fact_ids,
                       "could_change": "tests"})
     rec.write("questions", rank_questions(ctx, cands), "composer")
-    for s in out.next_steps:
-        add("next_steps", s, [], [], kind="code_note")
     rec.write("claims", claims, "composer")
     return {"claims": len(claims), "fallback_added": added_fallback}
 
@@ -229,6 +227,22 @@ async def finalize_result(ctx: Ctx, step: str = "final_checks", *, complete: boo
     from .ledger import reconcile_after_compose, verify_complete
     rec = ctx.record
     counts = await verify_claims(ctx, step)
+    # A supported concern never vanishes because the composer's paraphrase was removed: fall back to the
+    # already-verified concern text, then verify that fallback too (review M8).
+    kept = [c for c in rec.live("claims") if c.action != "remove"]
+    covered = {cid for c in kept for cid in c.concern_ids}
+    merged: dict[str, list[str]] = {}
+    for c in rec.live("concerns"):
+        if c.fate == "merged_into" and c.merged_into:
+            merged.setdefault(c.merged_into, []).append(c.id)
+    fallbacks = [Claim(id=make_id("clm", "fb", c.id), text=_concern_text(rec, c), cited_ids=_valid(ctx, c.fact_ids),
+                       concern_ids=[c.id] + merged.get(c.id, []), section="attention")
+                 for c in rec.live("concerns") if c.fate == "included" and c.id not in covered]
+    if fallbacks:
+        rec.write("claims", fallbacks, "composer")
+        extra = await verify_claims(ctx, step)
+        for k in counts:
+            counts[k] += extra.get(k, 0)
     claims = [c for c in rec.live("claims") if c.action != "remove"]
     kept_concerns = {cid for c in claims for cid in c.concern_ids}
     changed = reconcile_after_compose(rec, kept_concerns)

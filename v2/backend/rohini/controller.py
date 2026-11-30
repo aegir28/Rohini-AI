@@ -17,7 +17,7 @@ from .context import Ctx, live_facts
 from .gateway import ModelGateway
 from .llm import LLM, Meter
 from .prompts import PROMPTS
-from .safety import run_sentinel, scan_facts, scan_text
+from .safety import record_rule_alarms, run_sentinel, scan_facts, scan_text
 from .schemas import (Case, CaseRecord, Claim, Result, ResultItem, ResultSection, SourceOut, Trace, UrgentEvent,
                       canonical_json, input_hash, make_id)
 from .settings import API_STEPS, RunConfig, step_plan
@@ -93,7 +93,8 @@ class Controller:
     def __init__(self, gateway: ModelGateway, cfg: RunConfig, store: Store | None = None, *,
                  packs_dir: str | None = None, run_id: str | None = None, created_at: str | None = None,
                  clock: Callable[[], float] = time.monotonic,
-                 on_early: Callable[[dict], Awaitable[None] | None] | None = None) -> None:
+                 on_early: Callable[[dict], Awaitable[None] | None] | None = None,
+                 on_urgent: Callable[[CaseRecord], None] | None = None) -> None:
         self.gateway = gateway
         self.cfg = cfg
         self.store: Store = store or SQLiteStore(":memory:")
@@ -102,6 +103,7 @@ class Controller:
         self.created_at = created_at or datetime.now(timezone.utc).isoformat(timespec="seconds")
         self.clock = clock
         self.on_early = on_early
+        self.on_urgent = on_urgent        # called the moment any alarm is written (persist / show at once)
         self.meter = Meter()
         self.llm = LLM(gateway, cfg, self.meter)
         self.ctx: Ctx | None = None
@@ -116,6 +118,19 @@ class Controller:
         self.early: dict | None = None
         self.docs: list[readers.RawDoc] = []
         self.plan = step_plan(cfg)
+
+    # ------------------------------------------------------------------ record handling
+    def _attach(self, rec: CaseRecord) -> CaseRecord:
+        rec.set_urgent_hook(lambda r: self.on_urgent(r) if self.on_urgent else None)
+        return rec
+
+    def _restore(self, record_json: str) -> None:
+        """Replace the working record by a snapshot (rollback / cached step) WITHOUT losing any alarm."""
+        assert self.ctx is not None
+        old = self.ctx.record
+        new = self._attach(CaseRecord.model_validate_json(record_json))
+        new.merge_urgent_from(old)
+        self.ctx.record = new
 
     # ------------------------------------------------------------------ time and budget
     def _elapsed(self) -> float:
@@ -167,7 +182,7 @@ class Controller:
         h = self._hash(name, extra_hash)
         cached = self.store.get_step(ctx.record.case.id, name, h)
         if cached:
-            ctx.record = CaseRecord.model_validate_json(cached["record_json"])
+            self._restore(cached["record_json"])
             self._set(name, "done", 0)
             self._trace(name, t0, "done", None, True)
             return True
@@ -182,17 +197,17 @@ class Controller:
             except Refusal as e:
                 self.refusal = e
                 err = e.code
-                ctx.record = CaseRecord.model_validate_json(snapshot)
+                self._restore(snapshot)
                 break
             except (BudgetExhausted, PaidCallsNotAllowed) as e:
                 err = getattr(e, "code", "budget_exhausted")
-                ctx.record = CaseRecord.model_validate_json(snapshot)
+                self._restore(snapshot)
                 break
             except asyncio.TimeoutError:
                 err = "timeout"
             except Exception as e:                   # noqa: BLE001  (type name only, never the message: no patient text)
                 err = f"step_error:{type(e).__name__}"
-            ctx.record = CaseRecord.model_validate_json(snapshot)
+            self._restore(snapshot)
             if self._remaining() <= 0:
                 break
         if err:
@@ -215,6 +230,9 @@ class Controller:
 
     # ------------------------------------------------------------------ step functions
     async def _f_upload_check(self, ctx: Ctx) -> None:
+        # RULE LANE FIRST: the person's own words are scanned before any refusal or model call.
+        record_rule_alarms(ctx.record, {"user_text": ctx.record.case.user_text, "goal": ctx.record.case.goal},
+                           where="user_text")
         raw = [(d.name, d.data) for d in self.docs]
         for name, data in raw:
             if sniff_kind(name, data) == "unknown":
@@ -223,13 +241,15 @@ class Controller:
             check_case({"data_class": ctx.record.case.data_class}, raw)
         except NotSynthetic as e:
             raise Refusal("not_synthetic", e.reason) from e
-        await run_sentinel(self.llm, ctx.record, {"user_text": ctx.record.case.user_text}, where="user_text",
-                           step="upload_check")
+        await run_sentinel(self.llm, ctx.record, {"user_text": ctx.record.case.user_text,
+                                                  "goal": ctx.record.case.goal}, where="user_text", step="upload_check")
 
     async def _f_reading(self, ctx: Ctx) -> None:
         report = await readers.read_documents(self.llm, ctx.record, self.docs, step="reading",
                                               max_concurrency=self.cfg.max_concurrency)
         ctx.notes["read_report"] = report.__dict__
+        record_rule_alarms(ctx.record, {f"page{i}": p.text for i, p in enumerate(ctx.record.pages) if p.text},
+                           where="page")
         await run_sentinel(self.llm, ctx.record, {}, where="facts", step="reading", facts=live_facts(ctx.record))
 
     async def _f_case_building(self, ctx: Ctx) -> None:
@@ -242,6 +262,8 @@ class Controller:
         await interviewer.run_interviewer(ctx, "questions")
 
     async def _f_answers(self, ctx: Ctx, answers: list[dict]) -> None:
+        record_rule_alarms(ctx.record, {f"answer{i}": (a.get("text") or "") for i, a in enumerate(answers)},
+                           where="answer")
         changed = interviewer.apply_answers(ctx, answers)
         texts = {f"answer{i}": (a.get("text") or "") for i, a in enumerate(answers) if a.get("text")}
         if texts:
@@ -323,7 +345,7 @@ class Controller:
                                    budget_cents=int(self.cfg.budget_usd * 100)), created_at=self.created_at)
         all_packs = skillpacks.load_all(self.packs_dir)
         packs = skillpacks.select_packs(all_packs, self.cfg.enabled_packs)
-        return Ctx(self.llm, self.cfg, rec, packs, all_packs)
+        return Ctx(self.llm, self.cfg, self._attach(rec), packs, all_packs)
 
     async def _phase_a(self, inp: CaseInput) -> bool:
         self.docs = inp.docs
@@ -396,7 +418,7 @@ class Controller:
         self._active_s = float(info["info"].get("active_s", 0.0))
         self.steps = info["info"].get("steps", self.steps)
         self.traces = info["info"].get("traces", [])
-        rec = CaseRecord.model_validate_json(rj)
+        rec = self._attach(CaseRecord.model_validate_json(rj))
         all_packs = skillpacks.load_all(self.packs_dir)
         self.ctx = Ctx(self.llm, self.cfg, rec, skillpacks.select_packs(all_packs, self.cfg.enabled_packs), all_packs)
         self._phase_start = self.clock()
@@ -411,8 +433,12 @@ class Controller:
         rec = ctx.record
         if forced == "refused":
             code = self.refusal.code if self.refusal else "validation"
+            err = {"error": {"code": code, "message_key": f"err_{code}", "retry_after_s": None}}
+            urg = rec.urgent(fixed_texts())
+            if urg is not None:
+                err["urgent"] = urg.model_dump()          # a refusal never hides an alarm
             return RunOutput(state="refused", record=None, traces=self.traces, early=None, mock=self.gateway.is_mock,
-                             error={"error": {"code": code, "message_key": f"err_{code}", "retry_after_s": None}},
+                             error=err,
                              status=self._status("refused", code))
         if forced == "awaiting_answers":
             return RunOutput(state="awaiting_answers", record=rec, early=self.early, traces=self.traces,

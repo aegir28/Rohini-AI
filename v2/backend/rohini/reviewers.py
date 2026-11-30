@@ -51,7 +51,7 @@ def _common(ctx: Ctx) -> dict[str, Any]:
     rec = ctx.record
     facts = live_facts(rec)
     return {
-        "language": ctx.language, "goal": rec.case.goal,
+        "language": ctx.language, "goal": wrap_document("goal", 0, rec.case.goal),   # user text is DATA
         "facts": [fact_view(f) for f in facts],
         "timeline": [{"date": t.date, "fact_ids": t.fact_ids} for t in rec.live("timeline")],
         "trends": [{"measure": t.measure, "direction": t.direction,

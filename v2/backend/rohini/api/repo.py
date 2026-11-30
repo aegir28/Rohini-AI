@@ -98,6 +98,43 @@ class Repo:
         u = self.db.one("SELECT spent_usd FROM user_budget WHERE user_id=?", (uid,), uid=uid)
         return (c["spent_usd"] if c else 0.0) < case_cap and (u["spent_usd"] if u else 0.0) < user_cap
 
+    def reserve(self, uid: str, cid: str, run_cap: float, case_cap: float, user_cap: float) -> float | None:
+        """Atomically reserve min(run cap, case remaining, user remaining) on BOTH ledgers. None = nothing left."""
+        with self.db.tx(uid) as t:
+            if self.db.kind == "pg":
+                t.run("SELECT pg_advisory_xact_lock(hashtext(?))", (uid,))
+            c = t.one("SELECT spent_usd FROM case_budget WHERE case_id=? AND user_id=?", (cid, uid))
+            u = t.one("SELECT spent_usd FROM user_budget WHERE user_id=?", (uid,))
+            amt = min(run_cap, case_cap - (c["spent_usd"] if c else 0.0), user_cap - (u["spent_usd"] if u else 0.0))
+            if amt <= 1e-9:
+                return None
+            t.run("INSERT INTO case_budget (case_id,user_id,spent_usd,cap_usd) VALUES (?,?,?,?) "
+                  "ON CONFLICT (case_id) DO UPDATE SET spent_usd = case_budget.spent_usd + excluded.spent_usd",
+                  (cid, uid, amt, case_cap))
+            t.run("INSERT INTO user_budget (user_id,spent_usd,cap_usd) VALUES (?,?,?) "
+                  "ON CONFLICT (user_id) DO UPDATE SET spent_usd = user_budget.spent_usd + excluded.spent_usd",
+                  (uid, amt, user_cap))
+            return amt
+
+    def settle(self, uid: str, cid: str, reserved: float, actual: float) -> None:
+        """Replace a reservation by the real cost (overruns are booked, never hidden). Safe if the case is gone."""
+        delta = actual - reserved
+        if abs(delta) < 1e-12:
+            return
+        with self.db.tx(uid) as t:
+            t.run("UPDATE case_budget SET spent_usd = MAX(spent_usd + ?, 0) WHERE case_id=? AND user_id=?"
+                  if self.db.kind == "sqlite" else
+                  "UPDATE case_budget SET spent_usd = GREATEST(spent_usd + ?, 0) WHERE case_id=? AND user_id=?",
+                  (delta, cid, uid))
+            t.run("UPDATE user_budget SET spent_usd = MAX(spent_usd + ?, 0) WHERE user_id=?"
+                  if self.db.kind == "sqlite" else
+                  "UPDATE user_budget SET spent_usd = GREATEST(spent_usd + ?, 0) WHERE user_id=?", (delta, uid))
+
+    def set_urgent(self, uid: str, cid: str, rule_id: str) -> None:
+        """Alarms only ever get SET (first one wins); they are cleared only by a new record version."""
+        self.db.run("UPDATE cases SET urgent_rule_id=?, updated_at=? WHERE id=? AND user_id=? AND urgent_rule_id IS NULL",
+                    (rule_id, time.time(), cid, uid), uid=uid)
+
     def add_spend(self, uid: str, cid: str, usd: float, case_cap: float, user_cap: float) -> None:
         if usd <= 0:
             return

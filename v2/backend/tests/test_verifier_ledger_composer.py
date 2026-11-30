@@ -242,8 +242,8 @@ def test_question_ranker_max_five_sorted_valid_only():
 
 
 def test_sentinel_runs_last_on_output_and_result_carries_urgent():
-    items = [{"section": "attention", "text": "Creatinine 1.8 mg/dL is high.", "detail": "ask about chest pain and "
-              "shortness of breath", "cited_ids": ["f1"], "concern_ids": []}]
+    items = [{"section": "attention", "text": "Creatinine 1.8 mg/dL is high; also mention chest pain and shortness of breath.",
+              "detail": None, "cited_ids": ["f1"], "concern_ids": []}]
     gw = Scripted(composer={"summaries": [], "items": items, "questions": [], "next_steps": []})
     ctx = make_ctx(facts(), cfg=cfg(), gateway=gw)
     _pipeline(ctx)

@@ -15,15 +15,20 @@ BACKEND = Path(__file__).resolve().parents[1]
 REAL_PACKS = Path(os.environ.get("ROHINI_SKILLPACKS_DIR") or BACKEND.parent / "shared" / "skillpacks")
 
 
+def find_truth_refs(text: str) -> bool:
+    """True if code builds or mentions the hidden-truth path, even split over strings/operators (review L8)."""
+    import re
+    flat = re.sub(r"""[\s'"+,()/\\]""", "", text.lower())
+    return ("ev" + "al" + "truth") in flat
+
+
 def test_backend_never_references_eval_truth():
-    needle = "eval" + "/truth"
-    needle2 = "eval" + "\\truth"
+    skip = {"test_misc.py", "test_review_fixes.py"}      # these contain detector samples on purpose
     for p in BACKEND.rglob("*"):
         if p.is_file() and p.suffix in (".py", ".json", ".toml", ".txt", ".md") and ".pytest_cache" not in p.parts:
-            if p.name == "test_misc.py":
+            if p.name in skip:
                 continue
-            txt = p.read_text(encoding="utf-8", errors="ignore")
-            assert needle not in txt and needle2 not in txt, p
+            assert not find_truth_refs(p.read_text(encoding="utf-8", errors="ignore")), p
 
 
 # ---- skill packs

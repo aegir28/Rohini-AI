@@ -110,11 +110,11 @@ def test_rs256_with_injected_public_key(tmp_path):
     from rohini.auth import JwtVerifier
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     v = JwtVerifier(secret=None, public_keys={"k1": key.public_key()})
-    t = pyjwt.encode({"sub": USER_A, "aud": "authenticated", "exp": int(time.time()) + 60}, key, algorithm="RS256",
+    t = pyjwt.encode({"sub": USER_A, "aud": "authenticated", "role": "authenticated", "exp": int(time.time()) + 60}, key, algorithm="RS256",
                      headers={"kid": "k1"})
     assert v.verify(t).sub == USER_A
     other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    bad = pyjwt.encode({"sub": USER_A, "aud": "authenticated", "exp": int(time.time()) + 60}, other, algorithm="RS256",
+    bad = pyjwt.encode({"sub": USER_A, "aud": "authenticated", "role": "authenticated", "exp": int(time.time()) + 60}, other, algorithm="RS256",
                        headers={"kid": "k1"})
     from rohini.auth import AuthError
     with pytest.raises(AuthError):

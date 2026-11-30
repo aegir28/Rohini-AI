@@ -95,7 +95,7 @@ def test_vision_page_quote_verified_fabricated_fact_rejected():
     assert gw.images == 1                         # page image went to the model reader
     hb = next(f for f in rec.facts if f.name == "Hemoglobin")
     assert hb.source_refs[0].extraction_method == "vision" and hb.second_read_agrees is True
-    assert hb.status == "verified"
+    assert hb.status == "uncertain"      # vision facts stay uncertain until the person confirms (review M4)
 
 
 def test_second_read_disagreement_marks_uncertain():

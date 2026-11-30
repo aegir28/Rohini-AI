@@ -150,6 +150,9 @@ class OpenAIGateway:
                 rid = self.budget.reserve(worst)  # BEFORE the call; raises BudgetExhausted
                 try:
                     resp = await client.post(f"{self.base_url}/responses", json=body, headers=headers)
+                except asyncio.CancelledError:
+                    self.budget.commit_worst_case(rid)      # may have been billed: never leak the reservation
+                    raise
                 except (httpx.TimeoutException, httpx.ReadError, httpx.RemoteProtocolError) as e:
                     self.budget.commit_worst_case(rid)  # may have been billed: assume the worst
                     last_err = e

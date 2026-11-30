@@ -23,6 +23,7 @@ class ApiError(Exception):
 
 
 _JWT = re.compile(r"eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]*")
+_SHARE_PATH = re.compile(r"/share/[A-Za-z0-9_\-]{8,}")
 _BEARER = re.compile(r"(?i)bearer\s+[A-Za-z0-9._~+/=-]+")
 
 
@@ -31,12 +32,14 @@ class ScrubFilter(logging.Filter):
 
     def filter(self, record: logging.LogRecord) -> bool:
         msg = record.getMessage()
-        msg = _BEARER.sub("Bearer [redacted]", _JWT.sub("[redacted-jwt]", msg))
+        msg = _SHARE_PATH.sub("/share/[token]", _BEARER.sub("Bearer [redacted]", _JWT.sub("[redacted-jwt]", msg)))
         record.msg, record.args = msg, ()
         return True
 
 
 def install_scrubber() -> None:
-    lg = logging.getLogger("rohini.api")
-    if not any(isinstance(f, ScrubFilter) for f in lg.filters):
-        lg.addFilter(ScrubFilter())
+    # also the server's own access/error loggers: they print raw paths (share tokens) and headers
+    for name in ("rohini.api", "uvicorn", "uvicorn.access", "uvicorn.error"):
+        lg = logging.getLogger(name)
+        if not any(isinstance(f, ScrubFilter) for f in lg.filters):
+            lg.addFilter(ScrubFilter())

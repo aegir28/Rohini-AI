@@ -25,7 +25,8 @@ class Claims:
 
 class JwtVerifier:
     def __init__(self, secret: str | None = None, audience: str | None = None, jwks_url: str | None = None,
-                 public_keys: dict[str, Any] | None = None, leeway_s: int = 10) -> None:
+                 public_keys: dict[str, Any] | None = None, leeway_s: int = 10, issuer: str | None = None) -> None:
+        self.issuer = issuer if issuer is not None else os.environ.get("SUPABASE_JWT_ISS")
         self.secret = secret if secret is not None else os.environ.get("SUPABASE_JWT_SECRET")
         self.audience = audience or os.environ.get("SUPABASE_JWT_AUD", "authenticated")
         self.jwks_url = jwks_url if jwks_url is not None else os.environ.get("SUPABASE_JWKS_URL")
@@ -56,8 +57,11 @@ class JwtVerifier:
             else:
                 raise AuthError()
             claims = jwt.decode(token, key, algorithms=algs, audience=self.audience, leeway=self.leeway,
-                                options={"require": ["exp", "sub", "aud"], "verify_signature": True,
-                                         "verify_exp": True, "verify_aud": True})
+                                issuer=self.issuer or None,
+                                options={"require": ["exp", "sub", "aud"] + (["iss"] if self.issuer else []),
+                                         "verify_signature": True, "verify_exp": True, "verify_aud": True})
+            if claims.get("role") != "authenticated":       # anon / service tokens are not user sessions
+                raise AuthError()
         except AuthError:
             raise
         except Exception as e:  # noqa: BLE001  (never include the token or the library message)

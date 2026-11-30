@@ -5,7 +5,7 @@ import hashlib
 import json
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 Language = Literal["en", "hi", "hinglish"]
 ObjStatus = Literal["verified", "uncertain", "user_reported", "rejected"]
@@ -428,6 +428,20 @@ class CaseRecord(Strict):
     injection_flags: list[InjectionFlag] = Field(default_factory=list)
     urgent_events: list[UrgentEvent] = Field(default_factory=list)
     results: list[Result] = Field(default_factory=list)
+    # Not serialised: called whenever an urgent event is written, so the owner can persist/show it at once.
+    _on_urgent: Any = PrivateAttr(default=None)
+
+    def set_urgent_hook(self, fn: Any) -> None:
+        self._on_urgent = fn
+
+    def merge_urgent_from(self, other: "CaseRecord") -> None:
+        """Alarms are never lost: used when a snapshot is restored (step rollback / cached step)."""
+        have = {e.id for e in self.urgent_events}
+        extra = [e for e in other.urgent_events if e.id not in have]
+        if extra:
+            self.urgent_events.extend(extra)
+            if self._on_urgent:
+                self._on_urgent(self)
 
     # -- writes
     def _check(self, section: str, writer: str, table: dict[str, set[str]]) -> None:
@@ -452,6 +466,8 @@ class CaseRecord(Strict):
                     o.created_at = self.created_at
                 existing.add(o.id)
             cur.append(o)
+        if section == "urgent_events" and objs and self._on_urgent:
+            self._on_urgent(self)
 
     def revise(self, section: str, old_id: str, writer: str, **changes: Any) -> Any:
         """New version of an object; old one is kept with supersedes link (nothing is overwritten)."""

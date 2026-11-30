@@ -179,8 +179,8 @@ async def _read_page(llm: LLM, doc_id: str, doc: RawDoc, kind: str, page: RawPag
                 if not quote_on_page(ex.exact_text, text):
                     rejected += 1
                     continue
-                if injection.scan_text(ex.exact_text):
-                    continue
+                if injection.scan_text(f"{ex.name} {ex.value or ''}"):
+                    continue                       # the fact itself is an instruction, not data
                 model_facts.append(ex)
             if out.unclear and not facts and not model_facts:
                 unreadable = True
@@ -261,6 +261,9 @@ async def read_documents(llm: LLM, record: CaseRecord, raw_docs: list[RawDoc], *
         async with sem:
             return await _read_page(llm, doc_id, d, kind, page, step)
 
+    from .safety import record_rule_alarms
+    for d, kind, sha, doc_id, pages in plans:   # RULE LANE before any model call: text-layer pages first
+        record_rule_alarms(record, {f"{doc_id}:{p.number}": p.text for p in pages if p.text}, where="page")
     tasks = {(doc_id, p.number): asyncio.create_task(one(d, kind, doc_id, p))
              for d, kind, sha, doc_id, pages in plans for p in pages}
     results = {k: await t for k, t in tasks.items()}  # awaited in a fixed order => deterministic record
@@ -301,7 +304,7 @@ async def read_documents(llm: LLM, record: CaseRecord, raw_docs: list[RawDoc], *
                 conf = 0.95 if method == "text_layer" else 0.7
                 status = "verified" if method == "text_layer" else "uncertain"
                 if agrees is True and method == "vision":
-                    status, conf = "verified", 0.85
+                    conf = 0.85                    # still 'uncertain': the quote was checked against the model's own transcript
                 if agrees is False:
                     status, conf = "uncertain", 0.4
                     report.second_read_disagreements += 1

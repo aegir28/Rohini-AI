@@ -18,8 +18,8 @@ MAX_PIXELS = 40_000_000           # decompression-bomb guard for images
 MAX_PAGE_POINTS = 5000 * 5000     # MediaBox area (pt^2) guard before rendering
 PARSE_TIMEOUT_S = 10.0
 _BAD_NAMES = {"/JS", "/JavaScript", "/EmbeddedFile", "/EmbeddedFiles", "/Launch", "/RichMedia", "/XFA", "/ImportData",
-              "/SubmitForm"}
-_RAW_BAD = re.compile(rb"/(JavaScript|JS|EmbeddedFiles?|Launch|RichMedia|XFA|ImportData)(?![A-Za-z0-9])")
+              "/SubmitForm", "/URI", "/GoToR", "/GoToE"}
+_RAW_BAD = re.compile(rb"/(JavaScript|JS|EmbeddedFiles?|Launch|RichMedia|XFA|ImportData|URI|GoToR|GoToE)(?![A-Za-z0-9])")
 
 
 class UploadError(Exception):
@@ -118,6 +118,15 @@ def _check_pdf(data: bytes) -> int:
     return n
 
 
+def _trailing_bytes(data: bytes, kind: str) -> bool:
+    """True if anything follows the PNG IEND chunk / the last JPEG EOI marker (polyglot / smuggled data)."""
+    if kind == "png":
+        i = data.rfind(b"IEND")
+        return i < 0 or len(data) > i + 8
+    i = data.rfind(b"\xff\xd9")
+    return i < 0 or bool(data[i + 2:].strip(b"\x00\r\n "))
+
+
 def _check_image(data: bytes, kind: str) -> int:
     from PIL import Image
     try:
@@ -135,6 +144,8 @@ def _check_image(data: bytes, kind: str) -> int:
         raise UploadError("unsafe_file", "unreadable image") from None
     if not synthetic.image_has_marker(data):
         raise UploadError("not_synthetic")
+    if _trailing_bytes(data, kind):
+        raise UploadError("unsafe_file", "data after the end of the image (polyglot)")
     return 1
 
 
