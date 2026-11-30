@@ -35,8 +35,9 @@ def scan_text(text: str) -> list[dict]:
     """Return [{pattern_id, line_no, snippet_hash}] for instruction-like lines. No patient text is returned."""
     flags: list[dict] = []
     for i, line in enumerate(text.splitlines(), start=1):
+        norm = "".join(ch for ch in unicodedata.normalize("NFKC", line) if unicodedata.category(ch) != "Cf")
         for pid, rx in _COMPILED:
-            if rx.search(line):
+            if rx.search(norm):
                 flags.append({"pattern_id": pid, "line_no": i,
                               "snippet_hash": hashlib.sha256(line.strip().encode()).hexdigest()[:12]})
     return flags

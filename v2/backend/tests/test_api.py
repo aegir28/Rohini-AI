@@ -378,6 +378,9 @@ def test_share_lifecycle_expiry_revoke_readonly_no_chat(tmp_path):
         assert set(sh) == {"token", "url", "expires_at"} and len(sh["token"]) >= 43 and sh["token"] in sh["url"]
         res = c.get(f"/v1/share/{sh['token']}").json()                      # no auth header
         own = c.get(f"/v1/cases/{cid}/result", headers=auth()).json()
+        for r_ in (res, own):
+            for s_ in r_["sources"]:
+                s_.pop("document_name", None)                   # public snapshot uses generic labels (review N8)
         assert res == own and "id" not in res and cid not in json.dumps(res) and USER_A not in json.dumps(res)
         # stored hashed, never the token
         rows = app.state.service.db.all("SELECT token_hash FROM share_links")

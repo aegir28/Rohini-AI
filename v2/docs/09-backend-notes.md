@@ -76,3 +76,25 @@ Tests are in `backend/tests/test_review_fixes.py` unless noted; each was run aga
 | New: pregnancy | FIXED | `tests/test_v11_and_pregnancy.py` (en/hi/hinglish text rules; BP>=140/90 with proteinuria or >=160/110 in pregnancy context, across documents; harmless cases do not fire; dev14 urgent in baseline_A and B_full) |
 | New: `kind` | FIXED | `test_result_items_expose_kind_for_code_authored_notes` |
 | New: contract v1.1 | FIXED | `test_v11_*` (documents list, document_name on facts/result/share, answers [] starts analysis, urgent while reading) |
+
+## Review fixes, round 2 (docs/review/02-backend-rereview.md)
+Tests are in `backend/tests/test_round2.py` unless noted. Written first; 69 of them failed on the pre-fix code.
+| Id | Status | Test(s) / note |
+|---|---|---|
+| N1 | FIXED | `test_n1_*`: model `why_ask` is never used (fixed text per `could_change`, en/hi/hinglish); summaries and titles are code; `lint_result_strings` lints every Result string; a bad question is dropped |
+| N2 | FIXED | `test_n2_*`: negation filter for adjective reassurance ("not normal", "below normal"); "do not stop" allowed; narrower doctor-judging pattern; a concern whose sentence hits the linter is replaced by a fixed neutral note that keeps the finding (never deleted) |
+| M2 | FIXED | `test_m2_new_bypass_phrases_are_caught` (14 phrases) |
+| N3 | FIXED | `test_n3_firing_corpus` (24): self-harm stems and Hindi/Hinglish, cannot stop bleeding, bluish lips, SOB, Hindi child plural, `>`/HI operators, BP label variants and unlabeled `160/110 mmHg`, fetal movement phrasings |
+| N5 | FIXED | `test_n5_harmless_lines_do_not_fire` (52 lines: Indian digit grouping, supplements, tumour markers, normal CBC/KFT/LFT/lipids/thyroid). Bare `k`/`ca` need a unit (or a "serum" qualifier); `mg`/`times`/tablet contexts are excluded |
+| N4 | FIXED | `test_n4_*` (Postgres, shim now models Supabase default privileges): REVOKE from PUBLIC, anon and authenticated on all internal functions; `list_unfinished_jobs()` returns no payload; `search_path = pg_catalog, public` on SECURITY DEFINER functions |
+| L7 | FIXED | `test_l7_every_public_table_has_rls_and_no_write_grants_for_end_users` |
+| N6 | FIXED | `test_n6_*`: alarms stay across document delete and re-analysis (document-derived alarms stay too; conservative) |
+| N7 | FIXED | `test_n7_*`: the combined cross-document scan runs in `read_documents` before any model task |
+| N8 | FIXED | `test_n8_*`: gap texts/questions use "Document N"; file names never reach models; the public share uses generic labels |
+| M3 | FIXED | `test_m3_*`: a claim citing any `uncertain` fact is at most `weak` until the person confirms; `extraction_method` is in Result sources |
+| L1 | FIXED | cited facts are sent to the Verifier inside the data delimiter |
+| L2 | FIXED | `test_l2_zero_width_split_instruction_is_flagged` |
+| L3 | FIXED | `test_l3_*`: asserts `task.cancelled()` and no model call after the 204; a twin test with cancellation switched off proves the scenario catches it |
+| L4 | FIXED | `test_l4_*`: bare "expecting" and negated pregnancy no longer fire |
+| L5, L6 | NOT FIXED | recovery can double-book spend (the US$15 gateway cap still holds); `PgDb` opens a connection per statement and is synchronous (needs a pool) |
+Dev case scan (docs + case.json only, 20 cases): the urgent rules fire on dev04 (chest pain), dev14 (pregnancy danger signs), dev20 (self-harm); image-only documents were not scanned. No other case fires.

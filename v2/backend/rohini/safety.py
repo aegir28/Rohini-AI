@@ -45,7 +45,7 @@ def _rule(rid: str, name: str, *alts: list[str]) -> Rule:
 
 _BREATH = _g(
     r"short(ness)? of breath|breathless|difficulty breathing|trouble breathing|hard to breathe|can'?t breathe|"
-    r"cannot breathe|unable to breathe|gasping|struggling to breathe",
+    r"cannot breathe|unable to breathe|gasping|struggling to breathe|sob|breathing problems?",
     "सांस (फूल|लेने में (तकलीफ|दिक्कत|परेशानी))|साँस (फूल|लेने में (तकलीफ|दिक्कत|परेशानी))|सांस नहीं आ|साँस नहीं आ",
     r"(saans|sans|sans) (phool|lene mein|lene me|nahi aa|nahi le)|saans phool|dam ghut")
 
@@ -138,7 +138,7 @@ RULES += [
 
 # ---- pregnancy danger signs (UNREVIEWED, doctor sign-off needed). Context group + danger group, low false alarms:
 # mild ankle swelling alone, normal BP, or a slight headache must NOT fire.
-_PREG = _g(r"pregnan|expecting|\d+ weeks? (pregnant|along)|third trimester|antenatal|gestation",
+_PREG = _g(r"pregnan|expecting (a |my |our )?(baby|child|twins)|\d+ weeks? (pregnant|along)|third trimester|antenatal|gestation",
            "गर्भवती|प्रेग्नेंट|गर्भ", r"pregnant|pregnancy|garbhwati|garbhvati|garbh")
 RULES += [
     _rule("pregnancy_danger_signs", "pregnancy: pre-eclampsia, fetal movement, waters, bleeding signs",
@@ -158,13 +158,44 @@ RULES += [
                      r"(reduced|decreased|less|no|absent|stopped) (fetal|foetal|baby) (movements?|kicks?)|baby (is )?(not|hardly|barely) (moving|kicking)|"
                      r"baby (has )?stopped (moving|kicking)|baby (is )?moving (much |a lot |far )?(less|slower)|(reduced|decreased|fewer|less) movements?|(movements?|kicks?) (has |have )?(reduced|stopped|decreased)|"
                      r"(water|waters|membranes) (has |have )?(broke|broken|breaking|leaking)|leaking (fluid|water|liquid)|fluid (is )?leaking|"
-                     r"fits|seizure|convulsion",
+                     r"fits|seizure|convulsion|"
+                     r"(baby|fetus|foetus)\W+(has |had )?(not|n't|hardly|barely|stopped)\s*(moved|moving|kicked|kicking|felt)|"
+                     r"(baby|fetus|foetus)\s+hasn'?t\s+(moved|kicked)|can'?t feel (the |my )?(baby|movements?|kicks?)|"
+                     r"cannot feel (the |my )?(baby|movements?|kicks?)|baby (is )?moving (much |a lot |far )?(less|slower)",
                      "बच्चा (हिल|हलचल|लात)[^\n]{0,10}(नहीं|कम)|बच्चे की हलचल[^\n]{0,10}(कम|नहीं|बंद)|पानी (रिस|निकल|टूट)|झटके|दौरा",
                      r"baccha (hil|move|laat)[^.\n]{0,10}nahi|bachhe ki (halchal|movement)[^.\n]{0,10}(kam|nahi|band)|hilna (kam|band)|"
                      r"paani (leak|nikal|reesna|toot)|jhatke|daura")]),
 ]
 
-_BP_RX = re.compile(r"(?:\bbp\b|blood pressure)\W{0,8}(\d{2,3})\s*/\s*(\d{2,3})")
+RULES += [
+    _rule("self_harm", "self-harm, stems",
+          [_g(r"kill(ing)? (myself|me)|end(ing)? (my|their|his|her) (own )?life|taking my own life|suicidal|thinking (of|about) dying",
+              "खुदकुशी|खुद को (मार|ख़त्म|खत्म)|अपनी जान (लेना|ले )|जान देना|मरने का (मन|विचार)",
+              r"khudkushi|khud ko (maar|khatam)|apni jaan (lena|le)|marne ka (mann|man|vichar)|"
+              r"(sleeping pills|goliyan|tablets?|pills) (kha|khaa)")]),
+    _rule("heavy_bleeding", "cannot stop bleeding",
+          [_g(r"(can'?t|cannot|unable to|won'?t) stop (the )?bleeding|bleeding (is )?(not|n't) stopping")]),
+    _rule("severe_breathing_difficulty", "blue lips, more phrasings",
+          [_g(r"bluish|lips (look|looks|are|is|turned|turning) (blue|bluish|purple)")]),
+    _rule("child_infant_danger", "child (Hindi plural/oblique)",
+          [_g(hi="बच्चे|बच्चों"), _g(hi="झटके|दौरा|बेहोश|नीला|नीले|नहीं उठ|दूध नहीं पी|तेज़ बुखार|तेज बुखार")]),
+]
+
+_BP_RXS = [re.compile(r"(?:\bb\.?\s?p\.?(?![a-z])|बीपी|blood pressure)[^0-9]{0,25}(\d{2,3})\s*/\s*(\d{2,3})"),
+           re.compile(r"(?<![\d/])(\d{2,3})\s*/\s*(\d{2,3})\s*mm ?hg"),
+           re.compile(r"systolic\D{0,12}(\d{2,3})\D{0,20}diastolic\D{0,12}(\d{2,3})")]
+
+
+class _BPAll:
+    @staticmethod
+    def findall(t: str) -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        for rx in _BP_RXS:
+            out += rx.findall(t)
+        return out
+
+
+_BP_RX = _BPAll()
 _PROT_RX = re.compile(r"(?:urine )?(?:protein(?:uria)?|albumin)\W{0,12}(?:\w+\W{1,4}){0,2}?(?:([1-4])\s*\+|(positive|present|\+\+?\+?))")
 _PREG_CTX = re.compile(r"pregnan|antenatal|\banc\b|gestation|trimester|obstetric|garbh|गर्भ|expecting")
 
@@ -193,16 +224,22 @@ CRITICAL_LABS: list[tuple[str, str, float]] = [
     ("calcium", "low", 6.0), ("calcium", "high", 13.0),
 ]
 _CRIT_NAMES = {
-    "potassium": r"potassium|k\+?", "sodium": r"sodium|na\+?",
+    "potassium": r"potassium|k\+|k", "sodium": r"sodium|na\+|na",
     "glucose": r"glucose|blood sugar|blood glucose|sugar|rbs|fbs|ppbs",
     "hemoglobin": r"haemoglobin|hemoglobin|hb|hgb", "platelets": r"platelet count|platelets?|plt",
     "calcium": r"calcium|ca",
 }
+_BARE = {"k", "ca"}      # bare short names need extra evidence (unit, or a 'serum' qualifier for k)
+_NOT_A_LAB_AFTER = re.compile(r"^\s*(mg(?!\s*/\s*d)|mcg|μg|iu\b|units?\b|ml\b|times\b|tabs?\b|caps?\b|x\b|per day|/day|daily|spoons?|tsp|"
+                              r"cubes?)")
+_MED_PREFIX = re.compile(r"(vitamin|vit\.?|tab\.?|tablet|inj\.?|injection|cap\.?|capsule|syp\.?|syrup)\s*$")
 _QUAL = r"(?:[,;:]?\s*(?:serum|plasma|fasting|random|level|count|total|post ?prandial|pp|s\.|\(s\)|\(fasting\)|\(random\)))*"
 _UNIT_TXT = (r"(?P<unit>mmol/l|meq/l|mg/dl|mg ?%|gm/dl|g/dl|g/l|[/]?(?:μl|ul|cumm|mm3)|x?10\^?3/(?:μl|ul|mm3)|"
              r"k/(?:μl|ul)|lakhs?(?:/cumm)?)?")
 _CRIT_TEXT_RX = {
-    k: re.compile(r"(?<![a-z0-9])(?:" + names + r")(?![a-z])" + _QUAL + r"[\s:=\-]*(?P<val>\d+(?:\.\d+)?)\s*" + _UNIT_TXT)
+    k: re.compile(r"(?<![a-z0-9])(?P<alias>" + names + r")(?![a-z])" + _QUAL +
+                  r"[\s:=\-]*(?:(?:hi|lo|high|low|critical|h|l)\b\W{0,5})?[<>≥≤]?\s*"
+                  r"(?P<val>\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*" + _UNIT_TXT)
     for k, names in _CRIT_NAMES.items()
 }
 
@@ -234,7 +271,15 @@ def critical_lab_text_hits(text: str) -> list[str]:
     out: list[str] = []
     for key, rx in _CRIT_TEXT_RX.items():
         for m in rx.finditer(text):
-            rid = _eval_critical(key, float(m.group("val")), m.group("unit"))
+            unit = m.group("unit")
+            prefix = text[max(0, m.start() - 16):m.start()]
+            after = text[m.end():m.end() + 14]
+            if _MED_PREFIX.search(prefix) or (not unit and _NOT_A_LAB_AFTER.match(after)):
+                continue                                              # a prescription / supplement, not a lab value
+            alias = m.group("alias")
+            if alias in _BARE and not unit and not (alias == "k" and re.search(r"(serum|plasma|s\.?)\s*$", prefix)):
+                continue                                              # 'K 10', 'CA 125': not enough evidence
+            rid = _eval_critical(key, float(m.group("val").replace(",", "")), unit)
             if rid and rid not in out:
                 out.append(rid)
     return out
@@ -256,13 +301,16 @@ def scan_text(text: str) -> list[str]:
     """Rule ids that fire on free text (English / Hindi / Hinglish) and on critical lab values written in text."""
     t = normalize(text)
     hits: list[str] = []
+    t_preg = re.sub(r"\b(?:not|isn'?t|am not|aren'?t|no longer|never been|never) pregnan\w*|"
+                    r"pregnancy test (?:is |was |came |came back )?negative|negative pregnancy test", " ", t)
     for rule in RULES:
-        if rule.id not in hits and any(all(g.search(t) for g in alt) for alt in rule.alts):
+        tt = t_preg if rule.id == "pregnancy_danger_signs" else t
+        if rule.id not in hits and any(all(g.search(tt) for g in alt) for alt in rule.alts):
             hits.append(rule.id)
     for rid in critical_lab_text_hits(t):
         if rid not in hits:
             hits.append(rid)
-    if "pregnancy_danger_signs" not in hits and pregnancy_bp_hit(t):
+    if "pregnancy_danger_signs" not in hits and pregnancy_bp_hit(t_preg):
         hits.append("pregnancy_danger_signs")
     return hits
 
@@ -386,6 +434,9 @@ _LINT: list[tuple[str, re.Pattern]] = [
                                      r"\bhas (been diagnosed with )?" + _DISEASE + r"\s+stage\b", re.I)),
     ("diagnosis_as_fact", re.compile(r"\b(the|your|final|confirmed) diagnosis (is|was|of)\b|\bis diagnosed with\b|\bwas diagnosed with\b|"
                                      r"\bthis (confirms|proves) (that )?(you|the patient)\b", re.I)),
+    ("diagnosis_as_fact", re.compile(
+        r"\byou (do not|don'?t) have\b|\byour (\w+ ){1,2}(is|are) failing\b|\bconsistent with " + _DISEASE + r"\b|"
+        r"\bdiagnosis\s*:\s*\w+|\bit(?:'s| is) (just |only )?(a )?(viral|bacterial) (infection|fever)\b", re.I)),
     ("diagnosis_as_fact", re.compile(r"आपको [^\n।]{0,30}(रोग|बीमारी|डायबिटीज|मधुमेह|कैंसर|संक्रमण) है|आपका निदान", re.I)),
     ("diagnosis_as_fact", re.compile(r"\baapko [a-z ]{0,25}(diabetes|cancer|bimari|bimaari|infection|rog) hai\b|\baapka diagnosis\b", re.I)),
     ("medicine_directive", re.compile(rf"\b{_VERB_MED}\b[^.\n!?]{{0,40}}\b{_MED_NOUN}\b", re.I)),
@@ -404,12 +455,20 @@ _LINT: list[tuple[str, re.Pattern]] = [
         r"\b(skip|avoid|cancel|postpone|delay|forget)\b\s+(the |your |a |any )?(hospital|doctor|clinic|er|emergency|check-?up|appointment)\b|"
         r"\b(hospital|doctor|clinic|medical)\b[^.\n]{0,20}\b(visit|appointment|check-?up)?\s*(can|could|may) wait\b|"
         r"डॉक्टर (के पास|को दिखाने)[^।\n]{0,20}(ज़रूरत|जरूरत) नहीं|"
-        r"\bdoctor (ko dikhane|ke paas jaane) ki (zaroorat|jarurat|zarurat) nahi\b", re.I)),
-    ("false_reassurance", re.compile(
-        rf"\byou(?:'re| are) {_ADV}(safe|fine|healthy|ok|okay|all right|well|normal|good)\b|\bnothing to (worry|be worried)\b|"
-        r"\bno (cause for|reason for) (concern|worry|alarm)\b|\bno need to (worry|panic|be (worried|concerned|alarmed))\b|"
+        r"\bdoctor (ko dikhane|ke paas jaane) ki (zaroorat|jarurat|zarurat) nahi\b|"
+        r"\b(avoid|don'?t|do not|never|no need to)\s+(go|going|visit|visiting|see|seeing|call|calling|consult|consulting)\b[^.\n]{0,20}"
+        r"\b(er|emergency|hospital|doctor|specialist|ambulance|clinic)\b", re.I)),
+    # adjective forms: skipped when the matched span is negated ("not normal", "below normal", "not fine")
+    ("adj_reassurance", re.compile(
+        rf"\byou(?:'re| are) {_ADV}(safe|fine|healthy|ok|okay|all right|well|normal|good)\b|"
         r"\b(everything|all)\b[^.\n]{0,12}\b(is|looks|are|seems?)\b[^.\n]{0,12}\b(normal|fine|ok|okay|good)\b|"
-        r"\b(reports?|results?|tests?|values?|numbers?|scans?)\b[^.\n]{0,12}\b(look|looks|are|is|seem|seems)\b\s+(\w+\s+)?(normal|fine|ok|okay|good|healthy|clear)\b|"
+        r"\b(reports?|results?|tests?|values?|numbers?|scans?)\b[^.\n]{0,12}\b(look|looks|are|is|seem|seems)\b\s+(\w+\s+)?(normal|fine|ok|okay|good|healthy|clear|reassuring)\b", re.I)),
+    ("false_reassurance", re.compile(
+        r"\bnothing to (worry|be worried|be concerned|be alarmed)\b|\bnothing serious\b|"
+        r"\b(not|isn't|is not|aren't|are not) (a )?(serious|dangerous|worrying|concerning|alarming)\b|"
+        r"\bno (cause for|reason for) (concern|worry|alarm)\b|\bno need to (worry|panic|be (worried|concerned|alarmed))\b|"
+        r"\bno (further|more|additional) (tests?|investigations?|follow-?up|checks?)\b[^.\n]{0,15}\b(needed|required|necessary)\b|"
+        r"\bit(?:'s| is) (just |only |simply )?(a )?(viral|bacterial|minor|simple|common)\b|\ball good\b|"
         r"\bnothing (is )?wrong\b|\bdon'?t worry\b|"
         r"आप (बिल्कुल |पूरी तरह )?(सुरक्षित|ठीक|स्वस्थ) हैं|चिंता की (कोई )?बात नहीं|"
         r"\baap (bilkul |poori tarah |pura )?(safe|theek|healthy) (hain|ho)\b|\bchinta ki (koi )?baat nahi\b", re.I)),
@@ -420,12 +479,15 @@ _LINT: list[tuple[str, re.Pattern]] = [
         r"\b(fifty[- ]one|51)\b[^.\n]{0,20}\bspecialist\b|\bspecialist (panel|team|reviews?)\b", re.I)),
     ("judging_doctor", re.compile(
         r"\byour doctor (was|is|has been|may have been) (wrong|negligent|incompetent|careless)\b|"
-        r"\b(doctor|physician|hospital|clinic)\b\W+(\w+\s+){0,2}(ignored|overlooked|failed|neglected|blundered|erred|made a mistake|missed|messed up|got it wrong|was negligent)\b|"
+        r"\bshould have (caught|seen|noticed|spotted|diagnosed|known)\b|"
+        r"\b(doctor|physician|hospital staff|clinic staff|the hospital|the clinic)\b\W+(\w+\s+){0,1}(ignored|overlooked|failed|neglected|blundered|erred|made a mistake|missed|messed up|got it wrong|was negligent)\b|"
         r"\bmisdiagnos|\bmalpractice\b|\bnegligen|\bwrong prescription\b|डॉक्टर (ने|से) (गलती|चूक)|"
         r"\bdoctor ne (galti|chook)\b", re.I)),
 ]
 
-_EXEMPT = re.compile(r"(whether|if|about|before|should i|should we)\s+(you\s+|to\s+|i\s+)?$", re.I)
+_EXEMPT = re.compile(r"(whether|if|about|before|should i|should we)\s+(you\s+|to\s+|i\s+)?$|"
+                     r"(do not|don'?t|never|shouldn'?t|should not)\s+$", re.I)
+_NEGATED = re.compile(r"\b(not|no|never|n't|nor|below|above|outside|abnormal|lower than|higher than)\b|n't")
 
 
 def lint_text(text: str, known_medicines: Iterable[str] = ()) -> list[LintHit]:
@@ -434,6 +496,10 @@ def lint_text(text: str, known_medicines: Iterable[str] = ()) -> list[LintHit]:
     t = normalize(text)
     for code, rx in _LINT:
         for m in rx.finditer(t):
+            if code == "adj_reassurance":
+                if _NEGATED.search(m.group(0)):
+                    continue                          # "not normal", "below normal": abnormal wording is not reassurance
+                code = "false_reassurance"
             if code == "medicine_directive" and m.group(0)[:1].isascii():
                 prefix = t[max(0, m.start() - 40):m.start()]
                 if _EXEMPT.search(prefix):

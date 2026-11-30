@@ -300,6 +300,7 @@ class SourceOut(Strict):
     page: int
     exact_text: str
     document_name: str | None = None
+    extraction_method: Literal["text_layer", "vision"] | None = None
 
 
 class Result(Strict):

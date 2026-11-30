@@ -12,10 +12,10 @@ DO $$ BEGIN
 END $$;
 GRANT USAGE ON SCHEMA public TO rohini_backend;
 
-CREATE OR REPLACE FUNCTION public.rohini_uid() RETURNS text LANGUAGE sql STABLE AS $$
+CREATE OR REPLACE FUNCTION public.rohini_uid() RETURNS text LANGUAGE sql STABLE SET search_path = pg_catalog AS $$
   SELECT nullif(current_setting('rohini.uid', true), '')
 $$;
-REVOKE ALL ON FUNCTION public.rohini_uid() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.rohini_uid() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rohini_uid() TO rohini_backend;
 
 DO $$
@@ -40,19 +40,23 @@ END $$;
 
 -- Public share read: the only way an unauthenticated caller touches data. Returns the snapshot for ONE valid
 -- (unexpired, unrevoked) token hash. Rows can only be written by the backend role, so they cannot be forged by users.
+-- Explicit REVOKE from anon/authenticated too: Supabase default privileges grant EXECUTE on new functions to them directly.
 CREATE OR REPLACE FUNCTION public.share_lookup(p_token_hash text)
-RETURNS text LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
-  SELECT result_json FROM share_links
+RETURNS text LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+  SELECT result_json FROM public.share_links
   WHERE token_hash = p_token_hash AND revoked = 0 AND expires_at > extract(epoch from now())
 $$;
-REVOKE ALL ON FUNCTION public.share_lookup(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.share_lookup(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.share_lookup(text) TO anon, authenticated, rohini_backend;
 
--- Startup job recovery needs to see every user's unfinished jobs; a narrow SECURITY DEFINER function does that
--- (no BYPASSRLS role needed). Only the backend role may call it.
-CREATE OR REPLACE FUNCTION public.list_unfinished_jobs()
-RETURNS SETOF public.jobs LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
-  SELECT * FROM jobs WHERE state IN ('queued','running') ORDER BY created_at
+-- Startup job recovery sees every user's unfinished jobs through a narrow SECURITY DEFINER function that returns NO payload.
+-- Only the backend role may call it (explicit REVOKE from PUBLIC, anon and authenticated).
+DROP FUNCTION IF EXISTS public.list_unfinished_jobs();
+CREATE FUNCTION public.list_unfinished_jobs()
+RETURNS TABLE (job_id text, user_id text, case_id text, attempts integer, state text)
+LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+  SELECT j.job_id, j.user_id, j.case_id, j.attempts, j.state FROM public.jobs j
+  WHERE j.state IN ('queued','running') ORDER BY j.created_at
 $$;
-REVOKE ALL ON FUNCTION public.list_unfinished_jobs() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.list_unfinished_jobs() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.list_unfinished_jobs() TO rohini_backend;

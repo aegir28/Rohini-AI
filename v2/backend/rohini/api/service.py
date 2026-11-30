@@ -190,8 +190,9 @@ class Service:
         self.blob.delete(d["storage_path"])
         self.db.run("DELETE FROM documents WHERE id=? AND user_id=?", (did, uid), uid=uid)
         self.repo.reset_case_derived(uid, cid)               # new record version: old derived data and shares go
+        # alarms stay (sticky across record versions): they may come from chat, answers or the goal, not only documents
         self.repo.update_case(uid, cid, state="created", record_version=c["record_version"] + 1, active_run_id=None,
-                              urgent_rule_id=None, error_code=None)
+                              error_code=None)
 
     async def _cancel_job(self, cid: str) -> None:
         """Cancel and AWAIT the running job of a case, so nothing can be written after a delete (review H8)."""
@@ -465,7 +466,7 @@ class Service:
             raise ApiError("case_not_ready")
         return self._result_api(uid, cid)
 
-    def _result_api(self, uid: str, cid: str) -> dict:
+    def _result_api(self, uid: str, cid: str, public: bool = False) -> dict:
         rec = self._record(uid, cid)
         if rec is None or rec.result is None:
             raise ApiError("case_not_ready")
@@ -475,6 +476,8 @@ class Service:
             res["urgent"] = self._urgent_obj(c)               # alarms raised later (chat, fact edit) are shown too
         dm = self._docmap(uid, cid, rec)
         names = self._names(uid, cid)
+        if public:                    # file names are untrusted and may hold names/phone numbers: generic labels only
+            names = {i: f"Document {n}" for n, i in enumerate(names, start=1)}
         for s in res["sources"]:
             s["document_id"] = dm.get(s["document_id"], s["document_id"])
             s["document_name"] = names.get(s["document_id"])
@@ -523,7 +526,7 @@ class Service:
         c = self.case_or_404(uid, cid)
         if c["state"] not in ("complete", "incomplete"):
             raise ApiError("case_not_ready")
-        res = self._result_api(uid, cid)
+        res = self._result_api(uid, cid, public=True)
         token, exp = self.repo.create_share(uid, cid, json.dumps(res, ensure_ascii=False))
         return {"token": token, "url": f"{self.s.public_base_url}/v1/share/{token}", "expires_at": iso(exp)}
 

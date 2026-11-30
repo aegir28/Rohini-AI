@@ -83,3 +83,30 @@ REVIEW_NOT_COMPLETE_NOTE = {
     "hi": "समीक्षा के चरण पूरे नहीं हुए: {steps}।",
     "hinglish": "Review ke steps poore nahi hue: {steps}.",
 }
+
+
+# Fixed, code-written wording used when a model sentence cannot be shown (banned wording) and for question reasons.
+NEUTRAL_NOTE = {
+    "en": "{label} needs a doctor's attention. Please ask your doctor about it.",
+    "hi": "{label} पर डॉक्टर का ध्यान ज़रूरी है। कृपया अपने डॉक्टर से इसके बारे में पूछें।",
+    "hinglish": "{label} par doctor ka dhyaan zaroori hai. Kripya apne doctor se iske baare mein poochein.",
+}
+WHY_ASK = {
+    "en": {"urgency": "The answer may change how urgent your care is.",
+           "tests": "The answer may change which tests are needed.",
+           "treatment_discussion": "The answer may change what you and your doctor discuss about treatment.",
+           "understanding": "This helps you understand what your reports show."},
+    "hi": {"urgency": "इसके उत्तर से पता चल सकता है कि आपकी देखभाल कितनी ज़रूरी है।",
+           "tests": "इसके उत्तर से तय हो सकता है कि कौन सी जाँचें चाहिए।",
+           "treatment_discussion": "इसके उत्तर से इलाज पर आपकी और डॉक्टर की बातचीत बदल सकती है।",
+           "understanding": "इससे आपको समझने में मदद मिलती है कि आपकी रिपोर्ट क्या दिखाती हैं।"},
+    "hinglish": {"urgency": "Iske jawab se pata chal sakta hai ki aapki care kitni zaroori hai.",
+                 "tests": "Iske jawab se tay ho sakta hai ki kaun si jaanchein chahiye.",
+                 "treatment_discussion": "Iske jawab se treatment par aapki aur doctor ki baat badal sakti hai.",
+                 "understanding": "Isse aapko samajhne mein madad milti hai ki aapki reports kya dikhati hain."},
+}
+
+
+def neutral_note(lang: str, name: str, value: str | None, unit: str | None) -> str:
+    label = " ".join(x for x in (name, value or "", unit or "") if x).strip()
+    return NEUTRAL_NOTE[lang].format(label=label)
