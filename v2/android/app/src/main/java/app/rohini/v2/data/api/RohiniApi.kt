@@ -2,6 +2,7 @@ package app.rohini.v2.data.api
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -27,6 +28,8 @@ interface RohiniApi {
     suspend fun getCase(id: String): Case
     suspend fun deleteCase(id: String)
     suspend fun uploadDocument(caseId: String, file: UploadFile): Document
+    /** Contract v1.1: files of a case with their reading status (used to poll and to restore the upload screen). */
+    suspend fun documents(caseId: String): List<Document>
     suspend fun deleteDocument(caseId: String, docId: String)
     suspend fun analyze(caseId: String, goalText: String?): RunId
     suspend fun status(caseId: String): Status
@@ -168,6 +171,9 @@ class HttpRohiniApi(
         return decode(checked(resp), Document.serializer())
     }
 
+    override suspend fun documents(caseId: String): List<Document> =
+        getJson("/cases/$caseId/documents", ListSerializer(Document.serializer()))
+
     override suspend fun deleteDocument(caseId: String, docId: String) =
         sendNoContent("DELETE", "/cases/$caseId/documents/$docId", null)
 
@@ -195,7 +201,11 @@ class HttpRohiniApi(
         sendJson("POST", "/cases/$caseId/chat", ApiJson.encodeToString(ChatRequest.serializer(), ChatRequest(message)), ChatReply.serializer())
 
     override suspend fun createShare(caseId: String): ShareInfo =
-        sendJson("POST", "/cases/$caseId/share", "{}", ShareInfo.serializer())
+        sendJson("POST", "/cases/$caseId/share", "{}", ShareInfo.serializer()).let { it.copy(url = absoluteUrl(it.url)) }
+
+    /** The backend may return a path ("/v1/share/<token>"); a link someone else opens must be absolute. */
+    private fun absoluteUrl(u: String): String =
+        if (u.startsWith("/")) root.toHttpUrl().let { "${it.scheme}://${it.host}${if (it.port != HttpUrl.defaultPort(it.scheme)) ":${it.port}" else ""}$u" } else u
 
     override suspend fun revokeShare(caseId: String, token: String) =
         sendNoContent("DELETE", "/cases/$caseId/share/$token", null)

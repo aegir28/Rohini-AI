@@ -172,7 +172,7 @@ fun SourcesSheetContent(list: List<SourceRef>, docNames: Map<String, String>, on
         SectionHeader(stringResource(R.string.result_sources))
         list.forEach { src ->
             SourceBlock(
-                stringResource(R.string.result_source_page, docNames[src.documentId] ?: stringResource(R.string.source_unknown_file, src.documentId.take(8)), src.page ?: 1),
+                stringResource(R.string.result_source_page, src.documentName?.takeIf { it.isNotBlank() } ?: docNames[src.documentId] ?: stringResource(R.string.source_unknown_file, src.documentId.take(8)), src.page ?: 1),
                 stringResource(R.string.result_source_quote, src.exactText),
             )
         }
@@ -221,9 +221,17 @@ private fun SectionCard(sec: SectionView, result: Result, onSources: (List<Sourc
 private fun ItemRow(item: ResultItem, result: Result, onSources: (List<SourceRef>) -> Unit) {
     val src = sourcesFor(result, item)
     val desc = stringResource(R.string.a11y_source_link)
-    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+    // code_note = fixed text written by code (unreadable pages, notices, next steps): a plain system note, never styled as a finding
+    val note = item.isCodeNote
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = if (note) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
+        border = if (note) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(item.text, style = MaterialTheme.typography.titleSmall)
+            Text(item.text, style = if (note) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleSmall,
+                color = if (note) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
             item.detail?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             if (src.isNotEmpty()) TextAction(stringResource(R.string.result_sources), { onSources(src) }, Modifier.semantics { contentDescription = desc })
         }
@@ -254,11 +262,20 @@ fun ChatContent(s: ChatUiState, onBack: () -> Unit, onDraft: (String) -> Unit, o
             // Your messages sit on the right in a filled bubble; answers sit on the left in a bordered card.
             Box(Modifier.fillMaxWidth(), contentAlignment = if (m.fromUser) Alignment.CenterEnd else Alignment.CenterStart) {
                 if (m.fromUser) {
-                    Surface(shape = MaterialTheme.shapes.medium, color = Rohini.colors.primaryContainer, contentColor = Rohini.colors.onPrimaryContainer, modifier = Modifier.widthIn(max = 480.dp)) {
-                        Text(m.text, Modifier.padding(Spacing.m))
+                    val who = stringResource(R.string.chat_you)
+                    Surface(
+                        shape = MaterialTheme.shapes.medium, color = Rohini.colors.primaryContainer, contentColor = Rohini.colors.onPrimaryContainer,
+                        modifier = Modifier.widthIn(max = 480.dp).semantics(mergeDescendants = true) { contentDescription = "$who: ${m.text}" },
+                    ) {
+                        Column(Modifier.padding(Spacing.m)) {
+                            Text(who, style = MaterialTheme.typography.labelMedium)
+                            Text(m.text)
+                        }
                     }
                 } else {
-                    RCard {
+                    val who = stringResource(R.string.chat_answer)
+                    RCard(Modifier.semantics(mergeDescendants = true) { contentDescription = "$who: ${m.text}" }) {
+                        Text(who, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (m.refused) StatusChip(stringResource(R.string.chat_refused_note), ChipKind.Attention)
                         if (m.text.isNotBlank()) Text(m.text)
                     }

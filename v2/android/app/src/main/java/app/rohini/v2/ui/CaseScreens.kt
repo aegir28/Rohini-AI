@@ -332,7 +332,7 @@ fun FactsContent(
                 fun card(row: app.rohini.v2.vm.FactRow) {
                     val src = row.fact.source
                     val page = src?.let {
-                        stringResource(R.string.result_source_page, docNames[it.documentId] ?: stringResource(R.string.source_unknown_file, it.documentId.take(8)), it.page ?: 1)
+                        stringResource(R.string.result_source_page, it.documentName?.takeIf { n -> n.isNotBlank() } ?: docNames[it.documentId] ?: stringResource(R.string.source_unknown_file, it.documentId.take(8)), it.page ?: 1)
                     }
                     FactCard(row, page, readOnly, { onConfirm(row.fact.id) }, { onCorrect(row.fact) }, { onReject(row.fact.id) })
                 }

@@ -93,6 +93,10 @@ class CaseRepository(
         return d
     }
 
+    /** Server list of files (v1.1). Replaces the local record on success. */
+    suspend fun refreshDocuments(caseId: String): List<Document> =
+        api.documents(caseId).also { local.saveDocuments(caseId, it) }
+
     suspend fun removeDocument(caseId: String, docId: String) {
         api.deleteDocument(caseId, docId)
         local.saveDocuments(caseId, local.loadDocuments(caseId).filter { it.id != docId })

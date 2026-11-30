@@ -48,14 +48,17 @@ open class FakeApi : RohiniApi {
     var createShare: suspend (String) -> ShareInfo = { ShareInfo("tok", "https://x/s/tok", "2030-01-01T00:00:00Z") }
     var revokeShare: suspend (String, String) -> Unit = { _, _ -> }
     val calls = mutableListOf<String>()
+    val docs = mutableListOf<Document>()
+    var documents: suspend (String) -> List<Document> = { docs.toList() }
 
     override suspend fun health() = Health("ok", "t")
     override suspend fun createCase(language: String) = createCase.invoke(language).also { calls += "createCase" }
     override suspend fun listCases() = listCases.invoke().also { calls += "listCases" }
     override suspend fun getCase(id: String) = getCase.invoke(id).also { calls += "getCase" }
     override suspend fun deleteCase(id: String) { calls += "deleteCase"; deleteCase.invoke(id) }
-    override suspend fun uploadDocument(caseId: String, file: UploadFile) = upload.invoke(caseId, file).also { calls += "upload" }
-    override suspend fun deleteDocument(caseId: String, docId: String) { calls += "deleteDocument"; deleteDocument.invoke(caseId, docId) }
+    override suspend fun uploadDocument(caseId: String, file: UploadFile) = upload.invoke(caseId, file).also { calls += "upload"; docs += it }
+    override suspend fun documents(caseId: String) = documents.invoke(caseId).also { calls += "documents" }
+    override suspend fun deleteDocument(caseId: String, docId: String) { calls += "deleteDocument"; deleteDocument.invoke(caseId, docId); docs.removeAll { it.id == docId } }
     override suspend fun analyze(caseId: String, goalText: String?) = analyze.invoke(caseId, goalText).also { calls += "analyze" }
     override suspend fun status(caseId: String) = status.invoke(caseId).also { calls += "status" }
     override suspend fun facts(caseId: String) = facts.invoke(caseId).also { calls += "facts" }

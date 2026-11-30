@@ -33,7 +33,7 @@ class UploadViewModelTest {
         assertEquals(UploadPhase.OK, items[0].phase)
         assertEquals(ErrorCode.UNSUPPORTED_TYPE, items[1].error)
         assertEquals(ErrorCode.FILE_TOO_LARGE, items[2].error)
-        assertEquals(listOf("upload"), e.api.calls) // rejected files never hit the server
+        assertEquals(listOf("upload"), e.api.calls.filter { it == "upload" }) // rejected files never hit the server
         assertEquals(1, vm.state.value.usable)
     }
 
@@ -93,6 +93,21 @@ class UploadViewModelTest {
         val vm2 = UploadViewModel("c1", e.repo, e.local, e.net)
         assertEquals("draft", vm2.state.value.goal); assertEquals(1, vm2.state.value.items.size)
         assertEquals("a.png", vm2.state.value.items[0].name)
+    }
+
+    @Test fun reopen_restoresFileListFromServer_andPollsUntilRead() = runTest(main.dispatcher) {
+        val e = TestEnv() // nothing stored on the phone; the server knows two files
+        var polls = 0
+        e.api.documents = {
+            polls++
+            listOf(Document("d1", "a.pdf", "application/pdf", 2, "read"), Document("d2", "b.png", "image/png", 1, if (polls < 3) "reading" else "read", "poor"))
+        }
+        val vm = UploadViewModel("c1", e.repo, e.local, e.net, pollMs = 1000)
+        advanceTimeBy(10)
+        assertEquals(listOf("a.pdf", "b.png"), vm.state.value.items.map { it.name })
+        assertEquals(UploadPhase.CHECKING, vm.state.value.items[1].phase)
+        advanceTimeBy(3000); advanceUntilIdle()
+        assertEquals(UploadPhase.OK, vm.state.value.items[1].phase); assertTrue(vm.state.value.items[1].poorQuality)
     }
 
     @Test fun removeUploadedFile_callsServer() = runTest(main.dispatcher) {
