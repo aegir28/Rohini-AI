@@ -94,7 +94,7 @@ class SupabaseAuth(
             .post(body.toRequestBody(json))
             .build()
         client.await(req).use { resp ->
-            val text = resp.body?.string().orEmpty()
+            val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { resp.body?.string().orEmpty() } // never read a socket on Main
             if (!resp.isSuccessful) {
                 val code = if (resp.code in 400..403) ErrorCode.UNAUTHORIZED else ErrorCode.UNKNOWN
                 throw ApiException(AppError(code, resp.code))

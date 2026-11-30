@@ -137,7 +137,10 @@ class Round3FixTest {
             assertEquals(base, ErrorCode.UNKNOWN, ex.error.code)
         }
         val local = HttpRohiniApi("http://10.0.2.2:8000", tokens, allowCleartext = true)
-        assertEquals(ErrorCode.NO_NETWORK, (runCatching { local.listCases() }.exceptionOrNull() as ApiException).error.code)
+        // Debug (cleartext allowed): the address is accepted, so the result is a network-class error, never the
+        // config error UNKNOWN. Whether an unreachable host fails fast (NO_NETWORK) or hangs (TIMEOUT) depends on the machine.
+        val code = (runCatching { local.listCases() }.exceptionOrNull() as ApiException).error.code
+        assertTrue(code.toString(), code == ErrorCode.NO_NETWORK || code == ErrorCode.TIMEOUT)
     }
 
     // ---- B-L7: polling backs off ----

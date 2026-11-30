@@ -1,5 +1,7 @@
 package app.rohini.v2.data.api
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import okhttp3.HttpUrl
@@ -111,7 +113,11 @@ class HttpRohiniApi(
     private fun Request.Builder.withAuth(token: String?): Request.Builder =
         if (token != null) header("Authorization", "Bearer $token") else this
 
-    private fun checked(resp: Response): String {
+    /** Reads the body on the IO dispatcher: the caller's coroutine usually runs on Main, and a socket read there throws
+     *  NetworkOnMainThreadException on a real device (found on an emulator; JVM tests cannot see it). */
+    private suspend fun checked(resp: Response): String = withContext(Dispatchers.IO) { checkedBlocking(resp) }
+
+    private fun checkedBlocking(resp: Response): String {
         resp.use {
             val text = try { it.body?.string().orEmpty() } catch (e: IOException) {
                 val code = if (e is java.net.SocketTimeoutException || e is java.io.InterruptedIOException) ErrorCode.TIMEOUT else ErrorCode.NO_NETWORK
