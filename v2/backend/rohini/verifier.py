@@ -8,7 +8,9 @@ from typing import Iterable
 
 from . import extract, units
 from .context import Ctx, fact_view
+from .injection import wrap_document
 from .readers import quote_on_page
+from .texts import neutral_note
 from .safety import lint_text
 from .schemas import CaseRecord, ConcernCheck, Fact, make_id
 
@@ -145,7 +147,7 @@ def _cited_view(record: CaseRecord, ids: list[str]) -> list[dict]:
         f = by_id.get(i)
         if f:
             d = fact_view(f)
-            d["source_text"] = f.source_refs[0].exact_text if f.source_refs else ""
+            d["source_text"] = wrap_document("src", 0, f.source_refs[0].exact_text if f.source_refs else "")
             out.append(d)
     return out
 
@@ -171,6 +173,10 @@ async def judge(ctx: Ctx, step: str, text: str, ids: list[str], known_meds: list
     reasons = list(codes)
     if lint_text(text, known_meds):
         verdict, reasons = "unsupported", reasons + ["banned_wording"]
+    if verdict == "supported":
+        by_id = {f.id: f for f in ctx.record.facts if "@v" not in f.id}
+        if any(by_id[i].status == "uncertain" for i in ids if i in by_id):
+            verdict, reasons = "weak", reasons + ["unconfirmed_read"]     # rests on a read the person has not confirmed
     if verdict != "unsupported":
         try:
             mv, mr = await _model_verdict(ctx, step, text, ids)
@@ -188,6 +194,15 @@ async def _repair(ctx: Ctx, step: str, text: str, ids: list[str]) -> str:
     return out.text.strip()
 
 
+def neutral_for(record: CaseRecord, lang: str, ids: list[str]) -> str | None:
+    """Fixed wording for a finding whose model sentence had banned wording: the finding is never deleted."""
+    for i in ids:
+        f = next((x for x in record.facts if x.id == i and "@v" not in x.id and x.status != "rejected"), None)
+        if f is not None:
+            return neutral_note(lang, f.name, f.value, f.unit)
+    return None
+
+
 def known_medicines(record: CaseRecord) -> list[str]:
     return [m.name_as_written for m in record.live("medicines")]
 
@@ -203,7 +218,13 @@ async def verify_concerns(ctx: Ctx, step: str = "verify") -> dict[str, int]:
             continue   # no facts to verify; the ledger keeps it 'unresolved'
         verdict, reasons = await judge(ctx, step, c.text, c.fact_ids, meds)
         repaired, new_text = False, None
-        if verdict != "supported" and c.fact_ids and "banned_wording" not in reasons:
+        if "banned_wording" in reasons and c.fact_ids:
+            neutral = neutral_for(rec, ctx.language, c.fact_ids)
+            if neutral:
+                v2, r2 = await judge(ctx, step, neutral, c.fact_ids, meds)
+                if v2 != "unsupported":
+                    verdict, reasons, new_text = v2, r2 + ["banned_wording_replaced"], neutral
+        if verdict != "supported" and new_text is None and c.fact_ids and "banned_wording" not in reasons:
             try:
                 cand = await _repair(ctx, step, c.text, c.fact_ids)
             except Exception:
@@ -241,7 +262,13 @@ async def verify_claims(ctx: Ctx, step: str = "final_checks") -> dict[str, int]:
             continue
         verdict, reasons = await judge(ctx, step, cl.text, cl.cited_ids, meds)
         new_text = cl.text
-        if verdict != "supported" and cl.cited_ids and "banned_wording" not in reasons:
+        if "banned_wording" in reasons and cl.cited_ids:
+            neutral = neutral_for(rec, ctx.language, cl.cited_ids)
+            if neutral:
+                v2, r2 = await judge(ctx, step, neutral, cl.cited_ids, meds)
+                if v2 != "unsupported":
+                    verdict, reasons, new_text = v2, r2 + ["banned_wording_replaced"], neutral
+        if verdict != "supported" and new_text == cl.text and cl.cited_ids and "banned_wording" not in reasons:
             try:
                 cand = await _repair(ctx, step, cl.text, cl.cited_ids)
             except Exception:

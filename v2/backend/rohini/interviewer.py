@@ -145,14 +145,15 @@ def compute_gaps(record, language: str = "en") -> list[tuple[Gap, UserQuestion |
                              text=TEMPL["missing_dose"][lang].format(name=m.name_as_written),
                              why=WHY["missing_dose"][lang], gap_id=make_id("gap", "missing_dose", m.id))
             add("missing_dose", m.id, GAP_DESC["missing_dose"].format(name=m.name_as_written), m.fact_ids, q)
-    for d in record.live("documents"):
+    for n, d in enumerate(record.live("documents"), start=1):
         undated = [f for f in facts if f.kind == "lab_value" and not f.date and f.source_refs
                    and f.source_refs[0].document_id == d.id]
         if undated:
+            label = f"Document {n}"          # never the file name: names are untrusted text (review N8)
             q = UserQuestion(id=make_id("uq", "date", d.id), key=f"date_{d.id}", type="text",
-                             text=TEMPL["missing_date"][lang].format(name=d.name), why=WHY["missing_date"][lang],
+                             text=TEMPL["missing_date"][lang].format(name=label), why=WHY["missing_date"][lang],
                              gap_id=make_id("gap", "missing_date", d.id))
-            add("missing_date", d.id, GAP_DESC["missing_date"].format(name=d.name), [f.id for f in undated], q)
+            add("missing_date", d.id, GAP_DESC["missing_date"].format(name=label), [f.id for f in undated], q)
     ut = record.case.user_text.strip()
     if ut and not re.search(r"\d|day|week|month|year|din|hafta|mahin|saal|दिन|हफ्त|महीन|साल|since|from|ago", ut, re.I):
         q = UserQuestion(id=make_id("uq", "onset"), key="symptom_onset", type="single",

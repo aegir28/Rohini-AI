@@ -122,7 +122,7 @@ def test_v11_documents_list_and_document_name_everywhere(tmp_path):
         res = c.get(f"/v1/cases/{cid}/result", headers=auth()).json()
         assert res["sources"] and all(s["document_name"] == "my report.pdf" for s in res["sources"])
         tok = c.post(f"/v1/cases/{cid}/share", headers=auth()).json()["token"]
-        assert all(s["document_name"] == "my report.pdf" for s in c.get(f"/v1/share/{tok}").json()["sources"])
+        assert all(s["document_name"] == "Document 1" for s in c.get(f"/v1/share/{tok}").json()["sources"])   # public: generic label
 
 
 def test_v11_urgent_from_goal_text_shows_on_case_status_while_still_reading(tmp_path):

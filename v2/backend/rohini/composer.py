@@ -10,7 +10,7 @@ from .injection import wrap_document
 from .safety import lint_text, run_sentinel
 from .schemas import (Claim, NextStep, Question, Result, ResultItem, ResultSection, SourceOut, TopQuestion, Urgent,
                       make_id)
-from .texts import (INJECTION_NOTE, NEXT_STEP_DEFAULT, OVERFLOW_NOTE, REVIEW_NOT_COMPLETE_NOTE, SECTION_TITLES,
+from .texts import (NEUTRAL_NOTE, WHY_ASK, INJECTION_NOTE, NEXT_STEP_DEFAULT, OVERFLOW_NOTE, REVIEW_NOT_COMPLETE_NOTE, SECTION_TITLES,
                     UNREADABLE_NOTE, fixed, fixed_texts)
 from .verifier import code_check, known_medicines, verify_claims
 
@@ -67,7 +67,7 @@ def rank_questions(ctx: Ctx, candidates: list[dict[str, Any]]) -> list[Question]
         ids = _valid(ctx, q.get("fact_ids", []))
         if not text or not ids or text.lower() in seen:
             continue
-        if lint_text(text, meds) or code_check(rec, text, ids):
+        if lint_text(text + " " + (q.get("why_ask") or ""), meds) or code_check(rec, text, ids):
             continue
         seen.add(text.lower())
         cc = q.get("could_change", "understanding")
@@ -160,8 +160,8 @@ async def run_composer(ctx: Ctx, step: str = "compose") -> dict[str, int]:
     if rec.injection_flags:
         add("conflicts_missing", INJECTION_NOTE[lang], [], [], kind="code_note")
     # question ranker
-    cands = [{"text": q.text, "why_ask": q.why_ask, "fact_ids": q.fact_ids, "could_change": q.could_change}
-             for q in out.questions]
+    cands = [{"text": q.text, "why_ask": WHY_ASK[lang][q.could_change], "fact_ids": q.fact_ids,
+              "could_change": q.could_change} for q in out.questions]            # model why_ask is never used (review N1)
     for cf in rec.live("conflicts"):
         t, why = Q_CONFLICT[lang]
         cands.append({"text": t.format(desc=cf.description), "why_ask": why, "fact_ids": cf.fact_ids,
@@ -169,6 +169,28 @@ async def run_composer(ctx: Ctx, step: str = "compose") -> dict[str, int]:
     rec.write("questions", rank_questions(ctx, cands), "composer")
     rec.write("claims", claims, "composer")
     return {"claims": len(claims), "fallback_added": added_fallback}
+
+
+def lint_result_strings(result: Result, meds) -> list:
+    """Banned-wording hits over ALL strings of a Result (sections, titles, summaries, questions, notes, sources)."""
+    hits = []
+
+    def walk(x, path=""):
+        if isinstance(x, str):
+            for h in lint_text(x, meds):
+                hits.append((path, h))
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, f"{path}.{k}")
+        elif isinstance(x, list):
+            for i, v in enumerate(x):
+                walk(v, f"{path}[{i}]")
+
+    d = result.model_dump(mode="json", exclude={"claims"})
+    for key in ("sources",):
+        d.pop(key, None)                  # sources quote the document verbatim (the person's own papers)
+    walk(d)
+    return hits
 
 
 def _title(section: str, lang: str) -> str:
@@ -207,7 +229,8 @@ def assemble_result(ctx: Ctx, claims: list[Claim], questions: list[Question], *,
         f = facts.get(fid)
         if f and f.source_refs:
             r = f.source_refs[0]
-            sources.append(SourceOut(fact_id=fid, document_id=r.document_id, page=r.page, exact_text=r.exact_text))
+            sources.append(SourceOut(fact_id=fid, document_id=r.document_id, page=r.page, exact_text=r.exact_text,
+                                     extraction_method=r.extraction_method))
     tq = [TopQuestion(id=q.id, text=q.text, why_ask=q.why_ask, source_fact_ids=q.fact_ids,
                       could_change=q.could_change) for q in questions]
     note = None
@@ -260,12 +283,11 @@ async def finalize_result(ctx: Ctx, step: str = "final_checks", *, complete: boo
     result = assemble_result(ctx, claims, questions, complete=complete, failed_steps=failed_steps or [],
                              urgent=urgent, next_steps_model=nxt)
     result.claims = [c for c in claims if c.section != "next_steps"]
-    # final lint of everything that will be shown (defence in depth; claims were already linted by the verifier)
+    # final lint of EVERY string that will be shown (defence in depth). A bad question is dropped, never shown.
     meds = known_medicines(rec)
-    for sec in result.sections:
-        for it in sec.items:
-            if lint_text(it.text + " " + (it.detail or ""), meds):
-                raise RuntimeError("banned wording reached the final result")  # step fails -> incomplete
+    result.top_questions = [q for q in result.top_questions if not lint_text(q.text + " " + q.why_ask, meds)]
+    if lint_result_strings(result, meds):
+        raise RuntimeError("banned wording reached the final result")          # step fails -> incomplete
     rec.write("results", [result], "composer")
     problems = verify_complete(rec)
     return {"verifier": counts, "ledger_problems": problems, "ledger_reconciled": len(changed)}

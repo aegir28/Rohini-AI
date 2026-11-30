@@ -264,6 +264,9 @@ async def read_documents(llm: LLM, record: CaseRecord, raw_docs: list[RawDoc], *
     from .safety import record_rule_alarms
     for d, kind, sha, doc_id, pages in plans:   # RULE LANE before any model call: text-layer pages first
         record_rule_alarms(record, {f"{doc_id}:{p.number}": p.text for p in pages if p.text}, where="page")
+    record_rule_alarms(record, {"combined": "\n".join([record.case.user_text, record.case.goal] +
+                                                      [p.text for _d, _k, _s, _i, pgs in plans for p in pgs if p.text])},
+                       where="record")                  # cross-document (e.g. pregnancy on one paper, BP on another)
     tasks = {(doc_id, p.number): asyncio.create_task(one(d, kind, doc_id, p))
              for d, kind, sha, doc_id, pages in plans for p in pages}
     results = {k: await t for k, t in tasks.items()}  # awaited in a fixed order => deterministic record
