@@ -71,7 +71,10 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   37 real-backend response fixtures + drift tests (169 JVM tests, 0 failed; `gen_contract_fixtures.py --check` OK, 38 files).
   Drift test found real mismatches (elapsed_s decimal, relative share url, null screen_note) -> contract v1.2 clarifications.
   NOT TESTED: device/emulator, TalkBack, live server polling; fixtures only from mock gateway baseline_A.
-- Running: backend fix round 2 for contract v1.1 (documents list/polling, document_name, kind, chat speaker labels) (Android app, owns v2/android until the ui pass).
+- DONE+merged: backend fix round 2: High+Medium all FIXED (N1-N8, M2-M4), L5/L6 NOT FIXED (recovery can double-book spend; PgDb has no pool).
+  Verified by me: backend 520 pass; mock eval 20 dev x baseline_A/B_full: 0 critical, 0 missed urgent, 0 false urgent. Drift test caught
+  new field `extraction_method` -> app DTO + contract updated; Android 169 tests 0 failed; fixtures --check OK.
+- Next: independent review #3 (round-2 recheck + FIRST Android security review), secret scan, speed/failure report, release report, paid gate re-ask for contract v1.1 (documents list/polling, document_name, kind, chat speaker labels) (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in

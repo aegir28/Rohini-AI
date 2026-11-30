@@ -77,6 +77,7 @@ data class FactSource(
     val page: Int? = null,
     @SerialName("exact_text") val exactText: String = "",
     @SerialName("document_name") val documentName: String? = null,
+    @SerialName("extraction_method") val extractionMethod: String? = null,
 )
 
 @Serializable
@@ -145,6 +146,7 @@ data class SourceRef(
     val page: Int? = null,
     @SerialName("exact_text") val exactText: String = "",
     @SerialName("document_name") val documentName: String? = null,
+    @SerialName("extraction_method") val extractionMethod: String? = null,
 )
 
 @Serializable

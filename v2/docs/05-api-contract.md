@@ -75,3 +75,6 @@ text where given and use these same keys for offline screens.
 - `Status.elapsed_s` is a JSON number (may be decimal). `Result.screen_note` is `string | null` (null when the domain screen did not run;
   the app then shows no note). `share.url` should be absolute when the server setting `public_base_url` is set; clients resolve a relative
   url against the API host. `retry` on a complete case returns 409 `case_not_ready`.
+- (round 2) `Fact.source` and `Result.sources[]` may include `extraction_method` ("text_layer" | "vision" | ...); facts read from images are
+  `uncertain` until the person confirms; model-written `why_ask` and next steps are replaced by fixed texts; the public share uses generic
+  "Document N" labels in place of file names.
