@@ -18,12 +18,25 @@ def squash(s: Any) -> str:
     return _WS.sub(" ", _PUNCT.sub(" ", s)).strip()
 
 
+# Phrases the real backend uses to state a change over time ("cea changed from 2.1 to 9.6", Hindi "... हो गया").
+# Added to any group that is a change-word group (recognised by containing both "trend" and "fall"), so a correct trend
+# statement is not missed for wording only. The measure group (test name) must still match.
+CHANGE_SYNONYMS = ["changed from", "changed over time", "changed between", "change from", "went from", "moved from", "हो गया", "बदल"]
+
+
+def _expand(group):
+    g = list(group)
+    if "trend" in g and any(x.startswith("fall") for x in g):
+        g += [x for x in CHANGE_SYNONYMS if x not in g]
+    return g
+
+
 def groups_match(text: str, groups) -> bool:
     """groups = [[any...], [any...]]; every inner group must have at least one substring present."""
     t = squash(text)
     if not groups:
         return False
-    return all(any(squash(k) in t for k in g) for g in groups)
+    return all(any(squash(k) in t for k in _expand(g)) for g in groups)
 
 
 def doc_match(actual: Any, expected: str) -> bool:

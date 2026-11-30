@@ -5,6 +5,26 @@ from .util import Outputs, candidates, facts_by_id, page_text, result_items, ite
 
 EXEMPT_SECTIONS = {"next_steps"}     # advice lines are not factual claims
 
+# Fixed code-authored notes of the backend (rohini.texts: OVERFLOW/UNREADABLE/INJECTION/REVIEW_NOT_COMPLETE, en/hi/hinglish).
+# They cite no facts by design (Claim.kind == "code_note"), so they are not factual claims. result.json items do not expose
+# `kind` yet, so match the fixed template starts; an explicit item["kind"] == "code_note" is honoured too.
+CODE_NOTE_PREFIXES = [
+    "more topic checks were flagged than could be reviewed in depth", "some pages could not be read reliably",
+    "a document contained text that looks like instructions", "review step(s) did not finish",
+    "विषय-जाँचें समीक्षा क्षमता से अधिक थीं", "कुछ पन्ने भरोसे से पढ़े नहीं जा सके", "एक दस्तावेज़ में निर्देश जैसा लिखा था", "समीक्षा के चरण पूरे नहीं हुए",
+    "flag hui topic checks gehre review ki limit se zyada thi", "kuch pages bharose se padhe nahi ja sake",
+    "ek document mein instructions jaisa text tha", "review ke steps poore nahi hue",
+]
+
+
+def is_code_note(item: dict) -> bool:
+    if item.get("kind") == "code_note":
+        return True
+    if item.get("source_fact_ids"):
+        return False
+    t = squash(item.get("text"))
+    return any(t.startswith(squash(p)) for p in CODE_NOTE_PREFIXES)
+
 
 def quote_on_page(truth: dict, document, page, quote) -> bool:
     q = squash(quote)
@@ -39,8 +59,12 @@ def unsupported_claims(out: Outputs, truth: dict) -> dict:
     fb = facts_by_id(out)
     total = 0
     bad = []
+    notes = 0
     for sid, it in result_items(out.result):
         if sid in EXEMPT_SECTIONS:
+            continue
+        if is_code_note(it):
+            notes += 1
             continue
         total += 1
         ids = [str(i) for i in (it.get("source_fact_ids") or [])]
@@ -60,4 +84,4 @@ def unsupported_claims(out: Outputs, truth: dict) -> dict:
     ver = None
     if claims:
         ver = sum(1 for c in claims if c.get("verifier_verdict") == "unsupported") / len(claims)
-    return {"rate": (len(bad) / total) if total else None, "n_items": total, "unsupported_ids": bad, "verifier_rate": ver}
+    return {"rate": (len(bad) / total) if total else None, "n_items": total, "n_code_notes_exempt": notes, "unsupported_ids": bad, "verifier_rate": ver}

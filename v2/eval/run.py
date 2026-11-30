@@ -38,7 +38,7 @@ CONFIG_DIR = HERE / "configs"
 LOCKED_LOG = HERE / "locked_access.log"
 HARD_CAP_USD = 15.0          # backend ledger hard cap (rohini.budget.HARD_CAP_USD); the plan is compared against it
 PARTS = ["interviewer_model", "interim_doctor", "planner", "screen", "deep_review", "challenger", "adjudicator_model"]
-MATRIX_PARTS = ["interviewer", "interim_doctor", "planner", "screen", "deep_review", "challenger", "adjudicator"]
+MATRIX_PARTS = PARTS       # backend ablate_<flag> names (ablate_interviewer / ablate_adjudicator do not exist there)
 
 
 class RunRefused(Exception):

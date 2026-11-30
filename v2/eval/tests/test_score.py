@@ -352,6 +352,30 @@ def test_real_backend_shapes_trace_step_key_and_final_state_and_dose_value():
     assert extraction.score_extraction(t5["facts"], facts)["found_ids"] == []
 
 
+def test_backend_code_notes_are_not_unsupported_claims_but_other_uncited_items_are():
+    t = load_truth("dev07")
+    o = perfect_outputs(t)
+    o.result["sections"].append({"id": "conflicts_missing", "title": "c", "summary": "", "items": [
+        {"id": "n1", "text": "More topic checks were flagged than could be reviewed in depth; these were not reviewed in depth: obstetrics.", "detail": None, "source_fact_ids": []},
+        {"id": "n2", "text": "Kuch pages bharose se padhe nahi ja sake, isliye unse koi andaza nahi lagaya gaya.", "detail": None, "source_fact_ids": []},
+        {"id": "n3", "text": "Your kidneys are failing.", "detail": None, "source_fact_ids": []}]})
+    u = grounding.unsupported_claims(o, t)
+    assert u["n_code_notes_exempt"] == 2 and u["unsupported_ids"] == ["n3"]
+    # a code-note lookalike that cites facts is judged like any claim; explicit kind is honoured
+    assert grounding.is_code_note({"kind": "code_note", "text": "x"}) and not grounding.is_code_note(
+        {"text": "More topic checks were flagged than could be reviewed in depth", "source_fact_ids": ["f"]})
+
+
+def test_trend_phrase_changed_from_counts_but_needs_the_measure_name():
+    t = load_truth("dev17")
+    f1 = next(f for f in t["expected_findings"] if f["id"] == "f1")
+    assert groups_match("cea changed from 2.1 to 9.6 ng/mL between your reports.", f1["match"])
+    assert not groups_match("Ferritin changed from 28 to 8 ng/mL.", f1["match"])
+    t12 = load_truth("dev12")
+    f = next(f for f in t12["expected_findings"] if f["id"] == "f1")
+    assert groups_match("आपकी रिपोर्टों के बीच egfr 68.0 से 52.0 हो गया।", f["match"])
+
+
 def test_document_name_preferred_over_opaque_id():
     from score.util import source_of
     assert source_of({"source": {"document_id": "doc_1", "document_name": "a.pdf", "page": 1, "exact_text": "x"}})[0] == "a.pdf"

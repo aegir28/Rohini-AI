@@ -133,7 +133,7 @@ def test_stage_names_resolve_and_expand():
     with pytest.raises(ValueError):
         R.resolve_config("stage99")
     m = R.expand_configs("matrix")
-    assert m[:3] == ["baseline_A", "B_full", "C_all51"] and "stage6_adjudicator" in m and "ablate_adjudicator" in m and len(m) == len(set(m))
+    assert m[:3] == ["baseline_A", "B_full", "C_all51"] and "stage6_adjudicator" in m and "ablate_adjudicator_model" in m and len(m) == len(set(m))
     assert R.expand_configs("baseline_A,baseline_A") == ["baseline_A"]
 
 
