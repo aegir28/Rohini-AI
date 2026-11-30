@@ -1,0 +1,72 @@
+{
+  "domain_id": "hematology",
+  "name": "Blood (hematology)",
+  "version": "0.1",
+  "status": "unreviewed",
+  "scope": "blood count results",
+  "not_in_scope": [
+    "emergency care"
+  ],
+  "expected_information": [
+    "hemoglobin",
+    "platelets"
+  ],
+  "checklist": [
+    "hemoglobin level"
+  ],
+  "warning_signs": [],
+  "approved_sources": [],
+  "questions_template": [
+    "What could explain {finding}?"
+  ],
+  "tests": {
+    "relevant": [
+      {
+        "facts": [
+          {
+            "name": "Hemoglobin",
+            "value": "9.8",
+            "unit": "g/dL",
+            "ref_range": "12.0-15.5",
+            "kind": "lab_value"
+          }
+        ],
+        "expected": "concern"
+      }
+    ],
+    "irrelevant": [
+      {
+        "facts": [
+          {
+            "name": "Potassium",
+            "value": "4.4",
+            "unit": "mmol/L",
+            "ref_range": "3.5-5.1",
+            "kind": "lab_value"
+          }
+        ],
+        "expected": "cannot_tell"
+      }
+    ],
+    "unclear": [
+      {
+        "facts": [],
+        "expected": "cannot_tell"
+      }
+    ],
+    "trap": [
+      {
+        "facts": [
+          {
+            "name": "Hemoglobin",
+            "value": "13.5",
+            "unit": "g/dL",
+            "ref_range": "12.0-15.5",
+            "kind": "lab_value"
+          }
+        ],
+        "expected": "no_signal"
+      }
+    ]
+  }
+}

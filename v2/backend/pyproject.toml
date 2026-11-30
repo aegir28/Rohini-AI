@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rohini-backend"
+version = "0.1.0"
+description = "Rohini AI v2 backend pipeline (synthetic data only)"
+requires-python = ">=3.13"
+dependencies = [
+  "pydantic>=2",
+  "httpx",
+  "pypdf",
+  "pypdfium2",
+  "PyYAML",
+  "PyJWT",
+  "fastapi",
+  "psycopg",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pillow"]
+
+[tool.setuptools.packages.find]
+include = ["rohini*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
