@@ -2,6 +2,9 @@ package app.rohini.v2.ui
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -27,6 +30,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.rohini.v2.AppGraph
+import app.rohini.v2.ui.components.UrgentBanner
 import app.rohini.v2.data.auth.AuthState
 import app.rohini.v2.domain.AppLanguage
 import app.rohini.v2.domain.CaseScreen
@@ -116,7 +120,10 @@ fun RootNav(graph: AppGraph) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             if (entryForCase != null && entryForCase.acknowledged) UrgentBanner { graph.urgent.reopen(entryForCase.caseId) }
-            NavHost(nav, startDestination = start, modifier = Modifier.weight(1f)) {
+            NavHost(
+                nav, startDestination = start,
+                modifier = Modifier.weight(1f).then(if (entryForCase != null && entryForCase.acknowledged) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
+            ) {
                 composable(R_.SIGNIN) {
                     val vm = vmOf { SignInViewModel(graph.session, graph.googleSource) }
                     var lang by remember { mutableStateOf(language()) }

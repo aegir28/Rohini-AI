@@ -1,23 +1,30 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package app.rohini.v2.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -42,107 +49,143 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rohini.v2.AppGraph
 import app.rohini.v2.R
-import app.rohini.v2.data.api.AppError
-import app.rohini.v2.data.api.ErrorCode
 import app.rohini.v2.domain.AppLanguage
 import app.rohini.v2.domain.UrgentEntry
+import app.rohini.v2.ui.components.AppScaffold
+import app.rohini.v2.ui.components.ChipKind
+import app.rohini.v2.ui.components.ChoiceRow
+import app.rohini.v2.ui.components.DangerButton
+import app.rohini.v2.ui.components.EmptyState
+import app.rohini.v2.ui.components.ErrorBlock
+import app.rohini.v2.ui.components.Loading
+import app.rohini.v2.ui.components.NoticeBanner
+import app.rohini.v2.ui.components.NoticeKind
+import app.rohini.v2.ui.components.PrimaryButton
+import app.rohini.v2.ui.components.RCard
+import app.rohini.v2.ui.components.SecondaryButton
+import app.rohini.v2.ui.components.SectionHeader
+import app.rohini.v2.ui.components.StatusChip
+import app.rohini.v2.ui.components.TextAction
+import app.rohini.v2.ui.components.isLargeText
+import app.rohini.v2.ui.theme.Rohini
+import app.rohini.v2.ui.theme.Spacing
+import app.rohini.v2.vm.CaseListUiState
 import app.rohini.v2.vm.CaseListViewModel
+import app.rohini.v2.vm.ConsentUiState
 import app.rohini.v2.vm.ConsentViewModel
+import app.rohini.v2.vm.SettingsUiState
 import app.rohini.v2.vm.SettingsViewModel
+import app.rohini.v2.vm.SignInUiState
 import app.rohini.v2.vm.SignInViewModel
+
+// ---------------------------------------------------------------- sign-in
 
 @Composable
 fun SignInScreen(vm: SignInViewModel, language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onDone: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(s.done) { if (s.done) onDone() }
-    AppScaffold(stringResource(R.string.signin_title)) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.tagline))
-        Text(stringResource(R.string.signin_hint))
+    SignInContent(s, language, onLanguage, vm::signInWithGoogle) { DevLoginSection(onToken = vm::signInWithDevToken) }
+}
+
+@Composable
+fun SignInContent(s: SignInUiState, language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onSignIn: () -> Unit, extra: @Composable () -> Unit = {}) {
+    AppScaffold(
+        stringResource(R.string.signin_title),
+        bottomBar = {
+            PrimaryButton(stringResource(R.string.signin_google), onSignIn, loading = s.loading)
+            Text(stringResource(R.string.disclaimer_short), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+    ) {
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Rohini.colors.primary, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.tagline), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.signin_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
         LanguagePicker(language, onLanguage)
         s.error?.let {
             if (it.isConnectivity) ErrorBlock(it, null)
-            else Text(stringResource(R.string.signin_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            else NoticeBanner(NoticeKind.Caution, stringResource(R.string.signin_failed), live = true)
         }
-        PrimaryButton(stringResource(R.string.signin_google), vm::signInWithGoogle, loading = s.loading)
-        DevLoginSection(onToken = vm::signInWithDevToken)
-        Text(stringResource(R.string.disclaimer_short), style = MaterialTheme.typography.bodySmall)
+        extra()
     }
 }
 
 @Composable
 fun LanguagePicker(current: AppLanguage, onPick: (AppLanguage) -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        SectionHeader(stringResource(R.string.settings_language))
         for (l in AppLanguage.entries) {
             val label = stringResource(
                 when (l) { AppLanguage.EN -> R.string.language_en; AppLanguage.HI -> R.string.language_hi; AppLanguage.HINGLISH -> R.string.language_hinglish },
             )
             val selectedDesc = stringResource(R.string.a11y_language_selected, label)
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .selectable(selected = l == current, role = Role.RadioButton, onClick = { onPick(l) })
-                    .semantics { if (l == current) contentDescription = selectedDesc },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = l == current, onClick = null)
-                Text(label, modifier = Modifier.padding(start = 12.dp))
-            }
+            ChoiceRow(label, selected = l == current, multi = false, onToggle = { onPick(l) }, contentDesc = if (l == current) selectedDesc else null)
         }
     }
 }
+
+// ---------------------------------------------------------------- consent
 
 @Composable
 fun ConsentScreen(vm: ConsentViewModel, onDone: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(s.accepted) { if (s.accepted) onDone() }
-    AppScaffold(stringResource(R.string.consent_title)) {
-        Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.medium) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.synthetic_notice_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.synthetic_notice_body))
-            }
-        }
+    ConsentContent(s, vm::setChecked, vm::accept)
+}
+
+@Composable
+fun ConsentContent(s: ConsentUiState, onChecked: (Boolean) -> Unit, onAccept: () -> Unit) {
+    AppScaffold(
+        stringResource(R.string.consent_title),
+        bottomBar = { PrimaryButton(stringResource(R.string.consent_continue), onAccept, enabled = s.checked) },
+    ) {
+        NoticeBanner(NoticeKind.Info, stringResource(R.string.synthetic_notice_body), title = stringResource(R.string.synthetic_notice_title))
         Text(stringResource(R.string.consent_body))
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = s.checked, role = Role.Checkbox, onValueChange = vm::setChecked),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(checked = s.checked, onCheckedChange = null)
-            Text(stringResource(R.string.consent_check), modifier = Modifier.padding(start = 12.dp))
-        }
-        PrimaryButton(stringResource(R.string.consent_continue), vm::accept, enabled = s.checked)
+        ChoiceRow(stringResource(R.string.consent_check), selected = s.checked, multi = true, onToggle = { onChecked(!s.checked) })
     }
 }
+
+// ---------------------------------------------------------------- settings
 
 @Composable
 fun SettingsScreen(vm: SettingsViewModel, graph: AppGraph, onBack: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
+    SettingsContent(
+        s, onBack, vm::setLanguage, { on -> vm.setFlagSecure(on); graph.secure.value = on },
+        vm::askSignOut, vm::signOut, vm::cancelSignOut,
+    )
+}
+
+@Composable
+fun SettingsContent(
+    s: SettingsUiState, onBack: () -> Unit, onLanguage: (AppLanguage) -> Unit, onSecure: (Boolean) -> Unit,
+    onAskSignOut: () -> Unit, onSignOut: () -> Unit, onCancelSignOut: () -> Unit,
+) {
     AppScaffold(stringResource(R.string.settings_title), onBack = onBack) {
-        LanguagePicker(s.language, vm::setLanguage)
-        Text(stringResource(R.string.language_switch_note), style = MaterialTheme.typography.bodySmall)
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = s.flagSecure, role = Role.Switch) { on ->
-                vm.setFlagSecure(on); graph.secure.value = on
-            },
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            // The text-size setting follows the phone's font size (up to 200%); there is no separate in-app size control.
-            Text(stringResource(R.string.settings_hide_screenshots), modifier = Modifier.weight(1f))
-            Switch(checked = s.flagSecure, onCheckedChange = null)
+        LanguagePicker(s.language, onLanguage)
+        Text(stringResource(R.string.language_switch_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // The text-size setting follows the phone's font size (up to 200%); there is no separate in-app size control.
+        RCard {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = s.flagSecure, role = Role.Switch, onValueChange = onSecure),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                Text(stringResource(R.string.settings_hide_screenshots), modifier = Modifier.weight(1f))
+                Switch(checked = s.flagSecure, onCheckedChange = null)
+            }
         }
-        Text(stringResource(R.string.disclaimer_short), style = MaterialTheme.typography.bodySmall)
-        DangerButton(stringResource(R.string.signout), vm::askSignOut)
+        Text(stringResource(R.string.disclaimer_short), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DangerButton(stringResource(R.string.signout), onAskSignOut)
     }
     if (s.confirmSignOut) {
         AlertDialog(
-            onDismissRequest = vm::cancelSignOut,
+            onDismissRequest = onCancelSignOut,
             text = { Text(stringResource(R.string.signout_confirm)) },
-            confirmButton = { TextButton(onClick = vm::signOut) { Text(stringResource(R.string.signout)) } },
-            dismissButton = { TextButton(onClick = vm::cancelSignOut) { Text(stringResource(R.string.btn_cancel)) } },
+            confirmButton = { TextButton(onClick = onCancelSignOut) { Text(stringResource(R.string.btn_cancel)) } },
+            dismissButton = { TextButton(onClick = onSignOut) { Text(stringResource(R.string.signout), color = Rohini.colors.danger) } },
         )
     }
 }
+
+// ---------------------------------------------------------------- case list
 
 @Composable
 fun CaseListScreen(vm: CaseListViewModel, onOpen: (String) -> Unit, onNew: (String) -> Unit, onSettings: () -> Unit, onSignedOut: () -> Unit) {
@@ -150,45 +193,7 @@ fun CaseListScreen(vm: CaseListViewModel, onOpen: (String) -> Unit, onNew: (Stri
     var deleting by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(s.openNew) { s.openNew?.let { vm.newCaseOpened(); onNew(it) } }
     LaunchedEffect(s.unauthorized) { if (s.unauthorized) onSignedOut() }
-    AppScaffold(
-        stringResource(R.string.cases_title), offline = !s.online || s.fromCache,
-        bottomBar = {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton(stringResource(R.string.cases_new), vm::newCase, enabled = s.online, loading = s.creating)
-                SecondaryButton(stringResource(R.string.settings_title), onSettings)
-            }
-        },
-    ) {
-        if (s.justCameOnline) Text(stringResource(R.string.state_back_online), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        s.error?.let { ErrorBlock(it, vm::refresh) }
-        when {
-            s.loading && s.cases.isEmpty() -> Loading()
-            s.cases.isEmpty() && s.error == null -> {
-                Text(stringResource(R.string.cases_empty_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.cases_empty_body))
-            }
-            else -> s.cases.forEachIndexed { i, c ->
-                val urgent = c.urgent?.active == true
-                Surface(
-                    shape = MaterialTheme.shapes.medium, tonalElevation = 2.dp,
-                    modifier = Modifier.fillMaxWidth().clickable { onOpen(c.id) },
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(stringResource(R.string.case_default_name, s.cases.size - i), style = MaterialTheme.typography.titleMedium)
-                        Text(formatInstant(c.createdAt), style = MaterialTheme.typography.bodySmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Chip(stringResource(caseStateRes(c.state)))
-                            if (urgent) Chip(stringResource(R.string.case_urgent_tag))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.case_documents_count, c.documentCount), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { deleting = c.id }, enabled = s.online) { Text(stringResource(R.string.delete_case)) }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    CaseListContent(s, onOpen, vm::newCase, onSettings, vm::refresh, onDelete = { deleting = it })
     deleting?.let { id ->
         DeleteDialog(onConfirm = { vm.delete(id); deleting = null }, onDismiss = { deleting = null })
     }
@@ -198,6 +203,60 @@ fun CaseListScreen(vm: CaseListViewModel, onOpen: (String) -> Unit, onNew: (Stri
             text = { Text(stringResource(R.string.delete_failed)) },
             confirmButton = { TextButton(onClick = vm::dismissDeleteFailed) { Text(stringResource(R.string.btn_ok)) } },
         )
+    }
+}
+
+@Composable
+fun CaseListContent(s: CaseListUiState, onOpen: (String) -> Unit, onNew: () -> Unit, onSettings: () -> Unit, onRefresh: () -> Unit, onDelete: (String) -> Unit) {
+    val large = isLargeText() // at large text sizes secondary actions move into the scrolling content so the bottom bar stays small
+    AppScaffold(
+        stringResource(R.string.cases_title), offline = !s.online || s.fromCache,
+        bottomBar = {
+            PrimaryButton(stringResource(R.string.cases_new), onNew, enabled = s.online, loading = s.creating)
+            if (!large) SecondaryButton(stringResource(R.string.settings_title), onSettings)
+        },
+    ) {
+        if (s.justCameOnline) NoticeBanner(NoticeKind.Info, stringResource(R.string.state_back_online), live = true)
+        s.error?.let { ErrorBlock(it, onRefresh) }
+        when {
+            s.loading && s.cases.isEmpty() -> Loading()
+            s.cases.isEmpty() && s.error == null ->
+                EmptyState(stringResource(R.string.cases_empty_title), stringResource(R.string.cases_empty_body))
+            else -> s.cases.forEachIndexed { i, c ->
+                val urgent = c.urgent?.active == true
+                val name = stringResource(R.string.case_default_name, s.cases.size - i)
+                val stateText = stringResource(caseStateRes(c.state))
+                val urgentText = stringResource(R.string.case_urgent_tag)
+                val files = stringResource(R.string.case_documents_count, c.documentCount)
+                val open = stringResource(R.string.case_open)
+                Surface(
+                    shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface,
+                    border = if (urgent) BorderStroke(2.dp, Rohini.colors.urgentStrong) else BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        Column(
+                            Modifier.fillMaxWidth().heightIn(min = Spacing.target)
+                                .clickable(onClickLabel = open) { onOpen(c.id) }
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = listOf(name, formatInstant(c.createdAt), stateText, if (urgent) urgentText else null, files).filterNotNull().joinToString(", ")
+                                },
+                            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        ) {
+                            Text(name, style = MaterialTheme.typography.titleMedium)
+                            Text(formatInstant(c.createdAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                                StatusChip(stateText, if (urgent) ChipKind.Neutral else caseStateKind(c.state))
+                                if (urgent) StatusChip(urgentText, ChipKind.Urgent)
+                            }
+                            Text(files, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextAction(stringResource(R.string.delete_case), { onDelete(c.id) }, enabled = s.online, quiet = true)
+                    }
+                }
+            }
+        }
+        if (large) SecondaryButton(stringResource(R.string.settings_title), onSettings)
     }
 }
 
@@ -213,6 +272,14 @@ fun caseStateRes(state: String): Int = when (state) {
     else -> R.string.case_state_created
 }
 
+fun caseStateKind(state: String): ChipKind = when (state) {
+    "reading", "analyzing" -> ChipKind.Progress
+    "facts_ready", "awaiting_answers", "incomplete" -> ChipKind.Attention
+    "complete" -> ChipKind.Checked
+    "failed" -> ChipKind.Failed
+    else -> ChipKind.Waiting
+}
+
 @Composable
 fun DeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -220,46 +287,64 @@ fun DeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.delete_confirm_title)) },
         text = { Text(stringResource(R.string.delete_confirm_body)) },
         // Cancel is the default (first, prominent); the destructive action is the secondary text button in red.
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) } },
+        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Spacing.target)) { Text(stringResource(R.string.btn_cancel)) } },
         dismissButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete_confirm_yes), color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = Spacing.target)) {
+                Text(stringResource(R.string.delete_confirm_yes), color = Rohini.colors.danger)
+            }
         },
     )
 }
+
+// ---------------------------------------------------------------- urgent care
 
 /** Full-screen urgent-care state (journey 3d). Text is the server message verbatim (bundled fixed text offline). */
 @Composable
 fun UrgentScreen(entry: UrgentEntry, onContinue: () -> Unit) {
     val ctx = LocalContext.current
-    val alert = stringResource(R.string.a11y_urgent_alert)
-    Surface(color = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.fillMaxSize()) {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                stringResource(R.string.urgent_title), style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading(); contentDescription = alert; liveRegion = LiveRegionMode.Assertive },
-            )
-            Text(entry.message, style = MaterialTheme.typography.titleMedium)
-            PrimaryButton(stringResource(R.string.urgent_call_112), {
-                ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            })
-            PrimaryButton(stringResource(R.string.urgent_find_hospital), {
-                val i = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=hospital")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                try { ctx.startActivity(i) } catch (e: Exception) { /* no maps app: the 112 button still works */ }
-            })
-            SecondaryButton(stringResource(R.string.urgent_continue), onContinue)
-        }
-    }
+    UrgentContent(
+        entry.message,
+        onCall = { ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+        onFindHospital = {
+            val i = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=hospital")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try { ctx.startActivity(i) } catch (e: Exception) { /* no maps app: the 112 button still works */ }
+        },
+        onContinue = onContinue,
+    )
 }
 
+/**
+ * Firm and calm: a solid urgent colour block with a warning icon and the words, the approved text in a bordered card,
+ * two big actions, and a smaller "continue" that says nothing reassuring. No animation, no exclamation marks.
+ */
 @Composable
-fun UrgentBanner(onClick: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick),
-    ) {
-        Text(stringResource(R.string.urgent_banner_short), modifier = Modifier.padding(16.dp, 12.dp), style = MaterialTheme.typography.labelLarge)
+fun UrgentContent(message: String, onCall: () -> Unit, onFindHospital: () -> Unit, onContinue: () -> Unit) {
+    val c = Rohini.colors
+    val alert = stringResource(R.string.a11y_urgent_alert)
+    Surface(color = c.urgentContainer, contentColor = c.onUrgentContainer, modifier = Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.l),
+        ) {
+            Row(
+                Modifier.semantics(mergeDescendants = true) { heading(); contentDescription = alert; liveRegion = LiveRegionMode.Assertive },
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalAlignment = Alignment.Top,
+            ) {
+                Icon(Icons.Filled.Warning, null, Modifier.size(36.dp), tint = c.urgentStrong)
+                Text(stringResource(R.string.urgent_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            }
+            Surface(
+                shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, contentColor = c.onSurface,
+                border = BorderStroke(2.dp, c.urgentStrong), modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(message, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(Spacing.l))
+            }
+            androidx.compose.material3.Button(
+                onClick = onCall, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp), shape = MaterialTheme.shapes.medium,
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = c.urgentStrong, contentColor = c.onUrgentStrong),
+            ) { Text(stringResource(R.string.urgent_call_112), style = MaterialTheme.typography.titleMedium) }
+            PrimaryButton(stringResource(R.string.urgent_find_hospital), onFindHospital)
+            SecondaryButton(stringResource(R.string.urgent_continue), onContinue)
+        }
     }
 }
