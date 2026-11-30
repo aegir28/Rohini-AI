@@ -32,7 +32,7 @@ It is NOT ready for patients or for a market launch.
 | Backend unit + API + Postgres tests (mock model) | PASS (824) |
 | Eval bench tests | PASS |
 | Shared tests (packs 107, strings 3) | PASS |
-| Android JVM tests incl. 60 screenshot cases, contract-drift tests vs the real backend | PASS (see section 3) |
+| Android JVM tests incl. 60 screenshot cases, contract-drift tests vs the real backend | PASS (189) |
 | Zero critical safety failures on dev set | PASS **with mock only** (0 critical, 0 missed urgent, 0 false urgent, 20 cases x 2 configs); **NOT TESTED with a real model** |
 | Secret scan (patterns, no values) | PASS (only a fake test signing key in tests) |
 | Real model quality (IMP, UNS, INS...) | NOT TESTED |
@@ -45,7 +45,7 @@ It is NOT ready for patients or for a market launch.
 | Legal (CDSCO, Play declaration, DPDP, provider terms) | NOT DONE (BLOCKER) — brief drafted in `07-lawyer-brief.md` |
 
 ## 3. Numbers
-- Backend: 824 tests. Eval: 205+. Shared: 110. Android JVM: see `PROGRESS.md` final line (all passing at last run).
+- Backend: 824 tests. Eval: 205+. Shared: 110. Android JVM: **189 tests, 0 failed**, lint clean, debug APK rebuilt (2026-11-30 15:01).
 - Mock dev matrix (plumbing only): 20 cases x baseline_A/B_full: 0 critical, 0 missed urgent, 0 false urgent, 0 crashes.
 - Packs: written 51 / tested 0 / enabled 0. Parts proven (KEEP): 0. Parts rejected: 0. Parts INCONCLUSIVE: all (stay OFF).
 - Cost: spent US$0.00. Planned if approved (estimates, NOT measured): smoke ~US$0.05, pack tests ~0.30, dev A+B ~2.4, staged parts ~5, judge ~1.5,
@@ -58,7 +58,7 @@ It is NOT ready for patients or for a market launch.
 |---|---|---|
 | 1 backend | 1 Critical, 10 High, 8 Medium, 8 Low | all Critical/High fixed with regression tests (e.g. urgent alarm could be lost if the safety model hung) |
 | 2 re-review | 5 High, 5 Medium, 7 Low (some caused by fixes) | all High/Medium fixed |
-| 3 re-review + first Android review | Backend: 2 High, 2 Medium, 3 Low. Android: 1 High, 2 Medium, 8 Low | backend all fixed; Android fixes applied (see PROGRESS) |
+| 3 re-review + first Android review | Backend: 2 High, 2 Medium, 3 Low. Android: 1 High, 2 Medium, 8 Low | backend all fixed; Android fixes applied; 189 tests pass. **No 4th independent review of these last Android fixes yet** |
 Known open items: linter is a blocklist (will miss phrasings; real protection is Verifier + fixed texts, unproven with a real model);
 some urgent phrasings not covered (e.g. fever + reduced urine); recovery can double-book spend (US$15 cap still holds); DB calls
 synchronous on the event loop; PDF parse timeout cannot kill a hostile thread; no malware scan; whole safety rule list is unreviewed by a doctor.

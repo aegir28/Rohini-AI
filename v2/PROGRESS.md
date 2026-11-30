@@ -83,8 +83,8 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   + tests. Removed 2 stray .whl files an agent committed. Backend 824 tests pass. KNOWN: linter is a blocklist, will always miss phrasings;
   real protection = Verifier + fixed texts (unproven with a real model); 1 urgent phrasing ('bukhar + peshab kam') not covered.
 - Android fix round (review 3 part B): agent hit the usage limit; I applied its saved patch + 3 untracked files myself. Round3FixTest 13/13
-  pass (a test with wrong timing had hidden itself as a hang; fixed the test, app code was right). Full suite + lint + APK build: IN PROGRESS
-  at the time of this note (screenshot tests are slow). Release report drafted: v2/docs/10-release-report.md.
+  pass (a test with wrong timing had hidden itself as a hang; fixed the test, app code was right). Full suite + lint + APK build: PASS (189 tests, 0 failed, 15:01).
+  Two hangs were test-timing bugs (assertion failed -> polling never stopped -> runTest hung), not app bugs; fixed + `finally` added. Release report drafted: v2/docs/10-release-report.md.
 - Next: independent review #3 (round-2 recheck + FIRST Android security review), secret scan, speed/failure report, release report, paid gate re-ask for contract v1.1 (documents list/polling, document_name, kind, chat speaker labels) (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
@@ -100,3 +100,9 @@ Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.p
 
 ## Next steps
 See the task list in the latest report section below.
+
+
+## FINAL STATE (2026-11-30)
+Built and merged: eval bench, backend (824 tests), 51 packs written, Android app (189 tests, debug APK), 3 security reviews + fixes, release report
+(v2/docs/10-release-report.md). Spend US$0.00. BLOCKED on owner: paid-run yes, doctor review, native-speaker review, lawyer, real phone test,
+Google/Supabase/signing setup. Not done: 4th independent review of final Android fixes; real-model results; pack tests; locked set.
