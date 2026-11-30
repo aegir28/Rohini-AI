@@ -57,6 +57,14 @@ def pg_url():
         c.execute(SHIM.read_text())
     from rohini.db import PgDb
     PgDb(url).apply_migrations()
+    with psycopg.connect(url, autocommit=True) as c:      # a NON-superuser, NOBYPASSRLS login like production
+        c.execute("CREATE ROLE rohini_app LOGIN NOSUPERUSER NOBYPASSRLS IN ROLE rohini_backend, anon")
     yield url
     _su(f"{PGBIN}/pg_ctl -D {data} -m immediate stop")
     shutil.rmtree(base, ignore_errors=True)
+
+
+@pytest.fixture(scope="session")
+def pg_app_url(pg_url):
+    """Connection as the non-superuser login role (cannot bypass RLS)."""
+    return pg_url.replace("postgres@", "rohini_app@")

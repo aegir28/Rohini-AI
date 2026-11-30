@@ -81,21 +81,24 @@ _UUID = re.compile(r"^[0-9a-fA-F-]{8,64}$")
 class PgDb:
     kind = "pg"
 
-    def __init__(self, url: str, role: str = "authenticated") -> None:
+    def __init__(self, url: str, role: str = "rohini_backend") -> None:
         import psycopg
         self._psycopg = psycopg
         self.url = url
         self.role = role
 
     @contextmanager
-    def tx(self, uid: str | None = None) -> Iterator[Tx]:
+    def tx(self, uid: str | None = None, *, as_backend: bool = False) -> Iterator[Tx]:
+        """uid given: run as the backend role restricted (RLS) to that user. uid None + as_backend: backend role
+        with no user (only for SECURITY DEFINER functions such as job recovery). Neither: the connection's role."""
         with self._psycopg.connect(self.url, autocommit=False) as conn:
             with conn.cursor() as cur:
+                if uid is not None or as_backend:
+                    cur.execute(f"SET LOCAL ROLE {self.role}")
                 if uid is not None:
                     if not _UUID.match(uid):
                         raise ValueError("bad uid")
-                    cur.execute(f"SET LOCAL ROLE {self.role}")
-                    cur.execute("SELECT set_config('request.jwt.claim.sub', %s, true)", (uid,))
+                    cur.execute("SELECT set_config('rohini.uid', %s, true)", (uid,))
                 yield Tx(cur, "pg")
             conn.commit()
 

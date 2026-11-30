@@ -19,4 +19,4 @@ def _isolate_env(monkeypatch, tmp_path):
 def fixtures_dir() -> Path:
     return FIXTURES
 
-from tests.pgfixture import pg_url  # noqa: E402,F401
+from tests.pgfixture import pg_app_url, pg_url  # noqa: E402,F401

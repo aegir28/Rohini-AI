@@ -90,6 +90,9 @@ class Repo:
 
     def unfinished_jobs(self) -> list[dict]:
         """Service transaction (no user): used only at startup to resume or mark incomplete."""
+        if self.db.kind == "pg":
+            with self.db.tx(None, as_backend=True) as t:      # SECURITY DEFINER function: no RLS-bypass role needed
+                return t.all("SELECT * FROM public.list_unfinished_jobs()")
         return self.db.all("SELECT * FROM jobs WHERE state IN ('queued','running') ORDER BY created_at")
 
     # ---- budgets and rate limits
@@ -150,6 +153,8 @@ class Repo:
         """Sliding window. Returns None if allowed, else retry_after seconds."""
         now = time.time() if now is None else now
         with self.db.tx(uid) as t:
+            if self.db.kind == "pg":                          # serialise per user+bucket: no read-then-insert race
+                t.run("SELECT pg_advisory_xact_lock(hashtext(?))", (uid + ":" + bucket,))
             t.run("DELETE FROM rate_events WHERE user_id=? AND bucket=? AND ts<?", (uid, bucket, now - window_s))
             rows = t.all("SELECT ts FROM rate_events WHERE user_id=? AND bucket=? ORDER BY ts", (uid, bucket))
             if len(rows) >= limit:
