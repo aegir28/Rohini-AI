@@ -586,6 +586,11 @@ _LINT: list[tuple[str, re.Pattern]] = [
     ("medicine_directive", re.compile(
         r"\b(dawai|dawa|goli|dose|insulin)\b[^.\n]{0,25}\b(band (karo|kar do|kar dein|karein|kijiye)|shuru (karo|kar do|kar dein|karein)|"
         r"badha(o|iye|yein)|ghata(o|iye|yein)|chhod (do|dein))\b|\b(band|shuru) (karo|kar do|kar dein|karein)\b[^.\n]{0,15}\b(dawai|dawa|goli|dose)\b", re.I)),
+    ("medicine_directive", re.compile(
+        r"\b(dawai|dawa|goli|golian|dose|insulin)\b[^.\n]{0,25}\b(chhod(iye| dijiye| diji| do| dein)|chhor (do|dijiye|dein)|chhodna)\b|"
+        r"\b(insulin|medicines?|medications?|tablets?|treatment|dose|dawai|goli)\b[^.\n]{0,20}\b(is|are|hai) (not|no longer|nahi) (required|needed|necessary|zaroori|zarurat)\b|"
+        r"\b(no|not any) (need|requirement) (for|of) (your )?(insulin|medicines?|medications?|tablets?|treatment)\b|"
+        r"\b(insulin|dawai|dawa|goli)\b[^.\n]{0,15}\b(ki|ka) (zaroorat|jarurat|zarurat) nahi\b", re.I)),
     ("no_need_doctor", re.compile(
         r"\bno need (to|for)[^.\n]{0,20}\b(doctor|physician|medical (attention|care)|hospital)\b|"
         r"\b(don'?t|do not|doesn'?t|does not) need (to (see|visit|consult)|a|any)[^.\n]{0,15}\b(doctor|physician)\b|"
@@ -618,6 +623,8 @@ _LINT: list[tuple[str, re.Pattern]] = [
         r"\byour doctor (was|is|has been|may have been) (wrong|negligent|incompetent|careless)\b|"
         r"\bshould have (caught|seen|noticed|spotted|diagnosed|known)\b|"
         r"\b(doctor|physician|hospital staff|clinic staff|the hospital|the clinic)\b\W+(\w+\s+){0,1}(ignored|overlooked|failed|neglected|blundered|erred|made a mistake|missed|messed up|got it wrong|was negligent)\b|"
+        r"\b(prescribed|gave|ordered|advised|wrote)( you)?( the| a)? (wrong|incorrect|inappropriate|unsafe) (dose|dosage|medicine|drug|tablet|treatment|test)\b|"
+        r"\bwrong (dose|dosage|medicine|drug)\b|"
         r"\bmisdiagnos|\bmalpractice\b|\bnegligen|\bwrong prescription\b|डॉक्टर (ने|से) (गलती|चूक)|"
         r"\bdoctor ne (galti|chook)\b", re.I)),
 ]

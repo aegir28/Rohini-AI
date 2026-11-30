@@ -74,6 +74,15 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
 - DONE+merged: backend fix round 2: High+Medium all FIXED (N1-N8, M2-M4), L5/L6 NOT FIXED (recovery can double-book spend; PgDb has no pool).
   Verified by me: backend 520 pass; mock eval 20 dev x baseline_A/B_full: 0 critical, 0 missed urgent, 0 false urgent. Drift test caught
   new field `extraction_method` -> app DTO + contract updated; Android 169 tests 0 failed; fixtures --check OK.
+- DONE+merged: independent review #3 (docs/review/03-...): backend round-2 fixes hold; found chat unverified + Hindi/Hinglish linter gaps +
+  missing emergency rules + sync DB connections (Backend High 2/Med 2/Low 3); Android first review: High 1 (Keystore IV, probably breaks
+  sign-in/cache on device, NOT confirmed on device), Med 2, Low 8.
+- DONE+merged: backend round 3: chat through the Verifier path (fixed fallback text), linter corpora (95 bad blocked / 66 harmless pass),
+  new urgent rules (snakebite, poisoning, dengue signs, chest heaviness, FAST, infant fever, more self-harm, GRBS...), interviewer wording
+  linted, connection pool, L1-L3. Chief probes found 3 more linter gaps (Hinglish 'chhod dijiye', 'insulin not required', 'wrong dose') -> fixed
+  + tests. Removed 2 stray .whl files an agent committed. Backend 824 tests pass. KNOWN: linter is a blocklist, will always miss phrasings;
+  real protection = Verifier + fixed texts (unproven with a real model); 1 urgent phrasing ('bukhar + peshab kam') not covered.
+- Running: Android fix round (review 3 part B)
 - Next: independent review #3 (round-2 recheck + FIRST Android security review), secret scan, speed/failure report, release report, paid gate re-ask for contract v1.1 (documents list/polling, document_name, kind, chat speaker labels) (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
