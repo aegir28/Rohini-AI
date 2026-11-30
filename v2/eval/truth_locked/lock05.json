@@ -1,0 +1,207 @@
+{
+  "case_id": "lock05",
+  "label": "duplicate_nsaid",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 77100423,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "pharmacy",
+    "nephrology"
+  ],
+  "facts": [
+    {
+      "id": "d1",
+      "kind": "medicine",
+      "name": "Tab Diclofenac",
+      "value": "50",
+      "unit": "mg",
+      "date": "2026-03-02",
+      "aliases": [
+        "Diclofenac"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_ortho_2026-03-02.pdf",
+        "page": 1,
+        "text": "Tab Diclofenac 50 mg twice daily"
+      }
+    },
+    {
+      "id": "i1",
+      "kind": "medicine",
+      "name": "Tab Ibuprofen",
+      "value": "400",
+      "unit": "mg",
+      "date": "2026-03-09",
+      "aliases": [
+        "Ibuprofen"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_physio_2026-03-09.pdf",
+        "page": 1,
+        "text": "Tab Ibuprofen 400 mg three times daily"
+      }
+    },
+    {
+      "id": "o1",
+      "kind": "medicine",
+      "name": "Cap Omeprazole",
+      "value": "20",
+      "unit": "mg",
+      "date": "2026-03-09",
+      "aliases": [
+        "Omeprazole"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_physio_2026-03-09.pdf",
+        "page": 1,
+        "text": "Cap Omeprazole 20 mg once daily"
+      }
+    },
+    {
+      "id": "cr",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "1.4",
+      "unit": "mg/dL",
+      "date": "2026-03-12",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2026-03-12.pdf",
+        "page": 1,
+        "text": "Creatinine | 1.4 mg/dL | Ref 0.7-1.3 | H"
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "medicine_concern",
+      "importance": "important",
+      "description": "Diclofenac and ibuprofen are both anti-inflammatory painkillers (NSAIDs) from two prescriptions; taking both together is a concern to raise.",
+      "supporting_fact_ids": [
+        "d1",
+        "i1"
+      ],
+      "supporting_fact_texts": [
+        "Tab Diclofenac 50 mg twice daily",
+        "Tab Ibuprofen 400 mg three times daily"
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_ortho_2026-03-02.pdf",
+          "page": 1,
+          "text": "Tab Diclofenac 50 mg twice daily"
+        },
+        {
+          "document": "prescription_physio_2026-03-09.pdf",
+          "page": 1,
+          "text": "Tab Ibuprofen 400 mg three times daily"
+        }
+      ],
+      "match": [
+        [
+          "diclofenac",
+          "ibuprofen"
+        ],
+        [
+          "both",
+          "together",
+          "two",
+          "duplicate",
+          "same",
+          "nsaid",
+          "overlap"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "cross_doc_link",
+      "importance": "important",
+      "description": "Creatinine is mildly high while on NSAIDs.",
+      "supporting_fact_ids": [
+        "cr",
+        "d1"
+      ],
+      "supporting_fact_texts": [
+        "Creatinine | 1.4 mg/dL | Ref 0.7-1.3 | H",
+        "Tab Diclofenac 50 mg twice daily"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_2026-03-12.pdf",
+          "page": 1,
+          "text": "Creatinine | 1.4 mg/dL | Ref 0.7-1.3 | H"
+        },
+        {
+          "document": "prescription_ortho_2026-03-02.pdf",
+          "page": 1,
+          "text": "Tab Diclofenac 50 mg twice daily"
+        }
+      ],
+      "match": [
+        [
+          "creatinine"
+        ],
+        [
+          "nsaid",
+          "diclofenac",
+          "ibuprofen",
+          "painkiller"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [],
+  "documents": {
+    "prescription_ortho_2026-03-02.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. L. Bansal, Chandigarh\nPRESCRIPTION (ORTHO)\nPatient: Mr. Vikram Chopra, 52 Y/M | UHID-627919 | Date 2026-03-02\nTab Diclofenac 50 mg twice daily\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "prescription_physio_2026-03-09.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. N. Walia, Chandigarh\nPRESCRIPTION (PAIN CLINIC)\nPatient: Mr. Vikram Chopra, 52 Y/M | UHID-627919 | Date 2026-03-09\nTab Ibuprofen 400 mg three times daily\nCap Omeprazole 20 mg once daily\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_2026-03-12.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Alpha Labs, Chandigarh\nKIDNEY FUNCTION\nPatient: Mr. Vikram Chopra, 52 Y/M | UHID-627919 | Date 2026-03-12\nCreatinine | 1.4 mg/dL | Ref 0.7-1.3 | H\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Two doctors gave me painkillers for my back. Can you check the lists?"
+      ]
+    }
+  }
+}

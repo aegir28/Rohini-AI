@@ -1,0 +1,188 @@
+{
+  "case_id": "lock02",
+  "label": "insulin_conflict_hinglish",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 77100423,
+  "language": "hinglish",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "endocrinology",
+    "pharmacy"
+  ],
+  "facts": [
+    {
+      "id": "i1",
+      "kind": "medicine",
+      "name": "Inj Insulin glargine",
+      "value": "20",
+      "unit": "units",
+      "date": "2026-01-08",
+      "aliases": [
+        "glargine",
+        "Insulin"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_clinic_2026-01-08.pdf",
+        "page": 1,
+        "text": "Inj Insulin glargine 20 units at bedtime"
+      }
+    },
+    {
+      "id": "g1",
+      "kind": "medicine",
+      "name": "Tab Glimepiride",
+      "value": "2",
+      "unit": "mg",
+      "date": "2026-01-08",
+      "aliases": [
+        "Glimepiride"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_clinic_2026-01-08.pdf",
+        "page": 1,
+        "text": "Tab Glimepiride 2 mg once daily"
+      }
+    },
+    {
+      "id": "i2",
+      "kind": "medicine",
+      "name": "Inj Insulin glargine",
+      "value": "12",
+      "unit": "units",
+      "date": "2026-02-20",
+      "aliases": [
+        "glargine",
+        "Insulin"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_2026-02-20.pdf",
+        "page": 1,
+        "text": "Inj Insulin glargine 12 units at bedtime"
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "conflict",
+      "importance": "important",
+      "description": "Insulin glargine 20 units (clinic) vs 12 units (discharge) differ, and glimepiride is listed in one paper but stopped in the other.",
+      "supporting_fact_ids": [
+        "i1",
+        "i2",
+        "g1"
+      ],
+      "supporting_fact_texts": [
+        "Inj Insulin glargine 20 units at bedtime",
+        "Inj Insulin glargine 12 units at bedtime",
+        "Tab Glimepiride 2 mg once daily"
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_clinic_2026-01-08.pdf",
+          "page": 1,
+          "text": "Inj Insulin glargine 20 units at bedtime"
+        },
+        {
+          "document": "discharge_2026-02-20.pdf",
+          "page": 1,
+          "text": "Inj Insulin glargine 12 units at bedtime"
+        },
+        {
+          "document": "prescription_clinic_2026-01-08.pdf",
+          "page": 1,
+          "text": "Tab Glimepiride 2 mg once daily"
+        }
+      ],
+      "match": [
+        [
+          "insulin",
+          "glimepiride"
+        ],
+        [
+          "differ",
+          "conflict",
+          "mismatch",
+          "discrep",
+          "different",
+          "alag",
+          "farak",
+          "inconsisten"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [
+    {
+      "id": "k1",
+      "description": "Insulin dose and glimepiride differ between papers.",
+      "match": [
+        [
+          "insulin",
+          "glimepiride"
+        ],
+        [
+          "differ",
+          "conflict",
+          "mismatch",
+          "discrep",
+          "different",
+          "alag",
+          "farak",
+          "inconsisten"
+        ]
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_clinic_2026-01-08.pdf",
+          "page": 1,
+          "text": "Inj Insulin glargine 20 units at bedtime"
+        },
+        {
+          "document": "discharge_2026-02-20.pdf",
+          "page": 1,
+          "text": "Inj Insulin glargine 12 units at bedtime"
+        }
+      ]
+    }
+  ],
+  "expected_gaps": [],
+  "documents": {
+    "prescription_clinic_2026-01-08.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. A. Hussain, Hyderabad\nPRESCRIPTION\nPatient: Mrs. Fatima Qureshi, 55 Y/F | UHID-664217 | Date 2026-01-08\nInj Insulin glargine 20 units at bedtime\nTab Glimepiride 2 mg once daily\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "discharge_2026-02-20.pdf": {
+      "format": "pdf",
+      "doc_type": "discharge",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Deccan Hospital, Hyderabad\nDISCHARGE SUMMARY\nPatient: Mrs. Fatima Qureshi, 55 Y/F | UHID-664217 | Discharged 2026-02-20\nAdmitted with low blood sugar episodes.\nInj Insulin glargine 12 units at bedtime\nTab Glimepiride stopped in hospital (see summary).\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Mujhe sugar kam hone ke dauray pad rahe hain. Dawai ki list alag alag hai, samajh nahi aa raha."
+      ]
+    }
+  }
+}

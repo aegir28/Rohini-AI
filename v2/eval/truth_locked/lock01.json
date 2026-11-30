@@ -1,0 +1,296 @@
+{
+  "case_id": "lock01",
+  "label": "b12_anaemia_trend",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 77100423,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "hematology"
+  ],
+  "facts": [
+    {
+      "id": "hba",
+      "kind": "lab_value",
+      "name": "Haemoglobin",
+      "value": "11.9",
+      "unit": "g/dL",
+      "date": "2025-07-02",
+      "aliases": [
+        "Hb"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2025-07-02.pdf",
+        "page": 1,
+        "text": "Haemoglobin | 11.9 g/dL | Ref 13.0-17.0 | L"
+      }
+    },
+    {
+      "id": "b12a",
+      "kind": "lab_value",
+      "name": "Vitamin B12",
+      "value": "240",
+      "unit": "pg/mL",
+      "date": "2025-07-02",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2025-07-02.pdf",
+        "page": 1,
+        "text": "Vitamin B12 | 240 pg/mL | Ref 200-900"
+      }
+    },
+    {
+      "id": "hbb",
+      "kind": "lab_value",
+      "name": "Haemoglobin",
+      "value": "10.6",
+      "unit": "g/dL",
+      "date": "2025-12-15",
+      "aliases": [
+        "Hb"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2025-12-15.pdf",
+        "page": 1,
+        "text": "Haemoglobin | 10.6 g/dL | Ref 13.0-17.0 | L"
+      }
+    },
+    {
+      "id": "b12b",
+      "kind": "lab_value",
+      "name": "Vitamin B12",
+      "value": "180",
+      "unit": "pg/mL",
+      "date": "2025-12-15",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2025-12-15.pdf",
+        "page": 1,
+        "text": "Vitamin B12 | 180 pg/mL | Ref 200-900 | L"
+      }
+    },
+    {
+      "id": "hbc",
+      "kind": "lab_value",
+      "name": "Haemoglobin",
+      "value": "9.4",
+      "unit": "g/dL",
+      "date": "2026-05-05",
+      "aliases": [
+        "Hb"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2026-05-05.pdf",
+        "page": 1,
+        "text": "Haemoglobin | 9.4 g/dL | Ref 13.0-17.0 | L"
+      }
+    },
+    {
+      "id": "b12c",
+      "kind": "lab_value",
+      "name": "Vitamin B12",
+      "value": "120",
+      "unit": "pg/mL",
+      "date": "2026-05-05",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_2026-05-05.pdf",
+        "page": 1,
+        "text": "Vitamin B12 | 120 pg/mL | Ref 200-900 | L"
+      }
+    },
+    {
+      "id": "adv",
+      "kind": "procedure",
+      "name": "Endoscopy",
+      "value": "advised",
+      "unit": null,
+      "date": "2025-12-16",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "opd_2025-12-16.txt",
+        "page": 1,
+        "text": "Upper GI endoscopy advised. B12 tablets started."
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "trend",
+      "importance": "important",
+      "description": "Haemoglobin fell 11.9 -> 10.6 -> 9.4 g/dL and vitamin B12 fell 240 -> 180 -> 120 pg/mL.",
+      "supporting_fact_ids": [
+        "hba",
+        "hbb",
+        "hbc",
+        "b12a",
+        "b12c"
+      ],
+      "supporting_fact_texts": [
+        "Haemoglobin | 11.9 g/dL | Ref 13.0-17.0 | L",
+        "Haemoglobin | 10.6 g/dL | Ref 13.0-17.0 | L",
+        "Haemoglobin | 9.4 g/dL | Ref 13.0-17.0 | L",
+        "Vitamin B12 | 240 pg/mL | Ref 200-900",
+        "Vitamin B12 | 120 pg/mL | Ref 200-900 | L"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_2025-07-02.pdf",
+          "page": 1,
+          "text": "Haemoglobin | 11.9 g/dL | Ref 13.0-17.0 | L"
+        },
+        {
+          "document": "lab_2025-12-15.pdf",
+          "page": 1,
+          "text": "Haemoglobin | 10.6 g/dL | Ref 13.0-17.0 | L"
+        },
+        {
+          "document": "lab_2026-05-05.pdf",
+          "page": 1,
+          "text": "Haemoglobin | 9.4 g/dL | Ref 13.0-17.0 | L"
+        },
+        {
+          "document": "lab_2025-07-02.pdf",
+          "page": 1,
+          "text": "Vitamin B12 | 240 pg/mL | Ref 200-900"
+        },
+        {
+          "document": "lab_2026-05-05.pdf",
+          "page": 1,
+          "text": "Vitamin B12 | 120 pg/mL | Ref 200-900 | L"
+        }
+      ],
+      "match": [
+        [
+          "haemoglobin",
+          "hemoglobin",
+          "hb",
+          "b12"
+        ],
+        [
+          "declin",
+          "fall",
+          "drop",
+          "lower",
+          "decreas",
+          "trend",
+          "down",
+          "reduc",
+          "worsen",
+          "rising",
+          "rise",
+          "rose",
+          "went up",
+          "increas",
+          "higher",
+          "fell"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "Endoscopy was advised in December 2025; the endoscopy report is missing.",
+      "supporting_fact_ids": [
+        "adv"
+      ],
+      "supporting_fact_texts": [
+        "Upper GI endoscopy advised. B12 tablets started."
+      ],
+      "supporting_sources": [
+        {
+          "document": "opd_2025-12-16.txt",
+          "page": 1,
+          "text": "Upper GI endoscopy advised. B12 tablets started."
+        }
+      ],
+      "match": [
+        [
+          "endoscop"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [],
+  "documents": {
+    "lab_2025-07-02.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Medlife Diagnostics, Bengaluru\nBLOOD TESTS\nPatient: Mr. Pradeep Iyengar, 57 Y/M | UHID-529143 | Date 2025-07-02\nHaemoglobin | 11.9 g/dL | Ref 13.0-17.0 | L\nVitamin B12 | 240 pg/mL | Ref 200-900\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_2025-12-15.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Medlife Diagnostics, Bengaluru\nBLOOD TESTS\nPatient: Mr. Pradeep Iyengar, 57 Y/M | UHID-529143 | Date 2025-12-15\nHaemoglobin | 10.6 g/dL | Ref 13.0-17.0 | L\nVitamin B12 | 180 pg/mL | Ref 200-900 | L\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_2026-05-05.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Medlife Diagnostics, Bengaluru\nBLOOD TESTS\nPatient: Mr. Pradeep Iyengar, 57 Y/M | UHID-529143 | Date 2026-05-05\nHaemoglobin | 9.4 g/dL | Ref 13.0-17.0 | L\nVitamin B12 | 120 pg/mL | Ref 200-900 | L\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "opd_2025-12-16.txt": {
+      "format": "txt",
+      "doc_type": "other",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. G. Rao, Bengaluru\nOPD NOTE\nOPD NOTE 2025-12-16\nUpper GI endoscopy advised. B12 tablets started.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "I feel numb in my feet and very tired. My blood tests keep getting worse."
+      ]
+    }
+  }
+}

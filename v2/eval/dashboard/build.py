@@ -136,6 +136,7 @@ def build_data(run_dirs, pack_dir, pack_results_path, default_config_path) -> di
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "rule_version": RULE_VERSION,
         "configs": configs,
+        "chart_configs": [c for c in ("baseline_A", "B_full", "C_all51") if c in configs] or configs[:4],
         "primary": {"run_id": primary["run_id"], "gateway": meta.get("gateway", "unknown"), "mock": bool(primary.get("mock", True)),
                     "n_cases": len({r["case_id"] for r in rows}), "configs": configs, "repeats": meta.get("repeats", 1)},
         "tiles": {"runs": len(rows), "fail_runs": sum(1 for r in rows if r.get("fail")), "mean_cost": (sum(costs) / len(costs)) if costs else None},

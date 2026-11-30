@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import packtests as P
 
@@ -92,6 +93,31 @@ def test_coverage_counts_and_policy_violation(tmp_path):
     c2 = P.coverage(d, None, None)
     assert c2["tested_known"] is False and c2["enabled"] is None and c2["tested"] == 0
     assert P.coverage(tmp_path / "none", None, [])["written"] == 0
+
+
+def test_cli_openai_gateway_refused_without_gates(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("ROHINI_ALLOW_PAID", raising=False)
+    base = ["--packs", str(tmp_path), "--out", str(tmp_path / "r.json"), "--gateway", "openai", "--screen", "packtests:keyword_screen"]
+    assert P.main(base) == 2
+    assert "REFUSED" in capsys.readouterr().err and not (tmp_path / "r.json").exists()
+    monkeypatch.setenv("ROHINI_ALLOW_PAID", "1")
+    assert P.main(base + ["--paid"]) == 2                      # no budget
+
+
+def test_real_backend_screen_with_mock_gateway_is_labelled_mock(tmp_path):
+    import sys
+    import pytest
+    backend = Path(__file__).resolve().parent.parent.parent / "backend"
+    if not backend.exists():
+        pytest.skip("backend not present")
+    sys.path.append(str(backend))
+    d = tmp_path / "sp"
+    d.mkdir()
+    (d / "c.json").write_text(json.dumps(pack("cardiology")))
+    out = tmp_path / "r.json"
+    assert P.main(["--packs", str(d), "--out", str(out), "--screen", "rohini.packscreen:screen"]) == 0
+    res = json.loads(out.read_text())
+    assert res["screen_is_mock"] is True and "plumbing only" in res["note"]
 
 
 def test_keyword_screen_and_cli(tmp_path, capsys):
