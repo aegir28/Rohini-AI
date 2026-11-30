@@ -81,6 +81,7 @@ def run_all(pack_dir, screen: Callable, out_path=None, screen_is_mock=False) -> 
     packs, problems = load_packs(pack_dir)
     results = {p["domain_id"]: run_pack_tests(p, screen) for p in packs}
     res = {"generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+           "label": "MOCK PLUMBING PROOF, NOT PACK TEST RESULTS" if screen_is_mock else "pack test results (unreviewed pack content)",
            "screen_is_mock": screen_is_mock,
            "note": "Pack clinical content is AI-written and UNREVIEWED. 'tested' means the four test kinds pass, nothing more."
                    + (" Screen was a mock: plumbing only." if screen_is_mock else ""),
@@ -121,15 +122,31 @@ def main(argv=None):
     ap.add_argument("--packs", default=str(DEFAULT_PACKS))
     ap.add_argument("--out", default=str(HERE / "out" / "pack_results.json"))
     ap.add_argument("--screen", default=None, help="module:callable (the backend's screen); default = mock keyword screen")
+    ap.add_argument("--gateway", choices=["mock", "openai"], default="mock",
+                    help="gateway behind a backend screen. openai needs --paid, env ROHINI_ALLOW_PAID=1 and --budget-usd (budget guard)")
+    ap.add_argument("--paid", action="store_true")
+    ap.add_argument("--budget-usd", type=float, default=None)
     a = ap.parse_args(argv)
+    if a.gateway == "openai":
+        import os
+        if not (a.paid and os.environ.get("ROHINI_ALLOW_PAID") == "1" and a.budget_usd is not None and a.screen):
+            print("REFUSED: --gateway openai needs --screen, --paid, env ROHINI_ALLOW_PAID=1 and --budget-usd", file=sys.stderr)
+            return 2
     if a.screen:
         mod, fn = a.screen.split(":")
-        screen, mock = getattr(importlib.import_module(mod), fn), False
+        m = importlib.import_module(mod)
+        screen = getattr(m, fn)
+        if a.gateway == "openai":
+            from rohini.budget import BudgetGuard
+            from rohini.gateway import OpenAIGateway
+            m.set_gateway(OpenAIGateway(BudgetGuard(run_budget_usd=a.budget_usd)))
+        mock = a.gateway == "mock"
     else:
         screen, mock = keyword_screen, True
     res = run_all(a.packs, screen, a.out, screen_is_mock=mock)
     s = res["summary"]
-    print(f"packs written={s['written']} tested={s['tested']} by_kind={s['by_kind_pass']}" + (" [MOCK screen: plumbing only]" if mock else ""))
+    print(f"packs written={s['written']} tested={s['tested']} by_kind={s['by_kind_pass']}"
+          + (" [MOCK screen/gateway: plumbing only, NOT tested packs]" if mock else ""))
     return 0
 
 
