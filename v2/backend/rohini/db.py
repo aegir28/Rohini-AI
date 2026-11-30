@@ -5,6 +5,7 @@ user_id; RLS is defence in depth). uid=None means a service transaction (connect
 startup job recovery."""
 from __future__ import annotations
 
+import queue
 import re
 import sqlite3
 import threading
@@ -81,17 +82,67 @@ _UUID = re.compile(r"^[0-9a-fA-F-]{8,64}$")
 class PgDb:
     kind = "pg"
 
-    def __init__(self, url: str, role: str = "rohini_backend") -> None:
+    def __init__(self, url: str, role: str = "rohini_backend", pool_size: int = 8) -> None:
         import psycopg
         self._psycopg = psycopg
         self.url = url
         self.role = role
+        self.pool_size = max(1, pool_size)
+        self._idle: "queue.LifoQueue" = queue.LifoQueue()
+        self._lock = threading.Lock()
+        self.created = 0                      # connections opened so far (never above pool_size at once)
+        self._open = 0
+
+    # ---- small bounded, thread-safe connection pool (no new dependency)
+    def _acquire(self):
+        while True:
+            try:
+                conn = self._idle.get_nowait()
+                if conn.closed or conn.broken:
+                    with self._lock:
+                        self._open -= 1
+                    continue
+                return conn
+            except queue.Empty:
+                pass
+            with self._lock:
+                if self._open < self.pool_size:
+                    self._open += 1
+                    self.created += 1
+                    make = True
+                else:
+                    make = False
+            if make:
+                try:
+                    return self._psycopg.connect(self.url, autocommit=False)
+                except Exception:
+                    with self._lock:
+                        self._open -= 1
+                    raise
+            try:
+                conn = self._idle.get(timeout=30)
+            except queue.Empty:
+                raise TimeoutError("database pool exhausted") from None
+            if conn.closed or conn.broken:
+                with self._lock:
+                    self._open -= 1
+                continue
+            return conn
+
+    def _release(self, conn) -> None:
+        if conn.closed or conn.broken:
+            with self._lock:
+                self._open -= 1
+        else:
+            self._idle.put(conn)
 
     @contextmanager
     def tx(self, uid: str | None = None, *, as_backend: bool = False) -> Iterator[Tx]:
         """uid given: run as the backend role restricted (RLS) to that user. uid None + as_backend: backend role
         with no user (only for SECURITY DEFINER functions such as job recovery). Neither: the connection's role."""
-        with self._psycopg.connect(self.url, autocommit=False) as conn:
+        conn = self._acquire()
+        ok = False
+        try:
             with conn.cursor() as cur:
                 if uid is not None or as_backend:
                     cur.execute(f"SET LOCAL ROLE {self.role}")
@@ -101,6 +152,14 @@ class PgDb:
                     cur.execute("SELECT set_config('rohini.uid', %s, true)", (uid,))
                 yield Tx(cur, "pg")
             conn.commit()
+            ok = True
+        finally:
+            if not ok:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+            self._release(conn)
 
     def run(self, sql, params=(), uid=None):
         with self.tx(uid) as t:
@@ -120,7 +179,14 @@ class PgDb:
                 conn.execute((MIGRATIONS / n).read_text(encoding="utf-8"))
 
     def close(self) -> None:
-        pass
+        while True:
+            try:
+                self._idle.get_nowait().close()
+            except queue.Empty:
+                break
+            except Exception:
+                pass
+        self._open = 0
 
 
 def open_db(url: str | None) -> SqliteDb | PgDb:

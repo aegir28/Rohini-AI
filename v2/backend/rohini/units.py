@@ -8,7 +8,7 @@ _ANALYTES: dict[str, tuple[list[str], str, dict[str, tuple[float, float]]]] = {
     "hemoglobin": (["hemoglobin", "haemoglobin", "hb", "hgb"], "g/dL", {"g/l": (0.1, 0.0)}),
     "glucose": (
         ["glucose", "blood sugar", "blood glucose", "fasting glucose", "fasting blood sugar", "fbs",
-         "random blood sugar", "rbs", "ppbs", "random glucose", "plasma glucose"],
+         "random blood sugar", "rbs", "ppbs", "random glucose", "plasma glucose", "grbs", "cbg", "hgt", "dextro"],
         "mg/dL", {"mmol/l": (18.016, 0.0)}),
     "creatinine": (["creatinine", "serum creatinine", "s. creatinine"], "mg/dL", {"umol/l": (1 / 88.4, 0.0)}),
     "potassium": (["potassium", "serum potassium", "k+", "s. potassium"], "mmol/L", {"meq/l": (1.0, 0.0)}),

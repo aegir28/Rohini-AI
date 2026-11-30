@@ -6,8 +6,8 @@ from .context import Ctx, fact_view, live_facts
 from .injection import wrap_document
 from .safety import lint_text, run_sentinel
 from .schemas import ChatAnswer, Urgent
-from .texts import CHAT_REFUSED, CHAT_UNKNOWN, fixed, fixed_texts
-from .verifier import code_check, known_medicines
+from .texts import CHAT_ONLY_PAPERS, CHAT_REFUSED, CHAT_UNKNOWN, fixed, fixed_texts
+from .verifier import code_check, judge, known_medicines
 
 
 def _approved_sources(ctx: Ctx) -> list[dict]:
@@ -39,8 +39,14 @@ async def chat(ctx: Ctx, message: str, step: str = "chat") -> ChatAnswer:
     urgent = rec.urgent(fixed_texts())
     if out.unknown or not answer or not ids:
         return ChatAnswer(answer=CHAT_UNKNOWN[lang], source_fact_ids=[], refused=False, urgent=urgent)
-    if lint_text(answer, known_medicines(rec)) or code_check(rec, answer, ids):
-        return ChatAnswer(answer=CHAT_REFUSED[lang], source_fact_ids=[], refused=True, urgent=urgent)
+    meds = known_medicines(rec)
+    if lint_text(answer, meds) or code_check(rec, answer, ids):
+        return ChatAnswer(answer=CHAT_ONLY_PAPERS[lang], source_fact_ids=[], refused=True, urgent=urgent)
+    # the same fresh-context Verifier path as result claims: code checks + lint + model verdict; anything short of
+    # 'supported' (including answers resting on an unconfirmed read) is replaced by the fixed text (review A-H1)
+    verdict, _reasons = await judge(ctx, step, answer, ids, meds)
+    if verdict != "supported":
+        return ChatAnswer(answer=CHAT_ONLY_PAPERS[lang], source_fact_ids=[], refused=True, urgent=urgent)
     await run_sentinel(ctx.llm, rec, {"answer": answer}, where="chat_output", step=step, facts=[])
     urgent = rec.urgent(fixed_texts())
     return ChatAnswer(answer=answer, source_fact_ids=ids, refused=False, urgent=urgent)

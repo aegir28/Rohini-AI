@@ -110,3 +110,10 @@ WHY_ASK = {
 def neutral_note(lang: str, name: str, value: str | None, unit: str | None) -> str:
     label = " ".join(x for x in (name, value or "", unit or "") if x).strip()
     return NEUTRAL_NOTE[lang].format(label=label)
+
+
+CHAT_ONLY_PAPERS = {
+    "en": "I can only answer from your papers; please ask your doctor.",
+    "hi": "मैं केवल आपके कागज़ात के आधार पर ही उत्तर दे सकता हूँ; कृपया अपने डॉक्टर से पूछें।",
+    "hinglish": "Main sirf aapke papers ke aadhaar par hi jawab de sakta hoon; kripya apne doctor se poochein.",
+}

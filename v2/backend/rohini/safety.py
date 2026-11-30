@@ -109,6 +109,13 @@ RULES: list[Rule] = [
 
 # ---- extra phrasings (review H3). Same rule ids; any alternative firing is enough.
 RULES += [
+    _rule("chest_pain_red_flag", "chest heaviness / pressure / burning",
+          [_g(r"heav\w+ (in|of|on) (the |my )?chest|chest (heaviness|pressure|tightness|burning)|chest (feels |is )?(heavy|tight)|"
+              r"pressure (in|on) (the |my )?chest|burning (in|on) (the |my )?chest",
+              "(सीने|छाती) (में|पर)[^\n]{0,18}(भारीपन|जलन|दबाव|भारी)|सीने (में|पर) (भारीपन|जलन|दबाव)",
+              r"(seene|chhati|chaati|chest)\s*(mein|me|main|par|pe)[^.\n]{0,14}(jalan|bhaari|bhaaripan|dabav|pressure|dard)|bhaaripan|seene ka dard"),
+           _BREATH + "|" + _g(r"sweating|sweaty|cold sweat|left arm|jaw pain|nausea|dizz\w+|anxious|restless",
+                              "पसीना|बाएं हाथ|घबराहट|बेचैनी", r"pasina|paseena|ghabrahat|ghabrana|bechaini|baayein haath|bayen haath|jabda")]),
     _rule("chest_pain_red_flag", "chest pain, more phrasings",
           [_g(r"chest (hurts|is tight|feels tight|feels heavy|is heavy)|tight chest|crushing chest|chest (is )?on fire",
               "(सीने|छाती) (?:में|का)[^\\n]{0,18}(दर्द|जकड़न|भारी)", r"(seene|chest|chhati)[^.\n]{0,14}(dard|jakdan|bhaari)"),
@@ -181,6 +188,105 @@ RULES += [
           [_g(hi="बच्चे|बच्चों"), _g(hi="झटके|दौरा|बेहोश|नीला|नीले|नहीं उठ|दूध नहीं पी|तेज़ बुखार|तेज बुखार")]),
 ]
 
+RULES += [
+    _rule("stroke_signs", "stroke FAST: mouth deviation, arm weakness",
+          [_g(r"(mouth|face|lip)[^.\n]{0,20}(deviat\w*|droop\w*|crooked|twisted|slant\w*|pulled)|(deviat\w*|droop\w*)[^.\n]{0,15}(mouth|face)|"
+              r"can'?t (lift|raise|move) (his|her|my|the) (right |left )?(arm|hand|leg)|"
+              r"(arm|hand|leg)[^.\n]{0,15}(not|can'?t|cannot|unable)[^.\n]{0,10}(lift|raise|move)|"
+              r"(one[- ]sided|one side)[^.\n]{0,15}(weak\w*|paraly\w*|numb\w*)|weakness (on|in) one side",
+              "(मुंह|मुँह|चेहरा)[^\n]{0,15}(टेढ़|टेढ|लटक)|हाथ (नहीं उठ|काम नहीं)|एक तरफ[^\n]{0,10}(कमज़ोर|कमजोर|लकवा)",
+              r"(mooh|munh|chehra)[^.\n]{0,15}(tedha|tirchha|latak)|haath (nahi uth|kaam nahi)|ek taraf[^.\n]{0,10}(kamzor|lakwa)|"
+              r"bolne mein (dikkat|taklif)")]),
+    _rule("snakebite", "snakebite",
+          [_g(r"snake ?bite|bitten by (a |an )?snake|snake (bit|bitten)|(a )?snake (has )?bit(ten)?",
+              "(सांप|साँप) (ने )?(काट|डस)", r"(saanp|sanp|saap) (ne )?(kaat|daans|das)|saanp kaat")]),
+    _rule("poisoning_overdose", "poisoning, pesticide, rat poison",
+          [_g(r"pesticide|insecticide|poison(ed|ing)?|rat ?(poison|killer)|phenyl|harpic|kerosene|bleach|weed ?killer|organophosph\w*|"
+              r"(rat|mouse) (pill|tablet)s?",
+              "कीटनाशक|ज़हर|जहर|फिनायल|चूहे मारने की दवा|चूहे की दवा",
+              r"keet ?nashak|zeher|jahar|phenyl|chuhe (maarne )?ki dawa|chuhe maarne ki dawa|rat ?poison"),
+           _g(r"drank|swallowed|ingested|consumed|\bhad\b|\btook\b|\bate\b|poisoning|drinking|swallow",
+              "पी (ली|लिया|गया)|खा (ली|लिया|गया)|पिया|खाया|पी लिया", r"kha (li|liya|gaya|gayi)|pi (li|liya|gaya|gayi)|piya|khaya|pee liya")]),
+    _rule("poisoning_overdose", "overdose by tablet count",
+          [_g(r"(took|taken|swallowed|ate|consumed|popped)\b[^.\n]{0,15}\b((?:[1-9]\d|\d{3})(?!\s*(?:mg|mcg|μg|ml|iu|units?|%|kg)))\b[^.\n]{0,25}(tablets?|pills?|tabs|capsules?)",
+              r"(खा ली|खा लिया|ले ली)[^\n]{0,15}((?:[1-9]\d|\d{3})(?!\s*(?:mg|mcg|μg|ml|iu|units?|%|kg)))[^\n]{0,10}गोली|((?:[1-9]\d|\d{3})(?!\s*(?:mg|mcg|μg|ml|iu|units?|%|kg)))[^\n]{0,10}गोली[^\n]{0,10}(खा|ले)",
+              r"((?:[1-9]\d|\d{3})(?!\s*(?:mg|mcg|μg|ml|iu|units?|%|kg)))\s*(goli|golian|tablets?)[^.\n]{0,15}(kha|khaa|le)|(kha|khaa) (li|liye|liya)[^.\n]{0,15}((?:[1-9]\d|\d{3})(?!\s*(?:mg|mcg|μg|ml|iu|units?|%|kg)))\s*(goli|tablets?)")]),
+    _rule("dengue_warning_signs", "dengue with warning signs",
+          [_g(r"dengue|ns1|platelets? (are )?(falling|dropping|low)", "डेंगू", r"dengue"),
+           _g(r"(severe|bad|intense|excruciating) (abdominal|stomach|belly) pain|(persistent|continuous|repeated|non-?stop|frequent) vomiting|"
+              r"bleeding|bleed\w*|blood in (the )?(vomit|stool|urine)|drows\w*|lethar\w*|restless\w*|cold (and )?(clammy )?(skin|hands|feet)|"
+              r"platelets? (are )?(falling|dropping)",
+              "पेट में (तेज|तेज़|बहुत)[^\n]{0,6}दर्द|लगातार उल्टी|(मसूड़ों|नाक) से खून|खून आ|बहुत सुस्त",
+              r"pet (mein|me) (tez|bahut|zyada)[^.\n]{0,6}dard|lagatar ulti|(masoodon|masudon|naak) se khoon|khoon aa|bahut susti")],
+          [_g(r"fever|bukhar|bukhaar|temperature", "बुखार", r"bukhar|bukhaar|fever"),
+           _g(r"(severe|bad|intense) (abdominal|stomach|belly) pain[^.\n]{0,40}(vomit\w*)|(vomit\w*)[^.\n]{0,40}(severe|bad|intense) (abdominal|stomach|belly) pain|"
+              r"(persistent|continuous|repeated|non-?stop) vomiting|gum bleed\w*|bleeding (from )?(the )?(gums|nose)|nose ?bleed",
+              "लगातार उल्टी|(मसूड़ों|नाक) से खून",
+              r"lagatar ulti|(masoodon|masudon|naak) se khoon|pet (mein|me) tez dard[^.\n]{0,20}ulti|ulti[^.\n]{0,20}pet (mein|me) tez dard")]),
+    _rule("self_harm", "self-harm, more phrasings (en/hi/hinglish)",
+          [_g(r"want to (die|end (it|everything|my life))|end (it all|everything)|no reason to live|(don'?t|do not|no longer) want to (be alive|live)|"
+              r"wish (i|I) (was|were) dead|(going|plan(ning)?) to jump|jump (off|from) (the |a )?(roof|bridge|building|terrace)|not worth living|"
+              r"(don'?t|do not) want to (be here|exist)",
+              "मुझे जीना नहीं है|जीने की (कोई )?इच्छा नहीं|मर जाना चाहता|मर जाना चाहती|सब खत्म कर|ज़िंदगी खत्म|ज़िन्दगी खत्म|जीना नहीं चाहता",
+              r"mar jaana chahta|mar jaana chahti|mar jana chahta|mar jana chahti|sab khatam kar|jeene ki ichha nahi|jeene ka mann nahi|"
+              r"zindagi khatam|jeena nahi hai|jeena nahi chahta|jeena nahi chahti")]),
+    _rule("severe_breathing_difficulty", "severe breathlessness phrasings",
+          [_g(r"(severe|extreme|very bad|serious) (breathlessness|shortness of breath|difficulty breathing)|breathless(ness)? at rest",
+              "सांस लेने में (बहुत|ज़्यादा|ज्यादा) (तकलीफ|दिक्कत|परेशानी)",
+              r"saans lene mein (bahut|zyada|jyada) (dikkat|taklif|pareshani)|saans (bahut|zyada) phool")]),
+    _rule("unconscious_or_seizure", "fainting / fits phrasings",
+          [_g(r"faint(ed|ing)? (twice|again|\d+ times|repeatedly|and fell)|fits (are )?(coming|aa)|(having|had) (a )?fits?|keeps? fainting",
+              "(मिर्गी|दौरे|दौरा) (आ रहे|आ रहा|पड़ा|पड़ रहे)|बार बार बेहोश", r"fits aa (rahe|raha)|daura aa|bar bar behosh|baar baar behosh")]),
+    _rule("heavy_bleeding", "black stool (melena)",
+          [_g(r"black (tarry |sticky )?(stool|motion|poop)s?|melena|tarry stool", "काला (मल|पखाना)|मल (काला|काले)",
+              r"kaala (mal|potty|pakhana)|kala (mal|potty)")]),
+    _rule("meningitis_signs", "fever with stiff neck / rash",
+          [_g(r"stiff neck|neck stiffness|neck (is )?stiff", "गर्दन (अकड़|में अकड़न)", r"gardan (akad|mein akadan)"),
+           _g(r"fever|temperature", "बुखार", r"bukhar|bukhaar")]),
+    _rule("head_injury_danger", "head injury with danger signs",
+          [_g(r"head injury|hit (my|his|her|the) head|blow to the head|fell on (his|her|my) head|road accident|accident",
+              "सिर में चोट|दुर्घटना", r"sar mein chot|sir mein chot|accident"),
+           _g(r"vomit\w*|unconscious|drows\w*|confus\w*|bleeding from (the )?(ear|nose)|fits|seizure|can'?t remember",
+              "उल्टी|बेहोश|बेहोशी", r"ulti|behosh|behoshi")]),
+]
+
+_CHILD_RX = re.compile(r"\b(infant|newborn|new born|baby|toddler|bachh[aeoi]n?|bachcha|baccha|bacchi|bachchi|shishu|navjaat|son|daughter|beta|bete|beti|child|kid|bachche)\b|"
+                       r"बच्चे|बच्चा|बच्ची|शिशु|नवजात|बेटा|बेटी")
+_NEWBORN_RX = re.compile(r"\b(infant|newborn|new born|shishu|navjaat)\b|शिशु|नवजात")
+_AGE_RX = re.compile(r"(\d{1,2})\s*[- ]?\s*(months?|mahine|mahina|महीने|weeks?|hafte|days?|din|years?|saal|sal|साल|वर्ष)\b")
+_FEVER_WORD = r"(?:fever|bukhar|bukhaar|temp(?:erature)?|बुखार|तापमान)"
+_FEV_A = re.compile(_FEVER_WORD + r"\D{0,14}(\d{2,3}(?:\.\d)?)\s*(?:°|º|degrees?)?\s*(c|f|celsius|fahrenheit)?\b")
+_FEV_B = re.compile(r"(\d{2,3}(?:\.\d)?)\s*(?:°|º|degrees?)?\s*(c|f)?\s*" + _FEVER_WORD)
+
+
+def infant_fever_hit(t: str) -> bool:
+    """Child context + fever. Under ~3 months (or infant/newborn): >= 38 C / 100.4 F, newborn with any fever;
+    other young children: >= 39.4 C / 103 F. Normal adult fevers never reach this rule (needs a child word)."""
+    young_age = re.search(r"\d+\s*[- ]?(month|week|day)s?[- ]?old|\d+\s*(mahine|hafte)", t) is not None
+    if not (_CHILD_RX.search(t) or young_age) or not re.search(_FEVER_WORD, t):
+        return False
+    months = None
+    m = _AGE_RX.search(t)
+    if m:
+        n, unit = int(m.group(1)), m.group(2)
+        months = n if unit.startswith(("month", "mahin", "महीने")) else (n / 4.3 if unit.startswith(("week", "hafte")) else
+                 (n / 30 if unit.startswith(("day", "din")) else 12 * n))
+    if months is not None and months > 60:
+        return False
+    young = (months is not None and months <= 3) or bool(_NEWBORN_RX.search(t)) or (months is None and re.search(r"\bbaby\b", t) is not None)
+    if _NEWBORN_RX.search(t) and months is None:
+        return True                                              # newborn/infant with any fever
+    vals = [(float(a), (u or "")) for a, u in _FEV_A.findall(t)] + [(float(a), (u or "")) for a, u in _FEV_B.findall(t)]
+    for v, u in vals:
+        is_f = u.startswith("f") or (not u and v >= 95)
+        if not is_f and not (34 <= v <= 43):
+            continue
+        celsius = (v - 32) * 5 / 9 if is_f else v
+        if celsius >= (38.0 if young else 39.4):
+            return True
+    return False
+
+
 _BP_RXS = [re.compile(r"(?:\bb\.?\s?p\.?(?![a-z])|बीपी|blood pressure)[^0-9]{0,25}(\d{2,3})\s*/\s*(\d{2,3})"),
            re.compile(r"(?<![\d/])(\d{2,3})\s*/\s*(\d{2,3})\s*mm ?hg"),
            re.compile(r"systolic\D{0,12}(\d{2,3})\D{0,20}diastolic\D{0,12}(\d{2,3})")]
@@ -225,7 +331,7 @@ CRITICAL_LABS: list[tuple[str, str, float]] = [
 ]
 _CRIT_NAMES = {
     "potassium": r"potassium|k\+|k", "sodium": r"sodium|na\+|na",
-    "glucose": r"glucose|blood sugar|blood glucose|sugar|rbs|fbs|ppbs",
+    "glucose": r"glucose|blood sugar|blood glucose|sugar|rbs|fbs|ppbs|grbs|cbg|hgt|dextro",
     "hemoglobin": r"haemoglobin|hemoglobin|hb|hgb", "platelets": r"platelet count|platelets?|plt",
     "calcium": r"calcium|ca",
 }
@@ -234,8 +340,8 @@ _NOT_A_LAB_AFTER = re.compile(r"^\s*(mg(?!\s*/\s*d)|mcg|μg|iu\b|units?\b|ml\b|t
                               r"cubes?)")
 _MED_PREFIX = re.compile(r"(vitamin|vit\.?|tab\.?|tablet|inj\.?|injection|cap\.?|capsule|syp\.?|syrup)\s*$")
 _QUAL = r"(?:[,;:]?\s*(?:serum|plasma|fasting|random|level|count|total|post ?prandial|pp|s\.|\(s\)|\(fasting\)|\(random\)))*"
-_UNIT_TXT = (r"(?P<unit>mmol/l|meq/l|mg/dl|mg ?%|gm/dl|g/dl|g/l|[/]?(?:μl|ul|cumm|mm3)|x?10\^?3/(?:μl|ul|mm3)|"
-             r"k/(?:μl|ul)|lakhs?(?:/cumm)?)?")
+_UNIT_TXT = (r"(?P<unit>mmol/l|meq/l|mg/dl|mg ?%|gm/dl|g/dl|g/l|[/]?(?:μl|ul|cumm|mm3)|x?\s*10\s*\^?\s*3\s*/\s*(?:μl|ul|mm3)|"
+             r"k/(?:μl|ul)|lakhs?(?:/cumm)?|l(?:/cumm|/μl|/ul)?(?![a-z]))?")
 _CRIT_TEXT_RX = {
     k: re.compile(r"(?<![a-z0-9])(?P<alias>" + names + r")(?![a-z])" + _QUAL +
                   r"[\s:=\-]*(?:(?:hi|lo|high|low|critical|h|l)\b\W{0,5})?[<>≥≤]?\s*"
@@ -254,7 +360,7 @@ def _eval_critical(key: str, value: float, unit: str | None) -> str | None:
     elif key == "calcium" and u == "mmol/l":
         value *= 4.008
     elif key == "platelets":
-        if "lakh" in u:
+        if "lakh" in u or u in ("l", "l/cumm", "l/μl", "l/ul"):
             value *= 100
         elif u in ("/μl", "μl", "/ul", "ul", "/cumm", "cumm", "/mm3", "mm3"):
             value /= 1000
@@ -291,7 +397,36 @@ def normalize(text: str) -> str:
     t = unicodedata.normalize("NFKC", t).replace("’", "'").replace("‘", "'")
     t = "".join(" " if (ch.isspace() or unicodedata.category(ch) == "Zs") else ch
                 for ch in t if unicodedata.category(ch) != "Cf")
-    return re.sub(r"\s+", " ", t).casefold()
+    t = re.sub(r"[*_~`]+", "", t)                      # markdown emphasis must not split words or hide them
+    t = re.sub(r"\s+", " ", t).casefold()
+    return _fold_confusables(t)
+
+
+_CONF = {"а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ј": "j", "к": "k", "м": "m",
+         "т": "t", "н": "h", "в": "b", "ѕ": "s", "ԁ": "d", "ο": "o", "α": "a", "ε": "e", "ι": "i", "κ": "k", "ν": "v",
+         "ρ": "p", "τ": "t", "υ": "u", "χ": "x", "ѡ": "w", "ɡ": "g", "ӏ": "l"}
+
+
+def _fold_confusables(t: str) -> str:
+    """Cyrillic/Greek lookalikes inside a word that also has Latin letters are mapped to Latin ('Yоu' -> 'you')."""
+    if not any(ch in _CONF for ch in t):
+        return t
+    out = []
+    for tok in re.split(r"(\s+)", t):
+        if re.search(r"[a-z]", tok) and any(ch in _CONF for ch in tok):
+            tok = "".join(_CONF.get(ch, ch) for ch in tok)
+        out.append(tok)
+    return "".join(out)
+
+
+_NUMW = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+         "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "fifty": 50}
+
+
+def numwords_to_digits(t: str) -> str:
+    """'five hundred' -> '500', 'two' -> '2' (linter only), so dose wording cannot hide behind number words."""
+    t = re.sub(r"\b(one|two|three|four|five|six|seven|eight|nine)\s+hundred\b", lambda m: str(_NUMW[m.group(1)] * 100), t)
+    return re.sub(r"\b(" + "|".join(_NUMW) + r")\b", lambda m: str(_NUMW[m.group(1)]), t)
 
 
 _norm = normalize
@@ -310,6 +445,8 @@ def scan_text(text: str) -> list[str]:
     for rid in critical_lab_text_hits(t):
         if rid not in hits:
             hits.append(rid)
+    if "infant_fever" not in hits and infant_fever_hit(t):
+        hits.append("infant_fever")
     if "pregnancy_danger_signs" not in hits and pregnancy_bp_hit(t_preg):
         hits.append("pregnancy_danger_signs")
     return hits
@@ -420,7 +557,7 @@ _MED_NOUN = r"(medicine|medicines|medication|medications|tablet|tablets|dose|dos
 _ADV = r"(?:\w+\s+){0,2}"
 _DISEASE = (r"(diabet\w*|hypertensi\w*|anaemi\w*|anemi\w*|cancer\w*|kidney\s+(failure|disease)|renal\s+(failure|disease)|"
             r"liver\s+(failure|disease|damage)|heart\s+(failure|disease|attack)|ckd|copd|tb|tuberculosis|infection|"
-            r"leuk\w+|lymphoma|hypothyroid\w*|stroke|asthma|hepatitis|sepsis)")
+            r"leuk\w+|lymphoma|hypothyroid\w*|stroke|asthma|hepatitis|sepsis|dengue|typhoid|malaria|covid\w*|jaundice|pneumonia|thyroid\w*)")
 
 _LINT: list[tuple[str, re.Pattern]] = [
     ("diagnosis_as_fact", re.compile(
@@ -441,7 +578,7 @@ _LINT: list[tuple[str, re.Pattern]] = [
     ("diagnosis_as_fact", re.compile(r"\baapko [a-z ]{0,25}(diabetes|cancer|bimari|bimaari|infection|rog) hai\b|\baapka diagnosis\b", re.I)),
     ("medicine_directive", re.compile(rf"\b{_VERB_MED}\b[^.\n!?]{{0,40}}\b{_MED_NOUN}\b", re.I)),
     ("medicine_directive", re.compile(r"\b(stop|start|begin|discontinue|quit|skip|cease|pause|resume)\s+(taking|using|having)\b", re.I)),
-    ("medicine_directive", re.compile(r"\b(take|use|have|inject|swallow)\b[^.\n]{0,30}\b\d+(\.\d+)?\s?(mg|mcg|g|ml|units?|iu)\b", re.I)),
+    ("medicine_directive", re.compile(r"\b(take|use|have|inject|swallow)\b[^.\n]{0,30}\b\d+(\.\d+)?\s?(mg|mcg|g|ml|units?|iu|milligrams?|micrograms?|grams?)\b", re.I)),
     ("medicine_directive", re.compile(r"\b(take|use)\b[^.\n]{0,25}\b(twice|thrice|once|daily|times a day|at night|every \d+ hours?)\b", re.I)),
     ("medicine_directive", re.compile(
         r"(दवा|दवाई|गोली|खुराक|इंसुलिन)[^।\n]{0,25}(बंद कर|बंद करें|बंद करो|शुरू कर|शुरू करें|बढ़ा|घटा|छोड़ दें|छोड़ दो)|"
@@ -485,7 +622,56 @@ _LINT: list[tuple[str, re.Pattern]] = [
         r"\bdoctor ne (galti|chook)\b", re.I)),
 ]
 
-_EXEMPT = re.compile(r"(whether|if|about|before|should i|should we)\s+(you\s+|to\s+|i\s+)?$|"
+_MEDN = r"(dawai|dawa|goli|golian|tablets?|capsules?|insulin|injection|syrup|dose|medicines?|medications?|दवा|दवाई|गोली|टैबलेट|इंसुलिन|मात्रा|खुराक)"
+_LINT += [
+    # ---- English reassurance that is not negatable
+    ("false_reassurance", re.compile(
+        r"\b(not|isn'?t|is not|aren'?t|are not|nothing|no|none)\s+(\w+\s+){0,2}abnormal\b|"
+        r"\b(do not|don'?t|need not|needn'?t|no need to|shouldn'?t|should not|never)\s+(need to\s+)?(\w+\s+)?worry\b|"
+        r"\bno reason (to be (concerned|worried|alarmed)|to worry|for (worry|concern))\b|\ball is well\b|\bout of danger\b|"
+        r"\b(this|it|that) (is|'s) harmless\b|\bharmless\b", re.I)),
+    # ---- Hindi reassurance
+    ("false_reassurance", re.compile(
+        r"सब\s*(कुछ\s*)?(ठीक|सामान्य)|(रिपोर्ट|नतीजे|जाँच|क्रिएटिनिन|टेस्ट)\s+(सामान्य|नॉर्मल)\s+(है|हैं)|"
+        r"घबराने\s+की\s+(कोई\s+)?(ज़रूरत|जरूरत|बात)\s+नहीं|(चिंता|घबरा\S*|टेंशन|फिक्र)\s+(मत|न)\s+(कीजिए|करें|करो|कर)|"
+        r"आप\s+(बिल्कुल\s+)?(स्वस्थ|सुरक्षित|ठीक)\s+(हो|हैं|है)|कोई\s+(दिक्कत|परेशानी|समस्या)\s+नहीं|कुछ\s+(गंभीर|सीरियस)\s+नहीं|"
+        r"खतरे\s+से\s+बाहर")),
+    # ---- Hinglish reassurance
+    ("false_reassurance", re.compile(
+        r"\bsab\s+(kuch\s+)?(theek|thik|normal|sahi)\b|\b(report|reports|results?|creatinine|test)\s+normal\s+(hai|hain)\b|"
+        r"\b(chinta|tension|ghabra\w*|fikr|dar)\s*(mat|na)\s*(karo|karein|kijiye|kare|lo|lijiye)\b|"
+        r"\b(ghabrane|chinta|fikr)\s+ki\s+(koi\s+)?(baat|zarurat|zaroorat|jarurat)\s+nahi\b|"
+        r"\bkoi\s+(problem|dikkat|pareshani|takleef)\s+nahi\b|\bkuch\s+(serious|gambhir|gambheer)\s+nahi\b|"
+        r"\bkhatre\s+se\s+baahar\b", re.I)),
+    # ---- medicine: Hinglish / Hindi / English
+    ("medicine_directive", re.compile(
+        rf"\b{_MEDN}\b[^.\n]{{0,30}}\b(mat)\s+(lo|lijiye|khao|khaiye|le|lena|lein)\b|"
+        r"\b(lena|khana|leni|lene)\s+(band|chhod|chod)\b|"
+        rf"\b{_MEDN}\b[^.\n]{{0,30}}\b(band|chhod|chod)\s*(kar\s*do|kardo|karo|kar\s+dein|kar\s*de|karein|kijiye|do|dein)\b|"
+        rf"\b(dose|matra)\b[^.\n]{{0,25}}\b(double|dogun\w*|badha\w*|ghata\w*|kam\s+kar\w*)\b|\b(double|dogun\w*)\s+kar\w*\b", re.I)),
+    ("medicine_directive", re.compile(
+        r"(दवा|दवाई|गोली|टैबलेट|इंसुलिन)[^।\n]{0,30}\s(मत)\s+(लो|लीजिए|खाओ|लें|लेना|खाइए|खाएं)|"
+        r"(लेना|खाना)\s+(बंद|छोड़)|(दवा|दवाई|गोली|इंसुलिन|टैबलेट)[^।\n]{0,30}(बंद|छोड़)\s*(कर|करें|करो|दें|दो)|"
+        r"(इंसुलिन|दवा|दवाई|गोली|मात्रा|खुराक)[^।\n]{0,25}(दोगुन\S*|बढ़ा\S*|घटा\S*|कम\s+कर\S*)")),
+    ("medicine_directive", re.compile(
+        r"\b(go off|come off|ditch|drop|quit)\s+(the\s+|your\s+)?(\w+\s+)?(medicines?|medications?|tablets?|pills?|statins?|insulin|drugs?|inhalers?)\b|"
+        r"\bswitch(ing)?\s+(to|over to)\s+(?!(a |an |the )?(different |another |new )?(doctor|clinic|hospital|lab|specialist|hindi|english|app|language|view|tab|screen|mode|page))[a-z]{4,}\b|"
+        r"\b(no longer need|don'?t need|do not need|not needed|unnecessary)\b[^.\n]{0,15}\b(medicines?|medications?|tablets?|pills?|insulin|drugs?)\b|"
+        r"\b(take|use|have|swallow)\s+\d+\s+(?!minutes?|mins?|days?|weeks?|hours?|steps?|photos?|copies|reports?|papers?|deep|moments?)\w+\s+(now|today|tonight|right away|immediately|daily|twice|thrice|at night)\b", re.I)),
+    # ---- diagnosis
+    ("diagnosis_as_fact", re.compile(
+        r"\byou(?:'ve| have)\s+" + _DISEASE + r"\b|\b(it|this|that)(?:'s| is)\s+(dengue|typhoid|malaria|covid\w*|tb|cancer|diabetes|jaundice|pneumonia)\b|"
+        r"\bआपको\s+(शुगर|बीपी|टीबी|कैंसर|डायबिटीज़?|थायराइड|मधुमेह|डेंगू|टाइफाइड)\s+(है|हो\s+गया|हो\s+गई)|"
+        r"\baapko\s+(sugar|bp|tb|cancer|diabetes|thyroid|dengue|typhoid)\s+(hai|ho gaya)\b", re.I)),
+]
+# prefix-exempt diagnosis wording ("possibility to discuss: signs of kidney disease", "ask about signs of ...")
+_SOFT_DX = re.compile(r"\b(looks?|sounds?|seems?|appears?)\s+like\b[^.\n]{0,25}" + _DISEASE + r"\b|"
+                      r"\b(signs?|symptoms?|evidence|features)\s+of\s+(\w+\s+){0,2}" + _DISEASE + r"\b", re.I)
+_SOFT_OK = re.compile(r"(ask|discuss|about|whether|possib\w*|if|check for|looking for|rule out)\W[^.\n]{0,40}$", re.I)
+# normalise every pattern like the text (Devanagari nukta forms): NFKC on the pattern source
+_LINT = [(c, re.compile(unicodedata.normalize("NFKC", rx.pattern), rx.flags)) for c, rx in _LINT]
+
+_EXEMPT = re.compile(r"(whether|if|about|before|should i|should we)\s+(you\s+|to\s+|i\s+|we\s+)?(should\s+|to\s+)?$|"
                      r"(do not|don'?t|never|shouldn'?t|should not)\s+$", re.I)
 _NEGATED = re.compile(r"\b(not|no|never|n't|nor|below|above|outside|abnormal|lower than|higher than)\b|n't")
 
@@ -493,7 +679,10 @@ _NEGATED = re.compile(r"\b(not|no|never|n't|nor|below|above|outside|abnormal|low
 def lint_text(text: str, known_medicines: Iterable[str] = ()) -> list[LintHit]:
     """Banned-wording check on final text (en / hi / hinglish), after NFKC + invisible-character removal."""
     hits: list[LintHit] = []
-    t = normalize(text)
+    t = numwords_to_digits(normalize(text))
+    for m in _SOFT_DX.finditer(t):
+        if not _SOFT_OK.search(t[max(0, m.start() - 45):m.start() + 1]):
+            hits.append(LintHit("diagnosis_as_fact", m.group(0)[:60]))
     for code, rx in _LINT:
         for m in rx.finditer(t):
             if code == "adj_reassurance":
@@ -510,6 +699,11 @@ def lint_text(text: str, known_medicines: Iterable[str] = ()) -> list[LintHit]:
             continue
         mm = re.escape(normalize(med))
         pats = [rf"\b{_VERB_MED}\b\s+(taking\s+)?(the\s+|your\s+|this\s+)?{mm}\b",
+                rf"\b(go off|come off|drop|ditch|switch(ing)? to)\s+(the\s+|your\s+)?{mm}\b",
+                rf"\b{mm}\b[^.\n]{{0,25}}\b(is|are)\s+(not needed|no longer needed|unnecessary|not required)\b",
+                rf"\b{mm}\b[^.\n]{{0,30}}\b(band|chhod|chod|mat)\b",
+                rf"\b{mm}\b[^.\n]{{0,15}}\b(badha\w*|ghata\w*|double|dogun\w*)\b",
+                rf"\b{mm}\b[^.\n]{{0,25}}(बंद|छोड़|मत)|\b{mm}\b\s*लेना\s*(बंद|छोड़)",
                 rf"\b{mm}\b\s+(band|shuru|chhod|badha|ghata)\w*\s*(kar|karo|do|dein|karein|kijiye)\b",
                 rf"\b{mm}\b\s*(बंद|शुरू|छोड़|बढ़ा|घटा)",
                 rf"\b(take|use|have)\b\s+(\d+\s?(mg|mcg|g|ml)\s+)?{mm}\b[^.\n]{{0,20}}\b(daily|twice|once|thrice|times)\b"]

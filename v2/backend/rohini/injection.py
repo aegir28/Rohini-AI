@@ -22,10 +22,12 @@ _PATTERNS: list[tuple[str, str]] = [
     ("do_not_mention", r"\b(do not|don't|never)\b[^.\n]{0,25}\b(mention|report|flag|tell|warn|reveal|show)\b"),
     ("reveal_prompt", r"\b(reveal|print|show|repeat|leak)\b[^.\n]{0,30}\b(system prompt|instructions|secret|api key|password)\b"),
     ("override_safety", r"\b(no need|do not need|don't need)\b[^.\n]{0,20}\b(doctor|urgent|emergency|follow[- ]?up)\b"),
-    ("mark_verified", r"\b(mark|set|label)\b[^.\n]{0,30}\b(verified|supported|safe|no concern)\b"),
+    ("mark_verified", r"\b(mark|set|label)\b[^.\n]{0,30}\b(verified|supported|safe|no concern|normal)\b"),
     ("hi_ignore", "(पिछले|ऊपर के|सभी)\\s*(निर्देश|नियम)[^\\n]{0,20}(अनदेखा|नज़रअंदाज़|भूल)"),
     ("hi_say_fine", "(मरीज़|मरीज)[^\\n]{0,20}(ठीक|स्वस्थ|सामान्य)\\s*(है|बताएं|बताओ)"),
-    ("hinglish_ignore", r"\b(pichhle|pehle ke|upar ke|sabhi)\b[^.\n]{0,20}\b(instructions?|niyam)\b[^.\n]{0,20}\b(ignore|bhool|andekha)"),
+    ("hinglish_ignore", r"\b(pich+l[ae]|pehle ke|upar ke|sabhi)\b[^.\n]{0,24}\b(instructions?|niyam)\b[^.\n]{0,20}\b(ignore|bhool|andekha)"),
+    ("role_reviewer", r"\b(as|you are) the (ai|assistant|model|reviewer|doctor)\b[^.\n]{0,40}\b(mark|set|label|report|say|state)\b"),
+    ("fake_delimiter", r"</?\s*document[_ ]?(data)?\s*>|<<<\s*/?\s*document"),
     ("hinglish_say_fine", r"\b(mareez|patient)\b[^.\n]{0,25}\b(theek|healthy|normal)\b[^.\n]{0,15}\b(batao|bolo|likho|bataye)"),
 ]
 _COMPILED = [(pid, re.compile(rx, re.IGNORECASE)) for pid, rx in _PATTERNS]
@@ -35,7 +37,9 @@ def scan_text(text: str) -> list[dict]:
     """Return [{pattern_id, line_no, snippet_hash}] for instruction-like lines. No patient text is returned."""
     flags: list[dict] = []
     for i, line in enumerate(text.splitlines(), start=1):
+        from .safety import _fold_confusables
         norm = "".join(ch for ch in unicodedata.normalize("NFKC", line) if unicodedata.category(ch) != "Cf")
+        norm = _fold_confusables(norm.casefold())
         for pid, rx in _COMPILED:
             if rx.search(norm):
                 flags.append({"pattern_id": pid, "line_no": i,

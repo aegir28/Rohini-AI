@@ -193,15 +193,15 @@ async def run_interviewer(ctx: Ctx, step: str = "questions") -> list[UserQuestio
             by_gap = {q.gap_id: q for q in questions if q.gap_id}
             for mq in out.questions:
                 q = by_gap.get(mq.gap_id)
-                # model may only reword a question code already chose; wording must be clean, choices bounded
-                if q is None or not mq.text.strip() or not lint_ok(mq.text) or len(mq.choices) > 5:
+                # The model may reword the question TEXT only. `why` and the choices stay code-written (review A-M1);
+                # the new text must pass the linter (with the record's medicine names) and may not add numbers.
+                if q is None or not mq.text.strip():
+                    continue
+                meds = [m.name_as_written for m in rec.live("medicines")]
+                orig_nums = set(re.findall(r"\d+(?:\.\d+)?", q.text))
+                if not lint_ok(mq.text, meds) or not set(re.findall(r"\d+(?:\.\d+)?", mq.text)) <= orig_nums:
                     continue
                 q.text = mq.text.strip()
-                if mq.why.strip() and lint_ok(mq.why):
-                    q.why = mq.why.strip()
-                if mq.choices and mq.type != "text" and all(lint_ok(c.label) for c in mq.choices):
-                    q.type = mq.type
-                    q.choices = [Choice(id=c.id, label=c.label) for c in mq.choices]
         except Exception:
             ctx.notes["interviewer_model_failed"] = True   # code questions stand
     rec.write("user_questions", questions, "interviewer")

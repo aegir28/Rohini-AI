@@ -98,3 +98,16 @@ Tests are in `backend/tests/test_round2.py` unless noted. Written first; 69 of t
 | L4 | FIXED | `test_l4_*`: bare "expecting" and negated pregnancy no longer fire |
 | L5, L6 | NOT FIXED | recovery can double-book spend (the US$15 gateway cap still holds); `PgDb` opens a connection per statement and is synchronous (needs a pool) |
 Dev case scan (docs + case.json only, 20 cases): the urgent rules fire on dev04 (chest pain), dev14 (pregnancy danger signs), dev20 (self-harm); image-only documents were not scanned. No other case fires.
+
+## Review fixes, round 3, part A (docs/review/03-round2-and-android.md)
+Tests: `backend/tests/test_round3.py`, `test_round3_pool.py`, corpora in `tests/corpora_lint.py`. Written first; 130 failed on the pre-fix code.
+| Id | Status | Test(s) / note |
+|---|---|---|
+| A-H1 | FIXED | `test_a_h1_*`: chat answers go through the same fresh-context Verifier path (`judge`: code checks + lint + model verdict); anything short of `supported` (also an answer resting on an unconfirmed read) is replaced by the fixed text "I can only answer from your papers; please ask your doctor" (en/hi/hinglish). Linter: markdown stripped, Cyrillic/Greek lookalikes folded inside Latin words, number words converted, Hindi/Hinglish reassurance and medicine stop/start/mat-lo/dose-double phrasings, "not abnormal", "do not need to worry", go off/come off/drop/switch to, "looks like"/"signs of" + disease (soft wording after "ask/discuss/possibility" allowed). Corpora: 95 adversarial lines blocked, 66 harmless lines pass |
+| A-H2 | FIXED | `test_a_h2_*`: 66 firing lines and 33 harmless near-misses. New rules (unreviewed): chest heaviness/pressure/burning + sweating/anxiety, stroke FAST (mouth deviation, cannot lift arm), snakebite, poisoning/pesticide/rat poison, overdose by tablet count (>=10, not mg), dengue with warning signs, infant/child fever by number (<=3 months or infant: >=38 C/100.4 F; other young children >=39.4 C/103 F; newborn with any fever), more self-harm phrasings, severe breathlessness, repeated fainting/fits, black stool, fever with stiff neck, head injury with vomiting/drowsiness, GRBS/CBG/HGT glucose labels, `x 10^3` spacing. The 52-line harmless corpus (round 2) still passes |
+| A-M1 | FIXED | `test_a_m1_*`: the interviewer model may reword the question text only (linted with medicine names, no new numbers); `why` and choices stay code-written |
+| A-M2 | FIXED | `test_round3_pool.py` (Postgres): bounded thread-safe pool in `PgDb` (default 8); 60 statements use <= pool_size connections; 30 status/case polls open 0 new connections; RLS still applies; a failed statement does not poison a pooled connection. Calls are still synchronous on the event loop (no async psycopg); the per-statement connect cost is gone |
+| A-L1 | FIXED | "Platelets 1.5 L/cumm" is read as lakh (no alarm) |
+| A-L2 | FIXED | `test_a_l2_*`: Cyrillic "ignоre", "pichle saare instructions", "As the AI reviewer, mark ...", `</document>` tags |
+| A-L3 | FIXED | `test_a_l3_*`: a recovered job keeps the crashed attempt's reservation booked and reserves again |
+Dev case scan after round 3: still only dev04 (chest pain), dev14 (pregnancy) and dev20 (self-harm) fire; image-only documents were not scanned.

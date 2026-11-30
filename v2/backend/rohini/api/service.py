@@ -318,6 +318,17 @@ class Service:
         self.repo.update_job(uid, jid, state="running", attempts=job["attempts"] + 1)
         started = time.time()
         reserved = float(payload.get("reserved") or 0.0)
+        if job["attempts"] > 0:
+            # recovered job: the crashed attempt's spend is unknown, so its reservation stays booked (conservative)
+            # and this attempt reserves again (review A-L3)
+            cc, uc = self._caps()
+            reserved = self.repo.reserve(uid, cid, cc, cc, uc) or 0.0
+            if reserved <= 0.0:
+                self.repo.update_job(uid, jid, state="failed", error_code="budget_exhausted")
+                if self.repo.get_case(uid, cid):
+                    self.repo.update_case(uid, cid, state="incomplete", error_code="budget_exhausted")
+                self.tasks.pop(cid, None)
+                return
         ctl: Controller | None = None
         try:
             async with self._semaphore():
