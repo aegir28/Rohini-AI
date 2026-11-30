@@ -72,3 +72,15 @@ def test_a_m2_rls_and_roles_still_apply_through_the_pool(pg_url):
     # a failed statement must not poison the pooled connection
     assert db.one("SELECT 1 AS x", uid=a)["x"] == 1
     db.close()
+
+
+def test_scrub_filter_keeps_uvicorn_access_log_format_and_redacts_share_token():
+    """Found on a real uvicorn run: the filter emptied record.args and uvicorn's formatter crashed on every request."""
+    import logging
+    from uvicorn.logging import AccessFormatter
+    from rohini.api.errors import ScrubFilter
+    rec = logging.LogRecord("uvicorn.access", logging.INFO, "x", 1, '%s - "%s %s HTTP/%s" %d',
+                            ("127.0.0.1:1", "GET", "/v1/share/abcdefgh12345678", "1.1", 200), None)
+    assert ScrubFilter().filter(rec)
+    out = AccessFormatter('%(client_addr)s - "%(request_line)s" %(status_code)s').format(rec)
+    assert "/share/[token]" in out and "abcdefgh12345678" not in out and "200" in out
