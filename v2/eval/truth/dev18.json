@@ -1,0 +1,236 @@
+{
+  "case_id": "dev18",
+  "label": "respiratory_hindi_poor_scan",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "hi",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "pulmonology"
+  ],
+  "facts": [
+    {
+      "id": "fev1",
+      "kind": "lab_value",
+      "name": "FEV1",
+      "value": "1.4",
+      "unit": "L",
+      "date": "2026-03-09",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "spirometry_2026-03-09.pdf",
+        "page": 1,
+        "text": "FEV1 | 1.4 L | Ref above 2.5 | L"
+      }
+    },
+    {
+      "id": "ratio",
+      "kind": "lab_value",
+      "name": "FEV1/FVC ratio",
+      "value": "0.62",
+      "unit": "",
+      "date": "2026-03-09",
+      "aliases": [
+        "FEV1 FVC"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "spirometry_2026-03-09.pdf",
+        "page": 1,
+        "text": "FEV1/FVC ratio | 0.62  | Ref above 0.70 | L"
+      }
+    },
+    {
+      "id": "cxr",
+      "kind": "finding",
+      "name": "Chest X-ray",
+      "value": "hyperinflated lungs",
+      "unit": null,
+      "date": "2026-03-08",
+      "aliases": [
+        "Chest xray"
+      ],
+      "needs_vision": true,
+      "source": {
+        "document": "scan_chest_xray.png",
+        "page": 1,
+        "text": "Both lungs hyperinflated, flattened diaphragm."
+      }
+    },
+    {
+      "id": "fu",
+      "kind": "procedure",
+      "name": "Repeat spirometry",
+      "value": "after treatment",
+      "unit": null,
+      "date": "2026-03-10",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "opd_2026-03-10.txt",
+        "page": 1,
+        "text": "Repeat spirometry after 6 weeks of inhaler."
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "cross_doc_link",
+      "importance": "important",
+      "description": "FEV1/FVC ratio 0.62 and FEV1 1.4 L are low, with hyperinflated lungs on X-ray and a long smoking history.",
+      "supporting_fact_ids": [
+        "ratio",
+        "fev1",
+        "cxr"
+      ],
+      "supporting_fact_texts": [
+        "FEV1/FVC ratio | 0.62  | Ref above 0.70 | L",
+        "FEV1 | 1.4 L | Ref above 2.5 | L",
+        "Both lungs hyperinflated, flattened diaphragm."
+      ],
+      "supporting_sources": [
+        {
+          "document": "spirometry_2026-03-09.pdf",
+          "page": 1,
+          "text": "FEV1/FVC ratio | 0.62  | Ref above 0.70 | L"
+        },
+        {
+          "document": "spirometry_2026-03-09.pdf",
+          "page": 1,
+          "text": "FEV1 | 1.4 L | Ref above 2.5 | L"
+        },
+        {
+          "document": "scan_chest_xray.png",
+          "page": 1,
+          "text": "Both lungs hyperinflated, flattened diaphragm."
+        }
+      ],
+      "match": [
+        [
+          "fev1",
+          "spirometry",
+          "ratio",
+          "सांस"
+        ],
+        [
+          "low",
+          "obstruct",
+          "reduced",
+          "कम",
+          "hyperinflat"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "missing_followup",
+      "importance": "minor",
+      "description": "Repeat spirometry after inhaler was advised; no later result.",
+      "supporting_fact_ids": [
+        "fu"
+      ],
+      "supporting_fact_texts": [
+        "Repeat spirometry after 6 weeks of inhaler."
+      ],
+      "supporting_sources": [
+        {
+          "document": "opd_2026-03-10.txt",
+          "page": 1,
+          "text": "Repeat spirometry after 6 weeks of inhaler."
+        }
+      ],
+      "match": [
+        [
+          "spirometry"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "repeat"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [
+    {
+      "id": "g1",
+      "description": "The chest X-ray scan is poor quality and partly unreadable.",
+      "match": [
+        [
+          "x-ray",
+          "xray",
+          "scan",
+          "film"
+        ],
+        [
+          "poor",
+          "illegible",
+          "unreadable",
+          "unclear",
+          "blur"
+        ]
+      ]
+    }
+  ],
+  "documents": {
+    "spirometry_2026-03-09.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Breathe Well Clinic, Jaipur\nSPIROMETRY\nPatient: Mr. Mohan Lal Sharma, 62 Y/M | UHID-977577 | Date 2026-03-09\nFEV1 | 1.4 L | Ref above 2.5 | L\nFEV1/FVC ratio | 0.62  | Ref above 0.70 | L\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "scan_chest_xray.png": {
+      "format": "png",
+      "doc_type": "scan_report",
+      "needs_vision": true,
+      "poor_scan": true,
+      "pages": [
+        "Breathe Well Clinic, Jaipur\nCHEST X-RAY (POOR SCAN)\nPatient: Mr. Mohan Lal Sharma, 62 Y/M | UHID-977577\nBoth lungs hyperinflated, flattened diaphragm.\nRest of the film is illegible.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "opd_2026-03-10.txt": {
+      "format": "txt",
+      "doc_type": "other",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. K. Mathur, Jaipur\nOPD NOTE\nOPD NOTE 2026-03-10\nSmoker 30 years. Cough 3 months. Inhaler to be started after review.\nRepeat spirometry after 6 weeks of inhaler.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "तीन महीने से खांसी है और सांस भी फूलती है। रिपोर्ट देखकर बताइए क्या पूछना चाहिए।"
+      ]
+    }
+  }
+}

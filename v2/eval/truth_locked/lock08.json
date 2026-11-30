@@ -1,0 +1,227 @@
+{
+  "case_id": "lock08",
+  "label": "incomplete_history",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 77100423,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "orthopaedics"
+  ],
+  "facts": [
+    {
+      "id": "dx",
+      "kind": "diagnosis",
+      "name": "Diagnosis as written",
+      "value": "fracture neck of femur",
+      "unit": null,
+      "date": "2026-02-02",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_2026-02-02.pdf",
+        "page": 1,
+        "text": "Diagnosis as written: fracture neck of femur, operated."
+      }
+    },
+    {
+      "id": "anti",
+      "kind": "medicine",
+      "name": "Blood thinner",
+      "value": "see chart",
+      "unit": null,
+      "date": "2026-02-02",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_2026-02-02.pdf",
+        "page": 1,
+        "text": "Blood thinner injection to continue; dose and duration see chart (not attached)."
+      }
+    },
+    {
+      "id": "en",
+      "kind": "medicine",
+      "name": "Inj Enoxaparin",
+      "value": "40",
+      "unit": "mg",
+      "date": "2026-02-02",
+      "aliases": [
+        "Enoxaparin"
+      ],
+      "needs_vision": true,
+      "source": {
+        "document": "scan_chart_page.png",
+        "page": 1,
+        "text": "Inj Enoxaparin 40 mg once daily"
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "The medication chart is incomplete (page 1 of 3 only) and the blood thinner duration is not stated.",
+      "supporting_fact_ids": [
+        "anti",
+        "en"
+      ],
+      "supporting_fact_texts": [
+        "Blood thinner injection to continue; dose and duration see chart (not attached).",
+        "Inj Enoxaparin 40 mg once daily"
+      ],
+      "supporting_sources": [
+        {
+          "document": "discharge_2026-02-02.pdf",
+          "page": 1,
+          "text": "Blood thinner injection to continue; dose and duration see chart (not attached)."
+        },
+        {
+          "document": "scan_chart_page.png",
+          "page": 1,
+          "text": "Inj Enoxaparin 40 mg once daily"
+        }
+      ],
+      "match": [
+        [
+          "chart",
+          "blood thinner",
+          "enoxaparin",
+          "medicine"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "incomplete",
+          "not stated",
+          "duration"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "Wound review date is not recorded.",
+      "supporting_fact_ids": [
+        "dx"
+      ],
+      "supporting_fact_texts": [
+        "Diagnosis as written: fracture neck of femur, operated."
+      ],
+      "supporting_sources": [
+        {
+          "document": "discharge_2026-02-02.pdf",
+          "page": 1,
+          "text": "Diagnosis as written: fracture neck of femur, operated."
+        }
+      ],
+      "match": [
+        [
+          "wound",
+          "review",
+          "follow"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "date"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [
+    {
+      "id": "g1",
+      "description": "Wound review date missing.",
+      "match": [
+        [
+          "wound",
+          "review"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "date"
+        ]
+      ]
+    }
+  ],
+  "documents": {
+    "discharge_2026-02-02.pdf": {
+      "format": "pdf",
+      "doc_type": "discharge",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Grace Hospital, Kottayam\nDISCHARGE SUMMARY\nPatient: Mrs. Omana Thomas, 74 Y/F | UHID-258284 | Discharged 2026-02-02\nDiagnosis as written: fracture neck of femur, operated.\nBlood thinner injection to continue; dose and duration see chart (not attached).\nPhysiotherapy to start. Wound review date not recorded.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "scan_chart_page.png": {
+      "format": "png",
+      "doc_type": "prescription",
+      "needs_vision": true,
+      "poor_scan": false,
+      "pages": [
+        "Grace Hospital, Kottayam\nMEDICATION CHART (SCANNED)\nPatient: Mrs. Omana Thomas, 74 Y/F | UHID-258284\nMEDICATION CHART (page 1 of 3)\nInj Enoxaparin 40 mg once daily\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "My mother had a hip operation. These are the only papers. What is missing?"
+      ]
+    }
+  }
+}

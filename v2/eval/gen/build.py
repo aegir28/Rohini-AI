@@ -17,6 +17,7 @@ if __package__ in (None, ""):
 
 from gen import MARKER  # noqa: E402
 from gen.cases import build_cases  # noqa: E402
+from gen.cases_more import LOCKED_SEED, build_dev_extra, build_locked  # noqa: E402
 from gen.model import Case  # noqa: E402
 from gen.render import page_text, render_pdf, render_png, render_txt  # noqa: E402
 
@@ -100,8 +101,8 @@ def build_truth(case: Case, seed: int) -> dict:
     }
 
 
-def write_case(case: Case, out_root: Path, seed: int):
-    cdir = out_root / "cases" / "dev" / case.case_id
+def write_case(case: Case, out_root: Path, seed: int, subset: str = "dev", truth_name: str = "truth"):
+    cdir = out_root / "cases" / subset / case.case_id
     if cdir.exists():
         shutil.rmtree(cdir)
     (cdir / "docs").mkdir(parents=True)
@@ -126,22 +127,33 @@ def write_case(case: Case, out_root: Path, seed: int):
         "needs_vision": [f"docs/{d.name}" for d in case.docs if d.needs_vision],
     }
     (cdir / "case.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tdir = out_root / "truth"
+    tdir = out_root / truth_name
     tdir.mkdir(parents=True, exist_ok=True)
     (tdir / f"{case.case_id}.json").write_text(
         json.dumps(build_truth(case, seed), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def dev_cases(seed: int = DEFAULT_SEED):
+    """dev01-dev10 (cases.py, frozen) + dev11-dev20 (cases_more.py)."""
+    return build_cases(seed) + build_dev_extra(seed)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    ap.add_argument("--set", choices=["dev", "locked"], default="dev")
+    ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent))
     a = ap.parse_args(argv)
     out = Path(a.out)
-    cases = build_cases(a.seed)
+    if a.set == "dev":
+        seed = a.seed if a.seed is not None else DEFAULT_SEED
+        cases, subset, tname = dev_cases(seed), "dev", "truth"
+    else:
+        seed = a.seed if a.seed is not None else LOCKED_SEED
+        cases, subset, tname = build_locked(seed), "locked", "truth_locked"
     for c in cases:
-        write_case(c, out, a.seed)
-    print(f"wrote {len(cases)} cases to {out/'cases'/'dev'} and truth to {out/'truth'}")
+        write_case(c, out, seed, subset, tname)
+    print(f"wrote {len(cases)} {a.set} cases to {out/'cases'/subset} and truth to {out/tname}")
 
 
 if __name__ == "__main__":

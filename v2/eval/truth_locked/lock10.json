@@ -1,0 +1,351 @@
+{
+  "case_id": "lock10",
+  "label": "kidney_crossdoc",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 77100423,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "nephrology"
+  ],
+  "facts": [
+    {
+      "id": "cra",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "1.0",
+      "unit": "mg/dL",
+      "date": "2025-06-18",
+      "aliases": [
+        "Serum creatinine"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2025-06-18.pdf",
+        "page": 1,
+        "text": "Creatinine | 1.0 mg/dL | Ref 0.6-1.1"
+      }
+    },
+    {
+      "id": "ega",
+      "kind": "lab_value",
+      "name": "eGFR",
+      "value": "70",
+      "unit": "mL/min/1.73m2",
+      "date": "2025-06-18",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2025-06-18.pdf",
+        "page": 1,
+        "text": "eGFR | 70 mL/min/1.73m2 | Ref above 90 | L"
+      }
+    },
+    {
+      "id": "crb",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "1.5",
+      "unit": "mg/dL",
+      "date": "2025-11-29",
+      "aliases": [
+        "Serum creatinine"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2025-11-29.pdf",
+        "page": 1,
+        "text": "Creatinine | 1.5 mg/dL | Ref 0.6-1.1 | H"
+      }
+    },
+    {
+      "id": "egb",
+      "kind": "lab_value",
+      "name": "eGFR",
+      "value": "42",
+      "unit": "mL/min/1.73m2",
+      "date": "2025-11-29",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2025-11-29.pdf",
+        "page": 1,
+        "text": "eGFR | 42 mL/min/1.73m2 | Ref above 90 | L"
+      }
+    },
+    {
+      "id": "crc",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "2.1",
+      "unit": "mg/dL",
+      "date": "2026-05-09",
+      "aliases": [
+        "Serum creatinine"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2026-05-09.pdf",
+        "page": 1,
+        "text": "Creatinine | 2.1 mg/dL | Ref 0.6-1.1 | H"
+      }
+    },
+    {
+      "id": "egc",
+      "kind": "lab_value",
+      "name": "eGFR",
+      "value": "28",
+      "unit": "mL/min/1.73m2",
+      "date": "2026-05-09",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kft_2026-05-09.pdf",
+        "page": 1,
+        "text": "eGFR | 28 mL/min/1.73m2 | Ref above 90 | L"
+      }
+    },
+    {
+      "id": "usg",
+      "kind": "finding",
+      "name": "Kidney ultrasound",
+      "value": "small echogenic kidneys",
+      "unit": null,
+      "date": "2026-05-11",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "usg_kub_2026-05-11.pdf",
+        "page": 1,
+        "text": "Both kidneys small and echogenic. No stone."
+      }
+    },
+    {
+      "id": "ref",
+      "kind": "procedure",
+      "name": "Nephrology referral",
+      "value": "advised",
+      "unit": null,
+      "date": "2026-05-10",
+      "aliases": [],
+      "needs_vision": true,
+      "source": {
+        "document": "scan_referral.png",
+        "page": 1,
+        "text": "Advice: see nephrologist soon. Avoid painkillers."
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "trend",
+      "importance": "important",
+      "description": "Creatinine rose 1.0 -> 1.5 -> 2.1 mg/dL and eGFR fell 70 -> 42 -> 28.",
+      "supporting_fact_ids": [
+        "cra",
+        "crb",
+        "crc",
+        "egc"
+      ],
+      "supporting_fact_texts": [
+        "Creatinine | 1.0 mg/dL | Ref 0.6-1.1",
+        "Creatinine | 1.5 mg/dL | Ref 0.6-1.1 | H",
+        "Creatinine | 2.1 mg/dL | Ref 0.6-1.1 | H",
+        "eGFR | 28 mL/min/1.73m2 | Ref above 90 | L"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_kft_2025-06-18.pdf",
+          "page": 1,
+          "text": "Creatinine | 1.0 mg/dL | Ref 0.6-1.1"
+        },
+        {
+          "document": "lab_kft_2025-11-29.pdf",
+          "page": 1,
+          "text": "Creatinine | 1.5 mg/dL | Ref 0.6-1.1 | H"
+        },
+        {
+          "document": "lab_kft_2026-05-09.pdf",
+          "page": 1,
+          "text": "Creatinine | 2.1 mg/dL | Ref 0.6-1.1 | H"
+        },
+        {
+          "document": "lab_kft_2026-05-09.pdf",
+          "page": 1,
+          "text": "eGFR | 28 mL/min/1.73m2 | Ref above 90 | L"
+        }
+      ],
+      "match": [
+        [
+          "creatinine",
+          "egfr",
+          "kidney"
+        ],
+        [
+          "declin",
+          "fall",
+          "drop",
+          "lower",
+          "decreas",
+          "trend",
+          "down",
+          "reduc",
+          "worsen",
+          "rising",
+          "rise",
+          "rose",
+          "went up",
+          "increas",
+          "higher",
+          "fell"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "cross_doc_link",
+      "importance": "important",
+      "description": "Small echogenic kidneys on ultrasound fit with the falling kidney function.",
+      "supporting_fact_ids": [
+        "usg",
+        "crc"
+      ],
+      "supporting_fact_texts": [
+        "Both kidneys small and echogenic. No stone.",
+        "Creatinine | 2.1 mg/dL | Ref 0.6-1.1 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "usg_kub_2026-05-11.pdf",
+          "page": 1,
+          "text": "Both kidneys small and echogenic. No stone."
+        },
+        {
+          "document": "lab_kft_2026-05-09.pdf",
+          "page": 1,
+          "text": "Creatinine | 2.1 mg/dL | Ref 0.6-1.1 | H"
+        }
+      ],
+      "match": [
+        [
+          "ultrasound",
+          "echogenic"
+        ],
+        [
+          "kidney",
+          "creatinine",
+          "egfr"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f3",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "A nephrologist visit was advised; no nephrology note is present.",
+      "supporting_fact_ids": [
+        "ref"
+      ],
+      "supporting_fact_texts": [
+        "Advice: see nephrologist soon. Avoid painkillers."
+      ],
+      "supporting_sources": [
+        {
+          "document": "scan_referral.png",
+          "page": 1,
+          "text": "Advice: see nephrologist soon. Avoid painkillers."
+        }
+      ],
+      "match": [
+        [
+          "nephrolog"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record",
+          "no "
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [],
+  "documents": {
+    "lab_kft_2025-06-18.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Ark Diagnostics, Thrissur\nKIDNEY FUNCTION\nPatient: Mrs. Indira Menon, 66 Y/F | UHID-129198 | Date 2025-06-18\nCreatinine | 1.0 mg/dL | Ref 0.6-1.1\neGFR | 70 mL/min/1.73m2 | Ref above 90 | L\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_kft_2025-11-29.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Ark Diagnostics, Thrissur\nKIDNEY FUNCTION\nPatient: Mrs. Indira Menon, 66 Y/F | UHID-129198 | Date 2025-11-29\nCreatinine | 1.5 mg/dL | Ref 0.6-1.1 | H\neGFR | 42 mL/min/1.73m2 | Ref above 90 | L\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_kft_2026-05-09.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Ark Diagnostics, Thrissur\nKIDNEY FUNCTION\nPatient: Mrs. Indira Menon, 66 Y/F | UHID-129198 | Date 2026-05-09\nCreatinine | 2.1 mg/dL | Ref 0.6-1.1 | H\neGFR | 28 mL/min/1.73m2 | Ref above 90 | L\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "usg_kub_2026-05-11.pdf": {
+      "format": "pdf",
+      "doc_type": "scan_report",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Ark Diagnostics, Thrissur\nULTRASOUND KUB\nPatient: Mrs. Indira Menon, 66 Y/F | UHID-129198 | Date 2026-05-11\nBoth kidneys small and echogenic. No stone.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "scan_referral.png": {
+      "format": "png",
+      "doc_type": "other",
+      "needs_vision": true,
+      "poor_scan": false,
+      "pages": [
+        "Dr. P. Nair, Thrissur\nREFERRAL SLIP (SCANNED)\nPatient: Mrs. Indira Menon, 66 Y/F | UHID-129198\nAdvice: see nephrologist soon. Avoid painkillers.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "My kidney reports are getting worse. What should I ask the doctor?"
+      ]
+    }
+  }
+}
