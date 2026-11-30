@@ -333,6 +333,30 @@ def test_collapse_repeats_and_stb():
     assert stability([frozenset()]) is None and stability([frozenset(), frozenset()]) == 1.0
 
 
+# ------------------------------------------------------------------ real-backend output shapes (wave 2)
+def test_real_backend_shapes_trace_step_key_and_final_state_and_dose_value():
+    t = load_truth("dev01")
+    o = perfect_outputs(t)
+    for s in o.traces:
+        s["step"] = s.pop("name")
+    o.status["final_state"] = o.status.pop("state")
+    r = score_case(t, meta(t), o)
+    assert r["fail"] is False and r["steps"][0]["name"] == "reading"
+    o.status["steps"].append({"name": "verify", "status": "failed", "ms": 1})
+    assert score_case(t, meta(t), o)["completeness_violation"] is True
+    t5 = load_truth("dev05")
+    facts = [{"id": "x", "kind": "medicine", "name": "Levothyroxine", "value": "50 mg", "unit": None, "date": "2026-04-20",
+              "source": {"document_id": "d1", "document_name": "prescription_endo_2026-04-20.pdf", "page": 1, "exact_text": "Tab Levothyroxine 50 mg"}}]
+    assert extraction.score_extraction(t5["facts"], facts)["found_ids"] == ["endo_lt4"]
+    facts[0]["value"] = "500 mg"
+    assert extraction.score_extraction(t5["facts"], facts)["found_ids"] == []
+
+
+def test_document_name_preferred_over_opaque_id():
+    from score.util import source_of
+    assert source_of({"source": {"document_id": "doc_1", "document_name": "a.pdf", "page": 1, "exact_text": "x"}})[0] == "a.pdf"
+
+
 # ------------------------------------------------------------------ judge
 def test_judge_payload_has_no_truth_and_rubrics_exist():
     t = load_truth("dev03")

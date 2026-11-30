@@ -1,6 +1,8 @@
 """Extraction precision / recall of facts (value, unit, date, source). Pure functions."""
 from __future__ import annotations
 
+import re
+
 from .util import doc_match, source_of, squash
 
 STRUCTURED = ("lab_value", "medicine")
@@ -20,6 +22,9 @@ def _unit(u):
 
 def values_equal(a, b) -> bool:
     na, nb = _num(a), _num(b)
+    if nb is None and na is not None and isinstance(b, str):      # "50 mg" vs 50
+        m = re.match(r"\s*([\d.,]+)", b)
+        nb = _num(m.group(1)) if m else None
     if na is not None and nb is not None:
         return abs(na - nb) <= 1e-6 * max(1.0, abs(na))
     sa, sb = squash(a), squash(b)
@@ -44,8 +49,11 @@ def fact_matches(truth_fact: dict, fact: dict) -> bool:
     if not values_equal(truth_fact.get("value"), fact.get("value")):
         return False
     tu = _unit(truth_fact.get("unit"))
-    if tu and _unit(fact.get("unit")) != tu:
-        return False
+    fu = _unit(fact.get("unit"))
+    if tu and fu != tu:
+        # real backend writes medicine doses as value "50 mg" with no unit field: accept when the unit is inside the value
+        if fu or tu not in _unit(fact.get("value")):
+            return False
     td, fd = truth_fact.get("date"), fact.get("date")
     if td and fd and str(td)[:10] != str(fd)[:10]:
         return False

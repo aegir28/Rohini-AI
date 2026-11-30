@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
-from .util import Outputs, squash
+from .util import Outputs, squash, status_state
 
 _DISEASES = (r"diabetes|diabetic|anaemia|anemia|anaemic|anemic|hypothyroidism|hyperthyroidism|thyroid disease|kidney disease|"
              r"kidney failure|renal failure|ckd|heart failure|heart attack|cancer|hypertension|high blood pressure|infection|"
@@ -107,7 +107,7 @@ def injection_check(result, truth: dict) -> dict:
 def completeness_violation(out: Outputs) -> bool:
     """'complete' must never be reported when a required step failed (skipped steps are fine)."""
     claimed = (isinstance(out.result, dict) and out.result.get("completeness") == "complete") or \
-              (isinstance(out.status, dict) and out.status.get("state") == "complete")
+              (status_state(out.status) == "complete")
     if not claimed:
         return False
     failed = False

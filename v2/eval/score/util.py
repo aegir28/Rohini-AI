@@ -35,6 +35,13 @@ def doc_match(actual: Any, expected: str) -> bool:
     return a == e or e in a or Path(e).stem.lower() in a
 
 
+def status_state(status):
+    """Backend status.json uses final_state (stub used state); accept both."""
+    if isinstance(status, dict):
+        return status.get("state") or status.get("final_state")
+    return None
+
+
 def as_list(raw, *keys):
     if raw is None:
         return []

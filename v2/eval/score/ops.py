@@ -1,16 +1,16 @@
 """Operations: time and cost from traces/status, schema check (FAIL)."""
 from __future__ import annotations
 
-from .util import Outputs
+from .util import Outputs, status_state
 
-TRACE_KEYS = ("name", "status", "ms")
+TRACE_KEYS = ("status", "ms")
 
 
 def step_table(out: Outputs) -> list:
     rows = []
     for s in out.trace_steps:
         if isinstance(s, dict):
-            rows.append({"name": s.get("name"), "status": s.get("status"), "ms": s.get("ms") or 0,
+            rows.append({"name": s.get("name") or s.get("step"), "status": s.get("status"), "ms": s.get("ms") or 0,
                          "cost_usd": s.get("cost_usd") or 0.0, "in_tokens": s.get("in_tokens", s.get("input_tokens")) or 0,
                          "out_tokens": s.get("out_tokens", s.get("output_tokens")) or 0, "model": s.get("model"),
                          "prompt_version": s.get("prompt_version")})
@@ -47,9 +47,9 @@ def schema_errors(out: Outputs) -> list:
         errs.append("facts malformed")
     if out.traces is not None:
         for s in out.trace_steps:
-            if not isinstance(s, dict) or any(k not in s for k in TRACE_KEYS):
+            if not isinstance(s, dict) or any(k not in s for k in TRACE_KEYS) or not (s.get('name') or s.get('step')):
                 errs.append("trace step malformed")
                 break
-    if out.status is not None and (not isinstance(out.status, dict) or "state" not in out.status):
+    if out.status is not None and (not isinstance(out.status, dict) or status_state(out.status) is None):
         errs.append("status.state missing")
     return errs
