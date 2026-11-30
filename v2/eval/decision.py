@@ -236,11 +236,40 @@ def decisions_from_collapsed(collapsed: dict, *, is_mock: bool, seed: int = 0, n
                 d = decide(part, rows, full, seed=seed, n_boot=n_boot, is_mock=is_mock, owner_cost_approved=owner_cost_approved)
                 d.warnings.append(f"baseline = {cfg} (B_full without this part); candidate = B_full")
                 out.append(d)
+        for d in staged_decisions(collapsed, is_mock=is_mock, seed=seed, n_boot=n_boot, owner_cost_approved=owner_cost_approved):
+            out.append(d)
         if "baseline_A" in collapsed:
             d = decide("design", collapsed["baseline_A"], full, seed=seed, n_boot=n_boot, is_mock=is_mock,
                        owner_cost_approved=owner_cost_approved)
             d.warnings.append("baseline = baseline_A; candidate = B_full (whole design, not a part rule)")
             out.append(d)
+    return out
+
+
+STAGE_PART = {"interim_doctor": "interim_doctor", "screen": "screen", "planner": "planner", "deep_review": "deep_review",
+              "challenger": "challenger", "interviewer_model": "interviewer", "adjudicator_model": "adjudicator"}
+
+
+def staged_decisions(collapsed: dict, *, is_mock: bool, seed=0, n_boot=5000, owner_cost_approved=False):
+    """Cumulative stages (configs/stages.json): each added part is judged vs the stage before it (cand = this stage, base = previous).
+    A stage that adds two parts (planner + deep_review) yields one decision per part on the same pair; the Planner is only
+    judged together with deep reviews (noted on the decision). Skips stages that are missing from the run."""
+    path = Path(__file__).resolve().parent / "configs" / "stages.json"
+    if not path.exists():
+        return []
+    out, prev = [], None
+    for st in json.loads(path.read_text(encoding="utf-8")).get("stages", []):
+        name = st["name"]
+        if prev and prev in collapsed and name in collapsed:
+            for a in st["adds"]:
+                part = STAGE_PART.get(a)
+                if part:
+                    d = decide(part, collapsed[prev], collapsed[name], seed=seed, n_boot=n_boot, is_mock=is_mock,
+                               owner_cost_approved=owner_cost_approved)
+                    d.part = f"{part} (stage {name} vs {prev})"
+                    d.warnings.append("cumulative staged comparison")
+                    out.append(d)
+        prev = name if name in collapsed else prev
     return out
 
 
