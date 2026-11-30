@@ -92,7 +92,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function f(x,d){return x==null?"n/a":Number(x).toFixed(d==null?2:d);}
 function pct(x){return x==null?"n/a":(100*x).toFixed(0)+"%";}
 function $(id){return document.getElementById(id);}
-function cfgColor(c){var i=D.configs.indexOf(c);return COL[(i<0?0:i)%COL.length];}
+function cfgColor(c){var i=D.chart_configs.indexOf(c);return i<0?"var(--muted)":COL[i%COL.length];}
 
 // theme toggle (per-viewer convenience; storage may be blocked)
 (function(){var r=document.documentElement;try{var t=localStorage.getItem("theme");if(t)r.setAttribute("data-theme",t);}catch(e){}
@@ -144,7 +144,7 @@ function intervalSvg(d){
   var vals=[0,th||0]; if(lo!=null){vals.push(lo,hi);} if(e!=null)vals.push(e);
   var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals); var pad=(mx-mn||1)*0.15; mn-=pad; mx+=pad;
   function X(v){return 8+(v-mn)/(mx-mn)*(W-16);}
-  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="effect interval" style="width:190px">';
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="effect interval" style="width:190px;height:26px">';
   s+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="2" y2="'+(H-2)+'" stroke="var(--muted)"/>';
   if(th!=null)s+='<line x1="'+X(th)+'" x2="'+X(th)+'" y1="2" y2="'+(H-2)+'" stroke="var(--keep)" stroke-dasharray="3 2"/>';
   if(lo!=null)s+='<line x1="'+X(lo)+'" x2="'+X(hi)+'" y1="'+H/2+'" y2="'+H/2+'" stroke="var(--ink)" stroke-width="2"/>';
@@ -193,15 +193,15 @@ function groupedBars(target, groups, series, valFn, fmt, unit){
 }
 function legend(id, items){ $(id).innerHTML = items.map(function(c){return '<span><i style="background:'+cfgColor(c)+'"></i>'+esc(c)+'</span>';}).join(""); }
 
-legend("legendSteps", D.configs); legend("legendSpec", D.configs); legend("legendVer", D.configs);
+legend("legendSteps", D.chart_configs); legend("legendSpec", D.chart_configs); legend("legendVer", D.chart_configs);
 (function(){
-  var g1=D.steps.map(function(s){var v={};D.configs.forEach(function(c){if(s.by_config[c])v[c]={v:s.by_config[c].ms/1000,n:s.by_config[c].n};});return {label:s.name,vals:v};});
-  groupedBars("stepTime",g1,D.configs,null,function(v){return v.toFixed(2);}," s");
-  var g2=D.steps.map(function(s){var v={};D.configs.forEach(function(c){if(s.by_config[c])v[c]={v:s.by_config[c].cost,n:s.by_config[c].n};});return {label:s.name,vals:v};}).filter(function(g){return Object.keys(g.vals).some(function(k){return g.vals[k].v>0;});});
+  var g1=D.steps.map(function(s){var v={};D.chart_configs.forEach(function(c){if(s.by_config[c])v[c]={v:s.by_config[c].ms/1000,n:s.by_config[c].n};});return {label:s.name,vals:v};});
+  groupedBars("stepTime",g1,D.chart_configs,null,function(v){return v.toFixed(2);}," s");
+  var g2=D.steps.map(function(s){var v={};D.chart_configs.forEach(function(c){if(s.by_config[c])v[c]={v:s.by_config[c].cost,n:s.by_config[c].n};});return {label:s.name,vals:v};}).filter(function(g){return Object.keys(g.vals).some(function(k){return g.vals[k].v>0;});});
   $("stepCost").innerHTML="<h2 style='margin-top:14px'>Cost</h2><div id='stepCost2'></div>";
-  groupedBars("stepCost2",g2,D.configs,null,function(v){return v.toFixed(4);}," USD");
-  var g3=D.specialty.map(function(s){var v={};D.configs.forEach(function(c){if(s.by_config[c])v[c]=s.by_config[c];});return {label:s.tag,vals:v};});
-  groupedBars("specialty",g3,D.configs,null,function(v){return v.toFixed(2);},"");
+  groupedBars("stepCost2",g2,D.chart_configs,null,function(v){return v.toFixed(4);}," USD");
+  var g3=D.specialty.map(function(s){var v={};D.chart_configs.forEach(function(c){if(s.by_config[c])v[c]=s.by_config[c];});return {label:s.tag,vals:v};});
+  groupedBars("specialty",g3,D.chart_configs,null,function(v){return v.toFixed(2);},"");
 })();
 
 // versions: dot/line chart across runs
@@ -212,7 +212,7 @@ legend("legendSteps", D.configs); legend("legendSpec", D.configs); legend("legen
   var s='';
   [0,0.25,0.5,0.75,1].forEach(function(g){s+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(g)+'" y2="'+Y(g)+'"/><text class="m" x="4" y="'+(Y(g)+4)+'">'+g.toFixed(2)+'</text>';});
   runs.forEach(function(r,i){s+='<text class="m" text-anchor="middle" x="'+X(i)+'" y="'+(H-24)+'">'+esc(r.run_id.slice(0,18))+'</text><text class="m" text-anchor="middle" x="'+X(i)+'" y="'+(H-10)+'">'+(r.mock?"mock":"paid")+'</text>';});
-  D.configs.forEach(function(c){
+  D.chart_configs.forEach(function(c){
     var pts=[];runs.forEach(function(r,i){var x=D.versions.imp[r.run_id]&&D.versions.imp[r.run_id][c];if(x&&x.v!=null)pts.push([i,x]);});
     if(pts.length>1)s+='<polyline fill="none" stroke="'+cfgColor(c)+'" stroke-width="2" points="'+pts.map(function(p){return X(p[0])+","+Y(p[1].v);}).join(" ")+'"/>';
     pts.forEach(function(p){s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1].v)+'" r="4" fill="'+cfgColor(c)+'"><title>'+esc(c)+' IMP '+p[1].v.toFixed(2)+' n='+p[1].n+'</title></circle>';});

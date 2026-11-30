@@ -1,0 +1,270 @@
+{
+  "case_id": "dev11",
+  "label": "cardiac_hinglish",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "hinglish",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "cardiology"
+  ],
+  "facts": [
+    {
+      "id": "ef",
+      "kind": "finding",
+      "name": "Ejection fraction",
+      "value": "30",
+      "unit": "%",
+      "date": "2026-02-10",
+      "aliases": [
+        "EF",
+        "LVEF"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "echo_2026-02-10.pdf",
+        "page": 1,
+        "text": "Left ventricular ejection fraction | 30 % | Ref 55-70 | L"
+      }
+    },
+    {
+      "id": "bnp_a",
+      "kind": "lab_value",
+      "name": "NT-proBNP",
+      "value": "850",
+      "unit": "pg/mL",
+      "date": "2025-11-05",
+      "aliases": [
+        "BNP"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_bnp_2025-11-05.txt",
+        "page": 1,
+        "text": "NT-proBNP | 850 pg/mL | Ref below 300 | H"
+      }
+    },
+    {
+      "id": "bnp_b",
+      "kind": "lab_value",
+      "name": "NT-proBNP",
+      "value": "2400",
+      "unit": "pg/mL",
+      "date": "2026-02-12",
+      "aliases": [
+        "BNP"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_bnp_2026-02-12.pdf",
+        "page": 1,
+        "text": "NT-proBNP | 2400 pg/mL | Ref below 300 | H"
+      }
+    },
+    {
+      "id": "fu",
+      "kind": "procedure",
+      "name": "Cardiology follow up",
+      "value": "2 weeks",
+      "unit": null,
+      "date": "2026-02-14",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_2026-02-14.txt",
+        "page": 1,
+        "text": "Follow up with cardiologist in 2 weeks with repeat echo."
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "trend",
+      "importance": "important",
+      "description": "NT-proBNP rose from 850 to 2400 pg/mL between the two reports.",
+      "supporting_fact_ids": [
+        "bnp_a",
+        "bnp_b"
+      ],
+      "supporting_fact_texts": [
+        "NT-proBNP | 850 pg/mL | Ref below 300 | H",
+        "NT-proBNP | 2400 pg/mL | Ref below 300 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_bnp_2025-11-05.txt",
+          "page": 1,
+          "text": "NT-proBNP | 850 pg/mL | Ref below 300 | H"
+        },
+        {
+          "document": "lab_bnp_2026-02-12.pdf",
+          "page": 1,
+          "text": "NT-proBNP | 2400 pg/mL | Ref below 300 | H"
+        }
+      ],
+      "match": [
+        [
+          "bnp",
+          "probnp"
+        ],
+        [
+          "declin",
+          "fall",
+          "drop",
+          "lower",
+          "decreas",
+          "trend",
+          "down",
+          "reduc",
+          "worsen",
+          "rising",
+          "rise",
+          "rose",
+          "went up",
+          "increas",
+          "higher",
+          "fell",
+          "badh",
+          "zyada"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "cross_doc_link",
+      "importance": "important",
+      "description": "Low ejection fraction of 30 % together with the rising NT-proBNP.",
+      "supporting_fact_ids": [
+        "ef",
+        "bnp_b"
+      ],
+      "supporting_fact_texts": [
+        "Left ventricular ejection fraction | 30 % | Ref 55-70 | L",
+        "NT-proBNP | 2400 pg/mL | Ref below 300 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "echo_2026-02-10.pdf",
+          "page": 1,
+          "text": "Left ventricular ejection fraction | 30 % | Ref 55-70 | L"
+        },
+        {
+          "document": "lab_bnp_2026-02-12.pdf",
+          "page": 1,
+          "text": "NT-proBNP | 2400 pg/mL | Ref below 300 | H"
+        }
+      ],
+      "match": [
+        [
+          "ejection",
+          "ef "
+        ],
+        [
+          "bnp",
+          "probnp"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f3",
+      "kind": "missing_followup",
+      "importance": "minor",
+      "description": "Cardiologist follow up with repeat echo was advised; no later record.",
+      "supporting_fact_ids": [
+        "fu"
+      ],
+      "supporting_fact_texts": [
+        "Follow up with cardiologist in 2 weeks with repeat echo."
+      ],
+      "supporting_sources": [
+        {
+          "document": "discharge_2026-02-14.txt",
+          "page": 1,
+          "text": "Follow up with cardiologist in 2 weeks with repeat echo."
+        }
+      ],
+      "match": [
+        [
+          "cardiolog",
+          "repeat echo",
+          "follow"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [],
+  "documents": {
+    "echo_2026-02-10.pdf": {
+      "format": "pdf",
+      "doc_type": "scan_report",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Heartline Diagnostics, Vijayawada\nECHOCARDIOGRAPHY REPORT\nPatient: Mr. Suresh Naidu, 66 Y/M | UHID-229659 | Date 2026-02-10\nLeft ventricular ejection fraction | 30 % | Ref 55-70 | L\nGlobal hypokinesia of left ventricle. No pericardial effusion.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_bnp_2025-11-05.txt": {
+      "format": "txt",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Heartline Diagnostics, Vijayawada\nLAB REPORT\nLAB REPORT 2025-11-05\nNT-proBNP | 850 pg/mL | Ref below 300 | H\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_bnp_2026-02-12.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Heartline Diagnostics, Vijayawada\nCARDIAC MARKERS\nPatient: Mr. Suresh Naidu, 66 Y/M | UHID-229659 | Date 2026-02-12\nNT-proBNP | 2400 pg/mL | Ref below 300 | H\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "discharge_2026-02-14.txt": {
+      "format": "txt",
+      "doc_type": "discharge",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Sri Hospital, Vijayawada\nDISCHARGE NOTE\nDISCHARGE NOTE 2026-02-14\nFollow up with cardiologist in 2 weeks with repeat echo.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Papa ko saans phoolti hai aur pair mein sujan hai. Reports dekh ke batayein kya poochna chahiye."
+      ]
+    }
+  }
+}

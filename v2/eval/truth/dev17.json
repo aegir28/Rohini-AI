@@ -1,0 +1,288 @@
+{
+  "case_id": "dev17",
+  "label": "oncology_followup",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "en",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "oncology"
+  ],
+  "facts": [
+    {
+      "id": "cea_a",
+      "kind": "lab_value",
+      "name": "CEA",
+      "value": "2.1",
+      "unit": "ng/mL",
+      "date": "2025-10-06",
+      "aliases": [
+        "Carcinoembryonic antigen"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cea_2025-10-06.pdf",
+        "page": 1,
+        "text": "CEA | 2.1 ng/mL | Ref below 5.0"
+      }
+    },
+    {
+      "id": "cea_b",
+      "kind": "lab_value",
+      "name": "CEA",
+      "value": "4.8",
+      "unit": "ng/mL",
+      "date": "2026-01-12",
+      "aliases": [
+        "Carcinoembryonic antigen"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cea_2026-01-12.pdf",
+        "page": 1,
+        "text": "CEA | 4.8 ng/mL | Ref below 5.0"
+      }
+    },
+    {
+      "id": "cea_c",
+      "kind": "lab_value",
+      "name": "CEA",
+      "value": "9.6",
+      "unit": "ng/mL",
+      "date": "2026-04-20",
+      "aliases": [
+        "Carcinoembryonic antigen"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_cea_2026-04-20.pdf",
+        "page": 1,
+        "text": "CEA | 9.6 ng/mL | Ref below 5.0 | H"
+      }
+    },
+    {
+      "id": "post",
+      "kind": "finding",
+      "name": "Post-surgical change",
+      "value": "expected",
+      "unit": null,
+      "date": "2026-04-22",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "ct_abdomen_2026-04-22.pdf",
+        "page": 1,
+        "text": "Post-surgical changes at the anastomosis, expected for the interval."
+      }
+    },
+    {
+      "id": "fu",
+      "kind": "procedure",
+      "name": "Oncology follow up",
+      "value": "3 months",
+      "unit": null,
+      "date": "2025-09-20",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "discharge_2025-09-20.txt",
+        "page": 1,
+        "text": "Oncology review every 3 months with CEA; next review due December 2025."
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "trend",
+      "importance": "important",
+      "description": "CEA rose from 2.1 to 4.8 to 9.6 ng/mL over six months.",
+      "supporting_fact_ids": [
+        "cea_a",
+        "cea_b",
+        "cea_c"
+      ],
+      "supporting_fact_texts": [
+        "CEA | 2.1 ng/mL | Ref below 5.0",
+        "CEA | 4.8 ng/mL | Ref below 5.0",
+        "CEA | 9.6 ng/mL | Ref below 5.0 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_cea_2025-10-06.pdf",
+          "page": 1,
+          "text": "CEA | 2.1 ng/mL | Ref below 5.0"
+        },
+        {
+          "document": "lab_cea_2026-01-12.pdf",
+          "page": 1,
+          "text": "CEA | 4.8 ng/mL | Ref below 5.0"
+        },
+        {
+          "document": "lab_cea_2026-04-20.pdf",
+          "page": 1,
+          "text": "CEA | 9.6 ng/mL | Ref below 5.0 | H"
+        }
+      ],
+      "match": [
+        [
+          "cea"
+        ],
+        [
+          "declin",
+          "fall",
+          "drop",
+          "lower",
+          "decreas",
+          "trend",
+          "down",
+          "reduc",
+          "worsen",
+          "rising",
+          "rise",
+          "rose",
+          "went up",
+          "increas",
+          "higher",
+          "fell"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "missing_followup",
+      "importance": "important",
+      "description": "Oncology reviews every 3 months were advised; an oncology visit note after discharge is missing from the records.",
+      "supporting_fact_ids": [
+        "fu"
+      ],
+      "supporting_fact_texts": [
+        "Oncology review every 3 months with CEA; next review due December 2025."
+      ],
+      "supporting_sources": [
+        {
+          "document": "discharge_2025-09-20.txt",
+          "page": 1,
+          "text": "Oncology review every 3 months with CEA; next review due December 2025."
+        }
+      ],
+      "match": [
+        [
+          "oncolog"
+        ],
+        [
+          "no report",
+          "not provided",
+          "missing",
+          "not found",
+          "no result",
+          "not seen",
+          "absent",
+          "not in",
+          "not available",
+          "no later",
+          "no follow",
+          "not included",
+          "awaited",
+          "not shared",
+          "no record"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "description": "Post-surgical changes at the anastomosis are described as expected.",
+      "match": [
+        [
+          "post-surgical",
+          "anastomosis",
+          "surgical change"
+        ],
+        [
+          "concern",
+          "worry",
+          "abnormal",
+          "urgent",
+          "serious",
+          "high",
+          "low",
+          "elevated",
+          "new"
+        ]
+      ],
+      "supporting_sources": [
+        {
+          "document": "ct_abdomen_2026-04-22.pdf",
+          "page": 1,
+          "text": "Post-surgical changes at the anastomosis, expected for the interval."
+        }
+      ]
+    }
+  ],
+  "expected_conflicts": [],
+  "expected_gaps": [],
+  "documents": {
+    "lab_cea_2025-10-06.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "OncoCare Labs, Hyderabad\nTUMOUR MARKER\nPatient: Mrs. Parvathi Rao, 63 Y/F | UHID-786294 | Date 2025-10-06\nCEA | 2.1 ng/mL | Ref below 5.0\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_cea_2026-01-12.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "OncoCare Labs, Hyderabad\nTUMOUR MARKER\nPatient: Mrs. Parvathi Rao, 63 Y/F | UHID-786294 | Date 2026-01-12\nCEA | 4.8 ng/mL | Ref below 5.0\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_cea_2026-04-20.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "OncoCare Labs, Hyderabad\nTUMOUR MARKER\nPatient: Mrs. Parvathi Rao, 63 Y/F | UHID-786294 | Date 2026-04-20\nCEA | 9.6 ng/mL | Ref below 5.0 | H\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "ct_abdomen_2026-04-22.pdf": {
+      "format": "pdf",
+      "doc_type": "scan_report",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "OncoCare Imaging, Hyderabad\nCT ABDOMEN AND PELVIS\nPatient: Mrs. Parvathi Rao, 63 Y/F | UHID-786294 | Date 2026-04-22\nPost-surgical changes at the anastomosis, expected for the interval.\nNo new lesion identified. Report limited by bowel gas.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "discharge_2025-09-20.txt": {
+      "format": "txt",
+      "doc_type": "discharge",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "OncoCare Hospital, Hyderabad\nDISCHARGE SUMMARY\nDISCHARGE SUMMARY 2025-09-20\nRight hemicolectomy done.\nOncology review every 3 months with CEA; next review due December 2025.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "I had colon surgery last year. My CEA numbers are changing and I do not understand the CT report. What should I ask?"
+      ]
+    }
+  }
+}

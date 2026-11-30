@@ -45,7 +45,18 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   two-user tests on local Postgres 16), upload safety, deletion proof (0 rows, 0 files), share links (hashed token, 24h), job restart
   recovery, pack screen callable. 255 backend tests pass. NOT TESTED: real Supabase Storage/JWKS/auth.uid, real model latency,
   malware scan, subprocess sandbox for PDF parsing. Default model id set to gpt-6-luna (unverified against real API).
-- Running: frontend (Android), then independent safety/security review (Android app, owns v2/android until the ui pass).
+- DONE+merged: independent security review #1 (docs/review/01-...: 1 Critical, 10 High, 8 Med, 8 Low) -> backend fix round started
+  (each finding needs a regression test; independent re-review follows).
+- DONE+merged: Android app (Kotlin/Compose): 19 endpoints, all journey screens, urgent overlay, encrypted cache, 3 languages.
+  Verified by me: `./gradlew testDebugUnitTest assembleDebug` -> 88 JVM tests 0 failures; debug APK 12.9 MB built
+  (v2/android/app/build/outputs/apk/debug/app-debug.apk, git-ignored). NOT TESTED: any device/emulator behaviour (rendering, TalkBack,
+  Hindi glyphs, Keystore, Google sign-in, camera/pickers, process death, locale switch), live backend/Supabase calls.
+- Contract v1.1 (docs/05): GET /cases/{id}/documents, document_name on sources, answers [] starts analysis. Backend + app work pending.
+- DONE+merged: evaluator wave 2: 20 dev cases, 10 LOCKED cases (never run; run.py guard + access log), 7 staged configs + 7 ablations,
+  judge adapter (mock-tested only), pack-test mock proof (51 written, 0 tested), full mock matrix 340 runs 0 crashes, 205 eval tests pass.
+  Mock matrix finding: dev14 (pregnancy danger signs) missed as urgent by every config = the ONLY critical failure -> Sentinel rule
+  gap sent to backend fix round. Full matrix would cost ~US$50 (assumed) > cap, so paid plan must use a subset chosen after the smoke test.
+- Running: backend fix round (+pregnancy rule, +item kind, +contract v1.1), UI pass (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in

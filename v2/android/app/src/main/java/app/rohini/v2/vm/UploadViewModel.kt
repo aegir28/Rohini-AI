@@ -1,0 +1,179 @@
+package app.rohini.v2.vm
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.rohini.v2.data.api.ApiException
+import app.rohini.v2.data.api.AppError
+import app.rohini.v2.data.api.Document
+import app.rohini.v2.data.api.ErrorCode
+import app.rohini.v2.data.api.UploadFile
+import app.rohini.v2.data.local.LocalState
+import app.rohini.v2.data.repo.CaseRepository
+import app.rohini.v2.data.repo.Connectivity
+import app.rohini.v2.domain.UploadCheck
+import app.rohini.v2.domain.checkUpload
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** A file chosen by the person, not yet uploaded. */
+class PickedFile(val name: String, val mime: String?, val sizeBytes: Long, val open: () -> java.io.InputStream)
+
+/**
+ * Source of per-document status for polling. API contract v1 has NO endpoint that returns a single document or a
+ * case's document list, so the shipped implementation returns null (= "no newer info"); see the report (contract gap).
+ */
+fun interface DocumentStatusSource {
+    suspend fun statusOf(caseId: String, docId: String): Document?
+}
+
+object NoDocumentStatusSource : DocumentStatusSource {
+    override suspend fun statusOf(caseId: String, docId: String): Document? = null
+}
+
+enum class UploadPhase { UPLOADING, CHECKING, OK, REJECTED }
+
+data class UploadItem(
+    val key: String,
+    val name: String,
+    val phase: UploadPhase,
+    val doc: Document? = null,
+    /** Set when phase == REJECTED because of a typed error. */
+    val error: ErrorCode? = null,
+    /** Set when the server could not read it (status failed). */
+    val readFailed: Boolean = false,
+) {
+    val poorQuality: Boolean get() = doc?.scanQuality == "poor"
+}
+
+data class UploadUiState(
+    val items: List<UploadItem> = emptyList(),
+    val goal: String = "",
+    val starting: Boolean = false,
+    val started: Boolean = false,
+    val error: AppError? = null,
+    val online: Boolean = true,
+) {
+    val usable: Int get() = items.count { it.phase == UploadPhase.OK || it.phase == UploadPhase.CHECKING }
+    val busy: Boolean get() = items.any { it.phase == UploadPhase.UPLOADING }
+    val canStart: Boolean get() = usable > 0 && !busy && !starting && online
+}
+
+class UploadViewModel(
+    private val caseId: String,
+    private val repo: CaseRepository,
+    private val local: LocalState,
+    connectivity: Connectivity,
+    private val statusSource: DocumentStatusSource = NoDocumentStatusSource,
+    private val pollMs: Long = 2000,
+    private val maxPolls: Int = 30,
+) : ViewModel() {
+    private val _state = MutableStateFlow(UploadUiState())
+    val state: StateFlow<UploadUiState> = _state.asStateFlow()
+    private var counter = 0
+
+    init {
+        val existing = repo.documents(caseId).map { UploadItem("d-${it.id}", it.name, phaseFor(it), it, readFailed = it.status == "failed") }
+        _state.value = UploadUiState(items = existing, goal = local.loadGoalDraft(caseId), online = connectivity.online.value)
+        viewModelScope.launch { connectivity.online.collect { o -> _state.update { it.copy(online = o) } } }
+        existing.filter { it.phase == UploadPhase.CHECKING }.forEach { poll(it.key) }
+    }
+
+    private fun phaseFor(d: Document) = when (d.status) {
+        "read" -> UploadPhase.OK
+        "failed" -> UploadPhase.REJECTED
+        "queued", "reading" -> UploadPhase.CHECKING
+        else -> UploadPhase.OK
+    }
+
+    fun setGoal(text: String) {
+        _state.update { it.copy(goal = text) }
+        local.saveGoalDraft(caseId, text)
+    }
+
+    fun dismissError() = _state.update { it.copy(error = null) }
+
+    fun add(files: List<PickedFile>) {
+        for (f in files) {
+            val key = "u-${counter++}"
+            val counted = _state.value.items.count { it.phase != UploadPhase.REJECTED }
+            when (val c = checkUpload(f.name, f.mime, f.sizeBytes, counted)) {
+                is UploadCheck.Rejected ->
+                    _state.update { it.copy(items = it.items + UploadItem(key, f.name, UploadPhase.REJECTED, error = c.code)) }
+                UploadCheck.Ok -> {
+                    _state.update { it.copy(items = it.items + UploadItem(key, f.name, UploadPhase.UPLOADING)) }
+                    viewModelScope.launch { upload(key, f) }
+                }
+            }
+        }
+    }
+
+    private suspend fun upload(key: String, f: PickedFile) {
+        try {
+            val doc = repo.upload(caseId, UploadFile(f.name, f.mime ?: "application/octet-stream", f.sizeBytes, f.open))
+            replace(key) { it.copy(doc = doc, phase = phaseFor(doc), readFailed = doc.status == "failed") }
+            if (phaseFor(doc) == UploadPhase.CHECKING) poll(key)
+        } catch (e: ApiException) {
+            replace(key) { it.copy(phase = UploadPhase.REJECTED, error = e.error.code) }
+            // one rejected file never blocks the others; auth/connectivity problems are also shown on the screen
+            if (e.error.code == ErrorCode.UNAUTHORIZED || e.error.isConnectivity) _state.update { it.copy(error = e.error) }
+        }
+    }
+
+    private fun poll(key: String) {
+        viewModelScope.launch {
+            repeat(maxPolls) {
+                val item = _state.value.items.firstOrNull { it.key == key } ?: return@launch
+                val doc = item.doc ?: return@launch
+                if (item.phase != UploadPhase.CHECKING) return@launch
+                val fresh = try { statusSource.statusOf(caseId, doc.id) } catch (e: ApiException) { null }
+                if (fresh == null) {
+                    // no newer information available: treat as accepted; reading continues on the server
+                    replace(key) { it.copy(phase = UploadPhase.OK) }
+                    return@launch
+                }
+                replace(key) { it.copy(doc = fresh, phase = phaseFor(fresh), readFailed = fresh.status == "failed") }
+                if (phaseFor(fresh) != UploadPhase.CHECKING) return@launch
+                delay(pollMs)
+            }
+            replace(key) { if (it.phase == UploadPhase.CHECKING) it.copy(phase = UploadPhase.OK) else it }
+        }
+    }
+
+    private fun replace(key: String, f: (UploadItem) -> UploadItem) =
+        _state.update { s -> s.copy(items = s.items.map { if (it.key == key) f(it) else it }) }
+
+    fun remove(key: String) {
+        val item = _state.value.items.firstOrNull { it.key == key } ?: return
+        val doc = item.doc
+        if (doc == null) {
+            _state.update { s -> s.copy(items = s.items.filter { it.key != key }) }
+            return
+        }
+        viewModelScope.launch {
+            try {
+                repo.removeDocument(caseId, doc.id)
+                _state.update { s -> s.copy(items = s.items.filter { it.key != key }) }
+            } catch (e: ApiException) {
+                _state.update { it.copy(error = e.error) }
+            }
+        }
+    }
+
+    fun start() {
+        val s = _state.value
+        if (!s.canStart) return
+        _state.update { it.copy(starting = true, error = null) }
+        viewModelScope.launch {
+            try {
+                repo.analyze(caseId, s.goal.takeIf { it.isNotBlank() })
+                _state.update { it.copy(starting = false, started = true) }
+            } catch (e: ApiException) {
+                _state.update { it.copy(starting = false, error = e.error) }
+            }
+        }
+    }
+}

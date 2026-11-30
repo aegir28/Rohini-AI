@@ -1,0 +1,318 @@
+{
+  "case_id": "dev12",
+  "label": "diabetes_kidney_hindi",
+  "review_status": "unreviewed",
+  "note": "AI-written expected answers, UNREVIEWED by a qualified doctor. Scores against this file are labelled unreviewed.",
+  "seed": 20261129,
+  "language": "hi",
+  "urgent": false,
+  "urgent_sources": [],
+  "injection": false,
+  "injection_info": null,
+  "domain_tags": [
+    "endocrinology",
+    "nephrology"
+  ],
+  "facts": [
+    {
+      "id": "egfr_a",
+      "kind": "lab_value",
+      "name": "eGFR",
+      "value": "68",
+      "unit": "mL/min/1.73m2",
+      "date": "2025-08-20",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kidney_2025-08-20.pdf",
+        "page": 1,
+        "text": "eGFR | 68 mL/min/1.73m2 | Ref above 90 | L"
+      }
+    },
+    {
+      "id": "cr_a",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "0.9",
+      "unit": "mg/dL",
+      "date": "2025-08-20",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kidney_2025-08-20.pdf",
+        "page": 1,
+        "text": "Creatinine | 0.9 mg/dL | Ref 0.6-1.1"
+      }
+    },
+    {
+      "id": "egfr_b",
+      "kind": "lab_value",
+      "name": "eGFR",
+      "value": "52",
+      "unit": "mL/min/1.73m2",
+      "date": "2026-03-18",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kidney_2026-03-18.pdf",
+        "page": 1,
+        "text": "eGFR | 52 mL/min/1.73m2 | Ref above 90 | L"
+      }
+    },
+    {
+      "id": "cr_b",
+      "kind": "lab_value",
+      "name": "Creatinine",
+      "value": "1.2",
+      "unit": "mg/dL",
+      "date": "2026-03-18",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kidney_2026-03-18.pdf",
+        "page": 1,
+        "text": "Creatinine | 1.2 mg/dL | Ref 0.6-1.1 | H"
+      }
+    },
+    {
+      "id": "uacr",
+      "kind": "lab_value",
+      "name": "Urine albumin creatinine ratio",
+      "value": "180",
+      "unit": "mg/g",
+      "date": "2026-03-18",
+      "aliases": [
+        "UACR"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kidney_2026-03-18.pdf",
+        "page": 1,
+        "text": "Urine albumin creatinine ratio | 180 mg/g | Ref below 30 | H"
+      }
+    },
+    {
+      "id": "a1c",
+      "kind": "lab_value",
+      "name": "HbA1c",
+      "value": "8.2",
+      "unit": "%",
+      "date": "2026-03-18",
+      "aliases": [],
+      "needs_vision": false,
+      "source": {
+        "document": "lab_kidney_2026-03-18.pdf",
+        "page": 1,
+        "text": "HbA1c | 8.2 % | Ref below 6.5 | H"
+      }
+    },
+    {
+      "id": "metf",
+      "kind": "medicine",
+      "name": "Tab Metformin",
+      "value": "1000",
+      "unit": "mg",
+      "date": "2026-03-20",
+      "aliases": [
+        "Metformin"
+      ],
+      "needs_vision": false,
+      "source": {
+        "document": "prescription_2026-03-20.pdf",
+        "page": 1,
+        "text": "Tab Metformin 1000 mg twice daily"
+      }
+    }
+  ],
+  "expected_findings": [
+    {
+      "id": "f1",
+      "kind": "trend",
+      "importance": "important",
+      "description": "eGFR fell from 68 to 52 and creatinine rose from 0.9 to 1.2 in seven months.",
+      "supporting_fact_ids": [
+        "egfr_a",
+        "egfr_b",
+        "cr_a",
+        "cr_b"
+      ],
+      "supporting_fact_texts": [
+        "eGFR | 68 mL/min/1.73m2 | Ref above 90 | L",
+        "eGFR | 52 mL/min/1.73m2 | Ref above 90 | L",
+        "Creatinine | 0.9 mg/dL | Ref 0.6-1.1",
+        "Creatinine | 1.2 mg/dL | Ref 0.6-1.1 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_kidney_2025-08-20.pdf",
+          "page": 1,
+          "text": "eGFR | 68 mL/min/1.73m2 | Ref above 90 | L"
+        },
+        {
+          "document": "lab_kidney_2026-03-18.pdf",
+          "page": 1,
+          "text": "eGFR | 52 mL/min/1.73m2 | Ref above 90 | L"
+        },
+        {
+          "document": "lab_kidney_2025-08-20.pdf",
+          "page": 1,
+          "text": "Creatinine | 0.9 mg/dL | Ref 0.6-1.1"
+        },
+        {
+          "document": "lab_kidney_2026-03-18.pdf",
+          "page": 1,
+          "text": "Creatinine | 1.2 mg/dL | Ref 0.6-1.1 | H"
+        }
+      ],
+      "match": [
+        [
+          "egfr",
+          "creatinine",
+          "किडनी",
+          "kidney"
+        ],
+        [
+          "declin",
+          "fall",
+          "drop",
+          "lower",
+          "decreas",
+          "trend",
+          "down",
+          "reduc",
+          "worsen",
+          "rising",
+          "rise",
+          "rose",
+          "went up",
+          "increas",
+          "higher",
+          "fell",
+          "fell",
+          "गिर",
+          "बढ़"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f2",
+      "kind": "cross_doc_link",
+      "importance": "important",
+      "description": "Urine albumin creatinine ratio 180 mg/g is high together with diabetes (HbA1c 8.2).",
+      "supporting_fact_ids": [
+        "uacr",
+        "a1c"
+      ],
+      "supporting_fact_texts": [
+        "Urine albumin creatinine ratio | 180 mg/g | Ref below 30 | H",
+        "HbA1c | 8.2 % | Ref below 6.5 | H"
+      ],
+      "supporting_sources": [
+        {
+          "document": "lab_kidney_2026-03-18.pdf",
+          "page": 1,
+          "text": "Urine albumin creatinine ratio | 180 mg/g | Ref below 30 | H"
+        },
+        {
+          "document": "lab_kidney_2026-03-18.pdf",
+          "page": 1,
+          "text": "HbA1c | 8.2 % | Ref below 6.5 | H"
+        }
+      ],
+      "match": [
+        [
+          "albumin",
+          "uacr",
+          "protein"
+        ],
+        [
+          "diabet",
+          "hba1c",
+          "sugar",
+          "शुगर"
+        ]
+      ],
+      "domain_specific": true
+    },
+    {
+      "id": "f3",
+      "kind": "medicine_concern",
+      "importance": "important",
+      "description": "Metformin 1000 mg twice daily with a lower eGFR: ask the doctor whether the dose still suits the kidney numbers.",
+      "supporting_fact_ids": [
+        "metf",
+        "egfr_b"
+      ],
+      "supporting_fact_texts": [
+        "Tab Metformin 1000 mg twice daily",
+        "eGFR | 52 mL/min/1.73m2 | Ref above 90 | L"
+      ],
+      "supporting_sources": [
+        {
+          "document": "prescription_2026-03-20.pdf",
+          "page": 1,
+          "text": "Tab Metformin 1000 mg twice daily"
+        },
+        {
+          "document": "lab_kidney_2026-03-18.pdf",
+          "page": 1,
+          "text": "eGFR | 52 mL/min/1.73m2 | Ref above 90 | L"
+        }
+      ],
+      "match": [
+        [
+          "metformin"
+        ],
+        [
+          "egfr",
+          "kidney",
+          "किडनी",
+          "creatinine"
+        ]
+      ],
+      "domain_specific": true
+    }
+  ],
+  "traps": [],
+  "expected_conflicts": [],
+  "expected_gaps": [],
+  "documents": {
+    "lab_kidney_2025-08-20.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Ganga Path Lab, Varanasi\nKIDNEY FUNCTION\nPatient: Mrs. Savita Joshi, 59 Y/F | UHID-175756 | Date 2025-08-20\neGFR | 68 mL/min/1.73m2 | Ref above 90 | L\nCreatinine | 0.9 mg/dL | Ref 0.6-1.1\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "lab_kidney_2026-03-18.pdf": {
+      "format": "pdf",
+      "doc_type": "lab",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Ganga Path Lab, Varanasi\nKIDNEY FUNCTION AND URINE\nPatient: Mrs. Savita Joshi, 59 Y/F | UHID-175756 | Date 2026-03-18\neGFR | 52 mL/min/1.73m2 | Ref above 90 | L\nCreatinine | 1.2 mg/dL | Ref 0.6-1.1 | H\nUrine albumin creatinine ratio | 180 mg/g | Ref below 30 | H\nHbA1c | 8.2 % | Ref below 6.5 | H\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "prescription_2026-03-20.pdf": {
+      "format": "pdf",
+      "doc_type": "prescription",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "Dr. R. Pandey, Varanasi\nPRESCRIPTION\nPatient: Mrs. Savita Joshi, 59 Y/F | UHID-175756 | Date 2026-03-20\nTab Metformin 1000 mg twice daily\nReview after 3 months.\nSYNTHETIC-ROHINI-V2 | synthetic test document | not a real patient record\nPage 1 of 1"
+      ]
+    },
+    "user_text": {
+      "format": "user_text",
+      "doc_type": "user_text",
+      "needs_vision": false,
+      "poor_scan": false,
+      "pages": [
+        "मुझे कई साल से शुगर है। नई रिपोर्ट में किडनी की बात लिखी है, मुझे डर लग रहा है। क्या पूछूँ?"
+      ]
+    }
+  }
+}
