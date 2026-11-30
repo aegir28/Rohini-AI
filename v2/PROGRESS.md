@@ -60,7 +60,11 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   6 Medium/Low PARTIAL (M1 M2 M5 L3 L6 L7, see docs/09-backend-notes.md); pregnancy danger-sign rules added (dev14 now urgent);
   `kind` on items; contract v1.1 implemented. Verified by me: backend 396 pass (Postgres incl.); mock eval 20 dev cases x
   baseline_A/B_full: 0 critical, 0 missed urgent (mock = plumbing only). Re-review by an independent reviewer pending.
-- Running: UI pass; independent re-review (Android app, owns v2/android until the ui pass).
+- DONE+merged: UI pass: design system, all screens restyled, a11y semantics, WCAG AA contrast test, 60 Paparazzi (JVM) screenshot cases
+  en/hi/hinglish x 1.0/2.0 font x light/dark; 30 curated PNGs in v2/android/docs-screens/. Verified by me: testDebugUnitTest lintDebug
+  assembleDebug pass, 152 tests; I viewed 3 screens (Hindi urgent at 200%, result, check-facts). Fixed ambiguous "Correct" label.
+  NOT TESTED: real device, TalkBack, dialogs/sheets rendering, Compose androidTest, edge-to-edge on device.
+- Running: independent re-review (#2); next: Android follow-up for contract v1.1 (documents list/polling, document_name, kind, chat speaker labels) (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in
