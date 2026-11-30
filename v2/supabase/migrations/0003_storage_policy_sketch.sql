@@ -1,0 +1,12 @@
+-- SKETCH - NOT APPLIED OR TESTED (needs a real Supabase project with the storage schema).
+-- Private bucket; objects are stored as '<user_id>/<case_id>/<random_id>' and only the owner may touch them.
+-- insert into storage.buckets (id, name, public) values ('case-files', 'case-files', false) on conflict do nothing;
+--
+-- create policy "owner read" on storage.objects for select to authenticated
+--   using (bucket_id = 'case-files' and (storage.foldername(name))[1] = auth.uid()::text);
+-- create policy "owner insert" on storage.objects for insert to authenticated
+--   with check (bucket_id = 'case-files' and (storage.foldername(name))[1] = auth.uid()::text);
+-- create policy "owner delete" on storage.objects for delete to authenticated
+--   using (bucket_id = 'case-files' and (storage.foldername(name))[1] = auth.uid()::text);
+-- No update policy (files are immutable). No anon policy. The backend uses the service key only inside the
+-- server; it is never shipped in the Android app.
