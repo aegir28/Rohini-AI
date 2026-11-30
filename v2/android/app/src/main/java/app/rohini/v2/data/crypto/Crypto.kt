@@ -20,6 +20,8 @@ class CryptoException(message: String, cause: Throwable? = null) : Exception(mes
 
 /** AES-256-GCM with a random 12-byte nonce. The key comes from [keyProvider] (Android Keystore on device, any key in tests). */
 class AesGcmAead(private val keyProvider: () -> SecretKey) : Aead {
+    constructor(key: SecretKey) : this({ key })
+
     private val random = SecureRandom()
 
     override fun encrypt(plain: ByteArray): ByteArray {

@@ -103,7 +103,8 @@ class HttpRohiniApi(
     private fun checked(resp: Response): String {
         resp.use {
             val text = try { it.body?.string().orEmpty() } catch (e: IOException) {
-                throw ApiException(AppError(ErrorCode.NO_NETWORK), e)
+                val code = if (e is java.net.SocketTimeoutException || e is java.io.InterruptedIOException) ErrorCode.TIMEOUT else ErrorCode.NO_NETWORK
+                throw ApiException(AppError(code), e)
             }
             if (!it.isSuccessful) {
                 val ra = it.header("Retry-After")?.toIntOrNull()
