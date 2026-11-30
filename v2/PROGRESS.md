@@ -56,7 +56,11 @@ accounts/paid services/deletion/copying old material. Old project: not read. Pos
   judge adapter (mock-tested only), pack-test mock proof (51 written, 0 tested), full mock matrix 340 runs 0 crashes, 205 eval tests pass.
   Mock matrix finding: dev14 (pregnancy danger signs) missed as urgent by every config = the ONLY critical failure -> Sentinel rule
   gap sent to backend fix round. Full matrix would cost ~US$50 (assumed) > cap, so paid plan must use a subset chosen after the smoke test.
-- Running: backend fix round (+pregnancy rule, +item kind, +contract v1.1), UI pass (Android app, owns v2/android until the ui pass).
+- DONE+merged: backend fix round: all Critical/High from review #1 FIXED with regression tests (74 of 91 new tests failed on old code);
+  6 Medium/Low PARTIAL (M1 M2 M5 L3 L6 L7, see docs/09-backend-notes.md); pregnancy danger-sign rules added (dev14 now urgent);
+  `kind` on items; contract v1.1 implemented. Verified by me: backend 396 pass (Postgres incl.); mock eval 20 dev cases x
+  baseline_A/B_full: 0 critical, 0 missed urgent (mock = plumbing only). Re-review by an independent reviewer pending.
+- Running: UI pass; independent re-review (Android app, owns v2/android until the ui pass).
 
 ## Budget ledger
 Paid spend so far: US$0.00 of US$15.00. (Enforced by `v2/backend/rohini/budget.py` once built; ledger in
