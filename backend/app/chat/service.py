@@ -9,6 +9,11 @@ Flow of `ask` (the order matters, and every step before the model is plain code)
      checked (output lint + chat gate) before it is stored or shown; a reply that fails is replaced, never shown;
   6. question and replies are appended in ONE transaction under a per-case lock that re-checks the limit, so the
      count cannot be beaten by two requests at once.
+Spend guard (before the model): one model answer per case at a time (a second non-urgent ask while one is in flight is
+refused with 409, nothing is stored), and the limit is read again after that guard is taken, so a burst of requests
+cannot all reach the model on a stale count. The guard lives in this process; across several backend processes the
+database take in step 6 still caps what is COUNTED, and the overshoot in model calls is at most one per process.
+Urgent help is never held back by the guard: an urgent message is answered (uncounted) at the limit and while in flight.
 A question counts when a model answered it (an answer, a "your report does not say", or a safe replacement). Urgent-only,
 declined, limit, not-ready and unavailable replies never count.
 
@@ -47,10 +52,12 @@ from app.chat.text import (
     pick,
     section_label,
 )
+from app.core.errors import AppError
 from app.db import cases as case_repo
 from app.db.database import Database
 from app.orchestration.promptstore import load
 from app.schemas.chat import AskRequest, ChatHistory, ChatMessage, ChatReply
+from app.schemas.errors import ErrorCode
 from app.services.cases import case_not_found
 
 logger = logging.getLogger("advisorai.chat")
@@ -60,6 +67,9 @@ LANGUAGE_NAMES: Final = {
     "hi": "Hindi (Devanagari script)",
     "hinglish": "Hinglish (Hindi in Roman letters)",
 }
+# The product's follow-up allowance per analysis. The database function `chat_allowance_take` caps the limit it is given at
+# this same number (20261201000002), so a configured value above it is lowered here to match what the database enforces.
+MAX_FOLLOW_UPS: Final = 20
 MAX_ANSWER_WORDS: Final = 110
 MAX_OUTPUT_TOKENS: Final = 700
 HISTORY_MESSAGES: Final = 10
@@ -113,7 +123,10 @@ class ChatService:
     ) -> None:
         self._db = database
         self._gw = gateway
-        self._limit = limit
+        self._limit = min(limit, MAX_FOLLOW_UPS)
+        self._inflight: dict[
+            uuid.UUID, object
+        ] = {}  # case -> the request producing its answer in this process
         self._timeout_s = timeout_s
         self._retriever: Retriever = retriever if retriever is not None else NoRetriever()
 
@@ -233,8 +246,17 @@ class ChatService:
                     used = await self._used(conn, user, case_id)
                     return ChatReply(messages=thread, remaining=max(0, self._limit - used), limit=self._limit)
             used = await self._used(conn, user, case_id)
-        drafts, counted = await self._decide(user, case_id, lang, body.message, used, paused=paused)
-        return await self._store(user, case_id, lang, body.message, request_key, drafts, counted)
+        token = (
+            object()
+        )  # names this request as the holder of the case's in-flight claim (released after the store)
+        try:
+            drafts, counted = await self._decide(
+                user, case_id, lang, body.message, used, token, paused=paused
+            )
+            return await self._store(user, case_id, lang, body.message, request_key, drafts, counted)
+        finally:
+            if self._inflight.get(case_id) is token:
+                del self._inflight[case_id]
 
     async def _thread(
         self, conn: AsyncConnection, user: CurrentUser, case_id: uuid.UUID, question_id: Any
@@ -256,6 +278,7 @@ class ChatService:
         lang: str,
         message: str,
         used: int,
+        token: object,
         *,
         paused: bool = False,
     ) -> tuple[list[Draft], bool]:
@@ -268,6 +291,24 @@ class ChatService:
         if safety.ask_kind(message) is not None:
             return [*first, Draft("declined", pick(DECLINED, lang), "questions")], False
         if used >= self._limit:
+            return [*first, Draft("limit", pick(LIMIT, lang))], False
+        if case_id in self._inflight:
+            # One model answer per case at a time. An urgent message was already answered above and is still shown.
+            if first:
+                return first, False
+            raise AppError(
+                ErrorCode.CONFLICT,
+                "Your last question is still being answered. Please wait a moment.",
+                status_code=409,
+            )
+        self._inflight[case_id] = (
+            token  # no await between the check and this line: the claim is atomic; `ask` releases it
+        )
+        # The count read at the start of the request may be stale by now (an earlier answer may have finished while this
+        # one waited): read it again, cheaply, before spending on the model.
+        async with self._db.user_session(user) as conn:
+            fresh = await self._used(conn, user, case_id)
+        if fresh >= self._limit:
             return [*first, Draft("limit", pick(LIMIT, lang))], False
         answered, counted = await self._answer(user, case_id, lang, message)
         return [*first, answered], counted
@@ -402,7 +443,7 @@ class ChatService:
             used = await self._used(conn, user, case_id)
             if counted:
                 # The counter row is taken from in the SAME transaction as the question (the function re-checks the limit
-                # under the case lock): the count cannot be beaten by two requests, lowered by a client or reset by
+                # under the case lock and caps it at 20): the count cannot be beaten by two requests, lowered by a client or reset by
                 # reopening. A new analysis has its own row.
                 taken = int(
                     (

@@ -94,7 +94,7 @@ async def get_case_progress(case_id: uuid.UUID, user: CurrentUserDep, database: 
             await conn.execute(
                 text(
                     "select id, status from public.workflow_runs where case_id = :c and owner_user_id = :o"
-                    " order by created_at desc limit 1"
+                    " and definition = 'case_analysis' order by created_at desc limit 1"
                 ),
                 {"c": case_id, "o": user.user_id},
             )

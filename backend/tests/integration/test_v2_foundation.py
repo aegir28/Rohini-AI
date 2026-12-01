@@ -486,6 +486,38 @@ async def test_a_failed_run_reports_failed_and_keeps_where_it_stopped(
     ]
 
 
+async def test_progress_shows_the_case_analysis_never_a_second_opinion_run(
+    strict: tuple[Api, Any], make_user: MakeUser, admin: Admin
+) -> None:
+    api, app = strict
+    _, store, _ = store_for(app.state.database)
+    user = await make_user()
+    case_id = (await insert_case(app.state.database, user, with_document=True))["case"]
+    reg = WorkflowRegistry.from_file()
+    wf, other = reg.get("case_analysis"), reg.get("second_opinion")
+    first, _ = await store.create_run(
+        user.user_id, case_id, "progress-run-so1", wf.id, wf.stage_ids, wf.version
+    )
+    await store.finish_run(first, "complete", None, [])
+    assert (await progress(api, user, case_id))["state"] == "ready"
+    # a newer second-opinion run, still running: the case's progress must stay the finished analysis
+    second, _ = await store.create_run(
+        user.user_id, case_id, "progress-run-so2", other.id, other.stage_ids, other.version, first
+    )
+    await store.set_step(second, other.stage_ids[0], "running")
+    body = await progress(api, user, case_id)
+    assert body["state"] == "ready" and body["stage_code"] == "ready" and body["percent_from_events"] == 100
+    # and when the second-opinion run fails, the analysis still reads as ready
+    await store.finish_run(second, "failed", {"code": "x", "title": "x", "body": "x"}, [])
+    assert (await progress(api, user, case_id))["state"] == "ready"
+    # a case that only ever had a second-opinion run has not started its analysis
+    other_case = (await insert_case(app.state.database, user, with_document=True))["case"]
+    await store.create_run(
+        user.user_id, other_case, "progress-run-so3", other.id, other.stage_ids, other.version
+    )
+    assert (await progress(api, user, other_case))["state"] == "not_started"
+
+
 async def test_the_progress_feed_is_private_to_the_case_owner(
     strict: tuple[Api, Any], make_user: MakeUser, admin: Admin
 ) -> None:
@@ -752,6 +784,8 @@ async def test_reopening_never_resets_the_counter_and_a_new_analysis_starts_a_fr
 async def test_many_questions_at_once_cannot_beat_the_limit(
     legacy: Api, admin: Admin, make_user: MakeUser
 ) -> None:
+    """Only one answer per case is produced at a time (the others are refused with 409, nothing stored or counted), and
+    nothing that is answered can go past the limit."""
     api = legacy
     rig = make_rig(api, admin, limit=4, responder=lambda r: reply())
     user = await make_user()
@@ -761,11 +795,57 @@ async def test_many_questions_at_once_cannot_beat_the_limit(
     results = await asyncio.gather(
         *(rig.post(user, case["id"], f"How long have I had a fever? {i}") for i in range(10))
     )
-    outcomes = [kinds(r.json())[-1] for r in results]
-    assert outcomes.count("answer") == 4 and outcomes.count("limit") == 6
-    assert (await admin("select used from public.case_chat_allowance where case_id = :c", {"c": case["id"]}))[
+    assert {r.status_code for r in results} <= {200, 409}
+    answered = [r for r in results if r.status_code == 200 and kinds(r.json())[-1] == "answer"]
+    assert 1 <= len(answered) <= 4
+    assert len(rig.provider.requests) == len(answered)  # every model call produced one counted answer
+    used = (await admin("select used from public.case_chat_allowance where case_id = :c", {"c": case["id"]}))[
         0
-    ]["used"] == 4
+    ]["used"]
+    assert used == len(answered)
+    # a refused ask stored nothing
+    assert len(
+        [m for m in (await rig.get(user, case["id"])).json()["messages"] if m["kind"] == "question"]
+    ) == len(answered)
+
+
+async def test_the_database_take_alone_cannot_be_beaten_by_concurrent_callers(
+    legacy: Api, admin: Admin, make_user: MakeUser, database: Database
+) -> None:
+    """The in-process guard is only the first line: the counter function under the case lock is the one that is never
+    beaten, even by callers that skip the guard (another backend process, or a direct call)."""
+    from sqlalchemy import text
+
+    api = legacy
+    rig = make_rig(api, admin)
+    user = await make_user()
+    case = await api.create_case(user)
+    await rig.seed(user, case["id"], symptom="a fever", medicine="Paracetamol")
+    await finish_runs(admin, case["id"])
+    run = (await admin("select id from public.workflow_runs where case_id = :c", {"c": case["id"]}))[0]["id"]
+
+    async def take(limit: int) -> int:
+        async with database.user_session(user) as conn:
+            return int(
+                (
+                    await conn.execute(
+                        text("select public.chat_allowance_take(:c, cast(:r as uuid), :n)"),
+                        {"c": case["id"], "r": run, "n": limit},
+                    )
+                ).scalar_one()
+            )
+
+    got = await asyncio.gather(*(take(4) for _ in range(12)))
+    assert sorted(g for g in got if g > 0) == [1, 2, 3, 4] and got.count(-1) == 8
+    # a caller cannot lift the limit above the product's 20, however large the number it passes
+    rest = [await take(10**6) for _ in range(17)]  # 5 .. 20, then refused: the database's own cap
+    assert rest[:16] == list(range(5, 21)) and rest[16] == -1
+    # nor can it name an analysis that is not the case's own to get a fresh allowance
+    async with database.user_session(user) as conn:
+        with pytest.raises(Exception, match="no such analysis"):
+            await conn.execute(
+                text("select public.chat_allowance_take(:c, gen_random_uuid(), 20)"), {"c": case["id"]}
+            )
 
 
 # ── credits ────────────────────────────────────────────────────────────────────────────────────────

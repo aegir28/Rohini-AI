@@ -84,7 +84,7 @@ def test_when_paused_an_urgent_message_gets_only_the_urgent_text_and_no_model_an
 
     service = object.__new__(ChatService)  # _decide needs no database or model on this path
     drafts, counted = asyncio.run(
-        service._decide(None, uuid.UUID(CASE), "en", message, 0, paused=True)  # type: ignore[arg-type]
+        service._decide(None, uuid.UUID(CASE), "en", message, 0, object(), paused=True)  # type: ignore[arg-type]
     )
     assert [d.kind for d in drafts] == ["urgent"] and counted is False
     assert ("Tele-MANAS" in drafts[0].text) is self_harm
