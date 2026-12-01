@@ -56,6 +56,9 @@ class ErrorCode(StrEnum):
     # The server's own red-flag screen found an urgent-help phrase in the new case's text (the client check
     # was skipped or missed it). The case is NOT created; details carry `red_flag` and `category` only.
     URGENT_HELP_NEEDED = "URGENT_HELP_NEEDED"
+    # Rohini AI 2.0: one versioned consent per account. `details` carry the version the account must accept.
+    CONSENT_REQUIRED = "CONSENT_REQUIRED"
+    CONSENT_VERSION_MISMATCH = "CONSENT_VERSION_MISMATCH"
 
 
 class ErrorBody(WireModel):

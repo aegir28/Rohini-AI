@@ -13,6 +13,7 @@ from fastapi import APIRouter, Header, Path, Request, status
 from sqlalchemy import text
 
 from app.api.dependencies import DatabaseDep
+from app.api.operator import OPERATOR_ONLY
 from app.api.orchestration import StartedRun
 from app.api.results import _ITEM_ID, get_comparison, get_timeline
 from app.api.second_opinion import start_second_opinion
@@ -131,6 +132,7 @@ async def _load_run(user: Any, database: Any, run_id: uuid.UUID, view: str) -> R
     response_model=PerspectivesData,
     response_model_exclude_none=True,
     operation_id="getRunPerspectives",
+    **OPERATOR_ONLY,
     summary="The specialist perspectives of one run and why they were chosen",
     responses=_RUN_404,
 )
@@ -148,6 +150,7 @@ async def run_perspectives(
     response_model=PatientReport,
     response_model_exclude_none=True,
     operation_id="getRunReportById",
+    **OPERATOR_ONLY,
     summary="The patient report of one run",
     responses=_RUN_404,
 )
@@ -178,6 +181,7 @@ async def run_questions(run_id: uuid.UUID, user: CurrentUserDep, database: Datab
     response_model=Trace,
     response_model_exclude_none=True,
     operation_id="getRunTrace",
+    **OPERATOR_ONLY,
     summary="Where a statement in one run's report comes from, down to the page",
     responses=_RUN_404,
 )

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Header, Request, status
 from pydantic import Field, model_validator
 
 from app.api.launch_gate import require_new_work_allowed
+from app.api.operator import OPERATOR_ONLY
 from app.auth.dependencies import CurrentUserDep
 from app.auth.roles import allowed
 from app.core.config import Settings
@@ -185,7 +186,7 @@ async def cancel_analysis(run_id: uuid.UUID, user: CurrentUserDep, request: Requ
     "/analysis/{run_id}/resume",
     status_code=status.HTTP_202_ACCEPTED,
     operation_id="resumeAnalysis",
-    summary="Resume an analysis whose orchestrator stopped (completed steps are not redone)",
+    summary="Resume an analysis that stopped part-way (finished parts are not redone)",
 )
 async def resume_analysis(run_id: uuid.UUID, user: CurrentUserDep, request: Request) -> None:
     await _starter(request).resume(user, run_id)
@@ -195,6 +196,7 @@ async def resume_analysis(run_id: uuid.UUID, user: CurrentUserDep, request: Requ
     "/analysis/{run_id}/report",
     response_model=PatientReport,
     operation_id="getRunReport",
+    **OPERATOR_ONLY,
     summary="The finished patient report of a run",
     responses={404: {"description": "No report for this run (yet)."}},
 )
@@ -209,6 +211,7 @@ async def get_report(run_id: uuid.UUID, user: CurrentUserDep, request: Request) 
     "/analysis/{run_id}/case-report",
     response_model=dict[str, Any],
     operation_id="getRunCaseReport",
+    **OPERATOR_ONLY,
     summary="The case-model report (case_report.v3) of a run; its early preview while the run is still going",
     responses={404: {"description": "No case report for this run (yet)."}},
 )

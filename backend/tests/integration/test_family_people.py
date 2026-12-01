@@ -217,13 +217,19 @@ async def test_one_persons_cases_never_show_another_persons_data(api: Api, make_
 async def test_a_case_made_before_family_members_still_opens(
     api: Api, make_user: MakeUser, admin: Any
 ) -> None:
+    """2.0: no case can be without a profile any more (cases.person_id is NOT NULL, migration 20261201000001). The
+    earlier "case without a person" state is gone: the migration moved such cases to their owner's own profile, and a
+    new row is bound by default. The case still opens and lists, and is linked to its owner's own profile."""
     user = await make_user()
     case = await api.create_case(user)
-    await admin("alter table public.cases disable trigger cases_person_fixed")
-    await admin("update public.cases set person_id = null where id = :c", {"c": case["id"]})
-    await admin("alter table public.cases enable trigger cases_person_fixed")
+    with pytest.raises(Exception, match=r"null value in column|not-null|violates"):
+        await admin("alter table public.cases disable trigger cases_person_fixed")
+        try:
+            await admin("update public.cases set person_id = null where id = :c", {"c": case["id"]})
+        finally:
+            await admin("alter table public.cases enable trigger cases_person_fixed")
     opened = await api.client.get(f"/api/v1/cases/{case['id']}", headers=api.h(user))
-    assert opened.status_code == 200 and "person_id" not in opened.json()
+    assert opened.status_code == 200 and opened.json()["person_relation"] == "self"
     assert case["id"] in [
         c["id"] for c in (await api.client.get("/api/v1/cases", headers=api.h(user))).json()
     ]

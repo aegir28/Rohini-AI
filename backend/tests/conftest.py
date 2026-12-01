@@ -9,6 +9,10 @@ import pytest
 
 # Charging is covered by its own tests; every other test starts analyses freely.
 os.environ.setdefault("ADVISORAI_CREDITS_ENABLED", "false")
+# The 2.0 defaults (account consent required for a new case; specialist / run-stage views operator-only) are covered by
+# their own tests, which build their settings explicitly; the older suites run with the earlier behaviour.
+os.environ.setdefault("ADVISORAI_CONSENT_REQUIRED", "false")
+os.environ.setdefault("ADVISORAI_PATIENT_INTERNAL_VIEWS", "true")
 os.environ.setdefault(
     "ADVISORAI_RATE_LIMITS_ENABLED", "false"
 )  # tests that need limits build the middleware themselves

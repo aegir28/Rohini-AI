@@ -20,6 +20,7 @@ USER_COLUMNS = (
     "rater_user_id",
     "reviewer_user_id",
     "actor_user_id",
+    "account_id",
 )
 
 # Tables with a user column that the export deliberately does not list, and why.
@@ -82,9 +83,18 @@ def _cascades_to_user(table: str, tables: dict[str, str], seen: tuple[str, ...] 
 
 
 def _function_body(name: str) -> str:
-    match = re.search(rf"function public\.{name}\(.*?\n(?:end \$\$;|\$\$;)", SQL, re.S)
-    assert match, name
-    return match.group(0)
+    """The NEWEST definition of the function: this migration's, or a later migration that replaces it (the 2.0
+    foundation adds the consent, progress and counter blocks to the export)."""
+    bodies = []
+    for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        if path.stem < NAME:
+            continue
+        text = path.read_text(encoding="utf-8")
+        bodies += [
+            m.group(0) for m in re.finditer(rf"function public\.{name}\(.*?\n(?:end \$\$;|\$\$;)", text, re.S)
+        ]
+    assert bodies, name
+    return bodies[-1]
 
 
 def test_the_migration_is_new_and_has_a_rollback() -> None:
@@ -111,7 +121,7 @@ def test_the_export_selects_only_by_the_callers_own_id() -> None:
     blocks = re.findall(r"from public\.(\w+) (\w) where (.+?)\)", export)
     assert len(blocks) >= 35
     for table, alias, condition in blocks:
-        assert re.search(rf"{alias}\.\w*user_id = v_owner|{alias}\.actor_user_id = v_owner", condition), table
+        assert re.search(rf"{alias}\.\w*user_id = v_owner|{alias}\.account_id = v_owner", condition), table
     assert "v_owner uuid := auth.uid()" in export and "not signed in" in export
     # no parameter: nobody can ask for someone else's export
     assert "export_my_data() returns jsonb" in export

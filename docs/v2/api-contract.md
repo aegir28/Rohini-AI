@@ -36,7 +36,8 @@ the client never decides it.
 }
 ```
 
-`accepted` means "the newest record equals the current version AND policy version". When `false`, `requires_consent`
+`accepted` means "the newest, not-withdrawn record equals the current version AND policy version" (withdrawing
+consent in Settings > Privacy, `consent_withdraw_all`, makes it `false` again). When `false`, `requires_consent`
 is `true` and `accepted_*` describe the older record, or are absent when the account never accepted.
 Show the consent screen again only when `requires_consent` is `true` (a material version bump).
 
@@ -144,8 +145,10 @@ The response contains exactly these fields:
 * `percent_from_events`: `round(100 * step / total_steps)`; `ready` is `100`. On `failed` the percent stays where the
   run stopped.
 * Events are idempotent per (analysis, stage_code) and only move forward; a resumed run never repeats or rewinds.
+* A stage that is skipped (for example when a run is cancelled) never counts as progress.
 * If the analysis finished before this feature existed (no events stored), `state` is still taken from the stored run
-  status and `ready` reports `percent_from_events: 100`.
+  status and `ready` reports `percent_from_events: 100`. An `in_progress` run with no event yet reports `received`, step 1.
+* `failed` also covers a run the person cancelled.
 * Poll every 2-3 s while `in_progress`; stop on `ready` or `failed`. A run that stays `in_progress` with no new event for
   a long time is a client-side "taking longer" state, not a server field.
 * `404 CASE_NOT_FOUND` for a case that is not the caller's.
@@ -182,7 +185,11 @@ Returns the report of the newest finished analysis, or of version `n` (`GET /cas
   analysis produces a new snapshot and version). Use it as the cache key and in share/PDF requests.
 * `summary` comes from the report's "case summary" section; the two question lists from its "questions for your current
   doctor" and "questions for a second-opinion doctor" sections. Nothing is generated or rewritten for this view.
-* `flag` is optional (`attention | caution | note` ... whatever the stored item carries); `text` is never empty.
+* `flag` is optional and is `uncertain` or `missing` only (the stored `disagreement` flag is an internal notion and is
+  shown as `uncertain`); `id` is absent on fixed explanatory lines; `text` is never empty.
+* Question lists contain real questions only (the fixed "no questions were generated" note is not a question: an empty
+  list means none). A line of text that names the machinery (specialist panel, agents, routing, model or provider names)
+  is dropped rather than shown.
 * `404 RUN_NOT_FOUND` when no analysis has finished (or the version does not exist).
 * No other field is returned. The long 12-section report, specialist section, priorities, evidence list, run internals,
   `review_reasons` etc. are **operator only** (section 8).
@@ -228,10 +235,13 @@ does not exist:
 | `GET /cases/{id}/results/trace/{item}`, `GET /runs/{id}/trace/{item}` | none |
 | `GET /cases/{id}/results/report`, `GET /analysis/{run}/report`, `GET /runs/{id}/report` (12-section report) | `GET /cases/{id}/report` |
 | `GET /cases/{id}/results/case-report`, `GET /analysis/{run}/case-report` | `GET /cases/{id}/report` |
-| `GET /analysis/{run_id}` step list (`steps[]`, `warnings[]`) | `GET /cases/{id}/progress` |
+| `GET /analysis/{run_id}` (step list, warnings) | `GET /cases/{id}/progress` |
 
-`GET /analysis/{run_id}` stays for patients as a status call, but for non-operators `steps` is reduced to one neutral
-entry and `warnings` is empty (the schema is unchanged, so old clients still decode it).
+Still open to patients (unchanged): `GET /cases/{id}/results/timeline`, `.../questions` (+ `PATCH`),
+`.../comparison`, `GET /analysis/{run}/what-changed`, `GET /cases/{id}/report-versions`, `POST .../analysis`,
+`.../reanalysis`, `.../cancel`, `.../resume`.
+
+The operator routes carry `x-audience: operator` in the OpenAPI document and keep working unchanged for admin roles.
 
 Rollout switch: `ADVISORAI_PATIENT_INTERNAL_VIEWS` (default `false` = the table above applies). Setting it to `true`
 restores the legacy open behaviour for a staged cut-over; do not set it in production once clients are migrated.
@@ -256,5 +266,5 @@ Existing codes reused: `PERSON_LIMIT_REACHED`, `PERSON_NOT_FOUND`, `CASE_NOT_FOU
 
 `consent_records`, `profiles.tutorial_completed_at`, `people` live-profile cap trigger, `cases.person_id NOT NULL`
 (+ default-to-self trigger), `cases.request_key`, `analysis_events` (+ `analysis_event_append`), `case_chat_allowance`
-(+ `case_chat_messages.run_id`). Rollback: `supabase/rollback/20261201000001_v2_foundation.down.sql`.
+(+ `case_chat_messages.run_id`); `export_my_data()` and `consent_withdraw_all()` extended (consent history, progress events, counters exported; withdrawal stamps consent records). Rollback: `supabase/rollback/20261201000001_v2_foundation.down.sql`.
 pgTAP: `supabase/tests/database/38_v2_foundation.test.sql`.

@@ -14,6 +14,7 @@ from . import (
     cases,
     chat,
     clinic,
+    consent,
     credits,
     data_rights,
     documents,
@@ -22,7 +23,9 @@ from . import (
     me,
     orchestration,
     partners,
+    patient_report,
     people,
+    progress,
     push,
     results,
     second_opinion,
@@ -33,11 +36,14 @@ api_v1 = APIRouter(prefix=API_PREFIX)
 api_v1.include_router(health.router)
 api_v1.include_router(admin.router)
 api_v1.include_router(me.router)
+api_v1.include_router(consent.router)
 api_v1.include_router(data_rights.router)
 api_v1.include_router(people.router)
 api_v1.include_router(push.router)
 api_v1.include_router(analysis.router)
 api_v1.include_router(cases.router)
+api_v1.include_router(progress.router)
+api_v1.include_router(patient_report.router)
 api_v1.include_router(chat.router)
 api_v1.include_router(credits.router)
 api_v1.include_router(documents.router)

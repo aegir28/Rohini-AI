@@ -1,14 +1,15 @@
 """/cases: the case lifecycle. The owner is always the verified caller (no owner or user ID is accepted)."""
 
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Header, Request, Response, status
 
-from app.api.dependencies import CaseServiceDep, client_ip
+from app.api.dependencies import CaseServiceDep, DatabaseDep, client_ip
 from app.api.launch_gate import require_new_work_allowed
 from app.auth.dependencies import CurrentUserDep
 from app.chat.text import SELF_HARM, URGENT
+from app.core.config import Settings
 from app.core.errors import AppError
 from app.safety.red_flags import check
 from app.schemas.case_api import (
@@ -20,6 +21,7 @@ from app.schemas.case_api import (
     SafetyCheckResult,
 )
 from app.schemas.errors import ErrorCode
+from app.services.consent import require_current_consent
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -72,7 +74,15 @@ async def list_cases(
     responses=_AUTH,
 )
 async def create_case(
-    body: NewCaseInput, request: Request, user: CurrentUserDep, cases: CaseServiceDep
+    body: NewCaseInput,
+    request: Request,
+    response: Response,
+    user: CurrentUserDep,
+    cases: CaseServiceDep,
+    database: DatabaseDep,
+    idempotency_key: Annotated[
+        str | None, Header(alias="Idempotency-Key", pattern=r"^[A-Za-z0-9_.:-]{8,128}$")
+    ] = None,
 ) -> CaseSummary:
     # The server runs the red-flag screen itself: a client that skipped it (or an old one) cannot start a
     # case that says "I want to die" or "chest pain right now". Nothing is stored or logged; only the
@@ -86,7 +96,19 @@ async def create_case(
             status_code=422,
             details={"red_flag": True, "category": screen.category},
         )
-    return await cases.create(user, body, client_ip=client_ip(request))
+    # One versioned consent per ACCOUNT (not per case). Checked after the urgent-help screen, so a person in
+    # an emergency
+    # is never held behind a consent screen.
+    settings = cast(Settings, request.app.state.settings)
+    if settings.consent_required:
+        async with database.user_session(user) as connection:
+            await require_current_consent(connection, user.user_id, settings)
+    summary, created = await cases.create_idempotent(
+        user, body, client_ip=client_ip(request), request_key=idempotency_key
+    )
+    if not created:  # the same Idempotency-Key again: the same case, nothing new
+        response.status_code = status.HTTP_200_OK
+    return summary
 
 
 @router.get(

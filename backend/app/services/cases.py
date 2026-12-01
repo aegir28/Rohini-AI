@@ -78,7 +78,58 @@ class CaseService:
             raise case_not_found()
         return to_summary(row)
 
-    async def create(self, user: CurrentUser, data: NewCaseInput, *, client_ip: str | None) -> CaseSummary:
+    async def create(
+        self,
+        user: CurrentUser,
+        data: NewCaseInput,
+        *,
+        client_ip: str | None,
+        request_key: str | None = None,
+    ) -> CaseSummary:
+        return (await self.create_idempotent(user, data, client_ip=client_ip, request_key=request_key))[0]
+
+    async def create_idempotent(
+        self,
+        user: CurrentUser,
+        data: NewCaseInput,
+        *,
+        client_ip: str | None,
+        request_key: str | None = None,
+    ) -> tuple[CaseSummary, bool]:
+        """(case, created). The same `request_key` from the same account returns the SAME case with
+        created=False and makes nothing new; two requests racing on one key still make one case (the
+        unique index decides)."""
+        if request_key is not None:
+            replay = await self._replay(user, request_key)
+            if replay is not None:
+                return replay, False
+        try:
+            return await self._create(user, data, client_ip=client_ip, request_key=request_key), True
+        except case_repo.DuplicateRequestError:
+            assert request_key is not None
+            replay = await self._replay(user, request_key)
+            if replay is None:  # the first request's case was deleted in between: the key stays spent
+                raise AppError(
+                    ErrorCode.CONFLICT, "This request was already used.", status_code=409
+                ) from None
+            return replay, False
+
+    async def _replay(self, user: CurrentUser, request_key: str) -> CaseSummary | None:
+        async with self._database.user_session(user) as connection:
+            case_id = await case_repo.case_id_by_request_key(connection, user.user_id, request_key)
+            if case_id is None:
+                return None
+            row = await case_repo.get_case(connection, user.user_id, case_id)
+        return None if row is None else to_summary(row)
+
+    async def _create(
+        self,
+        user: CurrentUser,
+        data: NewCaseInput,
+        *,
+        client_ip: str | None,
+        request_key: str | None,
+    ) -> CaseSummary:
         async with self._database.user_session(user) as connection:
             taken = await case_repo.other_titles(connection, user.user_id)
             # The case's frozen demographic snapshot comes from the SELECTED person, never from the account
@@ -99,6 +150,7 @@ class CaseService:
                 sex, pregnancy = snap.sex, snap.pregnancy_status
                 person_id = person["id"]
             # No person given: the repository links the case to the owner's own entry in the same statement.
+            extra = {"request_key": request_key} if request_key is not None else {}
             case_id = await case_repo.create_case(
                 connection,
                 user.user_id,
@@ -113,6 +165,7 @@ class CaseService:
                 age_group=age_group,
                 person_id=person_id,
                 pregnancy_status=pregnancy,
+                **extra,
             )
             row = await case_repo.get_case(connection, user.user_id, case_id)
             assert row is not None  # we just created it, as this user, inside RLS

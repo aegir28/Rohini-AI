@@ -147,14 +147,33 @@ class ChatService:
         return list(res.mappings().all())
 
     @staticmethod
-    async def _used(conn: AsyncConnection, user: CurrentUser, case_id: uuid.UUID) -> int:
+    async def _current_run(conn: AsyncConnection, user: CurrentUser, case_id: uuid.UUID) -> uuid.UUID | None:
+        """The analysis the questions belong to: the case's newest finished one. A new analysis (re-analysis) is a new
+        run and so a new allowance; the old one keeps its own count."""
         row = (
             await conn.execute(
                 text(
-                    "select count(*) from public.case_chat_messages where case_id = :c and owner_user_id = :o"
-                    " and counted"
+                    "select id from public.workflow_runs where case_id = :c and owner_user_id = :o"
+                    " and definition = 'case_analysis' and status in ('complete', 'partial')"
+                    " order by finished_at desc nulls last, created_at desc limit 1"
                 ),
                 {"c": case_id, "o": user.user_id},
+            )
+        ).first()
+        return None if row is None else row[0]
+
+    @staticmethod
+    async def _used(conn: AsyncConnection, user: CurrentUser, case_id: uuid.UUID) -> int:
+        """Questions already counted for the case's CURRENT analysis (the counter row, written only by the database
+        function `chat_allowance_take`)."""
+        run_id = await ChatService._current_run(conn, user, case_id)
+        row = (
+            await conn.execute(
+                text(
+                    "select used from public.case_chat_allowance where case_id = :c and owner_user_id = :o"
+                    " and run_id = coalesce(cast(:r as uuid), '00000000-0000-0000-0000-000000000000'::uuid)"
+                ),
+                {"c": case_id, "o": user.user_id, "r": run_id},
             )
         ).scalar()
         return int(row or 0)
@@ -379,15 +398,32 @@ class ChatService:
             await conn.execute(
                 text("select pg_advisory_xact_lock(hashtextextended(:k, 0))"), {"k": f"chat:{case_id}"}
             )
+            run_id = await self._current_run(conn, user, case_id)
             used = await self._used(conn, user, case_id)
-            if counted and used >= self._limit:
-                first = [d for d in drafts if d.kind == "urgent"]
-                drafts, counted = [*first, Draft("limit", pick(LIMIT, lang))], False
+            if counted:
+                # The counter row is taken from in the SAME transaction as the question (the function re-checks the limit
+                # under the case lock): the count cannot be beaten by two requests, lowered by a client or reset by
+                # reopening. A new analysis has its own row.
+                taken = int(
+                    (
+                        await conn.execute(
+                            text("select public.chat_allowance_take(:c, cast(:r as uuid), :n)"),
+                            {"c": case_id, "r": run_id, "n": self._limit},
+                        )
+                    ).scalar_one()
+                )
+                if taken < 0:
+                    first = [d for d in drafts if d.kind == "urgent"]
+                    drafts, counted = [*first, Draft("limit", pick(LIMIT, lang))], False
+                    used = self._limit
+                else:
+                    used = taken
             question_id = (
                 await conn.execute(
                     text(
                         "insert into public.case_chat_messages (owner_user_id, case_id, role, kind, content, language,"
-                        " counted, request_key) values (:o, :c, 'user', 'question', :t, :l, :n, :k) returning id"
+                        " counted, request_key, run_id) values (:o, :c, 'user', 'question', :t, :l, :n, :k,"
+                        " cast(:r as uuid)) returning id"
                     ),
                     {
                         "o": user.user_id,
@@ -396,6 +432,7 @@ class ChatService:
                         "l": lang,
                         "n": counted,
                         "k": request_key,
+                        "r": run_id,
                     },
                 )
             ).scalar_one()
@@ -418,7 +455,6 @@ class ChatService:
                     },
                 )
             thread = await self._thread(conn, user, case_id, question_id)
-            used = used + (1 if counted else 0)
         logger.info("chat_asked kinds=%s counted=%s", ",".join(d.kind for d in drafts), counted)
         return ChatReply(messages=thread, remaining=max(0, self._limit - used), limit=self._limit)
 
