@@ -1,0 +1,260 @@
+# Rohini AI 2.0 - API contract for the new and changed endpoints
+
+Owner: backend/Supabase lead. Consumers: web and Android. All paths are under `/api/v1`, all calls need
+`Authorization: Bearer <Supabase access token>` unless stated. Errors keep the existing envelope:
+
+```json
+{ "error": { "code": "CONSENT_REQUIRED", "message": "...", "request_id": "req_...", "details": {} } }
+```
+
+Conventions kept from v1: optional means **absent** (never `null`); ids are UUID strings; times are ISO-8601 UTC;
+another account's row is always the same `404` as a row that does not exist.
+
+Status of this file: written first, then kept in step with the code. Everything marked **(implemented)** exists in
+`backend/` on this branch and is covered by tests named in the final section.
+
+---
+
+## 1. Consent (one time, versioned, per account)
+
+Case creation no longer needs a per-case consent. It needs the account to have accepted the **current** consent
+version. The server holds the current version (`ADVISORAI_CONSENT_VERSION`, `ADVISORAI_CONSENT_POLICY_VERSION`);
+the client never decides it.
+
+### GET `/consent/status` (implemented)
+
+```json
+{
+  "scope": "account",
+  "current_version": "2026-12-v1",
+  "current_policy_version": "2026-12-v1",
+  "accepted": true,
+  "accepted_version": "2026-12-v1",
+  "accepted_policy_version": "2026-12-v1",
+  "accepted_at": "2026-12-01T09:30:00+00:00",
+  "requires_consent": false
+}
+```
+
+`accepted` means "the newest record equals the current version AND policy version". When `false`, `requires_consent`
+is `true` and `accepted_*` describe the older record, or are absent when the account never accepted.
+Show the consent screen again only when `requires_consent` is `true` (a material version bump).
+
+### POST `/consent` (implemented)
+
+Request:
+
+```json
+{ "version": "2026-12-v1", "policy_version": "2026-12-v1", "scope": "account" }
+```
+
+`scope` is optional (default `account`). Response: the same body as `GET /consent/status`, `200`.
+Idempotent: the same (version, policy_version, scope) twice stores one record. `409 CONSENT_VERSION_MISMATCH`
+(`details.current_version`, `details.current_policy_version`) when the client sent an old or unknown version: refetch
+the status and show the current text.
+
+### Case creation gate
+
+`POST /cases` (and only case creation) answers `403` when the account has not accepted the current version:
+
+```json
+{ "error": { "code": "CONSENT_REQUIRED", "message": "Please review and accept the current terms to continue.",
+             "request_id": "req_...", "details": { "required_version": "2026-12-v1", "required_policy_version": "2026-12-v1" } } }
+```
+
+Client flow: on `CONSENT_REQUIRED` show the consent screen, `POST /consent`, retry the same `POST /cases` with the same
+`Idempotency-Key`. The old `POST /me/consent` keeps working and is not used by 2.0 clients.
+
+---
+
+## 2. Tutorial (once per account, replayable)
+
+### GET `/onboarding/tutorial` (implemented)
+
+```json
+{ "completed": true, "completed_at": "2026-12-01T09:31:00+00:00" }
+```
+
+`completed_at` is absent while `completed` is `false`.
+
+### POST `/onboarding/tutorial` (implemented)
+
+```json
+{ "action": "complete" }
+```
+
+`action` is `complete` or `reset` (replay: the next sign-in shows the tutorial again). `complete` keeps the first
+completion time when repeated. Response: same body as GET, `200`.
+
+---
+
+## 3. Profiles (people) - at most five per account
+
+Existing `/people` endpoints are unchanged. New guarantees:
+
+* The database refuses a sixth live profile (owner + 4): `409 PERSON_LIMIT_REACHED` from the API, even if two requests
+  race or a client bypasses the service. Removing a profile frees a place.
+* Every case belongs to exactly one profile owned by the same account (`cases.person_id` is now `NOT NULL`, composite
+  foreign key to `people (id, owner_user_id)`). `POST /cases` without `person_id` uses the account's own ("self") profile.
+  `person_id` of another account or of a removed profile is `404 PERSON_NOT_FOUND`.
+* Documents, analysis runs, reports and chat messages are bound to the case with composite keys, so they are bound to
+  the profile transitively. `GET /cases?person_id=` returns only that profile's cases.
+
+---
+
+## 4. Case creation: idempotency (implemented)
+
+`POST /cases` accepts an optional header `Idempotency-Key: <8-128 chars [A-Za-z0-9_.:-]>`.
+
+* First call: `201` with the case.
+* Same key again (same account): `200` with **the same case**, nothing new is created.
+* Different key: a new case.
+
+Body unchanged (`concern`, `person_id`, ...). No credit is charged by creating a case.
+
+---
+
+## 5. Patient-safe progress feed (implemented)
+
+### GET `/cases/{case_id}/progress`
+
+Progress of the newest analysis of the case. Derived **only** from persisted `analysis_events` rows (never from time).
+The response contains exactly these fields:
+
+```json
+{
+  "state": "in_progress",
+  "stage_code": "review",
+  "step": 3,
+  "total_steps": 6,
+  "percent_from_events": 50,
+  "events": [
+    { "seq": 1, "stage_code": "received", "at": "2026-12-01T09:40:00+00:00" },
+    { "seq": 2, "stage_code": "history",  "at": "2026-12-01T09:40:25+00:00" },
+    { "seq": 3, "stage_code": "review",   "at": "2026-12-01T09:41:10+00:00" }
+  ]
+}
+```
+
+* `state`: `not_started` (no analysis yet) | `in_progress` | `ready` | `failed`.
+* `stage_code`: `received | history | review | connect | prepare | ready | failed`; absent when `not_started`.
+  Suggested copy (client-owned): received "Received", history "Reading your history", review "Reviewing",
+  connect "Connecting the dots", prepare "Preparing your report", ready "Ready", failed "Needs another try".
+* `step`: 0..6 = position of the newest non-failed code in the fixed order above; `total_steps` is `6`.
+* `percent_from_events`: `round(100 * step / total_steps)`; `ready` is `100`. On `failed` the percent stays where the
+  run stopped.
+* Events are idempotent per (analysis, stage_code) and only move forward; a resumed run never repeats or rewinds.
+* If the analysis finished before this feature existed (no events stored), `state` is still taken from the stored run
+  status and `ready` reports `percent_from_events: 100`.
+* Poll every 2-3 s while `in_progress`; stop on `ready` or `failed`. A run that stays `in_progress` with no new event for
+  a long time is a client-side "taking longer" state, not a server field.
+* `404 CASE_NOT_FOUND` for a case that is not the caller's.
+
+Nothing in this response names a specialist, agent, model, provider, route or internal stage.
+
+---
+
+## 6. Patient report (implemented)
+
+### GET `/cases/{case_id}/report?version={n}`
+
+Returns the report of the newest finished analysis, or of version `n` (`GET /cases/{id}/report-versions` lists them).
+
+```json
+{
+  "snapshot_id": "0b0e1c1e-4a55-4a4f-9a4a-2f7c4c1d3b11",
+  "version": 2,
+  "case_id": "6d1f0c7e-...",
+  "generated_at": "2026-12-01T09:45:00+00:00",
+  "summary": [
+    { "id": "n_1", "text": "Your records mention ...", "flag": "attention" }
+  ],
+  "questions_current_doctor": [
+    { "id": "q_1", "text": "Could you explain ..." }
+  ],
+  "questions_second_opinion": [
+    { "id": "q_9", "text": "Would you recommend ..." }
+  ]
+}
+```
+
+* `snapshot_id` identifies the immutable stored report of that analysis (it never changes for a given version; a new
+  analysis produces a new snapshot and version). Use it as the cache key and in share/PDF requests.
+* `summary` comes from the report's "case summary" section; the two question lists from its "questions for your current
+  doctor" and "questions for a second-opinion doctor" sections. Nothing is generated or rewritten for this view.
+* `flag` is optional (`attention | caution | note` ... whatever the stored item carries); `text` is never empty.
+* `404 RUN_NOT_FOUND` when no analysis has finished (or the version does not exist).
+* No other field is returned. The long 12-section report, specialist section, priorities, evidence list, run internals,
+  `review_reasons` etc. are **operator only** (section 8).
+
+---
+
+## 7. Follow-up questions (20 per analysis) and credits
+
+### Follow-up allowance (implemented)
+
+`GET /cases/{case_id}/chat` and `POST /cases/{case_id}/chat` keep their shapes (`messages`, `remaining`, `limit`).
+Changed rules, all server side:
+
+* 20 counted follow-ups **per analysis**. The counter row is created for the case's newest finished analysis and is
+  incremented in the same transaction (under the case lock) as the stored question. Reopening the case, signing out, a
+  second device or a retry never resets it.
+* A new analysis (re-analysis after adding records) gets a fresh counter of 20; the earlier analysis keeps its own.
+* The 21st question of an analysis is answered with the fixed "you have used all your questions" reply (`kind: "limit"`),
+  `remaining: 0`, and is not counted. Declined, urgent-only, not-ready and unavailable replies are never counted.
+* Follow-ups never touch credits.
+
+### Credits (implemented, verified by tests)
+
+* One credit is charged when an analysis is accepted (`POST /cases/{id}/analysis` and `.../reanalysis`), keyed by the run.
+* Same `Idempotency-Key` again: same run, **no second charge**.
+* A run that ends `failed` returns its credit once (idempotent). A retry with a new `Idempotency-Key` charges once.
+* Not enough credits: `402 INSUFFICIENT_CREDITS`, the run is closed as failed and nothing is charged.
+* Payments stay disabled by default (`ADVISORAI_PAYMENTS_ENABLED=false`); this change does not alter any payment path.
+
+---
+
+## 8. Confidentiality: what moved behind the operator role (implemented)
+
+The patient surface never carries specialist or agent names or counts, routing, run stages, reviewer or disagreement
+internals, model or provider names, or prompts. These endpoints are now **operator only** (admin role `viewer` or
+higher, see `ADVISORAI_ADMIN_USER_IDS` / `ADVISORAI_ADMIN_ROLES`); anyone else gets the same `404` as for a route that
+does not exist:
+
+| Endpoint | Patient replacement |
+|---|---|
+| `GET /cases/{id}/results/perspectives`, `GET /runs/{id}/perspectives` | none |
+| `GET /cases/{id}/results/cross-review`, `/synthesis`, `/evidence` | none |
+| `GET /cases/{id}/results/trace/{item}`, `GET /runs/{id}/trace/{item}` | none |
+| `GET /cases/{id}/results/report`, `GET /analysis/{run}/report`, `GET /runs/{id}/report` (12-section report) | `GET /cases/{id}/report` |
+| `GET /cases/{id}/results/case-report`, `GET /analysis/{run}/case-report` | `GET /cases/{id}/report` |
+| `GET /analysis/{run_id}` step list (`steps[]`, `warnings[]`) | `GET /cases/{id}/progress` |
+
+`GET /analysis/{run_id}` stays for patients as a status call, but for non-operators `steps` is reduced to one neutral
+entry and `warnings` is empty (the schema is unchanged, so old clients still decode it).
+
+Rollout switch: `ADVISORAI_PATIENT_INTERNAL_VIEWS` (default `false` = the table above applies). Setting it to `true`
+restores the legacy open behaviour for a staged cut-over; do not set it in production once clients are migrated.
+
+Contract test: `backend/tests/contract/test_patient_confidentiality.py` walks the OpenAPI response schemas of every
+non-operator route and fails on forbidden keys, enum values and descriptions. Errors and log lines of patient routes
+carry codes only.
+
+---
+
+## 9. Error codes added
+
+| Code | HTTP | When |
+|---|---|---|
+| `CONSENT_REQUIRED` | 403 | case creation without acceptance of the current consent version |
+| `CONSENT_VERSION_MISMATCH` | 409 | `POST /consent` with a version that is not the current one |
+
+Existing codes reused: `PERSON_LIMIT_REACHED`, `PERSON_NOT_FOUND`, `CASE_NOT_FOUND`, `RUN_NOT_FOUND`,
+`INSUFFICIENT_CREDITS`.
+
+## 10. Database objects added (migration `20261201000001_v2_foundation.sql`)
+
+`consent_records`, `profiles.tutorial_completed_at`, `people` live-profile cap trigger, `cases.person_id NOT NULL`
+(+ default-to-self trigger), `cases.request_key`, `analysis_events` (+ `analysis_event_append`), `case_chat_allowance`
+(+ `case_chat_messages.run_id`). Rollback: `supabase/rollback/20261201000001_v2_foundation.down.sql`.
+pgTAP: `supabase/tests/database/38_v2_foundation.test.sql`.
