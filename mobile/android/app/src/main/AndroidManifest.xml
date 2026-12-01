@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -49,15 +50,13 @@
         </intent>
     </queries>
 
-    <!-- Permissions: the network, and Google Play Billing (the Billing Library adds it too; it is listed here so it is
-         visible). Photos come from the system picker and the system camera app, which need none. -->
-
+    <!-- Permissions (2.0): the network only. Photos and PDFs come from the system picker and the system camera app,
+         which need none. The 2.0 screens use no native billing, push or location, so the entries that the bundled
+         libraries (Play Billing, Firebase Messaging) would otherwise merge in are removed explicitly. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="com.android.vending.BILLING" />
-    <!-- Android 13+: lets the app show "Your summary is ready". Asked only when the person turns notifications on. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Location, asked only when the person taps "Show nearby care": it sorts the clinics list by distance. -->
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-feature android:name="android.hardware.location.gps" tools:node="remove" />
 </manifest>
