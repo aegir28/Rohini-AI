@@ -47,8 +47,8 @@ vi.mock("@/lib/use-query", () => ({
 }));
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
 
-import AdminAccuracyPage from "@/app/(app)/admin/accuracy/page";
-import ClinicalReviewPage from "@/app/(app)/admin/clinical-review/page";
+import AdminAccuracyPage from "@/app/(ops)/admin/accuracy/page";
+import ClinicalReviewPage from "@/app/(ops)/admin/clinical-review/page";
 
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 

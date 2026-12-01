@@ -39,10 +39,33 @@ export const landingCache = "public, max-age=604800, s-maxage=604800, stale-whil
  */
 const IS_APP = process.env.NEXT_PUBLIC_TARGET === "app";
 
+/** Where each retired patient URL goes. Email/password screens go to the one Google sign-in screen. */
+export const legacyRedirects = [
+  { source: "/login", destination: "/welcome", permanent: false },
+  { source: "/signup", destination: "/welcome", permanent: false },
+  { source: "/reset-password", destination: "/welcome", permanent: false },
+  { source: "/home", destination: "/new", permanent: false },
+  { source: "/cases", destination: "/reports", permanent: false },
+  { source: "/cases/:path*", destination: "/reports", permanent: false },
+  { source: "/profile", destination: "/settings", permanent: false },
+  { source: "/profile/:path*", destination: "/settings/privacy", permanent: false },
+  { source: "/health-book", destination: "/new", permanent: false },
+  { source: "/nearby", destination: "/new", permanent: false },
+  { source: "/appointments", destination: "/new", permanent: false },
+  { source: "/appointment", destination: "/new", permanent: false },
+  { source: "/clinic/:path*", destination: "/new", permanent: false },
+  { source: "/clinic", destination: "/new", permanent: false },
+  { source: "/send/:path*", destination: "/new", permanent: false },
+  { source: "/send", destination: "/new", permanent: false },
+  { source: "/shared/:path*", destination: "/welcome", permanent: false },
+];
+
 const nextConfig: NextConfig = {
   ...(IS_APP ? { output: "export" as const, trailingSlash: true, images: { unoptimized: true } } : {}),
   // Exposed so the app can refuse to use the shared services from a preview (see src/lib/environment.ts).
   env: { NEXT_PUBLIC_DEPLOY_CONTEXT: deployContext() },
+  // Pages from before 2.0 now go to their 2.0 homes (the phone app is a static export: it simply has no such pages).
+  ...(IS_APP ? {} : { async redirects() { return legacyRedirects; } }),
   ...(IS_APP ? {} : { async headers() {
     return [
       {

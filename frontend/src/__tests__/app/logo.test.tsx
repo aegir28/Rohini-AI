@@ -92,9 +92,9 @@ describe("the logo in the app screens", () => {
     for (const [name, v] of [["line", "#f4f7f6"], ["dot", "#f2b84b"], ["ai", "#2ec4b6"]]) expect(dark).toContain(`--logo-${name}: ${v};`);
   });
 
-  it("shows the full logo with its line on the sign-in screen", () => {
-    const login = readFileSync(join(process.cwd(), "src/app/(public)/login/page.tsx"), "utf8");
-    expect(login).toContain("<LogoFull");
+  it("shows the constellation mark and the wordmark on the one Google sign-in screen", () => {
+    const welcome = readFileSync(join(process.cwd(), "src/v2/screens/onboarding.tsx"), "utf8");
+    expect(welcome).toContain("<Wordmark");
     expect(BRAND.tagline).toBe("Help your doctor help you");
     expect(renderToStaticMarkup(<LogoFull />)).toContain("Help your doctor help you");
   });
