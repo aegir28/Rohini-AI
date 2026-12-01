@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowRight, Check, CloudOff, FileText, Home, RotateCw, S
 import { useEffect, useState } from "react";
 import { STAGES } from "../_lib/data";
 import { useApp } from "../_lib/store";
-import { Btn, Header, Mark, SimTag, fmtTime } from "../_ui/kit";
+import { Btn, Header, Mark, SimTag } from "../_ui/kit";
 
 export function Analysis({ id }: { id: string }) {
   const { s, go, reconnect, retryJob, toast } = useApp();
@@ -55,7 +55,7 @@ export function Analysis({ id }: { id: string }) {
 
         {state === "stalled" && <div className="callout warn" role="alert"><CloudOff size={18} style={{ flex: "none" }} /><div className="col" style={{ gap: 8 }}><span>Your phone lost its connection. Analysis keeps running safely on our side once you're back online.</span><div className="row wrap"><Btn kind="gold" small onClick={() => { reconnect(id); toast("Reconnected"); }}><RotateCw size={15} />Reconnect</Btn><span className="xs muted">(Simulates your connection returning)</span></div></div></div>}
         {state === "partial" && <div className="callout warn"><AlertTriangle size={18} style={{ flex: "none" }} /><span><b>One document was hard to read.</b> We're continuing with the rest. You'll see a note on the report about what we couldn't use.</span></div>}
-        {state === "failed" && <div className="callout danger" role="alert"><AlertTriangle size={18} style={{ flex: "none" }} /><div className="col" style={{ gap: 8 }}><span>Something went wrong while preparing your report. Your information is saved and no credit was used.</span><div className="row wrap"><Btn kind="gold" small onClick={() => retryJob(id)}><RotateCw size={15} />Try again</Btn><Btn kind="quiet" small onClick={() => go("home")}>Back to home</Btn></div></div></div>}
+        {state === "failed" && <div className="callout danger" role="alert"><AlertTriangle size={18} style={{ flex: "none" }} /><div className="col" style={{ gap: 8 }}><span>Something went wrong while preparing your report. Your information is saved and no credit was used.</span><div className="row wrap"><Btn kind="gold" small onClick={() => retryJob(id)}><RotateCw size={15} />Try again</Btn><Btn kind="quiet" small onClick={() => go("chat")}>Back to chat</Btn></div></div></div>}
         {slow && <div className="callout teal"><ShieldCheck size={18} style={{ flex: "none" }} /><span>This is taking a little longer than usual. You don't need to wait here — we'll notify you when it's ready.</span></div>}
 
         <ol className="col" style={{ gap: 0, listStyle: "none", padding: 0, margin: 0 }}>
@@ -70,15 +70,9 @@ export function Analysis({ id }: { id: string }) {
           })}
         </ol>
 
-        {job && (
-          <details className="card flat sm">
-            <summary style={{ cursor: "pointer", fontWeight: 600 }}>Activity</summary>
-            <div className="col" style={{ gap: 4, marginTop: 8 }}>{[...job.events].reverse().map((e, i) => <div key={i} className="row xs"><span className="faint" style={{ minWidth: 56 }}>{fmtTime(e.ts)}</span><span>{e.label}</span></div>)}</div>
-          </details>
-        )}
 
         <div className="row wrap" style={{ justifyContent: "center", gap: 12 }}>
-          {done ? <Btn kind="gold" onClick={() => go(`report/${id}`)}>View your report <ArrowRight size={18} /></Btn> : <Btn kind="ghost" onClick={() => { toast("We'll keep working — find this under My cases"); go("home"); }}><Home size={16} />Keep working in the background</Btn>}
+          {done ? <Btn kind="gold" onClick={() => go(`report/${id}`)}>View your report <ArrowRight size={18} /></Btn> : <Btn kind="ghost" onClick={() => { toast("We'll keep working — find this under My cases"); go("cases"); }}><Home size={16} />Keep working in the background</Btn>}
         </div>
         <p className="xs faint center">You can close this screen or the app. Progress is saved with your case and shown here exactly as it happens.</p>
       </div></div>

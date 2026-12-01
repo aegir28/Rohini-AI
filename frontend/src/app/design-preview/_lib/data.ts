@@ -133,6 +133,13 @@ export function makeReport(variant: "cardio" | "thyroid" | "sugar", story = "", 
       "The prescription lists a cholesterol medicine — is the dose still right given my latest LDL?",
       "Which symptoms mean I should seek urgent care rather than wait for my appointment?",
     ],
+    questionsSecond: [
+      "I have the full records of my treatment so far. Based on them, do you agree with the current explanation for my chest tightness on stairs?",
+      "Is there any test not yet done — for example a stress test or an echocardiogram — that you would want before deciding on treatment?",
+      "My LDL has risen across four tests. Would you set a different target or treatment from my current doctor, and why?",
+      "Given my HbA1c and haemoglobin trends, is anything missing from my work-up that you would check first?",
+      "If I wait a few weeks to decide, is there any risk in my case?",
+    ],
     nextSteps: [
       "Book a visit with your doctor in the next one to two weeks and bring this report.",
       "Take the original ECG printout and the original prescription — not photographs.",

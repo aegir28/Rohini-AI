@@ -6,8 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { SAMPLE_FILES } from "../_lib/data";
 import { uid, useApp } from "../_lib/store";
 import type { Attachment, SimMode } from "../_lib/types";
-import { Btn, Header, Sheet, SimTag } from "../_ui/kit";
-import { ProfileSwitcher } from "../_ui/shell";
+import { Btn, Sheet, SimTag } from "../_ui/kit";
 
 const STARTERS = ["I get chest tightness when I climb stairs", "Help me understand my blood test report", "Prepare me for a second opinion"];
 const FAIL_FILE = { name: "scan-blurry-page.jpg", size: "3.1 MB", kind: "image" as const };
@@ -58,7 +57,6 @@ export function NewCaseChat() {
 
   return (
     <div className="grow col" style={{ minHeight: 0 }}>
-      <Header title="New case" back="home" right={<ProfileSwitcher />} />
       <div className="scroll" style={{ display: "flex", flexDirection: "column" }}>
         <div className="page grow col" style={{ gap: 14 }}>
           <div className="msgs">

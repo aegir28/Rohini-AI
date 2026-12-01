@@ -10,17 +10,16 @@ import { AskRohini } from "../_screens/followup";
 import { NewCaseChat } from "../_screens/chat";
 import { Credits, Restore, Transactions } from "../_screens/credits";
 import { FamilyManage, ProfileForm, ProfilePicker } from "../_screens/family";
-import { CasesScreen, HistoryOverview, HomeScreen, Notifications, ReportHistory } from "../_screens/main";
+import { CasesScreen } from "../_screens/main";
 import { Ops } from "../_screens/ops";
-import { Appointments, HealthBook, Meds, Nearby, SecondOpinion } from "../_screens/other";
-import { PdfPreview, ReportScreen } from "../_screens/report";
+import { ReportScreen } from "../_screens/report";
 import { Account, ConsentHistory, DeleteAccount, ExportData, Help, Language, NotifPrefs, Privacy, Settings } from "../_screens/settings";
 import { DevPanel } from "./devpanel";
 import { AppShell } from "./shell";
 
 const PUBLIC = ["splash", "welcome", "signin", "google"];
 const AUTHING = ["consent", "tutorial", "tutorial-replay"];
-const TAB_ROOTS = ["home", "cases", "book", "meds", "appts", "nearby", "second", "credits", "settings"];
+const TAB_ROOTS = ["home", "chat", "cases", "credits", "settings"];
 const BARE = ["chat", "analysis", "ask"];
 
 function Router({ route }: { route: string }): ReactNode {
@@ -39,21 +38,12 @@ function Router({ route }: { route: string }): ReactNode {
     case "profile-add": return <ProfileForm />;
     case "profile-edit": return <ProfileForm id={id} />;
     case "family": return <FamilyManage />;
-    case "home": return <HomeScreen />;
+    case "home": return <NewCaseChat />;
     case "cases": return <CasesScreen />;
-    case "history": return <HistoryOverview />;
-    case "history-reports": return <ReportHistory />;
-    case "notifications": return <Notifications />;
     case "chat": return <NewCaseChat />;
     case "analysis": return <Analysis id={id} />;
     case "report": return <ReportScreen id={id} tab0={q.get("tab") ?? undefined} />;
-    case "pdf": return <PdfPreview id={id} />;
     case "ask": return <AskRohini id={id} />;
-    case "book": return <HealthBook />;
-    case "meds": return <Meds />;
-    case "appts": return <Appointments />;
-    case "nearby": return <Nearby />;
-    case "second": return <SecondOpinion />;
     case "credits": return <Credits buy={q.get("buy") ?? undefined} auto={q.get("go") === "1"} />;
     case "txns": return <Transactions />;
     case "restore": return <Restore />;
@@ -67,7 +57,7 @@ function Router({ route }: { route: string }): ReactNode {
     case "language": return <Language />;
     case "help": return <Help />;
     case "ops": return <Ops />;
-    default: return <HomeScreen />;
+    default: return <NewCaseChat />;
   }
 }
 

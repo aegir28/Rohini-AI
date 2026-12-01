@@ -4,6 +4,12 @@
 **What it is not:** a working product. No network calls, no Supabase, no AI, no payments, no real files. Everything is fictional and
 local to your browser (`localStorage` key `rohini-preview-v1`). Every simulated behaviour carries a dashed **Simulated** tag.
 
+> **Scope update (after first review):** the preview is now chat-first. After choosing a profile you land directly on the chat.
+> The dashboard, Health Book, Medications, Appointments, Nearby care, Second opinion, Notifications, history/timeline views and PDF/share
+> previews were removed. A report is only: **Summary**, **Questions for your current doctor**, **Questions for a second-opinion doctor**
+> (plus the Ask Rohini follow-up chat). Menu (top left) holds new case, past reports, reports & credits and settings. Screen numbers
+> below that refer to removed screens (15, 17, 34–45 except 33/41, 56–60) no longer exist; the rest of the guide is otherwise unchanged.
+
 ## Run it
 
 ```bash

@@ -52,6 +52,7 @@ export interface Report {
   uncertain: string[];
   changes: { label: string; before: string; after: string; note: string }[];
   questions: string[];
+  questionsSecond: string[];
   nextSteps: string[];
   timeline: { date: string; label: string; kind: FindingKind }[];
   labs: Lab[];
