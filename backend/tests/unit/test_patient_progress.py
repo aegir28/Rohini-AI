@@ -136,7 +136,15 @@ def test_build_progress_states() -> None:
         2,
         33,
     )
-    assert set(failed) == {"state", "stage_code", "step", "total_steps", "percent_from_events", "events"}
+    assert set(failed) == {
+        "state",
+        "stage_code",
+        "step",
+        "total_steps",
+        "percent_from_events",
+        "events",
+        "failure_message",
+    }
 
 
 def _report(**section_items: list[dict[str, Any]]) -> PatientReport:
@@ -228,6 +236,21 @@ def test_each_summary_line_carries_where_it_comes_from() -> None:
     )
     lines = build_view(report, 1).model_dump(exclude_none=True)["summary"]
     assert [x["source"] for x in lines] == ["your_information", "interpretation", "reference"]
+
+
+def test_a_failed_run_carries_the_one_fixed_message_in_the_cases_language_and_nothing_else_does() -> None:
+    en = build_progress("failed", _events("received", "history", "failed")).model_dump(exclude_none=True)
+    assert en["failure_message"] == (
+        "We couldn't finish your report this time. Your information is saved and your report credit has "
+        "been returned. You can try again."
+    )
+    hi = build_progress("failed", _events("received"), "hi").model_dump(exclude_none=True)
+    assert hi["failure_message"].startswith("इस बार हम आपकी रिपोर्ट पूरी नहीं कर सके")
+    unknown = build_progress("failed", [], "xx").model_dump(exclude_none=True)
+    assert unknown["failure_message"] == en["failure_message"]  # an unknown language falls back to English
+    for status in (None, "running", "queued", "complete", "partial"):
+        body = build_progress(status, _events("received")).model_dump(exclude_none=True)
+        assert "failure_message" not in body, status
 
 
 def test_the_safety_defaults_are_untouched() -> None:

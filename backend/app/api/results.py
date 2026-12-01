@@ -15,6 +15,7 @@ from sqlalchemy import text
 
 from app.api.dependencies import DatabaseDep
 from app.api.operator import OPERATOR_ONLY
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.db import cases as case_repo
@@ -75,6 +76,7 @@ async def _results(
 
 @router.get(
     "/timeline",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=TimelineData,
     response_model_exclude_none=True,
     operation_id="getTimeline",
@@ -204,6 +206,7 @@ async def get_case_model_report(
 
 @router.get(
     "/questions",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=list[Question],
     response_model_exclude_none=True,
     operation_id="getQuestions",
@@ -221,6 +224,7 @@ async def get_questions(
 
 @router.patch(
     "/questions/{question_id}",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=Question,
     response_model_exclude_none=True,
     operation_id="updateQuestion",
@@ -297,6 +301,7 @@ async def get_trace(
 
 @router.get(
     "/comparison",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=Comparison,
     response_model_exclude_none=True,
     operation_id="getComparison",

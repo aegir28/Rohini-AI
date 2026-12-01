@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowRight, Check, CloudOff, Home, RotateCw, ShieldCheck
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isNoCredits, patientApi, PatientApiError } from "../lib/api";
-import { STAGE_CODES, STAGE_COPY } from "../lib/constants";
+import { ANALYSIS_FAILED_FALLBACK, STAGE_CODES, STAGE_COPY } from "../lib/constants";
 import { highestStageIndex, percentFromFeed, secondsSinceLastEvent, SLOW_AFTER_SECONDS, viewOf } from "../lib/progress";
 import { caseHref } from "../lib/routes";
 import type { ProgressFeed, ReportListItem } from "../lib/schemas";
@@ -39,7 +39,7 @@ export function useProgressFeed(profileId: string, caseId: string) {
         if (f.state !== "running") return;
       } catch (e) {
         if (!live) return;
-        if (e instanceof PatientApiError && (e.code === "NOT_FOUND" || e.code === "FORBIDDEN")) { setMissing(true); return; }
+        if (e instanceof PatientApiError && (e.status === 404 || e.status === 403 || e.code === "NOT_FOUND" || e.code === "FORBIDDEN" || e.code === "PROFILE_NOT_ALLOWED")) { setMissing(true); return; }
         setFailures((n) => n + 1);
       }
       timer = setTimeout(tick, POLL_MS);
@@ -92,7 +92,7 @@ export function Analysis() {
   };
 
   const title = done ? STAGE_COPY.ready.title : view === "failed" ? "We couldn't finish this report" : view === "stalled" ? "Connection lost" : STAGE_COPY[STAGE_CODES[stageIdx]].title;
-  const sub = done ? STAGE_COPY.ready.sub : view === "failed" ? "Nothing was lost, and your report credit has been returned." : view === "stalled" ? "We'll pick up exactly where we stopped." : STAGE_COPY[STAGE_CODES[stageIdx]].sub;
+  const sub = done ? STAGE_COPY.ready.sub : view === "failed" ? "" : view === "stalled" ? "We'll pick up exactly where we stopped." : STAGE_COPY[STAGE_CODES[stageIdx]].sub;
 
   return (
     <div className="grow col" style={{ minHeight: 0, position: "relative" }}>
@@ -128,7 +128,7 @@ export function Analysis() {
         {view === "partial-warning" && <div className="callout warn"><AlertTriangle size={18} style={{ flex: "none" }} /><span><b>One document was hard to read.</b> We&apos;re continuing with the rest. You&apos;ll see a note on the report about what we couldn&apos;t use.</span></div>}
         {view === "failed" && (
           <div className="callout danger" role="alert"><AlertTriangle size={18} style={{ flex: "none" }} /><div className="col" style={{ gap: 8 }}>
-            <span>Something went wrong while preparing your report. Your information is saved and your report credit has been returned.</span>
+            <span>{feed?.failureMessage ?? ANALYSIS_FAILED_FALLBACK}</span>
             {retryErr && <span className="xs">{retryErr}</span>}
             <div className="row wrap"><Btn kind="gold" small disabled={retrying} onClick={retry}><RotateCw size={15} />Try again</Btn><Btn kind="quiet" small onClick={() => router.push("/new")}>Back to chat</Btn></div>
           </div></div>

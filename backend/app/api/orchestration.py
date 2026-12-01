@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 
 from app.api.launch_gate import require_new_work_allowed
 from app.api.operator import OPERATOR_ONLY
+from app.api.profile_scope import PROFILE_SCOPED_CASE, PROFILE_SCOPED_RUN
 from app.auth.dependencies import CurrentUserDep
 from app.auth.roles import allowed
 from app.core.config import Settings
@@ -111,7 +112,7 @@ def _starter(request: Request) -> AnalysisStarter:
     status_code=status.HTTP_202_ACCEPTED,
     response_model=StartedRun,
     operation_id="startAnalysis",
-    dependencies=[Depends(require_new_work_allowed)],
+    dependencies=[*PROFILE_SCOPED_CASE, Depends(require_new_work_allowed)],
     summary="Start an analysis (idempotent per Idempotency-Key)",
 )
 async def start_analysis(
@@ -129,7 +130,7 @@ async def start_analysis(
     status_code=status.HTTP_202_ACCEPTED,
     response_model=StartedReanalysis,
     operation_id="startReanalysis",
-    dependencies=[Depends(require_new_work_allowed)],
+    dependencies=[*PROFILE_SCOPED_CASE, Depends(require_new_work_allowed)],
     summary="Review the case again with the newest rules (quick reuses the cached reading, full reads all)",
 )
 async def start_reanalysis(
@@ -147,6 +148,7 @@ async def start_reanalysis(
 
 @router.get(
     "/cases/{case_id}/report-versions",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=list[ReportVersion],
     response_model_exclude_none=True,
     operation_id="listReportVersions",
@@ -160,6 +162,7 @@ async def list_report_versions(
 
 @router.get(
     "/analysis/{run_id}/what-changed",
+    dependencies=PROFILE_SCOPED_RUN,
     response_model=WhatChanged,
     operation_id="getWhatChanged",
     summary="What is different from the review before this one, in simple words",
@@ -174,6 +177,7 @@ async def get_what_changed(run_id: uuid.UUID, user: CurrentUserDep, request: Req
 
 @router.post(
     "/analysis/{run_id}/cancel",
+    dependencies=PROFILE_SCOPED_RUN,
     status_code=status.HTTP_202_ACCEPTED,
     operation_id="cancelAnalysis",
     summary="Ask a running analysis to stop",
@@ -184,6 +188,7 @@ async def cancel_analysis(run_id: uuid.UUID, user: CurrentUserDep, request: Requ
 
 @router.post(
     "/analysis/{run_id}/resume",
+    dependencies=PROFILE_SCOPED_RUN,
     status_code=status.HTTP_202_ACCEPTED,
     operation_id="resumeAnalysis",
     summary="Resume an analysis that stopped part-way (finished parts are not redone)",
@@ -229,6 +234,7 @@ async def get_run_case_report(run_id: uuid.UUID, user: CurrentUserDep, request: 
 
 @router.post(
     "/cases/{case_id}/report-downloads",
+    dependencies=PROFILE_SCOPED_CASE,
     status_code=status.HTTP_201_CREATED,
     response_model=dict[str, str],
     operation_id="logReportDownload",

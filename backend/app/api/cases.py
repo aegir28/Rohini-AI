@@ -8,6 +8,12 @@ from sqlalchemy import text
 
 from app.api.dependencies import CaseServiceDep, DatabaseDep, client_ip
 from app.api.launch_gate import check_new_work_allowed
+from app.api.profile_scope import (
+    PROFILE_HEADER,
+    PROFILE_SCOPED_CASE,
+    ActiveProfileDep,
+    resolve_active_profile,
+)
 from app.auth.dependencies import CurrentUserDep
 from app.chat.text import SELF_HARM, URGENT
 from app.core.config import Settings
@@ -33,6 +39,25 @@ _AUTH: dict[int | str, dict[str, Any]] = {401: {"description": "Missing, invalid
 _NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"description": "No such case for this account."}}
 
 CaseId = Annotated[uuid.UUID, "case id"]
+
+
+def _profile_mismatch() -> AppError:
+    return AppError(
+        ErrorCode.PROFILE_MISMATCH,
+        "This is not the profile you are using. Switch profile and try again.",
+        status_code=400,
+    )
+
+
+async def _is_self_profile(database: DatabaseDep, user: CurrentUserDep, profile: uuid.UUID) -> bool:
+    async with database.user_session(user) as conn:
+        row = (
+            await conn.execute(
+                text("select relation from public.people where id = :p and owner_user_id = :o"),
+                {"p": profile, "o": user.user_id},
+            )
+        ).first()
+    return row is not None and row[0] == "self"
 
 
 def _raise_if_urgent(words: str) -> None:
@@ -98,9 +123,14 @@ async def safety_check(body: SafetyCheckRequest, user: CurrentUserDep) -> Safety
     responses=_AUTH,
 )
 async def list_cases(
-    user: CurrentUserDep, cases: CaseServiceDep, person_id: uuid.UUID | None = None
+    user: CurrentUserDep, cases: CaseServiceDep, profile: ActiveProfileDep, person_id: uuid.UUID | None = None
 ) -> list[CaseSummary]:
-    """All of the caller's cases, or only those of one person (`person_id`)."""
+    """The cases of the ACTIVE profile (`X-Profile-Id`). `person_id`, when sent, must be that same profile
+    (`400 PROFILE_MISMATCH` otherwise); in the bridge (no header) it lists all, or one person's, as before."""
+    if profile is not None:
+        if person_id is not None and person_id != profile:
+            raise _profile_mismatch()
+        person_id = profile
     return await cases.list(user, person_id)
 
 
@@ -124,12 +154,25 @@ async def create_case(
     idempotency_key: Annotated[
         str | None, Header(alias="Idempotency-Key", pattern=r"^[A-Za-z0-9_.:-]{8,128}$")
     ] = None,
+    x_profile_id: Annotated[
+        str | None,
+        Header(alias=PROFILE_HEADER, description="The active profile; the case is created for it."),
+    ] = None,
 ) -> CaseSummary:
     # The server runs the red-flag screen itself: a client that skipped it (or an old one) cannot start a
     # case that says "I want to die" or "chest pain right now". Nothing is stored or logged; only the
     # category is returned. It runs BEFORE the pause / invite gate, so a person in an emergency is never
     # answered with "paused".
     _raise_if_urgent(f"{body.concern}\n{body.proposed_treatment or ''}")
+    # The case is bound to the ACTIVE profile (`X-Profile-Id`); a body `person_id` for anyone else is refused.
+    # Resolved after the urgent-help screen so an emergency is never answered with a profile error.
+    profile = await resolve_active_profile(request, user, database, x_profile_id)
+    if profile is not None:
+        if body.person_id is not None and body.person_id != str(profile):
+            raise _profile_mismatch()
+        # (the account's own profile needs no id: the case is linked to it, using the age and sex sent)
+        if body.person_id is None and not await _is_self_profile(database, user, profile):
+            body = body.model_copy(update={"person_id": str(profile)})
     settings = cast(Settings, request.app.state.settings)
     # One versioned consent per ACCOUNT (not per case). Checked after the urgent-help screen, so a person in
     # an emergency
@@ -147,6 +190,7 @@ async def create_case(
 
 @router.put(
     "/{case_id}/concern",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=ConcernSaved,
     summary="Set what the person told us, before any analysis (screened for urgent symptoms first)",
     operation_id="setCaseConcern",
@@ -182,6 +226,7 @@ async def set_case_concern(
 
 @router.get(
     "/{case_id}",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=CaseSummary,
     response_model_exclude_none=True,
     summary="One of the caller's cases",
@@ -194,6 +239,7 @@ async def get_case(case_id: uuid.UUID, user: CurrentUserDep, cases: CaseServiceD
 
 @router.patch(
     "/{case_id}",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=CaseSummary,
     response_model_exclude_none=True,
     summary="Rename a case (only its visible name changes)",
@@ -208,6 +254,7 @@ async def rename_case(
 
 @router.put(
     "/{case_id}/report-language",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=CaseSummary,
     response_model_exclude_none=True,
     summary="Choose the language the case's report is written in",
@@ -222,6 +269,7 @@ async def set_report_language(
 
 @router.delete(
     "/{case_id}",
+    dependencies=PROFILE_SCOPED_CASE,
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a case, its documents and its files",
     operation_id="deleteCase",

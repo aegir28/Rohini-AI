@@ -39,6 +39,22 @@ SELF_HARM: Final[dict[str, str]] = {
         "vicharon par amal kar sakte hain, to nazdeeki emergency department jaayein."
     ),
 }
+# The ONE message a patient sees when an analysis could not be finished (GET /cases/{id}/progress, state `failed`).
+# Fixed wording: it never carries a cause, a stage, a provider or any run detail.
+ANALYSIS_FAILED: Final[dict[str, str]] = {
+    "en": (
+        "We couldn't finish your report this time. Your information is saved and your report credit has been "
+        "returned. You can try again."
+    ),
+    "hi": (
+        "इस बार हम आपकी रिपोर्ट पूरी नहीं कर सके। आपकी जानकारी सुरक्षित है और आपका रिपोर्ट क्रेडिट वापस कर दिया गया "
+        "है। आप फिर से कोशिश कर सकते हैं।"
+    ),
+    "hinglish": (
+        "Is baar hum aapki report poori nahin kar sake. Aapki jaankari surakshit hai aur aapka report credit "
+        "wapas kar diya gaya hai. Aap dobara koshish kar sakte hain."
+    ),
+}
 DECLINED: Final[dict[str, str]] = {
     "en": (
         "I can't say what condition you have, or whether to start, stop or change a medicine. Your doctor can "

@@ -101,6 +101,39 @@ Existing `/people` endpoints are unchanged. New guarantees:
 * Documents, analysis runs, reports and chat messages are bound to the case with composite keys, so they are bound to
   the profile transitively. `GET /cases?person_id=` returns only that profile's cases.
 
+## 3a. Active profile: server-enforced scoping (implemented)
+
+Every patient-facing call carries `X-Profile-Id: <person id>`, the profile the person is acting as. The server validates it on
+every call; it never trusts it blindly and never reveals another account's ids.
+
+| Situation | Answer |
+|---|---|
+| Header absent, empty or not a UUID on a patient route | `400 PROFILE_REQUIRED` |
+| Header is a profile that is not this account's, was removed, or never existed | `403 PROFILE_NOT_ALLOWED` (one answer for all three; the id is never echoed) |
+| Valid profile, but the case (or run) belongs to another profile of the same account | the SAME `404` as a case that does not exist (`CASE_NOT_FOUND`, or `RUN_NOT_FOUND` for run routes) |
+| `POST /cases` with a body `person_id` that is not the active profile | `400 PROFILE_MISMATCH` (nothing created) |
+| `GET /cases?person_id=` that is not the active profile | `400 PROFILE_MISMATCH` |
+
+* **Scoped routes** (all patient-facing routes that name a case or a run): `GET/POST /cases`, `GET/PATCH/DELETE /cases/{id}`,
+  `PUT /cases/{id}/concern`, `PUT .../report-language`, `/documents/*` (list, upload-url, complete, view-url, delete),
+  `POST .../analysis`, `.../reanalysis`, `GET .../progress`, `.../report`, `.../report-versions`, `/chat` (GET, POST),
+  `/second-opinion*`, `/second-opinions`, `/evidence*`, `/share-links*` (owner side), `/results/*` that are patient views
+  (timeline, questions, comparison), `/analysis/{run}/what-changed|cancel|resume`, `/runs/{run}/questions`,
+  `POST /cases/{id}/report-downloads`, `POST /cases/{id}/safety-check`, and the two body-case routes `POST /appointments`
+  (when it names a case) and `POST /clinic/send`.
+* `POST /cases` binds `person_id` to the active profile (a body `person_id` is optional but must equal it). The account's own
+  ("self") profile keeps the pre-2.0 rule: the age and sex in the body are used and the case is linked to it.
+* `GET /cases` returns only the active profile's cases.
+* **Not scoped** (they never take the header): consent, tutorial, credits, billing, `/people` (profile management), push,
+  data export, account deletion and data rights, partners, public share views, and every operator/admin route
+  (`x-audience: operator`, `/admin/*`).
+* **Bridge** (`ADVISORAI_PATIENT_INTERNAL_VIEWS=true`, the staged cut-over switch): an ABSENT header means "no scoping"
+  (pre-2.0 behaviour) so old clients keep working. A header that IS sent is always validated. With the switch off
+  (the default) the header is mandatory on the routes above.
+* The OpenAPI document lists the header on every scoped operation (`backend/tests/contract/test_profile_scope_coverage.py` fails
+  when a new case or run route forgets it).
+* Emergencies still come first: `POST /cases` runs the red-flag screen before the profile check.
+
 ---
 
 ## 4. Case creation: idempotency (implemented)
@@ -169,7 +202,19 @@ The response contains exactly these fields:
 * `failed` also covers a run the person cancelled.
 * Poll every 2-3 s while `in_progress`; stop on `ready` or `failed`. A run that stays `in_progress` with no new event for
   a long time is a client-side "taking longer" state, not a server field.
-* `404 CASE_NOT_FOUND` for a case that is not the caller's.
+* `404 CASE_NOT_FOUND` for a case that is not the caller's, or that belongs to another profile (section 3a).
+* `failure_message` is present **only** when `state` is `failed`: one fixed, plain sentence in the case's report language
+  (`en`, `hi`; `hinglish` has its own wording; anything else falls back to English). It carries no cause, stage, provider or
+  run detail, and it is the only text a client shows for a failed run:
+
+  ```json
+  { "state": "failed", "stage_code": "failed", "step": 2, "total_steps": 6, "percent_from_events": 33,
+    "events": [ ... ],
+    "failure_message": "We couldn't finish your report this time. Your information is saved and your report credit has been returned. You can try again." }
+  ```
+
+  Hindi: "इस बार हम आपकी रिपोर्ट पूरी नहीं कर सके। आपकी जानकारी सुरक्षित है और आपका रिपोर्ट क्रेडिट वापस कर दिया गया है। आप फिर से कोशिश कर सकते हैं।"
+  The credit really is returned (section 7). The client offers "Try again" (a new `POST .../analysis` with a new `Idempotency-Key`).
 
 Nothing in this response names a specialist, agent, model, provider, route or internal stage.
 
@@ -288,6 +333,9 @@ carry codes only.
 |---|---|---|
 | `CONSENT_REQUIRED` | 403 | case creation without acceptance of the current consent version |
 | `CONSENT_VERSION_MISMATCH` | 409 | `POST /consent` with a version that is not the current one |
+| `PROFILE_REQUIRED` | 400 | `X-Profile-Id` missing or malformed on a patient route (not under the bridge) |
+| `PROFILE_NOT_ALLOWED` | 403 | `X-Profile-Id` is not a live profile of the caller's account |
+| `PROFILE_MISMATCH` | 400 | a body or query `person_id` differs from the active profile |
 
 Existing codes reused: `PERSON_LIMIT_REACHED`, `PERSON_NOT_FOUND`, `CASE_NOT_FOUND`, `RUN_NOT_FOUND`,
 `INSUFFICIENT_CREDITS`.

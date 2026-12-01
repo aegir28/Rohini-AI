@@ -14,13 +14,15 @@ from pydantic import Field
 from sqlalchemy import text
 
 from app.api.dependencies import DatabaseDep
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
+from app.chat.text import ANALYSIS_FAILED
 from app.db import cases as case_repo
 from app.orchestration import patient_stages as stages
 from app.schemas.common import WireModel
 from app.services.cases import case_not_found
 
-router = APIRouter(prefix="/cases/{case_id}", tags=["progress"])
+router = APIRouter(prefix="/cases/{case_id}", tags=["progress"], dependencies=PROFILE_SCOPED_CASE)
 
 StageCode = Literal["received", "history", "review", "connect", "prepare", "ready", "failed"]
 ProgressState = Literal["not_started", "in_progress", "ready", "failed"]
@@ -40,9 +42,13 @@ class CaseProgress(WireModel):
     total_steps: Annotated[int, Field(ge=stages.TOTAL_STEPS, le=stages.TOTAL_STEPS)]
     percent_from_events: Annotated[int, Field(ge=0, le=100)]
     events: list[ProgressEvent]
+    # Present only when `state` is `failed`: the one fixed, person-safe sentence (in the case's language).
+    failure_message: str | None = None
 
 
-def build_progress(run_status: str | None, events: list[tuple[int, str, str]]) -> CaseProgress:
+def build_progress(
+    run_status: str | None, events: list[tuple[int, str, str]], language: str = "en"
+) -> CaseProgress:
     """Pure: the wire body from the newest run's status and its stored events (seq, code, iso time)."""
     codes = [c for _, c, _ in events]
     step = max((stages.rank(c) for c in codes), default=0)
@@ -66,16 +72,17 @@ def build_progress(run_status: str | None, events: list[tuple[int, str, str]]) -
         # received.
         code = next((c for c in reversed(codes) if c != stages.FAILED), "received")
         step = max(step, 1)
-    return CaseProgress.model_validate(
-        {
-            "state": state,
-            "stage_code": code,
-            "step": step,
-            "total_steps": stages.TOTAL_STEPS,
-            "percent_from_events": stages.percent(step),
-            "events": [{"seq": n, "stage_code": c, "at": at} for n, c, at in events],
-        }
-    )
+    body: dict[str, object] = {
+        "state": state,
+        "stage_code": code,
+        "step": step,
+        "total_steps": stages.TOTAL_STEPS,
+        "percent_from_events": stages.percent(step),
+        "events": [{"seq": n, "stage_code": c, "at": at} for n, c, at in events],
+    }
+    if state == "failed":
+        body["failure_message"] = ANALYSIS_FAILED.get(language, ANALYSIS_FAILED["en"])
+    return CaseProgress.model_validate(body)
 
 
 @router.get(
@@ -88,7 +95,8 @@ def build_progress(run_status: str | None, events: list[tuple[int, str, str]]) -
 )
 async def get_case_progress(case_id: uuid.UUID, user: CurrentUserDep, database: DatabaseDep) -> CaseProgress:
     async with database.user_session(user) as conn:
-        if await case_repo.get_case(conn, user.user_id, case_id) is None:
+        case = await case_repo.get_case(conn, user.user_id, case_id)
+        if case is None:
             raise case_not_found()
         run = (
             await conn.execute(
@@ -110,4 +118,6 @@ async def get_case_progress(case_id: uuid.UUID, user: CurrentUserDep, database: 
                 {"r": run[0], "o": user.user_id},
             )
         ).all()
-    return build_progress(str(run[1]), [(int(r[0]), str(r[1]), r[2].isoformat()) for r in rows])
+    return build_progress(
+        str(run[1]), [(int(r[0]), str(r[1]), r[2].isoformat()) for r in rows], case.report_language
+    )

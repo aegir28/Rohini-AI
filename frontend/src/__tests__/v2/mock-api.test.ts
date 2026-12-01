@@ -92,6 +92,46 @@ describe("cases, credits and profile isolation", () => {
   });
 });
 
+describe("the active profile is enforced like the server does", () => {
+  it("lists only the active profile's cases, and switching profile changes what is visible", async () => {
+    const api = createMockPatientApi({ fast: true });
+    const me = await owner(api);
+    const kid = await api.createProfile({ name: "Kabir", age: 9, sex: "Male" });
+    const mine = await submit(api, me.id, "mine");
+    expect((await api.listReports(me.id)).map((r) => r.caseId)).toEqual(expect.arrayContaining([mine.caseId]));
+    expect((await api.listReports(kid.id)).map((r) => r.caseId)).toEqual([]);
+    const theirs = await api.submitCase({ profileId: kid.id, story: "a rash on his arm", uploadIds: [], idempotencyKey: "kid1" }).catch((e: unknown) => e);
+    // The demo account holds one credit, so the second Send is refused: the visible lists must still not mix.
+    if (!(theirs instanceof Error)) {
+      expect((await api.listReports(kid.id)).map((r) => r.caseId)).toEqual([(theirs as { caseId: string }).caseId]);
+    }
+    expect((await api.listReports(kid.id)).map((r) => r.caseId)).not.toContain(mine.caseId);
+    expect((await api.listReports(me.id)).map((r) => r.caseId)).toContain(mine.caseId);
+  });
+
+  it("answers a profile that is not the account's with 403 PROFILE_NOT_ALLOWED, and no profile with 400 PROFILE_REQUIRED", async () => {
+    const api = createMockPatientApi({ fast: true });
+    const me = await owner(api);
+    const { caseId } = await submit(api, me.id);
+    await expect(api.listReports("someone-elses-profile")).rejects.toMatchObject({ status: 403, code: "PROFILE_NOT_ALLOWED" });
+    await expect(api.getProgress("someone-elses-profile", caseId)).rejects.toMatchObject({ status: 403, code: "PROFILE_NOT_ALLOWED" });
+    await expect(api.submitCase({ profileId: "someone-elses-profile", story: "x", uploadIds: [], idempotencyKey: "k9" })).rejects.toMatchObject({ code: "PROFILE_NOT_ALLOWED" });
+    await expect(api.listReports("")).rejects.toMatchObject({ status: 400, code: "PROFILE_REQUIRED" });
+  });
+
+  it("a failed analysis carries the one fixed, generic message and nothing else about the cause", async () => {
+    store.set(SIM_KEY, "fail");
+    const api = createMockPatientApi({ fast: true });
+    const me = await owner(api);
+    const { caseId } = await submit(api, me.id);
+    tick(8000);
+    const f = await api.getProgress(me.id, caseId);
+    expect(f.state).toBe("failed");
+    expect(f.failureMessage).toBe("We couldn't finish your report this time. Your information is saved and your report credit has been returned. You can try again.");
+    store.set(SIM_KEY, "normal");
+  });
+});
+
 describe("progress events", () => {
   it("only ever uses the generic stage codes, in order, and finishes with a report", async () => {
     const api = createMockPatientApi({ fast: true });

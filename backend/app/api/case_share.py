@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Response, status
 
 from app.api.dependencies import CaseShareServiceDep
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.schemas.case_share import (
@@ -50,6 +51,7 @@ def _summary(row: LinkRow, case_id: uuid.UUID) -> ShareLinkSummary | None:
 
 @router.post(
     "",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=CreatedShareLink,
     status_code=status.HTTP_201_CREATED,
     operation_id="createCaseShareLink",
@@ -67,6 +69,7 @@ async def create_share_link(
 
 @router.get(
     "",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=list[ShareLinkSummary],
     response_model_exclude_none=True,
     operation_id="listCaseShareLinks",
@@ -82,6 +85,7 @@ async def list_share_links(
 
 @router.delete(
     "/{link_id}",
+    dependencies=PROFILE_SCOPED_CASE,
     status_code=status.HTTP_204_NO_CONTENT,
     operation_id="revokeCaseShareLink",
     summary="Revoke a link (it stops working at once; already-left feedback is kept)",
@@ -97,6 +101,7 @@ async def revoke_share_link(
 
 @router.get(
     "/feedback",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=list[ShareLinkFeedback],
     response_model_exclude_none=True,
     operation_id="listCaseShareFeedback",
@@ -125,6 +130,7 @@ async def list_share_feedback(
 
 @router.get(
     "/fact-review",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=FactReviewSummary,
     response_model_exclude_none=True,
     operation_id="getCaseFactReview",

@@ -59,6 +59,10 @@ class ErrorCode(StrEnum):
     # Rohini AI 2.0: one versioned consent per account. `details` carry the version the account must accept.
     CONSENT_REQUIRED = "CONSENT_REQUIRED"
     CONSENT_VERSION_MISMATCH = "CONSENT_VERSION_MISMATCH"
+    # Rohini AI 2.0: server-enforced active profile (header `X-Profile-Id`).
+    PROFILE_REQUIRED = "PROFILE_REQUIRED"
+    PROFILE_NOT_ALLOWED = "PROFILE_NOT_ALLOWED"
+    PROFILE_MISMATCH = "PROFILE_MISMATCH"
 
 
 class ErrorBody(WireModel):

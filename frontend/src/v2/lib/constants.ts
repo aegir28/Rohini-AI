@@ -1,4 +1,6 @@
 /** Product constants for the patient app. Server values win wherever the API sends them (limits, counters, prices). */
+/** Shown when an analysis failed and the server did not send its own sentence (same wording as the server's). */
+export const ANALYSIS_FAILED_FALLBACK = "We couldn't finish your report this time. Your information is saved and your report credit has been returned. You can try again.";
 export const MAX_PROFILES = 5;
 /** Follow-up questions per analysis. The live number always comes from the server response; this is only the fallback. */
 export const QUESTION_LIMIT = 20;

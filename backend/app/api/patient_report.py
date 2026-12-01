@@ -18,6 +18,7 @@ from pydantic import Field
 from sqlalchemy import text
 
 from app.api.dependencies import DatabaseDep
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.db import cases as case_repo
@@ -116,6 +117,7 @@ def build_view(report: PatientReport, version: int, *, partial: bool = False) ->
 
 @router.get(
     "/report",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=PatientReportView,
     response_model_exclude_none=True,
     operation_id="getPatientReport",

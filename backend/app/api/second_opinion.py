@@ -13,6 +13,7 @@ from fastapi import APIRouter, Header, Request, status
 
 from app.api.dependencies import DatabaseDep, DocumentServiceDep
 from app.api.orchestration import StartedRun
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.db import cases as case_repo
@@ -36,6 +37,7 @@ def _starter(request: Request) -> AnalysisStarter:
 
 @router.get(
     "",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=SecondOpinionState,
     response_model_exclude_none=True,
     operation_id="getSecondOpinion",
@@ -57,6 +59,7 @@ async def get_second_opinion(
 
 @router.post(
     "/upload-url",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=UploadUrlResponse,
     operation_id="createSecondOpinionUploadUrl",
     summary="A short-lived signed URL to upload the second doctor's document",
@@ -70,6 +73,7 @@ async def create_second_opinion_upload_url(
 
 @router.post(
     "/analysis",
+    dependencies=PROFILE_SCOPED_CASE,
     status_code=status.HTTP_202_ACCEPTED,
     response_model=StartedRun,
     operation_id="startSecondOpinion",

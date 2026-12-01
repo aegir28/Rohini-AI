@@ -33,6 +33,34 @@ V = "2026-12-v1"
 ACCEPT = {"version": V, "policy_version": V}
 
 
+class ProfileApi(Api):
+    """The 2.0 client: every patient call carries `X-Profile-Id`. Unless a test sets the header itself (or opts out
+    with `X-Test-No-Profile`), the account's own ("self") profile is used, as the web app does by default."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.tokens: dict[str, str] = {}
+        self.selves: dict[str, str] = {}
+
+    def h(self, user: CurrentUser) -> dict[str, str]:
+        headers = super().h(user)
+        self.tokens[headers["Authorization"]] = str(user.user_id)
+        return headers
+
+    async def add_profile_header(self, request: httpx.Request) -> None:
+        if request.headers.pop("X-Test-No-Profile", None) is not None or "X-Profile-Id" in request.headers:
+            return
+        auth = request.headers.get("Authorization", "")
+        if auth not in self.tokens or request.url.path.startswith("/api/v1/people"):
+            return
+        if auth not in self.selves:
+            r = await self.client.get("/api/v1/people", headers={"Authorization": auth})
+            people = r.json().get("people", []) if r.status_code == 200 else []
+            self.selves[auth] = next((p["id"] for p in people if p["is_self"]), "")
+        if self.selves[auth]:  # an account without a profile (the operator fixture) sends none
+            request.headers["X-Profile-Id"] = self.selves[auth]
+
+
 @pytest.fixture
 async def strict(
     app_database_url: SecretStr, system_database_url: SecretStr
@@ -57,7 +85,8 @@ async def strict(
     app = create_app(settings, key_provider=StaticKeyProvider(keys), storage=storage)
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        holder["api"] = Api(client, keys, storage)
+        holder["api"] = ProfileApi(client, keys, storage)
+        client.event_hooks = {"request": [holder["api"].add_profile_header], "response": []}
         yield holder["api"], app
     await app.state.database.dispose()
 
@@ -253,15 +282,27 @@ async def test_every_case_is_bound_to_a_profile_of_the_same_account(
     papa = (await add(api, a, person())).json()
     theirs = (await add(api, b, person("Their papa"))).json()
     mine_default = await api.create_case(a)
-    for_papa = await api.create_case(a, person_id=papa["id"])
+    for_papa = (
+        await api.client.post(
+            "/api/v1/cases",
+            json=NEW_CASE | {"person_id": papa["id"]},
+            headers=api.h(a) | {"X-Profile-Id": papa["id"]},
+        )
+    ).json()
     assert mine_default["person_relation"] == "self" and for_papa["person_id"] == papa["id"]
     # a profile of another account is "not found", never a case
     refused = await api.client.post(
-        "/api/v1/cases", json=NEW_CASE | {"person_id": theirs["id"]}, headers=api.h(a)
+        "/api/v1/cases",
+        json=NEW_CASE | {"person_id": theirs["id"]},
+        headers=api.h(a) | {"X-Profile-Id": theirs["id"]},
     )
-    assert refused.status_code == 404 and refused.json()["error"]["code"] == "PERSON_NOT_FOUND"
+    assert refused.status_code == 403 and refused.json()["error"]["code"] == "PROFILE_NOT_ALLOWED"
     # a sibling profile's cases are listed for that profile only
-    only_papa = (await api.client.get(f"/api/v1/cases?person_id={papa['id']}", headers=api.h(a))).json()
+    only_papa = (
+        await api.client.get(
+            f"/api/v1/cases?person_id={papa['id']}", headers=api.h(a) | {"X-Profile-Id": papa["id"]}
+        )
+    ).json()
     assert [c["id"] for c in only_papa] == [for_papa["id"]]
     only_self = (
         await api.client.get(f"/api/v1/cases?person_id={mine_default['person_id']}", headers=api.h(a))
@@ -620,6 +661,7 @@ async def test_the_patient_report_is_a_summary_and_two_question_lists_only(
         "summary",
         "questions_current_doctor",
         "questions_second_opinion",
+        "partial",
     }
     assert body["version"] == 1 and body["snapshot_id"] == f"rep_{run1}"
     texts = [s["text"] for s in body["summary"]]

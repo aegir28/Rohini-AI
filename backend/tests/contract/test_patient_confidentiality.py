@@ -140,6 +140,7 @@ def test_the_new_progress_and_report_schemas_are_exactly_the_contract(spec: dict
         "total_steps",
         "percent_from_events",
         "events",
+        "failure_message",
     }
     assert set(schemas["ProgressEvent"]["properties"]) == {"seq", "stage_code", "at"}
     assert set(
@@ -157,6 +158,15 @@ def test_the_new_progress_and_report_schemas_are_exactly_the_contract(spec: dict
         "questions_second_opinion",
         "partial",
     }
+
+
+def test_the_failure_message_is_fixed_generic_text_in_every_language() -> None:
+    assert set(chat_text.ANALYSIS_FAILED) == {"en", "hi", "hinglish"}
+    assert chat_text.ANALYSIS_FAILED["en"] == (
+        "We couldn't finish your report this time. Your information is saved and your report credit has "
+        "been returned. You can try again."
+    )
+    assert not [t for t in chat_text.ANALYSIS_FAILED.values() if text_leaks(t)]
 
 
 def test_the_walker_really_finds_leaks_on_the_operator_views(spec: dict[str, Any]) -> None:

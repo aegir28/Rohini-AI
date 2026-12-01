@@ -124,6 +124,8 @@ export interface ProgressFeed {
   notice: "partial" | null;
   /** Optional server-computed percentage; when absent it is derived from the highest stage event. */
   percent: number | null;
+  /** Only when `state` is `failed`: the one fixed, patient-safe sentence the server sends (no cause, no internals). */
+  failureMessage: string | null;
 }
 const ProgressWire = z.object({
   state: z.enum(["not_started", "in_progress", "ready", "failed"]),
@@ -133,6 +135,7 @@ const ProgressWire = z.object({
   percent_from_events: z.number().min(0).max(100).nullable().optional(),
   events: z.array(z.object({ seq: z.number().int(), stage_code: z.string(), at: z.string() })).default([]),
   notice: z.enum(["partial"]).nullable().optional(),
+  failure_message: z.string().max(400).nullable().optional(),
 });
 /** GET /cases/{id}/progress (contract section 5). `failed` is a state, not a stage, so it never counts as progress. */
 export const decodeProgress = (w: unknown, caseId: string): ProgressFeed => {
@@ -142,7 +145,7 @@ export const decodeProgress = (w: unknown, caseId: string): ProgressFeed => {
     return stage.success ? [{ seq: e.seq, stage: stage.data, at: e.at }] : [];
   });
   const state = p.state === "ready" ? "complete" : p.state === "failed" ? "failed" : "running";
-  return { caseId, state, events, notice: p.notice ?? null, percent: p.percent_from_events ?? null };
+  return { caseId, state, events, notice: p.notice ?? null, percent: p.percent_from_events ?? null, failureMessage: state === "failed" ? (p.failure_message ?? null) : null };
 };
 
 /** The patient-safe report: a summary and two sets of questions. Nothing else is ever sent to a patient. */

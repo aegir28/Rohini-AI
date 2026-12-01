@@ -1,5 +1,5 @@
 import { PatientApiError, type PatientApi, type PickedFile } from "./api";
-import { MAX_PROFILES, MOCK_ACCOUNT, QUESTION_LIMIT, STAGE_CODES } from "./constants";
+import { ANALYSIS_FAILED_FALLBACK, MAX_PROFILES, MOCK_ACCOUNT, QUESTION_LIMIT, STAGE_CODES } from "./constants";
 import { makeMockReport, mockAnswer, mockDeclined, mockUrgentReply, SEED_TITLE_BY_VARIANT, type MockReportBody } from "./mock-content";
 import { screenUrgent, urgentReply } from "./urgent";
 import { hueFor } from "./hue";
@@ -116,7 +116,14 @@ function consentView(): ConsentStatus {
   };
 }
 
+/** The server checks the active profile (`X-Profile-Id`) before anything else: missing -> 400, not the caller's -> 403. */
+function assertProfile(profileId: string): void {
+  if (!profileId) throw new PatientApiError(400, "PROFILE_REQUIRED", "Choose which profile you are using and try again.");
+  if (!store().profiles.some((p) => p.id === profileId)) throw new PatientApiError(403, "PROFILE_NOT_ALLOWED", "That profile cannot be used.");
+}
+
 function mustCase(profileId: string, caseId: string): MockCase {
+  assertProfile(profileId);
   const c = store().cases.find((x) => x.id === caseId && x.profileId === profileId);
   if (!c) throw new PatientApiError(404, "NOT_FOUND", "We couldn't find that.");
   return c;
@@ -237,7 +244,7 @@ export function createMockPatientApi(opts: { fast?: boolean } = {}): PatientApi 
 
     async uploadFile(profileId, file: PickedFile, onProgress) {
       const s = store();
-      if (!s.profiles.some((p) => p.id === profileId)) throw new PatientApiError(404, "NOT_FOUND", "We couldn't find that.");
+      assertProfile(profileId);
       const ticks = [12, 30, 55, 80, 100];
       for (const t of ticks) {
         await wait(170);
@@ -263,7 +270,7 @@ export function createMockPatientApi(opts: { fast?: boolean } = {}): PatientApi 
       const s = store();
       const seen = s.idem[idempotencyKey];
       if (seen) return { caseId: seen };
-      if (!s.profiles.some((p) => p.id === profileId)) throw new PatientApiError(404, "NOT_FOUND", "We couldn't find that.");
+      assertProfile(profileId);
       const files = uploadIds.map((id) => s.uploads[id]).filter((u) => u && u.profileId === profileId);
       // The server's rule: an emergency in the story stops the case, whatever else is true (credits, agreement, pause).
       const urgent = story.trim() ? screenUrgent(story) : null;
@@ -299,6 +306,7 @@ export function createMockPatientApi(opts: { fast?: boolean } = {}): PatientApi 
 
     async listReports(profileId) {
       await wait(100);
+      assertProfile(profileId);
       return store()
         .cases.filter((c) => c.profileId === profileId)
         .map((c) => {
@@ -312,7 +320,7 @@ export function createMockPatientApi(opts: { fast?: boolean } = {}): PatientApi 
       const c = mustCase(profileId, caseId);
       advance(c, o?.manual);
       const state = c.status === "processing" ? "running" : c.status === "failed" ? "failed" : c.notice === "partial" ? "partial" : "complete";
-      return { caseId: c.id, state, events: c.events.map((e) => ({ ...e })), notice: c.notice, percent: null };
+      return { caseId: c.id, state, events: c.events.map((e) => ({ ...e })), notice: c.notice, percent: null, failureMessage: state === "failed" ? ANALYSIS_FAILED_FALLBACK : null };
     },
     async getReport(profileId, caseId) {
       await wait(100);

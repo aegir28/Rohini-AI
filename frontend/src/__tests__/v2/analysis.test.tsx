@@ -18,6 +18,7 @@ const feed = (upTo: number, over: Partial<ProgressFeed> = {}): ProgressFeed => (
   state: "running",
   notice: null,
   percent: null,
+  failureMessage: null,
   events: STAGE_CODES.slice(0, upTo + 1).map((stage, i) => ({ seq: i + 1, stage, at: new Date(Date.now() - 1000).toISOString() })),
   ...over,
 });
@@ -107,9 +108,11 @@ describe("the analysis screen", () => {
   it("shows failure, that the credit came back, and retries", async () => {
     let failed = true;
     const retryCase = vi.fn(async () => { failed = false; });
-    await show(async () => (failed ? feed(2, { state: "failed" }) : feed(0)), { retryCase });
+    const message = "We couldn't finish your report this time. Your information is saved and your report credit has been returned. You can try again.";
+    await show(async () => (failed ? feed(2, { state: "failed", failureMessage: message }) : feed(0)), { retryCase });
     await screen.findByText("We couldn't finish this report");
-    expect(screen.getAllByText(/credit has been returned/).length).toBeGreaterThan(0);
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.queryByText(/Something went wrong/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Try again/ }));
     await waitFor(() => expect(retryCase).toHaveBeenCalledTimes(1));
     await screen.findByRole("heading", { name: "Your information has been received" });

@@ -175,6 +175,28 @@ describe("what comes back", () => {
     expect(decodeProgress({ state: "not_started" }, "c1").events).toEqual([]);
   });
 
+  it("passes the server's fixed failure sentence only for a failed run", () => {
+    const msg = "We couldn't finish your report this time. Your information is saved and your report credit has been returned. You can try again.";
+    expect(decodeProgress({ state: "failed", stage_code: "failed", failure_message: msg, events: [] }, "c1").failureMessage).toBe(msg);
+    expect(decodeProgress({ state: "failed", events: [] }, "c1").failureMessage).toBeNull();
+    expect(decodeProgress({ ...FEED, failure_message: msg }, "c1").failureMessage).toBeNull();
+  });
+
+  it("keeps the server's profile error codes so a screen can tell 'not your profile' from 'not found'", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { code: "PROFILE_NOT_ALLOWED", message: "That profile cannot be used." } }), { status: 403 })));
+    await expect(createHttpPatientApi().getProgress("p1", "c1")).rejects.toMatchObject({ status: 403, code: "PROFILE_NOT_ALLOWED" });
+  });
+
+  it("does not send a profile on account-level calls (consent, credits, people, data export)", async () => {
+    const api = createHttpPatientApi();
+    await api.getConsent().catch(() => undefined);
+    await api.getCredits().catch(() => undefined);
+    await api.listProfiles().catch(() => undefined);
+    await api.exportMyData().catch(() => undefined);
+    expect(calls.length).toBe(4);
+    for (const c of calls) expect(c.headers["X-Profile-Id"], c.url).toBeUndefined();
+  });
+
   it("ignores a stage code it does not know instead of showing it", () => {
     const f = decodeProgress({ ...FEED, events: [{ seq: 1, stage_code: "cardiology_pass", at: "t" }, { seq: 2, stage_code: "history", at: "t" }] }, "c1");
     expect(f.events.map((e) => e.stage)).toEqual(["history"]);

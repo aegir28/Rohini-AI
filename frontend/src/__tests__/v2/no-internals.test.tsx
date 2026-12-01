@@ -39,7 +39,7 @@ const pageText = () => {
 const expectClean = (where: string) => expect(pageText().match(FORBIDDEN)?.[0] ?? null, where).toBeNull();
 
 const feed = (upTo: number, over: Partial<ProgressFeed> = {}): ProgressFeed => ({
-  caseId: "c1", state: "running", notice: null, percent: null, events: STAGE_CODES.slice(0, upTo + 1).map((stage, i) => ({ seq: i + 1, stage, at: new Date().toISOString() })), ...over,
+  caseId: "c1", state: "running", notice: null, percent: null, failureMessage: null, events: STAGE_CODES.slice(0, upTo + 1).map((stage, i) => ({ seq: i + 1, stage, at: new Date().toISOString() })), ...over,
 });
 
 describe("sanity: the filter catches what it should", () => {
