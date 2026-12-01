@@ -1,0 +1,113 @@
+"use client";
+
+import { ArrowRight, FolderOpen, Loader2, AlertTriangle, ChevronRight, FileText, Paperclip } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { DISCLAIMER, QUESTION_LIMIT } from "../lib/constants";
+import { patientApi, PatientApiError } from "../lib/api";
+import { caseHref, reportHref } from "../lib/routes";
+import type { PatientReport, ReportListItem } from "../lib/schemas";
+import { useAccount } from "../state/account";
+import { Btn, Chip, Empty, Header, fmtDate } from "../ui/kit";
+
+function Questions({ title, sub, qs }: { title: string; sub: string; qs: string[] }) {
+  return (
+    <section className="card col" aria-labelledby={`q-${title.replace(/\W+/g, "-")}`}>
+      <div><h2 className="h2" id={`q-${title.replace(/\W+/g, "-")}`}>{title}</h2><p className="muted sm">{sub}</p></div>
+      <ol className="col" style={{ paddingLeft: 20, margin: 0, gap: 10, listStyle: "decimal" }}>{qs.map((q, i) => <li key={i}>{q}</li>)}</ol>
+    </section>
+  );
+}
+
+/** The whole report: a summary and two sets of questions, then a way to ask Rohini. Nothing else is shown to patients. */
+export function ReportScreen() {
+  const id = useSearchParams().get("id") ?? "";
+  const { active } = useAccount();
+  const router = useRouter();
+  const [r, setR] = useState<PatientReport | null>(null);
+  const [state, setState] = useState<"loading" | "missing" | "notready" | "error">("loading");
+  useEffect(() => {
+    let live = true;
+    setR(null); setState("loading");
+    patientApi.getReport(active!.id, id).then((x) => live && setR(x), (e) => {
+      if (!live) return;
+      setState(e instanceof PatientApiError && e.code === "NOT_READY" ? "notready" : e instanceof PatientApiError && (e.status === 404 || e.status === 403) ? "missing" : "error");
+    });
+    return () => { live = false; };
+  }, [active, id]);
+
+  if (!r) {
+    return (
+      <div className="grow col" style={{ minHeight: 0 }}>
+        <Header title="Report" back="/reports" />
+        <div className="page center muted" style={{ padding: 40 }}>
+          {state === "loading" ? "Loading your report…" : state === "notready" ? <>This report isn&apos;t ready yet. <Btn kind="gold" onClick={() => router.replace(caseHref("analysis", id))}>See progress</Btn></> : state === "missing" ? "This report isn't available for the selected profile." : "We couldn't load this report. Please try again."}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="grow col" style={{ minHeight: 0 }}>
+      <Header title={r.title} sub={`${active?.name} · prepared ${new Date(r.generatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`} back="/reports" />
+      <div className="scroll"><div className="page col" style={{ gap: 16 }}>
+        {r.partialNote && <div className="callout warn sm" role="note">{r.partialNote}</div>}
+        <section className="card col" aria-labelledby="sum"><div className="eyebrow" id="sum">Summary</div>{r.summary.map((t, i) => (
+          <p key={i} style={{ fontSize: i === 0 ? "1.12rem" : "1rem" }} className={i === 0 ? "serif" : "muted"}>
+            {t.flag && <span className={`chip ${t.flag === "missing" ? "" : "gold"}`} style={{ marginRight: 8, verticalAlign: "2px" }}>{t.flag === "missing" ? "Missing information" : "Not certain"}</span>}
+            {t.text}
+          </p>
+        ))}</section>
+        <Questions title="Questions for your current doctor" sub="For the doctor who is treating you now." qs={r.questionsCurrentDoctor} />
+        <Questions title="Questions for a second-opinion doctor" sub="Take your records with you, so they can see the whole picture." qs={r.questionsSecondOpinion} />
+        <div className="card row askcard">
+          <div className="grow"><div className="h3">Questions about this report?</div><div className="xs muted">{r.questionsLeft} of {r.questionLimit} questions left · no extra report used</div></div>
+          <Btn kind="gold" onClick={() => router.push(caseHref("ask", r.caseId))}>Ask Rohini <ArrowRight size={16} /></Btn>
+        </div>
+        <p className="xs faint center">{DISCLAIMER}</p>
+      </div></div>
+    </div>
+  );
+}
+
+export function ReportRow({ c }: { c: ReportListItem }) {
+  const router = useRouter();
+  return (
+    <button type="button" className="card click flat row" onClick={() => router.push(reportHref(c.caseId, c.status))}>
+      <div className="rowicon" data-tone={c.status === "failed" ? "danger" : "teal"}>
+        {c.status === "processing" ? <Loader2 className="spin teal" size={20} /> : c.status === "failed" ? <AlertTriangle size={20} style={{ color: "var(--danger)" }} /> : <FileText className="teal" size={20} />}
+      </div>
+      <div className="grow">
+        <div className="h3 ellipsis">{c.title}</div>
+        <div className="xs muted row wrap" style={{ gap: 8 }}>{fmtDate(c.createdAt)} · <Paperclip size={11} />{c.fileCount}
+          {c.status === "processing" && <Chip tone="gold">In progress</Chip>}
+          {c.status === "failed" && <Chip tone="danger">Needs retry</Chip>}
+          {c.questionsLeft !== null && <Chip>{c.questionsLeft} of {QUESTION_LIMIT} questions left</Chip>}
+        </div>
+      </div>
+      <ChevronRight className="faint" size={18} />
+    </button>
+  );
+}
+
+/** Past reports for the active profile only. */
+export function ReportsList() {
+  const { active } = useAccount();
+  const router = useRouter();
+  const [items, setItems] = useState<ReportListItem[] | null>(null);
+  const [err, setErr] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setItems(null); setErr(false);
+    const load = () => patientApi.listReports(active!.id).then((r) => live && setItems(r), () => live && setErr(true));
+    void load();
+    // keep an in-progress report's row fresh
+    const t = setInterval(load, 4000);
+    return () => { live = false; clearInterval(t); };
+  }, [active]);
+  return (
+    <div className="scroll"><div className="page col">
+      <p className="muted sm">Reports for <b>{active?.name}</b></p>
+      {err ? <p role="alert" className="muted">We couldn&apos;t load your reports. Please try again.</p> : items === null ? <p className="muted">Loading…</p> : items.length === 0 ? <Empty icon={<FolderOpen size={30} />} title="No reports yet" body="Tell Rohini what's happening and your report will appear here." action={<Btn kind="gold" onClick={() => router.push("/new")}>Start a case</Btn>} /> : items.map((c) => <ReportRow key={c.caseId} c={c} />)}
+    </div></div>
+  );
+}

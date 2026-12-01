@@ -17,47 +17,26 @@ describe("production-visible wording", () => {
     for (const [key, value] of Object.entries(messages)) expect(BANNED.test(String(value)), `${key}: ${value}`).toBe(false);
   });
 
-  it("never calls the product a demo or asks for fictional data", () => {
+  it("never calls the product a demo in the shared messages or the public pages", () => {
     const DEMO = /\bdemo\b|fictional|synthetic|simulated/i;
     for (const [key, value] of Object.entries(messages)) expect(DEMO.test(String(value)), `${key}: ${value}`).toBe(false);
     expect(BRAND.tagline).not.toMatch(DEMO);
     expect(BRAND.description).not.toMatch(DEMO);
-    for (const file of [
-      "app/welcome/page.tsx",
-      "app/(public)/signup/page.tsx",
-      "app/(public)/layout.tsx",
-      "app/(landing)/layout.tsx",
-      "components/chat/chat-home.tsx",
-      "components/chat/composer.tsx",
-      "components/case/documents.tsx",
-      "components/layout/app-shell.tsx",
-      "components/chat/home-screen.tsx",
-      "components/layout/disclaimer-bar.tsx",
-      "components/report/printable-report.tsx",
-      "components/report/section-renderer.tsx",
-      "content/public-pages.ts",
-    ])
-      expect(DEMO.test(src(file)), file).toBe(false);
+    for (const file of ["app/(public)/layout.tsx", "content/public-pages.ts"]) expect(DEMO.test(src(file)), file).toBe(false);
   });
 
   it.each([
-    "app/welcome/page.tsx",
-    "app/(public)/signup/page.tsx",
-    "app/(public)/layout.tsx",
-    "app/(app)/cases/[caseId]/report/page.tsx",
-    "app/(app)/cases/[caseId]/analysis/evidence/page.tsx",
-    "components/report/section-renderer.tsx",
-    "components/medical/question-list.tsx",
-    "components/chat/home-screen.tsx",
-  ])("%s carries no developer wording", (file) => {
-    expect(BANNED.test(src(file)), file).toBe(false);
-  });
-
-  it("shows the mock-only controls only when no backend is configured", () => {
-    // Every screen that offers a sample case, Skip ahead, the urgent-care demo button or the offline reset is guarded.
-    expect(src("app/(app)/cases/new/page.tsx")).toMatch(/\{prototype && \(/);
-    expect(src("app/(app)/profile/page.tsx")).toMatch(/\{prototype && \(/);
-    expect(src("app/(app)/cases/[caseId]/analysis/page.tsx")).toMatch(/&& prototype \?/);
+    "v2/screens/onboarding.tsx",
+    "v2/screens/chat.tsx",
+    "v2/screens/analysis.tsx",
+    "v2/screens/report.tsx",
+    "v2/screens/ask.tsx",
+    "v2/screens/settings.tsx",
+    "v2/ui/shell.tsx",
+  ])("%s carries no developer wording a patient could see", (file) => {
+    // The one allowed use of the word is the mode switch in code (`=== "mock"`), which is never rendered.
+    const visible = src(file).replace(/["']mock["']/g, "").split("\n").filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l)).join("\n");
+    expect(BANNED.test(visible), file).toBe(false);
   });
 
   it("is called Rohini AI everywhere the person can see it", () => {

@@ -7,29 +7,30 @@ function files(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) {
-      if (name !== "__tests__") files(p, out);
+      if (name !== "__tests__" && name !== "design-preview") files(p, out);
     } else if (/\.(ts|tsx)$/.test(name)) out.push(p);
   }
   return out;
 }
 
-describe("the report has no server-made file and one logged print view", () => {
+/** Decision D1: a patient's report is read on screen only. No PDF, no print view, no share link, no export of the report. */
+describe("the report has no PDF, print or share path (decision D1)", () => {
   const all = files(SRC).map((p) => ({ p, text: readFileSync(p, "utf8") }));
+  const patient = all.filter(({ p }) => /[\\/](v2|app[\\/]\(rh\))[\\/]/.test(p));
 
-  it("has no PDF download of the report, and no call to a report PDF endpoint", () => {
-    for (const { p, text } of all) {
-      expect(text, p).not.toMatch(/downloadReportPdf|createReportPdf|report\.downloadPdf|\/runs\/\$\{[^}]*\}\/pdf/);
+  it("has patient screens to check", () => {
+    expect(patient.length).toBeGreaterThan(10);
+  });
+
+  it("never prints, downloads a report file, or calls a share endpoint from the patient app", () => {
+    for (const { p, text } of patient) {
+      expect(text, p).not.toMatch(/window\.print\(|downloadReportPdf|createReportPdf|createShareLink|share-links|navigator\.share\(|\/runs\/\$\{[^}]*\}\/pdf/);
     }
   });
 
-  it("does not invite people to save the report as a PDF", () => {
-    const en = readFileSync(join(SRC, "i18n", "en.ts"), "utf8");
-    expect(en).not.toMatch(/save as PDF|Download PDF/i);
-  });
-
-  it("prints only through its own print view: the one page that calls window.print() also logs the download", () => {
-    const callers = all.filter(({ text }) => /window\.print\(/.test(text));
-    expect(callers.map(({ p }) => p.replace(SRC, "").replaceAll("\\", "/"))).toEqual(["/app/(app)/cases/[caseId]/print/page.tsx"]);
-    expect(callers[0].text).toContain("logReportDownload");
+  it("does not invite people to save, share or print a report", () => {
+    for (const { p, text } of patient) {
+      expect(text, p).not.toMatch(/Save as PDF|Download PDF|Share (this )?report|Print (this )?report|Send to (a )?doctor/i);
+    }
   });
 });
