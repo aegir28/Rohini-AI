@@ -113,6 +113,24 @@ Existing `/people` endpoints are unchanged. New guarantees:
 
 Body unchanged (`concern`, `person_id`, ...). No credit is charged by creating a case.
 
+### Emergencies come first (implemented)
+
+`POST /cases` runs the server-side red-flag screen on `concern` and `proposed_treatment` before anything else. Words that
+describe an emergency answer `422 URGENT_HELP_NEEDED` (`details`: `{ "red_flag": true, "category": "..." }`) whose
+`message` is fixed, plain wording that names **112 or 108 (ambulance)** and, for thoughts of self-harm, **Tele-MANAS 14416**.
+Clients show that `message` as the emergency card. The screen runs **before** the "new cases paused" gate
+(`423 NEW_CASES_PAUSED`), the invite gate and the consent check, so a person in an emergency is never answered with
+"paused" or sent to a consent screen. Nothing is stored or logged and the person's words are never echoed back.
+
+### PUT `/cases/{case_id}/concern` (implemented)
+
+Files are attached to a case before the person presses Send, so the story typed in the same message has to reach that
+case. Request: `{ "concern": "<1-4000 chars>" }`. Response `200`: `{ "saved": true }`.
+
+* The same red-flag screen runs first: urgent words answer `422 URGENT_HELP_NEEDED` (same body as above) and store nothing.
+* `409 CONFLICT` when an analysis has already started for the case; `404 NOT_FOUND` for a case that is not the caller's.
+* Clients call it once, right before `POST /cases/{id}/analysis`, when the case already holds the attached files.
+
 ---
 
 ## 5. Patient-safe progress feed (implemented)
@@ -170,14 +188,15 @@ Returns the report of the newest finished analysis, or of version `n` (`GET /cas
   "case_id": "6d1f0c7e-...",
   "generated_at": "2026-12-01T09:45:00+00:00",
   "summary": [
-    { "id": "n_1", "text": "Your records mention ...", "flag": "attention" }
+    { "id": "n_1", "text": "Your records mention ...", "flag": "uncertain", "source": "your_information" }
   ],
   "questions_current_doctor": [
     { "id": "q_1", "text": "Could you explain ..." }
   ],
   "questions_second_opinion": [
     { "id": "q_9", "text": "Would you recommend ..." }
-  ]
+  ],
+  "partial": false
 }
 ```
 
@@ -187,10 +206,21 @@ Returns the report of the newest finished analysis, or of version `n` (`GET /cas
   doctor" and "questions for a second-opinion doctor" sections. Nothing is generated or rewritten for this view.
 * `flag` is optional and is `uncertain` or `missing` only (the stored `disagreement` flag is an internal notion and is
   shown as `uncertain`); `id` is absent on fixed explanatory lines; `text` is never empty.
+* `source` is optional and says where a summary line comes from, as far as the stored report records it:
+  `your_information` (what the person told us or shared; the stored report does not separate "told us" from "from
+  your documents"), `interpretation` (a reading of it) or `reference` (general background). Absent when not recorded.
+  Backend gap: a finer split (told us / from documents / calculated) needs the stored lines to carry it.
+* `partial` is always present: `true` when the analysis finished as `partial` (one or more documents could not be read
+  clearly, so the report is based on the rest). Clients show a visible note: "One or more documents could not be read
+  clearly, so this report is based on the rest. Add a clearer copy or ask your doctor to look at the original."
+* No case-specific urgent-help text is exposed: the stored report has no patient-safe urgent section (its priorities
+  section is operator only), so clients show a fixed "When to get help urgently" card (112 or 108, Tele-MANAS 14416).
 * Question lists contain real questions only (the fixed "no questions were generated" note is not a question: an empty
   list means none). A line of text that names the machinery (specialist panel, agents, routing, model or provider names)
   is dropped rather than shown.
 * `404 RUN_NOT_FOUND` when no analysis has finished (or the version does not exist).
+* A message that describes an emergency in `POST /cases/{id}/chat` is answered with the urgent text FIRST even when no
+  questions are left (the limit reply follows it, nothing is counted).
 * No other field is returned. The long 12-section report, specialist section, priorities, evidence list, run internals,
   `review_reasons` etc. are **operator only** (section 8).
 

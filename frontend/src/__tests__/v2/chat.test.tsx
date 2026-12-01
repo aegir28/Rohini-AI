@@ -86,13 +86,13 @@ describe("the chat-first landing", () => {
     renderInApp(<NewCaseChat />);
     await screen.findByLabelText("Describe what's happening");
     attach(pdf());
-    write("Chest tightness on stairs");
+    write("Tired for months and worried about my sugar");
     await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await waitFor(() => expect(submitCase).toHaveBeenCalledTimes(1));
     const arg = submitCase.mock.calls[0][0];
     expect(arg.profileId).toBe("p-owner");
-    expect(arg.story).toBe("Chest tightness on stairs");
+    expect(arg.story).toBe("Tired for months and worried about my sugar");
     expect(arg.uploadIds).toHaveLength(1);
     expect(arg.idempotencyKey.length).toBeGreaterThan(8);
     await waitFor(() => expect(nav.replace).toHaveBeenCalledWith(expect.stringMatching(/^\/analysis\?id=/)));

@@ -64,7 +64,7 @@ export function Settings() {
       </div>
       <Btn kind="ghost" onClick={() => setOut(true)}><LogOut size={16} />Sign out</Btn>
       <Modal open={out} onClose={() => setOut(false)} title="Sign out?" actions={<><Btn kind="quiet" onClick={() => setOut(false)}>Stay signed in</Btn><Btn kind="gold" onClick={() => { setOut(false); signOut(); router.replace("/welcome"); }}>Sign out</Btn></>}>
-        <p className="muted">Your profiles and reports stay safely in your account. You&apos;ll sign back in with Google.</p>
+        <p className="muted">Your profiles and reports stay in your account. You&apos;ll sign back in with Google.</p>
       </Modal>
     </div></div>
   );

@@ -140,13 +140,15 @@ describe("consent and tutorial follow the contract", () => {
 describe("what comes back", () => {
   it("builds the report from the contract: a summary and two lists of questions, with the allowance from the chat", async () => {
     const r = await createHttpPatientApi().getReport("p1", "c1");
-    expect(r.summary).toEqual([{ text: "Your records mention a rising value.", flag: "uncertain" }, { text: "A fixed line.", flag: null }]);
+    expect(r.summary).toEqual([{ text: "Your records mention a rising value.", flag: "uncertain", source: null }, { text: "A fixed line.", flag: null, source: null }]);
+    expect(r.partial).toBe(false);
+    expect(r.partialNote).toBeNull();
     expect(r.questionsCurrentDoctor).toEqual(["Could you explain it?"]);
     expect(r.questionsSecondOpinion).toEqual(["Would you recommend a test?"]);
     expect(r.questionsLeft).toBe(19);
     expect(r.questionLimit).toBe(20);
     expect(r.title).toBe("A report");
-    expect(Object.keys(r).sort()).toEqual(["caseId", "generatedAt", "partialNote", "profileId", "questionLimit", "questionsCurrentDoctor", "questionsLeft", "questionsSecondOpinion", "summary", "title"]);
+    expect(Object.keys(r).sort()).toEqual(["caseId", "generatedAt", "partial", "partialNote", "profileId", "questionLimit", "questionsCurrentDoctor", "questionsLeft", "questionsSecondOpinion", "summary", "title"]);
   });
 
   it("drops any field the patient app does not know, so an internal one can never reach a screen", async () => {

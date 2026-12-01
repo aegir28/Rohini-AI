@@ -44,8 +44,8 @@ export function Welcome() {
         <Wordmark />
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="col" style={{ gap: 14 }}>
           <div className="eyebrow">Your complete medical picture</div>
-          <h1 className="h1" style={{ fontSize: "clamp(2.2rem,6vw,3.4rem)" }}>Your complete medical picture, <span className="gold">finally connected.</span></h1>
-          <p className="muted" style={{ fontSize: "1.08rem", maxWidth: 560 }}>One medical story. One clear picture, so you can walk into your next doctor conversation knowing exactly what to ask.</p>
+          <h1 className="h1" style={{ fontSize: "clamp(2.2rem,6vw,3.4rem)" }}>Prepare for your next <span className="gold">doctor conversation.</span></h1>
+          <p className="muted" style={{ fontSize: "1.08rem", maxWidth: 560 }}>One medical story in one place, so you can walk in with clear questions to ask.</p>
         </motion.div>
         <div className="col" style={{ maxWidth: 420, gap: 12 }}>
           <button type="button" onClick={start} disabled={busy} className="btn block gbtn"><GoogleG /> Continue with Google</button>

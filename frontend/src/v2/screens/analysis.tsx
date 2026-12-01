@@ -11,6 +11,7 @@ import { caseHref } from "../lib/routes";
 import type { ProgressFeed, ReportListItem } from "../lib/schemas";
 import { useAccount } from "../state/account";
 import { Btn, Header, Mark, useToast } from "../ui/kit";
+import { DemoBanner } from "../ui/notices";
 
 const POLL_MS = 1500;
 
@@ -90,13 +91,14 @@ export function Analysis() {
     setRetrying(false);
   };
 
-  const title = done ? STAGE_COPY.ready.title : view === "failed" ? "We couldn't finish this report" : view === "stalled" ? "Connection lost. Your case is safe" : STAGE_COPY[STAGE_CODES[stageIdx]].title;
+  const title = done ? STAGE_COPY.ready.title : view === "failed" ? "We couldn't finish this report" : view === "stalled" ? "Connection lost" : STAGE_COPY[STAGE_CODES[stageIdx]].title;
   const sub = done ? STAGE_COPY.ready.sub : view === "failed" ? "Nothing was lost, and your report credit has been returned." : view === "stalled" ? "We'll pick up exactly where we stopped." : STAGE_COPY[STAGE_CODES[stageIdx]].sub;
 
   return (
     <div className="grow col" style={{ minHeight: 0, position: "relative" }}>
       <Header title={info?.title ?? "Your report"} sub={done ? "Complete" : "Preparing your report"} back="/new" />
       <div className="scroll"><div className="page col" style={{ gap: 18, maxWidth: 620 }}>
+        <DemoBanner />
         <div style={{ position: "relative", padding: "12px 0 4px" }}>
           <div className={`orbit ${paused || done ? "paused" : ""}`}>
             <div className="ring" /><div className="ring r2" /><div className="ring r3" />
@@ -119,7 +121,7 @@ export function Analysis() {
 
         {view === "stalled" && (
           <div className="callout warn" role="alert"><CloudOff size={18} style={{ flex: "none" }} /><div className="col" style={{ gap: 8 }}>
-            <span>We can&apos;t reach Rohini right now. Your report keeps being prepared safely on our side, and this screen will catch up once you&apos;re back online.</span>
+            <span>We can&apos;t reach Rohini right now. Your report keeps being prepared, and this screen will catch up when you&apos;re back online.</span>
             <div><Btn kind="gold" small onClick={reconnect}><RotateCw size={15} />Reconnect</Btn></div>
           </div></div>
         )}

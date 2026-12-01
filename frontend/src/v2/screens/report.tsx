@@ -1,14 +1,41 @@
 "use client";
 
-import { ArrowRight, FolderOpen, Loader2, AlertTriangle, ChevronRight, FileText, Paperclip } from "lucide-react";
+import { ArrowRight, FolderOpen, Loader2, AlertTriangle, ChevronRight, FileText, Paperclip, Phone, ShieldAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DISCLAIMER, QUESTION_LIMIT } from "../lib/constants";
+import { DISCLAIMER, PARTIAL_BANNER, QUESTION_LIMIT } from "../lib/constants";
 import { patientApi, PatientApiError } from "../lib/api";
 import { caseHref, reportHref } from "../lib/routes";
-import type { PatientReport, ReportListItem } from "../lib/schemas";
+import type { PatientReport, ReportListItem, SummarySource } from "../lib/schemas";
 import { useAccount } from "../state/account";
 import { Btn, Chip, Empty, Header, fmtDate } from "../ui/kit";
+import { DemoBanner } from "../ui/notices";
+
+export const SOURCE_LABEL: Record<SummarySource, string> = {
+  you: "You told us",
+  documents: "From your documents",
+  calculated: "Calculated",
+  interpretation: "Rohini's interpretation",
+  your_information: "From what you shared",
+  reference: "General background",
+};
+
+/** Always on the report, near the top. Fixed words (the stored report has no case-specific urgent text a patient may be shown). */
+export const URGENT_HELP_TITLE = "When to get help urgently";
+export const URGENT_HELP_BODY =
+  "Call 112 or 108 now, or go to the nearest emergency department, if you have chest pain or tightness at rest or that lasts more than a few minutes, trouble breathing, fainting, sudden weakness, a drooping face or slurred speech, or bleeding that will not stop. If you are thinking of harming yourself, call Tele-MANAS 14416 (free, any time) or 112. If you are getting worse, do not wait for your appointment.";
+function UrgentHelp() {
+  return (
+    <section className="callout danger col" aria-labelledby="urgent-help" data-testid="urgent-help" style={{ gap: 8, flexDirection: "column" }}>
+      <h2 className="h3 row" id="urgent-help" style={{ gap: 8 }}><ShieldAlert size={18} style={{ flex: "none" }} />{URGENT_HELP_TITLE}</h2>
+      <p style={{ margin: 0 }}>{URGENT_HELP_BODY}</p>
+      <div className="row wrap" style={{ gap: 8 }}>
+        <a className="btn gold" href="tel:112"><Phone size={14} /> Call 112</a>
+        <a className="btn ghost" href="tel:108"><Phone size={14} /> Call 108</a>
+      </div>
+    </section>
+  );
+}
 
 function Questions({ title, sub, qs }: { title: string; sub: string; qs: string[] }) {
   return (
@@ -50,9 +77,12 @@ export function ReportScreen() {
     <div className="grow col" style={{ minHeight: 0 }}>
       <Header title={r.title} sub={`${active?.name} · prepared ${new Date(r.generatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`} back="/reports" />
       <div className="scroll"><div className="page col" style={{ gap: 16 }}>
-        {r.partialNote && <div className="callout warn sm" role="note">{r.partialNote}</div>}
+        <DemoBanner />
+        <UrgentHelp />
+        {(r.partial || r.partialNote) && <div className="callout warn sm" role="note" data-testid="partial-banner">{r.partialNote ?? PARTIAL_BANNER}</div>}
         <section className="card col" aria-labelledby="sum"><div className="eyebrow" id="sum">Summary</div>{r.summary.map((t, i) => (
           <p key={i} style={{ fontSize: i === 0 ? "1.12rem" : "1rem" }} className={i === 0 ? "serif" : "muted"}>
+            {t.source && <span className="chip teal xs" data-testid="source-tag" style={{ marginRight: 8, verticalAlign: "2px" }}>{SOURCE_LABEL[t.source]}</span>}
             {t.flag && <span className={`chip ${t.flag === "missing" ? "" : "gold"}`} style={{ marginRight: 8, verticalAlign: "2px" }}>{t.flag === "missing" ? "Missing information" : "Not certain"}</span>}
             {t.text}
           </p>

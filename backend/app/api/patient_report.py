@@ -39,6 +39,10 @@ class SummaryLine(WireModel):
     # `uncertain` or `missing` only; the stored `disagreement` flag is an internal notion and is shown as
     # `uncertain`.
     flag: str | None = None
+    # Where the line comes from, as far as the stored report says: `your_information` (what the person
+    # told us or shared), `interpretation` (a reading of it) or `reference` (general background).
+    # Absent when not recorded.
+    source: str | None = None
 
 
 class QuestionLine(WireModel):
@@ -54,13 +58,22 @@ class PatientReportView(WireModel):
     summary: list[SummaryLine]
     questions_current_doctor: list[QuestionLine]
     questions_second_opinion: list[QuestionLine]
+    # True when one or more documents could not be read clearly and the report is based on the rest.
+    partial: bool = False
+
+
+_SOURCE_BY_KIND = {
+    "patient_fact": "your_information",
+    "interpretation": "interpretation",
+    "external_evidence": "reference",
+}
 
 
 def _section(report: PatientReport, number: int) -> ReportSection:
     return next(s for s in report.sections if s.number == number)
 
 
-def build_view(report: PatientReport, version: int) -> PatientReportView:
+def build_view(report: PatientReport, version: int, *, partial: bool = False) -> PatientReportView:
     """Pure: the patient view of one stored report."""
     dropped = 0
     summary: list[SummaryLine] = []
@@ -73,6 +86,8 @@ def build_view(report: PatientReport, version: int) -> PatientReportView:
             line["id"] = item.id
         if item.flag:
             line["flag"] = "missing" if item.flag == "missing" else "uncertain"
+        if item.kind in _SOURCE_BY_KIND:
+            line["source"] = _SOURCE_BY_KIND[item.kind]
         summary.append(SummaryLine.model_validate(line))
     questions: dict[int, list[QuestionLine]] = {QUESTIONS_CURRENT: [], QUESTIONS_SECOND: []}
     for number in questions:
@@ -95,6 +110,7 @@ def build_view(report: PatientReport, version: int) -> PatientReportView:
         summary=summary,
         questions_current_doctor=questions[QUESTIONS_CURRENT],
         questions_second_opinion=questions[QUESTIONS_SECOND],
+        partial=partial,
     )
 
 
@@ -116,11 +132,12 @@ async def get_patient_report(
         if await case_repo.get_case(conn, user.user_id, case_id) is None:
             raise case_not_found()
         runs = [
-            r[0]
+            (r[0], r[1])
             for r in (
                 await conn.execute(
                     text(
-                        "select id from public.workflow_runs where case_id = :c and owner_user_id = :o"
+                        "select id, status from public.workflow_runs"
+                        " where case_id = :c and owner_user_id = :o"
                         " and definition = 'case_analysis' and status in ('complete', 'partial')"
                         " order by created_at"
                     ),
@@ -137,9 +154,11 @@ async def get_patient_report(
                     "select payload from public.analysis_artifacts where run_id = :r and owner_user_id = :o"
                     " and kind = 'report' and key = '-'"
                 ),
-                {"r": runs[number - 1], "o": user.user_id},
+                {"r": runs[number - 1][0], "o": user.user_id},
             )
         ).first()
     if payload is None:
         raise AppError(ErrorCode.RUN_NOT_FOUND, "No report yet.", status_code=404)
-    return build_view(PatientReport.model_validate(dict(payload[0])), number)
+    return build_view(
+        PatientReport.model_validate(dict(payload[0])), number, partial=runs[number - 1][1] == "partial"
+    )

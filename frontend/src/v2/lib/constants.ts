@@ -6,6 +6,10 @@ export const MAX_FILES = 10;
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const ACCEPTED_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;
 export const SYNTHETIC_NOTICE = "Rohini is in a test phase. Please use only fictional, synthetic information. Never enter real medical records.";
+/** In the in-browser demo the report is written by hand, so it is labelled as fictional wherever it is shown. */
+export const DEMO_BANNER = "Demo: this report is fictional and not based on your files. Do not enter real medical records.";
+/** Shown with the partial-analysis banner (a document could not be read clearly). */
+export const PARTIAL_BANNER = "One or more documents could not be read clearly, so this report is based on the rest. Add a clearer copy or ask your doctor to look at the original.";
 export const DISCLAIMER =
   "Rohini provides AI-assisted information to help you prepare for a conversation with a qualified doctor. It is not a diagnosis and does not replace medical care. In an emergency call 112 or 108.";
 
@@ -14,9 +18,9 @@ export const STAGE_CODES = ["received", "history", "review", "connect", "prepare
 export type StageCode = (typeof STAGE_CODES)[number];
 
 export const STAGE_COPY: Record<StageCode, { title: string; sub: string }> = {
-  received: { title: "Your information has been received", sub: "Everything you shared is safely stored." },
+  received: { title: "Your information has been received", sub: "Everything you shared has been received." },
   history: { title: "Understanding your medical history", sub: "Putting your story and records in order." },
-  review: { title: "Reviewing the medical information", sub: "Reading each document carefully." },
+  review: { title: "Reviewing the medical information", sub: "Reading your documents." },
   connect: { title: "Connecting the important findings", sub: "Checking what fits together, and what doesn't." },
   prepare: { title: "Preparing your report", sub: "Writing it in plain language." },
   ready: { title: "Your report is ready", sub: "Open it now, or find it any time under Past reports." },
@@ -30,10 +34,10 @@ export const PACK_COPY: Record<string, { name: string; note: string; popular?: b
 };
 
 export const TUTORIAL = [
-  { h: "Your health story, finally connected.", p: "Rohini helps you organise your medical information and understand your reports, so you walk into your next appointment prepared.", k: "meet" },
-  { h: "One account. Your whole family.", p: "Add up to five profiles: yours and your family's. Each person's records, reports and conversations stay completely separate.", k: "family" },
+  { h: "Your health story, in one place.", p: "Rohini helps you organise your medical information and understand your reports, so you can prepare for your next appointment.", k: "meet" },
+  { h: "One account. Your whole family.", p: "Add up to five profiles: yours and your family's. Each person's records, reports and conversations are kept separate.", k: "family" },
   { h: "Your story matters.", p: "Just tell Rohini what's happening, the way you'd tell a person. Attach reports and photos right where you type. No long forms.", k: "chat" },
-  { h: "Clarity for your next doctor conversation.", p: "Get a plain-language summary and the questions worth asking your doctor, then ask Rohini anything about your report.", k: "report" },
+  { h: "Prepare for your next doctor conversation.", p: "Get a plain-language summary and the questions worth asking your doctor, then ask Rohini anything about your report.", k: "report" },
 ] as const;
 
 export const STARTERS = ["I get chest tightness when I climb stairs", "Help me understand my blood test report", "Prepare me for a second opinion"];

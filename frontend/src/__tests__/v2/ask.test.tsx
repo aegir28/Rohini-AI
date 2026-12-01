@@ -63,8 +63,10 @@ describe("Ask Rohini: twenty questions per analysis, counted by the server", () 
     await openWith(0, [msg("1", "user", "q"), msg("2", "assistant", "a")]);
     await screen.findByText(/You.ve used all 20 questions/);
     expect(screen.getByText(/A new analysis comes with its own 20 questions/)).toBeTruthy();
-    expect((screen.getByLabelText("Ask a question") as HTMLTextAreaElement).disabled).toBe(true);
+    // an ordinary question cannot be sent, but the emergency line stays visible and the box stays open for an emergency message
     expect((screen.getByRole("button", { name: "Send question" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId("exhausted-urgent").textContent).toMatch(/call 112 or 108 now\. Do not wait for Rohini/);
+    expect((screen.getByLabelText("Ask a question") as HTMLTextAreaElement).placeholder).toMatch(/112 or 108/);
     expect(screen.getByRole("button", { name: /Start a new analysis/ })).toBeTruthy();
   });
 

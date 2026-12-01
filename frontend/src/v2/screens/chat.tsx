@@ -6,12 +6,14 @@ import { AlertCircle, ArrowUp, Camera, File as FileIcon, FileText, FolderOpen, F
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { effectiveApiMode } from "@/lib/environment";
-import { isConsentRequired, isNoCredits, patientApi, type PickedFile } from "../lib/api";
+import { isConsentRequired, isNoCredits, isPaused, isUrgentHelp, patientApi, type PickedFile } from "../lib/api";
 import { ACCEPTED_FILE_TYPES, MAX_FILES, MAX_FILE_BYTES, STARTERS } from "../lib/constants";
 import { caseHref } from "../lib/routes";
 import { KEYS, local } from "../lib/storage";
+import { screenUrgent, urgentReply } from "../lib/urgent";
 import { useAccount } from "../state/account";
 import { Btn, Sheet, firstName, useToast } from "../ui/kit";
+import { DemoBanner, SyntheticNote, UrgentCard } from "../ui/notices";
 
 export interface Att {
   key: string;
@@ -114,6 +116,9 @@ export function NewCaseChat() {
   const [noCredit, setNoCredit] = useState(false);
   const [err, setErr] = useState("");
   const [sending, setSending] = useState(false);
+  const [urgent, setUrgent] = useState<{ text: string; selfHarm: boolean; firm: boolean } | null>(null);
+  /** The story the person has said is not happening now (only for loose wording; never for wording the server would also stop). */
+  const acked = useRef("");
   const ta = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const camInput = useRef<HTMLInputElement>(null);
@@ -137,6 +142,15 @@ export function NewCaseChat() {
 
   const send = async () => {
     if (sending) return;
+    // FIRST, before the credit check, the upload checks and any network call: is this an emergency?
+    const story = text.trim();
+    const found = story ? screenUrgent(story) : null;
+    if (found && !(!found.firm && acked.current === story)) {
+      setNoCredit(false); setErr("");
+      setUrgent({ text: urgentReply(found.category), selfHarm: found.category === "self_harm", firm: found.firm });
+      return;
+    }
+    setUrgent(null);
     if (!text.trim() && att.items.length === 0) { setErr("Tell us what's happening, or attach a document."); return; }
     if (uploading) { setErr("Please wait. Your files are still uploading."); return; }
     if (failed) { setErr("A file failed to upload. Retry or remove it, then send."); return; }
@@ -150,7 +164,13 @@ export function NewCaseChat() {
       router.replace(caseHref("analysis", caseId));
     } catch (e) {
       setSending(false);
-      if (isNoCredits(e)) { void reloadCredits(); setNoCredit(true); }
+      if (isUrgentHelp(e)) {
+        // The server's own emergency wording wins over every other answer (credits, agreement, paused).
+        setNoCredit(false); setErr("");
+        setUrgent({ text: (e as Error).message, selfHarm: /14416|not alone/i.test((e as Error).message), firm: true });
+      }
+      else if (isPaused(e)) { setErr((e as Error).message + " Your message and files are saved."); }
+      else if (isNoCredits(e)) { void reloadCredits(); setNoCredit(true); }
       else if (isConsentRequired(e)) { setErr("The agreement was updated. Please read it, then come back. Your message is saved."); void reloadConsent(); }
       else setErr("We couldn't start your report. Your message and files are saved. Please press Send again.");
     }
@@ -160,12 +180,14 @@ export function NewCaseChat() {
     <div className="grow col" style={{ minHeight: 0 }}>
       <div className="scroll" style={{ display: "flex", flexDirection: "column" }}>
         <div className="page grow col" style={{ gap: 14 }}>
+          <DemoBanner />
           <div className="msgs">
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bubble rohini">
               Hello, I&apos;m here for {profile.owner ? "you" : firstName(profile.name)}. Tell me what&apos;s been happening: symptoms, worries, anything you&apos;ve been told. You can also attach reports and photos below. There&apos;s no form to fill in.
             </motion.div>
             {!text && att.items.length === 0 && (
               <div className="row wrap" style={{ alignSelf: "flex-start", gap: 8 }}>
+                <span className="xs faint" style={{ width: "100%" }}>Examples</span>
                 {STARTERS.map((q) => <button type="button" key={q} className="qchip" onClick={() => { setText(`${q}. `); rotate(); ta.current?.focus(); }}>{q}</button>)}
               </div>
             )}
@@ -193,13 +215,15 @@ export function NewCaseChat() {
             </motion.ul>
           )}
         </AnimatePresence>
+        {urgent && <UrgentCard text={urgent.text} selfHarm={urgent.selfHarm} onClose={() => setUrgent(null)} onContinue={urgent.firm ? undefined : () => { acked.current = text.trim(); setUrgent(null); void send(); }} />}
         {err && <div className="callout danger sm" role="alert" style={{ maxWidth: 760, margin: "0 auto 8px" }}><AlertCircle size={16} style={{ flex: "none" }} />{err}</div>}
         <div className="composer-in">
           <button type="button" className="ib" aria-label="Attach documents or photos" onClick={() => setPicker(true)}><Paperclip size={22} /></button>
-          <textarea ref={ta} rows={1} aria-label="Describe what's happening" placeholder="Describe what's happening, or attach your reports…" value={text} onChange={(e) => { setText(e.target.value); rotate(); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && can) { e.preventDefault(); void send(); } }} />
+          <textarea ref={ta} rows={1} aria-label="Describe what's happening" placeholder="Describe what's happening, or attach your reports…" value={text} onChange={(e) => { setText(e.target.value); setUrgent(null); rotate(); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && can) { e.preventDefault(); void send(); } }} />
           <button type="button" className="send" aria-label="Send" disabled={!can} onClick={() => void send()}><ArrowUp size={22} /></button>
         </div>
         <div className="xs faint center" style={{ marginTop: 6 }}>{uploading ? "Waiting for uploads to finish…" : sending ? "Starting your report…" : `Pressing Send starts your report straight away. PDF, JPG, PNG · up to ${MAX_FILES} files.`}</div>
+        <SyntheticNote />
         <input ref={fileInput} type="file" multiple hidden accept=".pdf,image/jpeg,image/png" onChange={(e) => { pickFromInput(e.target.files); e.target.value = ""; }} data-testid="file-input" />
         <input ref={camInput} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { pickFromInput(e.target.files); e.target.value = ""; }} />
       </div>

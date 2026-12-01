@@ -124,7 +124,7 @@ describe("rendered patient screens", () => {
     screen.getByText("Summary");
     expectClean("report");
     // the report is only a summary and two lists of questions (plus the Ask entry and the disclaimer)
-    expect([...document.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(["Questions for your current doctor", "Questions for a second-opinion doctor"]);
+    expect([...document.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(["When to get help urgently", "Questions for your current doctor", "Questions for a second-opinion doctor"]);
     cleanup();
     await api.askFollowUp("p-owner", "c-demo-1", "What does my LDL value mean?");
     nav.search = "id=c-demo-1";

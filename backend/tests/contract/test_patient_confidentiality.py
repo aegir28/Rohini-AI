@@ -155,6 +155,7 @@ def test_the_new_progress_and_report_schemas_are_exactly_the_contract(spec: dict
         "summary",
         "questions_current_doctor",
         "questions_second_opinion",
+        "partial",
     }
 
 

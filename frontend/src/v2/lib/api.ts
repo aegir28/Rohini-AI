@@ -15,6 +15,8 @@ export class PatientApiError extends Error {
 export const isNetworkError = (e: unknown): boolean => e instanceof PatientApiError && (e.code === "NETWORK_ERROR" || e.code === "OFFLINE" || e.code === "TIMEOUT");
 export const isNoCredits = (e: unknown): boolean => e instanceof PatientApiError && (e.code === "INSUFFICIENT_CREDITS" || e.code === "NO_CREDITS");
 export const isConsentRequired = (e: unknown): boolean => e instanceof PatientApiError && e.code === "CONSENT_REQUIRED";
+export const isUrgentHelp = (e: unknown): boolean => e instanceof PatientApiError && e.code === "URGENT_HELP_NEEDED";
+export const isPaused = (e: unknown): boolean => e instanceof PatientApiError && e.code === "NEW_CASES_PAUSED";
 export const isProfileLimit = (e: unknown): boolean => e instanceof PatientApiError && e.code === "PERSON_LIMIT_REACHED";
 
 /** A file the person picked. `blob` is the real file; the in-browser demo ignores its bytes. */

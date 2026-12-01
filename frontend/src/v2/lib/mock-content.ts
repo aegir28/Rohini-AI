@@ -1,8 +1,17 @@
 /** Synthetic, hand-written content for the in-browser demo. Every person, value and answer here is fictional. */
+import { askKind, DECLINED_TEXT } from "./ask-kind";
+import { PARTIAL_BANNER } from "./constants";
+import type { SummarySource } from "./schemas";
+import { broadScreen, urgentReply } from "./urgent";
+
+export interface MockSummaryLine {
+  text: string;
+  source: SummarySource;
+}
 
 export interface MockReportBody {
   title: string;
-  summary: string[];
+  summary: MockSummaryLine[];
   questionsCurrentDoctor: string[];
   questionsSecondOpinion: string[];
   partialNote: string | null;
@@ -20,21 +29,23 @@ const TITLES: Record<Variant, string> = {
   sugar: "Rising blood sugar and your family history",
 };
 
-const SUMMARY: Record<Variant, string[]> = {
+/** Each line is tagged with where it comes from. The wording of the documents lines is marked "(sample)": the demo has read nothing. */
+const SUMMARY: Record<Variant, MockSummaryLine[]> = {
   cardio: [
-    "You described tightness in your chest when you climb stairs, and shared your latest blood tests, an ECG photo and a recent prescription.",
-    "Three things stand out. Your LDL cholesterol and your average blood sugar (HbA1c) have both crept up over the last year, and your haemoglobin has slowly come down.",
-    "None of these is an emergency on its own. Together with the chest tightness you described, they are worth bringing to your doctor soon, with the questions below.",
+    { source: "you", text: "You described tightness in your chest when you climb stairs, and said you have a recent prescription, an ECG photo and blood tests (sample)." },
+    { source: "documents", text: "Three things stand out in the sample blood tests. Your LDL cholesterol and your average blood sugar (HbA1c) have both crept up over the last year, and your haemoglobin has slowly come down (sample)." },
+    { source: "interpretation", text: "Chest tightness on exertion should be looked at by a doctor soon. If it comes on at rest, lasts more than a few minutes, or comes with sweating, breathlessness or pain spreading to the arm or jaw, call 112 or 108 now. The blood-test changes below are worth raising at the same visit." },
   ],
   thyroid: [
-    "You told us you have felt tired for months and shared your thyroid results.",
-    "Your thyroid marker (TSH) sits inside the usual range and has been steady across your tests, so it does not by itself explain the tiredness.",
-    "Tiredness has many possible causes. Your records do not include the tests that would help separate them, so the questions below are a good place to start with your doctor.",
+    { source: "you", text: "You told us you have felt tired for months and have thyroid results." },
+    { source: "documents", text: "Your thyroid marker (TSH) sits inside the usual range and has been steady across your sample tests (sample)." },
+    { source: "interpretation", text: "A TSH in the usual range makes the thyroid a less likely explanation, but it cannot rule out other causes. Please ask your doctor." },
+    { source: "interpretation", text: "Tiredness has many possible causes. Your records do not include the tests that would help separate them, so the questions below are a good place to start with your doctor." },
   ],
   sugar: [
-    "You told us your father has diabetes and your latest check-up shows higher blood sugar than before.",
-    "Your average blood sugar (HbA1c) is above the usual range but below the level generally used to define diabetes, and it has risen across your tests.",
-    "This is a signal to recheck and to talk to your doctor, not a diagnosis. The questions below are meant to help that conversation.",
+    { source: "you", text: "You told us your father has diabetes and your latest check-up shows higher blood sugar than before." },
+    { source: "calculated", text: "Your average blood sugar (HbA1c) is above the usual range but below the level generally used to define diabetes, and it has risen across your sample tests (sample)." },
+    { source: "interpretation", text: "This is a signal to recheck and to talk to your doctor, not a diagnosis. If you ever feel very thirsty, are passing much more urine than usual, lose weight without trying, or feel unwell with vomiting or breathlessness, get medical help the same day. The questions below are meant to help that conversation." },
   ],
 };
 
@@ -68,7 +79,7 @@ const Q_SECOND: Record<Variant, string[]> = {
     "If I wait a few weeks to decide, is there any risk in my case?",
   ],
   thyroid: [
-    "Do you agree that my thyroid is unlikely to be the cause of my tiredness?",
+    "Do you agree that my thyroid is a less likely cause of my tiredness, and what else should be ruled out?",
     "Is any test missing from my work-up that you would want first?",
     "Would you change anything about my current plan?",
   ],
@@ -82,14 +93,14 @@ const Q_SECOND: Record<Variant, string[]> = {
 export function makeMockReport(story: string, fileCount: number, partial: boolean): MockReportBody {
   const v = pickVariant(story);
   const echo = story.trim() ? story.trim().slice(0, 200) + (story.trim().length > 200 ? "…" : "") : "";
-  const summary = [...SUMMARY[v]];
-  if (echo) summary[0] = `You told us: “${echo}” We read this together with the ${fileCount} document${fileCount === 1 ? "" : "s"} you shared.`;
+  const summary = SUMMARY[v].map((l) => ({ ...l }));
+  if (echo) summary[0] = { source: "you", text: `You told us: “${echo}” The demo did not read the ${fileCount} document${fileCount === 1 ? "" : "s"} you attached; this report is a sample.` };
   return {
     title: TITLES[v],
     summary,
     questionsCurrentDoctor: Q_CURRENT[v],
     questionsSecondOpinion: Q_SECOND[v],
-    partialNote: partial ? "One document was too unclear to read fully. This report is based on the rest. Add a clearer copy and ask Rohini about it, or discuss it with your doctor." : null,
+    partialNote: partial ? PARTIAL_BANNER : null,
   };
 }
 
@@ -104,13 +115,20 @@ export interface MockAnswer {
   urgent?: boolean;
 }
 
-const URGENT = /(chest pain (now|right now)|can'?t breathe|cannot breathe|severe chest|fainted|passing out|suicid|want to die|crushing)/i;
+/**
+ * The urgent words come from the one shared table (lib/urgent.ts: the backend's chat table, English, Hindi and Hinglish).
+ * Like the backend, a message that is urgent AND something else gets the urgent text FIRST (callers add it before this answer),
+ * and self-harm gets the urgent text and the helpline only.
+ */
+export function mockUrgentReply(q: string): { text: string; selfHarm: boolean } | null {
+  const cat = broadScreen(q);
+  return cat ? { text: urgentReply(cat), selfHarm: cat === "self_harm" } : null;
+}
+/** A request for a diagnosis, or to start / stop / change a medicine, is declined (same rule as the server). */
+export const mockDeclined = (q: string): string | null => (askKind(q) ? DECLINED_TEXT : null);
 
 export function mockAnswer(q: string, prevTopic: string | undefined): MockAnswer {
   const s = q.toLowerCase();
-  if (URGENT.test(q)) {
-    return { topic: "urgent", urgent: true, text: "What you describe could be serious. Please do not wait for a report or an appointment. Call 112 or 108 now, or have someone take you to the nearest emergency department. Rohini cannot assess an emergency." };
-  }
   if (/(simpler|simple|easier|plain|layman|eli5|in short|shorter)/.test(s)) {
     const t = prevTopic ?? "report";
     const m: Record<string, string> = {
@@ -125,7 +143,7 @@ export function mockAnswer(q: string, prevTopic: string | undefined): MockAnswer
   if (/(medicine|medication|tablet|statin|drug|pill|supplement|iron)/.test(s))
     return { topic: "medicine", ref: "Your documents", text: "Medicines can change some test results. For example, a statin usually lowers LDL, and iron supplements can raise haemoglobin over weeks. Please bring your original prescription and ask your doctor or pharmacist. Do not change or stop any medicine on the basis of this report." };
   if (/(ldl|cholesterol|lipid)/.test(s))
-    return { topic: "ldl", ref: "Your lab report", text: "Your LDL is 168 mg/dL; the usual target on most lab reports is under 100, and lower targets can apply if someone has other heart risk factors. The trend matters too: 142, 151, 160, then 168 over a year. What it means for you, and whether treatment should change, is for your doctor to decide." };
+    return { topic: "ldl", ref: "Your lab report", text: "Your LDL is 168 mg/dL (sample figure); the usual target on most lab reports is under 100, and lower targets can apply if someone has other heart risk factors. The trend matters too: 142, 151, 160, then 168 over a year. What it means for you, and whether treatment should change, is for your doctor to decide." };
   if (/(hba1c|sugar|glucose|diabet)/.test(s))
     return { topic: "hba1c", ref: "Your lab report", text: "HbA1c reflects your average blood sugar over roughly three months. At 6.1% it sits above the usual range (under 5.7%) and below the level generally used for diabetes (6.5%). A fasting sugar was not in your records, which would help your doctor interpret it." };
   if (/(haemo|hemo|hb|anaemi|anemi|tired)/.test(s))

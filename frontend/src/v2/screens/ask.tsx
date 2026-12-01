@@ -10,6 +10,8 @@ import { caseHref } from "../lib/routes";
 import type { FollowUpMessage } from "../lib/schemas";
 import { useAccount } from "../state/account";
 import { Btn, Header } from "../ui/kit";
+import { DemoBanner, SyntheticNote } from "../ui/notices";
+import { isUrgent } from "../lib/urgent";
 
 export type CounterTone = "teal" | "gold" | "danger";
 /** 20 and 19 are calm, 5 and below turn gold, 1 and 0 turn red. */
@@ -46,7 +48,8 @@ export function AskRohini() {
   const tone = counterTone(left);
   const send = async (q: string) => {
     const t = q.trim();
-    if (!t || exhausted || busy) return;
+    // With no questions left only an emergency message can still be sent: it is answered first and never counted (as on the server).
+    if (!t || (exhausted && !isUrgent(t)) || busy) return;
     setErr(""); setBusy(t);
     setMsgs((m) => [...m, { id: `pending-${Date.now()}`, role: "user", text: t, urgent: false, createdAt: new Date().toISOString(), ref: null }]);
     setText("");
@@ -69,6 +72,7 @@ export function AskRohini() {
         <span className={`chip ${tone}`} data-testid="counter" role="status" aria-live="polite">{counterLabel(left)}</span>
       </div>
       <div className="scroll"><div className="page col" style={{ gap: 10 }}>
+        <DemoBanner />
         {msgs.length === 0 && (
           <div className="card flat col" style={{ gap: 8 }}><h2 className="h2">You have {limit} questions for this report</h2><p className="muted sm">Ask about any value, document or finding. Rohini remembers what you asked earlier, so “explain that more simply” works. Questions don&apos;t use another report credit. A new analysis gets its own {limit}.</p></div>
         )}
@@ -87,11 +91,12 @@ export function AskRohini() {
         </div>
         {err && <div className="callout danger sm" role="alert">{err}</div>}
         {!exhausted && !busy && (
-          <div className="col" style={{ gap: 6 }}><span className="xs faint">Suggested</span><div className="row wrap">{(msgs.length ? SUGGESTED_QUESTIONS.slice(2) : SUGGESTED_QUESTIONS).map((q) => <button type="button" key={q} className="qchip" onClick={() => void send(q)}>{q}</button>)}</div></div>
+          <div className="col" style={{ gap: 6 }}><span className="xs faint">Examples</span><div className="row wrap">{(msgs.length ? SUGGESTED_QUESTIONS.slice(2) : SUGGESTED_QUESTIONS).map((q) => <button type="button" key={q} className="qchip" onClick={() => void send(q)}>{q}</button>)}</div></div>
         )}
         {exhausted && (
           <div className="card col" style={{ borderColor: "var(--danger)" }} role="status">
             <div className="row"><AlertTriangle className="gold" /><h2 className="h2">You&apos;ve used all {limit} questions</h2></div>
+            <p className="sm" style={{ fontWeight: 700, color: "var(--danger)" }} data-testid="exhausted-urgent">If this is an emergency, call 112 or 108 now. Do not wait for Rohini.</p>
             <p className="muted sm">This report&apos;s allowance is used up. You can still read the whole conversation and the report, and take both to your doctor. The count is kept with the report on our servers, so reopening it won&apos;t reset it. A new analysis comes with its own {limit} questions.</p>
             <div className="row wrap"><Btn kind="gold" onClick={() => router.push("/new")}><CirclePlus size={16} />Start a new analysis</Btn><Btn kind="ghost" onClick={() => router.push(caseHref("report", id))}>Back to report</Btn></div>
           </div>
@@ -99,11 +104,12 @@ export function AskRohini() {
       </div></div>
       <div className="composer">
         {left > 0 && left <= 5 && <div className="xs center" style={{ marginBottom: 6, color: left === 1 ? "var(--danger)" : "var(--gold-ink)" }}>{left === 1 ? "This is your last question for this report." : `Only ${left} questions left for this report.`}</div>}
-        <div className="composer-in" style={{ opacity: exhausted ? 0.5 : 1 }}>
-          <textarea rows={1} maxLength={500} disabled={exhausted} aria-label="Ask a question" placeholder={exhausted ? "No questions left for this report" : "Ask about your report…"} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }} />
-          <button type="button" className="send" aria-label="Send question" disabled={exhausted || !text.trim() || !!busy} onClick={() => void send(text)}><ArrowUp size={22} /></button>
+        <div className="composer-in" style={{ opacity: exhausted ? 0.7 : 1 }}>
+          <textarea rows={1} maxLength={500} aria-label="Ask a question" placeholder={exhausted ? "No questions left. Emergency? Call 112 or 108." : "Ask about your report…"} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }} />
+          <button type="button" className="send" aria-label="Send question" disabled={!text.trim() || !!busy || (exhausted && !isUrgent(text))} onClick={() => void send(text)}><ArrowUp size={22} /></button>
         </div>
         <div className="xs faint center" style={{ marginTop: 6 }}>Counted on the server when you send, so it cannot be changed from this screen. Urgent symptoms? Call 112 or 108.</div>
+        <SyntheticNote />
       </div>
     </div>
   );

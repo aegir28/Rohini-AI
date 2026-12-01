@@ -29,6 +29,7 @@ const SAFE: Record<number, [string, string]> = {
   403: ["FORBIDDEN", "You don't have access to that."],
   404: ["NOT_FOUND", "We couldn't find that."],
   409: ["CONFLICT", "That changed in the meantime. Please try again."],
+  423: ["NEW_CASES_PAUSED", "New reports are paused for a short while. Your saved reports are still available."],
   429: ["RATE_LIMITED", "Too many requests. Please wait a moment."],
 };
 
@@ -57,14 +58,17 @@ export async function call(method: string, path: string, opts: CallOptions = {})
   if (res.status === 204) return undefined;
   if (!res.ok) {
     let code: string | undefined;
+    let serverMessage: string | undefined;
     try {
-      const j = (await res.json()) as { error?: { code?: unknown } };
+      const j = (await res.json()) as { error?: { code?: unknown; message?: unknown } };
       if (typeof j?.error?.code === "string") code = j.error.code;
+      // The ONE server message that is passed through: the urgent-help text, which is fixed wording written for the person.
+      if (code === "URGENT_HELP_NEEDED" && typeof j?.error?.message === "string" && j.error.message.length > 0 && j.error.message.length <= 1500) serverMessage = j.error.message;
     } catch {
       /* no readable body */
     }
     const [fallbackCode, message] = SAFE[res.status] ?? ["SERVER_ERROR", "Something went wrong on our side. Please try again."];
-    throw new PatientApiError(res.status, code && /^[A-Z_]{3,40}$/.test(code) ? code : fallbackCode, message);
+    throw new PatientApiError(res.status, code && /^[A-Z_]{3,40}$/.test(code) ? code : fallbackCode, serverMessage ?? message);
   }
   try {
     return await res.json();

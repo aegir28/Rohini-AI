@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { STAGE_CODES } from "./constants";
+import { PARTIAL_BANNER, STAGE_CODES } from "./constants";
 
 
 /**
@@ -150,7 +150,16 @@ export interface SummaryItem {
   text: string;
   /** Only ever "uncertain" or "missing". */
   flag: "uncertain" | "missing" | null;
+  /** Where the line comes from, when the server (or the demo) says. */
+  source: SummarySource | null;
 }
+/**
+ * you = what the person told us; documents = read from their documents; calculated = worked out from numbers;
+ * interpretation = Rohini's reading; your_information = the server's "from what you shared" (it does not separate the first two);
+ * reference = general background.
+ */
+export type SummarySource = "you" | "documents" | "calculated" | "interpretation" | "your_information" | "reference";
+const SOURCES: readonly string[] = ["you", "documents", "calculated", "interpretation", "your_information", "reference"];
 export interface PatientReport {
   caseId: string;
   profileId: string;
@@ -159,17 +168,20 @@ export interface PatientReport {
   summary: SummaryItem[];
   questionsCurrentDoctor: string[];
   questionsSecondOpinion: string[];
+  /** True when one or more documents could not be read clearly. `partialNote` is the words to show for it. */
+  partial: boolean;
   partialNote: string | null;
   questionsLeft: number;
   questionLimit: number;
 }
-const Line = z.object({ id: z.string().optional(), text: z.string().min(1), flag: z.string().optional() });
+const Line = z.object({ id: z.string().optional(), text: z.string().min(1), flag: z.string().optional(), source: z.string().optional() });
 const ReportWire = z.object({
   case_id: z.string(),
   generated_at: z.string(),
   summary: z.array(Line),
   questions_current_doctor: z.array(Line),
   questions_second_opinion: z.array(Line),
+  partial: z.boolean().optional(),
 });
 /**
  * GET /cases/{id}/report (contract section 6) holds only the summary and the two question lists. The title comes from
@@ -182,10 +194,11 @@ export const decodeReport = (w: unknown, extra: { profileId: string; title: stri
     profileId: extra.profileId,
     title: extra.title,
     generatedAt: p.generated_at,
-    summary: p.summary.map((l) => ({ text: l.text, flag: l.flag === "uncertain" || l.flag === "missing" ? l.flag : l.flag ? "uncertain" : null })),
+    summary: p.summary.map((l) => ({ text: l.text, flag: l.flag === "uncertain" || l.flag === "missing" ? l.flag : l.flag ? "uncertain" : null, source: l.source && SOURCES.includes(l.source) ? (l.source as SummarySource) : null })),
     questionsCurrentDoctor: p.questions_current_doctor.map((l) => l.text),
     questionsSecondOpinion: p.questions_second_opinion.map((l) => l.text),
-    partialNote: null,
+    partial: p.partial === true,
+    partialNote: p.partial === true ? PARTIAL_BANNER : null,
     questionsLeft: extra.questionsLeft,
     questionLimit: extra.questionLimit,
   };

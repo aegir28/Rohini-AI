@@ -44,6 +44,15 @@ async function createCase(profileId: string, concern: string, key: string): Prom
   const w = CaseWire.parse(await call("POST", "/cases", { profileId, idempotencyKey: `case-${key}`, body: { concern, person_id: profileId, age_years: 0, sex: "X" } }));
   return w.id;
 }
+/** The story typed with attached files: the case already exists (it holds the files), so the server is told what the person wrote and screens it the same way as on case creation. */
+async function setConcern(profileId: string, caseId: string, concern: string): Promise<void> {
+  try {
+    await call("PUT", `/cases/${enc(caseId)}/concern`, { profileId, body: { concern: concern.slice(0, 4000) } });
+  } catch (e) {
+    // 409: the analysis already started on an earlier press of Send (its answer was lost). Starting it again is idempotent.
+    if (!(e instanceof PatientApiError && e.status === 409)) throw e;
+  }
+}
 async function startAnalysis(profileId: string, caseId: string, key: string): Promise<void> {
   await call("POST", `/cases/${enc(caseId)}/analysis`, { profileId, idempotencyKey: `run-${key}` });
 }
@@ -137,6 +146,8 @@ export function createHttpPatientApi(): PatientApi {
       if (draft && uploadIds.length > 0) {
         // The staged files are already on the draft case. Its visible name takes the story's first words.
         caseId = draft.caseId;
+        // Before anything is charged or started: the server-side urgent-help screen must see the story.
+        if (story.trim()) await setConcern(profileId, caseId, story.trim());
         if (story.trim()) await call("PATCH", `/cases/${enc(caseId)}`, { profileId, body: { title: story.trim().replace(/\s+/g, " ").slice(0, 80) } }).catch(() => undefined);
       } else {
         caseId = await createCase(profileId, story.trim() || DRAFT_CONCERN, idempotencyKey);

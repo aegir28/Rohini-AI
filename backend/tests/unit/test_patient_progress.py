@@ -198,7 +198,9 @@ def test_the_patient_report_view_has_only_summary_and_two_question_lists() -> No
         "summary",
         "questions_current_doctor",
         "questions_second_opinion",
+        "partial",
     }
+    assert view["partial"] is False
     assert view["version"] == 3 and view["snapshot_id"] == "rep_1"
     assert [(s["text"], s.get("flag")) for s in view["summary"]] == [
         ("You mention a fever.", None),
@@ -208,6 +210,24 @@ def test_the_patient_report_view_has_only_summary_and_two_question_lists() -> No
     assert view["questions_current_doctor"] == [{"id": "q1", "text": "Is this test needed?"}]
     assert view["questions_second_opinion"] == [{"id": "q2", "text": "Would you advise another test?"}]
     assert "Cardiology" not in str(view)
+
+
+def test_the_view_says_when_a_document_could_not_be_read_clearly() -> None:
+    report = _report(s1=[{"i": "a", "text": "You mention a fever."}])
+    assert build_view(report, 1).model_dump(exclude_none=True)["partial"] is False
+    assert build_view(report, 1, partial=True).model_dump(exclude_none=True)["partial"] is True
+
+
+def test_each_summary_line_carries_where_it_comes_from() -> None:
+    report = _report(
+        s1=[
+            {"i": "a", "text": "You mention a fever.", "kind": "patient_fact"},
+            {"i": "b", "text": "This pattern is often looked at.", "kind": "interpretation"},
+            {"i": "c", "text": "A general range.", "kind": "external_evidence"},
+        ]
+    )
+    lines = build_view(report, 1).model_dump(exclude_none=True)["summary"]
+    assert [x["source"] for x in lines] == ["your_information", "interpretation", "reference"]
 
 
 def test_the_safety_defaults_are_untouched() -> None:

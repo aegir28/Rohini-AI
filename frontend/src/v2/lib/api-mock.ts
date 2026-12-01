@@ -1,6 +1,7 @@
 import { PatientApiError, type PatientApi, type PickedFile } from "./api";
 import { MAX_PROFILES, MOCK_ACCOUNT, QUESTION_LIMIT, STAGE_CODES } from "./constants";
-import { makeMockReport, mockAnswer, SEED_TITLE_BY_VARIANT, type MockReportBody } from "./mock-content";
+import { makeMockReport, mockAnswer, mockDeclined, mockUrgentReply, SEED_TITLE_BY_VARIANT, type MockReportBody } from "./mock-content";
+import { screenUrgent, urgentReply } from "./urgent";
 import { hueFor } from "./hue";
 import { readSim, type Sim } from "./sim";
 import { CONSENT_SCOPE_LABEL, type ConsentStatus, type FollowUpMessage, type Profile, type ProgressEvent, type ReportStatus } from "./schemas";
@@ -70,7 +71,7 @@ function seed(): Store {
     ledger: [{ delta: 1, reason: "signup", createdAt: iso(ago(45)) }],
     cases: [c1, c2],
     threads: {
-      "c-demo-2": { asked: 2, topic: "report", messages: [msg("user", "Is my TSH normal?", 40), msg("assistant", "Your TSH of 3.2 mIU/L is inside the usual range (0.4 to 4.0) and has been stable across your last four tests. Tiredness has many causes, so a normal TSH does not explain it. Worth discussing with your doctor.", 40), msg("user", "What else could cause tiredness?", 40), msg("assistant", "Common contributors include low haemoglobin or iron, poor sleep, low vitamin D or B12, and stress. Your records only include thyroid markers, so I cannot narrow it down.", 40)] },
+      "c-demo-2": { asked: 2, topic: "report", messages: [msg("user", "Is my TSH normal?", 40), msg("assistant", "Your TSH of 3.2 mIU/L is inside the usual range (0.4 to 4.0) and has been stable across your last four tests. A TSH in the usual range makes the thyroid a less likely explanation, but it cannot rule out other causes. Please ask your doctor.", 40), msg("user", "What else could cause tiredness?", 40), msg("assistant", "Common contributors include low haemoglobin or iron, poor sleep, low vitamin D or B12, and stress. Your records only include thyroid markers, so I cannot narrow it down.", 40)] },
     },
     uploads: {},
     idem: {},
@@ -264,6 +265,9 @@ export function createMockPatientApi(opts: { fast?: boolean } = {}): PatientApi 
       if (seen) return { caseId: seen };
       if (!s.profiles.some((p) => p.id === profileId)) throw new PatientApiError(404, "NOT_FOUND", "We couldn't find that.");
       const files = uploadIds.map((id) => s.uploads[id]).filter((u) => u && u.profileId === profileId);
+      // The server's rule: an emergency in the story stops the case, whatever else is true (credits, agreement, pause).
+      const urgent = story.trim() ? screenUrgent(story) : null;
+      if (urgent?.firm) throw new PatientApiError(422, "URGENT_HELP_NEEDED", urgentReply(urgent.category));
       if (!story.trim() && files.length === 0) throw new PatientApiError(422, "EMPTY_CASE", "Tell us what's happening, or attach a document.");
       if (s.credits < 1) throw new PatientApiError(402, "INSUFFICIENT_CREDITS", "You are out of reports.");
       s.credits -= 1;
@@ -317,7 +321,7 @@ export function createMockPatientApi(opts: { fast?: boolean } = {}): PatientApi 
       if (!c.report) throw new PatientApiError(409, "NOT_READY", "This report isn't ready yet.");
       const th = store().threads[c.id];
       const r = c.report;
-      return { caseId: c.id, profileId: c.profileId, title: r.title, generatedAt: r.generatedAt, summary: r.summary.map((text) => ({ text, flag: null })), questionsCurrentDoctor: r.questionsCurrentDoctor, questionsSecondOpinion: r.questionsSecondOpinion, partialNote: r.partialNote, questionsLeft: QUESTION_LIMIT - (th?.asked ?? 0), questionLimit: QUESTION_LIMIT };
+      return { caseId: c.id, profileId: c.profileId, title: r.title, generatedAt: r.generatedAt, summary: r.summary.map((l) => (typeof l === "string" ? { text: l, flag: null, source: null } : { text: l.text, flag: null, source: l.source })), questionsCurrentDoctor: r.questionsCurrentDoctor, questionsSecondOpinion: r.questionsSecondOpinion, partialNote: r.partialNote, partial: !!r.partialNote, questionsLeft: QUESTION_LIMIT - (th?.asked ?? 0), questionLimit: QUESTION_LIMIT };
     },
     async getFollowUp(profileId, caseId) {
       await wait(80);
@@ -331,19 +335,31 @@ export function createMockPatientApi(opts: { fast?: boolean } = {}): PatientApi 
       if (!c.report) throw new PatientApiError(409, "NOT_READY", "This report isn't ready yet.");
       const th = (store().threads[c.id] ??= { asked: 0, messages: [] });
       const now = iso();
+      const left = () => Math.max(0, QUESTION_LIMIT - th.asked);
+      const reply = (t: string, urgent: boolean, ref: string | null = null): FollowUpMessage => ({ id: rid("m"), role: "assistant", text: t, urgent, createdAt: iso(), ref });
+      const q: FollowUpMessage = { id: rid("m"), role: "user", text: text.trim(), urgent: false, createdAt: now, ref: null };
+      const finish = (added: FollowUpMessage[]) => {
+        th.messages.push(...added);
+        save();
+        return { added, remaining: left(), limit: QUESTION_LIMIT };
+      };
+      // Same order as the server: an emergency is answered FIRST, whatever else is true (even with no questions left),
+      // and it is never counted. Thoughts of self-harm get the urgent text and the helpline, nothing else.
+      const urgent = mockUrgentReply(text);
+      const first = urgent ? [q, reply(urgent.text, true)] : [q];
+      if (urgent?.selfHarm) return finish(first);
+      const declined = mockDeclined(text);
+      if (declined) return finish([...first, reply(declined, false)]);
       if (th.asked >= QUESTION_LIMIT) {
-        const limitMsg: FollowUpMessage = { id: rid("m"), role: "assistant", text: "You have used all the questions for this report.", urgent: false, createdAt: now, ref: null };
+        const limitMsg = reply("You have used all the questions for this report.", false);
+        if (urgent) return finish([...first, limitMsg]);
         return { added: [limitMsg], remaining: 0, limit: QUESTION_LIMIT };
       }
       // The question is counted on the server before the answer is produced, so it can't be undone from the screen.
       th.asked += 1;
       const ans = mockAnswer(text, th.topic);
       th.topic = ans.topic;
-      const q: FollowUpMessage = { id: rid("m"), role: "user", text: text.trim(), urgent: false, createdAt: now, ref: null };
-      const a: FollowUpMessage = { id: rid("m"), role: "assistant", text: ans.text, urgent: !!ans.urgent, createdAt: iso(), ref: ans.ref ?? null };
-      th.messages.push(q, a);
-      save();
-      return { added: [q, a], remaining: Math.max(0, QUESTION_LIMIT - th.asked), limit: QUESTION_LIMIT };
+      return finish([...first, reply(ans.text, !!ans.urgent, ans.ref ?? null)]);
     },
 
     async exportMyData() {

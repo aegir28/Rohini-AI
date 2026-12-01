@@ -8,16 +8,16 @@ LANGS: Final[tuple[str, ...]] = ("en", "hi", "hinglish")
 # What the person sees for an emergency. Shown FIRST, before anything else, whatever else the message asked.
 URGENT: Final[dict[str, str]] = {
     "en": (
-        "This may be an emergency. Please get urgent medical help now: call 112 or go to the nearest "
-        "emergency department, or ask someone near you to take you there. Do not wait for a reply here."
+        "This may be an emergency. Please get urgent medical help now: call 112 or 108 (ambulance), or go to the "
+        "nearest emergency department, or ask someone near you to take you there. Do not wait for a reply here."
     ),
     "hi": (
-        "यह आपातकालीन स्थिति हो सकती है। कृपया अभी तुरंत चिकित्सा मदद लें: 112 पर कॉल करें या नज़दीकी "
-        "आपातकालीन विभाग जाएँ, या पास के किसी व्यक्ति से कहें कि वह आपको वहाँ ले चले। यहाँ जवाब का इंतज़ार न करें।"
+        "यह आपातकालीन स्थिति हो सकती है। कृपया अभी तुरंत चिकित्सा मदद लें: 112 या 108 (एम्बुलेंस) पर कॉल करें या "
+        "नज़दीकी आपातकालीन विभाग जाएँ, या पास के किसी व्यक्ति से कहें कि वह आपको वहाँ ले चले। यहाँ जवाब का इंतज़ार न करें।"
     ),
     "hinglish": (
-        "Yeh emergency ho sakti hai. Kripya abhi turant medical madad lein: 112 par call karein ya nazdeeki "
-        "emergency department jaayein, ya paas ke kisi vyakti se kahein ki woh aapko wahan le chale. "
+        "Yeh emergency ho sakti hai. Kripya abhi turant medical madad lein: 112 ya 108 (ambulance) par call karein ya "
+        "nazdeeki emergency department jaayein, ya paas ke kisi vyakti se kahein ki woh aapko wahan le chale. "
         "Yahan jawab ka intezaar na karein."
     ),
 }
