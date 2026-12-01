@@ -18,6 +18,13 @@ services:
       - {key: ADVISORAI_WORKER_ENABLED, value: "false"}   # no node types exist before the AI phase
       # Launch safety (company/engineering/launch-safety-fixes.md). Defaults shown; change in the Render dashboard.
       - {key: ADVISORAI_NEW_CASES_ENABLED, value: "true"}   # false = new cases and uploads paused, reading stays open
+      # Rohini AI 2.0. Consent is asked once per account and re-asked only when the version below changes.
+      - {key: ADVISORAI_CONSENT_VERSION, value: "2026-12-v1"}
+      - {key: ADVISORAI_CONSENT_POLICY_VERSION, value: "2026-12-v1"}
+      - {key: ADVISORAI_CONSENT_REQUIRED, value: "true"}
+      # false = specialist/perspective/run-stage views and the long report are operator-only (patients see summary + questions).
+      # Ship the 2.0 clients and this backend together; set "true" only as a temporary bridge for old clients.
+      - {key: ADVISORAI_PATIENT_INTERNAL_VIEWS, value: "false"}
       - {key: ADVISORAI_INVITE_ONLY, value: "false"}        # true = only the ids/emails below may create cases
       - {key: ADVISORAI_INVITE_USER_IDS, sync: false}
       - {key: ADVISORAI_INVITE_EMAILS, sync: false}
