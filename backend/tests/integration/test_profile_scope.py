@@ -26,7 +26,7 @@ def hp(api: Api, user: CurrentUser, profile: str | None) -> dict[str, str]:
 
 async def self_id(api: Api, user: CurrentUser) -> str:
     r = await api.client.get("/api/v1/people", headers=api.h(user))
-    return next(p["id"] for p in r.json()["people"] if p["is_self"])
+    return str(next(p["id"] for p in r.json()["people"] if p["is_self"]))
 
 
 async def new_case(api: Api, user: CurrentUser, profile: str, **over: Any) -> dict[str, Any]:
@@ -68,10 +68,10 @@ async def test_a_case_is_bound_to_the_active_profile_and_the_list_is_filtered(wo
         assert [c["id"] for c in listed] == [mine["id"]], "the list defaults to the active profile"
         assert other["id"] not in {c["id"] for c in listed}
     # `person_id` may only repeat the active profile
-    same = await api.client.get(f"/api/v1/cases?person_id={w.p2}", headers=hp(api, w.a, w.p2))
-    assert same.status_code == 200 and [c["id"] for c in same.json()] == [w.case2["id"]]
-    other = await api.client.get(f"/api/v1/cases?person_id={w.p2}", headers=hp(api, w.a, w.p1))
-    assert other.status_code == 400 and other.json()["error"]["code"] == "PROFILE_MISMATCH"
+    same_r = await api.client.get(f"/api/v1/cases?person_id={w.p2}", headers=hp(api, w.a, w.p2))
+    assert same_r.status_code == 200 and [c["id"] for c in same_r.json()] == [w.case2["id"]]
+    other_r = await api.client.get(f"/api/v1/cases?person_id={w.p2}", headers=hp(api, w.a, w.p1))
+    assert other_r.status_code == 400 and other_r.json()["error"]["code"] == "PROFILE_MISMATCH"
 
 
 async def test_acting_as_one_profile_cannot_create_a_case_for_another(world: World) -> None:

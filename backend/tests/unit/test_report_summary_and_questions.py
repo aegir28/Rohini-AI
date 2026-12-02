@@ -190,7 +190,7 @@ def questions(results: Any) -> list[str]:
 
 # ── every case: no broken or invented question ─────────────────────────────────────────────────────────
 @pytest.mark.parametrize("builder", [heart_case, thyroid_case, knee_case, unreadable_case, child_case])
-async def test_no_broken_or_invented_question(builder) -> None:
+async def test_no_broken_or_invented_question(builder: Any) -> None:
     results = await ran(builder)
     everything = "\n".join([pdf_text(results), *questions(results)])
     assert "Is this available" not in everything

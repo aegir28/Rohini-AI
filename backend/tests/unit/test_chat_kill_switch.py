@@ -40,7 +40,8 @@ def paused(keys: KeyPair) -> Iterator[TestClient]:
 
 
 def code_of(response: Any) -> str | None:
-    return response.json().get("error", {}).get("code")
+    code = response.json().get("error", {}).get("code")
+    return code if isinstance(code, str) else None
 
 
 def test_sending_a_chat_message_is_paused_with_the_friendly_message(

@@ -421,7 +421,7 @@ async def test_the_limit_is_read_again_after_the_guard_so_a_stale_count_never_re
         calls["n"] += 1
         return 0 if calls["n"] == 1 else int(await real_used(conn, user_, case_id))
 
-    service._used = stale_then_real  # type: ignore[method-assign]
+    service._used = stale_then_real  # type: ignore[method-assign,assignment]
     # something else used the allowance after this request read its (stale) count of 0
     await admin(
         "insert into public.case_chat_allowance (case_id, run_id, owner_user_id, used)"
