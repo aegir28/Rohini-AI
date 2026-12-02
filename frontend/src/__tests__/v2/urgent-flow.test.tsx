@@ -40,6 +40,7 @@ describe("a new case that describes an emergency", () => {
     await screen.findByLabelText("Describe what's happening");
     getCredits.mockClear();
     write("I have chest pain right now");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByTestId("urgent-card");
     expect(card().textContent).toMatch(/This may be an emergency\. Please call 112 or 108 now/);
@@ -64,6 +65,7 @@ describe("a new case that describes an emergency", () => {
     expect(send().disabled).toBe(true); // still uploading: the button is off, but Enter would not skip the screen either
     release();
     await waitFor(() => expect(send().disabled).toBe(false));
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByTestId("urgent-card");
     expect(card().textContent).toMatch(/14416/);
@@ -77,11 +79,13 @@ describe("a new case that describes an emergency", () => {
     renderInApp(<NewCaseChat />);
     await screen.findByLabelText("Describe what's happening");
     write("मुझे सीने में दर्द हो रहा है");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByTestId("urgent-card");
     fireEvent.click(screen.getByRole("button", { name: "Edit my message" }));
     expect(screen.queryByTestId("urgent-card")).toBeNull();
     write("seene mein dard ho raha hai abhi");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByTestId("urgent-card");
   });
@@ -93,6 +97,7 @@ describe("a new case that describes an emergency", () => {
     renderInApp(<NewCaseChat />);
     await screen.findByLabelText("Describe what's happening");
     write("I get chest tightness when I climb stairs");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByTestId("urgent-card");
     expect(submitCase).not.toHaveBeenCalled();
@@ -106,6 +111,7 @@ describe("a new case that describes an emergency", () => {
     renderInApp(<NewCaseChat />);
     await screen.findByLabelText("Describe what's happening");
     write("chest pain right now");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByTestId("urgent-card");
     expect(screen.queryByRole("button", { name: /Continue to my report/ })).toBeNull();
@@ -118,6 +124,7 @@ describe("a new case that describes an emergency", () => {
     renderInApp(<NewCaseChat />);
     await screen.findByLabelText("Describe what's happening");
     write("I feel unwell");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByTestId("urgent-card", {}, { timeout: 4000 });
     expect(card().textContent).toMatch(/Server says: call 112 or 108 \(ambulance\) now\./);
@@ -132,6 +139,7 @@ describe("a new case that describes an emergency", () => {
     renderInApp(<NewCaseChat />);
     await screen.findByLabelText("Describe what's happening");
     write("tired for months");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByText(/paused for a short while/, {}, { timeout: 4000 });
     expect(screen.queryByTestId("urgent-card")).toBeNull();

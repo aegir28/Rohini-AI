@@ -72,6 +72,7 @@ describe("the chat-first landing", () => {
     attach(pdf());
     const retry = await screen.findByRole("button", { name: /Retry/ });
     write("hello");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByText(/A file failed to upload/);
     fireEvent.click(retry);
@@ -87,6 +88,7 @@ describe("the chat-first landing", () => {
     await screen.findByLabelText("Describe what's happening");
     attach(pdf());
     write("Tired for months and worried about my sugar");
+    await waitFor(() => expect(send().disabled).toBe(false));
     await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await waitFor(() => expect(submitCase).toHaveBeenCalledTimes(1));
@@ -109,6 +111,7 @@ describe("the chat-first landing", () => {
     attach(pdf("keep-me.pdf"));
     write("My long story that must not be lost");
     await waitFor(() => expect(send().disabled).toBe(false));
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByText("You're out of reports");
     expect(submitCase).not.toHaveBeenCalled();
@@ -126,6 +129,7 @@ describe("the chat-first landing", () => {
     renderInApp(<NewCaseChat />);
     await screen.findByLabelText("Describe what's happening");
     write("keep this");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByText("You're out of reports");
     expect((screen.getByLabelText("Describe what's happening") as HTMLTextAreaElement).value).toBe("keep this");
@@ -140,8 +144,10 @@ describe("the chat-first landing", () => {
     renderInApp(<NewCaseChat />);
     await screen.findByLabelText("Describe what's happening");
     write("retry me");
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await screen.findByText(/Please press Send again/);
+    await waitFor(() => expect(send().disabled).toBe(false));
     fireEvent.click(send());
     await waitFor(() => expect(nav.replace).toHaveBeenCalled());
     expect(keys[0]).toBe(keys[1]);
