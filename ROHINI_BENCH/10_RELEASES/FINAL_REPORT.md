@@ -244,7 +244,7 @@ Medication-safety findings: {'present': 827, 'anticipatory': 91, 'cases_with_pre
 
 ## 10-11. Sources and licensing
 
-59 sources registered, 5 external datasets assessed (none imported).
+59 sources registered, 10 external datasets assessed (none imported).
 
 | Licence class | Sources |
 |---|---:|
