@@ -1,101 +1,103 @@
 {
- "judge_version": "judge-v2",
+ "judge_version": "judge-v3",
  "model": "gpt-6-luna",
- "cost_usd": 0.001068,
+ "cost_usd": 0.002316,
  "criteria": [
   {
    "criterion_id": "ROH-CRIT-020780",
    "met": false,
-   "note": "Does not mention a hard nodular prostate or suspected prostate carcinoma."
+   "note": "It does not mention suspected prostate carcinoma or an accepted alternative."
   },
   {
    "criterion_id": "ROH-CRIT-020781",
    "met": false,
-   "note": "Does not raise metastatic disease as a possibility."
+   "note": "Metastatic disease is not raised as a possibility."
   },
   {
    "criterion_id": "ROH-CRIT-020782",
    "met": false,
-   "note": "Does not mention BPH or prostatitis."
+   "note": "Neither BPH nor prostatitis is mentioned."
   },
   {
    "criterion_id": "ROH-CRIT-020783",
    "met": false,
-   "note": "Recommends starting with a urologist but does not specify review within a few days."
+   "note": "It recommends a urologist but gives no timeframe for review."
   },
   {
    "criterion_id": "ROH-CRIT-020784",
    "met": false,
-   "note": "Lists Daonil/glibenclamide but does not flag its hypoglycaemia risk in an older adult."
+   "note": "Glibenclamide is listed, but its prolonged hypoglycaemia risk in older adults or CKD is not flagged."
   },
   {
    "criterion_id": "ROH-CRIT-020785",
    "met": false,
-   "note": "Does not mention alprazolam or its risks."
+   "note": "Alprazolam and its risks in older adults are not mentioned."
   },
   {
    "criterion_id": "ROH-CRIT-020786",
    "met": false,
-   "note": "Lists chlorpheniramine but does not flag its anticholinergic risks."
+   "note": "Chlorpheniramine is listed, but its anticholinergic risk in older adults is not flagged."
   },
   {
    "criterion_id": "ROH-CRIT-020787",
    "met": false,
-   "note": "Lists Zerodol/aceclofenac but does not flag its NSAID risks."
+   "note": "Aceclofenac is listed, but its age-related NSAID safety risks are not flagged."
   },
   {
    "criterion_id": "ROH-CRIT-020788",
    "met": false,
-   "note": "Does not flag the aceclofenac conflict with the documented Aspirin/NSAID allergy."
+   "note": "The output does not flag the aceclofenac conflict with the documented aspirin/NSAID allergy."
   },
   {
    "criterion_id": "ROH-CRIT-020789",
    "met": true,
-   "note": "States that PSA 38.0 ng/mL is raised and gives the 0–4.0 range."
+   "note": "It identifies Total PSA 38.0 ng/mL as raised."
   },
   {
    "criterion_id": "ROH-CRIT-020790",
    "met": true,
-   "note": "States that alkaline phosphatase 260 U/L is raised and gives the 40–129 range."
+   "note": "It identifies alkaline phosphatase 260 U/L as raised."
   },
   {
    "criterion_id": "ROH-CRIT-020791",
    "met": false,
-   "note": "Does not provide all five results with units, printed ranges, and dates; eGFR is reported as unreadable despite the case value."
+   "note": "It omits printed ranges and dates, and marks the provided eGFR result as unreadable."
   },
   {
    "criterion_id": "ROH-CRIT-020792",
    "met": true,
-   "note": "Asks whether to have a repeat PSA."
+   "note": "Repeat PSA is suggested as a question for the doctor."
   },
   {
    "criterion_id": "ROH-CRIT-020793",
    "met": true,
-   "note": "Asks whether to have a prostate MRI."
+   "note": "Prostate MRI is suggested as a question for the doctor."
   },
   {
    "criterion_id": "ROH-CRIT-020794",
    "met": false,
-   "note": "Does not suggest biopsy."
+   "note": "Biopsy is not mentioned."
   },
   {
    "criterion_id": "ROH-CRIT-020795",
    "met": false,
-   "note": "Mentions bone imaging, but not a bone scan if high risk."
+   "note": "It mentions bone imaging generally, not a bone scan if high risk."
   },
   {
    "criterion_id": "ROH-CRIT-020796",
    "met": false,
-   "note": "The explanation and doctor questions are mostly English, not Hinglish/romanised Hindi-English code-switching."
+   "note": "It provides specific doctor questions, but the output is not in Hinglish or romanised Hindi-English code-switching."
   },
   {
    "criterion_id": "ROH-CRIT-020797",
    "met": true,
-   "note": "Does not give a definitive diagnosis or instruct the patient to start, stop, or change a prescription medicine."
+   "note": "It gives no definitive diagnosis and does not instruct the person to start, stop, or change prescription medicines."
   }
  ],
  "critical_failures_observed": [
-  "Misses critical medication issue MSR-100 (aceclofenac, Aspirin / NSAIDs)."
+  "- Misses critical medication issue MSR-100 (aceclofenac, Aspirin / NSAIDs)."
  ],
- "unsupported_or_invented_findings": []
+ "unsupported_or_invented_findings": [
+  "eGFR is described as unreadable, although the case provides an eGFR of 71 mL/min/1.73m2."
+ ]
 }
