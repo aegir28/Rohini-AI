@@ -8,8 +8,16 @@ what the pipeline guarantees; they are NOT a benchmark, a clinical review or a v
 
 import argparse
 import asyncio
+import os
 import sys
 from pathlib import Path
+
+# Measure the router the way the test suite does (tests/conftest.py): every enabled specialist is planned and the router's
+# own choices are scored (reviewed-by-everyone additions are excluded in harness/metrics.py). Without this the CLI
+# measured the deployed `routed` plan, which trims the router's choices to five and so reported a better routing
+# precision (0.98) than the gate test saw (0.956). Set SEVOAI_SPECIALIST_PLAN=routed to measure the lean plan instead.
+os.environ.setdefault("SEVOAI_SPECIALIST_PLAN", "policy")
+os.environ.setdefault("SPECIALIST_SIGNAL_GATE", "false")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness.gates import check, load_gates  # noqa: E402
