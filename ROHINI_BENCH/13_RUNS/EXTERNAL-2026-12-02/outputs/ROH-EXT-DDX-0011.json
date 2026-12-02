@@ -1,0 +1,4472 @@
+{
+ "case_id": "ROH-EXT-DDX-0011",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 120.1,
+ "usage": {
+  "model_calls": 11,
+  "input_tokens": 44068,
+  "output_tokens": 16413,
+  "cost_usd": 0.011949,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are out of breath with minimal, pain somewhere, related to your.",
+      "simple": "Your main problems are out of breath with minimal, pain somewhere, related to your.",
+      "hi": "आपकी मुख्य परेशानियाँ: Out of breath with minimal, Pain somewhere.",
+      "hinglish": "Aapki mukhya pareshaniyan: out of breath with minimal, pain somewhere, related to your.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_07",
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "सबसे पहले अपने Emergency medicine से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency medicine se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_07",
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Heart beating fast",
+      "simple": "Heart beating fast",
+      "hi": "दिल तेज़ धड़कना",
+      "hinglish": "Dil tez dhadakna",
+      "translated": true
+     },
+     "label": {
+      "en": "Heart beating fast",
+      "simple": "Heart beating fast",
+      "hi": "दिल तेज़ धड़कना",
+      "hinglish": "Dil tez dhadakna"
+     },
+     "group": "chest",
+     "key": "palpitations",
+     "days": null,
+     "evidence": [
+      "sym_07"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Out of breath with minimal",
+      "simple": "Out of breath with minimal",
+      "hi": "Out of breath with minimal",
+      "hinglish": "Out of breath with minimal",
+      "translated": false
+     },
+     "label": {
+      "en": "Out of breath with minimal",
+      "simple": "Out of breath with minimal",
+      "hi": "Out of breath with minimal",
+      "hinglish": "Out of breath with minimal"
+     },
+     "group": "chest",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Lower chest, side of the",
+      "simple": "Lower chest, side of the",
+      "hi": "Lower chest, side of the",
+      "hinglish": "Lower chest, side of the",
+      "translated": false
+     },
+     "label": {
+      "en": "Lower chest, side of the",
+      "simple": "Lower chest, side of the",
+      "hi": "Lower chest, side of the",
+      "hinglish": "Lower chest, side of the"
+     },
+     "group": "chest",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Sensitive, a knife stroke",
+      "simple": "Sensitive, a knife stroke",
+      "hi": "Sensitive, a knife stroke",
+      "hinglish": "Sensitive, a knife stroke",
+      "translated": false
+     },
+     "label": {
+      "en": "Sensitive, a knife stroke",
+      "simple": "Sensitive, a knife stroke",
+      "hi": "Sensitive, a knife stroke",
+      "hinglish": "Sensitive, a knife stroke"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Symptoms are worse when lying",
+      "simple": "Symptoms are worse when lying",
+      "hi": "Symptoms are worse when lying",
+      "hinglish": "Symptoms are worse when lying",
+      "translated": false
+     },
+     "label": {
+      "en": "Symptoms are worse when lying",
+      "simple": "Symptoms are worse when lying",
+      "hi": "Symptoms are worse when lying",
+      "hinglish": "Symptoms are worse when lying"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_08"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Symptoms that are increased with, on exertion",
+      "simple": "Symptoms that are increased with, on exertion",
+      "hi": "Symptoms that are increased with, ",
+      "hinglish": "Symptoms that are increased with, ",
+      "translated": false
+     },
+     "label": {
+      "en": "Symptoms that are increased with",
+      "simple": "Symptoms that are increased with",
+      "hi": "Symptoms that are increased with",
+      "hinglish": "Symptoms that are increased with"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_09"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Pain somewhere, related to your",
+      "simple": "Pain somewhere, related to your",
+      "hi": "Pain somewhere, related to your",
+      "hinglish": "Pain somewhere, related to your",
+      "translated": false
+     },
+     "label": {
+      "en": "Pain somewhere, related to your",
+      "simple": "Pain somewhere, related to your",
+      "hi": "Pain somewhere, related to your",
+      "hinglish": "Pain somewhere, related to your"
+     },
+     "group": "bones_joints",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Pain radiate to another location",
+      "simple": "Pain radiate to another location",
+      "hi": "Pain radiate to another location",
+      "hinglish": "Pain radiate to another location",
+      "translated": false
+     },
+     "label": {
+      "en": "Pain radiate to another location",
+      "simple": "Pain radiate to another location",
+      "hi": "Pain radiate to another location",
+      "hinglish": "Pain radiate to another location"
+     },
+     "group": "bones_joints",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "bones_joints",
+     "title": {
+      "en": "Bones and joints",
+      "simple": "Bones and joints",
+      "hi": "हड्डियाँ और जोड़",
+      "hinglish": "Haddiyan aur jod",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A heart blood-flow problem",
+      "simple": "A heart blood-flow problem",
+      "hi": "A heart blood-flow problem",
+      "hinglish": "A heart blood-flow problem",
+      "translated": false
+     },
+     "short": {
+      "en": "A heart blood-flow problem",
+      "simple": "A heart blood-flow problem",
+      "hi": "A heart blood-flow problem",
+      "hinglish": "A heart blood-flow problem",
+      "translated": false
+     },
+     "why": {
+      "en": "Because chest pain worsens with effort and eases with rest; breathlessness also occurs with small efforts.",
+      "simple": "Because chest pain worsens with effort and eases with rest; breathlessness also occurs with small efforts.",
+      "hi": "Because chest pain worsens with effort and eases with rest; breathlessness also occurs with small efforts.",
+      "hinglish": "Because chest pain worsens with effort and eases with rest; breathlessness also occurs with small efforts.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An ECG and clinician-directed heart blood tests can help assess this.",
+      "simple": "An ECG and clinician-directed heart blood tests can help assess this.",
+      "hi": "An ECG and clinician-directed heart blood tests can help assess this.",
+      "hinglish": "An ECG and clinician-directed heart blood tests can help assess this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "A heart rhythm problem",
+      "simple": "A heart rhythm problem",
+      "hi": "A heart rhythm problem",
+      "hinglish": "A heart rhythm problem",
+      "translated": false
+     },
+     "short": {
+      "en": "A heart rhythm problem",
+      "simple": "A heart rhythm problem",
+      "hi": "A heart rhythm problem",
+      "hinglish": "A heart rhythm problem",
+      "translated": false
+     },
+     "why": {
+      "en": "Because you report a racing or irregular heartbeat along with breathlessness.",
+      "simple": "Because you report a racing or irregular heartbeat along with breathlessness.",
+      "hi": "Because you report a racing or irregular heartbeat along with breathlessness.",
+      "hinglish": "Because you report a racing or irregular heartbeat along with breathlessness.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An ECG during symptoms can help check the heart rhythm.",
+      "simple": "An ECG during symptoms can help check the heart rhythm.",
+      "hi": "An ECG during symptoms can help check the heart rhythm.",
+      "hinglish": "An ECG during symptoms can help check the heart rhythm.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "A lung or chest-wall cause",
+      "simple": "A lung or chest-wall cause",
+      "hi": "A lung or chest-wall cause",
+      "hinglish": "A lung or chest-wall cause",
+      "translated": false
+     },
+     "short": {
+      "en": "A lung or chest-wall cause",
+      "simple": "A lung or chest-wall cause",
+      "hi": "A lung or chest-wall cause",
+      "hinglish": "A lung or chest-wall cause",
+      "translated": false
+     },
+     "why": {
+      "en": "Because you report chest pain and breathlessness, but the cause is not clear from the record.",
+      "simple": "Because you report chest pain and breathlessness, but the cause is not clear from the record.",
+      "hi": "Because you report chest pain and breathlessness, but the cause is not clear from the record.",
+      "hinglish": "Because you report chest pain and breathlessness, but the cause is not clear from the record.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician's examination and any needed chest tests can help assess this.",
+      "simple": "A clinician's examination and any needed chest tests can help assess this.",
+      "hi": "A clinician's examination and any needed chest tests can help assess this.",
+      "hinglish": "A clinician's examination and any needed chest tests can help assess this.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": null,
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "Start with your Emergency medicine.",
+      "hinglish": "Start with your Emergency medicine.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "Ask about blood test for heart injury (troponin).",
+      "simple": "Ask about blood test for heart injury (troponin).",
+      "hi": "Ask about blood test for heart injury (troponin).",
+      "hinglish": "Ask about blood test for heart injury (troponin).",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_blood_test_for_heart_injury_tr"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": null,
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "2 points to check",
+      "simple": "2 points to check",
+      "hi": "2 बातें जाँचने की हैं",
+      "hinglish": "2 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "3",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "ECG",
+      "Blood test for heart injury (troponin)"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: symptoms that are increased with physical exertion, your heart is beating fast (racing), irregularly, out of breath with minimal physical effort, pain somewhere, related to your reason, lower chest, side of the chest(R), side, symptoms are worse when lying down and.",
+      "simple": "You told us about: symptoms that are increased with physical exertion, your heart is beating fast (racing), irregularly, out of breath with minimal physical effort, pain somewhere, related to your reason, lower chest, side of the chest(R), side, symptoms are worse when lying down and.",
+      "hi": "आपने बताया: symptoms that are increased with physical exertion, your heart is beating fast (racing), irregularly, out of breath with minimal physical effort, pain somewhere, related to your reason, lower chest, side of the chest(R), side, symptoms are worse when lying down and।",
+      "hinglish": "Aapne bataya: symptoms that are increased with physical exertion, your heart is beating fast (racing), irregularly, out of breath with minimal physical effort, pain somewhere, related to your reason, lower chest, side of the chest(R), side, symptoms are worse when lying down and.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03",
+      "sym_04",
+      "sym_05",
+      "sym_07"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "symptoms that are increased with physical exertion",
+      "your heart is beating fast (racing), irregularly",
+      "out of breath with minimal physical effort",
+      "pain somewhere, related to your reason",
+      "lower chest, side of the chest(R), side",
+      "symptoms are worse when lying down and"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": false,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [],
+   "understanding": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "Start with your Emergency medicine.",
+      "hinglish": "Start with your Emergency medicine.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "Ask about blood test for heart injury (troponin).",
+      "simple": "Ask about blood test for heart injury (troponin).",
+      "hi": "Ask about blood test for heart injury (troponin).",
+      "hinglish": "Ask about blood test for heart injury (troponin).",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_blood_test_for_heart_injury_tr"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: out of breath with minimal physical effort.",
+      "simple": "Reported symptom: out of breath with minimal physical effort.",
+      "hi": "Reported symptom: out of breath with minimal physical effort.",
+      "hinglish": "Reported symptom: out of breath with minimal physical effort.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: pain somewhere, related to your reason for.",
+      "simple": "Reported symptom: pain somewhere, related to your reason for.",
+      "hi": "Reported symptom: pain somewhere, related to your reason for.",
+      "hinglish": "Reported symptom: pain somewhere, related to your reason for.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: sensitive, a knife stroke.",
+      "simple": "Reported symptom: sensitive, a knife stroke.",
+      "hi": "Reported symptom: sensitive, a knife stroke.",
+      "hinglish": "Reported symptom: sensitive, a knife stroke.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: lower chest, side of the chest(R), side.",
+      "simple": "Reported symptom: lower chest, side of the chest(R), side.",
+      "hi": "Reported symptom: lower chest, side of the chest(R), side.",
+      "hinglish": "Reported symptom: lower chest, side of the chest(R), side.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: pain radiate to another location.",
+      "simple": "Reported symptom: pain radiate to another location.",
+      "hi": "Reported symptom: pain radiate to another location.",
+      "hinglish": "Reported symptom: pain radiate to another location.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: your heart is beating fast (racing), irregularly.",
+      "simple": "Reported symptom: your heart is beating fast (racing), irregularly.",
+      "hi": "Reported symptom: your heart is beating fast (racing), irregularly.",
+      "hinglish": "Reported symptom: your heart is beating fast (racing), irregularly.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_07"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [],
+   "findings": [
+    {
+     "text": {
+      "en": "out of breath with minimal physical effort",
+      "simple": "out of breath with minimal physical effort",
+      "hi": "out of breath with minimal physical effort",
+      "hinglish": "out of breath with minimal physical effort",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "pain somewhere, related to your reason for",
+      "simple": "pain somewhere, related to your reason for",
+      "hi": "pain somewhere, related to your reason for",
+      "hinglish": "pain somewhere, related to your reason for",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "sensitive, a knife stroke",
+      "simple": "sensitive, a knife stroke",
+      "hi": "sensitive, a knife stroke",
+      "hinglish": "sensitive, a knife stroke",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "lower chest, side of the chest(R), side",
+      "simple": "lower chest, side of the chest(R), side",
+      "hi": "lower chest, side of the chest(R), side",
+      "hinglish": "lower chest, side of the chest(R), side",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "pain radiate to another location",
+      "simple": "pain radiate to another location",
+      "hi": "pain radiate to another location",
+      "hinglish": "pain radiate to another location",
+      "translated": false
+     },
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "your heart is beating fast (racing), irregularly",
+      "simple": "your heart is beating fast (racing), irregularly",
+      "hi": "your heart is beating fast (racing), irregularly",
+      "hinglish": "your heart is beating fast (racing), irregularly",
+      "translated": false
+     },
+     "evidence": [
+      "sym_07"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "symptoms are worse when lying down and",
+      "simple": "symptoms are worse when lying down and",
+      "hi": "symptoms are worse when lying down and",
+      "hinglish": "symptoms are worse when lying down and",
+      "translated": false
+     },
+     "evidence": [
+      "sym_08"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "symptoms that are increased with physical exertion",
+      "simple": "symptoms that are increased with physical exertion",
+      "hi": "symptoms that are increased with physical exertion",
+      "hinglish": "symptoms that are increased with physical exertion",
+      "translated": false
+     },
+     "evidence": [
+      "sym_09"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "out of breath with minimal physical effort",
+        "simple": "out of breath with minimal physical effort",
+        "hi": "out of breath with minimal physical effort",
+        "hinglish": "out of breath with minimal physical effort",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "pain somewhere, related to your reason for",
+        "simple": "pain somewhere, related to your reason for",
+        "hi": "pain somewhere, related to your reason for",
+        "hinglish": "pain somewhere, related to your reason for",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "sensitive, a knife stroke",
+        "simple": "sensitive, a knife stroke",
+        "hi": "sensitive, a knife stroke",
+        "hinglish": "sensitive, a knife stroke",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "lower chest, side of the chest(R), side",
+        "simple": "lower chest, side of the chest(R), side",
+        "hi": "lower chest, side of the chest(R), side",
+        "hinglish": "lower chest, side of the chest(R), side",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "pain radiate to another location",
+        "simple": "pain radiate to another location",
+        "hi": "pain radiate to another location",
+        "hinglish": "pain radiate to another location",
+        "translated": false
+       },
+       "evidence": [
+        "sym_05"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "your heart is beating fast (racing), irregularly",
+        "simple": "your heart is beating fast (racing), irregularly",
+        "hi": "your heart is beating fast (racing), irregularly",
+        "hinglish": "your heart is beating fast (racing), irregularly",
+        "translated": false
+       },
+       "evidence": [
+        "sym_07"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "symptoms are worse when lying down and",
+        "simple": "symptoms are worse when lying down and",
+        "hi": "symptoms are worse when lying down and",
+        "hinglish": "symptoms are worse when lying down and",
+        "translated": false
+       },
+       "evidence": [
+        "sym_08"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "symptoms that are increased with physical exertion",
+        "simple": "symptoms that are increased with physical exertion",
+        "hi": "symptoms that are increased with physical exertion",
+        "hinglish": "symptoms that are increased with physical exertion",
+        "translated": false
+       },
+       "evidence": [
+        "sym_09"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "67 years old: 67 years",
+      "simple": "67 years old: 67 years",
+      "hi": "67 years old: 67 years",
+      "hinglish": "67 years old: 67 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    },
+    {
+     "text": {
+      "en": "- How intense is the pain?: 7: 7",
+      "simple": "- How intense is the pain?: 7: 7",
+      "hi": "- How intense is the pain?: 7: 7",
+      "hinglish": "- How intense is the pain?: 7: 7",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    },
+    {
+     "text": {
+      "en": "precisely is the pain located: 7",
+      "simple": "precisely is the pain located: 7",
+      "hi": "precisely is the pain located: 7",
+      "hinglish": "precisely is the pain located: 7",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    },
+    {
+     "text": {
+      "en": "fast did the pain appear: 1",
+      "simple": "fast did the pain appear: 1",
+      "hi": "fast did the pain appear: 1",
+      "hinglish": "fast did the pain appear: 1",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency medicine",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have a blood test for heart injury (troponin)?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 25.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have an eCG?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my out of breath with minimal physical effort, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my pain somewhere, related to your reason, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my sensitive, a knife stroke, and which test should I have?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my out of breath with minimal physical effort settles, and which signs should worry me?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which risks should I watch for with my out of breath with minimal physical effort over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Do you agree with the treatment for my out of breath with minimal physical effort, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "What would make you change course on my out of breath with minimal physical effort, and when should I return?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "out of breath with minimal physical effort"
+     },
+     {
+      "id": "sym_02",
+      "text": "pain somewhere, related to your reason for"
+     },
+     {
+      "id": "sym_03",
+      "text": "sensitive, a knife stroke"
+     },
+     {
+      "id": "sym_04",
+      "text": "lower chest, side of the chest(R), side"
+     },
+     {
+      "id": "sym_05",
+      "text": "pain radiate to another location"
+     },
+     {
+      "id": "sym_07",
+      "text": "your heart is beating fast (racing), irregularly"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Out of breath with minimal and pain somewhere (2 Dec)",
+   "default_words": 229,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 67 years old (male).",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- How intense is the pain?: 7",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- How precisely is the pain located?: 7",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- How fast did the pain appear?: 1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 67 years old (male). My main concern: Do you feel out of breath with minimal physical effort? - yes.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you have pain somewhere, related to your reason for consulting?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Characterize your pain:: sensitive, a knife stroke",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you feel pain somewhere?: lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_05": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Does the pain radiate to another location?: nowhere",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_07": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_08": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Are your symptoms worse when lying down and alleviated while sitting up?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_09": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you have symptoms that are increased with physical exertion but alleviated with rest?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "This combination of chest pain with exertion, breathlessness with little effort, and palpitations is important to discuss promptly with a clinician. The record alone cannot show the cause.",
+       "simple": "This combination of chest pain with exertion, breathlessness with little effort, and palpitations is important to discuss promptly with a clinician. The record alone cannot show the cause.",
+       "hi": "This combination of chest pain with exertion, breathlessness with little effort, and palpitations is important to discuss promptly with a clinician. The record alone cannot show the cause.",
+       "hinglish": "This combination of chest pain with exertion, breathlessness with little effort, and palpitations is important to discuss promptly with a clinician. The record alone cannot show the cause.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "obs_02",
+       "sym_07",
+       "sym_09"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "The record describes the pain as sharp and sensitive, in the lower and side chest areas, with a pain score of 7. It says the pain does not spread elsewhere.",
+       "simple": "The record describes the pain as sharp and sensitive, in the lower and side chest areas, with a pain score of 7. It says the pain does not spread elsewhere.",
+       "hi": "The record describes the pain as sharp and sensitive, in the lower and side chest areas, with a pain score of 7. It says the pain does not spread elsewhere.",
+       "hinglish": "The record describes the pain as sharp and sensitive, in the lower and side chest areas, with a pain score of 7. It says the pain does not spread elsewhere.",
+       "translated": false
+      },
+      "specialist": "Electrophysiology",
+      "importance": "medium",
+      "evidence": [
+       "sym_03",
+       "sym_04",
+       "obs_02",
+       "sym_05"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record describes chest pain rated 7 out of 10, felt in the lower chest and both sides of the chest. It is described as sensitive or like a knife stroke, with no pain spreading elsewhere.",
+       "simple": "The record describes chest pain rated 7 out of 10, felt in the lower chest and both sides of the chest. It is described as sensitive or like a knife stroke, with no pain spreading elsewhere.",
+       "hi": "The record describes chest pain rated 7 out of 10, felt in the lower chest and both sides of the chest. It is described as sensitive or like a knife stroke, with no pain spreading elsewhere.",
+       "hinglish": "The record describes chest pain rated 7 out of 10, felt in the lower chest and both sides of the chest. It is described as sensitive or like a knife stroke, with no pain spreading elsewhere.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_02",
+       "sym_03",
+       "sym_04",
+       "obs_02",
+       "sym_05"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report that symptoms increase with physical effort and ease with rest, and are worse lying down but ease when sitting up. Together with the chest pain and breathlessness, this is a reason to ask promptly what assessment is needed. The record does not show the cause.",
+       "simple": "You report that symptoms increase with physical effort and ease with rest, and are worse lying down but ease when sitting up. Together with the chest pain and breathlessness, this is a reason to ask promptly what assessment is needed. The record does not show the cause.",
+       "hi": "You report that symptoms increase with physical effort and ease with rest, and are worse lying down but ease when sitting up. Together with the chest pain and breathlessness, this is a reason to ask promptly what assessment is needed. The record does not show the cause.",
+       "hinglish": "You report that symptoms increase with physical effort and ease with rest, and are worse lying down but ease when sitting up. Together with the chest pain and breathlessness, this is a reason to ask promptly what assessment is needed. The record does not show the cause.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_08",
+       "sym_09",
+       "sym_01",
+       "obs_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_20f54a66-0e85-4677-9988-5b78e9b6abc2",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "20f54a66-0e85-4677-9988-5b78e9b6abc2",
+   "generated_at": "2026-12-02T15:08:26Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: out of breath with minimal physical effort.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_11",
+        "syn_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "out of breath with minimal physical effort"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: pain somewhere, related to your reason for consulting.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_8"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "pain somewhere, related to your reason for consulting"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: sensitive, a knife stroke.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "sensitive, a knife stroke"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_6",
+       "text": "You describe: lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_12",
+       "text": "You describe: your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_12"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_14",
+       "text": "You describe: symptoms are worse when lying down and alleviated while sitting up.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_14"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "symptoms are worse when lying down and alleviated while sitting up"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_15",
+       "text": "You describe: symptoms that are increased with physical exertion but alleviated with rest.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_15"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "symptoms that are increased with physical exertion but alleviated with rest"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "syn_1",
+       "text": "The record describes chest pain rated 7 out of 10. It is sensitive or sharp, in the lower chest and on both sides, and does not spread elsewhere.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_finding_symptoms",
+        "cl_cardiology_card_fact_symptoms",
+        "cl_electrophysiology_rhythm_finding_2",
+        "mx_rec_6",
+        "mx_rec_7",
+        "mx_rec_8",
+        "mx_rec_9",
+        "mx_rec_10"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "The record also reports getting out of breath with little effort and a fast, uneven, or racing heartbeat. These details are only partly verified in the supplied review.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_finding_breathlessness_palpitations",
+        "cl_cardiology_card_fact_symptoms",
+        "cl_electrophysiology_rhythm_finding_1",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No records were added, so there are no test results to show.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_cardiology_card_missing_tests",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_missing_tests",
+        "miss_electrophysiology_rhythm_missing_1",
+        "miss_general_medicine_missing_current_assessment"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "These results may help the clinician assess the reported chest pain, breathlessness, and palpitations.",
+        "decision": "How your doctor understands breathlessness and chest discomfort.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "Cardiology, Electrophysiology and General Medicine",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_missing_history",
+       "text": "Blood pressure: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_missing_history"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "This information helps place the symptoms and any test results in context.",
+        "decision": "How your doctor understands chest discomfort and breathlessness.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_electrophysiology_rhythm_missing_2",
+       "text": "No rhythm diagnosis, rhythm medicines, or rhythm procedures are documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_electrophysiology_rhythm_missing_2"
+       ],
+       "meta": {
+        "item": "No rhythm diagnosis, rhythm medicines, or rhythm procedures are documented",
+        "short": "no rhythm diagnosis, rhythm medicines, or rhythm procedures are documented",
+        "why": "This leaves unclear whether a rhythm problem has been confirmed or treated before.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: no rhythm diagnosis, rhythm medicines, or rhythm procedures are documented?",
+        "raised_by": "Electrophysiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_missing_health_context",
+       "text": "The record does not list your past health conditions, heart-risk factors, or current medicines: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_missing_health_context",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "The record does not list your past health conditions, heart-risk factors, or current medicines",
+        "short": "the record does not list your past health conditions, heart-risk factors, or current medicines",
+        "why": "This background may help your clinician understand the symptoms and choose what to check.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: the record does not list your past health conditions, heart-risk factors, or current medicines?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms in your records or in your own words: short of breath after very little physical effort; pain somewhere that is related to why you came for care; tenderness; a sharp, stabbing pain; pain in the lower chest, the right side of the chest, the left side of the chest, the right breast, or the left breast; a fast or uneven heartbeat, skipped beats, or a feeling of your heart pounding; symptoms that get worse when you lie down and improve when you sit up; and symptoms that get worse with physical activity but improve with rest.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_8",
+        "ev_f_own_desc_11",
+        "ev_f_own_desc_12",
+        "ev_f_own_desc_14",
+        "ev_f_own_desc_15"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment to compare with your symptoms. A doctor needs to look at what might explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_8",
+        "ev_f_own_desc_11",
+        "ev_f_own_desc_12",
+        "ev_f_own_desc_14",
+        "ev_f_own_desc_15"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 3 raised a material concern, 0 raised a point to discuss, 0 needed more information, 1 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_20f54a66",
+        "sr_electrophysiology_20f54a66",
+        "sr_general_medicine_20f54a66",
+        "sr_neurology_20f54a66"
+       ],
+       "meta": {
+        "material_concern": "3",
+        "no_material_concern": "1",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_card_interp_pattern",
+       "text": "This combination of chest pain with exertion, breathlessness with little effort, and palpitations is important to discuss promptly with a clinician. The record alone cannot show the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_card_interp_pattern"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_electrophysiology_rhythm_finding_3",
+       "text": "In a heart-rhythm review, palpitations together with chest pain or breathlessness are a warning pattern. Your record reports these symptoms together.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_electrophysiology_rhythm_finding_3"
+       ],
+       "meta": {
+        "by": "Electrophysiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_finding_pattern",
+       "text": "You report that symptoms increase with physical effort and ease with rest, and are worse lying down but ease when sitting up. Together with the chest pain and breathlessness, this is a reason to ask promptly what assessment is needed. The record does not show the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_finding_pattern"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_finding_red_flag_context",
+       "text": "The general medicine guidance lists chest pain and severe breathlessness as warning signs. Your record reports chest pain and breathlessness with little effort, but does not say how severe the breathlessness is.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_finding_red_flag_context",
+        "syn_5"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 reviews found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_neurology_20f54a66"
+       ],
+       "meta": {
+        "names": "Neurology",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "You report sharp, sensitive pain across the lower chest and both sides, with no spread to another area; the pain score is 7.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_4",
+        "f_own_desc_5",
+        "f_own_desc_6",
+        "f_own_desc_7",
+        "f_own_desc_8"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_breathing_heart",
+       "text": "You report breathlessness with small efforts and a racing, irregular, or pounding heartbeat.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_11",
+        "f_own_desc_12"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_pattern",
+       "text": "You report that symptoms worsen with effort and lying down, and ease with rest and sitting up.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_14",
+        "f_own_desc_15"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_prompt_assessment",
+       "text": "This symptom combination warrants urgent human assessment because it could involve the heart or lungs.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_6",
+        "f_own_desc_12",
+        "f_own_desc_15"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_no_tests",
+       "text": "No examination or investigation results are provided, so the cause is not established.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_ind_finding_no_tests"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Chest pain that worsens with effort, with breathlessness during small efforts and palpitations, needs urgent human assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_6",
+        "f_own_desc_12",
+        "f_own_desc_15"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Interventional Cardiology; Cardiothoracic Surgery; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 6 specialist findings with its own assessment: 5 agreed, 1 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "5",
+        "partially_agrees": "1",
+        "total": "6"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Add that the record also lacks vital signs, heart imaging results, current medicines, past health conditions and heart-risk history. Reason: The verified gap findings identify these as important missing context beyond the examination, ECG and test results already noted.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Clarify that the record reports breathlessness with little effort but does not state how severe it is. Reason: The red-flag finding distinguishes the reported breathlessness from severe breathlessness, which is not documented.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_4",
+       "text": "The reviews describe chest pain with breathlessness and palpitations as a pattern to discuss promptly with a clinician. The record does not show the cause.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_finding_pattern",
+        "cl_cardiology_card_interp_pattern",
+        "cl_electrophysiology_rhythm_finding_3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "interpretation",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "This combination of chest pain with exertion, breathlessness with little effort, and palpitations is important to discuss promptly with a clinician. The record alone cannot show the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_card_interp_pattern"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "In a heart-rhythm review, palpitations together with chest pain or breathlessness are a warning pattern. Your record reports these symptoms together.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_electrophysiology_rhythm_finding_3"
+       ],
+       "meta": {
+        "why": "Raised by Electrophysiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "You report that symptoms increase with physical effort and ease with rest, and are worse lying down but ease when sitting up. Together with the chest pain and breathlessness, this is a reason to ask promptly what assessment is needed. The record does not show the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_finding_pattern"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "The general medicine guidance lists chest pain and severe breathlessness as warning signs. Your record reports chest pain and breathlessness with little effort, but does not say how severe the breathlessness is.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_finding_red_flag_context"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_missing_tests"
+       ],
+       "meta": {
+        "why": "These results may help the clinician assess the reported chest pain, breathlessness, and palpitations.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Not in your records: no rhythm diagnosis, rhythm medicines, or rhythm procedures are documented.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_electrophysiology_rhythm_missing_2"
+       ],
+       "meta": {
+        "why": "This leaves unclear whether a rhythm problem has been confirmed or treated before.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Not in your records: the record does not list your past health conditions, heart-risk factors, or current medicines.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_missing_health_context"
+       ],
+       "meta": {
+        "why": "This background may help your clinician understand the symptoms and choose what to check.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_20f54a66_2",
+       "text": "Has my ECG been checked recently, and what did it show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_missing_tests"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Recorded symptoms: out of breath with minimal physical effort, pain somewhere, related to your reason for consulting, sensitive, a knife stroke, lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L), your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations, symptoms are worse when lying down and alleviated while sitting up and symptoms that are increased with physical exertion but alleviated with rest.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "fact_f_own_desc_5",
+        "fact_f_own_desc_6",
+        "fact_f_own_desc_12",
+        "fact_f_own_desc_14",
+        "fact_f_own_desc_15"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_20f54a66_1",
+       "text": "My records describe out of breath with minimal physical effort, pain somewhere, related to your reason for consulting, sensitive, a knife stroke, lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L), your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations, symptoms are worse when lying down and alleviated while sitting up and symptoms that are increased with physical exertion but alleviated with rest. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "fact_f_own_desc_5",
+        "fact_f_own_desc_6",
+        "fact_f_own_desc_12",
+        "fact_f_own_desc_14",
+        "fact_f_own_desc_15"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_20f54a66_3",
+       "text": "I could not find ECG in my records. Which of these would you need to see to give a reliable second opinion?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_missing_tests"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "records needed"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7",
+        "ev_f_own_desc_8",
+        "ev_f_own_desc_9",
+        "ev_f_own_desc_10",
+        "ev_f_own_desc_11",
+        "ev_f_own_desc_12",
+        "ev_f_own_desc_13",
+        "ev_f_own_desc_14",
+        "ev_f_own_desc_15"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "15"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The supplied findings do not establish how fully the breathlessness, heartbeat changes, or symptom pattern were verified, or what is causing them. What could settle it: A human clinical assessment, including an examination and appropriate heart tests, would help establish the findings and their cause.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The cause of the chest pain, breathlessness and palpitations, and the immediate level of risk, remain uncertain. What could settle it: In-person clinical assessment, including current vital signs and examination, with ECG and any clinician-directed tests; clarification of whether symptoms are happening now and how severe the breathlessness is.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "Relevant heart-risk context is not available in the supplied record. What could settle it: A clinician taking a history of past health conditions, current medicines and heart-risk factors.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "4 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_missing_tests",
+        "j_miss_cardiology_card_missing_history",
+        "j_miss_electrophysiology_rhythm_missing_2",
+        "j_miss_general_medicine_missing_health_context"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_unc_pain_timing",
+       "text": "The Cardiology perspective was unsure: The questionnaire gives a score of 1 for how fast the pain appeared, but its meaning is unclear. It also does not say when the symptoms began, how long each episode lasts, or whether they are happening now.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_unc_pain_timing"
+       ]
+      },
+      {
+       "id": "j_unc_electrophysiology_rhythm_uncertainty_1",
+       "text": "The Electrophysiology perspective was unsure: It is not known whether your heart rhythm was recorded while you felt palpitations, or how long any monitoring lasted.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_electrophysiology_rhythm_uncertainty_1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_uncertainty_timing",
+       "text": "The General Medicine perspective was unsure: The record does not say when the pain or breathlessness began, how long each episode lasts, or how often they happen. A pain-onset score is recorded, but its meaning is not explained.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_uncertainty_timing"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target",
+    "section_6_above_limit"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_20f54a66-0e85-4677-9988-5b78e9b6abc2",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record describes chest pain rated 7 out of 10. It is sensitive or sharp, in the lower chest and on both sides, and does not spread elsewhere.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_symptoms",
+      "cl_cardiology_card_fact_symptoms",
+      "cl_electrophysiology_rhythm_finding_2",
+      "mx_rec_6",
+      "mx_rec_7",
+      "mx_rec_8",
+      "mx_rec_9",
+      "mx_rec_10"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The record also reports getting out of breath with little effort and a fast, uneven, or racing heartbeat. These details are only partly verified in the supplied review.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_breathlessness_palpitations",
+      "cl_cardiology_card_fact_symptoms",
+      "cl_electrophysiology_rhythm_finding_1",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "Symptoms are reported to worsen with physical effort and ease with rest. They are also reported to worsen when lying down and ease when sitting up. These details are only partly verified.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_pattern",
+      "cl_cardiology_card_fact_symptoms",
+      "cl_electrophysiology_rhythm_finding_1",
+      "mx_rec_3",
+      "mx_rec_4"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The reviews describe chest pain with breathlessness and palpitations as a pattern to discuss promptly with a clinician. The record does not show the cause.",
+     "kind": "interpretation",
+     "group": "interpretation",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_pattern",
+      "cl_cardiology_card_interp_pattern",
+      "cl_electrophysiology_rhythm_finding_3"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The guidance cited in the review lists chest pain and severe breathlessness as warning signs. The record reports chest pain and breathlessness with little effort, but does not say how severe the breathlessness is.",
+     "kind": "external_evidence",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_red_flag_context"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "The supplied record does not include ECG or heart-monitor results, blood tests, heart imaging, vital signs, or a physical exam. It also does not list current medicines, past health conditions, or heart-risk history.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_2",
+      "mx_gap_3",
+      "mx_gap_4",
+      "mx_gap_5",
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_20f54a66_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe out of breath with minimal physical effort, pain somewhere, related to your reason for consulting, sensitive, a knife stroke, lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L), your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations, symptoms are worse when lying down and alleviated while sitting up and symptoms that are increased with physical exertion but alleviated with rest. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4",
+     "fact_f_own_desc_5",
+     "fact_f_own_desc_6",
+     "fact_f_own_desc_12",
+     "fact_f_own_desc_14",
+     "fact_f_own_desc_15"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_20f54a66_2",
+    "audience": "current_doctor",
+    "priority": 2,
+    "category": "missing information",
+    "text": "Has my ECG been checked recently, and what did it show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_cardiology_card_missing_tests"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_20f54a66_3",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "records needed",
+    "text": "I could not find ECG in my records. Which of these would you need to see to give a reliable second opinion?",
+    "trigger": "A doctor will need more records",
+    "linked_item_ids": [
+     "j_miss_cardiology_card_missing_tests"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "electrophysiology",
+   "general_medicine",
+   "neurology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_20f54a66",
+    "run_id": "20f54a66-0e85-4677-9988-5b78e9b6abc2",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (2 matching mentions); A heart-rhythm finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptom pattern is described, but there are no heart tests, examination results, or medical history details in the record."
+    },
+    "findings": [
+     {
+      "id": "card_fact_symptoms",
+      "statement": "The questionnaire reports chest pain rated 7, described as sensitive and like a knife stroke. It is in the lower chest and both sides of the chest and breasts, and does not spread elsewhere. The person also reports shortness of breath with little effort, palpitations, and symptoms that worsen with exertion or lying down and ease with rest or sitting up.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_own_desc_7",
+       "f_own_desc_8",
+       "f_own_desc_3",
+       "f_own_desc_11",
+       "f_own_desc_12",
+       "f_own_desc_14",
+       "f_own_desc_15"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_interp_pattern",
+      "statement": "This combination of chest pain with exertion, breathlessness with little effort, and palpitations is important to discuss promptly with a clinician. The record alone cannot show the cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_7",
+       "f_own_desc_12",
+       "f_own_desc_15"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "card_unc_pain_timing",
+      "text": "The questionnaire gives a score of 1 for how fast the pain appeared, but its meaning is unclear. It also does not say when the symptoms began, how long each episode lasts, or whether they are happening now.",
+      "impact": "high",
+      "resolvable_by": "Clarifying the symptom timing and what the pain-onset score means with the clinician."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "card_missing_tests",
+      "item": "No ECG, blood tests, or heart imaging are documented.",
+      "why_it_matters": "These results may help the clinician assess the reported chest pain, breathlessness, and palpitations."
+     },
+     {
+      "id": "card_missing_history",
+      "item": "No medication list, blood pressure or cholesterol history, or other heart-risk history is documented.",
+      "why_it_matters": "This information helps place the symptoms and any test results in context."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "card_q_assessment",
+      "text": "Do these symptoms need same-day or emergency assessment, especially if they are happening now?",
+      "priority": 1,
+      "linked_to": [
+       "card_interp_pattern",
+       "card_unc_pain_timing"
+      ]
+     },
+     {
+      "id": "card_q_tests",
+      "text": "What heart tests, such as an ECG, blood tests, or a heart-function scan, would help assess this symptom pattern?",
+      "priority": 2,
+      "linked_to": [
+       "card_missing_tests",
+       "card_interp_pattern"
+      ]
+     },
+     {
+      "id": "card_q_history",
+      "text": "Could my blood pressure, cholesterol, heart history, and medicines affect how these symptoms are assessed?",
+      "priority": 3,
+      "linked_to": [
+       "card_missing_history"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record contains questionnaire answers only. It has no examination findings or heart-test results, so the cause and current severity cannot be determined from this information."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_electrophysiology_20f54a66",
+    "run_id": "20f54a66-0e85-4677-9988-5b78e9b6abc2",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "electrophysiology",
+    "name": "Electrophysiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "A heart-rhythm finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record clearly reports palpitations, chest pain, and breathlessness, but has no ECG or monitoring results to show the heart rhythm."
+    },
+    "findings": [
+     {
+      "id": "rhythm_finding_1",
+      "statement": "You report a racing or irregular heartbeat, chest pain, and being short of breath with little effort. You also report that symptoms worsen with exertion and improve with rest.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_12",
+       "f_own_desc_11",
+       "f_own_desc_4",
+       "f_own_desc_15"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "rhythm_finding_2",
+      "statement": "The record describes the pain as sharp and sensitive, in the lower and side chest areas, with a pain score of 7. It says the pain does not spread elsewhere.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_own_desc_7",
+       "f_own_desc_8"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "rhythm_finding_3",
+      "statement": "In a heart-rhythm review, palpitations together with chest pain or breathlessness are a warning pattern. Your record reports these symptoms together.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_4",
+       "f_own_desc_11",
+       "f_own_desc_12"
+      ],
+      "source_ids": [
+       "kp-electrophysiology-red-flags#0"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "rhythm_uncertainty_1",
+      "text": "It is not known whether your heart rhythm was recorded while you felt palpitations, or how long any monitoring lasted.",
+      "impact": "high",
+      "resolvable_by": "Ask your doctor about ECG or heart-monitor results and the monitoring period."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "rhythm_missing_1",
+      "item": "No ECG or heart-monitor result is documented.",
+      "why_it_matters": "Without a rhythm recording, the record cannot show what your heartbeat was doing during symptoms."
+     },
+     {
+      "id": "rhythm_missing_2",
+      "item": "No rhythm diagnosis, rhythm medicines, or rhythm procedures are documented.",
+      "why_it_matters": "This leaves unclear whether a rhythm problem has been confirmed or treated before."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "rhythm_question_1",
+      "text": "Was my heart rhythm recorded during my palpitations, and what did the ECG or monitoring show?",
+      "priority": 1,
+      "linked_to": [
+       "rhythm_uncertainty_1",
+       "rhythm_missing_1"
+      ]
+     },
+     {
+      "id": "rhythm_question_2",
+      "text": "Could my palpitations be linked to my chest pain and breathlessness during exertion?",
+      "priority": 2,
+      "linked_to": [
+       "rhythm_finding_1",
+       "rhythm_finding_3"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-electrophysiology-red-flags#0",
+      "title": "Electrophysiology red flags",
+      "section": "Palpitations with chest pain or breathlessness"
+     }
+    ],
+    "limitations": [
+     "This review is limited to the information provided. It cannot tell what rhythm you had because no ECG or monitor result is documented."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_20f54a66",
+    "run_id": "20f54a66-0e85-4677-9988-5b78e9b6abc2",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptom pattern is clearly described, but the record has no dates, examination, test results, or medical history to help explain it."
+    },
+    "findings": [
+     {
+      "id": "finding_symptoms",
+      "statement": "The record describes chest pain rated 7 out of 10, felt in the lower chest and both sides of the chest. It is described as sensitive or like a knife stroke, with no pain spreading elsewhere.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_own_desc_7",
+       "f_own_desc_8"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_breathlessness_palpitations",
+      "statement": "The record also says you get out of breath with little effort and feel a fast or uneven heartbeat or palpitations.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_11",
+       "f_own_desc_12"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_pattern",
+      "statement": "You report that symptoms increase with physical effort and ease with rest, and are worse lying down but ease when sitting up. Together with the chest pain and breathlessness, this is a reason to ask promptly what assessment is needed. The record does not show the cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_14",
+       "f_own_desc_15",
+       "f_own_desc_3",
+       "f_own_desc_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_red_flag_context",
+      "statement": "The general medicine guidance lists chest pain and severe breathlessness as warning signs. Your record reports chest pain and breathlessness with little effort, but does not say how severe the breathlessness is.",
+      "kind": "external_evidence",
+      "importance": "high",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-general_medicine-red-flags#1"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "uncertainty_timing",
+      "text": "The record does not say when the pain or breathlessness began, how long each episode lasts, or how often they happen. A pain-onset score is recorded, but its meaning is not explained.",
+      "impact": "high",
+      "resolvable_by": "A clear symptom timeline from you and your clinician."
+     },
+     {
+      "id": "uncertainty_travel",
+      "text": "Travel to North America in the last four weeks is recorded, but the exact date and travel details are unclear.",
+      "impact": "low",
+      "resolvable_by": "Clarifying the travel dates and details with your clinician."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "missing_current_assessment",
+      "item": "The record does not include vital signs, a physical examination, or an ECG.",
+      "why_it_matters": "These details may help the clinician assess chest pain, breathlessness, and palpitations."
+     },
+     {
+      "id": "missing_health_context",
+      "item": "The record does not list your past health conditions, heart-risk factors, or current medicines.",
+      "why_it_matters": "This background may help your clinician understand the symptoms and choose what to check."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "question_urgent_assessment",
+      "text": "Given the chest pain, breathlessness with little effort, and palpitations, what urgent assessment is needed?",
+      "priority": 1,
+      "linked_to": [
+       "finding_symptoms",
+       "finding_breathlessness_palpitations",
+       "finding_pattern"
+      ]
+     },
+     {
+      "id": "question_tests",
+      "text": "Would an ECG, vital signs, or other checks help assess these symptoms?",
+      "priority": 2,
+      "linked_to": [
+       "missing_current_assessment"
+      ]
+     },
+     {
+      "id": "question_specialty",
+      "text": "Which specialist perspectives, including heart care, should be involved after the first assessment?",
+      "priority": 2,
+      "linked_to": [
+       "finding_pattern"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-general_medicine-red-flags#1",
+      "title": "General medicine red flags",
+      "section": "Chest pain and breathlessness"
+     }
+    ],
+    "limitations": [
+     "This review is based only on the information provided. It cannot identify the cause of the symptoms or judge how urgent they are without an examination and current test results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_neurology_20f54a66",
+    "run_id": "20f54a66-0e85-4677-9988-5b78e9b6abc2",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "neurology",
+    "name": "Neurology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Neurological findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The available information describes chest pain, shortness of breath, and palpitations, but no nervous-system symptoms or neurological test results."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The record does not describe nervous-system symptoms or neurological tests."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions); A heart-rhythm finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "electrophysiology",
+     "priority": "optional",
+     "reason": "A heart-rhythm finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "neurology",
+     "priority": "mandatory",
+     "reason": "Neurological findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_card_fact_symptoms",
+    "text": "The questionnaire reports chest pain rated 7, described as sensitive and like a knife stroke. It is in the lower chest and both sides of the chest and breasts, and does not spread elsewhere. The person also reports shortness of breath with little effort, palpitations, and symptoms that worsen with exertion or lying down and ease with rest or sitting up.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_own_desc_7",
+     "f_own_desc_8",
+     "f_own_desc_3",
+     "f_own_desc_11",
+     "f_own_desc_12",
+     "f_own_desc_14",
+     "f_own_desc_15"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_interp_pattern",
+    "text": "This combination of chest pain with exertion, breathlessness with little effort, and palpitations is important to discuss promptly with a clinician. The record alone cannot show the cause.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_7",
+     "f_own_desc_12",
+     "f_own_desc_15"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_electrophysiology_rhythm_finding_1",
+    "text": "You report a racing or irregular heartbeat, chest pain, and being short of breath with little effort. You also report that symptoms worsen with exertion and improve with rest.",
+    "kind": "patient_fact",
+    "agent": "electrophysiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_12",
+     "f_own_desc_11",
+     "f_own_desc_4",
+     "f_own_desc_15"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_electrophysiology_rhythm_finding_2",
+    "text": "The record describes the pain as sharp and sensitive, in the lower and side chest areas, with a pain score of 7. It says the pain does not spread elsewhere.",
+    "kind": "patient_fact",
+    "agent": "electrophysiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_own_desc_7",
+     "f_own_desc_8"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_electrophysiology_rhythm_finding_3",
+    "text": "In a heart-rhythm review, palpitations together with chest pain or breathlessness are a warning pattern. Your record reports these symptoms together.",
+    "kind": "interpretation",
+    "agent": "electrophysiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4",
+     "f_own_desc_11",
+     "f_own_desc_12"
+    ],
+    "external_source_ids": [
+     "kp-electrophysiology-red-flags#0"
+    ]
+   },
+   {
+    "id": "cl_general_medicine_finding_symptoms",
+    "text": "The record describes chest pain rated 7 out of 10, felt in the lower chest and both sides of the chest. It is described as sensitive or like a knife stroke, with no pain spreading elsewhere.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_own_desc_7",
+     "f_own_desc_8"
+    ],
+    "external_source_ids": [],
+    "removed": true,
+    "removal_reason": "claim_check:number_not_in_record"
+   },
+   {
+    "id": "cl_general_medicine_finding_breathlessness_palpitations",
+    "text": "The record also says you get out of breath with little effort and feel a fast or uneven heartbeat or palpitations.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_11",
+     "f_own_desc_12"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_finding_pattern",
+    "text": "You report that symptoms increase with physical effort and ease with rest, and are worse lying down but ease when sitting up. Together with the chest pain and breathlessness, this is a reason to ask promptly what assessment is needed. The record does not show the cause.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_14",
+     "f_own_desc_15",
+     "f_own_desc_3",
+     "f_own_desc_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_finding_red_flag_context",
+    "text": "The general medicine guidance lists chest pain and severe breathlessness as warning signs. Your record reports chest pain and breathlessness with little effort, but does not say how severe the breathlessness is.",
+    "kind": "external_evidence",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited reference passage overlaps with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-general_medicine-red-flags#1"
+    ]
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 67,
+     "sex": "M"
+    },
+    "chief_concern": "I am 67 years old (male). My main concern: Do you feel out of breath with minimal physical effort? - yes.\nMy answers to the symptom questionnaire:\n- Do you have pain somewhere, related to your reason for consulting?: yes\n- Characterize your pain:: sensitive, a knife stroke\n- Do you feel pain somewhere?: lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)\n- How intense is the pain?: 7\n- Does the pain radiate to another location?: nowhere\n- How precisely is the pain located?: 7\n- How fast did the pain appear?: 1\n- Do you feel out of breath with minimal physical effort?: yes\n- Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations?: yes\n- Have you traveled out of the country in the last 4 weeks?: North America\n- Are your symptoms worse when lying down and alleviated while sitting up?: yes\n- Do you have symptoms that are increased with physical exertion but alleviated with rest?: yes",
+    "symptoms": [
+     {
+      "text": "out of breath with minimal physical effort",
+      "onset": "",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "pain somewhere, related to your reason for consulting",
+      "onset": "",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "sensitive, a knife stroke",
+      "onset": "",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)",
+      "onset": "",
+      "fact_ref": "f_own_desc_6"
+     },
+     {
+      "text": "pain radiate to another location",
+      "onset": "",
+      "fact_ref": "f_own_desc_8"
+     },
+     {
+      "text": "out of breath with minimal physical effort",
+      "onset": "",
+      "fact_ref": "f_own_desc_11"
+     },
+     {
+      "text": "your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations",
+      "onset": "",
+      "fact_ref": "f_own_desc_12"
+     },
+     {
+      "text": "symptoms are worse when lying down and alleviated while sitting up",
+      "onset": "",
+      "fact_ref": "f_own_desc_14"
+     },
+     {
+      "text": "symptoms that are increased with physical exertion but alleviated with rest",
+      "onset": "",
+      "fact_ref": "f_own_desc_15"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "67 years old",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "male",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "- How intense is the pain?: 7",
+      "fact_ref": "f_own_desc_7"
+     },
+     {
+      "text": "precisely is the pain located",
+      "fact_ref": "f_own_desc_9"
+     },
+     {
+      "text": "fast did the pain appear",
+      "fact_ref": "f_own_desc_10"
+     },
+     {
+      "text": "traveled out of the country in the last 4 weeks",
+      "fact_ref": "f_own_desc_13"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [],
+    "evidence_refs": [
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7",
+     "ev_f_own_desc_8",
+     "ev_f_own_desc_9",
+     "ev_f_own_desc_10",
+     "ev_f_own_desc_11",
+     "ev_f_own_desc_12",
+     "ev_f_own_desc_13",
+     "ev_f_own_desc_14",
+     "ev_f_own_desc_15"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 67 years old (male)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 67 years old (male)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 67 years old (male). My main concern: Do you feel out of breath with minimal physical effort? - yes."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you have pain somewhere, related to your reason for consulting?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Characterize your pain:: sensitive, a knife stroke"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you feel pain somewhere?: lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- How intense is the pain?: 7"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Does the pain radiate to another location?: nowhere"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_9",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- How precisely is the pain located?: 7"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_10",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- How fast did the pain appear?: 1"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_11",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you feel out of breath with minimal physical effort?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_12",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_13",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you traveled out of the country in the last 4 weeks?: North America"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_14",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Are your symptoms worse when lying down and alleviated while sitting up?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_15",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you have symptoms that are increased with physical exertion but alleviated with rest?: yes"
+     }
+    }
+   ],
+   "documents": [],
+   "timeline": [],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 67 years old (male).",
+     "category": "measurement",
+     "label": "67 years old",
+     "value": "67",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 67 years old (male).",
+     "category": "history",
+     "label": "male",
+     "value": "male",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 67 years old (male). My main concern: Do you feel out of breath with minimal physical effort? - yes.",
+     "category": "symptom",
+     "label": "out of breath with minimal physical effort",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you have pain somewhere, related to your reason for consulting?: yes",
+     "category": "symptom",
+     "label": "pain somewhere, related to your reason for consulting",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Characterize your pain:: sensitive, a knife stroke",
+     "category": "symptom",
+     "label": "sensitive, a knife stroke",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you feel pain somewhere?: lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)",
+     "category": "symptom",
+     "label": "lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)",
+     "value": "lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- How intense is the pain?: 7",
+     "category": "measurement",
+     "label": "- How intense is the pain?: 7",
+     "value": "7",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_8",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Does the pain radiate to another location?: nowhere",
+     "category": "symptom",
+     "label": "pain radiate to another location",
+     "value": "nowhere",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_9",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- How precisely is the pain located?: 7",
+     "category": "measurement",
+     "label": "precisely is the pain located",
+     "value": "7",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_10",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- How fast did the pain appear?: 1",
+     "category": "measurement",
+     "label": "fast did the pain appear",
+     "value": "1",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_11",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you feel out of breath with minimal physical effort?: yes",
+     "category": "symptom",
+     "label": "out of breath with minimal physical effort",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_12",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations?: yes",
+     "category": "symptom",
+     "label": "your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_13",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you traveled out of the country in the last 4 weeks?: North America",
+     "category": "history",
+     "label": "traveled out of the country in the last 4 weeks",
+     "value": "North America",
+     "unit": "",
+     "date": {
+      "text": "the last 4 weeks",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: the last 4 weeks"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_14",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Are your symptoms worse when lying down and alleviated while sitting up?: yes",
+     "category": "symptom",
+     "label": "symptoms are worse when lying down and alleviated while sitting up",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_15",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you have symptoms that are increased with physical exertion but alleviated with rest?: yes",
+     "category": "symptom",
+     "label": "symptoms that are increased with physical exertion but alleviated with rest",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [],
+    "undated": [
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "67 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_10",
+      "fact_ids": [
+       "f_own_desc_10"
+      ],
+      "title": "fast did the pain appear",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_11",
+      "fact_ids": [
+       "f_own_desc_11"
+      ],
+      "title": "out of breath with minimal physical effort",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_12",
+      "fact_ids": [
+       "f_own_desc_12"
+      ],
+      "title": "your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_13",
+      "fact_ids": [
+       "f_own_desc_13"
+      ],
+      "title": "traveled out of the country in the last 4 weeks",
+      "category": "history",
+      "date": {
+       "text": "the last 4 weeks",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_14",
+      "fact_ids": [
+       "f_own_desc_14"
+      ],
+      "title": "symptoms are worse when lying down and alleviated while sitting up",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_15",
+      "fact_ids": [
+       "f_own_desc_15"
+      ],
+      "title": "symptoms that are increased with physical exertion but alleviated with rest",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "male",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "out of breath with minimal physical effort",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "pain somewhere, related to your reason for consulting",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "sensitive, a knife stroke",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "lower chest, side of the chest(R), side of the chest(L), breast(R), breast(L)",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "- How intense is the pain?: 7",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_8",
+      "fact_ids": [
+       "f_own_desc_8"
+      ],
+      "title": "pain radiate to another location",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_9",
+      "fact_ids": [
+       "f_own_desc_9"
+      ],
+      "title": "precisely is the pain located",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_13",
+     "text": "the date could not be read without guessing: the last 4 weeks"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-EXT-DDX-0011-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 18635,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16076,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 164,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 8638,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 19336,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 26,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 7815,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18631,
+   "attempts": 1,
+   "tokens_in": 1085,
+   "tokens_out": 1796,
+   "cost_usd": 0.001034,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M001",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16071,
+   "attempts": 1,
+   "tokens_in": 6121,
+   "tokens_out": 2340,
+   "cost_usd": 0.001615,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M002",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18927,
+   "attempts": 1,
+   "tokens_in": 5849,
+   "tokens_out": 2228,
+   "cost_usd": 0.001582,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M003",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14675,
+   "attempts": 1,
+   "tokens_in": 5849,
+   "tokens_out": 1820,
+   "cost_usd": 0.001378,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M004",
+   "node_id": "specialist.neurology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2590,
+   "attempts": 1,
+   "tokens_in": 5786,
+   "tokens_out": 217,
+   "cost_usd": 0.000569,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M005",
+   "node_id": "specialist.electrophysiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 13125,
+   "attempts": 1,
+   "tokens_in": 5636,
+   "tokens_out": 1661,
+   "cost_usd": 0.001272,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M006",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8630,
+   "attempts": 1,
+   "tokens_in": 2119,
+   "tokens_out": 1084,
+   "cost_usd": 0.000807,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M007",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11297,
+   "attempts": 1,
+   "tokens_in": 5291,
+   "tokens_out": 1429,
+   "cost_usd": 0.001193,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19322,
+   "attempts": 1,
+   "tokens_in": 5220,
+   "tokens_out": 2426,
+   "cost_usd": 0.001682,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M009",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3363,
+   "attempts": 1,
+   "tokens_in": 309,
+   "tokens_out": 319,
+   "cost_usd": 0.00019,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0011-M010",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7735,
+   "attempts": 1,
+   "tokens_in": 803,
+   "tokens_out": 1093,
+   "cost_usd": 0.000627,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}
