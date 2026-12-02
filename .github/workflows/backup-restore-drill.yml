@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:pg17   # same major version as Supabase production and the runner's pg_dump
         env:
           POSTGRES_PASSWORD: drill
         ports: ["5432:5432"]
