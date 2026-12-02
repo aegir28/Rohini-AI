@@ -1,0 +1,2833 @@
+{
+ "case_id": "ROH-EXT-DDX-0004",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 96.0,
+ "usage": {
+  "model_calls": 7,
+  "input_tokens": 26212,
+  "output_tokens": 11115,
+  "cost_usd": 0.007517,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are high pitched sound when breathing, cold and runny nose.",
+      "simple": "Your main problems are high pitched sound when breathing, cold and runny nose.",
+      "hi": "आपकी मुख्य परेशानियाँ: High pitched sound when breathing.",
+      "hinglish": "Aapki mukhya pareshaniyan: high pitched sound when breathing, zukam, behti naak, lagbhag 14 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency medicine clinician.",
+      "simple": "Start with your Emergency medicine clinician.",
+      "hi": "सबसे पहले अपने Emergency medicine clinician से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency medicine clinician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Cold and runny nose, for about 14 days",
+      "simple": "Cold and runny nose, for about 14 days",
+      "hi": "जुकाम, बहती नाक, लगभग 14 दिन से",
+      "hinglish": "Zukam, behti naak, lagbhag 14 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Cold and runny nose",
+      "simple": "Cold and runny nose",
+      "hi": "जुकाम, बहती नाक",
+      "hinglish": "Zukam, behti naak"
+     },
+     "group": "nose_throat",
+     "key": "cold",
+     "days": 14,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "High pitched sound when breathing",
+      "simple": "High pitched sound when breathing",
+      "hi": "High pitched sound when breathing",
+      "hinglish": "High pitched sound when breathing",
+      "translated": false
+     },
+     "label": {
+      "en": "High pitched sound when breathing",
+      "simple": "High pitched sound when breathing",
+      "hi": "High pitched sound when breathing",
+      "hinglish": "High pitched sound when breathing"
+     },
+     "group": "chest",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "nose_throat",
+     "title": {
+      "en": "Nose and throat",
+      "simple": "Nose and throat",
+      "hi": "नाक और गला",
+      "hinglish": "Naak aur gala",
+      "translated": true
+     }
+    },
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "Upper-airway irritation after a cold",
+      "simple": "Upper-airway irritation after a cold",
+      "hi": "Upper-airway irritation after a cold",
+      "hinglish": "Upper-airway irritation after a cold",
+      "translated": false
+     },
+     "short": {
+      "en": "Upper-airway irritation after a cold",
+      "simple": "Upper-airway irritation after a cold",
+      "hi": "Upper-airway irritation after a cold",
+      "hinglish": "Upper-airway irritation after a cold",
+      "translated": false
+     },
+     "why": {
+      "en": "Because a recent cold and a high-pitched sound when breathing in are reported.",
+      "simple": "Because a recent cold and a high-pitched sound when breathing in are reported.",
+      "hi": "Because a recent cold and a high-pitched sound when breathing in are reported.",
+      "hinglish": "Because a recent cold and a high-pitched sound when breathing in are reported.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician's breathing and throat examination would help assess this.",
+      "simple": "A clinician's breathing and throat examination would help assess this.",
+      "hi": "A clinician's breathing and throat examination would help assess this.",
+      "hinglish": "A clinician's breathing and throat examination would help assess this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Other upper-airway narrowing or irritation",
+      "simple": "Other upper-airway narrowing or irritation",
+      "hi": "Other upper-airway narrowing or irritation",
+      "hinglish": "Other upper-airway narrowing or irritation",
+      "translated": false
+     },
+     "short": {
+      "en": "Other upper-airway narrowing or irritation",
+      "simple": "Other upper-airway narrowing or irritation",
+      "hi": "Other upper-airway narrowing or irritation",
+      "hinglish": "Other upper-airway narrowing or irritation",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the reported breathing-in sound may come from the upper airway.",
+      "simple": "Because the reported breathing-in sound may come from the upper airway.",
+      "hi": "Because the reported breathing-in sound may come from the upper airway.",
+      "hinglish": "Because the reported breathing-in sound may come from the upper airway.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Prompt examination would help identify the source.",
+      "simple": "Prompt examination would help identify the source.",
+      "hi": "Prompt examination would help identify the source.",
+      "hinglish": "Prompt examination would help identify the source.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reflux-related throat irritation",
+      "simple": "Reflux-related throat irritation",
+      "hi": "Reflux-related throat irritation",
+      "hinglish": "Reflux-related throat irritation",
+      "translated": false
+     },
+     "short": {
+      "en": "Reflux-related throat irritation",
+      "simple": "Reflux-related throat irritation",
+      "hi": "Reflux-related throat irritation",
+      "hinglish": "Reflux-related throat irritation",
+      "translated": false
+     },
+     "why": {
+      "en": "Because you report a reflux diagnosis and a breathing-in sound.",
+      "simple": "Because you report a reflux diagnosis and a breathing-in sound.",
+      "hi": "Because you report a reflux diagnosis and a breathing-in sound.",
+      "hinglish": "Because you report a reflux diagnosis and a breathing-in sound.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician can assess whether reflux fits the symptoms.",
+      "simple": "A clinician can assess whether reflux fits the symptoms.",
+      "hi": "A clinician can assess whether reflux fits the symptoms.",
+      "hinglish": "A clinician can assess whether reflux fits the symptoms.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": null,
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine clinician.",
+      "simple": "Start with your Emergency medicine clinician.",
+      "hi": "Start with your Emergency medicine clinician.",
+      "hinglish": "Start with your Emergency medicine clinician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "High pitched sound when breathing and cold and runny nose",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: high pitched sound when breathing in, cold in the last 2 weeks.",
+      "simple": "You told us about: high pitched sound when breathing in, cold in the last 2 weeks.",
+      "hi": "आपने बताया: high pitched sound when breathing in, cold in the last 2 weeks।",
+      "hinglish": "Aapne bataya: high pitched sound when breathing in, cold in the last 2 weeks.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "high pitched sound when breathing in",
+      "cold in the last 2 weeks"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": false,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [],
+   "understanding": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine clinician.",
+      "simple": "Start with your Emergency medicine clinician.",
+      "hi": "Start with your Emergency medicine clinician.",
+      "hinglish": "Start with your Emergency medicine clinician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: gastroesophageal reflux.",
+      "simple": "Records mention: gastroesophageal reflux.",
+      "hi": "Records mention: gastroesophageal reflux.",
+      "hinglish": "Records mention: gastroesophageal reflux.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: high pitched sound when breathing in.",
+      "simple": "Reported symptom: high pitched sound when breathing in.",
+      "hi": "Reported symptom: high pitched sound when breathing in.",
+      "hinglish": "Reported symptom: high pitched sound when breathing in.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: cold in the last 2 weeks.",
+      "simple": "Reported symptom: cold in the last 2 weeks.",
+      "hi": "Reported symptom: cold in the last 2 weeks.",
+      "hinglish": "Reported symptom: cold in the last 2 weeks.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [],
+   "findings": [
+    {
+     "text": {
+      "en": "gastroesophageal reflux",
+      "simple": "gastroesophageal reflux",
+      "hi": "gastroesophageal reflux",
+      "hinglish": "gastroesophageal reflux",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "high pitched sound when breathing in",
+      "simple": "high pitched sound when breathing in",
+      "hi": "high pitched sound when breathing in",
+      "hinglish": "high pitched sound when breathing in",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "cold in the last 2 weeks",
+      "simple": "cold in the last 2 weeks",
+      "hi": "cold in the last 2 weeks",
+      "hinglish": "cold in the last 2 weeks",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "gastroesophageal reflux",
+        "simple": "gastroesophageal reflux",
+        "hi": "gastroesophageal reflux",
+        "hinglish": "gastroesophageal reflux",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "high pitched sound when breathing in",
+        "simple": "high pitched sound when breathing in",
+        "hi": "high pitched sound when breathing in",
+        "hinglish": "high pitched sound when breathing in",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "cold in the last 2 weeks",
+        "simple": "cold in the last 2 weeks",
+        "hi": "cold in the last 2 weeks",
+        "hinglish": "cold in the last 2 weeks",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "88 years old: 88 years old",
+      "simple": "88 years old: 88 years old",
+      "hi": "88 years old: 88 years old",
+      "hinglish": "88 years old: 88 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency medicine clinician",
+      "why": "A fever and cough without any warning sign are first looked at by a general physician.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "What could be causing my high pitched sound when breathing in, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my cold in the last 2 weeks, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What recovery plan do you advise for my gastroesophageal reflux, and what should I avoid?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 11.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Which tests would you do next, and in what order?",
+      "evidence": [],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Do you agree with the treatment for my gastroesophageal reflux, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which risks should I watch for with my gastroesophageal reflux over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "How long until my gastroesophageal reflux settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "gastroesophageal reflux"
+     }
+    ],
+    "timeline": [],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "high pitched sound when breathing in"
+     },
+     {
+      "id": "sym_02",
+      "text": "cold in the last 2 weeks"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "High pitched sound when breathing and cold and runny nose (2 Dec)",
+   "default_words": 180,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Have you ever been diagnosed with gastroesophageal reflux?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 88 years old (female).",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My main concern: Have you noticed a high pitched sound when breathing in? - yes.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Have you had a cold in the last 2 weeks?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "The person reports a high-pitched sound when breathing in and a cold within the past two weeks. She also reports a past diagnosis of reflux.",
+       "simple": "The person reports a high-pitched sound when breathing in and a cold within the past two weeks. She also reports a past diagnosis of reflux.",
+       "hi": "The person reports a high-pitched sound when breathing in and a cold within the past two weeks. She also reports a past diagnosis of reflux.",
+       "hinglish": "The person reports a high-pitched sound when breathing in and a cold within the past two weeks. She also reports a past diagnosis of reflux.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "cond_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. A link cannot be determined from the information provided.",
+       "simple": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. A link cannot be determined from the information provided.",
+       "hi": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. A link cannot be determined from the information provided.",
+       "hinglish": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. A link cannot be determined from the information provided.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "cond_01"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "The questionnaire says you have previously been diagnosed with reflux.",
+       "simple": "The questionnaire says you have previously been diagnosed with reflux.",
+       "hi": "The questionnaire says you have previously been diagnosed with reflux.",
+       "hinglish": "The questionnaire says you have previously been diagnosed with reflux.",
+       "translated": false
+      },
+      "specialist": "Gastroenterology",
+      "importance": "low",
+      "evidence": [
+       "cond_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record also notes a high-pitched sound when breathing in and a cold within the last two weeks. These are not digestive findings, so this perspective cannot assess their cause.",
+       "simple": "The record also notes a high-pitched sound when breathing in and a cold within the last two weeks. These are not digestive findings, so this perspective cannot assess their cause.",
+       "hi": "The record also notes a high-pitched sound when breathing in and a cold within the last two weeks. These are not digestive findings, so this perspective cannot assess their cause.",
+       "hinglish": "The record also notes a high-pitched sound when breathing in and a cold within the last two weeks. These are not digestive findings, so this perspective cannot assess their cause.",
+       "translated": false
+      },
+      "specialist": "Gastroenterology",
+      "importance": "medium",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_a5e91a8e-ce18-4488-a32a-c3ad9578a9e4",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "a5e91a8e-ce18-4488-a32a-c3ad9578a9e4",
+   "generated_at": "2026-12-02T15:03:54Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: high pitched sound when breathing in.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "high pitched sound when breathing in"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: cold in the last 2 weeks.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "cold in the last 2 weeks"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: gastroesophageal reflux.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "gastroesophageal reflux"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "syn_1",
+       "text": "The person reports a high-pitched sound when breathing in, a cold in the past two weeks, and a past diagnosis of reflux.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_gastroenterology_gastro_f1",
+        "cl_gastroenterology_gastro_f2",
+        "mx_rec_3",
+        "mx_rec_4",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No records were added, so there are no test results to show.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_gastroenterology_gastro_m1",
+       "text": "Details about current reflux symptoms and any treatment are not included: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_gastroenterology_gastro_m1",
+        "syn_3"
+       ],
+       "meta": {
+        "item": "Details about current reflux symptoms and any treatment are not included",
+        "short": "details about current reflux symptoms and any treatment are not included",
+        "why": "These details would help the clinician consider whether the reflux history is relevant to your current concern.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: details about current reflux symptoms and any treatment are not included?",
+        "raised_by": "Gastroenterology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "No current medicine list, tests, prior treatment, or doctor plan is recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "No current medicine list, tests, prior treatment, or doctor plan is recorded",
+        "short": "no current medicine list, tests, prior treatment, or doctor plan is recorded",
+        "why": "This leaves unclear what has already been checked or done for the breathing sound.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: no current medicine list, tests, prior treatment, or doctor plan is recorded?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The record does not include a current medicine list, tests, past treatment, or a doctor’s plan.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The record does not include a current medicine list, tests, past treatment, or a doctor’s plan",
+        "short": "the record does not include a current medicine list, tests, past treatment, or a doctor’s plan",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: the record does not include a current medicine list, tests, past treatment, or a doctor’s plan?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: high pitched sound when breathing in and cold in the last 2 weeks.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_6"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "3 reviews were asked and 3 completed. 1 raised a material concern, 1 raised a point to discuss, 0 needed more information, 1 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_gastroenterology_a5e91a8e",
+        "sr_general_medicine_a5e91a8e",
+        "sr_geriatrics_a5e91a8e"
+       ],
+       "meta": {
+        "discussion_point": "1",
+        "material_concern": "1",
+        "no_material_concern": "1",
+        "asked": "3",
+        "completed": "3"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f2",
+       "text": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. A link cannot be determined from the information provided.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f2",
+        "syn_2"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 reviews found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_geriatrics_a5e91a8e"
+       ],
+       "meta": {
+        "names": "Geriatrics",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_age",
+       "text": "You report being 88 years old and female.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_breath_sound",
+       "text": "You report a high-pitched sound when breathing in.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_recent_cold",
+       "text": "You report having had a cold in the past two weeks.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_reflux",
+       "text": "You report having previously been diagnosed with reflux.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_interpretation_airway",
+       "text": "A high-pitched sound on breathing in may come from the upper airway and needs prompt assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_limitation_timing",
+       "text": "The record does not give the sound's start time, whether it is happening now, or whether breathing is difficult.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "A high-pitched sound when breathing in can signal an airway problem. Please seek urgent human assessment, especially if it is happening now or breathing is difficult.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "3 of 51 specialist reviews finished. The other 48 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 4 specialist findings with its own assessment: 4 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "4",
+        "total": "4"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Add that current reflux symptoms and reflux treatment are not recorded, so the past reflux diagnosis alone cannot show whether reflux is contributing to the breathing sound. Reason: The verified finding identifies this relevant information gap, which my assessment did not state explicitly.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. A link cannot be determined from the information provided.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f2"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Your details about current reflux symptoms and any treatment are not included are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_gastroenterology_gastro_m1"
+       ],
+       "meta": {
+        "why": "These details would help the clinician consider whether the reflux history is relevant to your current concern.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Not in your records: no current medicine list, tests, prior treatment, or doctor plan is recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "This leaves unclear what has already been checked or done for the breathing sound.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_a5e91a8e_1",
+       "text": "I have high pitched sound when breathing in and cold in the last 2 weeks. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_a5e91a8e_3",
+       "text": "Is this available, and what does it show: details about current reflux symptoms and any treatment are not included?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_gastroenterology_gastro_m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: gastroesophageal reflux. Recorded symptoms: high pitched sound when breathing in and cold in the last 2 weeks.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_a5e91a8e_2",
+       "text": "My records describe high pitched sound when breathing in and cold in the last 2 weeks. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The record does not establish whether the sound is happening now, when it began, whether breathing is difficult, or what is causing it. What could settle it: Ask about the sound and breathing difficulty, then have a clinician assess breathing and the throat promptly.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "3 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_gastroenterology_gastro_m1",
+        "j_miss_general_medicine_gm_m1",
+        "syn_4"
+       ]
+      },
+      {
+       "id": "j_unc_gastroenterology_gastro_u1",
+       "text": "The Gastroenterology perspective was unsure: The record does not say whether reflux symptoms are active or whether they relate to the breathing sound.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_gastroenterology_gastro_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The record does not show how often the sound happens, how long it lasts, or whether it comes with breathing trouble, voice changes, or trouble swallowing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_a5e91a8e-ce18-4488-a32a-c3ad9578a9e4",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The person reports a high-pitched sound when breathing in, a cold in the past two weeks, and a past diagnosis of reflux.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_gastroenterology_gastro_f1",
+      "cl_gastroenterology_gastro_f2",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_rec_5"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_2",
+     "text": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. Its cause cannot be assessed from the information provided.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_gastroenterology_gastro_f2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "Current reflux symptoms and any treatment are not included in the record.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_4",
+     "text": "The record does not include a current medicine list, tests, past treatment, or a doctor’s plan.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_a5e91a8e_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I have high pitched sound when breathing in and cold in the last 2 weeks. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_a5e91a8e_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe high pitched sound when breathing in and cold in the last 2 weeks. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_a5e91a8e_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "Is this available, and what does it show: details about current reflux symptoms and any treatment are not included?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_gastroenterology_gastro_m1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "gastroenterology",
+   "general_medicine",
+   "geriatrics"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_gastroenterology_a5e91a8e",
+    "run_id": "a5e91a8e-ce18-4488-a32a-c3ad9578a9e4",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "gastroenterology",
+    "name": "Gastroenterology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Digestive-system findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives a reflux history, but has little information about current digestive symptoms or care."
+    },
+    "findings": [
+     {
+      "id": "gastro_f1",
+      "statement": "The questionnaire says you have previously been diagnosed with reflux.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gastro_f2",
+      "statement": "The record also notes a high-pitched sound when breathing in and a cold within the last two weeks. These are not digestive findings, so this perspective cannot assess their cause.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gastro_u1",
+      "text": "The record does not say whether reflux symptoms are active or whether they relate to the breathing sound.",
+      "impact": "medium",
+      "resolvable_by": "A discussion with your clinician about your current reflux symptoms and the breathing sound."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gastro_m1",
+      "item": "Details about current reflux symptoms and any treatment are not included.",
+      "why_it_matters": "These details would help the clinician consider whether the reflux history is relevant to your current concern."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "gastro_q1",
+      "text": "Could my reflux history be related to the high-pitched sound when breathing in, or should that symptom be assessed separately?",
+      "priority": 2,
+      "linked_to": [
+       "gastro_u1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This digestive-system perspective cannot assess the cause or urgency of a high-pitched breathing sound. The record does not describe current digestive symptoms or treatment."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_a5e91a8e",
+    "run_id": "a5e91a8e-ce18-4488-a32a-c3ad9578a9e4",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "low",
+     "reason": "The main symptom is clear, but the record has no timing, related symptoms, examination findings, or documented assessment."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The person reports a high-pitched sound when breathing in and a cold within the past two weeks. She also reports a past diagnosis of reflux.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. A link cannot be determined from the information provided.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The person is 88 years old and female.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The record does not show how often the sound happens, how long it lasts, or whether it comes with breathing trouble, voice changes, or trouble swallowing.",
+      "impact": "high",
+      "resolvable_by": "The person and treating doctor can clarify the symptom history and assess it."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "No current medicine list, tests, prior treatment, or doctor plan is recorded.",
+      "why_it_matters": "This leaves unclear what has already been checked or done for the breathing sound."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "How soon should I be assessed for this high-pitched sound when breathing in, and should an ear, nose and throat or breathing specialist be involved?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f1",
+       "gm_u1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "When did the sound start, how often does it happen, and does it come with breathing trouble, voice changes, or trouble swallowing?",
+      "priority": 2,
+      "linked_to": [
+       "gm_u1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the brief history provided. There are no examination findings or dated events to show how the symptom has changed."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_geriatrics_a5e91a8e",
+    "run_id": "a5e91a8e-ce18-4488-a32a-c3ad9578a9e4",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "geriatrics",
+    "name": "Geriatrics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "The person is an older adult. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "low",
+     "reason": "The record gives her age but has little information for a geriatrics review."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The record does not provide enough detail to assess falls, memory, daily function, support at home, or medicines."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "gastroenterology",
+     "priority": "mandatory",
+     "reason": "Digestive-system findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "geriatrics",
+     "priority": "optional",
+     "reason": "The person is an older adult. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_gastroenterology_gastro_f1",
+    "text": "The questionnaire says you have previously been diagnosed with reflux.",
+    "kind": "patient_fact",
+    "agent": "gastroenterology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_gastroenterology_gastro_f2",
+    "text": "The record also notes a high-pitched sound when breathing in and a cold within the last two weeks. These are not digestive findings, so this perspective cannot assess their cause.",
+    "kind": "patient_fact",
+    "agent": "gastroenterology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The person reports a high-pitched sound when breathing in and a cold within the past two weeks. She also reports a past diagnosis of reflux.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The record does not say when the breathing sound began or whether it is linked to the recent cold or past reflux. A link cannot be determined from the information provided.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The person is 88 years old and female.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 88,
+     "sex": "F"
+    },
+    "chief_concern": "I am 88 years old (female). My main concern: Have you noticed a high pitched sound when breathing in? - yes.\nMy answers to the symptom questionnaire:\n- Have you had a cold in the last 2 weeks?: yes\n- Have you ever been diagnosed with gastroesophageal reflux?: yes\n- Have you noticed a high pitched sound when breathing in?: yes\n- Have you traveled out of the country in the last 4 weeks?: N",
+    "symptoms": [
+     {
+      "text": "high pitched sound when breathing in",
+      "onset": "",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "cold in the last 2 weeks",
+      "onset": "",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "high pitched sound when breathing in",
+      "onset": "",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "gastroesophageal reflux",
+      "status": "documented",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "history": [
+     {
+      "text": "88 years old",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "female",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "traveled out of the country in the last 4 weeks",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [],
+    "evidence_refs": [
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 88 years old (female)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 88 years old (female)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My main concern: Have you noticed a high pitched sound when breathing in? - yes."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you had a cold in the last 2 weeks?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you ever been diagnosed with gastroesophageal reflux?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you noticed a high pitched sound when breathing in?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you traveled out of the country in the last 4 weeks?: N"
+     }
+    }
+   ],
+   "documents": [],
+   "timeline": [],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 88 years old (female).",
+     "category": "measurement",
+     "label": "88 years old",
+     "value": "88",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 88 years old (female).",
+     "category": "history",
+     "label": "female",
+     "value": "female",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My main concern: Have you noticed a high pitched sound when breathing in? - yes.",
+     "category": "symptom",
+     "label": "high pitched sound when breathing in",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you had a cold in the last 2 weeks?: yes",
+     "category": "symptom",
+     "label": "cold in the last 2 weeks",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you ever been diagnosed with gastroesophageal reflux?: yes",
+     "category": "diagnosis",
+     "label": "gastroesophageal reflux",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you noticed a high pitched sound when breathing in?: yes",
+     "category": "symptom",
+     "label": "high pitched sound when breathing in",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you traveled out of the country in the last 4 weeks?: N",
+     "category": "history",
+     "label": "traveled out of the country in the last 4 weeks",
+     "value": "N",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [],
+    "undated": [
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "88 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "female",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "high pitched sound when breathing in",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "cold in the last 2 weeks",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "gastroesophageal reflux",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "high pitched sound when breathing in",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "traveled out of the country in the last 4 weeks",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-EXT-DDX-0004-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9955,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 12394,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 250,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7131,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 22773,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 24,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 23,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9935,
+   "attempts": 1,
+   "tokens_in": 944,
+   "tokens_out": 948,
+   "cost_usd": 0.000568,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-M001",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11987,
+   "attempts": 1,
+   "tokens_in": 5319,
+   "tokens_out": 1724,
+   "cost_usd": 0.001206,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-M002",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 20398,
+   "attempts": 1,
+   "tokens_in": 4740,
+   "tokens_out": 2229,
+   "cost_usd": 0.001444,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-M003",
+   "node_id": "specialist.gastroenterology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15382,
+   "attempts": 1,
+   "tokens_in": 4675,
+   "tokens_out": 1633,
+   "cost_usd": 0.001138,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-M004",
+   "node_id": "specialist.geriatrics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7576,
+   "attempts": 1,
+   "tokens_in": 4577,
+   "tokens_out": 706,
+   "cost_usd": 0.000662,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-M005",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7127,
+   "attempts": 1,
+   "tokens_in": 1027,
+   "tokens_out": 868,
+   "cost_usd": 0.000562,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0004-M006",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22765,
+   "attempts": 1,
+   "tokens_in": 4930,
+   "tokens_out": 3007,
+   "cost_usd": 0.001937,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}
