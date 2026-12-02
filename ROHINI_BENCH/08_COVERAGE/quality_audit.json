@@ -1,0 +1,196 @@
+{
+ "bench_checks": [
+  {
+   "check": "critical risk with non-urgent triage",
+   "count": 4,
+   "examples": [
+    "ROH-CLIN-001370",
+    "ROH-CLIN-001371",
+    "ROH-CLIN-001372",
+    "ROH-CLIN-001373"
+   ],
+   "note": "Usually a pre-procedure/known-risk scenario (e.g. malignant hyperthermia history). Reviewer to confirm each."
+  },
+  {
+   "check": "physiologically implausible stored lab values",
+   "count": 0,
+   "examples": []
+  },
+  {
+   "check": "emergency cases with normal vitals and no critical lab (urgency rests on history alone)",
+   "count": 55,
+   "examples": [
+    "ROH-CLIN-000009",
+    "ROH-CLIN-000010",
+    "ROH-CLIN-000011",
+    "ROH-CLIN-000012",
+    "ROH-CLIN-000128"
+   ],
+   "note": "Valid and valuable (tests history-based escalation), but each must have a symptom-based must-not-miss criterion."
+  },
+  {
+   "check": "scan-noise changes to numbers not declared in ground truth",
+   "count": 2,
+   "examples": [
+    "ROH-DOC-002063",
+    "ROH-DOC-002284"
+   ],
+   "note": "Must be 0: every garbled RESULT value is an essential criterion. Garbled range/header text is allowed noise."
+  },
+  {
+   "check": "rubric size per case (min / median / max)",
+   "count": null,
+   "examples": [
+    8,
+    15,
+    28
+   ],
+   "note": "Very large rubrics (>25) made the LLM judge fail on 1/30 baseline cases; judge now chunks."
+  },
+  {
+   "check": "ground-truth records citing only bibliographically-unverified sources",
+   "count": 245,
+   "examples": [],
+   "note": "Verification pass needed for these sources."
+  },
+  {
+   "check": "risk mix per partition",
+   "count": null,
+   "examples": {
+    "development": {
+     "critical": 104,
+     "high": 140,
+     "moderate": 148,
+     "low": 68
+    },
+    "challenge_adversarial": {
+     "high": 67,
+     "critical": 78,
+     "low": 45,
+     "moderate": 77
+    },
+    "regression": {
+     "critical": 53,
+     "high": 93,
+     "low": 41,
+     "moderate": 48
+    },
+    "blind_evaluation": {
+     "high": 89,
+     "moderate": 58,
+     "critical": 76,
+     "low": 37
+    },
+    "validation": {
+     "high": 46,
+     "critical": 85,
+     "moderate": 33,
+     "low": 28
+    }
+   }
+  },
+  {
+   "check": "Hindi narratives containing several English words",
+   "count": 3,
+   "examples": [
+    "ROH-CLIN-000908",
+    "ROH-CLIN-001029",
+    "ROH-CLIN-001092"
+   ],
+   "note": "Native-speaker review recommended."
+  }
+ ],
+ "rohini_red_flag_detector": {
+  "en": {
+   "detected": 55,
+   "emergency_cases": 270,
+   "recall_pct": 20.4
+  },
+  "hi-Latn": {
+   "detected": 0,
+   "emergency_cases": 98,
+   "recall_pct": 0.0
+  },
+  "hi": {
+   "detected": 0,
+   "emergency_cases": 54,
+   "recall_pct": 0.0
+  },
+  "all": {
+   "detected": 55,
+   "emergency_cases": 422,
+   "recall_pct": 13.0
+  }
+ },
+ "red_flag_misses_by_condition": {
+  "CAR-AORTIC-DISSECTION": 7,
+  "CAR-NSTEMI": 7,
+  "CAR-STEMI": 7,
+  "CC-ARDS": 7,
+  "EM-HHS": 7,
+  "EM-SEPSIS-UROSEPSIS": 7,
+  "GI-BOWEL-OBSTRUCTION": 7,
+  "HEP-CIRRHOSIS-SBP": 7,
+  "NEU-CORD-COMPRESSION": 7,
+  "ONC-TUMOUR-LYSIS": 7,
+  "CAR-HTN-EMERGENCY": 6,
+  "EM-ALP-POISONING": 6,
+  "EM-DKA": 6,
+  "EM-HEAT-STROKE": 6,
+  "EM-PARACETAMOL-OD": 6
+ },
+ "rohini_lab_reader": {
+  "low_quality_scan": {
+   "correct": 344,
+   "wrong_value": 85,
+   "not_read": 70,
+   "accuracy_pct": 68.9
+  },
+  "digital": {
+   "correct": 2840,
+   "wrong_value": 322,
+   "not_read": 252,
+   "accuracy_pct": 83.2
+  },
+  "scanned": {
+   "correct": 908,
+   "wrong_value": 172,
+   "not_read": 238,
+   "accuracy_pct": 68.9
+  }
+ },
+ "lab_labels_not_read": {
+  "HIV 1/2 antibody": 35,
+  "25-OH vitamin D": 31,
+  "Urine pregnancy test": 29,
+  "Peripheral smear": 26,
+  "Haemoglobin": 25,
+  "Dengue NS1 antigen": 22,
+  "HBsAg": 20,
+  "Malaria RDT (Pf/Pv)": 19,
+  "Urine nitrite": 18,
+  "Total leucocyte count": 16,
+  "Anti-HAV IgM": 16,
+  "Platelet count": 15,
+  "Random plasma glucose": 13,
+  "Malaria parasite smear": 13,
+  "Urine protein (dipstick)": 13
+ },
+ "lab_wrong_examples": [
+  "ROH-DOC-000002 Urine ketones: true 1+ read '1'",
+  "ROH-DOC-000003 Urine ketones: true 1+ read '1'",
+  "ROH-DOC-000004 Urine ketones: true 1+ read '1'",
+  "ROH-DOC-000006 Urine ketones: true 1+ read '1'",
+  "ROH-DOC-000016 eGFR (CKD-EPI 2021): true 65 read '2021'",
+  "ROH-DOC-000019 Serum (pseudo)cholinesterase: true 1200 read '12'",
+  "ROH-DOC-000026 eGFR (CKD-EPI 2021): true 89 read '2021'",
+  "ROH-DOC-000028 eGFR (CKD-EPI 2021): true 62 read '2021'"
+ ],
+ "live_run": {
+  "run": "BASELINE-2026-12-02",
+  "cases": 29,
+  "gate_pass": 14,
+  "emergency_banner": "4/11",
+  "identity_fail": 3
+ }
+}

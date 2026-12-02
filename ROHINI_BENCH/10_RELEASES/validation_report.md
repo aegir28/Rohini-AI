@@ -38,5 +38,5 @@ Automated validation proves structural integrity, internal consistency and gover
 
 ## Findings (first 40)
 
-- **WARN** `near_duplicates`: 8 within-family case pairs with signature Jaccard >= 0.85 (same partition by design)
+- **WARN** `near_duplicates`: 5 within-family case pairs with signature Jaccard >= 0.85 (same partition by design)
 - **WARN** `narrative_duplicates`: 30 cases share an identical narrative string with another case (template-assembled text; clinical content differs)

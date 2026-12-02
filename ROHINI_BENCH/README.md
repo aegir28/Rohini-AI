@@ -60,6 +60,14 @@ ROHINI_BENCH/tools/score_run.sh MY-RUN
 
 This runs Rohini's real pipeline under hard budget caps, then grades it. Results go to `13_RUNS/<run>/REPORT.md`. See `09_DOCUMENTATION/running_against_rohini.md`.
 
+## Free checks of Rohini's code (no model calls)
+
+```bash
+backend/.venv/bin/python ROHINI_BENCH/tools/audit.py
+```
+
+This tests Rohini's emergency red-flag detector and lab reader on every benchmark case, and audits the benchmark itself. It writes `08_COVERAGE/quality_audit.json`. The fix list is in `10_RELEASES/ROHINI_IMPROVEMENT_PLAN.md`.
+
 ## Expand
 
 Add a condition template in `tools/kb/cond_*.py`, then rebuild and validate. See `09_DOCUMENTATION/generation_methodology.md`.

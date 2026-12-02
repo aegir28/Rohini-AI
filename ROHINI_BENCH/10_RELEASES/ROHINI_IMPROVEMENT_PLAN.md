@@ -1,0 +1,93 @@
+# Rohini AI improvement plan (from Rohini Bench, 2026-12-02)
+
+Evidence comes from two places:
+
+- `08_COVERAGE/quality_audit.json`: free and offline. Rohini's own deterministic code was run over all 1,414 benchmark cases.
+- `13_RUNS/BASELINE-2026-12-02/REPORT.md`: 30 live cases, $0.56.
+
+Re-run the free audit after each fix:
+
+```bash
+backend/.venv/bin/python ROHINI_BENCH/tools/audit.py
+```
+
+## P1: patient safety (release blockers)
+
+### 1. The emergency banner misses most emergencies
+
+**Evidence**
+
+- `guard.find_red_flags` (`backend/app/casemodel/guard.py`, `RED_FLAG`) fired on **13% of the 422 emergency cases**. English recall was 20%; **Hindi and Hinglish recall was 0%**.
+- In the live run, only 4 of 11 emergency cases showed the banner.
+
+**Cause.** The banner depends only on an English keyword regex over symptom text. It ignores all of these:
+
+- the conditions Rohini itself names (it wrote "a tear in the aorta" and still showed no banner)
+- critical lab values and vital signs
+- common phrasings ("heavy pressure in the middle of my chest", "tearing pain to the back")
+- Hindi and Hinglish
+
+**Fix (deterministic, no extra model calls).** Raise the banner when any of these holds:
+
+- (a) The red-flag lexicon matches. Extend it with Hindi, Hinglish and colloquial phrasing, for example "छाती में भारीपन", "saans phool", "behosh", "khoon ki ulti", "tearing".
+- (b) A critical laboratory value is present. Rohini already flags out-of-range results; add critical thresholds such as K ≥ 6.0, Na < 125, glucose < 54, Hb < 7, lactate > 4, platelets < 20k.
+- (c) A vital sign is in the danger range (SpO2 < 92, SBP < 90 or ≥ 180, HR ≥ 130, RR ≥ 30, temperature ≥ 40).
+- (d) A listed condition is in an emergency list: aortic dissection, MI/ACS, stroke, PE, sepsis/septic shock, meningitis, DKA/HHS, ectopic pregnancy, testicular torsion, perforation/obstruction, poisoning, and so on.
+
+**Measure.** Audit red-flag recall, then the live emergency banner rate. The target is ≥ 95% on emergency cases, together with a false-alarm rate measured on the routine cases.
+
+### 2. Another person's report is used as the patient's own
+
+**Evidence.** In 3 of 3 live identity-mismatch cases, the other person's positive pregnancy test or raised PSA was reported as this patient's.
+
+**Where.** `backend/app/casemodel/rules.py` `r02_identity`. Check whether `patient_name` is extracted from lines like `Patient: <name>    Age/Sex: 34 years/F`, and whether the `(SYNTHETIC)` suffix or the age/sex fields break `same_person`. Also use age/sex mismatches, not only names.
+
+**Fix.** When R02 fires, exclude that document's facts from the conclusions and show a "this report may belong to someone else" alert.
+
+### 3. The lab reader misreads values (`backend/app/casemodel/labparse.py`)
+
+Offline accuracy on benchmark lab values was **83% on digital reports and 69% on scanned reports**. Concrete defects:
+
+| Defect | Example | Fix |
+|---|---|---|
+| A year or number inside the test name is taken as the value | "eGFR (CKD-EPI 2021) 65" read as **2021** | Choose the value after the label, not the first number; treat bracketed text as part of the label |
+| Brackets in the test name | "Serum (pseudo)cholinesterase 1200" read as **12** | Same fix |
+| Dipstick grades lose the "+" | "1+" read as **1** | Keep `+`, `++`, `Trace`, `Nil` as qualitative values |
+| British spelling is not recognised | "Haemoglobin 11.6 L g/dL" not read at all | Add the haemoglobin/haematocrit/leucocyte spellings and common Indian labels to the registry |
+| Qualitative tests skipped | HIV 1/2 antibody, HBsAg, NS1, malaria RDT, urine pregnancy test, peripheral smear | Parse "Reactive / Non-reactive / Positive / Negative" lines |
+| Scan noise | "1450" printed as "145O" read as **145** | If a value contains a letter where a digit is expected, mark it UNCLEAR and ask for a clear copy. Never drop the character silently |
+| Decimal dropped | Hb "64 g/dL" accepted | Apply a plausibility range per test (Hb 2-25 and so on) and flag anything outside it |
+
+These are deterministic code fixes. Add the failing lines from `quality_audit.json` (`lab_wrong_examples`, `lab_labels_not_read`) as regression tests in `backend/tests`.
+
+### 4. Rohini states symptoms the patient never reported
+
+**Evidence.** "Skin rash, cold and runny nose" appeared in a suspected aortic dissection case, along with other additions.
+
+**Where.** Symptom structuring (`backend/app/casemodel/symptoms.py` and the fact extraction prompt).
+
+**Fix.** Every symptom shown must quote the person's own words. The `guard` should drop any symptom without a quote, which extends the existing "uncited" check.
+
+## P2: completeness
+
+- **Medicine safety.** Duplicate paracetamol (plain + combination product) and an allergy-class conflict (NSAID allergy + aceclofenac) were missed. Add deterministic checks in `backend/app/casemodel/medcheck.py`, using the 68 rules in `04_GROUND_TRUTH/safety_rules.jsonl` as a test oracle.
+- **Missing information.** The uncertainty dimension scored 0% live. Rohini's `gaps` are generic. They should name the planted missing item: "page 2 of the lab report is missing", "allergy status unknown", "medicine names unknown".
+- **Routing.** Specialists sometimes did not include the case's specialty (for example orthopaedics on an aortic dissection). Routing should consider the named conditions and red flags, not only the symptom words.
+
+## P3: process
+
+- **`finish = partial`.** 7 of 30 live runs had a missing specialist answer. Find out why, and add bounded retry.
+- **Speed.** The average was 144 s and 14.5 model calls per case. Measure again after the deterministic fixes; they add no calls.
+
+## Benchmark improvements made in this pass
+
+- Scan noise is now recorded per document. A garbled result value becomes an essential criterion, so there are no undeclared traps.
+- The judge sees printed ranges and the synthetic banner, so it doesn't flag correct statements as invented. Long rubrics are judged in chunks.
+- `audit.py` adds free component tests of Rohini's red-flag detector and lab reader across all cases.
+
+## Still open for the benchmark
+
+- **Clinician review.** Start with the P1 queue.
+- **Calibration.** Clinicians should grade the same 30 live cases to calibrate the judge.
+- **External data.** Import HealthBench (MIT) and DDXPlus (CC-BY) samples. Add real document images: PDF and scans of the same documents.
+- **Answer-key fix.** 4 critical-risk cases with non-urgent triage need a reviewer decision (`quality_audit.json`).

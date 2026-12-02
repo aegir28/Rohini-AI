@@ -11,7 +11,7 @@
 | Condition templates (scenario families) | 257 |
 | Synthetic documents / assets | 2503 / 2503 |
 | Laboratory results / imaging & diagnostic reports | 5231 / 508 |
-| Ground-truth records / rubric criteria | 1414 / 21511 |
+| Ground-truth records / rubric criteria | 1414 / 21624 |
 | Medication-safety rules | 68 |
 
 How 'distinct' is defined: a scenario is one (condition template, variant) pair with its own demographics, history, documents and reference answer. Variants of one template share a clinical core (they are a *family*, kept in one partition). Families, not scenarios, are the honest count of distinct clinical problems: **257**.

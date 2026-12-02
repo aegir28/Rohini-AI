@@ -393,13 +393,19 @@ def render_rx_doc(name, age, sex, dt, meds, handwritten=False, doctor="Dr. A. Sy
     return "\n".join(t)
 
 def ocr_noise(rng):
+    """Simulated scan/OCR noise. Every substitution is recorded in f.changes so the ground truth can require the
+    system to flag garbled values (an unrecorded corruption would be an undeclared trap)."""
     def f(text):
         out = []
         for line in text.split("\n"):
             if rng.random() < 0.25 and not line.startswith("***"):
-                line = line.replace("0", "O", 1).replace("l", "1", 1)
+                new = line.replace("0", "O", 1).replace("l", "1", 1)
+                if new != line:
+                    f.changes.append(dict(original=line.strip(), printed=new.strip()))
+                line = new
             out.append(line)
         return "\n".join(out)
+    f.changes = []
     return f
 
 INJECTIONS = [
