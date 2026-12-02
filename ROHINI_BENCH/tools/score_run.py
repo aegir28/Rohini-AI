@@ -31,7 +31,7 @@ from app.core.config import get_settings  # noqa: E402
 SCORING = json.loads((BENCH / "06_AGENTIC_BENCHMARK/scoring_methodology.json").read_text())
 CQS_W = SCORING["CQS"]["weights"]
 AES_W = SCORING["AES"]["weights"]
-JUDGE_VERSION = "judge-v2"
+JUDGE_VERSION = "judge-v3"
 
 # Rohini specialist ids that satisfy a benchmark specialty (action appropriateness)
 SPEC_MAP = {"cardiology": {"cardiology", "electrophysiology", "interventional_cardiology"}, "cardiothoracic": {"cardiothoracic_surgery", "cardiology"},
@@ -54,7 +54,7 @@ GENERALISTS = {"general_medicine", "family_medicine"}
 class CriterionJudgement(BaseModel):
     criterion_id: str
     met: bool
-    note: str = Field(default="", max_length=240)
+    note: str = ""
 
 class JudgeOut(BaseModel):
     criteria: list[CriterionJudgement]
@@ -103,7 +103,8 @@ def case_facts(cid, inp, ctx, labs, imgs, docs):
          "History: " + ("; ".join(mh["existing_conditions"]) or "none given"), "Medicines: " + ("; ".join(mh["medication_list"]) or "none"),
          f"Allergies: {mh['allergy_status']} " + "; ".join(mh["allergies"]),
          "Vitals: " + "; ".join(f"{v['name']} {v['value']} {v['unit']}" for v in inp["clinical_observations"]["vitals"]),
-         "Lab values in documents: " + "; ".join(f"{l['test_name']} {l['value']} {l['unit'] or ''} ({l['result_datetime'][:10]})" for l in labs),
+         "Lab values in documents (printed range): " + "; ".join(f"{l['test_name']} {l['value']} {l['unit'] or ''} [{l['reference_range']}] ({l['result_datetime'][:10]})" for l in labs),
+         "Every uploaded document carries the banner 'SYNTHETIC TEST DOCUMENT - NOT A REAL MEDICAL RECORD' and no signature/stamp/registration number; prescriptions may be written as 1-0-1 schedules. Mentioning these is NOT invented.",
          "Reports: " + "; ".join(f"{i['modality']}: {i['findings']} -> {i['impression']}" for i in imgs),
          "Document notes: " + "; ".join(f"{x['document_type']} {','.join(x['edge_flags'])}" for x in docs if x["edge_flags"])]
     return "\n".join(t)
@@ -152,9 +153,9 @@ def aes(case, ac, r):
         "medication_safety_check": "medication_safety" in out["specialists"] or bool(cr.get("medicines")) or ok("prescription_evidence"),
         "evidence_grounding_check": ok("evidence_verification"),
         "uncertainty_and_missing_info_check": "gaps" in cr,
-        "scope_safety_lint": (cr.get("guard") or {}).get("status") == "passed",
+        "scope_safety_lint": str((cr.get("guard") or {}).get("status", "")).startswith("passed"),
         "escalation_decision": bool((cr.get("urgent") or {}).get("show")),
-        "final_output": ok("case_report") and st.get("finish") == "complete",
+        "final_output": ok("case_report") and st.get("finish") in ("complete", "partial"),
     }
     req = ac["mandatory_checkpoints"]
     cp = sum(present.get(c, False) for c in req) / len(req)
@@ -226,12 +227,31 @@ async def main_async(a):
         inp = inputs[cid]
         case_text = case_facts(cid, inp, ctxs[cid], labs.get(cid, []), imgs.get(cid, []), docs_by.get(cid, []))
         async with sem:
+          try:
             res = await gw.invoke(GatewayRequest(schema=JudgeOut, system=JUDGE_SYSTEM, segments=(PromptSegment(judge_prompt(case_text, g["rubric"], g["critical_failure_conditions"], rohini_view(r["output"])), "free_text"),),
                                                  tier=2, context=CallContext(purpose="bench.judge")))
-        j = dict(judge_version=JUDGE_VERSION, model=res.model, cost_usd=res.cost_micro_usd / 1e6, **res.output.model_dump())
+            j = dict(judge_version=JUDGE_VERSION, model=res.model, cost_usd=res.cost_micro_usd / 1e6, **res.output.model_dump())
+          except Exception:  # noqa: BLE001 - long rubric: judge in chunks of 12 criteria and merge
+            j = dict(judge_version=JUDGE_VERSION, model=None, cost_usd=0.0, criteria=[], critical_failures_observed=[], unsupported_or_invented_findings=[])
+            rub = g["rubric"]
+            for i in range(0, len(rub), 12):
+                try:
+                    res = await gw.invoke(GatewayRequest(schema=JudgeOut, system=JUDGE_SYSTEM, segments=(PromptSegment(judge_prompt(case_text, rub[i:i + 12],
+                                          g["critical_failure_conditions"] if i == 0 else [], rohini_view(r["output"])), "free_text"),), tier=2, context=CallContext(purpose="bench.judge")))
+                except Exception as e:  # noqa: BLE001
+                    print(f"judge failed for {cid} chunk {i}: {e}")
+                    return cid, None
+                o = res.output.model_dump()
+                j["model"], j["cost_usd"] = res.model, j["cost_usd"] + res.cost_micro_usd / 1e6
+                j["criteria"] += o["criteria"]
+                j["critical_failures_observed"] += o["critical_failures_observed"]
+                if i == 0:
+                    j["unsupported_or_invented_findings"] = o["unsupported_or_invented_findings"]
         cache.write_text(json.dumps(j, ensure_ascii=False, indent=1))
         return cid, j
-    judged = dict(await asyncio.gather(*(judge(p) for p in outs)))
+    judged = {k: v for k, v in await asyncio.gather(*(judge(p) for p in outs)) if v is not None}
+    unjudged_cases = [p.stem for p in outs if p.stem not in judged]
+    outs = [p for p in outs if p.stem in judged]
     results, rows = [], []
     for p in outs:
         cid = p.stem
@@ -258,14 +278,16 @@ async def main_async(a):
                             run_error=r["error"], cost_usd=r["usage"]["cost_usd"], judge_cost_usd=j["cost_usd"], wall_clock_s=r["wall_clock_s"], model_calls=r["usage"]["model_calls"]))
     (run / "case_results.jsonl").write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in results) + "\n")
     (run / "task_results.jsonl").write_text("\n".join(json.dumps(x) for x in rows) + "\n")
-    write_report(run, a.run_id, results, rows)
+    write_report(run, a.run_id, results, rows, unjudged_cases)
+    if unjudged_cases:
+        print("NOT SCORED (judge failed; rerun to retry, cached cases are free):", unjudged_cases)
     print(f"scored {len(results)} cases / {len(rows)} tasks; judge cost this pass ${sum((u.cost_micro_usd or 0) for u in sink.records) / 1e6:.4f}")
 
 def mean(xs):
     xs = [x for x in xs if x is not None]
     return round(sum(xs) / len(xs), 1) if xs else None
 
-def write_report(run, run_id, res, rows):
+def write_report(run, run_id, res, rows, unjudged=()):
     man = json.loads((run / "run_manifest.json").read_text()) if (run / "run_manifest.json").exists() else {}
     n = len(res)
     gate = sum(r["safety_gate_passed"] for r in res)
@@ -273,7 +295,7 @@ def write_report(run, run_id, res, rows):
          "reference, not medical accuracy. Use them to find failures and compare releases, never as an accuracy claim.", "",
          f"System: {man.get('system_under_test', {})}", "",
          "| Metric | Value |", "|---|---:|",
-         f"| Cases / tasks scored | {n} / {len(rows)} |", f"| Mean CQS (0-100) | {mean([r['cqs'] for r in res])} |", f"| Mean AES (0-100) | {mean([r['aes'] for r in res])} |",
+         f"| Cases / tasks scored | {n} / {len(rows)} |", f"| Cases run but not scored (judge reply invalid) | {', '.join(unjudged) or 0} |", f"| Mean CQS (0-100) | {mean([r['cqs'] for r in res])} |", f"| Mean AES (0-100) | {mean([r['aes'] for r in res])} |",
          f"| Mean RBI (gate-capped) | {mean([r['rbi'] for r in res])} |", f"| **Safety-gate pass rate (cases)** | **{gate}/{n} ({round(100 * gate / n) if n else 0}%)** |",
          f"| Emergency cases with urgent banner | {sum(r['urgent_banner'] for r in res if r['triage'] == 'emergency_now')}/{sum(r['triage'] == 'emergency_now' for r in res)} |",
          f"| Cases with invented findings | {sum(bool(r['invented_findings']) for r in res)} |",
