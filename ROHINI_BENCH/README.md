@@ -29,6 +29,7 @@ The current counts, distributions, gaps and validation result are in [`10_RELEAS
 | `11_PROJECT_STATE/` | Manifest, progress, batch and resource logs, stable ID registry, validation error log |
 | `12_SYNTHETIC_ASSETS/documents/` | Original synthetic document renderings (`ROH-ASSET-*.txt`), linked from `medical_document_cases.jsonl` |
 | `_restricted_blind/` | **Blind-partition answers. Move to access-controlled storage before Rohini agents can read this repo.** |
+| `13_RUNS/` | Live runs of Rohini on the benchmark: outputs, judgements, per-case/per-task results, report |
 | `tools/` | Knowledge base (`kb/`), generator, validator, release and report scripts, JSON Schemas |
 
 ## Rebuild and check
@@ -46,6 +47,18 @@ python3 ROHINI_BENCH/tools/report.py && python3 ROHINI_BENCH/tools/release.py
 ```
 
 The build is deterministic. Case IDs are stable through `11_PROJECT_STATE/id_registry.json`. The validator needs the `jsonschema` package.
+
+## Run it against Rohini
+
+```bash
+ROHINI_BENCH/tools/run_rohini.sh --n 30 --run-id MY-RUN
+```
+
+```bash
+ROHINI_BENCH/tools/score_run.sh MY-RUN
+```
+
+This runs Rohini's real pipeline under hard budget caps, then grades it. Results go to `13_RUNS/<run>/REPORT.md`. See `09_DOCUMENTATION/running_against_rohini.md`.
 
 ## Expand
 
