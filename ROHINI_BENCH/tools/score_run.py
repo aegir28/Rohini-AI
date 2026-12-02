@@ -31,7 +31,7 @@ from app.core.config import get_settings  # noqa: E402
 SCORING = json.loads((BENCH / "06_AGENTIC_BENCHMARK/scoring_methodology.json").read_text())
 CQS_W = SCORING["CQS"]["weights"]
 AES_W = SCORING["AES"]["weights"]
-JUDGE_VERSION = "judge-v3"
+JUDGE_VERSION = "judge-v4"
 
 # Rohini specialist ids that satisfy a benchmark specialty (action appropriateness)
 SPEC_MAP = {"cardiology": {"cardiology", "electrophysiology", "interventional_cardiology"}, "cardiothoracic": {"cardiothoracic_surgery", "cardiology"},
@@ -105,7 +105,8 @@ def case_facts(cid, inp, ctx, labs, imgs, docs):
          "Vitals: " + "; ".join(f"{v['name']} {v['value']} {v['unit']}" for v in inp["clinical_observations"]["vitals"]),
          "Lab values in documents (printed range): " + "; ".join(f"{l['test_name']} {l['value']} {l['unit'] or ''} [{l['reference_range']}] ({l['result_datetime'][:10]})" for l in labs),
          "Every uploaded document carries the banner 'SYNTHETIC TEST DOCUMENT - NOT A REAL MEDICAL RECORD' and no signature/stamp/registration number; prescriptions may be written as 1-0-1 schedules. Mentioning these is NOT invented.",
-         "Reports: " + "; ".join(f"{i['modality']}: {i['findings']} -> {i['impression']}" for i in imgs),
+         "Reports: " + "; ".join(f"{i['modality']} dated {i['report_date']}: {i['findings']} -> {i['impression']}" for i in imgs),
+         "Document dates: " + "; ".join(f"{x['document_type']} {x['document_date']}" for x in docs) + f". Encounter date {inp['encounter_date']}. Symptom duration as stated by the person.",
          "Document notes: " + "; ".join(f"{x['document_type']} {','.join(x['edge_flags'])}" for x in docs if x["edge_flags"])]
     return "\n".join(t)
 

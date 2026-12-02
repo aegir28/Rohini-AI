@@ -124,7 +124,16 @@ async def main_async(a):
     docs = {}
     for d in load("03_MEDICAL_EVIDENCE/medical_document_cases.jsonl"):
         docs.setdefault(d["case_id"], []).append(d)
-    if a.cases:
+    if a.external:
+        ext = [json.loads(l) for l in (BENCH / a.external).open(encoding="utf-8")][: a.n]
+        for e in ext:  # external cases: the person's own words only (no documents); demographics as given or neutral defaults
+            cid = e["ext_case_id"]
+            cases[cid] = dict(case_id=cid, variant=e["source"], risk_level="external", dataset_partition="external_validation")
+            inputs[cid] = dict(patient_narrative_original=e["concern"])
+            ctxs[cid] = dict(demographics=dict(age_years=e.get("age_years") or 35, sex=e.get("sex") or "F"),
+                             medical_history=dict(existing_conditions=[], allergy_status="unknown", allergies=[]))
+        chosen = [cases[e["ext_case_id"]] for e in ext]
+    elif a.cases:
         chosen = [cases[c] for c in a.cases.split(",")]
     else:
         pool = [c for c in cases.values() if a.allow_blind or c["dataset_partition"] != SKIP_PARTITION]
@@ -158,7 +167,7 @@ async def main_async(a):
                 p.write_text(json.dumps(r, ensure_ascii=False, indent=1))
             spent += r["usage"]["cost_usd"]
             done.append(c["case_id"])
-            print(f"{c['case_id']} {c['variant']:<22} {c['risk_level']:<8} calls={r['usage']['model_calls']:>3} ${r['usage']['cost_usd']:.4f} "
+            print(f"{c['case_id']} {c.get('variant', ''):<22} {c.get('risk_level', ''):<8} calls={r['usage']['model_calls']:>3} ${r['usage']['cost_usd']:.4f} "
                   f"{r['wall_clock_s']}s {'ERROR ' + r['error'] if r['error'] else ''} | total ${spent:.3f}", flush=True)
     await asyncio.gather(*(one(c) for c in chosen))
     manifest = dict(benchmark_run_id=run_id, dataset_version="0.1.0", system_under_test=dict(name="Rohini AI case_analysis pipeline", version=_git_rev(),
@@ -188,4 +197,5 @@ if __name__ == "__main__":
     p.add_argument("--budget-usd", type=float, default=2.0, help="stop starting new cases beyond this total")
     p.add_argument("--case-budget-usd", type=float, default=0.25, help="hard per-case cap enforced by the gateway")
     p.add_argument("--allow-blind", action="store_true")
+    p.add_argument("--external", help="external sample file under ROHINI_BENCH/, e.g. 02_CORE_DATASET/external/ddxplus_sample.jsonl")
     asyncio.run(main_async(p.parse_args()))
