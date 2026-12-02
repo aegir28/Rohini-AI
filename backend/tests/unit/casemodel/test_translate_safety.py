@@ -2,6 +2,7 @@
 safe text that must pass. All sentences are invented. `faithful(original, translated)` is the real gate."""
 
 import asyncio
+from typing import Any, cast
 
 import pytest
 
@@ -150,7 +151,7 @@ def test_a_failing_line_keeps_the_english() -> None:
         return {ids[0]: "अपनी दवा खुद से बंद करें।", ids[1]: "क्या स्कैन ज़रूरी है?"}
 
     counts = asyncio.run(translate_report(report, "hi", translator))
-    first, second = report["questions"]["current"]
+    first, second = cast(list[dict[str, Any]], report["questions"]["current"])
     assert counts["rejected"] == 1 and counts["kept"] == 1
     assert "i18n" not in first  # the dropped "not" kept the English line
     assert second["i18n"]["hi"] == "क्या स्कैन ज़रूरी है?"

@@ -40,8 +40,9 @@ def service() -> OrchestrationService:
 def decision(rows: list[tuple[str, str]], support: dict[str, int] | None = None) -> RoutingDecision:
     plan = RoutingPlan(
         selected=[
-            RoutingSelection(specialist=i, priority=p, reason="the case points to it") for i, p in rows
-        ],  # type: ignore[arg-type]
+            RoutingSelection(specialist=i, priority=p, reason="the case points to it")  # type: ignore[arg-type]
+            for i, p in rows
+        ],
         not_selected=[],
         missing_for_routing=[],
     )

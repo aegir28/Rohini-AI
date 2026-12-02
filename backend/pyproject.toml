@@ -78,5 +78,10 @@ files = ["app", "tests"]
 mypy_path = "../evals"
 
 [[tool.mypy.overrides]]
+# Optional error tracker: installed only where a DSN is configured (app/core/monitoring.py).
+module = ["sentry_sdk", "sentry_sdk.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = ["asyncpg", "asyncpg.*"]
 ignore_missing_imports = true

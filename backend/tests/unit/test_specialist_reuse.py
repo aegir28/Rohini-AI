@@ -3,6 +3,7 @@ the medication specialist, always re-checked, and never at the cost of a fresh a
 
 import dataclasses
 import json
+from typing import Any
 
 import pytest
 
@@ -29,7 +30,7 @@ def stored(rig, kind: str, key: str):  # type: ignore[no-untyped-def]
 
 
 # ── the fingerprint ──────────────────────────────────────────────────────────────────────────────
-BASE = dict(
+BASE: dict[str, Any] = dict(
     system="rules",
     segments=[("template", "a"), ("free_text", "case")],
     schema_name="SpecialistModelOutput",

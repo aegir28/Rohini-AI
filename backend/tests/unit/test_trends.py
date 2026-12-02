@@ -1,9 +1,11 @@
 """One lab value across a person's reports: only real repeats, only what the numbers did, never advice."""
 
+from typing import Any
+
 from app.casemodel.trends import collect, describe, person_trends
 
 
-def board(date: str, *rows: tuple[str, float, str, float | None, float | None, str]) -> dict:
+def board(date: str, *rows: tuple[str, float, str, float | None, float | None, str]) -> dict[str, Any]:
     return {
         "type": "range_bullets",
         "data": {
