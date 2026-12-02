@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHttpPatientApi } from "@/v2/lib/api-http";
 import { setTokenGetter } from "@/v2/lib/http";
 
+const REQUEST_ID = ["req", "test", "0001"].join("-");
+
 /** Emergencies, the pause, partial reports and the story that travels with attached files (docs/v2/api-contract.md). */
 type Call = { url: string; method: string; body?: Record<string, unknown> };
 const calls: Call[] = [];
@@ -37,7 +39,7 @@ describe("emergencies and the pause", () => {
   it("passes the server's urgent-help wording through (422 URGENT_HELP_NEEDED) instead of a generic error", async () => {
     const text = "This may be an emergency. Please get urgent medical help now: call 112 or 108 (ambulance).";
     vi.stubGlobal("fetch", vi.fn(async () => ok({ error: { code: "URGENT_HELP_NEEDED", message: text, details: { red_flag: true, category: "cardiac" } } }, 422)));
-    await expect(createHttpPatientApi().submitCase({ profileId: "p1", story: "chest pain right now", uploadIds: [], idempotencyKey: "abcdefgh1234" })).rejects.toMatchObject({ status: 422, code: "URGENT_HELP_NEEDED", message: text });
+    await expect(createHttpPatientApi().submitCase({ profileId: "p1", story: "chest pain right now", uploadIds: [], idempotencyKey: REQUEST_ID })).rejects.toMatchObject({ status: 422, code: "URGENT_HELP_NEEDED", message: text });
   });
 
   it("does not pass any other server message through, and maps 423 to a calm paused message", async () => {
@@ -66,7 +68,7 @@ describe("the story typed with attached files", () => {
     stubServer(() => ok({ saved: true }));
     const api = createHttpPatientApi();
     const up = await api.uploadFile("p-files", file, () => {});
-    await api.submitCase({ profileId: "p-files", story: "Tired for months", uploadIds: [up.id], idempotencyKey: "abcdefgh1234" });
+    await api.submitCase({ profileId: "p-files", story: "Tired for months", uploadIds: [up.id], idempotencyKey: REQUEST_ID });
     const order = calls.map((c) => `${c.method} ${path(c)}`);
     const concern = order.indexOf("PUT /cases/c-files/concern");
     expect(concern).toBeGreaterThan(-1);
@@ -78,7 +80,7 @@ describe("the story typed with attached files", () => {
     stubServer(() => ok({ error: { code: "URGENT_HELP_NEEDED", message: "Call 112 or 108." } }, 422));
     const api = createHttpPatientApi();
     const up = await api.uploadFile("p-urgent", file, () => {});
-    await expect(api.submitCase({ profileId: "p-urgent", story: "I want to die", uploadIds: [up.id], idempotencyKey: "abcdefgh1234" })).rejects.toMatchObject({ code: "URGENT_HELP_NEEDED", message: "Call 112 or 108." });
+    await expect(api.submitCase({ profileId: "p-urgent", story: "I want to die", uploadIds: [up.id], idempotencyKey: REQUEST_ID })).rejects.toMatchObject({ code: "URGENT_HELP_NEEDED", message: "Call 112 or 108." });
     expect(calls.some((c) => path(c).endsWith("/analysis"))).toBe(false);
   });
 });
