@@ -1,0 +1,40 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "02_CORE_DATASET/clinical_inputs.jsonl",
+ "type": "object",
+ "required": [
+  "input_id",
+  "case_id",
+  "language",
+  "patient_narrative_original",
+  "normalized",
+  "clinical_observations",
+  "documents",
+  "encounter_date"
+ ],
+ "properties": {
+  "input_id": {
+   "type": "string",
+   "pattern": "^ROH-INPUT-\\d{6}$"
+  },
+  "case_id": {
+   "type": "string",
+   "pattern": "^ROH-CLIN-\\d{6}$"
+  },
+  "patient_narrative_original": {
+   "type": "string",
+   "minLength": 10
+  },
+  "encounter_date": {
+   "type": "string",
+   "format": "date"
+  },
+  "documents": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^ROH-DOC-\\d{6}$"
+   }
+  }
+ }
+}

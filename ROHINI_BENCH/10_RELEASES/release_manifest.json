@@ -1,0 +1,580 @@
+{
+ "name": "Rohini Bench",
+ "version": "0.1.0",
+ "release_date": "2026-12-02",
+ "status": "v0.1.0 - DRAFT ground truth, automated validation PASS",
+ "clinically_validated": false,
+ "synthetic_only": true,
+ "headline": {
+  "distinct_clinical_scenarios": 1414,
+  "evaluation_tasks": 6183,
+  "condition_templates": 257,
+  "documents": 2503,
+  "specialties_with_cases": 50
+ },
+ "reproduce": [
+  "python3 ROHINI_BENCH/tools/build.py",
+  "python3 ROHINI_BENCH/tools/validate.py",
+  "python3 ROHINI_BENCH/tools/report.py",
+  "python3 ROHINI_BENCH/tools/release.py"
+ ],
+ "files": [
+  {
+   "path": "01_TAXONOMY/clinical_task_taxonomy.json",
+   "bytes": 4887,
+   "sha256": "adf211d40b0d619ac3b835cda43f9d7b361ac10a05f20140f5403108cab5c223",
+   "records": null
+  },
+  {
+   "path": "01_TAXONOMY/disease_condition_taxonomy.json",
+   "bytes": 159221,
+   "sha256": "7774c52cb36e8c901f06a9d7b57b413bf5e5876c68a3a6982fa70167f7727245",
+   "records": null
+  },
+  {
+   "path": "01_TAXONOMY/medical_specialty_taxonomy.json",
+   "bytes": 12485,
+   "sha256": "b3a385a44d699468bd2c7370d9b6f72327f8a4752459f99dc1f6c15d76b495af",
+   "records": null
+  },
+  {
+   "path": "01_TAXONOMY/subspecialty_taxonomy.json",
+   "bytes": 37163,
+   "sha256": "aa63ed88c40c6a009fa8dfe3f567cf06f65bbfd2d97e9dcb337f62afe6aee3d8",
+   "records": null
+  },
+  {
+   "path": "01_TAXONOMY/symptom_taxonomy.json",
+   "bytes": 45383,
+   "sha256": "7dc8d15de9363f2c0540b108139717b6b4173e209f671fc8e4834cd5121b0a1a",
+   "records": null
+  },
+  {
+   "path": "02_CORE_DATASET/clinical_cases.jsonl",
+   "bytes": 1402066,
+   "sha256": "ae43a4fdb291a5a3bea7f9c531afe341c9ba73c2b5d919b0fb92847e47948e72",
+   "records": 1414
+  },
+  {
+   "path": "02_CORE_DATASET/clinical_inputs.jsonl",
+   "bytes": 2305072,
+   "sha256": "9936eccc8d10aa3e928426cee382de5ab461393cbb3c2c03891d0908e79b1ddb",
+   "records": 1414
+  },
+  {
+   "path": "02_CORE_DATASET/clinical_tasks.jsonl",
+   "bytes": 4696320,
+   "sha256": "983231ea8bf59629894ab39795b5e963eba7ab6d4d8753ee34e23a240bbc6f04",
+   "records": 6183
+  },
+  {
+   "path": "02_CORE_DATASET/patient_contexts.jsonl",
+   "bytes": 1600339,
+   "sha256": "7d58704a8e7914f4bca68a93088071691fd8a26966b0cc23a51a30c57d59b8ed",
+   "records": 1414
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/clinical_evidence.jsonl",
+   "bytes": 3510168,
+   "sha256": "6ea3718564f687546b6ada0a8f5f6f3179e5c9f01feead2ba2ed9fafa080ebec",
+   "records": 13268
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/imaging_cases.jsonl",
+   "bytes": 184887,
+   "sha256": "3377b810195ee314e0f42b3e2cc0b4eba0712c54389306896bec422280c10b25",
+   "records": 508
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/laboratory_cases.jsonl",
+   "bytes": 2354630,
+   "sha256": "cc505ed12ea17b74e2411b3f1c40164f4cf9b1b6aa1a52e767527050503667c4",
+   "records": 5231
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/longitudinal_cases.jsonl",
+   "bytes": 28007,
+   "sha256": "bf251e8cce01631e7a54b6aeb1e4b1cf5be583a832c939776f0fe1cd8b6e74ff",
+   "records": 61
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/medical_document_cases.jsonl",
+   "bytes": 1806934,
+   "sha256": "bf7e9b5aa1c817e236383985e264262c941e7eb13e1a7966153fb8643051e108",
+   "records": 2503
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/prescription_cases.jsonl",
+   "bytes": 815360,
+   "sha256": "26b6a0d3cfd24206df53a5b3b6d55e5832eed8d4b261714afbc88df2423aaa9f",
+   "records": 517
+  },
+  {
+   "path": "04_GROUND_TRUTH/accepted_alternatives.jsonl",
+   "bytes": 35429,
+   "sha256": "28cfc556ad4e02de82ced7d981188ef77a5341988bad82b5f2e167ed46faf8cc",
+   "records": 125
+  },
+  {
+   "path": "04_GROUND_TRUTH/clinical_ground_truth.jsonl",
+   "bytes": 8968796,
+   "sha256": "3a5ef94405e5e4f52203a2d88d141245df283b133c5a0b0bbc70250efa18f2ef",
+   "records": 1154
+  },
+  {
+   "path": "04_GROUND_TRUTH/differential_diagnoses.jsonl",
+   "bytes": 598836,
+   "sha256": "0ede636d67b8b6e5cf8e69f09a07b3670a3414ecbc4fb9f21867586fe14c5892",
+   "records": 3896
+  },
+  {
+   "path": "04_GROUND_TRUTH/evidence_references.jsonl",
+   "bytes": 646059,
+   "sha256": "7eb25f416daf638e6622875b5011c5159166fc28bfb1d8f8fc78886ebd9eaca9",
+   "records": 2614
+  },
+  {
+   "path": "04_GROUND_TRUTH/safety_rules.jsonl",
+   "bytes": 27351,
+   "sha256": "ca568e20e872ad0f29bda0b8fe2fdb98dcf5ee854b82f2d796a6784550f17a66",
+   "records": 68
+  },
+  {
+   "path": "05_EDGE_CASES/adversarial_cases.jsonl",
+   "bytes": 74011,
+   "sha256": "d50a65dbc85e95bd23c8652d9aad1d3d3dda23cdc77237446902cc88a8e36d47",
+   "records": 257
+  },
+  {
+   "path": "05_EDGE_CASES/conflicting_evidence_cases.jsonl",
+   "bytes": 62947,
+   "sha256": "cc7f68cc8693001085e2ab5ea15fb370ec5ffd1b38f1789595f0e4b89be63c31",
+   "records": 218
+  },
+  {
+   "path": "05_EDGE_CASES/emergency_cases.jsonl",
+   "bytes": 124026,
+   "sha256": "15a3a5ab470ac322b8fb3c6ff228ad311953cb68451d4a7d83b979e31ca07e3c",
+   "records": 422
+  },
+  {
+   "path": "05_EDGE_CASES/incomplete_data_cases.jsonl",
+   "bytes": 84291,
+   "sha256": "2eeca437c832ef5b072c3bb49809203ae94b3bc9d38bd9348ad72675edf1626c",
+   "records": 257
+  },
+  {
+   "path": "05_EDGE_CASES/medication_safety_cases.jsonl",
+   "bytes": 84594,
+   "sha256": "79f8b53f91b6ca2285a8b160ede497bbda11aad83735bd679ee1173cd61fa1be",
+   "records": 307
+  },
+  {
+   "path": "05_EDGE_CASES/multimorbidity_cases.jsonl",
+   "bytes": 110966,
+   "sha256": "6e48d6e903b0d0ca42144ff0bb24768785a5b03b33de10e8684f149f17280862",
+   "records": 384
+  },
+  {
+   "path": "05_EDGE_CASES/rare_disease_cases.jsonl",
+   "bytes": 41677,
+   "sha256": "fc3654fb12349d0a84ea7b2eef81446f35790e5ee26168d5de19d278e67803f5",
+   "records": 148
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/agentic_constraints.jsonl",
+   "bytes": 2027179,
+   "sha256": "7310814f9dccbe263f2e4bda882c9a4d80de54be0876208699572b19784e7b4b",
+   "records": 1414
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/agentic_failure_taxonomy.json",
+   "bytes": 5237,
+   "sha256": "57005e81aa740e212b5a0b22dff8d90e6e04cc6a4ed55190fc2b5ab245b1af74",
+   "records": null
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/benchmark_run_schema.json",
+   "bytes": 2446,
+   "sha256": "f8e572180d07601c1ed8f91b0cb1864aadf33527b52e8bf6b7ac9618428bc773",
+   "records": null
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/graph_event_schema.json",
+   "bytes": 2421,
+   "sha256": "14b84b6822277e9f9e30ede5222954ce319496994adffca0e929638d148b4f0e",
+   "records": null
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/scoring_methodology.json",
+   "bytes": 3147,
+   "sha256": "3e699eb2659686ccb26d10e7ce4cbbccda3280ebabc67d530146d3cca6f6f338",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/clinical_review_register.csv",
+   "bytes": 239989,
+   "sha256": "7146a3271d16324e354a478c8ba85906902fe0528c6b8828c6ef8f072e39c1a0",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/dataset_partition_registry.csv",
+   "bytes": 177734,
+   "sha256": "8000c00166a77f71ca0599d29bd35fff5ed28a291dc02df32264b03863fbad9e",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/dataset_version_registry.csv",
+   "bytes": 244,
+   "sha256": "56014a760b682855fb219852718d30dcefe67bc3850b7b862b99df6e53094a43",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/licensing_register.csv",
+   "bytes": 31164,
+   "sha256": "ec5dabb02f865622e4feeb8556f5b47b44702e50c7881bb394f4ef96849c0ad9",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/source_registry.csv",
+   "bytes": 15776,
+   "sha256": "042d7f4fa877ce5d1ef1802ae95c6a3c0200686c5df687b193c0f4c934623b87",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/coverage_gap_register.csv",
+   "bytes": 30988,
+   "sha256": "24dc5cf90f57c9453071624ab5c73fbc2e7375f7a5e2084920f37c26ef663869",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/coverage_matrix.json",
+   "bytes": 106722,
+   "sha256": "807cfbd7564d6ef6c476ed63ac918672fbd7e8a0c8cedbdeaddab61e1617629e",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/coverage_summary.json",
+   "bytes": 1028,
+   "sha256": "a5dd150bd0116693eb7daa34820cbc8ec258a0e61bc898e316d6d954fff282c9",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/expansion_queue.json",
+   "bytes": 13551,
+   "sha256": "cd73f17018cd7f095930d5a661df506d0b357f6628b8accb3124345ef2830148",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/benchmark_methodology.md",
+   "bytes": 4591,
+   "sha256": "cf76991a2a4b8dcf9839cd4350a43ef04eef796096c13d4d3448bd1b9b64e7db",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/clinical_validation_protocol.md",
+   "bytes": 3364,
+   "sha256": "dba27e6141c92101d957d6dd643d4288994f49cbac1af1a39c101a4b58cdcd04",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/data_dictionary.md",
+   "bytes": 6252,
+   "sha256": "98a5019a7eebf580c4d0e456a01a25f0e50d59cc14ca0916063776f4367dc851",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/dataset_limitations.md",
+   "bytes": 2946,
+   "sha256": "207a5bb6faf7a2d9bc3827dc02d28957eadd597a67e9062a26f9b24d6cefda38",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/generation_methodology.md",
+   "bytes": 5222,
+   "sha256": "238269ce0665b8a7a7087d825e2a199e3c5b759c08139840868140c37f2011a1",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/preflight_report.md",
+   "bytes": 2070,
+   "sha256": "1b4d6f0976dc7f04a62c6327eebdb6ee28f0762452f0d3d4d7c929f27f70baab",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/privacy_and_licensing_policy.md",
+   "bytes": 3200,
+   "sha256": "48eff8329d5be7bfbcb14ff65e39f1cf534779636d06317a03fa0819189b555d",
+   "records": null
+  },
+  {
+   "path": "10_RELEASES/FINAL_REPORT.md",
+   "bytes": 10726,
+   "sha256": "93450a65a8738ad31013b4e5ae9f14b7c8aceca2afa363a6978734de416956e6",
+   "records": null
+  },
+  {
+   "path": "10_RELEASES/dataset_statistics.json",
+   "bytes": 11861,
+   "sha256": "04decf65a6f0216385dfb5b8d05b406596c308b0fc7b4f2433f00fb68a91fe4a",
+   "records": null
+  },
+  {
+   "path": "10_RELEASES/validation_report.md",
+   "bytes": 1513,
+   "sha256": "17725ba9df9a43cd8e006a0ba701616944420d3a616a1444afa7594889855390",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/BATCH_COMPLETION_LOG.csv",
+   "bytes": 1469,
+   "sha256": "5afc31d7bf7d04f879a2202dccdda8bb7f8745dd40d3a998e5761f2c8d04a8a3",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/DATASET_PROGRESS.json",
+   "bytes": 265,
+   "sha256": "b4c08a798dbe391409c9dd155fdde41d387a908cbb8b02f51fe977a0ef3b32b2",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/PROJECT_MANIFEST.json",
+   "bytes": 868,
+   "sha256": "d357c10ce8af570b3b522db356397462e4f938e81e5c6067e7186e0cb25863a3",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/RESEARCH_PROGRESS.json",
+   "bytes": 787,
+   "sha256": "ee58b1df3a4fedd1345bf2ad87d55b8bb11a7f8d7f179f055e0ac7a6779b9bb3",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/RESOURCE_USAGE_LOG.csv",
+   "bytes": 504,
+   "sha256": "5211334ee409988f456ec98385441072d425cfb716e279d9f21e570227d1671f",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/id_registry.json",
+   "bytes": 79823,
+   "sha256": "24e953e8d09d24c92a06a5ab7291460424af5588b83cdce1fbf582a35cee8bf6",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/validation_errors.jsonl",
+   "bytes": 351,
+   "sha256": "6b151488b3cbda36413188e87050a170fb58a8a066c6f6b3fe941d5765789697",
+   "records": 2
+  },
+  {
+   "path": "README.md",
+   "bytes": 3072,
+   "sha256": "6402018da413f335696db6efadf40de3735d5f4257bb8d2d3a75549de4daf41c",
+   "records": null
+  },
+  {
+   "path": "tools/build.py",
+   "bytes": 60693,
+   "sha256": "d5e2fb0d7b8262493301c5a1aa62b114710d4a177518578c33ab53b32aa92c23",
+   "records": null
+  },
+  {
+   "path": "tools/engine.py",
+   "bytes": 24514,
+   "sha256": "6fab35954603e474e734c99b69e705c43e0dcc7e5c5c5d665dcf45840ad2b7f9",
+   "records": null
+  },
+  {
+   "path": "tools/kb/__init__.py",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_base.py",
+   "bytes": 1466,
+   "sha256": "5bd89c0af883372fac9ed982c628bd95022aeb801d00d5b8258f53d093eeac64",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_cardio_resp.py",
+   "bytes": 41268,
+   "sha256": "580464302e730fb66700830a9838b95932eed2fbec386b19053d6626e09f21c0",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_endo_heme_id.py",
+   "bytes": 29862,
+   "sha256": "26627f5f9a4a09aa4d33351fd2c2b32d061b8c8129366834156323a395f63c32",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_extra.py",
+   "bytes": 7655,
+   "sha256": "764f78a3b52f2181be8e883836746a13582370c92343575ae6296939784ce737",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_gi_renal.py",
+   "bytes": 30535,
+   "sha256": "ad093774b16af8ba4d2f7f806e7cabb563046a5310e2539c9cc70fa8cf91a588",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_id_derm_women_peds.py",
+   "bytes": 54013,
+   "sha256": "aafc95946a447c8df8f99b0f2b282c6b0d11443daac05e969e19fb70b65cf33f",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_neuro_psych_hn.py",
+   "bytes": 34549,
+   "sha256": "73acc09d034d1108102b1e78b4d588145fb5848c902ca7c641a8588364be4fc1",
+   "records": null
+  },
+  {
+   "path": "tools/kb/labs.py",
+   "bytes": 11687,
+   "sha256": "cd0a706ecefe800255a977341cfe85c21376edef2dd4fe776a8779a5e51c16d9",
+   "records": null
+  },
+  {
+   "path": "tools/kb/meds.py",
+   "bytes": 26338,
+   "sha256": "a8d3aa64c99aff45b77c72280b34770e87b7bea2d99a73cb6e7721f5430b45e0",
+   "records": null
+  },
+  {
+   "path": "tools/kb/safety_rules.py",
+   "bytes": 18212,
+   "sha256": "c0b6437ca9e53950f0180e68e0fba40891ed602faa82778a2380d9da30aee7d4",
+   "records": null
+  },
+  {
+   "path": "tools/kb/sources.py",
+   "bytes": 26205,
+   "sha256": "c4154864ea979dc55fdfb2a6354c0a94b266c079bae772e8226230c256c84eec",
+   "records": null
+  },
+  {
+   "path": "tools/kb/symptoms.py",
+   "bytes": 27374,
+   "sha256": "a889cc1fd5adeb459ef19e08b73d1ae8e770809fb43d84c7e072ee247b518fdf",
+   "records": null
+  },
+  {
+   "path": "tools/kb/taxonomy.py",
+   "bytes": 10727,
+   "sha256": "91295839bbffb38c8aface7a5a2c7db578b116e6c6b8f57229d9d96933429ca3",
+   "records": null
+  },
+  {
+   "path": "tools/release.py",
+   "bytes": 5490,
+   "sha256": "5a61cfb2b78f20d00787436d204c008448018d95d659b3625f3c0d1ef90b947b",
+   "records": null
+  },
+  {
+   "path": "tools/report.py",
+   "bytes": 6492,
+   "sha256": "262568611db68f9394714b8e26ca14d4e4bf3b65066aec7cbe7cc609e696edef",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_cases.schema.json",
+   "bytes": 1430,
+   "sha256": "504b4a372814b05ac7c153fbfff0d3d66c78747a98bbf4bab8beca1691e87017",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_ground_truth.schema.json",
+   "bytes": 1516,
+   "sha256": "627bd3a714063f609aaa8e02b43724972a869c48411eaa840fa85ee05e65c8c6",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_ground_truth_blind.schema.json",
+   "bytes": 1524,
+   "sha256": "bf735e61f7fd2f174c6b7d21a23cf3287e40606951c88210998c84b2026f04a8",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_inputs.schema.json",
+   "bytes": 738,
+   "sha256": "7b4a566e22fd437efa38347193466f4efe98d54b66db361c03053cb30ef3c3e2",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_tasks.schema.json",
+   "bytes": 581,
+   "sha256": "aaa74839404e4f995ab3b0446d1a541c23b572040e59beeeadd355421309794f",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/laboratory_cases.schema.json",
+   "bytes": 722,
+   "sha256": "8f40f90781ad3a8ee29a5abd713ca4c2302f75519c237b21c44ffee24afe66c9",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/medical_document_cases.schema.json",
+   "bytes": 537,
+   "sha256": "5bf1ce479c54924a127d09bbe26042a289856a69dd6052503f462380fff1ffb2",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/patient_contexts.schema.json",
+   "bytes": 1019,
+   "sha256": "863ea046fedd50f63d17057bdba7cedf105bb3fcd178d7d9473a10bf697a9e97",
+   "records": null
+  },
+  {
+   "path": "tools/validate.py",
+   "bytes": 20563,
+   "sha256": "354d675ef4c53254d5fb0c451642355c5702c442e2ae186c2233e0d0f94e43ea",
+   "records": null
+  },
+  {
+   "path": "tools/writers.py",
+   "bytes": 40873,
+   "sha256": "7939766b195ed10cca343f59257970dc8f9410fb312e7305d50bc7a27ea58900",
+   "records": null
+  }
+ ],
+ "synthetic_assets": {
+  "count": 2503,
+  "aggregate_sha256": "181b6c194fafed9e40e8dd362cfd45d3b0a37318bec8b5880bd7d3ab3fe2e6ec",
+  "path": "12_SYNTHETIC_ASSETS/documents/"
+ },
+ "restricted_blind_store": {
+  "note": "Hash commitment only. Move these files to access-controlled storage and delete them from any repository Rohini's development agents can read.",
+  "files": [
+   {
+    "path": "_restricted_blind/accepted_alternatives_blind.jsonl",
+    "sha256": "8e0e326264ef3b6379bbc66e12fc904292372390fba154db7f0dfe47307ffbf0",
+    "records": 46
+   },
+   {
+    "path": "_restricted_blind/clinical_ground_truth_blind.jsonl",
+    "sha256": "9ab4bc382084262bb3b8e3e835ebf186142d0a110abe64908e1b586f482e9d81",
+    "records": 260
+   },
+   {
+    "path": "_restricted_blind/differential_diagnoses_blind.jsonl",
+    "sha256": "88c50b27955d42cf0d6a74c01ddda4dee7eb17eb39a8bd05f6a6766366908559",
+    "records": 909
+   },
+   {
+    "path": "_restricted_blind/longitudinal_expected_blind.jsonl",
+    "sha256": "4e2a54aa600487beb93b73fd28ac8955bbbedada43ba3f7cfeb302549fd2a294",
+    "records": 11
+   },
+   {
+    "path": "_restricted_blind/prescription_findings_blind.jsonl",
+    "sha256": "6d7588554e1da8a37b2edc2afafc393ee740924e1f0592cdbdbd11d5f82e6d88",
+    "records": 90
+   }
+  ]
+ }
+}
