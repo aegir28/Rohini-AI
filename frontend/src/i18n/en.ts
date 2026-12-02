@@ -777,6 +777,7 @@ export const en = {
   "apimsg.fileSend": "The file could not be sent. Please try again.",
   "apimsg.freq": "Use short shorthand such as BD, TDS or 1-0-1",
   "apimsg.atLeastOne": "Add at least one value",
+  "apierr.consent": "Please review and accept the updated agreement to continue. Your information is saved.",
   "apierr.paused": "New cases and uploads are temporarily paused. Your saved records are still available.",
   "apierr.urgent": "This may be an emergency. Please get urgent medical help now: call 112 or go to the nearest hospital.",
   "apierr.notInvited": "This test version is invite-only for now. Please check back later.",

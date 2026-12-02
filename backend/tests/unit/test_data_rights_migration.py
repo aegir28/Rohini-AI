@@ -20,6 +20,7 @@ USER_COLUMNS = (
     "rater_user_id",
     "reviewer_user_id",
     "actor_user_id",
+    "account_id",
 )
 
 # Tables with a user column that the export deliberately does not list, and why.
@@ -28,6 +29,11 @@ EXPORT_EXEMPT = {
     "push_devices": "exported as 'notice_devices' without the phone token",
     "registry_reviews": "an administrator's professional review record, not the person's own data",
     "partner_members": "exported as clinic_memberships",
+    # 20261201000002: the export holds the person's own data, not the internal pipeline workings (docs/v2/data-export-scope.md,
+    # an owner / legal decision). analysis_artifacts is still exported, but only the patient-visible report kinds.
+    "workflow_runs": "internal run records (stage names, timings); not exported by decision, erased with the account",
+    "workflow_steps": "internal step lists; not exported by decision, erased with the account",
+    "model_usage": "which model and provider handled a call; internal, not exported by decision, erased with the account",
 }
 
 # Tables with a user column that are not removed by the cascade from auth.users, and what happens to them.
@@ -82,9 +88,18 @@ def _cascades_to_user(table: str, tables: dict[str, str], seen: tuple[str, ...] 
 
 
 def _function_body(name: str) -> str:
-    match = re.search(rf"function public\.{name}\(.*?\n(?:end \$\$;|\$\$;)", SQL, re.S)
-    assert match, name
-    return match.group(0)
+    """The NEWEST definition of the function: this migration's, or a later migration that replaces it (the 2.0
+    foundation adds the consent, progress and counter blocks to the export)."""
+    bodies = []
+    for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        if path.stem < NAME:
+            continue
+        text = path.read_text(encoding="utf-8")
+        bodies += [
+            m.group(0) for m in re.finditer(rf"function public\.{name}\(.*?\n(?:end \$\$;|\$\$;)", text, re.S)
+        ]
+    assert bodies, name
+    return bodies[-1]
 
 
 def test_the_migration_is_new_and_has_a_rollback() -> None:
@@ -111,7 +126,7 @@ def test_the_export_selects_only_by_the_callers_own_id() -> None:
     blocks = re.findall(r"from public\.(\w+) (\w) where (.+?)\)", export)
     assert len(blocks) >= 35
     for table, alias, condition in blocks:
-        assert re.search(rf"{alias}\.\w*user_id = v_owner|{alias}\.actor_user_id = v_owner", condition), table
+        assert re.search(rf"{alias}\.\w*user_id = v_owner|{alias}\.account_id = v_owner", condition), table
     assert "v_owner uuid := auth.uid()" in export and "not signed in" in export
     # no parameter: nobody can ask for someone else's export
     assert "export_my_data() returns jsonb" in export
@@ -205,3 +220,54 @@ def test_the_ticket_text_never_reaches_the_audit_log() -> None:
     service = (ROOT / "backend" / "app" / "services" / "data_rights.py").read_text(encoding="utf-8")
     for call in re.findall(r"metadata=\{(.*?)\}", service):
         assert "message" not in call and "text" not in call and "note" not in call
+
+
+# ── 20261201000002: the export without the internal workings ─────────────────────────────────────
+FOLLOWUPS = (MIGRATIONS_DIR / "20261201000002_v2_security_followups.sql").read_text(encoding="utf-8")
+
+
+def test_the_export_leaves_out_the_internal_workings_but_keeps_the_persons_own_data() -> None:
+    export = _function_body("export_my_data")
+    for gone in ("workflow_runs", "workflow_steps", "model_usage"):
+        assert f"public.{gone}" not in export, gone
+    assert "'analysis_runs'" not in export and "'analysis_steps'" not in export and "'ai_usage'" not in export
+    # artifacts: an allow-list of the patient-visible kinds, never the whole table
+    artifacts = re.search(r"from public\.analysis_artifacts t where ([^)]*\))", export)
+    assert artifacts and "t.kind in ('case_report', 'report', 'questions')" in artifacts.group(1)
+    for kept in (
+        "profiles",
+        "people",
+        "cases",
+        "documents",
+        "case_chat_messages",
+        "case_chat_allowance",
+        "consent_records",
+        "credit_ledger",
+        "credit_orders",
+        "analysis_events",
+    ):
+        assert f"from public.{kept} t" in export, kept
+    assert "'not_included'" in export
+
+
+def test_the_follow_up_limit_is_capped_in_the_database_and_the_run_must_be_the_cases_own() -> None:
+    start = FOLLOWUPS.index("create or replace function public.chat_allowance_take(")
+    body = FOLLOWUPS[start : FOLLOWUPS.index("end $$;", start)]
+    assert "least(greatest(coalesce(p_limit, 20), 1), 20)" in body and "v_used >= v_limit" in body
+    assert (
+        "r.definition = 'case_analysis'" in body and "r.case_id = p_case" in body
+    )  # the run must be the case's own
+    assert (
+        "grant execute on function public.chat_allowance_take(uuid, uuid, integer) to authenticated"
+        in FOLLOWUPS
+    )
+
+
+def test_the_followups_migration_has_a_rollback_and_never_touches_applied_history() -> None:
+    down = (ROOT / "supabase" / "rollback" / "20261201000002_v2_security_followups.down.sql").read_text(
+        encoding="utf-8"
+    )
+    assert "chat_allowance_take(p_case uuid, p_run uuid, p_limit integer)" in down and "v_limit" not in down
+    assert "'analysis_steps'" in down  # the full export comes back
+    for ops in ("v2_foundation_preflight.sql", "v2_foundation_backfill_profiles.sql"):
+        assert (ROOT / "supabase" / "ops" / ops).exists()

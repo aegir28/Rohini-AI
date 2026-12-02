@@ -218,7 +218,7 @@ def client(keys: KeyPair, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClien
             return SimpleNamespace(case_report=NEW.report, questions=[q], states={})
 
     monkeypatch.setattr(people_api, "get_person", get_person)
-    monkeypatch.setattr(people_api.case_repo, "list_cases", list_cases)
+    monkeypatch.setattr(people_api.case_repo, "list_cases", list_cases)  # type: ignore[attr-defined]
     monkeypatch.setattr(people_api, "ResultReader", Reader)
     monkeypatch.setattr(people_api, "with_states", lambda qs, states: qs)
     with TestClient(app) as c:

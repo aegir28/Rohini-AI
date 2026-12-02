@@ -16,6 +16,7 @@ from app.orchestration.journey_support import (
     _HIGH_CONCERNS,
     _INJURY,
     _SAMPLE_DATE,
+    UNREAD_NAME,
     MedCard,
     TestRow,
     _detail_start,
@@ -27,9 +28,11 @@ from app.orchestration.journey_support import (
     cap,
     dose_and_frequency,
     ev,
+    is_unread_name,
     join,
     lower_first,
     plain,
+    range_direction,
     similar,
     text_key,
 )
@@ -58,7 +61,9 @@ class MedicineSections(BuilderBase):
             m, f = (rec or own)[0]
             source = "both" if rec and own else ("records" if rec else "description")
             m_dose, m_freq = dose_and_frequency(m.dose, m.freq)
-            phrase = " ".join(p for p in (m.name, m_dose, m_freq.lower() if m_freq else None) if p)
+            unread = is_unread_name(m.name)
+            shown_name = UNREAD_NAME if unread else m.name
+            phrase = " ".join(p for p in (shown_name, m_dose, m_freq.lower() if m_freq else None) if p)
             evidence = [ev(x.fact_id) for _, x in rec + own]
             missing = [
                 label
@@ -93,7 +98,8 @@ class MedicineSections(BuilderBase):
             conflict = any(c.kind == "medication" and f.fact_id in c.fact_ids for c in self.ctx.conflicts)
             card = MedCard(
                 id=f"med_{m.fact_ref}",
-                name=m.name,
+                name=shown_name,
+                unread=unread,
                 phrase=phrase,
                 source=source,
                 evidence=evidence,
@@ -108,7 +114,7 @@ class MedicineSections(BuilderBase):
             self.med_cards.append(card)
             not_written = "Not written in your records"
             meta = {
-                "medicine": m.name,
+                "medicine": shown_name,
                 "dose": m_dose or not_written,
                 "frequency": m_freq or not_written,
                 "duration": m.duration or not_written,
@@ -140,6 +146,11 @@ class MedicineSections(BuilderBase):
                 conflicting=conflict,
                 injury_context=injury,
             )
+            if unread:
+                meta["note"] = (
+                    "The name of this medicine could not be read from your prescription. Please ask your pharmacist "
+                    "or prescriber to confirm which medicine it is."
+                )
             meta["response"] = response.label
             meta["response_code"] = response.outcome
             if response.basis:
@@ -302,7 +313,8 @@ class MedicineSections(BuilderBase):
                 # and is not explained. Without an injury the symptom link stands (tiredness and a haemoglobin).
                 if sym and info and not linked and injury_context:
                     relation = None
-                relevant = bool(it.flag) or relation is not None or about_condition
+                outside = range_direction(it.value, it.reference_range) if kind == "lab" else None
+                relevant = bool(it.flag) or bool(outside) or relation is not None or about_condition
                 meta = {
                     "test": it.name,
                     "result": result,
@@ -321,6 +333,19 @@ class MedicineSections(BuilderBase):
                     meta["value"] = it.value
                 if it.unit:
                     meta["unit"] = it.unit
+                if outside:
+                    meta["outside"] = outside[0]
+                    meta["range_text"] = outside[1]
+                    if not it.flag:
+                        self.issue(
+                            "medium",
+                            _sentence(
+                                f"Your {it.name} result ({result}) is {outside[0]} the range printed on your report "
+                                f"({outside[1]})"
+                            ),
+                            "A result outside the range printed on the report is worth asking about.",
+                            [f"test_{it.fact_ref}"],
+                        )
                 if it.flag:
                     meta["marked"] = f"The document marks this result as {it.flag}."
                     self.issue(

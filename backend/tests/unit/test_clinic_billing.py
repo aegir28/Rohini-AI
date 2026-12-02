@@ -225,7 +225,7 @@ def test_account_hash_is_one_way_and_per_clinic() -> None:
 @pytest.mark.anyio
 async def test_confirm_records_the_state_and_acknowledges() -> None:
     db, google, audit = _plan_db(), FakeGoogle(_sub()), FakeAudit()
-    status = await _service(db, google, audit=audit).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)  # type: ignore[arg-type]
+    status = await _service(db, google, audit=audit).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)
     assert status == "active"
     applied = db.named("billing_play_apply")[0]
     assert applied["s"] == "active" and applied["p"] == PARTNER and applied["f"] is False
@@ -241,10 +241,10 @@ async def test_confirm_records_the_state_and_acknowledges() -> None:
 async def test_confirm_does_not_acknowledge_twice_or_an_unpaid_state() -> None:
     db = _plan_db()
     google = FakeGoogle(_sub(acknowledged=True))
-    await _service(db, google).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)  # type: ignore[arg-type]
+    await _service(db, google).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)
     assert google.acknowledged == []
     google = FakeGoogle(_sub("SUBSCRIPTION_STATE_PENDING"))
-    await _service(_plan_db(), google).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)  # type: ignore[arg-type]
+    await _service(_plan_db(), google).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)
     assert google.acknowledged == []
 
 
@@ -252,7 +252,7 @@ async def test_confirm_does_not_acknowledge_twice_or_an_unpaid_state() -> None:
 async def test_confirm_is_unavailable_while_the_switch_is_off() -> None:
     google = FakeGoogle(_sub())
     with pytest.raises(AppError) as err:
-        await _service(_plan_db(), google, enabled=False).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)  # type: ignore[arg-type]
+        await _service(_plan_db(), google, enabled=False).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)
     assert err.value.status_code == 503 and google.asked == []
 
 
@@ -260,7 +260,7 @@ async def test_confirm_is_unavailable_while_the_switch_is_off() -> None:
 async def test_confirm_refuses_a_non_member() -> None:
     db = _plan_db(clinic_billing_plan=[])
     with pytest.raises(AppError) as err:
-        await _service(db, FakeGoogle(_sub())).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)  # type: ignore[arg-type]
+        await _service(db, FakeGoogle(_sub())).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)
     assert err.value.status_code == 404
 
 
@@ -278,7 +278,7 @@ async def test_confirm_refuses_a_purchase_that_is_not_this_clinics(bad: dict[str
     if bad.get("obfuscated_account_id", "x") not in (None, clinic_account_hash(PARTNER)):
         db.answers["billing_play_partner"] = [{"_scalar": uuid.uuid4()}]  # the hash belongs to another clinic
     with pytest.raises(AppError) as err:
-        await _service(db, FakeGoogle(_sub(**bad))).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)  # type: ignore[arg-type]
+        await _service(db, FakeGoogle(_sub(**bad))).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)
     assert err.value.status_code == 400 and db.named("billing_play_apply") == []
 
 
@@ -288,7 +288,7 @@ async def test_a_token_already_used_by_another_clinic_is_refused() -> None:
     del db.answers["billing_play_apply"]
     db.fail["billing_play_apply"] = "play_token_other_clinic"
     with pytest.raises(AppError) as err:
-        await _service(db, FakeGoogle(_sub())).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)  # type: ignore[arg-type]
+        await _service(db, FakeGoogle(_sub())).confirm_play(_user(), PARTNER, PRODUCT, TOKEN)
     assert err.value.status_code == 400
 
 

@@ -26,6 +26,7 @@ from app.orchestration.journey_support import (
     is_sentence_like,
     join,
     lower_first,
+    missing_question,
     near_duplicate,
     plain,
     text_key,
@@ -126,7 +127,7 @@ class GapSections(BuilderBase):
                         f"{'Have' if plural else 'Has'} my {short} been checked recently, "
                         "and what did it show?"
                         if info
-                        else f"Is this available, and what does it show: {short}?"
+                        else missing_question(short)
                         if is_sentence_like(short)
                         else f"I could not find {short} in my records. "
                         + (

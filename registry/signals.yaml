@@ -11,7 +11,8 @@
 # `polypharmacy` (5 or more medicines), `imaging_present`, `pathology_present`,
 # `pediatric_age` (17 or under), `older_adult` (65 or over).
 # A signal may list its own `fields:` (a subset of the list above); then only those parts of the case are read. Used by
-# `gi_surgery_proposed` so a PAST operation in the surgery history does not read as a proposed one.
+# every `*_proposed` signal (and `surgery_proposed`) so a PAST operation in the surgery history does not read as a
+# proposed one (it was only `gi_surgery_proposed` until the routing-precision review: a past appendectomy summoned anaesthesiology).
 # A lexicon signal is true when any term appears (whole-word, case-insensitive) in the searched parts of the case.
 # A trigger may also require several signals at once (`all_of`), which is how a sub-specialty is kept to the
 # cases that justify it.
@@ -22,10 +23,12 @@ signals:
   cardiac:
     terms: [chest pain, chest tightness, troponin, ecg, st-segment, angiography, coronary, artery narrowing, myocardial, angina, heart attack, cardiac, cardiology, lad artery, palpitations, heart failure, ejection fraction, echocardiogram, hypertension, high blood pressure, cardiomyopathy, valve, aortic stenosis, heart racing, racing heart, heart races, fast heartbeat, rapid heartbeat, pounding heart, heart pounding, skipped beats]
   cardiac_procedure_proposed:
+    fields: [chief_concern, procedures, recommendations, proposed]
     terms: [angioplasty, pci, stent, stenting, percutaneous coronary, bypass surgery, cabg]
   arrhythmia:
     terms: [atrial fibrillation, afib, arrhythmia, tachycardia, bradycardia, palpitations, syncope, pacemaker, ablation, heart block, ventricular tachycardia, defibrillator, holter, qt prolongation, irregular heartbeat]
   cardiac_surgery_proposed:
+    fields: [chief_concern, procedures, recommendations, proposed]
     terms: [cabg, bypass surgery, valve replacement, valve repair, open heart surgery, cardiac surgery, aortic aneurysm repair, mitral valve surgery, tavr, aortic valve replacement]
   neurological:
     terms: [headache, headaches, migraine, seizure, stroke, mri brain, brain mri, neurology, neurological, numbness, tingling, aura, intracranial, lesion in the brain, resting tremor, essential tremor, intention tremor, dizziness, vertigo, memory loss, parkinson, parkinsons, epilepsy, multiple sclerosis, neuropathy, weakness in the arm, facial droop]
@@ -34,7 +37,7 @@ signals:
   neuro_imaging:
     terms: [mri brain, brain mri, ct head, head ct, mri spine, spine mri, lesion in the brain, intracranial, white matter, ct angiogram of the head, magnetic resonance angiography, mra]
   musculoskeletal:
-    terms: [knee, meniscus, meniscal, joint, ligament, fracture, arthroscopy, arthroscopic, x-ray of the knee, orthopaedic, orthopedic, bone, spine, back pain, shoulder, hip, ankle, elbow, tendon, cartilage, arthritis, osteoarthritis]
+    terms: [knee, meniscus, meniscal, joint, ligament, fracture, arthroscopy, arthroscopic, x-ray of the knee, orthopaedic, orthopedic, bone, spine, back pain, shoulder, hip, ankle sprain, sprained ankle, twisted ankle, ankle fracture, broken ankle, ankle injury, ankle pain, elbow, tendon, cartilage, arthritis, osteoarthritis]
   spinal:
     terms: [spine, spinal, back pain, sciatica, disc herniation, herniated disc, slipped disc, lumbar, cervical radiculopathy, spinal stenosis, scoliosis, vertebra, vertebral, myelopathy, laminectomy, spinal fusion, cauda equina, low back]
   sports_injury:
@@ -44,6 +47,7 @@ signals:
   oncological:
     terms: [cancer, tumour, tumor, carcinoma, malignant, malignancy, oncology, chemotherapy, radiotherapy, biopsy, metastasis, metastatic, lymphoma, leukaemia, leukemia, melanoma, sarcoma, neoplasm, mass lesion, tumour marker, tumor marker, staging]
   oncology_surgery_proposed:
+    fields: [chief_concern, procedures, recommendations, proposed]
     terms: [resection, mastectomy, lumpectomy, tumour excision, tumor excision, debulking, whipple, lymph node dissection, surgical oncology, wide local excision, cancer surgery, oncological surgery]
   oncology_radiation:
     terms: [radiotherapy, radiation therapy, brachytherapy, stereotactic, sbrt, imrt, radiation oncology, proton therapy, adjuvant radiation, radiation treatment]
@@ -63,13 +67,13 @@ signals:
   renal:
     terms: [kidney, renal, creatinine, egfr, ckd, dialysis, nephropathy, proteinuria, albuminuria, nephritis, glomerulonephritis, kidney failure, hyperkalaemia, hyperkalemia, kidney transplant, nephrotic, nephrology, urea, kidney function]
   urological:
-    terms: [prostate, psa, urinary retention, kidney stone, renal stone, ureteric, bladder, urinary tract, haematuria, hematuria, urology, vasectomy, erectile, lower urinary tract, urethral, testicular, urinary frequency, nocturia, incontinence]
+    terms: [prostate, psa, urinary retention, kidney stone, renal stone, ureteric, bladder, urinary tract, haematuria, hematuria, urology, vasectomy, erectile, lower urinary tract, urethral, testicular, urinary frequency, nocturia, incontinence, dysuria, burning urine, blood in urine, cystoscopy, urine culture, urinary infection, circumcision, foreskin]
   respiratory:
     terms: [asthma, copd, cough, breathlessness, shortness of breath, wheeze, bronchitis, pneumonia, spirometry, oxygen saturation, pulmonary fibrosis, interstitial lung, lung nodule, pleural effusion, sleep apnoea, sleep apnea, bronchiectasis, chest x-ray, lung function, inhaler, emphysema]
   obstetric:
     terms: [pregnant, pregnancy, antenatal, gestation, gestational, trimester, labour, labor, caesarean, cesarean, postpartum, pre-eclampsia, preeclampsia, miscarriage, obstetric, fetal, foetal, prenatal, breastfeeding, lactation, expected delivery]
   gynecological:
-    terms: [menstrual, menorrhagia, fibroid, endometriosis, ovarian cyst, pcos, pelvic pain, cervical screening, pap smear, hysterectomy, vaginal bleeding, menopause, gynaecological, gynecological, uterine, ovarian, irregular periods, heavy periods, vaginal discharge, prolapse]
+    terms: [menstrual, menorrhagia, fibroid, endometriosis, ovarian cyst, pcos, pelvic pain, cervical screening, pap smear, hysterectomy, vaginal bleeding, menopause, gynaecological, gynecological, uterine, ovarian, irregular periods, heavy periods, vaginal discharge, prolapse, vaginal swab, endometrial, postmenopausal bleeding, polycystic ovaries, polycystic ovary, irregular cycles, white discharge]
   reproductive:
     terms: [infertility, fertility, ivf, iui, trying to conceive, ovulation, semen analysis, sperm count, amh, recurrent miscarriage, ovarian reserve, fertility treatment, embryo, egg freezing, unable to conceive]
   pediatric_terms:
@@ -81,15 +85,16 @@ signals:
   imaging:
     terms: [mri, ct scan, x-ray, xray, ultrasound, sonography, pet-ct, mammogram, radiograph, radiologist, imaging report, doppler, dexa, bone scan, ct angiography, scan report, magnetic resonance, computed tomography, radiology]
   interventional_radiology_proposed:
+    fields: [chief_concern, procedures, recommendations, proposed]
     terms: [embolisation, embolization, image-guided, image guided, tace, radiofrequency ablation, percutaneous drainage, vertebroplasty, ivc filter, uterine artery embolisation, uterine artery embolization, catheter-directed, interventional radiology, needle biopsy under ct, microwave ablation, sclerotherapy]
   pathology_terms:
     terms: [biopsy, histology, histopathology, cytology, fna, fine needle, frozen section, pathology report, immunohistochemistry, surgical margins, tumour grade, tumor grade, gleason, her2, ki-67, specimen, pathologist]
   hematopathology_terms:
     terms: [bone marrow biopsy, bone marrow aspirate, flow cytometry, peripheral smear, blood film, immunophenotyping, cytogenetics, karyotype, jak2, bcr-abl, lymph node biopsy, myelodysplastic, trephine, blast count]
   ent:
-    terms: [hearing loss, tinnitus, sinusitis, tonsillitis, tonsils, ear infection, otitis, vertigo, nasal obstruction, nosebleed, epistaxis, hoarseness, septoplasty, sore throat, snoring, deviated septum, grommet, blocked nose, ear discharge, voice change, ent specialist, adenoids]
+    terms: [hearing loss, tinnitus, sinusitis, tonsillitis, tonsils, ear infection, otitis, vertigo, nasal obstruction, nosebleed, epistaxis, hoarseness, septoplasty, sore throat, snoring, deviated septum, grommet, blocked nose, ear discharge, voice change, ent specialist, adenoids, ear pain, earache, tympanic membrane, allergic rhinitis]
   ophthalmic:
-    terms: [vision, blurred vision, cataract, glaucoma, retina, retinal, macular, eye pain, intraocular pressure, dry eye, double vision, diplopia, uveitis, optic neuritis, visual acuity, red eye, optic nerve, eyesight, ophthalmology, floaters]
+    terms: [vision, blurred vision, cataract, glaucoma, retina, retinal, macular, eye pain, intraocular pressure, dry eye, double vision, diplopia, uveitis, optic neuritis, visual acuity, red eye, optic nerve, eyesight, ophthalmology, floaters, retinopathy, conjunctivitis, eye drops, dry eyes, gritty eyes, red painful eye, fundus, eye discharge]
   dermatological:
     terms: [rash, eczema, psoriasis, acne, dermatitis, skin lesion, mole, melanoma, urticaria, hives, itching, pruritus, alopecia, hair loss, vitiligo, fungal infection, skin biopsy, wart, dermatology, skin]
   psychiatric:
@@ -109,11 +114,12 @@ signals:
   anesthesia_terms:
     terms: [anaesthesia, anesthesia, anaesthetic, anesthetic, general anaesthetic, general anesthesia, sedation, intubation, spinal anaesthesia, pre-operative assessment, preoperative, asa grade, difficult airway, fitness for surgery, pre-anaesthetic, nerve block for surgery]
   surgery_proposed:
+    fields: [chief_concern, procedures, recommendations, proposed]
     terms: [surgery, operation, resection, arthroscopy, arthroscopic, replacement, bypass surgery, cabg, laparoscopic, laparotomy, excision, fusion, hysterectomy, cholecystectomy, appendectomy, transplant, surgical, amputation, repair, debridement]
   rehabilitation_terms:
     terms: [rehabilitation, physiotherapy, physical therapy, occupational therapy, post-operative recovery, post stroke, stroke recovery, gait, walking aids, cardiac rehabilitation, pulmonary rehabilitation, deconditioning, muscle weakness, amputation, prosthesis, wheelchair, speech therapy, swallowing difficulty, range of motion, functional recovery]
   palliative_terms:
-    terms: [palliative, end of life, terminal, hospice, advanced cancer, metastatic, symptom control, comfort care, do not resuscitate, dnr, advance care plan, goals of care, life-limiting, cachexia, incurable, supportive care]
+    terms: [palliative, end of life, terminal, hospice, advanced cancer, metastatic, symptom control, comfort care, do not resuscitate, dnr, advance care plan, goals of care, life-limiting, cachexia, incurable, supportive care, last weeks of life, bedridden, home nursing]
   dental:
     terms: [tooth, teeth, dental, dentist, gum, gums, gingivitis, periodontal, oral ulcer, mouth ulcer, jaw pain, tmj, wisdom tooth, root canal, dentures, cavities, oral lesion, dry mouth, bruxism, trismus]
   acute_presentation:

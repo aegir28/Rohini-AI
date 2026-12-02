@@ -291,7 +291,20 @@ class Settings(BaseSettings):
     push_enabled: bool = False
     fcm_service_account_json: SecretStr | None = None
     # Family members: how many people besides the owner one account may add (ADVISORAI_MAX_FAMILY_MEMBERS).
+    # (The database also caps live profiles at five per account: the owner plus four, whatever this says.)
     max_family_members: int = Field(default=4, ge=0, le=10)
+    # Rohini AI 2.0: ONE versioned consent per account (not per case). The server holds the current version; a
+    # client
+    # that has not accepted it cannot create a case (ADVISORAI_CONSENT_VERSION / _POLICY_VERSION / _REQUIRED).
+    consent_version: str = Field(default="2026-12-v1", pattern=r"^[A-Za-z0-9._-]{1,40}$")
+    consent_policy_version: str = Field(default="2026-12-v1", pattern=r"^[A-Za-z0-9._-]{1,40}$")
+    consent_required: bool = True
+    # Patient confidentiality: the specialist / perspective / routing / run-stage views and the long
+    # 12-section report
+    # are operator-only (admin role). true re-opens them to every signed-in account (a staged roll-out switch
+    # for the
+    # old clients only; ADVISORAI_PATIENT_INTERNAL_VIEWS).
+    patient_internal_views: bool = False
     # Google Gemini, a temporary candidate for synthetic-data testing behind the same gateway. Backend
     # environment only, read from the unprefixed GEMINI_API_KEY / GEMINI_MODEL. The model is NOT chosen here:
     # the registry routes it and prices it; GEMINI_MODEL must equal that registry model or no call is sent.

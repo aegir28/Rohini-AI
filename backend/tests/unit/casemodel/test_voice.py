@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 
 from app.casemodel.voice import subject_for, to_patient_voice
@@ -6,7 +8,7 @@ OPENER = "I have all my records from my current treatment."
 
 
 @pytest.mark.parametrize("rel", [None, "self"])
-def test_own_case_is_untouched(rel):
+def test_own_case_is_untouched(rel: Any) -> None:
     t = "Which medicines should I take now, and for how long?"
     assert to_patient_voice(t, rel) == t
     assert subject_for(rel) is None
@@ -32,28 +34,28 @@ def test_own_case_is_untouched(rel):
         ("I'm worried and I've had a fever.", "My parent is worried and my parent has had a fever."),
     ],
 )
-def test_parent(text, want):
+def test_parent(text: Any, want: Any) -> None:
     assert to_patient_voice(text, "parent") == want
 
 
-def test_unknown_relation_uses_the_patient():
+def test_unknown_relation_uses_the_patient() -> None:
     got = to_patient_voice("Should I take the tablet with my meals?", "other")
     assert got == "Should the patient take the tablet with the patient's meals?"
 
 
-def test_second_opinion_opener_stays_the_callers_voice():
+def test_second_opinion_opener_stays_the_callers_voice() -> None:
     got = to_patient_voice(OPENER, "spouse")
     assert got == "I have all the records from my spouse's current treatment."
 
 
-def test_no_first_person_left():
+def test_no_first_person_left() -> None:
     import re
 
     out = to_patient_voice("I have fever and my sugar is high. Can I eat rice? Tell me.", "child")
     assert not re.search(r"\b(I|me|my|mine|myself)\b", out.replace("my child", ""))
 
 
-def test_second_person_lines_become_about_the_patient():
+def test_second_person_lines_become_about_the_patient() -> None:
     from app.casemodel.voice import second_to_third
 
     assert second_to_third("Your main problems are fever, for 5 days.", "child") == (
@@ -65,7 +67,7 @@ def test_second_person_lines_become_about_the_patient():
     assert second_to_third("Your main problems are fever.", "self") == "Your main problems are fever."
 
 
-def test_own_description_says_who_the_patient_is():
+def test_own_description_says_who_the_patient_is() -> None:
     import uuid
 
     from app.orchestration.own_description import build_text
@@ -82,7 +84,9 @@ def test_own_description_says_who_the_patient_is():
         [],
         person_relation="parent",
     )
-    text = build_text(inputs).pages[0].text
+    built = build_text(inputs)
+    assert built is not None
+    text = built.pages[0].text
     assert "describing my parent" in text and "suggested for my parent" in text
     assert "suggested to me" not in text
     own = CaseInputs(
@@ -95,10 +99,12 @@ def test_own_description_says_who_the_patient_is():
         "F",
         [],
     )
-    assert "suggested to me" in build_text(own).pages[0].text
+    own_text = build_text(own)
+    assert own_text is not None
+    assert "suggested to me" in own_text.pages[0].text
 
 
-def test_chat_is_told_who_the_patient_is():
+def test_chat_is_told_who_the_patient_is() -> None:
     from app.chat.service import _about
 
     assert "Speak to them as" in _about(None) and "you" in _about("self")
@@ -108,7 +114,7 @@ def test_chat_is_told_who_the_patient_is():
     assert "parent" not in _about("parent") and "spouse" not in _about("spouse")
 
 
-def test_hindi_and_hinglish_short_lines_speak_about_the_patient():
+def test_hindi_and_hinglish_short_lines_speak_about_the_patient() -> None:
     from app.casemodel.voice import second_to_third_hi
 
     assert second_to_third_hi("आपकी मुख्य परेशानियाँ: बुखार, 5 दिन से।", "parent", "hi") == (
@@ -128,11 +134,12 @@ def test_hindi_and_hinglish_short_lines_speak_about_the_patient():
     assert second_to_third_hi("आपातकाल", "parent", "hi") == "आपातकाल"
 
 
-def test_translator_is_told_who_the_patient_is():
+def test_translator_is_told_who_the_patient_is() -> None:
     from app.casemodel.voice import translation_hint
 
     assert translation_hint("self") is None and translation_hint(None) is None
     hint = translation_hint("other")
+    assert hint is not None
     assert "the patient" in hint and "not the patient" in hint and "parent" not in hint
 
 
@@ -141,7 +148,7 @@ import re as _re  # noqa: E402
 _REG = __import__("pathlib").Path(__file__).resolve().parents[4] / "evals" / "regressions"
 
 
-def _shown_texts(report):
+def _shown_texts(report: dict[str, Any]) -> list[tuple[str, bool]]:
     """(text, addressed_to_the_doctor): short lines speak about the patient; questions speak to a doctor."""
     out = []
     for key in ("in_short", "next_steps_short"):
@@ -156,7 +163,7 @@ def _shown_texts(report):
     return out
 
 
-def test_every_regression_case_for_a_family_member_has_no_you_or_i_left():
+def test_every_regression_case_for_a_family_member_has_no_you_or_i_left() -> None:
     from datetime import date
 
     from app.casemodel import regress

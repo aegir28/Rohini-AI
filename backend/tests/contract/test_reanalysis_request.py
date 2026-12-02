@@ -49,6 +49,6 @@ def test_the_endpoint_takes_the_case_id_in_the_path_and_the_idempotency_key_head
     spec = create_app(Settings(environment="test", _env_file=None)).openapi()
     op = spec["paths"]["/api/v1/cases/{case_id}/reanalysis"]["post"]
     names = {p["name"]: p["in"] for p in op["parameters"]}
-    assert names == {"case_id": "path", "Idempotency-Key": "header"}
+    assert names == {"case_id": "path", "Idempotency-Key": "header", "X-Profile-Id": "header"}
     props = spec["components"]["schemas"]["ReanalysisIn"]["properties"]
     assert set(props) == {"note", "mode"}

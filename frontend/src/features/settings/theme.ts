@@ -43,7 +43,7 @@ export function applyTheme(theme: Theme) {
   const root = document.documentElement;
   root.classList.toggle("dark", dark);
   root.style.colorScheme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1a19" : "#f6f8f7");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#070d0c" : "#f6f8f7");
 }
 
 /** Runs before first paint. Kept as a string so the layout can inline it. */

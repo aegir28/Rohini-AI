@@ -40,7 +40,8 @@ def paused(keys: KeyPair) -> Iterator[TestClient]:
 
 
 def code_of(response: Any) -> str | None:
-    return response.json().get("error", {}).get("code")
+    code = response.json().get("error", {}).get("code")
+    return code if isinstance(code, str) else None
 
 
 def test_sending_a_chat_message_is_paused_with_the_friendly_message(
@@ -84,7 +85,7 @@ def test_when_paused_an_urgent_message_gets_only_the_urgent_text_and_no_model_an
 
     service = object.__new__(ChatService)  # _decide needs no database or model on this path
     drafts, counted = asyncio.run(
-        service._decide(None, uuid.UUID(CASE), "en", message, 0, paused=True)  # type: ignore[arg-type]
+        service._decide(None, uuid.UUID(CASE), "en", message, 0, object(), paused=True)  # type: ignore[arg-type]
     )
     assert [d.kind for d in drafts] == ["urgent"] and counted is False
     assert ("Tele-MANAS" in drafts[0].text) is self_harm

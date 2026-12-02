@@ -85,7 +85,7 @@ def _start(spent: int, cap: int, monkeypatch: pytest.MonkeyPatch) -> None:
     async def get_case(*_a: Any) -> Any:
         return object()
 
-    monkeypatch.setattr(starter_module.case_repo, "get_case", get_case)
+    monkeypatch.setattr(starter_module.case_repo, "get_case", get_case)  # type: ignore[attr-defined]
     monkeypatch.setattr(starter_module, "has_written_description", lambda _c: True)
     s = AnalysisStarter(Db(spent), Store(), None, Workflows(), None, 1, user_daily_cap_micro_usd=cap)  # type: ignore[arg-type]
     user = CurrentUser(user_id=OWNER)

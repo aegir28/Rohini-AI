@@ -90,6 +90,25 @@ def _row(m: Any) -> CaseRow:
     )
 
 
+class DuplicateRequestError(Exception):
+    """Another request with the same Idempotency-Key created the case first (the caller re-reads it)."""
+
+
+async def case_id_by_request_key(
+    connection: AsyncConnection, owner: uuid.UUID, request_key: str
+) -> uuid.UUID | None:
+    row = (
+        await connection.execute(
+            text(
+                "select c.id from public.cases c where c.owner_user_id = :o and c.request_key = :k"
+                " and c.deletion_requested_at is null"
+            ),
+            {"o": owner, "k": request_key},
+        )
+    ).first()
+    return None if row is None else row[0]
+
+
 def derive_age_group(age_years: int) -> str:
     """The age band stored with a case when the person did not pick one."""
     if age_years < 1:
@@ -139,6 +158,7 @@ async def create_case(
     age_group: str | None = None,
     person_id: uuid.UUID | None = None,
     pregnancy_status: str | None = None,
+    request_key: str | None = None,
 ) -> uuid.UUID:
     """One pseudonymous patient row and one case row. The patient row IS the case's frozen demographic
     snapshot (a trigger refuses later changes), so editing the saved profile never alters a case.
@@ -168,11 +188,11 @@ async def create_case(
                 await connection.execute(
                     text(
                         "insert into public.cases (id, owner_user_id, patient_id, code, title, intent,"
-                        " concern, proposed_treatment, status, report_language, person_id)"
+                        " concern, proposed_treatment, status, report_language, person_id, request_key)"
                         " values (:id, :owner, :patient, :code, :title, :intent, :concern, :treatment,"
                         " 'awaiting_upload', :lang, coalesce(cast(:person as uuid),"
                         " (select pe.id from public.people pe where pe.owner_user_id = :owner"
-                        " and pe.relation = 'self' and pe.deleted_at is null)))"
+                        " and pe.relation = 'self' and pe.deleted_at is null)), cast(:rkey as text))"
                     ),
                     {
                         "id": case_id,
@@ -185,10 +205,13 @@ async def create_case(
                         "treatment": proposed_treatment or None,
                         "lang": report_language,
                         "person": person_id,
+                        "rkey": request_key,
                     },
                 )
             return case_id
         except IntegrityError as exc:
+            if "cases_owner_request_key_idx" in str(exc.orig):
+                raise DuplicateRequestError from None
             if "cases_owner_code_key" not in str(exc.orig):
                 raise
     raise RuntimeError("could not allocate a unique case code")

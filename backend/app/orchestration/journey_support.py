@@ -146,6 +146,7 @@ class MedCard:
     freq: str | None
     fact: str
     conflict: bool
+    unread: bool = False  # the name could not be read (a smudged or cut-off prescription line)
 
 
 @dataclass
@@ -313,7 +314,9 @@ def _value(f: NormalizedFact) -> str:
 
 
 def _names_of(text: str) -> list[str]:
-    return [x.strip() for x in re.split(r",| and ", text) if x.strip()]
+    return [
+        UNREAD_NAME if is_unread_name(x) else x for x in (y.strip() for y in re.split(r",| and ", text)) if x
+    ]
 
 
 def _detail_start(f: NormalizedFact) -> str | None:
@@ -350,4 +353,47 @@ def _node(
         derived_from=list(dict.fromkeys(derived)),
         meta=dict(meta or {}),
         **extra,  # type: ignore[arg-type]
+    )
+
+
+UNREAD_NAME = "a medicine whose name could not be read"
+_BROKEN_NAME = re.compile(r"_{2,}|\?{2,}|\.{3,}|\[\s*illegible|\bunreadable\b", re.I)
+
+
+def is_unread_name(name: str) -> bool:
+    """A medicine name with blanks or placeholders in it ("____fol 5 mg"): never shown as if it were a name."""
+    return bool(_BROKEN_NAME.search(name)) or name.strip().upper() == "UNREADABLE"
+
+
+_NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def range_direction(value: str | None, reference_range: str | None) -> tuple[str, str] | None:
+    """("above" | "below", the range as printed) when the value lies outside the reference range PRINTED in the
+    document. No printed range, or no number, gives None: an outside range is never used."""
+    if not value or not reference_range:
+        return None
+    from app.casemodel.labs import parse_range
+
+    m = _NUMBER.search(value.replace(",", ""))
+    if not m:
+        return None
+    num = float(m.group(0))
+    rng = parse_range(reference_range, num)
+    if rng is None:
+        return None
+    if rng.high is not None and num > rng.high:
+        return "above", rng.text
+    if rng.low is not None and num < rng.low:
+        return "below", rng.text
+    return None
+
+
+def missing_question(text: str) -> str:
+    """A missing-information statement ("no diagnosis or medicine list is recorded") as a question a person can
+    ask, never the statement itself wrapped in a question mark."""
+    stated = text.strip().rstrip(".?")
+    return (
+        f"My records say that {lower_first(stated)}. Could you tell me whether this information is available, "
+        "and what it shows?"
     )

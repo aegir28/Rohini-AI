@@ -21,6 +21,7 @@ from typing import Any, Protocol
 from sqlalchemy import text
 
 from app.db.database import Database, SystemOperation
+from app.orchestration import patient_stages
 from app.orchestration.progress import weighted_progress
 
 logger = logging.getLogger("advisorai.orchestration")
@@ -203,6 +204,8 @@ class InMemoryOrchestrationStore:
         # workflow id -> {stage id: weight}; none given: progress is the share of finished stages
         self.progress_weights: Mapping[str, Mapping[str, float]] = progress_weights or {}
         self.runs: dict[uuid.UUID, _MemRun] = {}
+        # run id -> the generic progress codes stored so far, in order (mirrors public.analysis_events)
+        self.events: dict[uuid.UUID, list[str]] = {}
         self.touched: dict[
             uuid.UUID, float
         ] = {}  # run id -> when anything last happened in it (the watchdog)
@@ -245,6 +248,7 @@ class InMemoryOrchestrationStore:
         )
         self.runs[run_id] = _MemRun(record, idempotency_key, {s: ("pending", None, None) for s in stage_ids})
         self.created[run_id] = self.touched[run_id] = time.time()
+        self._emit(run_id, "received")
         return run_id, True
 
     async def copy_artifacts(
@@ -277,6 +281,14 @@ class InMemoryOrchestrationStore:
             r.user_note,
         )
 
+    def _emit(self, run_id: uuid.UUID, code: str | None) -> None:
+        """The in-memory twin of public.analysis_event_append (same rule, patient_stages.accepts)."""
+        if code is None:
+            return
+        stored = self.events.setdefault(run_id, [])
+        if patient_stages.accepts(stored, code):
+            stored.append(code)
+
     async def mark_running(self, run_id: uuid.UUID, execution_id: str | None) -> None:
         run = self.runs[run_id]
         if run.record.status == "queued":
@@ -294,6 +306,8 @@ class InMemoryOrchestrationStore:
     ) -> None:
         run = self.runs[run_id]
         run.steps[stage_id] = (status, note, error_code)
+        if patient_stages.should_emit(status):
+            self._emit(run_id, patient_stages.code_for_stage(stage_id))
         weights = self.progress_weights.get(run.record.definition, {})
         if (
             weights
@@ -365,6 +379,7 @@ class InMemoryOrchestrationStore:
             return  # a run ends once: a late second finisher (a stalled worker, a watchdog) changes nothing
         self._set(run_id, status=status)
         run.failure, run.warnings = failure, list(warnings)
+        self._emit(run_id, patient_stages.code_for_run_end(status))
 
     async def request_cancel(self, run_id: uuid.UUID) -> None:
         self._set(run_id, cancel_requested=True)
@@ -425,6 +440,29 @@ class PostgresOrchestrationStore:
         self._on_failed = (
             on_failed  # gives the credit of a run that failed back (idempotent, a no-op when uncharged)
         )
+        # run id -> the highest progress step already written by THIS process (saves a round trip per stage; the
+        # database is the authority and ignores a code that is not later than the newest one it holds).
+        self._emitted: dict[uuid.UUID, int] = {}
+
+    async def _emit(self, run_id: uuid.UUID, code: str | None) -> None:
+        """Append one generic progress code to the patient feed. Cosmetic: it can never fail a run."""
+        if code is None:
+            return
+        step = patient_stages.rank(code)
+        if step and self._emitted.get(run_id, 0) >= step:
+            return
+        try:
+            async with self._db.system_statement(SystemOperation.ORCHESTRATION) as conn:
+                await conn.execute(
+                    text("select public.analysis_event_append(:r, :c)"), {"r": run_id, "c": code}
+                )
+            if step:
+                self._emitted[run_id] = step
+            if len(self._emitted) > 2000:  # bounded: forget the oldest runs (the database still decides)
+                self._emitted.pop(next(iter(self._emitted)))
+        # broad on purpose: the progress feed is cosmetic and must never fail or slow a run
+        except Exception:
+            logger.warning("analysis_event_failed code=%s", code)
 
     async def create_run(
         self,
@@ -478,6 +516,8 @@ class PostgresOrchestrationStore:
                     ),
                     {"o": owner, "c": case_id, "r": run_id, "n": n, "node": stage_id},
                 )
+            # The first event, in the same transaction as the run: the patient sees "received" from the start.
+            await conn.execute(text("select public.analysis_event_append(:r, 'received')"), {"r": run_id})
             return run_id, True
 
     async def get_run(self, run_id: uuid.UUID) -> RunRecord | None:
@@ -580,6 +620,8 @@ class PostgresOrchestrationStore:
                     "w": self._weights_json,
                 },
             )
+        if patient_stages.should_emit(status):
+            await self._emit(run_id, patient_stages.code_for_stage(stage_id))
 
     async def raise_progress(self, run_id: uuid.UUID, progress: float) -> None:
         # Cosmetic and monotonic: only ever raises the number, never reaches 1 (finishing the run does that), and
@@ -812,6 +854,8 @@ class PostgresOrchestrationStore:
             )
         if result.rowcount != 1:
             return  # already ended by someone else: neither its status nor its credit is touched again
+        await self._emit(run_id, patient_stages.code_for_run_end(status))
+        self._emitted.pop(run_id, None)
         if status == "failed" and self._on_failed is not None:
             try:
                 await self._on_failed(run_id)

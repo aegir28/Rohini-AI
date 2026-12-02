@@ -163,6 +163,8 @@ class Brief:
     symptom_when: str | None = None  # "for the past 3 months" when a symptom states how long
     links: dict[str, list[str]] = field(default_factory=dict)  # part -> node ids it rests on
     limitation: str | None = None  # the report's own statement of what cannot be judged
+    proposed: list[str] = field(default_factory=list)  # what the clinician advised or proposed, as written
+    not_improving: bool = False  # the person's OWN words say it is not getting better
 
 
 def _kind_of(inp: object) -> str:
@@ -243,6 +245,21 @@ def make_brief(nodes: Sequence[JourneyNode], cards: Sequence[MedCard], inp: obje
             flag = n.meta["marked"].removeprefix("The document marks this result as ").rstrip(".")
             b.marked.append((n.meta.get("test", "result"), n.meta.get("result", ""), flag, n.id))
     b.has_image = any(n.meta.get("role") == "image_observation" for n in nodes)
+    rec_nodes = [n for n in nodes if n.meta.get("role") == "recommendation" and n.meta.get("label")]
+    b.proposed = [n.meta["label"] for n in rec_nodes]
+    b.links["proposed"] = [n.id for n in rec_nodes]
+    own = " ".join(f"{f.label} {f.value or ''} {f.snippet}" for f in facts if f.doc_id.startswith("own"))
+    b.not_improving = bool(_NOT_IMPROVING.search(own))
+    for n in nodes:  # results outside the range printed on the report read like marked ones
+        if n.meta.get("role") == "outside_range" and not any(m[0] == n.meta["test"] for m in b.marked):
+            b.marked.append(
+                (
+                    n.meta["test"],
+                    n.meta["result"],
+                    f"{n.meta['direction']} the range printed on the report",
+                    n.id,
+                )
+            )
     return b
 
 
@@ -362,6 +379,12 @@ def _status_question(b: Brief) -> tuple[str, list[str]] | None:
     return text, links
 
 
+_NOT_IMPROVING = re.compile(
+    r"\b(not\s+(?:getting\s+|been\s+)?(?:any\s+)?(?:better|improv\w*|helping|working|respond\w*)|no\s+(?:better|improvement)|"
+    r"(?:hasn't|has\s+not|haven't|have\s+not|doesn't|does\s+not|didn't|did\s+not)\s+(?:improved?|helped?|worked?|gone)|"
+    r"getting\s+worse|worse\s+(?:and|than)|still\s+(?:the\s+same|there|hurts))",
+    re.I,
+)
 _STATED_DURATION = re.compile(r"^(for|since)\b", re.I)
 
 
@@ -369,8 +392,14 @@ def _response_question(b: Brief) -> tuple[str, str, list[str]] | None:
     """The question a person asks when the treatment so far has not helped: after these medicines, why is it still
     there? Only when the case names the medicines AND the person's symptom states how long it has lasted ("since
     January", "for the past 3 months"). Returns (treating doctor's wording, second-opinion doctor's wording, links)."""
-    if not (b.cards and b.symptoms and b.symptom_when and _STATED_DURATION.match(b.symptom_when.strip())):
-        return None
+    if not (
+        b.not_improving
+        and b.cards
+        and b.symptoms
+        and b.symptom_when
+        and _STATED_DURATION.match(b.symptom_when.strip())
+    ):
+        return None  # "still not improving" is asked only when the person themselves said so
     names = _join([c.phrase for c in b.cards][:3])
     sym = _join(b.symptoms[:2])
     when = _cap(b.symptom_when.strip())
@@ -385,9 +414,23 @@ def _response_question(b: Brief) -> tuple[str, str, list[str]] | None:
 def _medicine_question(b: Brief) -> tuple[str, list[str], str] | None:
     """Treating doctor: the medicines. With a readable prescription, a real safety and effect question; without one,
     a request to confirm what was prescribed (never a guess, never "none were prescribed")."""
+    unread = [c for c in b.cards if c.unread]
+    if unread and len(unread) == len(b.cards):
+        return (
+            "The name of one or more medicines on my prescription could not be read. Could you or my pharmacist "
+            "confirm which medicines I was prescribed, and the dose and timing of each?",
+            [c.id for c in unread],
+            "medicine",
+        )
     if b.cards:
-        names = _join([c.phrase for c in b.cards])
+        readable = [c for c in b.cards if not c.unread]
+        names = _join([c.phrase for c in readable])
         intro = f"I am taking {names}."
+        if unread:
+            intro += (
+                " The name of another medicine on my prescription could not be read, so please confirm it with my "
+                "pharmacist."
+            )
         if b.conditions:
             intro += f" My conditions include {_join(b.conditions[:2])}."
         asks = [
@@ -461,9 +504,12 @@ def _second_opinion_question(b: Brief) -> tuple[str, list[str]] | None:
         links += b.links.get("limitation", [])
     third = (
         " The records I have do not show what treatment was given or planned."
-        if b.plan_missing and (b.finding or b.event)
+        if b.plan_missing and (b.finding or b.event) and not b.proposed
         else ""
     )
+    if b.proposed:
+        third += f" The advice in my records is: {_join(b.proposed[:2])}."
+        links += b.links.get("proposed", [])
     if b.finding_is_fracture:
         what = (
             f"the fracture alignment, stability and likely effect on my {'hand' if (b.site or '').endswith(('finger', 'thumb')) else (b.site or 'movement')} function"
@@ -493,14 +539,25 @@ def _brief_text(b: Brief) -> tuple[str, list[str]]:
     parts: list[str] = []
     links: list[str] = []
     if b.event or b.symptoms or b.conditions:
-        problem = b.conditions[0] if b.conditions else (b.event or "")
         when = f" ({b.when})" if b.when else ""
-        story = f"Presenting problem: {problem}{when}" if problem else ""
+        story = ""
         if b.event and b.conditions:
             story = f"Presenting problem: {b.conditions[0]} after {_a(b.event)} {b.event}{when}"
+        elif b.event:
+            story = f"Presenting problem: {b.event}{when}"
+        elif b.symptoms:
+            story = f"Presenting problem: {_join(b.symptoms[:2])}"
+            links += b.links.get("symptoms", [])
+        elif b.conditions:
+            story = f"Presenting problem: {b.conditions[0]}"
         if story:
             parts.append(_end(story))
             links += b.links.get("event", [])
+        if b.conditions and b.symptoms and not b.event:
+            parts.append(_end("Background conditions in the records: " + _join(b.conditions[:3])))
+    if b.proposed:
+        parts.append(_end("Advice or proposed treatment in the records: " + _join(b.proposed[:2])))
+        links += b.links.get("proposed", [])
     if b.symptoms:
         parts.append(_end("Recorded symptoms: " + _join(b.symptoms)))
         links += b.links.get("symptoms", [])

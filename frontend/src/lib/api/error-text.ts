@@ -40,6 +40,11 @@ export const ERROR_CODE_KEYS: Record<string, MessageKey> = {
   PARTNER_CODE_INVALID: "apierr.invalid",
   PARTNER_CODE_ALREADY_USED: "apierr.invalid",
   NEW_CASES_PAUSED: "apierr.paused",
+  CONSENT_REQUIRED: "apierr.consent",
+  CONSENT_VERSION_MISMATCH: "apierr.consent",
+  PROFILE_REQUIRED: "apierr.invalid",
+  PROFILE_MISMATCH: "apierr.invalid",
+  PROFILE_NOT_ALLOWED: "apierr.forbidden",
   NOT_INVITED: "apierr.notInvited",
   URGENT_HELP_NEEDED: "apierr.urgent",
 };

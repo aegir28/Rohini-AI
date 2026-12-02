@@ -14,18 +14,15 @@ const read = (f: string) => readFileSync(f, "utf8");
 const FORBIDDEN_KEY_NAMES = new RegExp(["SERVICE_ROLE", "service_role_key", `OPENAI${"_"}API_KEY`].join("|"), "i");
 
 describe("no credential leakage", () => {
-  it("one module talks to Supabase with a password, and the form only goes through the auth provider", () => {
-    const direct = sources.filter((f) => /\.auth\.signInWithPassword\s*\(/.test(read(f)));
-    expect(direct).toEqual([`${SRC}/features/auth/password-auth.ts`]);
-    const created = sources.filter((f) => /\.auth\.signUp\s*\(/.test(read(f)));
-    expect(created).toEqual([`${SRC}/features/auth/password-auth.ts`]);
-    const supabaseUsers = sources.filter((f) => /from "@\/features\/auth\/supabase"/.test(read(f)));
-    expect(supabaseUsers.every((f) => !/password-sign-(in|up)\.tsx$/.test(f))).toBe(true);
+  it("nothing signs in or up with a password: Google is the only way in", () => {
+    expect(sources.filter((f) => /\.auth\.signInWithPassword\s*\(/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /\.auth\.signUp\s*\(/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /\.auth\.(resetPasswordForEmail|verifyOtp|signInWithOtp)\s*\(/.test(read(f)))).toEqual([]);
   });
 
   it("the auth code never logs, and never writes a password to storage, a URL or a cookie", () => {
-    const authFiles = sources.filter((f) => /features\/auth\/|lib\/auth\//.test(f));
-    expect(authFiles.length).toBeGreaterThanOrEqual(5);
+    const authFiles = sources.filter((f) => /features\/auth\/|v2\/auth\//.test(f));
+    expect(authFiles.length).toBeGreaterThanOrEqual(3);
     for (const f of authFiles) {
       const code = read(f).split("\n").filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l)).join("\n");
       expect(code, f).not.toMatch(/console\.\w+\(/);
@@ -34,12 +31,11 @@ describe("no credential leakage", () => {
     }
   });
 
-  it("the form uses a real password field and the browser's password manager hints", () => {
-    const form = read(join(SRC, "features/auth/password-sign-in.tsx"));
-    expect(form).toMatch(/autoComplete="current-password"/);
-    expect(form).toMatch(/autoComplete="username"/);
-    expect(form).toMatch(/type=\{reveal \? "text" : "password"\}/);
-    expect(form).not.toMatch(/defaultValue|value="[^"{]/); // nothing pre-filled
+  it("no screen has a password field or asks for a password", () => {
+    for (const f of sources) {
+      const text = read(f);
+      expect(text, f).not.toMatch(/type=\{?["']password["']|autoComplete="(current|new)-password"/);
+    }
   });
 
   it("no source file, example env file or doc holds a demo password or a real demo address", () => {
@@ -62,22 +58,14 @@ describe("no credential leakage", () => {
 });
 
 describe("Google sign-in stays", () => {
-  it("the login page still offers Continue with Google", () => {
-    const login = read(join(SRC, "app/(public)/login/page.tsx"));
-    expect(login).toMatch(/GoogleSignInButton/);
-    expect(login).toMatch(/PasswordSignInForm/);
-    const button = read(join(SRC, "features/auth/google-sign-in.tsx"));
-    expect(button).toMatch(/auth\.google/);
-    // The words themselves live with the rest of the app's text, in all three languages.
-    expect(read(join(SRC, "i18n/app-text.ts"))).toMatch(/Continue with Google/);
-  });
-
-  it("the sign-up page offers Google and an email form, both behind the consent box", () => {
-    const signup = read(join(SRC, "app/(public)/signup/page.tsx"));
-    expect(signup).toMatch(/GoogleSignInButton[^>]*consentGiven=\{consent\}[^>]*disabled=\{!consent\}/);
-    expect(signup).toMatch(/PasswordSignUpForm consentGiven=\{consent\}/);
-    const form = read(join(SRC, "features/auth/password-sign-up.tsx"));
-    expect(form).toMatch(/autoComplete="new-password"/);
-    expect(form).toMatch(/disabled=\{busy \|\| !consentGiven\}/);
+  it("the one sign-in screen offers Continue with Google, and the old email routes only redirect to it", () => {
+    const welcome = read(join(SRC, "v2/screens/onboarding.tsx"));
+    expect(welcome).toMatch(/Continue with Google/);
+    expect(welcome).not.toMatch(/email-and-password|Create account|Forgot password/i);
+    for (const r of ["login", "signup", "reset-password"]) {
+      const page = read(join(SRC, `app/(rh)/${r}/page.tsx`));
+      expect(page).toContain('<Redirect to="/welcome" />');
+      expect(page).not.toMatch(/input|password|email/i);
+    }
   });
 });

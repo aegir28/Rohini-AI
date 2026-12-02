@@ -5,8 +5,9 @@ from collections.abc import AsyncIterator
 
 import pytest
 from pydantic import SecretStr
+from sqlalchemy import text as sql_text
 
-from app.db.database import Database, create_engine
+from app.db.database import Database, SystemOperation, create_engine
 from app.evidence.contracts import RetrievalQuery
 from app.evidence.embedding import HashingEmbedder
 from app.evidence.library import load_library
@@ -25,7 +26,18 @@ async def db(system_database_url: SecretStr) -> AsyncIterator[Database]:
 async def test_the_library_loads_idempotently_and_is_searchable(db: Database) -> None:
     library, embedder = load_library(), HashingEmbedder()
     first = await sync_library(db, embedder, library)
-    assert first == await sync_library(db, embedder, library) >= 10
+    # A fresh database writes every passage; one where an earlier test (or start-up) already loaded this library
+    # version writes nothing. Either way a second sync is a no-op and the whole library is then in the table.
+    assert first == 0 or first >= 10
+    assert await sync_library(db, embedder, library) == 0
+    async with db.system_session(SystemOperation.EVIDENCE_REFERENCE) as connection:
+        loaded = (
+            await connection.execute(
+                sql_text("select public.reference_chunks_loaded(:lib, :model)"),
+                {"lib": library.library_version, "model": embedder.name},
+            )
+        ).scalar_one()
+    assert int(loaded) >= 10
     out = await PgVectorRetriever(db, embedder).retrieve(
         RetrievalQuery(text="creatinine eGFR kidney function")
     )

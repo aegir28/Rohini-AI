@@ -30,6 +30,9 @@ from app.schemas.people import (
 
 logger = logging.getLogger("advisorai.people")
 
+MAX_PROFILES = 5  # the owner plus four; the same number is enforced by the database
+MAX_OTHERS = MAX_PROFILES - 1
+
 _COLUMNS = (
     "id, display_name, relation, sex, date_of_birth, age_years, age_months, age_updated_at, pregnancy_status,"
     " consent_basis, consent_version, consented_at, created_at, deleted_at"
@@ -202,7 +205,8 @@ async def sync_self_from_profile(conn: AsyncConnection, owner: uuid.UUID) -> Non
 class PeopleService:
     def __init__(self, database: Database, max_others: int) -> None:
         self._db = database
-        self._max_others = max_others
+        # The owner plus four others is the most a database allows (trigger people_live_cap); config can only lower it.
+        self._max_others = min(max_others, MAX_OTHERS)
 
     async def list(self, user: CurrentUser) -> PeopleList:
         async with self._db.user_session(user) as conn:
@@ -295,7 +299,16 @@ class PeopleService:
                         .mappings()
                         .one()
                     )
-            except IntegrityError:
+            except IntegrityError as exc:
+                if "profile_limit" in str(
+                    exc.orig
+                ):  # the database's own cap (five live profiles per account)
+                    raise AppError(
+                        ErrorCode.PERSON_LIMIT_REACHED,
+                        "You have added the most people this account allows.",
+                        status_code=409,
+                        details={"max_others": self._max_others},
+                    ) from None
                 raise AppError(
                     ErrorCode.VALIDATION_ERROR, "Please check the details.", status_code=422
                 ) from None
