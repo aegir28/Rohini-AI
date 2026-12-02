@@ -29,6 +29,7 @@ const CreditsWire = z.object({
   can_buy: z.boolean(),
   packs: z._default(z.array(z.object({ id: z.string(), credits: z.int(), label: z.string(), prices: z.object({ INR: z.int() }) })), []),
   recent: z._default(z.array(z.object({ delta: z.int(), reason: z.string(), created_at: z.string() })), []),
+  play: z.optional(z.nullable(z.object({ account_id: z.string(), products: z.array(z.object({ pack_id: z.string(), product_id: z.string() })) }))),
 });
 const UploadSlotWire = z.object({ document_id: z.string(), upload_url: z.string() });
 const CaseWire = z.object({ id: z.string(), title: z.optional(z.string()), concern: z.optional(z.string()) });
@@ -101,6 +102,7 @@ export function createHttpPatientApi(): PatientApi {
         canBuy: w.can_buy,
         packs: w.packs.filter((p) => PACK_COPY[p.id] || /single|family|care/i.test(p.label)).map((p) => ({ id: p.id, credits: p.credits, label: p.label, priceRupees: Math.round(p.prices.INR / 100) })),
         recent: w.recent.map((r) => ({ delta: r.delta, reason: r.reason, createdAt: r.created_at })),
+        play: w.play ? { accountId: w.play.account_id, products: w.play.products.map((x) => ({ packId: x.pack_id, productId: x.product_id })) } : null,
       };
     },
 

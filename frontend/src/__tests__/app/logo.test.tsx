@@ -34,8 +34,8 @@ describe("Android vector logo", () => {
     }
   });
 
-  it("makes the launcher icon the dark one: the mark on #0A1716, as an adaptive icon", () => {
-    expect(xml("values/ic_launcher_background.xml")).toContain("#0A1716");
+  it("makes the launcher icon the dark one: the mark on #070D0C, as an adaptive icon", () => {
+    expect(xml("values/ic_launcher_background.xml")).toContain("#070D0C");
     for (const f of ["mipmap-anydpi-v26/ic_launcher.xml", "mipmap-anydpi-v26/ic_launcher_round.xml"]) {
       const t = xml(f);
       expect(t).toContain("<adaptive-icon");
@@ -46,12 +46,12 @@ describe("Android vector logo", () => {
     for (const d of ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) expect(existsSync(join(RES, `mipmap-${d}/ic_launcher.png`))).toBe(true);
   });
 
-  it("shows the mark centred on #0B1A19 as the splash screen", () => {
-    expect(xml("values/colors.xml")).toContain('name="splashBackground">#0B1A19');
+  it("shows the mark centred on #070D0C as the splash screen", () => {
+    expect(xml("values/colors.xml")).toContain('name="splashBackground">#070D0C');
     expect(xml("values/styles.xml")).toContain("@drawable/ic_splash_mark");
     expect(xml("drawable/splash.xml")).toContain("@drawable/ic_splash_mark");
     expect(new Set(colors(xml("drawable/ic_splash_mark.xml")))).toEqual(new Set(["#F4F7F6", "#F2B84B"]));
-    expect(readFileSync(join(REPO, "mobile/capacitor.config.ts"), "utf8")).toContain('backgroundColor: "#0B1A19"');
+    expect(readFileSync(join(REPO, "mobile/capacitor.config.ts"), "utf8")).toContain('backgroundColor: "#070D0C"');
   });
 
   it("no longer carries the old logo files", () => {

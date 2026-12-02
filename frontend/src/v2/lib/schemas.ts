@@ -76,6 +76,8 @@ export interface CreditsInfo {
   canBuy: boolean;
   packs: Pack[];
   recent: { delta: number; reason: string; createdAt: string }[];
+  /** Present only when Google Play Billing is switched on for the Android app. */
+  play?: { accountId: string; products: { packId: string; productId: string }[] } | null;
 }
 
 export const ReportStatusSchema = z.enum(["processing", "ready", "partial", "failed"]);
