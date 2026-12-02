@@ -1,10 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { AlertTriangle, ArrowRight, Check, CloudOff, Home, RotateCw, ShieldCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isNoCredits, patientApi, PatientApiError } from "../lib/api";
+import { invalidate, key, pageVisible, useSwr } from "../lib/swr";
 import { ANALYSIS_FAILED_FALLBACK, STAGE_CODES, STAGE_COPY } from "../lib/constants";
 import { highestStageIndex, percentFromFeed, secondsSinceLastEvent, SLOW_AFTER_SECONDS, viewOf } from "../lib/progress";
 import { caseHref } from "../lib/routes";
@@ -14,8 +15,19 @@ import { Btn, Header, Mark, useToast } from "../ui/kit";
 import { DemoBanner } from "../ui/notices";
 
 const POLL_MS = 1500;
+const POLL_MAX_MS = 6000;
+/** Polls at 1.5 s while the feed is moving; when nothing new has arrived for a few polls it eases off (x1.35 each time) to at most 6 s. */
+export function nextPollDelay(quietPolls: number, failures: number): number {
+  if (failures > 0) return failures <= 3 ? POLL_MS : Math.min(POLL_MAX_MS, POLL_MS * 2 ** (failures - 3));
+  return Math.min(POLL_MAX_MS, Math.round(POLL_MS * 1.35 ** Math.max(0, quietPolls - 3)));
+}
+const fingerprint = (f: ProgressFeed): string => `${f.state}|${f.notice}|${f.percent}|${f.events.length}`;
 
-/** Polls the progress feed for one case of the ACTIVE profile. The feed is the only source of truth, so a reload resumes exactly. */
+/**
+ * Polls the progress feed for one case of the ACTIVE profile. The feed is the only source of truth, so a reload resumes exactly.
+ * It does not poll in a background tab (it checks straight away when the tab is shown again, or the phone is back online),
+ * eases off while nothing changes, and cancels its request when the screen is left or the profile changes.
+ */
 export function useProgressFeed(profileId: string, caseId: string) {
   const [feed, setFeed] = useState<ProgressFeed | null>(null);
   const [failures, setFailures] = useState(0);
@@ -27,25 +39,49 @@ export function useProgressFeed(profileId: string, caseId: string) {
   useEffect(() => {
     if (!caseId || finished) return;
     let live = true;
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let ctl: AbortController | null = null;
+    let quiet = 0;
+    let fails = 0;
+    let last = "";
     const tick = async () => {
+      clearTimeout(timer);
+      if (!live || ctl) return;
+      if (!pageVisible()) return; // resumed by the visibilitychange handler below
       const wasManual = manual.current;
       manual.current = false;
+      const mine = (ctl = new AbortController());
       try {
-        const f = await patientApi.getProgress(profileId, caseId, wasManual ? { manual: true } : undefined);
+        const f = await patientApi.getProgress(profileId, caseId, wasManual ? { manual: true, signal: mine.signal } : { signal: mine.signal });
         if (!live) return;
+        ctl = null;
         setFeed(f);
         setFailures(0);
+        fails = 0;
         if (f.state !== "running") return;
+        const fp = fingerprint(f);
+        quiet = fp === last ? quiet + 1 : 0;
+        last = fp;
       } catch (e) {
         if (!live) return;
+        ctl = null;
         if (e instanceof PatientApiError && (e.status === 404 || e.status === 403 || e.code === "NOT_FOUND" || e.code === "FORBIDDEN" || e.code === "PROFILE_NOT_ALLOWED")) { setMissing(true); return; }
         setFailures((n) => n + 1);
+        fails++;
       }
-      timer = setTimeout(tick, POLL_MS);
+      timer = setTimeout(tick, nextPollDelay(quiet, fails));
     };
+    const resume = () => { if (pageVisible() && live) void tick(); };
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", resume);
     void tick();
-    return () => { live = false; clearTimeout(timer); };
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      ctl?.abort();
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
+    };
   }, [profileId, caseId, finished, nonce]);
 
   const reconnect = useCallback(() => { manual.current = true; setFailures(0); setNonce((n) => n + 1); }, []);
@@ -60,17 +96,23 @@ export function Analysis() {
   const router = useRouter();
   const toast = useToast();
   const { feed, failures, missing, reconnect, restart } = useProgressFeed(profile.id, id);
-  const [info, setInfo] = useState<ReportListItem | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [retrying, setRetrying] = useState(false);
   const [retryErr, setRetryErr] = useState("");
 
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  // The clock only matters while the report is being prepared (it drives the "taking longer than usual" note), and not in a background tab.
+  const running = !feed || feed.state === "running";
   useEffect(() => {
-    let live = true;
-    patientApi.listReports(profile.id).then((r) => live && setInfo(r.find((x) => x.caseId === id) ?? null), () => {});
-    return () => { live = false; };
-  }, [profile.id, id, feed?.state]);
+    if (!running) return;
+    const t = setInterval(() => { if (pageVisible()) setNow(Date.now()); }, 1000);
+    return () => clearInterval(t);
+  }, [running]);
+  // The title comes from the report list (cached; asked again when the analysis finishes, so a new title or status shows).
+  const listKey = key(profile.id, "reports");
+  const finishedState = feed && feed.state !== "running" ? feed.state : null;
+  useEffect(() => { if (finishedState) invalidate(listKey); }, [finishedState, listKey]);
+  const { data: list } = useSwr<ReportListItem[]>(listKey, (signal) => patientApi.listReports(profile.id, { signal }), { refetchOn: finishedState });
+  const info = list?.find((x) => x.caseId === id) ?? null;
   useEffect(() => { if (feed && feed.state !== "running") void reloadCredits(); }, [feed?.state, reloadCredits]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (missing || !id) {

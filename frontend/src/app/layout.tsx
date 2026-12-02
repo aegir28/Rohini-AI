@@ -8,12 +8,13 @@ import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
 import "./globals.css";
 
 // Royal clinical: Newsreader for headings, Instrument Sans for body text, Noto Sans Devanagari for Hindi.
-const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 // The brand wordmark only ("Rohini AI"), as in the design.
-const baloo = Baloo_2({ variable: "--font-baloo", subsets: ["latin"], weight: ["600", "700", "800"], display: "swap" });
-const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], weight: ["400", "500"] });
+// Only the public pages' logo uses it, at weight 700 only; not preloaded, so patient screens never pay for it.
+const baloo = Baloo_2({ variable: "--font-baloo", subsets: ["latin"], weight: ["700"], display: "swap", preload: false });
+const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 // Self-hosted (OFL): Turbopack cannot resolve a multi-subset next/font/google family, and this also works offline in the phone app.
-const devanagari = localFont({ src: "./fonts/NotoSansDevanagari-var.woff2", variable: "--font-devanagari", weight: "400 500", display: "swap" });
+const devanagari = localFont({ src: "./fonts/NotoSansDevanagari-var.woff2", variable: "--font-devanagari", weight: "400 500", display: "swap", preload: false }); // 120 KB: fetched only when a Hindi glyph is on screen, never preloaded
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name}: prepare for your next doctor conversation`, template: `%s · ${BRAND.name}` },

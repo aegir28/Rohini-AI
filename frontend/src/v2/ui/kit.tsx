@@ -1,10 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowLeft, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { Profile } from "../lib/schemas";
+
+/** For the few elements that use the `layout` prop: wrap them in <LazyMotion features={loadMotionMax}>. Loaded on demand. */
+export const loadMotionMax = () => import("./motion-features-max").then((r) => r.default);
 
 /** Rohini's constellation "R", in the royal palette (teal lines, gold stars). */
 export function Mark({ size = 36 }: { size?: number }) {

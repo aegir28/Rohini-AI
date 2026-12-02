@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, m as motion } from "framer-motion";
 import { AlertTriangle, ArrowUp, CirclePlus, Link2, ShieldAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -9,7 +9,7 @@ import { QUESTION_LIMIT, SUGGESTED_QUESTIONS } from "../lib/constants";
 import { caseHref } from "../lib/routes";
 import type { FollowUpMessage } from "../lib/schemas";
 import { useAccount } from "../state/account";
-import { Btn, Header } from "../ui/kit";
+import { Btn, Header, loadMotionMax } from "../ui/kit";
 import { DemoBanner, SyntheticNote } from "../ui/notices";
 import { isUrgent } from "../lib/urgent";
 
@@ -77,6 +77,7 @@ export function AskRohini() {
           <div className="card flat col" style={{ gap: 8 }}><h2 className="h2">You have {limit} questions for this report</h2><p className="muted sm">Ask about any value, document or finding. Rohini remembers what you asked earlier, so “explain that more simply” works. Questions don&apos;t use another report credit. A new analysis gets its own {limit}.</p></div>
         )}
         <div className="msgs">
+          <LazyMotion features={loadMotionMax}>
           <AnimatePresence initial={false}>
             {msgs.map((m) => (
               <motion.div key={m.id} layout initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className={`bubble ${m.role === "user" ? "user" : "rohini"} ${m.urgent ? "urgent" : ""}`}>
@@ -87,6 +88,7 @@ export function AskRohini() {
             ))}
             {busy && <motion.div key="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="bubble rohini" aria-label="Rohini is typing"><span className="typing"><i /><i /><i /></span></motion.div>}
           </AnimatePresence>
+          </LazyMotion>
           <div ref={end} />
         </div>
         {err && <div className="callout danger sm" role="alert">{err}</div>}

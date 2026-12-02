@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import { PatientApiError, type NewProfileInput, type PatientApi, type PickedFile } from "./api";
 import { PACK_COPY } from "./constants";
 import { call } from "./http";
@@ -18,20 +18,20 @@ const enc = encodeURIComponent;
 const FAMILY_CONSENT_VERSION = "family-v1";
 const DRAFT_CONCERN = "Records shared by the patient";
 
-const PersonWire = z.object({ id: z.string(), display_name: z.string(), is_self: z.boolean(), sex: z.enum(["F", "M", "X"]).optional(), age_years: z.number().int().optional() });
+const PersonWire = z.object({ id: z.string(), display_name: z.string(), is_self: z.boolean(), sex: z.optional(z.enum(["F", "M", "X"])), age_years: z.optional(z.int()) });
 const toProfile = (w: unknown): Profile => {
   const p = PersonWire.parse(w);
   return { id: p.id, name: p.display_name, age: p.age_years ?? null, sex: SEX_FROM_WIRE[p.sex ?? "X"], owner: p.is_self, hue: hueFor(p.id) };
 };
 
 const CreditsWire = z.object({
-  balance: z.number().int(),
+  balance: z.int(),
   can_buy: z.boolean(),
-  packs: z.array(z.object({ id: z.string(), credits: z.number().int(), label: z.string(), prices: z.object({ INR: z.number().int() }) })).default([]),
-  recent: z.array(z.object({ delta: z.number().int(), reason: z.string(), created_at: z.string() })).default([]),
+  packs: z._default(z.array(z.object({ id: z.string(), credits: z.int(), label: z.string(), prices: z.object({ INR: z.int() }) })), []),
+  recent: z._default(z.array(z.object({ delta: z.int(), reason: z.string(), created_at: z.string() })), []),
 });
 const UploadSlotWire = z.object({ document_id: z.string(), upload_url: z.string() });
-const CaseWire = z.object({ id: z.string(), title: z.string().optional(), concern: z.string().optional() });
+const CaseWire = z.object({ id: z.string(), title: z.optional(z.string()), concern: z.optional(z.string()) });
 
 /**
  * Files are attached before Send, so they need somewhere to live: a draft case for the active profile, made on the first
@@ -161,18 +161,18 @@ export function createHttpPatientApi(): PatientApi {
       await startAnalysis(profileId, caseId, `retry-${caseId}-${Date.now()}`);
     },
 
-    async listReports(profileId) {
-      return decodeCaseList(await call("GET", "/cases", { profileId, query: { person_id: profileId } }), profileId);
+    async listReports(profileId, opts) {
+      return decodeCaseList(await call("GET", "/cases", { profileId, query: { person_id: profileId }, signal: opts?.signal }), profileId);
     },
-    async getProgress(profileId, caseId) {
-      return decodeProgress(await call("GET", `/cases/${enc(caseId)}/progress`, { profileId }), caseId);
+    async getProgress(profileId, caseId, opts) {
+      return decodeProgress(await call("GET", `/cases/${enc(caseId)}/progress`, { profileId, signal: opts?.signal }), caseId);
     },
-    async getReport(profileId, caseId) {
+    async getReport(profileId, caseId, opts) {
       try {
         const [report, summary, chat] = await Promise.all([
-          call("GET", `/cases/${enc(caseId)}/report`, { profileId }),
-          call("GET", `/cases/${enc(caseId)}`, { profileId }),
-          call("GET", `/cases/${enc(caseId)}/chat`, { profileId }),
+          call("GET", `/cases/${enc(caseId)}/report`, { profileId, signal: opts?.signal }),
+          call("GET", `/cases/${enc(caseId)}`, { profileId, signal: opts?.signal }),
+          call("GET", `/cases/${enc(caseId)}/chat`, { profileId, signal: opts?.signal }),
         ]);
         const c = CaseWire.parse(summary);
         const f = decodeFollowUp(chat);
@@ -192,7 +192,7 @@ export function createHttpPatientApi(): PatientApi {
 
     async exportMyData() {
       const raw = await call("GET", "/me/data-export");
-      const w = z.object({ profiles: z.number().int().default(0), reports: z.number().int().default(0), generated_at: z.string().default(new Date().toISOString()) }).parse(raw);
+      const w = z.object({ profiles: z._default(z.int(), 0), reports: z._default(z.int(), 0), generated_at: z._default(z.string(), new Date().toISOString()) }).parse(raw);
       return { profiles: w.profiles, reports: w.reports, generatedAt: w.generated_at, data: raw };
     },
     async deleteMyAccount() {

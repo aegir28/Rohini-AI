@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../auth/auth";
 import { patientApi } from "../lib/api";
+import { clearCache } from "../lib/swr";
 import { nextGate, type GateResult } from "../lib/gates";
 import { KEYS, local, session } from "../lib/storage";
 import type { ConsentStatus, CreditsInfo, Profile } from "../lib/schemas";
@@ -46,6 +47,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
   // (Re)load the account whenever the person signs in; forget everything when they sign out.
   useEffect(() => {
     if (status !== "authed") {
+      clearCache(); // a signed-out (or expired) session must not leave one person's reports in memory for the next
       setConsent(null);
       setTutorialDone(null);
       setProfiles([]);
