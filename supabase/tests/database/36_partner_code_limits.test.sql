@@ -1,5 +1,8 @@
--- Run against a LOCAL/scratch database with migrations applied (never the live one); ends in a deliberate
--- exception so nothing is kept. Synthetic accounts only. Not run in the session that wrote it (no database there).
+-- Run against a LOCAL/scratch database with migrations applied (never the live one); runs in one transaction that is rolled back,
+-- so nothing is kept. Synthetic accounts only. Not run in the session that wrote it (no database there).
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(1);
 do $$
 declare
   a uuid; b uuid; c uuid; adm uuid; pid uuid; r record; n integer;
@@ -34,5 +37,8 @@ begin
   perform public.partner_redeem(a, 'LIMIT1');
 
   assert not public.admin_partner_set_limits(gen_random_uuid(), 1, null), 'unknown partner is false';
-  raise exception 'rolled back on purpose: all assertions passed';
 end $$;
+
+select pass('all assertions in this file passed');
+select * from finish();
+rollback;

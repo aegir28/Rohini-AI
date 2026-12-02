@@ -69,9 +69,9 @@ reset role; -- case_share_resolve is granted to app_system only; the test exerci
             -- the way the backend's OWN system-role connection would (never a real 'authenticated' session, already
             -- disproved above: "but never resolve a token themselves")
 select owner_user_id, case_id, run_id, case_report from public.case_share_resolve(:'share_token') \gset resolved_
-select is(:'resolved_owner_user_id', 'aaaaaaaa-2222-4000-8000-000000000001', 'resolve returns the right owner');
-select is(:'resolved_case_id', 'bbbbbbbb-2222-4000-8000-000000000001', 'and the right case');
-select is(:'resolved_case_report', '{}', 'and the frozen case report payload (even though app_system cannot read it off analysis_artifacts directly for a finished run)');
+select is(:'resolved_owner_user_id'::text, 'aaaaaaaa-2222-4000-8000-000000000001'::text, 'resolve returns the right owner');
+select is(:'resolved_case_id'::text, 'bbbbbbbb-2222-4000-8000-000000000001'::text, 'and the right case');
+select is(:'resolved_case_report'::text, '{}'::text, 'and the frozen case report payload (even though app_system cannot read it off analysis_artifacts directly for a finished run)');
 select is((select count(*)::int from public.case_share_resolve('not-a-real-token-at-all')), 0, 'a wrong token resolves to nothing');
 select set_config('role', 'authenticated', true);
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-2222-4000-8000-000000000001', true);
@@ -80,9 +80,9 @@ select is((select view_count from public.case_share_list() where id = :'share_id
 -- feedback: written through the system path, read by the owner, never writable by the owner directly
 reset role; -- feedback_submit is granted to app_system only; same reasoning as resolve, above
 select public.case_share_feedback_submit(:'share_token', 'accurate', 'Matches what I would have said') as ok \gset fb_
-select is(:'fb_ok', 't', 'feedback is recorded for a still-valid token');
+select is(:'fb_ok'::text, 't'::text, 'feedback is recorded for a still-valid token');
 select public.case_share_feedback_submit(:'share_token', 'needs_correction', null) as ok \gset fb2_
-select is(:'fb2_ok', 't', 'a second rating replaces the first');
+select is(:'fb2_ok'::text, 't'::text, 'a second rating replaces the first');
 select throws_ok(
   $$select public.case_share_feedback_submit('not-a-real-token-at-all', 'not_a_real_rating', null)$$,
   'CS002', null, 'an unrecognised rating is refused'

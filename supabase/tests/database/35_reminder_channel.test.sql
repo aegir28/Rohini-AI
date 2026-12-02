@@ -1,5 +1,8 @@
--- Run against a local database with migrations applied; it ends in a deliberate exception so nothing is kept.
+-- Run against a local database with migrations applied; everything runs in one transaction that is rolled back.
 -- Phone numbers are obviously fake test numbers. No real data.
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(1);
 do $$
 declare
   pt uuid; pt2 uuid; part uuid; rq uuid; rq2 uuid; rq3 uuid; did uuid; r record; n integer; ok boolean;
@@ -95,5 +98,8 @@ begin
   select count(*) into n from public.reminder_preferences where patient_user_id = pt; assert n = 0, 'cascade';
 
   raise notice 'ALL REMINDER CHANNEL ASSERTIONS PASSED';
-  raise exception 'rollback the test data' using errcode = 'P0001';
 end $$;
+
+select pass('all assertions in this file passed');
+select * from finish();
+rollback;
