@@ -6,14 +6,7 @@ name: regressions
 # blocks the merge.
 
 on:
-  pull_request:
-    paths:
-      - "backend/**"
-      - "evals/**"
-      - "registry/**"
-      - "evidence/**"
-      - "workflows/**"
-      - ".github/workflows/regressions.yml"
+  pull_request:  # no paths filter: this is a REQUIRED check on develop, so it must report on every pull request
   push:
     branches: [develop]
     paths:
