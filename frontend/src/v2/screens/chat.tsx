@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- previews of files the person just picked are local blob URLs, not optimisable images */
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, m as motion } from "framer-motion";
 import { AlertCircle, ArrowUp, Camera, File as FileIcon, FileText, FolderOpen, FlaskConical, Image as Img, Paperclip, RotateCw, Wallet, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,7 +12,7 @@ import { caseHref } from "../lib/routes";
 import { KEYS, local } from "../lib/storage";
 import { screenUrgent, urgentReply } from "../lib/urgent";
 import { useAccount } from "../state/account";
-import { Btn, Sheet, firstName, useToast } from "../ui/kit";
+import { Btn, Sheet, firstName, loadMotionMax, useToast } from "../ui/kit";
 import { DemoBanner, SyntheticNote, UrgentCard } from "../ui/notices";
 
 export interface Att {
@@ -197,6 +197,7 @@ export function NewCaseChat() {
       </div>
 
       <div className="composer">
+        <LazyMotion features={loadMotionMax}>
         <AnimatePresence initial={false}>
           {att.items.length > 0 && (
             <motion.ul className="att" style={{ listStyle: "none", margin: "0 auto" }} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} aria-label="Attached files">
@@ -215,6 +216,7 @@ export function NewCaseChat() {
             </motion.ul>
           )}
         </AnimatePresence>
+        </LazyMotion>
         {urgent && <UrgentCard text={urgent.text} selfHarm={urgent.selfHarm} onClose={() => setUrgent(null)} onContinue={urgent.firm ? undefined : () => { acked.current = text.trim(); setUrgent(null); void send(); }} />}
         {err && <div className="callout danger sm" role="alert" style={{ maxWidth: 760, margin: "0 auto 8px" }}><AlertCircle size={16} style={{ flex: "none" }} />{err}</div>}
         <div className="composer-in">

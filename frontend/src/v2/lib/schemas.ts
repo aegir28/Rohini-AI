@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini"; // the mini build: the full one is ~90 KB gzipped, this is a few KB
 import { PARTIAL_BANNER, STAGE_CODES } from "./constants";
 
 
@@ -24,14 +24,14 @@ export interface Profile {
 export { hueFor } from "./hue";
 
 const ConsentWire = z.object({
-  scope: z.string().optional(),
-  current_version: z.string().min(1),
-  current_policy_version: z.string().min(1),
-  accepted: z.boolean().optional(),
-  accepted_version: z.string().optional(),
-  accepted_policy_version: z.string().optional(),
-  accepted_at: z.string().optional(),
-  requires_consent: z.boolean().optional(),
+  scope: z.optional(z.string()),
+  current_version: z.string().check(z.minLength(1)),
+  current_policy_version: z.string().check(z.minLength(1)),
+  accepted: z.optional(z.boolean()),
+  accepted_version: z.optional(z.string()),
+  accepted_policy_version: z.optional(z.string()),
+  accepted_at: z.optional(z.string()),
+  requires_consent: z.optional(z.boolean()),
 });
 export interface ConsentStatus {
   current: { version: string; policyVersion: string };
@@ -60,7 +60,7 @@ export interface Onboarding {
 }
 /** GET /onboarding/tutorial: `{ completed, completed_at? }`. */
 export const decodeOnboarding = (w: unknown): Onboarding => {
-  const p = z.object({ completed: z.boolean(), completed_at: z.string().optional() }).parse(w);
+  const p = z.object({ completed: z.boolean(), completed_at: z.optional(z.string()) }).parse(w);
   return { tutorialCompletedAt: p.completed ? (p.completed_at ?? "completed") : null };
 };
 
@@ -91,12 +91,12 @@ export interface ReportListItem {
 }
 const CaseSummaryWire = z.object({
   id: z.string(),
-  title: z.string().optional(),
-  concern: z.string().optional(),
+  title: z.optional(z.string()),
+  concern: z.optional(z.string()),
   status: z.enum(["draft", "awaiting_upload", "processing", "complete", "partial", "failed"]),
-  document_count: z.number().int().default(0),
+  document_count: z._default(z.int(), 0),
   updated_at: z.string(),
-  person_id: z.string().optional(),
+  person_id: z.optional(z.string()),
 });
 const CASE_STATUS: Record<string, ReportStatus | null> = { complete: "ready", partial: "partial", processing: "processing", failed: "failed", draft: null, awaiting_upload: null };
 /** GET /cases?person_id=: a case that has not been sent yet (a draft with staged files) is not a report, so it is left out. */
@@ -129,13 +129,13 @@ export interface ProgressFeed {
 }
 const ProgressWire = z.object({
   state: z.enum(["not_started", "in_progress", "ready", "failed"]),
-  stage_code: z.string().optional(),
-  step: z.number().int().optional(),
-  total_steps: z.number().int().optional(),
-  percent_from_events: z.number().min(0).max(100).nullable().optional(),
-  events: z.array(z.object({ seq: z.number().int(), stage_code: z.string(), at: z.string() })).default([]),
-  notice: z.enum(["partial"]).nullable().optional(),
-  failure_message: z.string().max(400).nullable().optional(),
+  stage_code: z.optional(z.string()),
+  step: z.optional(z.int()),
+  total_steps: z.optional(z.int()),
+  percent_from_events: z.optional(z.nullable(z.number().check(z.gte(0), z.lte(100)))),
+  events: z._default(z.array(z.object({ seq: z.int(), stage_code: z.string(), at: z.string() })), []),
+  notice: z.optional(z.nullable(z.enum(["partial"]))),
+  failure_message: z.optional(z.nullable(z.string().check(z.maxLength(400)))),
 });
 /** GET /cases/{id}/progress (contract section 5). `failed` is a state, not a stage, so it never counts as progress. */
 export const decodeProgress = (w: unknown, caseId: string): ProgressFeed => {
@@ -177,14 +177,14 @@ export interface PatientReport {
   questionsLeft: number;
   questionLimit: number;
 }
-const Line = z.object({ id: z.string().optional(), text: z.string().min(1), flag: z.string().optional(), source: z.string().optional() });
+const Line = z.object({ id: z.optional(z.string()), text: z.string().check(z.minLength(1)), flag: z.optional(z.string()), source: z.optional(z.string()) });
 const ReportWire = z.object({
   case_id: z.string(),
   generated_at: z.string(),
   summary: z.array(Line),
   questions_current_doctor: z.array(Line),
   questions_second_opinion: z.array(Line),
-  partial: z.boolean().optional(),
+  partial: z.optional(z.boolean()),
 });
 /**
  * GET /cases/{id}/report (contract section 6) holds only the summary and the two question lists. The title comes from
@@ -225,12 +225,12 @@ const MsgWire = z.object({
   id: z.string(),
   role: z.enum(["user", "assistant"]),
   text: z.string(),
-  kind: z.string().optional(),
-  urgent: z.boolean().optional(),
+  kind: z.optional(z.string()),
+  urgent: z.optional(z.boolean()),
   created_at: z.string(),
-  ref: z.string().nullable().optional(),
+  ref: z.optional(z.nullable(z.string())),
 });
-const FollowWire = z.object({ messages: z.array(MsgWire).default([]), remaining: z.number().int().min(0), limit: z.number().int().min(1) });
+const FollowWire = z.object({ messages: z._default(z.array(MsgWire), []), remaining: z.int().check(z.gte(0)), limit: z.int().check(z.gte(1)) });
 export const decodeFollowUp = (w: unknown): FollowUp => {
   const p = FollowWire.parse(w);
   return {

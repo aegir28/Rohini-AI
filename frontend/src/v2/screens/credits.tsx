@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, History, Info } from "lucide-react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PACK_COPY, QUESTION_LIMIT } from "../lib/constants";

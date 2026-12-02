@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { createMockPatientApi, resetMockPatientData } from "@/v2/lib/api-mock";
+import { clearCache } from "@/v2/lib/swr";
 import { setPatientApiForTests, type PatientApi } from "@/v2/lib/api";
 import { useAccount } from "@/v2/state/account";
 import { Providers } from "@/v2/ui/providers";
@@ -13,6 +14,7 @@ import { nav } from "./nav-state";
 export async function setup(opts: { path?: string; search?: string; api?: PatientApi; profileId?: string } = {}): Promise<PatientApi> {
   localStorage.clear();
   sessionStorage.clear();
+  clearCache();
   resetMockPatientData();
   nav.push.mockClear();
   nav.replace.mockClear();

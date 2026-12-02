@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { startAppGoogleSignIn, startGoogleSignIn, finishAppGoogleSignIn } from "@/features/auth/google-auth";
-import { AUTH_MODE, supabase, type AuthMode } from "@/features/auth/supabase";
+import type { AuthMode } from "@/features/auth/supabase";
+import { effectiveAuthMode } from "@/lib/environment";
 import { clearHealthDataOnDevice } from "@/lib/app/clear-local-data";
 import { IS_APP } from "@/lib/case-paths";
 import { setTokenGetter } from "../lib/http";
@@ -31,6 +32,13 @@ interface AuthValue {
 }
 
 const Ctx = createContext<AuthValue | null>(null);
+
+const AUTH_MODE: AuthMode = effectiveAuthMode();
+/**
+ * The Supabase client (about 50 KB gzipped) is only needed when real sign-in is on, so it is loaded on demand: the default
+ * (mock) build never downloads it, and a real build fetches it in parallel with the page instead of inside the first bundle.
+ */
+const loadSupabase = () => import("@/features/auth/supabase").then((m) => m.supabase());
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   return AUTH_MODE === "supabase" ? <SupabaseAuth>{children}</SupabaseAuth> : <MockAuth>{children}</MockAuth>;
@@ -71,8 +79,8 @@ function SupabaseAuth({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
 
   useEffect(() => {
-    const sb = supabase();
-    setTokenGetter(async () => (await sb.auth.getSession()).data.session?.access_token ?? null);
+    let off = false;
+    let unsubscribe: (() => void) | undefined;
     const apply = (session: { user: { email?: string; user_metadata?: Record<string, unknown> } } | null) => {
       if (!session) {
         setUser(null);
@@ -84,14 +92,22 @@ function SupabaseAuth({ children }: { children: React.ReactNode }) {
       setUser({ email: session.user.email ?? "", name });
       setStatus("authed");
     };
-    void sb.auth.getSession().then(({ data }) => apply(data.session));
-    const { data } = sb.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") clearHealthDataOnDevice();
-      // Never call Supabase from inside this callback (it can deadlock); defer.
-      setTimeout(() => apply(session), 0);
+    void loadSupabase().then((sb) => {
+      if (off) return;
+      setTokenGetter(async () => (await sb.auth.getSession()).data.session?.access_token ?? null);
+      void sb.auth.getSession().then(({ data }) => apply(data.session));
+      const { data } = sb.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") clearHealthDataOnDevice();
+        // Never call Supabase from inside this callback (it can deadlock); defer.
+        setTimeout(() => apply(session), 0);
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    }, () => {
+      if (!off) apply(null); // misconfigured build: show the signed-out screen rather than an endless spinner
     });
     return () => {
-      data.subscription.unsubscribe();
+      off = true;
+      unsubscribe?.();
       setTokenGetter(undefined);
     };
   }, []);
@@ -104,7 +120,7 @@ function SupabaseAuth({ children }: { children: React.ReactNode }) {
       const returned = w.__rohiniAuthUrl;
       if (!returned) return;
       w.__rohiniAuthUrl = undefined;
-      void finishAppGoogleSignIn(supabase(), returned);
+      void loadSupabase().then((sb) => finishAppGoogleSignIn(sb, returned));
     };
     finish();
     window.addEventListener("rohini-auth", finish);
@@ -113,14 +129,14 @@ function SupabaseAuth({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     if (IS_APP) {
-      const url = await startAppGoogleSignIn(supabase());
+      const url = await startAppGoogleSignIn(await loadSupabase());
       if (url) window.location.assign(url);
       return;
     }
-    await startGoogleSignIn(supabase(), window.location.origin);
+    await startGoogleSignIn(await loadSupabase(), window.location.origin);
   }, []);
   const signOut = useCallback(() => {
-    void supabase().auth.signOut();
+    void loadSupabase().then((sb) => sb.auth.signOut());
     clearHealthDataOnDevice();
     setUser(null);
     setStatus("anon");

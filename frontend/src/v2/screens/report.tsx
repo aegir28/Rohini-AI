@@ -2,9 +2,10 @@
 
 import { ArrowRight, FolderOpen, Loader2, AlertTriangle, ChevronRight, FileText, Paperclip, Phone, ShieldAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { memo } from "react";
 import { DISCLAIMER, PARTIAL_BANNER, QUESTION_LIMIT } from "../lib/constants";
 import { patientApi, PatientApiError } from "../lib/api";
+import { key, useSwr } from "../lib/swr";
 import { caseHref, reportHref } from "../lib/routes";
 import type { PatientReport, ReportListItem, SummarySource } from "../lib/schemas";
 import { useAccount } from "../state/account";
@@ -51,17 +52,10 @@ export function ReportScreen() {
   const id = useSearchParams().get("id") ?? "";
   const { active } = useAccount();
   const router = useRouter();
-  const [r, setR] = useState<PatientReport | null>(null);
-  const [state, setState] = useState<"loading" | "missing" | "notready" | "error">("loading");
-  useEffect(() => {
-    let live = true;
-    setR(null); setState("loading");
-    patientApi.getReport(active!.id, id).then((x) => live && setR(x), (e) => {
-      if (!live) return;
-      setState(e instanceof PatientApiError && e.code === "NOT_READY" ? "notready" : e instanceof PatientApiError && (e.status === 404 || e.status === 403) ? "missing" : "error");
-    });
-    return () => { live = false; };
-  }, [active, id]);
+  const profileId = active!.id;
+  // A finished report never changes, so a copy younger than five minutes is shown without asking again (the profile id is part of the key).
+  const { data: r, error } = useSwr<PatientReport>(key(profileId, "report", id), (signal) => patientApi.getReport(profileId, id, { signal }), { freshMs: 300_000 });
+  const state: "loading" | "missing" | "notready" | "error" = !error ? "loading" : error instanceof PatientApiError && error.code === "NOT_READY" ? "notready" : error instanceof PatientApiError && (error.status === 404 || error.status === 403) ? "missing" : "error";
 
   if (!r) {
     return (
@@ -99,7 +93,7 @@ export function ReportScreen() {
   );
 }
 
-export function ReportRow({ c }: { c: ReportListItem }) {
+export const ReportRow = memo(function ReportRow({ c }: { c: ReportListItem }) {
   const router = useRouter();
   return (
     <button type="button" className="card click flat row" onClick={() => router.push(reportHref(c.caseId, c.status))}>
@@ -117,23 +111,18 @@ export function ReportRow({ c }: { c: ReportListItem }) {
       <ChevronRight className="faint" size={18} />
     </button>
   );
-}
+});
 
 /** Past reports for the active profile only. */
 export function ReportsList() {
   const { active } = useAccount();
   const router = useRouter();
-  const [items, setItems] = useState<ReportListItem[] | null>(null);
-  const [err, setErr] = useState(false);
-  useEffect(() => {
-    let live = true;
-    setItems(null); setErr(false);
-    const load = () => patientApi.listReports(active!.id).then((r) => live && setItems(r), () => live && setErr(true));
-    void load();
-    // keep an in-progress report's row fresh
-    const t = setInterval(load, 4000);
-    return () => { live = false; clearInterval(t); };
-  }, [active]);
+  const profileId = active!.id;
+  // Shown from the cache at once when there is one, then refreshed. Polls only while a report is still being prepared, and not in a background tab.
+  const { data: items, error } = useSwr<ReportListItem[]>(key(profileId, "reports"), (signal) => patientApi.listReports(profileId, { signal }), {
+    pollMs: (d) => (d && d.some((c) => c.status === "processing") ? 4000 : null),
+  });
+  const err = !!error;
   return (
     <div className="scroll"><div className="page col">
       <p className="muted sm">Reports for <b>{active?.name}</b></p>

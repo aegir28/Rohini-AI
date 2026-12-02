@@ -102,7 +102,7 @@ describe("the analysis screen", () => {
     await screen.findByText(/Connection lost/);
     fireEvent.click(reconnect);
     await screen.findByRole("heading", { name: "Connecting the important findings" }, { timeout: 4000 });
-    expect(getProgress).toHaveBeenCalledWith(expect.any(String), "c1", { manual: true });
+    expect(getProgress).toHaveBeenCalledWith(expect.any(String), "c1", expect.objectContaining({ manual: true }));
   }, 15000);
 
   it("shows failure, that the credit came back, and retries", async () => {

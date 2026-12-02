@@ -2,8 +2,9 @@
 
 import { Check, ChevronDown, CirclePlus, FileText, Menu, Plus, Settings, Users, Wallet } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { patientApi } from "../lib/api";
+import { key, useSwr } from "../lib/swr";
 import { MAX_PROFILES } from "../lib/constants";
 import type { ReportListItem } from "../lib/schemas";
 import { useAccount } from "../state/account";
@@ -78,18 +79,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const [menu, setMenu] = useState(false);
-  const [recent, setRecent] = useState<ReportListItem[] | null>(null);
   const detail = isDetail(pathname);
   const title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? "";
   const go = (to: string) => { setMenu(false); router.push(to); };
 
-  useEffect(() => {
-    if (!menu || !active) return;
-    let live = true;
-    setRecent(null);
-    patientApi.listReports(active.id).then((r) => live && setRecent(r), () => live && setRecent([]));
-    return () => { live = false; };
-  }, [menu, active]);
+  // The menu's recent reports come from the same cache as the Past reports page, so opening it is instant after the first visit.
+  const profileId = active?.id;
+  const { data: loaded, error: recentErr } = useSwr<ReportListItem[]>(menu && profileId ? key(profileId, "reports") : null, (signal) => patientApi.listReports(profileId!, { signal }));
+  const recent = loaded ?? (recentErr ? [] : null);
 
   return (
     <div className="shell">
