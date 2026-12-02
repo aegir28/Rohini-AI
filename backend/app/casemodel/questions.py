@@ -629,12 +629,12 @@ def _treatment_response(case: CaseModel, adv: Advice) -> list[_Cand]:
             ev = [*med_ids[:2], sym.id]
             out.append(
                 _Cand(
-                    f"I took {taken}, but my {name} has lasted {days} days. Why is it not improving?",
+                    f"I took {taken}, but my {name} has lasted {days} days. What could explain it?",
                     "medicine",
                     ev,
                     3,
                     3,
-                    key="not_improving",
+                    key="lasting",
                     bonus=4,
                 )
             )
@@ -646,7 +646,7 @@ def _treatment_response(case: CaseModel, adv: Advice) -> list[_Cand]:
                     3,
                     3,
                     audience="second",
-                    key="not_improving:2",
+                    key="lasting:2",
                     bonus=4,
                 )
             )

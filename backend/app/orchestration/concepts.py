@@ -114,12 +114,21 @@ def group_by_meaning[T](items: Sequence[T], label: Callable[[T], str]) -> list[l
 
 KEY_FINDING = re.compile(
     r"\b(fracture|displace|angulat|dislocat|tear|torn|rupture|lesion|mass|nodule|opacity|effusion|stenosis|"
-    r"infarct|haemorrhage|hemorrhage|thrombus|clot|perforation|abscess|tumou?r)",
+    r"infarct|haemorrhage|hemorrhage|thrombus|clot|perforation|abscess|tumou?r|narrowing|osteophyte|occlusion|"
+    r"calcification|degenerat|arthritis|joint space)",
     re.I,
 )
 NOT_A_FINDING = re.compile(
     r"\b(cannot|can not|unable|no definite|no evidence|not seen|not identified|within normal|unremarkable|"
     r"without comparison|comparison with)\b",
+    re.I,
+)
+# "no fracture", "without effusion", "negative for mass": a negative statement is not a finding.
+NOT_A_FINDING = re.compile(
+    NOT_A_FINDING.pattern
+    + r"|^\W*(?:no|nil|not|without|negative for)\b"
+    + r"|\b(?:no|nil|without|absent|ruled out)\s+(?:\w+\s+){0,2}?"
+    + KEY_FINDING.pattern,
     re.I,
 )
 FRACTURE = re.compile(r"\b(fracture|fractured|break|broken|crack|cracked)\b", re.I)

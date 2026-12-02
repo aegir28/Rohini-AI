@@ -23,6 +23,7 @@ from app.casemodel.entities import (
     Symptom,
 )
 from app.casemodel.labs import display_name
+from app.docintel.normalize import own_segment
 
 _SIGNABLE = {"lab", "imaging_report", "prescription", "discharge", "note"}
 _CONF = {"high": 0.9, "moderate": 0.7, "medium": 0.7, "low": 0.4}
@@ -88,6 +89,9 @@ def parse_regimen(text: str) -> Regimen:
         duration=f"{days} days" if days else None,
         days=days,
     )
+
+
+_BROKEN_NAME = re.compile(r"_{2,}|\?{2,}|\.{3,}|\[\s*illegible|\bunreadable\b", re.I)
 
 
 @dataclass
@@ -324,8 +328,12 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
             )
         elif cat == "medication":
             doc_kind = kinds.get(f.doc_id, "other")
-            unreadable = f.label.strip().upper() == UNREADABLE or f.confidence < LOW_CONFIDENCE
-            regimen = parse_regimen(f.quote)
+            unreadable = (
+                f.label.strip().upper() == UNREADABLE
+                or f.confidence < LOW_CONFIDENCE
+                or bool(_BROKEN_NAME.search(f.label))
+            )
+            regimen = parse_regimen(own_segment(f.quote, f.label))
             if not f.start_iso and doc_kind == "prescription":
                 f.start_iso = (
                     metas[f.doc_id].doc_date if f.doc_id in metas else None

@@ -41,6 +41,7 @@ from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import FactIn, build_case
 from app.casemodel.changes import what_changed
 from app.casemodel.crosscheck import reconcile
+from app.casemodel.labparse import missing_lab_rows
 from app.casemodel.ledger import Ledger
 from app.casemodel.lessons import prompt_block
 from app.casemodel.report import build_report as build_case_report
@@ -1298,6 +1299,27 @@ class OrchestrationService:
                 "source": {"doc_id": art.key, "page": f.page, "snippet": f.snippet},
             }
             facts.append(ExtractedFact.model_validate({k: v for k, v in raw.items() if v is not None}))
+        # A result printed on the page that the model did not return (several results on one line, a long
+        # table) is added from the page text; its quote is checked against the page like every other fact.
+        for page, row in missing_lab_rows(
+            [(p.page, p.text) for p in text.pages if p.has_text_layer and p.page >= first_page],
+            [x.text for x in facts if x.category == "lab_result"],
+        ):
+            facts.append(
+                ExtractedFact.model_validate(
+                    {
+                        "id": f"f_{art.key[:8]}_{len(facts) + 1}",
+                        "doc_id": art.key,
+                        "category": "lab_result",
+                        "text": row.label,
+                        "value": row.value,
+                        "unit": row.unit or "",
+                        "entities": [],
+                        "confidence": "moderate",
+                        "source": {"doc_id": art.key, "page": page, "snippet": row.quote},
+                    }
+                )
+            )
         batch = ExtractionBatch(doc_id=art.key, facts=facts)
         # A quote the model joined from lines that are not neighbours is re-quoted from the page by code (an
         # exact, contiguous piece of it); the strict check below still decides, and a fact it rejects is

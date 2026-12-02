@@ -33,9 +33,9 @@ def texts(report: dict, audience: str) -> list[str]:
         ("SEVO-REG-HEART-001", ("Amlodipine", "Aspirin"), "chest discomfort"),
     ],
 )
-def test_a_lasting_symptom_on_named_medicines_asks_why_it_is_not_improving(name, meds, symptom):
+def test_a_lasting_symptom_on_named_medicines_asks_what_could_explain_it(name, meds, symptom):
     report = report_for(name)
-    current = [t for t in texts(report, "current") if "not improving" in t]
+    current = [t for t in texts(report, "current") if "has lasted" in t]
     second = [t for t in texts(report, "second") if "despite" in t]
     assert len(current) == 1 and len(second) == 1
     for med in meds:
@@ -48,9 +48,9 @@ def test_a_lasting_symptom_on_named_medicines_asks_why_it_is_not_improving(name,
 
 def test_the_day_count_is_the_one_the_rest_of_the_report_uses():
     report = report_for("SEVO-REG-FEVER-001")
-    asked = next(t for t in texts(report, "current") if "not improving" in t)
+    asked = next(t for t in texts(report, "current") if "has lasted" in t)
     days = int(re.search(r"lasted (\d+) days", asked).group(1))
-    others = " ".join(t for t in texts(report, "current") if "not improving" not in t)
+    others = " ".join(t for t in texts(report, "current") if "has lasted" not in t)
     assert f"about {days} days" in others or report["day_of_illness"]["day"] == days
 
 
@@ -60,7 +60,7 @@ def test_the_day_count_is_the_one_the_rest_of_the_report_uses():
 def test_no_such_question_when_the_case_does_not_show_a_lasting_symptom_on_medicines(name):
     report = report_for(name)
     for audience in ("current", "second"):
-        assert not [t for t in texts(report, audience) if "not improving" in t or "despite" in t]
+        assert not [t for t in texts(report, audience) if "has lasted" in t or "despite" in t]
 
 
 def test_every_regression_case_keeps_five_questions_each_with_no_repeats():
