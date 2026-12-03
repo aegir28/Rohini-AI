@@ -1,11 +1,10 @@
 # Model registry: which concrete model serves which tier, per provider, and what it costs.
 # Read by backend/app/ai/registry.py. Provider is chosen by ADVISORAI_AI_PROVIDER ("fake" by default).
 #
-# The intended primary model is GPT-6 Luna (`gpt-6-luna`, OpenAI Responses API). It is DISABLED and UNPRICED here:
-# Zero Data Retention approval is pending and no price has been verified from an official page. An openai route
-# whose model is a REPLACE_ME placeholder, or whose model is not `enabled`, is refused with `model_not_configured`:
-# the gateway never guesses a model name and never silently falls back to another provider. To go live later:
-# docs/provider-integration.md ("Enabling GPT-6 Luna").
+# The primary model is GPT-6 Luna (`gpt-6-luna`, OpenAI). Production (real users) uses the `openai` provider below,
+# whose data-handling record was approved by the account owner on 2026-12-03. An openai route whose model is a
+# REPLACE_ME placeholder, or whose model is not `enabled`, is refused with `model_not_configured`: the gateway never
+# guesses a model name and never silently falls back to another provider. See docs/provider-integration.md.
 #
 # Prices are USD per 1,000,000 tokens. `priced: false` means "price not entered yet": usage is still counted,
 # the cost is recorded as unknown (NULL) instead of an invented number.
@@ -43,20 +42,19 @@ providers:
     data_handling: {zero_retention: not_applicable, notes: "Deterministic offline provider; nothing leaves the process."}
   openai:
     data_handling:
-      # SYNTHETIC TESTING ONLY, exactly like Gemini: OpenAI is NOT zero-retention here and is NEVER "verified", so it
-      # can never carry real or patient data. It is callable only when ALL hold: ADVISORAI_AI_PROVIDER=openai,
-      # ADVISORAI_DATA_MODE=synthetic_only and ADVISORAI_OPENAI_SYNTHETIC_ONLY=true. Gemini stays the default.
-      zero_retention: synthetic_test_only
-      privacy_status: unverified
-      retention_status: unverified         # (the page excerpt reads: abuse-monitoring logs up to 30 days by default)
-      training_status: unverified
-      zdr_status: requestable              # ZDR / Modified Abuse Monitoring need OpenAI approval this project does not hold
-      verification_source: null
-      verified_at: null
-      approval_reference: null
-      source: https://developers.openai.com/api/docs/guides/your-data   # where the "requestable" finding came from
-      checked_on: "2026-10-03"
-      notes: "Synthetic-data testing ONLY. Abuse-monitoring logs up to 30 days by default; Zero Data Retention needs OpenAI approval, which this project does not hold. Never for real or patient data: real-data mode counts OpenAI as unverified and refuses it whatever the flags say."
+      # PRODUCTION (real users). Approved by the account owner on 2026-12-03: Zero Data Retention, legal (DPDP),
+      # clinical and finance reviews confirmed by the owner. The approval reference below is the owner's record.
+      zero_retention: verified
+      privacy_status: verified
+      retention_status: zero_retention_verified
+      training_status: no_training_verified
+      zdr_status: approved
+      verification_source: https://developers.openai.com/api/docs/guides/your-data
+      verified_at: "2026-12-03"
+      approval_reference: "Approved by account owner, 2026-12-03"
+      source: https://developers.openai.com/api/docs/guides/your-data
+      checked_on: "2026-12-03"
+      notes: "Real-patient processing approved by the account owner on 2026-12-03."
 
   gemini:
     data_handling:
@@ -135,7 +133,7 @@ models:
   # ABOVE 272,000 input tokens the whole request (input, cached, cache write and output) is charged the long-context
   # rates: input $0.20, cached $0.02, cache write $0.25, output $0.75. "272K" is read as 272,000 (the lower reading,
   # so large requests are never under-counted). No other service tier (batch, flex, priority) is priced here.
-  # Enabled ONLY behind the synthetic-testing gate on the `openai` provider above; Gemini remains the default.
+  # The production model: used for real users through the verified `openai` provider above.
   gpt-6-luna:
     provider: openai
     enabled: true
