@@ -110,7 +110,11 @@ class RegistryRuleStrategy:
                     if trigger.signal == "always"
                     else f"{trigger.reason} ({n} matching mention{'s' if n != 1 else ''})"
                 )
-                candidates.append(Candidate(spec.id, trigger.priority, reason, self.name, n))
+                candidates.append(
+                    Candidate(
+                        spec.id, trigger.priority, reason, self.name, n, trigger.signal.endswith("_proposed")
+                    )
+                )
         missing = (
             []
             if routing_input.case.medications or routing_input.case.symptoms

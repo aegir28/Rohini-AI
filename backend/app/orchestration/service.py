@@ -1429,12 +1429,13 @@ class OrchestrationService:
         decision = await router.route(RouterInput(case=ctx.case))
         mode = get_settings().sevoai_specialist_plan
         if mode == "routed" or (mode == "policy" and self._policy.specialists.plan == "routed"):
-            anchor, evidence_bound = self._rank_groups(ctx.case)
+            anchor, evidence_bound, question_bound = self._rank_groups(ctx.case)
             decision = self._plan_lean(
                 decision,
                 has_medications=bool(ctx.case.medications),
                 anchor=anchor,
                 evidence_bound=evidence_bound,
+                question_bound=question_bound,
             )
         else:  # `all_enabled`, or `policy` with the registry policy saying so
             decision = self._plan_all_enabled(decision)
@@ -1451,14 +1452,16 @@ class OrchestrationService:
         )
         return "ok", None, {"selected": len(decision.plan.selected)}, {}
 
-    def _rank_groups(self, case: CaseV1) -> tuple[frozenset[str], frozenset[str]]:
+    def _rank_groups(self, case: CaseV1) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
         """(anchor, evidence_bound) for routed ranking, read from the registry triggers that fired on this case.
         anchor: specialists selected by the `always` signal (the broad baseline view). evidence_bound: specialists
         selected by a document-modality signal (`EVIDENCE_MODALITY_SIGNALS`), for example the one that reads the
-        scan or the pathology report the person uploaded. No specialist is named in code."""
+        scan or the pathology report the person uploaded. question_bound: specialists selected by a `*_proposed` signal,
+        i.e. the procedure the person is asking a second opinion about. No specialist is named in code."""
         signals = self._extractor.extract(case)
         anchor: set[str] = set()
         bound: set[str] = set()
+        question: set[str] = set()
         for spec in self._reg.specs():
             if not spec.enabled:
                 continue
@@ -1469,7 +1472,9 @@ class OrchestrationService:
                     anchor.add(spec.id)
                 elif trigger.signal in EVIDENCE_MODALITY_SIGNALS:
                     bound.add(spec.id)
-        return frozenset(anchor), frozenset(bound)
+                if trigger.signal.endswith("_proposed"):
+                    question.add(spec.id)
+        return frozenset(anchor), frozenset(bound), frozenset(question)
 
     def _plan_lean(
         self,
@@ -1478,6 +1483,7 @@ class OrchestrationService:
         has_medications: bool = True,
         anchor: frozenset[str] = frozenset(),
         evidence_bound: frozenset[str] = frozenset(),
+        question_bound: frozenset[str] = frozenset(),
     ) -> RoutingDecision:
         """Routed mode: the specialists the case's signals point to (3 to 4, best-supported first), plus Medication
         Safety, never more than five in all. Fewer than three signals means fewer than three specialists: nobody is
@@ -1485,7 +1491,8 @@ class OrchestrationService:
         is skipped before its model call.
 
         When more specialists are relevant than fit, they are kept in this order: the anchor (broad baseline), the
-        mandatory ones, those that read a document type actually in the record (`evidence_bound`: the scan or
+        ones for the procedure the person is asking about (`question_bound`: a proposed stent needs the interventional
+        view more than a background finding needs its specialist), the mandatory ones, those that read a document type actually in the record (`evidence_bound`: the scan or
         pathology report is there, so its interpreter outranks other optional perspectives), then the rest. Within a
         kind, more supporting mentions first (`decision.support`), then registry order. Before this the first four in
         registry order were kept, so a signalled specialist late in the registry (diabetology, radiology, pathology)
@@ -1500,9 +1507,11 @@ class OrchestrationService:
         def rank(sel: RoutingSelection) -> int:
             if sel.specialist in anchor:
                 return 0
-            if sel.priority == "mandatory":
+            if sel.specialist in question_bound:
                 return 1
-            return 2 if sel.specialist in evidence_bound else 3
+            if sel.priority == "mandatory":
+                return 2
+            return 3 if sel.specialist in evidence_bound else 4
 
         order = {id(sel): i for i, sel in enumerate(relevant)}
         ranked = sorted(
@@ -1510,7 +1519,7 @@ class OrchestrationService:
         )
         top = ranked[:LEAN_MAX_ROUTED]
         if not has_medications:  # the freed place goes only to a document-reading specialist
-            top += [sel for sel in ranked[LEAN_MAX_ROUTED:LEAN_HARD_CAP] if rank(sel) == 2]
+            top += [sel for sel in ranked[LEAN_MAX_ROUTED:LEAN_HARD_CAP] if rank(sel) == 3]
         chosen = sorted(top, key=lambda sel: order[id(sel)])  # back to registry order
         if med_id is not None and (has_medications or len(chosen) < LEAN_HARD_CAP):
             already = next((s for s in decision.plan.selected if s.specialist == med_id), None)
