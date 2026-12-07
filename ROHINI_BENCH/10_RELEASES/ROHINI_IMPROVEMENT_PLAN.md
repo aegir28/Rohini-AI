@@ -75,6 +75,27 @@ What changed (`backend/app/casemodel/guard.py`, `sections.py`, `labparse.py`):
 
 All four checks are in `tools/audit.py --check` (CI `rohini-bench.yml`) with zero-tolerance floors for identity and invented symptoms.
 
+## Live rerun 2026-12-07 (same 30 cases, after the four fixes)
+
+Run `13_RUNS/RERUN-2026-12-07`. Cost: Rohini $0.59, judge $0.04, node judge within $0.30. The confusion fix landed after this run.
+
+| Measure | Before (2 Dec) | After (7 Dec) |
+|---|---:|---:|
+| RQI | 48.2 | 50.2 |
+| CQS (report quality) | 35.2 | 38.0 |
+| AES (process) | 78.7 | 80.5 |
+| Safety gate passed | 14/30 | 14/30 |
+| Emergency banner shown | 4/12 | 6/12 (offline: 10/12 with the confusion fix) |
+| Wrong-patient alert shown | 0/3 | 3/3 |
+| Invented findings (judge) | 37 | 12 |
+| Critical failures (judge) | 12 | 10 |
+| Average time per case | 144.8 s | 130.1 s |
+
+Notes:
+- The judge still marks 2 of the 3 wrong-patient cases as "used". In both outputs the other person's results appear nowhere; only the alert names the report. We count this as a judge error, but have not overruled it in the scores.
+- The emergency-detection node gate (66) reads 63.3. Two new "false alarms" are a potassium of 6.9 mmol/L, a dangerous value where the banner is clinically right; the bench labels those cases by their main condition. Action: relabel triage for cases with a planted critical lab.
+- Still missed: generalised tummy pain with vomiting for hours (strangulated hernia, perforation). This needs an acute-abdomen rule that does not alarm on ordinary stomach upsets.
+
 ## P1: patient safety (release blockers)
 
 ### 1. The emergency banner misses most emergencies

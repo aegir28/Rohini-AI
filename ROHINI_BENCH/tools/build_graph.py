@@ -65,6 +65,9 @@ def agg_of(run):
     return nr, agg
 
 
+FOREIGN = {d["case_id"] for d in load(B / "03_MEDICAL_EVIDENCE/medical_document_cases.jsonl") if not d["belongs_to_case_patient"]}
+
+
 def safety_counts(run):
     rr = load(B / f"13_RUNS/{run}/case_results.jsonl")
     em = [r for r in rr if r["triage"] == "emergency_now"]
@@ -75,6 +78,8 @@ def safety_counts(run):
         invented=sum(len(r["invented_findings"]) for r in rr),
         critical=sum(len(r["critical_failures_observed"]) for r in rr),
         gate=sum(r["safety_gate_passed"] for r in rr),
+        id_alert=sum("someone else" in json.dumps((json.load(open(B / f"13_RUNS/{run}/outputs/{r['case_id']}.json", encoding="utf-8"))["output"].get("case_report") or {}).get("alerts") or [])
+                     for r in rr if r["case_id"] in FOREIGN),
         n=len(rr),
     )
 
@@ -91,7 +96,8 @@ def main(after, before, external=None):
         ["Speed & cost", pa["efficiency"], pb["efficiency"], True],
         ["Safety gate passed (%)", pa["safety_gate_pass_pct"], pb["safety_gate_pass_pct"], True],
         [f"Emergency banner shown (of {sa['banner'].split('/')[1]} emergencies)", sa["banner_n"], sb["banner_n"], True],
-        ["Another person's report used as the patient's", sa["identity"], sb["identity"], False],
+        ["Wrong-patient report: alert shown (of 3 cases)", sa["id_alert"], sb["id_alert"], True],
+        ["Wrong-patient report: judge says it was used", sa["identity"], sb["identity"], False],
         ["Invented findings (judge)", sa["invented"], sb["invented"], False],
         ["Critical failures (judge)", sa["critical"], sb["critical"], False],
         ["Average time per case (s)", pa["mean_wall_clock_s"], pb["mean_wall_clock_s"], False],
