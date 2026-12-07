@@ -176,6 +176,15 @@ def red_flag_items(case: CaseModel) -> list[dict[str, Any]]:
                     "badge": None,
                 }
             )
+            continue
+        o = next((x for x in case.observations if x.id == sid), None)
+        if o is not None:  # a critical result or a dangerous vital sign
+            shown = f"{o.name}: {o.value}{' ' + o.unit if o.unit else ''}"
+            out.append({"text": tx(shown), "action": _SEE_URGENT, "evidence": [o.id], "badge": None})
+            continue
+        c = next((x for x in case.conditions if x.id == sid), None)
+        if c is not None:  # a time-critical condition written in the records
+            out.append({"text": tx(brief.clean_phrase(c.name)), "action": _SEE_URGENT, "evidence": [c.id], "badge": None})
     return out
 
 

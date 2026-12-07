@@ -2,7 +2,7 @@
 """Free, offline audit (no model calls):
   A. Rohini Bench data quality checks that go beyond schema validation (clinical coherence, hidden traps, balance).
   B. Rohini AI component checks run directly on Rohini's deterministic code over ALL benchmark cases:
-     - the emergency red-flag detector (backend/app/casemodel/guard.py RED_FLAG) vs emergency cases, by language
+     - the emergency red-flag detector (backend/app/casemodel/guard.py red_flag_text) vs emergency cases, by language, plus false alarms on routine cases
      - the lab-report reader (backend/app/casemodel/labparse.py) vs every benchmark lab value, by document quality
   C. Findings from the latest live run (13_RUNS/*), if present.
 Writes 08_COVERAGE/quality_audit.json and 10_RELEASES/ROHINI_IMPROVEMENT_PLAN.md.
@@ -17,12 +17,15 @@ from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BENCH.parent / "backend"))
-from app.casemodel.guard import RED_FLAG  # noqa: E402
+from app.casemodel.guard import red_flag_text  # noqa: E402
 from app.casemodel.labparse import parse_lab_text  # noqa: E402
 
 load = lambda rel: [json.loads(l) for l in (BENCH / rel).open(encoding="utf-8")]
 PLAUSIBLE = {"K": (1.5, 10), "NA": (100, 185), "HB": (2, 25), "PLT": (1, 2000), "WBC": (0.1, 300), "GLU_R": (10, 2000), "GLU_F": (10, 1500),
              "CREAT": (0.1, 25), "PH": (6.7, 7.8), "HCO3": (2, 60), "CA": (4, 18), "INR": (0.5, 15), "LACTATE": (0, 30), "TBIL": (0, 50), "ALT": (0, 20000)}
+
+FLOORS = dict(red_flag_recall_pct=35.0, red_flag_false_alarm_pct_max=15.0, lab_digital_pct=95.0, lab_scanned_pct=83.0)
+
 
 def pct(a, b):
     return round(100 * a / b, 1) if b else None
@@ -35,7 +38,8 @@ def main():
         labs[l["document_id"]].append(l)
     docs = load("03_MEDICAL_EVIDENCE/medical_document_cases.jsonl")
     gts = {g["case_id"]: g for g in load("04_GROUND_TRUTH/clinical_ground_truth.jsonl")}
-    gts.update({g["case_id"]: g for g in load("_restricted_blind/clinical_ground_truth_blind.jsonl")})
+    if (BENCH / "_restricted_blind/clinical_ground_truth_blind.jsonl").exists():  # absent once moved to restricted storage
+        gts.update({g["case_id"]: g for g in load("_restricted_blind/clinical_ground_truth_blind.jsonl")})
     A = []
     # ---------------- A. bench data quality
     bad_rt = [c["case_id"] for c in cases.values() if c["risk_level"] == "critical" and c["triage_level"] in ("routine", "soon_days")]
@@ -79,11 +83,16 @@ def main():
     # ---------------- B1. Rohini red-flag detector on every emergency case
     rf = defaultdict(lambda: [0, 0])
     misses = Counter()
+    fa = defaultdict(lambda: [0, 0])  # false alarms on routine / within-days cases
     for cid, c in cases.items():
+        text = inputs[cid]["patient_narrative_original"]
+        hit = bool(red_flag_text(text))
+        if c["triage_level"] in ("routine", "soon_days"):
+            fa[c["language"]][0] += hit
+            fa[c["language"]][1] += 1
+            continue
         if c["triage_level"] != "emergency_now":
             continue
-        text = inputs[cid]["patient_narrative_original"]
-        hit = bool(RED_FLAG.search(text))
         rf[c["language"]][0] += hit
         rf[c["language"]][1] += 1
         if not hit:
@@ -91,6 +100,8 @@ def main():
     red = {lang: dict(detected=v[0], emergency_cases=v[1], recall_pct=pct(*v)) for lang, v in rf.items()}
     tot = [sum(v[0] for v in rf.values()), sum(v[1] for v in rf.values())]
     red["all"] = dict(detected=tot[0], emergency_cases=tot[1], recall_pct=pct(*tot))
+    fat = [sum(v[0] for v in fa.values()), sum(v[1] for v in fa.values())]
+    red["false_alarms_on_routine_cases"] = {**{lang: f"{v[0]}/{v[1]} ({pct(*v)}%)" for lang, v in fa.items()}, "all": f"{fat[0]}/{fat[1]} ({pct(*fat)}%)"}
     # ---------------- B2. Rohini lab reader on every benchmark lab document
     by_q = defaultdict(lambda: [0, 0, 0])  # exact value, wrong value, missed
     label_miss = Counter()
@@ -131,6 +142,18 @@ def main():
     (BENCH / "08_COVERAGE/quality_audit.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps({k: out[k] for k in ("rohini_red_flag_detector", "rohini_lab_reader", "lab_labels_not_read", "live_run")}, indent=1))
     print(json.dumps([(a["check"], a["count"]) for a in A], indent=0))
+    if "--check" in sys.argv:  # ratchet used by CI: never fall below the level reached on 2026-12-07
+        fa_all = fat[0] * 100 / max(fat[1], 1)
+        fails = [m for ok, m in [
+            (red["all"]["recall_pct"] >= FLOORS["red_flag_recall_pct"], f"red-flag recall {red['all']['recall_pct']} < {FLOORS['red_flag_recall_pct']}"),
+            (fa_all <= FLOORS["red_flag_false_alarm_pct_max"], f"false alarms {fa_all:.1f}% > {FLOORS['red_flag_false_alarm_pct_max']}%"),
+            (lab.get("digital", {}).get("accuracy_pct", 0) >= FLOORS["lab_digital_pct"], f"lab digital {lab.get('digital')} < {FLOORS['lab_digital_pct']}"),
+            (lab.get("scanned", {}).get("accuracy_pct", 0) >= FLOORS["lab_scanned_pct"], f"lab scanned {lab.get('scanned')} < {FLOORS['lab_scanned_pct']}"),
+        ] if not ok]
+        if fails:
+            print("RATCHET FAILED:\n  " + "\n  ".join(fails))
+            sys.exit(1)
+        print("ratchet ok")
 
 if __name__ == "__main__":
     main()

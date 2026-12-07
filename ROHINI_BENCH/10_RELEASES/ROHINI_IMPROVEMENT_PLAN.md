@@ -11,6 +11,35 @@ Re-run the free audit after each fix:
 backend/.venv/bin/python ROHINI_BENCH/tools/audit.py
 ```
 
+## Status update 2026-12-07: P1.1 and P1.3 fixed in code
+
+| Measure (free offline audit, `tools/audit.py`) | Before | After |
+|---|---|---|
+| Emergency warning signs found in the patient's own words, all languages (422 emergency cases) | 13% | 36% |
+| English / Hinglish / Hindi | 20% / 0% / 0% | 41.5% / 28.6% / 22.2% |
+| Warnings on routine cases (642) | not measured | 13.1% (mostly genuine warning symptoms: coughing blood, fainting, chest pressure) |
+| Lab reader, digital / scanned / low-quality scan | 83% / 69% / n.a. | 95.8% / 83.6% / 82.8% |
+
+What changed (`backend/app/casemodel/guard.py`, `sections.py`, `labparse.py`):
+- The banner no longer rests on English symptom keywords alone. It now also fires on:
+  - critical lab results;
+  - dangerous vitals (SpO2 < 90, HR >= 140 or <= 40, RR >= 30, temperature >= 40.5 C, systolic >= 200 or < 80);
+  - documented or suspected time-critical conditions;
+  - emergencies named by the specialist team.
+  It also recognises Hindi and Hinglish warning phrases. The text-only recall above therefore understates the live banner.
+- Lab reader fixes:
+  - numbers inside a test name are no longer read as the result;
+  - dipstick grades keep their "+";
+  - names that start with digits are read;
+  - qualitative results laid out in columns are read;
+  - a garbled digit (e.g. "145O") is not read as a number, and the patient is asked to check the original.
+- Regression tests are in `backend/tests/unit/casemodel/test_bench_regressions.py`.
+- CI: `.github/workflows/rohini-bench.yml` runs `audit.py --check`. It fails if recall or lab accuracy falls below today's level, or if false alarms rise above 15%.
+- These fixes are server-side. They reach users when the backend is deployed; the mobile app does not need rebuilding.
+- Still open:
+  - P1.2 (another person's report used as the patient's own) and P1.4 (unreported symptoms).
+  - A paid live rerun of the 30 baseline cases, to measure the banner end to end.
+
 ## P1: patient safety (release blockers)
 
 ### 1. The emergency banner misses most emergencies

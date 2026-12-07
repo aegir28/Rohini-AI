@@ -59,13 +59,22 @@ _QUAL = re.compile(
     r"seen|nil|trace|[1-4]\+)\b(?P<tail>.*)$",
     re.I,
 )
+_QUAL_COLUMNS = re.compile(
+    r"^\s*(?:\d+[.)]\s+)?(?P<label>(?:\d{1,3}-)?[A-Za-z][A-Za-z0-9 ()/.,%&'+\-]{1,60}?)\s{2,}"
+    r"(?P<word>non[- ]?reactive|reactive|not detected|detected|negative|positive|absent|present|not seen|"
+    r"seen|nil|trace|[1-4]\+|\+{1,4})(?=\s|$|[*,;])(?P<tail>.*)$",
+    re.I,
+)
+# OCR confusions glued to a number ("145O", "1O5", "12l"): the value is not trustworthy and must not be read
+_GARBLED_TAIL = re.compile(r"^[OoIl](?=\s|$|\d)")
 _TITRE = re.compile(
     r"^\s*(?P<label>[A-Za-z][A-Za-z0-9 ()/.,%&'+\-]{1,40}?)\s*[:|]?\s+(?P<v>\d{1,2}\s?:\s?\d{1,4})\b"
 )
 _ROW = re.compile(
-    rf"^\s*(?:\d+[.)]\s+)?(?P<label>[A-Za-z][A-Za-z0-9 ()/.,%&'+\-]*?)\s*(?:[:|]|\s)\s*"
+    rf"^\s*(?:\d+[.)]\s+)?(?P<label>(?:\d{{1,3}}-)?[A-Za-z][A-Za-z0-9 ()/.,%&'+\-]*?)\s*(?:[:|]|\s)\s*"
     rf"(?P<lt>[<>]=?)?\s*(?P<val>{_NUM})(?![\d/:\-]\d)(?P<rest>.*)$"
 )
+_AFTER_LABEL = re.compile(rf"^\s*(?:[:|]\s*)?(?P<lt>[<>]=?)?\s*(?P<val>{_NUM})(?![\d/:\-]\d)(?P<rest>.*)$")
 _DATE_TAIL = re.compile(r"^\s*(?:/\d|-\d{2}|\.\d{2}\.\d)")
 
 
@@ -338,6 +347,26 @@ def parse_lab_text(text: str) -> LabRead:
                 )
             )
             continue
+        qc = _QUAL_COLUMNS.match(line)
+        if qc and not _NOT_A_TEST.search(qc.group("label")) and not _wordy(qc.group("label")):
+            word = qc.group("word")
+            out.results.append(
+                Parsed(
+                    label=qc.group("label").strip(" :-"),
+                    value=word.upper() if word.isupper() else word,
+                    value_num=None,
+                    unit=None,
+                    ref_text=None,
+                    ref_low=None,
+                    ref_high=None,
+                    flag="*" if qc.group("tail").lstrip().startswith("*") else None,
+                    interpretation="negative" if _NEG_WORDS.match(word) else "positive",
+                    quote=line,
+                    line_no=n,
+                    qualitative=True,
+                )
+            )
+            continue
         t = _TITRE.match(line)
         if (
             t
@@ -366,20 +395,42 @@ def parse_lab_text(text: str) -> LabRead:
             if len(line.split()) >= 8 or _SENTENCE_WORDS.search(line):
                 out.notes.append(line)
             continue
-        if _RANGE_CONTINUES.match(m.group("rest") or ""):
+        label, val, lt, rest = m.group("label"), m.group("val"), m.group("lt"), m.group("rest")
+        if label.count("(") > label.count(")"):
+            # "eGFR (CKD-EPI 2021)  65": the number inside the brackets belongs to the test name, not the result
+            close = line.find(")", m.start("val"))
+            m2 = _AFTER_LABEL.match(line[close + 1 :]) if close != -1 else None
+            if m2:
+                label, val, lt, rest = line[:close + 1], m2.group("val"), m2.group("lt"), m2.group("rest")
+            else:
+                continue
+        if _RANGE_CONTINUES.match(rest or ""):
             continue  # "Hb 13.0 - 17.0 g/dL": a range printed on its own, not a result
-        label = m.group("label").strip(" :-|")
+        label = re.sub(r"^\s*\d+[.)]\s+", "", label).strip(" :-|")
         label_unit = None
         pu = _PAREN_UNIT.search(label)
         if pu:  # "Haemoglobin (g/dL)": the bracket holds the unit, not an abbreviation
             label_unit, label = pu.group("u").strip(), label[: pu.start()].strip()
-        if not label or _NOT_A_TEST.search(label) or _DATE_TAIL.match(m.group("rest")):
+        if not label or _NOT_A_TEST.search(label) or _DATE_TAIL.match(rest):
             continue
         if _wordy(label):
             out.notes.append(line)
             continue
-        value = _f(m.group("val"))
-        unit, flag, ref_text, lo, hi, interp, _s = _parse_rest(m.group("rest"), label, value, label_unit)
+        if re.match(r"^\s*\+{1,3}(?=\s|$|[*,;])", rest):
+            # dipstick grade "1+", "2+": a qualitative result, never the number 1 or 2
+            grade = val + re.match(r"^\s*(\+{1,3})", rest).group(1)
+            out.results.append(
+                Parsed(label=label, value=grade, value_num=None, unit=None, ref_text=None, ref_low=None, ref_high=None,
+                       flag=None, interpretation="positive", quote=line, line_no=n, qualitative=True)
+            )
+            continue
+        if _GARBLED_TAIL.match(rest):
+            # "145O": a scan/OCR error glued to the number. Reading it as 145 would state a wrong value as fact.
+            token = (lt or "") + val + rest.split()[0] if rest.split() else val
+            out.notes.append(f"Unclear value for {label}: printed as '{token}'. Please check the original report.")
+            continue
+        value = _f(val)
+        unit, flag, ref_text, lo, hi, interp, _s = _parse_rest(rest, label, value, label_unit)
         unit = unit or label_unit
         if (
             unit is None
@@ -389,7 +440,7 @@ def parse_lab_text(text: str) -> LabRead:
             and not re.search(r"[A-Za-z]", label)
         ):
             continue
-        shown = (m.group("lt") or "") + m.group("val")
+        shown = (lt or "") + val
         if ref_text is None and interp is None:
             found = _range_elsewhere(page_text, label, value, unit or label_unit, line)
             if found:

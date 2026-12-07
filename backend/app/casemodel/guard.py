@@ -49,13 +49,64 @@ _DOSE = re.compile(
     r"\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|ug|ml|iu|units?|tablets?|capsules?|drops?)\b(?!\s?/)", re.I
 )
 RED_FLAG = re.compile(
-    r"chest (?:pain|tightness|pressure)|difficulty breathing|shortness of breath|can'?t breathe|breathless|"
+    r"chest (?:pain|tightness|pressure|heaviness)|difficulty breathing|shortness of breath|short of breath|can'?t breathe|breathless|"
     r"severe bleeding|bleeding (?:that )?(?:won'?t|will not) stop|faint(?:ed|ing)|loss of consciousness|"
     r"unconscious|seizure|convuls|slurred speech|face droop|one[- ]sided weakness|sudden (?:weakness|numbness)|"
     r"worst headache|suicid|self[- ]harm|coughing (?:up )?blood|vomiting blood|black stools|blue lips|"
-    r"not (?:moving|feeding)|stiff neck",
+    r"not (?:moving|feeding)|stiff neck|"
+    # common phrasings the keyword list above missed (Rohini Bench audit, 2026-12)
+    r"(?:pressure|heaviness|tightness|squeezing) in (?:the middle of )?(?:my |the )?chest|tearing (?:pain|chest)|"
+    r"pain (?:going|spreading|moving) to (?:my |the )?(?:back|jaw|left arm)|"
+    r"(?:can'?t|cannot|could not|couldn'?t) (?:lift|move) (?:my |his |her |the )?(?:(?:right|left) )?(?:arm|leg)|face (?:is )?drooping|"
+    r"(?:worst|thunderclap) headache|headache of my life|(?:had|having|getting) (?:a )?fits?\b|"
+    r"(?:lips|face) (?:turned |kinda turned |look )?(?:blue|bluish)|bluish lips|"
+    r"throat (?:is )?(?:swelling|closing)|(?:lips|tongue) (?:are |is )?swell|"
+    r"rash that (?:does not|doesn'?t|won'?t) fade|confused and drowsy|hard to wake|unresponsive|not waking|"
+    r"end (?:my|her|his) life|kill (?:my|him|her)self|took (?:an )?overdose|swallowed (?:poison|pesticide|acid)|"
+    r"snake ?bite|sudden (?:loss of vision|vision loss|blindness)|baby (?:is )?moving less|"
+    r"(?:green|bilious) vomit|blood in (?:the )?vomit|passing (?:no|very little) urine|no urine(?! (?:infection|test|culture|report))",
     re.I,
 )
+# Hindi (Devanagari) and Hinglish phrasings of the same warning signs. Matched against the person's own words.
+RED_FLAG_IN = re.compile(
+    r"छाती में (?:दर्द|भारीपन|दबाव)|साँस (?:फूल|लेने में (?:तकलीफ़|दिक्कत))|बेहोश|दौरा पड़ा|खून की उल्टी|खाँसी में खून|"
+    r"काला (?:चिपचिपा )?मल|होंठ नीले|एक तरफ़ (?:कमज़ोरी|लकवा)|लकवा|बोलने में लड़खड़ा|जान देने|ज़हर|गर्दन अकड़|"
+    r"ज़िंदगी का सबसे तेज़ सिर दर्द|बच्चे का हिलना कम|हरी उल्टी|"
+    r"chest (?:mein|me|main) (?:dard|bhaari|bhari|pressure|jalan aur dard)|saans (?:phool|lene mein (?:dikkat|takleef))|"
+    r"behosh|daura (?:pada|padna|aaya)|khoon ki ulti|khansi mein khoon|kaala? potty|kali potty|honth neele|"
+    r"lakwa|ek (?:side|taraf) kamzori|bolne mein ladkhad|jaan dene|marna chahta|marna chahti|zeher|zehreela|"
+    r"gardan akad|sabse tez sar dard|baby kam hil|hari ulti|peshab (?:bilkul )?(?:band|nahi aa)",
+    re.I,
+)
+# Time-critical conditions: in the records, or named by the review team as a possibility.
+EMERGENCY_CONDITION = re.compile(
+    r"aortic dissection|tear in the (?:main )?(?:aorta|artery)|tension pneumothorax|cardiac tamponade|"
+    r"\bstemi\b|\bnstemi\b|st[- ]elevation|acute (?:myocardial infarction|coronary syndrome|mi\b)|heart attack|"
+    r"acute (?:ischa?emic )?stroke|\bstroke\b|brain (?:bleed|haemorrhage|hemorrhage)|subarachnoid|intracerebral ha?emorrhage|"
+    r"extradural|epidural ha?ematoma|subdural ha?ematoma|pulmonary embol|clot in the lung|"
+    r"septic shock|sepsis|blood infection|(?:bacterial )?meningitis|diabetic ketoacidosis|\bdka\b|hyperosmolar|"
+    r"ectopic pregnancy|(?:testicular|ovarian) torsion|twisted (?:testicle|ovary)|perforated (?:ulcer|bowel|viscus|appendix)|(?:bowel|gastric|intestinal) perforation|"
+    r"(?:intestinal|bowel) obstruction|blocked (?:bowel|intestine)|mesenteric ischa?emia|anaphyla|status epilepticus|"
+    r"(?:pre-?)?eclampsia|\bhellp\b|cauda equina|acute limb ischa?emia|epiglottitis|"
+    r"severe dengue|dengue shock|dengue with warning signs|cerebral malaria|severe (?:falciparum )?malaria|"
+    r"organophosphate|(?<!lead )poisoning|overdose|snake ?bite|envenom|heat ?stroke|variceal (?:bleed|ha?emorrhage)|"
+    r"upper gi bleed|ha?ematemesis",
+    re.I,
+)
+_VITAL_DANGER = (
+    (re.compile(r"spo2|oxygen saturation|o2 sat", re.I), lambda v: v < 90),
+    (re.compile(r"heart rate|pulse", re.I), lambda v: v >= 140 or v <= 40),
+    (re.compile(r"respiratory rate|resp(?:iratory)? rate|\brr\b", re.I), lambda v: v >= 30),
+    (re.compile(r"temp", re.I), lambda v: v >= 40.5 if v < 50 else v >= 105),
+    (re.compile(r"systolic", re.I), lambda v: v >= 200 or v < 80),
+)
+
+
+def red_flag_text(text: str) -> bool:
+    """True when the person's words describe an emergency warning sign (English, Hindi or Hinglish)."""
+    return bool(text) and bool(RED_FLAG.search(text) or RED_FLAG_IN.search(text))
+
+
 # "You have dengue", "this is pneumonia": a diagnosis stated as a fact. "Doctors usually consider ..." is allowed.
 DIAGNOSIS_AS_FACT = re.compile(
     r"\b(?:you|your child|he|she)\s+(?:have|has|are suffering from|suffer from|are diagnosed with|got|caught)\b[^.?!]{0,40}"
@@ -261,10 +312,44 @@ def _walk_items(report: dict[str, Any]) -> Iterable[tuple[str, list[Any], int]]:
 
 
 def find_red_flags(case: CaseModel) -> list[str]:
+    """Evidence ids for the emergency banner: warning-sign symptoms (any of the three languages), results already
+    marked critical by the reviewed critical limits, dangerous vital signs, and time-critical conditions in the records."""
     ids: list[str] = []
     for s in case.symptoms:
-        if RED_FLAG.search(s.name) or RED_FLAG.search(s.quote or ""):
+        if red_flag_text(s.name) or red_flag_text(s.quote or ""):
             ids.append(s.id)
+    for o in case.observations:
+        if o.unreadable:
+            continue
+        if o.critical and o.status in ("high", "low"):
+            ids.append(o.id)
+        elif o.category == "vital" and o.value_num is not None:
+            if any(rx.search(o.name) and bad(o.value_num) for rx, bad in _VITAL_DANGER):
+                ids.append(o.id)
+    for c in case.conditions:
+        if EMERGENCY_CONDITION.search(c.name) and c.certainty in ("documented", "suspected"):
+            ids.append(c.id)
+    return ids
+
+
+def _text_of(item: Any) -> str:
+    t = item.get("text") if isinstance(item, dict) else item
+    if isinstance(t, dict):
+        return " ".join(str(v) for k, v in t.items() if k in ("en", "simple"))
+    return str(t or "")
+
+
+# The review team's possibilities are phrased for the person ("a heart attack"); these are acute when the team raises them.
+_TEAM_EXTRA = re.compile(r"heart attack|\bstroke\b(?! risk)", re.I)
+
+
+def team_emergency_evidence(report: dict[str, Any]) -> list[str]:
+    """Evidence ids of possible conditions in the report that are time-critical (e.g. 'a tear in the aorta')."""
+    ids: list[str] = []
+    for item in report.get("conditions") or []:
+        text = _text_of(item)
+        if isinstance(item, dict) and (EMERGENCY_CONDITION.search(text) or _TEAM_EXTRA.search(text)):
+            ids += [e for e in item.get("evidence") or [] if isinstance(e, str)]
     return ids
 
 
@@ -285,6 +370,11 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
 
     # 2. the emergency banner follows the recorded symptoms
     flags = find_red_flags(case)
+    team = team_emergency_evidence(report)
+    if team:
+        flags = flags + [e for e in team if e not in flags]
+        if not flags:
+            flags = ["team_assessment"]
     urgent = report.setdefault("urgent", {"show": False})
     if flags and (not urgent.get("show") or "112" not in str(urgent.get("text", ""))):
         urgent.update({"show": True, "text": dict(EMERGENCY), "evidence": flags})
