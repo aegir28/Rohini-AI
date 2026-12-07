@@ -19,7 +19,9 @@ def _read(line: str):
 # ── lab reader ──────────────────────────────────────────────────────────────────────────────────────────
 def test_number_inside_the_test_name_is_not_the_result():
     res, _ = _read("eGFR (CKD-EPI 2021)                           29 L  mL/min/1.73m2 60-200")
-    assert [(p.label, p.value, p.unit, p.ref_text) for p in res] == [("eGFR (CKD-EPI 2021)", "29", "mL/min/1.73m2", "60-200")]
+    assert [(p.label, p.value, p.unit, p.ref_text) for p in res] == [
+        ("eGFR (CKD-EPI 2021)", "29", "mL/min/1.73m2", "60-200")
+    ]
 
 
 def test_dipstick_grade_keeps_its_plus():
@@ -35,9 +37,21 @@ def test_label_starting_with_digits_is_read():
 @pytest.mark.parametrize(
     "line,label,interp",
     [
-        ("HIV 1/2 antibody                    Non-reactive                Non-reactive", "HIV 1/2 antibody", "negative"),
-        ("Dengue NS1 antigen                       Positive *                Negative", "Dengue NS1 antigen", "positive"),
-        ("Urine pregnancy test                     Positive *                Negative", "Urine pregnancy test", "positive"),
+        (
+            "HIV 1/2 antibody                    Non-reactive                Non-reactive",
+            "HIV 1/2 antibody",
+            "negative",
+        ),
+        (
+            "Dengue NS1 antigen                       Positive *                Negative",
+            "Dengue NS1 antigen",
+            "positive",
+        ),
+        (
+            "Urine pregnancy test                     Positive *                Negative",
+            "Urine pregnancy test",
+            "positive",
+        ),
     ],
 )
 def test_qualitative_results_in_columns(line, label, interp):
@@ -52,8 +66,12 @@ def test_garbled_digit_is_not_silently_read():
 
 @pytest.mark.parametrize(
     "line,value",
-    [("Hb 13.2 g/dL (13.0-17.0)", "13.2"), ("CRP 18.4 mg/L  Ref: <6", "18.4"), ("Platelet Count   1.42   L   lakh/cumm   1.5-4.0", "1.42"),
-     ("Haemoglobin                                 11.6 L  g/dL          13.0-17.0", "11.6")],
+    [
+        ("Hb 13.2 g/dL (13.0-17.0)", "13.2"),
+        ("CRP 18.4 mg/L  Ref: <6", "18.4"),
+        ("Platelet Count   1.42   L   lakh/cumm   1.5-4.0", "1.42"),
+        ("Haemoglobin                                 11.6 L  g/dL          13.0-17.0", "11.6"),
+    ],
 )
 def test_existing_layouts_unchanged(line, value):
     res, _ = _read(line)
@@ -76,7 +94,16 @@ def test_warning_signs_in_three_languages(text):
     assert red_flag_text(text)
 
 
-@pytest.mark.parametrize("text", ["I keep fit", "no urine infection", "mild cough for two days", "itchy rash on arm", "knee pain when climbing stairs"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I keep fit",
+        "no urine infection",
+        "mild cough for two days",
+        "itchy rash on arm",
+        "knee pain when climbing stairs",
+    ],
+)
 def test_no_false_alarm_on_routine_words(text):
     assert not red_flag_text(text)
 
@@ -87,10 +114,34 @@ def _ent(cls, **kw):
 
 def test_critical_result_and_time_critical_condition_raise_the_banner():
     case = CaseModel(
-        observations=[_ent(Observation, id="obs_k", name="Potassium", value="7.1", value_num=7.1, status="high", critical=True, unreadable=False, category="lab"),
-                      _ent(Observation, id="obs_spo2", name="SpO2", value="84", value_num=84.0, status="no_range", critical=False, unreadable=False, category="vital")],
-        conditions=[_ent(Condition, id="cond_1", name="Aortic dissection", certainty="suspected"),
-                    _ent(Condition, id="cond_2", name="Lead poisoning", certainty="documented")],
+        observations=[
+            _ent(
+                Observation,
+                id="obs_k",
+                name="Potassium",
+                value="7.1",
+                value_num=7.1,
+                status="high",
+                critical=True,
+                unreadable=False,
+                category="lab",
+            ),
+            _ent(
+                Observation,
+                id="obs_spo2",
+                name="SpO2",
+                value="84",
+                value_num=84.0,
+                status="no_range",
+                critical=False,
+                unreadable=False,
+                category="vital",
+            ),
+        ],
+        conditions=[
+            _ent(Condition, id="cond_1", name="Aortic dissection", certainty="suspected"),
+            _ent(Condition, id="cond_2", name="Lead poisoning", certainty="documented"),
+        ],
         symptoms=[_ent(Symptom, id="sym_1", name="Knee pain", quote="knee pain")],
     )
     flags = find_red_flags(case)
@@ -98,5 +149,94 @@ def test_critical_result_and_time_critical_condition_raise_the_banner():
 
 
 def test_team_named_emergency_condition_counts():
-    report = {"conditions": [{"text": {"en": "A tear in the aorta"}, "evidence": ["sym_02"]}, {"text": {"en": "Acid reflux"}, "evidence": ["sym_03"]}]}
+    report = {
+        "conditions": [
+            {"text": {"en": "A tear in the aorta"}, "evidence": ["sym_02"]},
+            {"text": {"en": "Acid reflux"}, "evidence": ["sym_03"]},
+        ]
+    }
     assert team_emergency_evidence(report) == ["sym_02"]
+
+
+# ── another person's report ─────────────────────────────────────────────────────────────────────────────
+from datetime import date  # noqa: E402
+
+from app.casemodel.build import FactIn, SourceDoc, build_case  # noqa: E402
+from app.casemodel.docmeta import read as read_meta  # noqa: E402
+from app.casemodel.identity import DocId, other_person  # noqa: E402
+from app.casemodel.namematch import same_person  # noqa: E402
+from app.casemodel.rules import run_rules  # noqa: E402
+
+OWN = (
+    "LABORATORY REPORT\nPatient: Gurpreet Yadav (SYNTHETIC)    Age/Sex: 42 years/M    Sample date: 2026-08-25\n"
+    "Serum creatinine                               1.0  mg/dL         0.7-1.3\n"
+)
+OTHER = (
+    "LABORATORY REPORT\nPatient: Sunita Shaikh (SYNTHETIC)    Age/Sex: 34 years/F    Sample date: 2026-08-25\n"
+    "Urine pregnancy test                    Positive *                Negative\n"
+)
+TODAY = date(2026, 9, 1)
+
+
+def test_name_age_and_sex_are_read_from_a_busy_header_line():
+    m = read_meta(OTHER)
+    assert (m.patient_name, m.patient_age, m.patient_sex) == ("Sunita Shaikh", 34.0, "female")
+
+
+def test_another_persons_report_is_set_aside_with_an_alert():
+    docs = [SourceDoc("d1", "lab", [OWN]), SourceDoc("d2", "lab", [OTHER])]
+    fact = FactIn(
+        "f1", "d2", 1, "Urine pregnancy test Positive", "lab_result", "Urine pregnancy test", "Positive"
+    )
+    case = run_rules(build_case("c", docs, [fact], "", patient_age=42, patient_sex="M", today=TODAY))
+    assert [d.id for d in case.documents if d.other_person] == ["d2"]
+    assert not any(o.doc_id == "d2" for o in case.observations)
+    alert = [d for d in case.discrepancies if d.rule_id == "R02" and "someone else" in d.text]
+    assert alert and alert[0].severity == "high"
+
+
+def test_own_old_report_with_todays_age_is_not_set_aside():
+    docs = [DocId("a", "Imran Joshi", 28, "male", "2024-09-27")]
+    assert other_person(docs, 28, "M", TODAY) == {}
+
+
+def test_a_name_alone_with_matching_age_and_sex_is_not_set_aside():
+    docs = [
+        DocId("a", "Ram Kumar", 60, "male", None),
+        DocId("b", "Ram K", 60, "male", None),
+        DocId("c", "Shyam Lal", 60, "male", None),
+    ]
+    assert other_person(docs, 60, "M", TODAY) == {}
+
+
+def test_scan_noise_in_a_name_still_matches():
+    assert same_person("Anja1i Rao", "Anjali Rao")
+
+
+# ── symptoms never reported ─────────────────────────────────────────────────────────────────────────────
+from app.casemodel.symptoms import scan_text  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        (
+            "I have vomiting. Allergies: Aspirin / NSAIDs - wheeze and facial swelling.",
+            ["Vomiting"],
+        ),
+        ("My history: Hypertension; Insomnia. I have a cough.", ["Cough"]),
+        ("मुझे हाथ काँपना है। Allergies: Iodinated contrast - hives.", []),
+        ("I get a cough, I am allergic to dust which gives me wheeze", ["Cough"]),
+    ],
+)
+def test_allergy_and_history_lists_give_no_current_symptom(text, expected):
+    names = [f.name for f in scan_text(text, None, None, narrative=True)]
+    assert not any(n.lower() in ("wheezing", "swelling", "poor sleep", "skin rash") for n in names)
+    for e in expected:
+        assert any(e.lower() in n.lower() for n in names), names
+
+
+def test_extracted_symptom_from_an_allergy_line_is_dropped():
+    fact = FactIn("f1", "d1", 1, "Allergies: aspirin - wheeze", "symptom", "Wheeze")
+    case = build_case("c", [SourceDoc("d1", "note", ["Allergies: aspirin - wheeze"])], [fact], "")
+    assert not any("wheez" in s.name.lower() for s in case.symptoms)

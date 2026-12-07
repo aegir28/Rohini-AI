@@ -401,7 +401,7 @@ def parse_lab_text(text: str) -> LabRead:
             close = line.find(")", m.start("val"))
             m2 = _AFTER_LABEL.match(line[close + 1 :]) if close != -1 else None
             if m2:
-                label, val, lt, rest = line[:close + 1], m2.group("val"), m2.group("lt"), m2.group("rest")
+                label, val, lt, rest = line[: close + 1], m2.group("val"), m2.group("lt"), m2.group("rest")
             else:
                 continue
         if _RANGE_CONTINUES.match(rest or ""):
@@ -416,18 +416,33 @@ def parse_lab_text(text: str) -> LabRead:
         if _wordy(label):
             out.notes.append(line)
             continue
-        if re.match(r"^\s*\+{1,3}(?=\s|$|[*,;])", rest):
+        plus = re.match(r"^\s*(\+{1,3})(?=\s|$|[*,;])", rest)
+        if plus:
             # dipstick grade "1+", "2+": a qualitative result, never the number 1 or 2
-            grade = val + re.match(r"^\s*(\+{1,3})", rest).group(1)
+            grade = val + plus.group(1)
             out.results.append(
-                Parsed(label=label, value=grade, value_num=None, unit=None, ref_text=None, ref_low=None, ref_high=None,
-                       flag=None, interpretation="positive", quote=line, line_no=n, qualitative=True)
+                Parsed(
+                    label=label,
+                    value=grade,
+                    value_num=None,
+                    unit=None,
+                    ref_text=None,
+                    ref_low=None,
+                    ref_high=None,
+                    flag=None,
+                    interpretation="positive",
+                    quote=line,
+                    line_no=n,
+                    qualitative=True,
+                )
             )
             continue
         if _GARBLED_TAIL.match(rest):
             # "145O": a scan/OCR error glued to the number. Reading it as 145 would state a wrong value as fact.
             token = (lt or "") + val + rest.split()[0] if rest.split() else val
-            out.notes.append(f"Unclear value for {label}: printed as '{token}'. Please check the original report.")
+            out.notes.append(
+                f"Unclear value for {label}: printed as '{token}'. Please check the original report."
+            )
             continue
         value = _f(val)
         unit, flag, ref_text, lo, hi, interp, _s = _parse_rest(rest, label, value, label_unit)

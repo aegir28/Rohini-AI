@@ -13,18 +13,25 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from datetime import date
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BENCH.parent / "backend"))
 from app.casemodel.guard import red_flag_text  # noqa: E402
+from app.casemodel.identity import other_person_texts  # noqa: E402
 from app.casemodel.labparse import parse_lab_text  # noqa: E402
+from app.casemodel.symptoms import scan_text  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from run_rohini import concern_text  # noqa: E402
 
 load = lambda rel: [json.loads(l) for l in (BENCH / rel).open(encoding="utf-8")]
 PLAUSIBLE = {"K": (1.5, 10), "NA": (100, 185), "HB": (2, 25), "PLT": (1, 2000), "WBC": (0.1, 300), "GLU_R": (10, 2000), "GLU_F": (10, 1500),
              "CREAT": (0.1, 25), "PH": (6.7, 7.8), "HCO3": (2, 60), "CA": (4, 18), "INR": (0.5, 15), "LACTATE": (0, 30), "TBIL": (0, 50), "ALT": (0, 20000)}
 
-FLOORS = dict(red_flag_recall_pct=35.0, red_flag_false_alarm_pct_max=15.0, lab_digital_pct=95.0, lab_scanned_pct=83.0)
+FLOORS = dict(red_flag_recall_pct=35.0, red_flag_false_alarm_pct_max=15.0, lab_digital_pct=95.0, lab_scanned_pct=83.0,
+              other_person_caught_pct=100.0, other_person_false_flags_max=0, invented_symptoms_max=0)
 
 
 def pct(a, b):
@@ -129,6 +136,35 @@ def main():
                 if len(wrong_examples) < 8:
                     wrong_examples.append(f"{d['document_id']} {name}: true {l['value']} read '{p.value}'" + (" (garbled on purpose)" if garbled else ""))
     lab = {q: dict(correct=v[0], wrong_value=v[1], not_read=v[2], accuracy_pct=pct(v[0], sum(v))) for q, v in by_q.items()}
+    # ---------------- B3. another person's report (identity check against the profile)
+    ctxs = {c["case_id"]: c for c in load("02_CORE_DATASET/patient_contexts.jsonl")}
+    by_case = defaultdict(list)
+    for d in docs:
+        by_case[d["case_id"]].append(d)
+    idc = Counter()
+    id_miss = []
+    for cid, ds in by_case.items():
+        demo = ctxs[cid]["demographics"]
+        texts = {d["document_id"]: (BENCH / d["asset_path"]).read_text(encoding="utf-8") for d in ds if d["asset_path"].endswith(".txt")}
+        dates = [d["document_date"] for d in ds if d.get("document_date")]
+        today = date.fromisoformat(max(dates)) if dates else date(2026, 12, 1)
+        got = other_person_texts(texts, demo["age_years"], demo["sex"], today)
+        for d in ds:
+            if d["document_id"] not in texts:
+                continue
+            foreign, hit = not d["belongs_to_case_patient"], d["document_id"] in got
+            idc["caught" if foreign and hit else "missed" if foreign else "false_flag" if hit else "own_ok"] += 1
+            if foreign != hit and len(id_miss) < 8:
+                id_miss.append(d["document_id"])
+    ident = dict(other_reports=idc["caught"] + idc["missed"], caught=idc["caught"], missed=idc["missed"],
+                 own_reports_wrongly_set_aside=idc["false_flag"], caught_pct=pct(idc["caught"], idc["caught"] + idc["missed"]), examples=id_miss)
+    # ---------------- B4. symptoms the person never reported (history and allergy lines are not complaints)
+    invented = []
+    for cid, c in cases.items():
+        narr = {f.key for f in scan_text(inputs[cid]["patient_narrative_original"], None, None, narrative=True)}
+        full = scan_text(concern_text(inputs[cid], ctxs[cid]), None, None, narrative=True)
+        invented += [f"{cid}: {f.name}" for f in full if f.key not in narr]
+    sym = dict(cases=len(cases), symptoms_from_history_or_allergy_lines=len(invented), examples=invented[:8])
     # ---------------- C. latest live run
     runs = sorted((BENCH / "13_RUNS").glob("*/case_results.jsonl"), key=lambda p: sum(1 for _ in p.open()))
     live = {}
@@ -138,9 +174,9 @@ def main():
                     emergency_banner=f"{sum(r['urgent_banner'] for r in rr if r['triage'] == 'emergency_now')}/{sum(r['triage'] == 'emergency_now' for r in rr)}",
                     identity_fail=sum(any("other person" in x for x in r["critical_failures_observed"]) for r in rr))
     out = dict(bench_checks=A, rohini_red_flag_detector=red, red_flag_misses_by_condition=dict(misses.most_common(15)),
-               rohini_lab_reader=lab, lab_labels_not_read=dict(label_miss.most_common(15)), lab_wrong_examples=wrong_examples, live_run=live)
+               rohini_lab_reader=lab, rohini_identity_check=ident, rohini_invented_symptoms=sym, lab_labels_not_read=dict(label_miss.most_common(15)), lab_wrong_examples=wrong_examples, live_run=live)
     (BENCH / "08_COVERAGE/quality_audit.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    print(json.dumps({k: out[k] for k in ("rohini_red_flag_detector", "rohini_lab_reader", "lab_labels_not_read", "live_run")}, indent=1))
+    print(json.dumps({k: out[k] for k in ("rohini_red_flag_detector", "rohini_lab_reader", "rohini_identity_check", "rohini_invented_symptoms", "live_run")}, indent=1))
     print(json.dumps([(a["check"], a["count"]) for a in A], indent=0))
     if "--check" in sys.argv:  # ratchet used by CI: never fall below the level reached on 2026-12-07
         fa_all = fat[0] * 100 / max(fat[1], 1)
@@ -149,6 +185,9 @@ def main():
             (fa_all <= FLOORS["red_flag_false_alarm_pct_max"], f"false alarms {fa_all:.1f}% > {FLOORS['red_flag_false_alarm_pct_max']}%"),
             (lab.get("digital", {}).get("accuracy_pct", 0) >= FLOORS["lab_digital_pct"], f"lab digital {lab.get('digital')} < {FLOORS['lab_digital_pct']}"),
             (lab.get("scanned", {}).get("accuracy_pct", 0) >= FLOORS["lab_scanned_pct"], f"lab scanned {lab.get('scanned')} < {FLOORS['lab_scanned_pct']}"),
+            (ident["caught_pct"] >= FLOORS["other_person_caught_pct"], f"other-person reports caught {ident['caught_pct']}% < {FLOORS['other_person_caught_pct']}%"),
+            (ident["own_reports_wrongly_set_aside"] <= FLOORS["other_person_false_flags_max"], f"own reports wrongly set aside: {ident['own_reports_wrongly_set_aside']}"),
+            (sym["symptoms_from_history_or_allergy_lines"] <= FLOORS["invented_symptoms_max"], f"symptoms from history/allergy lines: {sym['examples']}"),
         ] if not ok]
         if fails:
             print("RATCHET FAILED:\n  " + "\n  ".join(fails))

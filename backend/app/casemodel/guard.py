@@ -10,7 +10,7 @@ Only counts and rule codes are logged, never the text."""
 
 import logging
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from functools import lru_cache
 from typing import Any
 
@@ -93,7 +93,7 @@ EMERGENCY_CONDITION = re.compile(
     r"upper gi bleed|ha?ematemesis",
     re.I,
 )
-_VITAL_DANGER = (
+_VITAL_DANGER: tuple[tuple[re.Pattern[str], Callable[[float], bool]], ...] = (
     (re.compile(r"spo2|oxygen saturation|o2 sat", re.I), lambda v: v < 90),
     (re.compile(r"heart rate|pulse", re.I), lambda v: v >= 140 or v <= 40),
     (re.compile(r"respiratory rate|resp(?:iratory)? rate|\brr\b", re.I), lambda v: v >= 30),
@@ -321,11 +321,12 @@ def find_red_flags(case: CaseModel) -> list[str]:
     for o in case.observations:
         if o.unreadable:
             continue
-        if o.critical and o.status in ("high", "low"):
+        if (o.critical and o.status in ("high", "low")) or (
+            o.category == "vital"
+            and o.value_num is not None
+            and any(rx.search(o.name) and bad(o.value_num) for rx, bad in _VITAL_DANGER)
+        ):
             ids.append(o.id)
-        elif o.category == "vital" and o.value_num is not None:
-            if any(rx.search(o.name) and bad(o.value_num) for rx, bad in _VITAL_DANGER):
-                ids.append(o.id)
     for c in case.conditions:
         if EMERGENCY_CONDITION.search(c.name) and c.certainty in ("documented", "suspected"):
             ids.append(c.id)

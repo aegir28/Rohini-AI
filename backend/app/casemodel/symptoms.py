@@ -253,14 +253,41 @@ def _from_segment(
     return out
 
 
+# A list of allergies or of past illnesses names reactions and old problems, not what the person has now:
+# "Allergies: aspirin - wheeze", "My history: insomnia", "पुरानी बीमारी: ...". Such a sentence gives no current symptom,
+# and in "I am allergic to sulfa, it gives me a rash" nothing after the allergy is read as a symptom.
+_NOT_CURRENT_START = re.compile(
+    r"^\s*(?:(?:known |drug |food )?allerg(?:y|ies|ic)\b|एलर्जी|(?:my |past |medical |previous |old )+(?:medical )?history\b|"
+    r"history\s*(?:of\b|[:\-])|known case of|k/?c/?o\b|(?:existing|other|previous|past|old) (?:conditions?|illness(?:es)?|problems?)\s*[:\-]|"
+    r"पुरानी (?:बीमारी|बीमारियाँ|बीमारियां)|purani bimari|pichhli bimari)",
+    re.I,
+)
+_ALLERGY_MID = re.compile(r"\b(?:allergic|allergy|allergies)\b|एलर्जी", re.I)
+
+
+def current_part(sentence: str) -> str:
+    """The part of a sentence that can describe what the person has now ("" when none)."""
+    if _NOT_CURRENT_START.search(sentence):
+        return ""
+    m = _ALLERGY_MID.search(sentence)
+    return sentence[: m.start()] if m else sentence
+
+
+_SENTENCE = re.compile(
+    r"(?<=[.!?])\s+|(?<=[।॥])\s*"
+)  # "3.5 days" stays whole; Hindi ends a sentence with "।"
+
+
 def scan_text(text: str, doc_id: str | None, asof: date | None, *, narrative: bool = False) -> list[Finding]:
     """Symptoms named in `text`. A document is read on its complaint lines ("C/O", "Complaints", "Clinical history",
     "Hx", "Symptoms"); the person's own words (`narrative`) are read sentence by sentence."""
     found: list[Finding] = []
     for line in text.splitlines():
         if narrative:
-            for sentence in re.split(r"(?<=[.!?])\s+", line):
-                found.extend(_from_segment(sentence, sentence, doc_id, asof, True))
+            for sentence in _SENTENCE.split(line):
+                part = current_part(sentence)
+                if part.strip():
+                    found.extend(_from_segment(part, sentence, doc_id, asof, True))
             continue
         m = _LINE_MARK.match(line)
         if not m:

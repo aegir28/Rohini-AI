@@ -184,7 +184,14 @@ def red_flag_items(case: CaseModel) -> list[dict[str, Any]]:
             continue
         c = next((x for x in case.conditions if x.id == sid), None)
         if c is not None:  # a time-critical condition written in the records
-            out.append({"text": tx(brief.clean_phrase(c.name)), "action": _SEE_URGENT, "evidence": [c.id], "badge": None})
+            out.append(
+                {
+                    "text": tx(brief.clean_phrase(c.name)),
+                    "action": _SEE_URGENT,
+                    "evidence": [c.id],
+                    "badge": None,
+                }
+            )
     return out
 
 

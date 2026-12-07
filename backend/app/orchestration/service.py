@@ -35,7 +35,7 @@ from app.agents.validate import (
 )
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
-from app.casemodel import imagequality, knowledge, voice
+from app.casemodel import identity, imagequality, knowledge, voice
 from app.casemodel import profiles as case_profiles
 from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import FactIn, build_case
@@ -1383,6 +1383,19 @@ class OrchestrationService:
         unreadable = len(inputs.documents) - len(briefs)
         read_ids = {b.doc_id for b in briefs}
         kinds = [str(d.type) for d in inputs.documents if str(d.id) not in read_ids]
+        # Another person's report (name, age or sex that do not match this patient) never reaches the specialists;
+        # the case report says which document was set aside and why (rule R02).
+        foreign = identity.other_person_texts(
+            {
+                k: "\n".join(p.text for p in sorted(t.pages, key=lambda p: p.page) if p.has_text_layer)
+                for k, t in texts.items()
+                if not own_description.is_own_description(k)
+            },
+            inputs.age_years,
+            inputs.sex,
+            datetime.now(UTC).date(),
+        )
+        facts = [f for f in facts if f.doc_id not in foreign]
         ctx = build_case_context(inputs, facts, briefs, max(unreadable, 0), texts, unreadable_kinds=kinds)
         await self._save(run, "case_context", ctx, "case_context.v1")
         return (
@@ -3317,7 +3330,17 @@ class OrchestrationService:
             docs, facts
         )  # the second, independent reading (code over the text) compared field by field
         facts = await self._apply_evidence_reviews(run, facts)
-        case = run_rules(build_case(str(run.case_id), docs, facts, own))
+        case = run_rules(
+            build_case(
+                str(run.case_id),
+                docs,
+                facts,
+                own,
+                patient_age=inputs.age_years,
+                patient_sex=inputs.sex,
+                today=datetime.now(UTC).date(),
+            )
+        )
         source_text = "\n".join([*(d.text for d in docs), own])
         lang = inputs.report_language
         built = build_case_report(

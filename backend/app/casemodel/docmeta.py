@@ -26,6 +26,10 @@ _ESTIMATED = re.compile(r"estimated date\s*[:\-]?\s*(?P<d>[^\n);]{6,24})", re.I)
 _NAME = re.compile(
     r"(?:patient(?:'s)?\s*name|name of patient|patient|name)\s*[:\-]\s*(?P<n>[^\n,;|]{1,60})", re.I
 )
+# The end of a name on a header line: a bracketed tag, a wide gap, or the next field ("Age/Sex:", "UHID", ...).
+_NAME_END = re.compile(
+    r"\s*\(|\s{2,}|\t|\s+(?:age|sex|gender|dob|d\.o\.b|uhid|mrn|id|ref|sample|date)\b", re.I
+)
 # Words that follow "Patient:" in a synthetic or descriptive line and are not a person's name.
 _NOT_A_NAME = re.compile(
     r"\b(fictional|synthetic|male|female|man|woman|boy|girl|years?|yrs?|sample|unknown|anonymi[sz]ed|n/?a|not stated|unreadable|not readable|illegible)\b",
@@ -79,6 +83,8 @@ class DocMeta:
     all_dates: list[tuple[str, str]] = field(default_factory=list)  # (iso, text)
     patient_name: str | None = None
     patient_name_quote: str | None = None
+    patient_age: float | None = None  # age in years printed in the header
+    patient_sex: str | None = None  # "male" | "female" printed in the header
     clinician: str | None = None
     views: list[str] = field(default_factory=list)
     views_count: int | None = None
@@ -126,10 +132,11 @@ def read(text: str) -> DocMeta:
     for m in _ESTIMATED.finditer(text):
         meta.estimated_dates += find_dates(m.group("d"))
     for m in _NAME.finditer(text):
-        name = m.group("n").strip(" .")
+        name = _NAME_END.split(m.group("n"), maxsplit=1)[0].strip(" .")
         if name and not _NOT_A_NAME.search(name) and len(name) <= 40:
             meta.patient_name, meta.patient_name_quote = name, m.group(0).strip()
             break
+    meta.patient_age, meta.patient_sex = demographics("\n".join(text.splitlines()[:12]))  # the header only
     c = _CLINICIAN.search(text)
     if c:
         meta.clinician = c.group(0).strip()

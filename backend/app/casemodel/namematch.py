@@ -30,10 +30,16 @@ _B_O = re.compile(r"\b(?:s/o|d/o|w/o|c/o|son of|daughter of|wife of)\b.*$", re.I
 FUZZY = 0.82
 
 
+_LOOKALIKE = str.maketrans({"1": "l", "0": "o", "5": "s", "8": "b"})
+_IN_WORD_DIGIT = re.compile(r"(?<=[^\W\d_])[0158]+(?=[^\W\d_])")
+
+
 def tokens(name: str) -> list[str]:
-    """The words of a name: lower case, titles and ages removed, punctuation gone."""
+    """The words of a name: lower case, titles and ages removed, punctuation gone. A digit inside a word is scan noise
+    for the letter it looks like ("Anja1i" is "Anjali")."""
     text = _B_O.sub(" ", name)
     text = _SEX_AGE.sub(" ", text)
+    text = _IN_WORD_DIGIT.sub(lambda m: m.group(0).translate(_LOOKALIKE), text)
     words = re.findall(r"[^\W\d_]+", text.casefold())
     return [w for w in words if w not in _TITLES]
 

@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app.casemodel import checklist, docmeta, illness, labs, ranges, symptoms
+from app.casemodel import checklist, docmeta, identity, illness, labs, ranges, symptoms
 from app.casemodel.entities import (
     UNREADABLE,
     AuthenticityFlag,
@@ -156,7 +156,25 @@ def _num(value: str | None) -> float | None:
     return float(m.group(0)) if m else None
 
 
-def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_text: str = "") -> CaseModel:
+def _current_symptom(label: str, quote: str) -> bool:
+    """False when the quote names the symptom only inside an allergy or past-history list."""
+    part = symptoms.current_part(quote)
+    if part == quote:
+        return True
+    words = [w for w in re.findall(r"\w{3,}", label.lower()) if w not in ("and", "the", "with")]
+    return bool(part.strip()) and any(w in part.lower() for w in words)
+
+
+def build_case(
+    case_id: str,
+    docs: list[SourceDoc],
+    facts: list[FactIn],
+    own_text: str = "",
+    *,
+    patient_age: float | None = None,
+    patient_sex: str | None = None,
+    today: date | None = None,
+) -> CaseModel:
     ids = _Ids()
     case = CaseModel(case_id=case_id)
     metas: dict[str, docmeta.DocMeta] = {}
@@ -182,6 +200,8 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 doc_date=meta.doc_date,
                 doc_date_text=meta.doc_date_text,
                 patient_name=meta.patient_name,
+                patient_age=meta.patient_age,
+                patient_sex=meta.patient_sex,
                 clinician=meta.clinician,
                 laterality=meta.laterality,
                 modality=meta.modality or _MODALITY_BY_TYPE.get(d.image_type or ""),
@@ -360,6 +380,8 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 )
             )
         elif cat == "symptom":
+            if not (f.quote or "").strip() or not _current_symptom(f.label, f.quote):
+                continue  # a symptom must quote the source, and an allergy reaction or old illness is not one
             case.symptoms.append(
                 Symptom(
                     id=ids("sym"),
@@ -446,7 +468,39 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
     case.patient_concerns = [
         s.strip() for s in re.split(r"(?<=[.!?])\s+", own_text) if s.strip() and _CONCERN.search(s)
     ][:6]
+    _set_aside_other_person(case, patient_age, patient_sex, today or date.today())
     return case
+
+
+def _set_aside_other_person(case: CaseModel, age: float | None, sex: str | None, today: date) -> None:
+    """A document that looks like someone else's keeps its place in the list (rule R02 says why) but none of its
+    results, conditions, medicines or findings reach the case, so no conclusion can rest on them."""
+    found = identity.other_person(
+        [
+            identity.DocId(d.id, d.patient_name, d.patient_age, d.patient_sex, d.doc_date)
+            for d in case.documents
+            if d.doc_type not in ("symptoms", "timeline")
+        ],
+        age,
+        sex,
+        today,
+    )
+    if not found:
+        return
+    for d in case.documents:
+        if d.id in found:
+            d.other_person = found[d.id]
+    for name in (
+        "observations",
+        "imaging",
+        "conditions",
+        "medications",
+        "procedures",
+        "symptoms",
+        "events",
+        "gaps",
+    ):
+        setattr(case, name, [e for e in getattr(case, name) if e.doc_id not in found])
 
 
 def _event_from_fact(case: CaseModel, ids: _Ids, f: FactIn, src: str) -> None:

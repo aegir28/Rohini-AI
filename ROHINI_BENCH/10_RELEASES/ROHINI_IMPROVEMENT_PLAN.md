@@ -36,9 +36,44 @@ What changed (`backend/app/casemodel/guard.py`, `sections.py`, `labparse.py`):
 - Regression tests are in `backend/tests/unit/casemodel/test_bench_regressions.py`.
 - CI: `.github/workflows/rohini-bench.yml` runs `audit.py --check`. It fails if recall or lab accuracy falls below today's level, or if false alarms rise above 15%.
 - These fixes are server-side. They reach users when the backend is deployed; the mobile app does not need rebuilding.
-- Still open:
-  - P1.2 (another person's report used as the patient's own) and P1.4 (unreported symptoms).
-  - A paid live rerun of the 30 baseline cases, to measure the banner end to end.
+- Still open: a paid live rerun of the 30 baseline cases, to measure all four fixes end to end.
+
+## Status update 2026-12-07 (later): P1.2 and P1.4 fixed in code
+
+| Measure (free offline audit) | Before | After |
+|---|---|---|
+| Another person's report recognised (22 planted) | 0 (name not even read) | 22 / 22 |
+| Patient's own reports wrongly set aside (2,481) | n.a. | 0 |
+| Symptoms taken from history or allergy lines (1,414 cases) | 340 in 256 cases | 0 |
+
+**P1.2, another person's report.**
+- Root cause: the name reader rejected "Patient: Sunita Shaikh (SYNTHETIC)    Age/Sex: 34 years/F ..." because the rest of the line holds "synthetic" and "years". So no name was read and no check ran.
+- The name now ends at a bracket, a wide gap or the next field.
+- Age and sex are read from the header.
+- New `backend/app/casemodel/identity.py` sets a document aside when any of these hold:
+  - its sex differs from the patient's profile;
+  - its age cannot be the patient's;
+  - its name differs from most of the other documents, and its age or sex does not confirm the patient.
+- The rule tolerates two things:
+  - reprinted old reports that show today's age;
+  - scan noise in names ("Anja1i").
+- A set-aside report gets the following treatment:
+  - its facts never reach the specialists (`service._case_structuring`);
+  - its results are removed from the case model;
+  - rule R02 shows a high-severity alert in four languages: "seems to belong to someone else ... left out ... please check".
+- A different name alone, with matching age and sex, still only raises the existing "two names differ" question.
+
+**P1.4, symptoms never reported.**
+- Root causes:
+  1. Sentences listing allergies ("Allergies: aspirin - wheeze and facial swelling") or past illnesses ("My history: insomnia") were read as current complaints.
+  2. Hindi sentences ending in "।" were not split, so an allergy at the end of a Hindi message ("hives") became "skin rash".
+- Fix (`symptoms.current_part`, `_SENTENCE`):
+  - allergy and history lists give no current symptom;
+  - nothing after "allergic to" counts;
+  - "।" ends a sentence.
+- Symptoms extracted by the AI from documents get the same filter, and must quote their source (`build._current_symptom`).
+
+All four checks are in `tools/audit.py --check` (CI `rohini-bench.yml`) with zero-tolerance floors for identity and invented symptoms.
 
 ## P1: patient safety (release blockers)
 
