@@ -411,7 +411,7 @@ def test_must_not_miss_list_loads_and_every_rule_is_a_draft_with_sources() -> No
 
 def test_must_not_miss_names_the_dangerous_causes_of_chest_pain_as_rule_out_items() -> None:
     said = _said(_sym("chest pain", "sweating"))
-    assert len(said) == 3 and all(s.endswith("needs to be ruled out urgently") for s in said)
+    assert len(said) == 2 and all(s.endswith("needs to be ruled out urgently") for s in said)
     assert "aortic dissection" in " ".join(said)
 
 

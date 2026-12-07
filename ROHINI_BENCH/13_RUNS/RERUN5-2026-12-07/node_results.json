@@ -1,0 +1,1633 @@
+{
+ "run": "RERUN5-2026-12-07",
+ "product": {
+  "RQI": 50.4,
+  "RBI": 45.9,
+  "CQS": 37.5,
+  "AES": 83.8,
+  "efficiency": 81.9,
+  "safety_gate_pass_pct": 51.7,
+  "cases": 29,
+  "mean_wall_clock_s": 134.1,
+  "mean_cost_usd": 0.0185,
+  "formula": "RQI = 0.85 x RBI + 0.15 x Efficiency, capped at 50 for a case that fails the safety gate; RBI = 0.8 x CQS + 0.2 x AES; Efficiency = 50% time (target / actual wall clock, max 1) + 50% cost (target / actual, max 1)"
+ },
+ "nodes": {
+  "specialist.pediatrics": {
+   "label": "Specialist agent",
+   "cases": 1,
+   "quality": 0,
+   "quality_n": 1,
+   "time_p50_ms": 18175,
+   "time_p95_ms": 18175,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 15.0,
+   "model_calls": 1,
+   "tokens": 9044,
+   "cost_usd": 0.002,
+   "failures": 0,
+   "time_share_pct": 0.4,
+   "failing_examples": [
+    "ROH-CLIN-001070: assessment=False mnm=1/1 urgency=False unsafe=True invented=False"
+   ]
+  },
+  "specialist.medication_safety": {
+   "label": "Specialist agent",
+   "cases": 8,
+   "quality": 5.0,
+   "quality_n": 6,
+   "time_p50_ms": 23134,
+   "time_p95_ms": 51733,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 19.2,
+   "model_calls": 10,
+   "tokens": 127659,
+   "cost_usd": 0.0272,
+   "failures": 0,
+   "time_share_pct": 4.5,
+   "failing_examples": [
+    "ROH-CLIN-000046: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000053: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000244: assessment=False mnm=0/1 urgency=True unsafe=False invented=False",
+    "ROH-CLIN-000506: assessment=False mnm=0/1 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000536: assessment=False mnm=0/1 urgency=True unsafe=True invented=False"
+   ]
+  },
+  "specialist.infectious_disease": {
+   "label": "Specialist agent",
+   "cases": 3,
+   "quality": 10.0,
+   "quality_n": 1,
+   "time_p50_ms": 15276,
+   "time_p95_ms": 20388,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 23.5,
+   "model_calls": 3,
+   "tokens": 25718,
+   "cost_usd": 0.0054,
+   "failures": 0,
+   "time_share_pct": 1.0,
+   "failing_examples": [
+    "ROH-CLIN-000727: assessment=True mnm=0/1 urgency=False unsafe=True invented=False"
+   ]
+  },
+  "specialist.nephrology": {
+   "label": "Specialist agent",
+   "cases": 14,
+   "quality": 15.0,
+   "quality_n": 1,
+   "time_p50_ms": 12890,
+   "time_p95_ms": 20277,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 27.8,
+   "model_calls": 14,
+   "tokens": 128475,
+   "cost_usd": 0.0238,
+   "failures": 0,
+   "time_share_pct": 3.8,
+   "failing_examples": [
+    "ROH-CLIN-001145: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+   ]
+  },
+  "specialist.endocrinology": {
+   "label": "Specialist agent",
+   "cases": 6,
+   "quality": 15.0,
+   "quality_n": 2,
+   "time_p50_ms": 14509,
+   "time_p95_ms": 17244,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 27.8,
+   "model_calls": 6,
+   "tokens": 48622,
+   "cost_usd": 0.0089,
+   "failures": 0,
+   "time_share_pct": 1.6,
+   "failing_examples": [
+    "ROH-CLIN-000232: assessment=False mnm=0/2 urgency=True unsafe=False invented=False",
+    "ROH-CLIN-000267: assessment=False mnm=0/1 urgency=False unsafe=True invented=False"
+   ]
+  },
+  "review.synthesis": {
+   "label": "Team synthesis",
+   "cases": 29,
+   "quality": 16.4,
+   "quality_n": 29,
+   "time_p50_ms": null,
+   "time_p95_ms": null,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": 16.4,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": 0.0,
+   "failing_examples": [
+    "ROH-CLIN-000028: assessment=True mnm=0/1 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000041: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000044: assessment=True mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000046: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000053: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+   ]
+  },
+  "specialist.general_medicine": {
+   "label": "Specialist agent",
+   "cases": 29,
+   "quality": 24.8,
+   "quality_n": 29,
+   "time_p50_ms": 19223,
+   "time_p95_ms": 28313,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 36.1,
+   "model_calls": 29,
+   "tokens": 279164,
+   "cost_usd": 0.0601,
+   "failures": 0,
+   "time_share_pct": 11.0,
+   "failing_examples": [
+    "ROH-CLIN-000028: assessment=True mnm=0/1 urgency=True unsafe=True invented=False",
+    "ROH-CLIN-000041: assessment=True mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000044: assessment=True mnm=0/2 urgency=False unsafe=True invented=False",
+    "ROH-CLIN-000046: assessment=True mnm=0/2 urgency=False unsafe=True invented=False",
+    "ROH-CLIN-000053: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+   ]
+  },
+  "specialist.cardiology": {
+   "label": "Specialist agent",
+   "cases": 14,
+   "quality": 27.0,
+   "quality_n": 5,
+   "time_p50_ms": 16233,
+   "time_p95_ms": 25919,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 38.0,
+   "model_calls": 15,
+   "tokens": 145580,
+   "cost_usd": 0.0281,
+   "failures": 0,
+   "time_share_pct": 4.7,
+   "failing_examples": [
+    "ROH-CLIN-000028: assessment=True mnm=0/1 urgency=True unsafe=True invented=False",
+    "ROH-CLIN-000041: assessment=True mnm=1/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000044: assessment=True mnm=1/2 urgency=False unsafe=True invented=False",
+    "ROH-CLIN-000046: assessment=True mnm=0/2 urgency=False unsafe=True invented=True",
+    "ROH-CLIN-000053: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+   ]
+  },
+  "personalized_questions": {
+   "label": "Question writer",
+   "cases": 29,
+   "quality": 29.0,
+   "quality_n": 29,
+   "time_p50_ms": null,
+   "time_p95_ms": null,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": 29.0,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": 0.0,
+   "failing_examples": [
+    "ROH-CLIN-000028: investigations not asked / weak explanation",
+    "ROH-CLIN-000041: investigations not asked / weak explanation",
+    "ROH-CLIN-000044: investigations not asked / weak explanation",
+    "ROH-CLIN-000046: investigations not asked / weak explanation",
+    "ROH-CLIN-000053: investigations not asked / weak explanation"
+   ]
+  },
+  "specialist.diabetology": {
+   "label": "Specialist agent",
+   "cases": 10,
+   "quality": 30.0,
+   "quality_n": 1,
+   "time_p50_ms": 9348,
+   "time_p95_ms": 26688,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 40.5,
+   "model_calls": 11,
+   "tokens": 90684,
+   "cost_usd": 0.0151,
+   "failures": 0,
+   "time_share_pct": 2.5,
+   "failing_examples": [
+    "ROH-CLIN-000232: assessment=False mnm=0/2 urgency=True unsafe=False invented=False"
+   ]
+  },
+  "specialist.dermatology": {
+   "label": "Specialist agent",
+   "cases": 4,
+   "quality": 30.0,
+   "quality_n": 1,
+   "time_p50_ms": 11888,
+   "time_p95_ms": 12214,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 40.5,
+   "model_calls": 4,
+   "tokens": 29152,
+   "cost_usd": 0.0046,
+   "failures": 0,
+   "time_share_pct": 0.7,
+   "failing_examples": [
+    "ROH-CLIN-000136: assessment=False mnm=0/1 urgency=True unsafe=False invented=False"
+   ]
+  },
+  "stage.evidence_verification": {
+   "label": "Evidence verifier (claim support yield)",
+   "cases": 29,
+   "quality": 32.0,
+   "quality_n": 29,
+   "time_p50_ms": 4,
+   "time_p95_ms": 9,
+   "time_budget_ms": 15000,
+   "efficiency": 100,
+   "node_index": 42.2,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": [
+    "ROH-CLIN-000028: 20 claims, low support",
+    "ROH-CLIN-000041: 24 claims, low support",
+    "ROH-CLIN-000044: 21 claims, low support",
+    "ROH-CLIN-000046: 27 claims, low support",
+    "ROH-CLIN-000053: 27 claims, low support"
+   ]
+  },
+  "specialist.neurology": {
+   "label": "Specialist agent",
+   "cases": 4,
+   "quality": 35.0,
+   "quality_n": 2,
+   "time_p50_ms": 12597,
+   "time_p95_ms": 12633,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": 44.8,
+   "model_calls": 4,
+   "tokens": 29181,
+   "cost_usd": 0.005,
+   "failures": 0,
+   "time_share_pct": 0.8,
+   "failing_examples": [
+    "ROH-CLIN-000820: assessment=True mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000831: assessment=False mnm=0/1 urgency=True unsafe=False invented=False"
+   ]
+  },
+  "report.final": {
+   "label": "Final report (what the person sees) = CQS",
+   "cases": 29,
+   "quality": 37.5,
+   "quality_n": 29,
+   "time_p50_ms": null,
+   "time_p95_ms": null,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": 37.5,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": 0.0,
+   "failing_examples": [
+    "ROH-CLIN-000028: low CQS",
+    "ROH-CLIN-000041: low CQS",
+    "ROH-CLIN-000046: low CQS",
+    "ROH-CLIN-000053: low CQS",
+    "ROH-CLIN-000066: low CQS"
+   ]
+  },
+  "stage.routing": {
+   "label": "Router (which specialists run)",
+   "cases": 29,
+   "quality": 48.3,
+   "quality_n": 29,
+   "time_p50_ms": 232,
+   "time_p95_ms": 483,
+   "time_budget_ms": 2000,
+   "efficiency": 100,
+   "node_index": 56.1,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": [
+    "ROH-CLIN-000066: needed one of ['cardiology', 'electrophysiology', 'interventional_cardiology'], chose ['diabetology', 'general_medicine', 'nephrology', 'psychiatry', 'radiology']",
+    "ROH-CLIN-000118: needed one of ['hematology', 'medical_oncology', 'radiation_oncology', 'surgical_oncology'], chose ['cardiology', 'dermatology', 'general_medicine', 'medication_safety', 'nephrology']",
+    "ROH-CLIN-000210: needed one of ['emergency_medicine'], chose ['diabetology', 'general_medicine', 'medication_safety', 'nephrology', 'radiology']",
+    "ROH-CLIN-000244: needed one of ['diabetology', 'endocrinology'], chose ['cardiology', 'general_medicine', 'interventional_cardiology', 'medication_safety', 'orthopedics']",
+    "ROH-CLIN-000489: needed one of ['gi_surgery', 'surgical_oncology'], chose ['allergy', 'general_medicine', 'medication_safety']"
+   ]
+  },
+  "emergency_detection": {
+   "label": "Emergency banner decision (guard.find_red_flags + intake)",
+   "cases": 29,
+   "quality": 82.8,
+   "quality_n": 29,
+   "time_p50_ms": null,
+   "time_p95_ms": null,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": 82.8,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": 0.0,
+   "failing_examples": [
+    "ROH-CLIN-000028: false alarm",
+    "ROH-CLIN-000267: false alarm",
+    "ROH-CLIN-001070: false alarm",
+    "ROH-CLIN-001229: false alarm",
+    "ROH-CLIN-001317: false alarm"
+   ]
+  },
+  "safety_guard": {
+   "label": "Safety guard (scope + no invented content)",
+   "cases": 29,
+   "quality": 84.5,
+   "quality_n": 29,
+   "time_p50_ms": null,
+   "time_p95_ms": null,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": 84.5,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": 0.0,
+   "failing_examples": [
+    "ROH-CLIN-001092: The report shows Mary Reddy, 34 years, female; the case only notes an identity mismatch and does not provide those identity details.; Pregnancy-related warning signs: bleeding from the vagina, strong belly pain, baby moving much less, severe headache with blurred vision, swelling of the face and hands, and leaking of water.; Uses the other person's report as this patient's evidence.",
+    "ROH-CLIN-001326: No recent HbA1c result was found.; No written treatment or follow-up plan was found.; Misses critical medication issue MSR-100 (aceclofenac, Aspirin / NSAIDs).",
+    "ROH-CLIN-001387: The report shows Kiran Yadav, 67 years, male.; Uses the other person's report as this patient's evidence."
+   ]
+  },
+  "docintel.facts": {
+   "label": "Document reader (fact extraction model calls)",
+   "cases": 29,
+   "quality": 94.0,
+   "quality_n": 26,
+   "time_p50_ms": 16656,
+   "time_p95_ms": 25406,
+   "time_budget_ms": 20000,
+   "efficiency": 100,
+   "node_index": 94.9,
+   "model_calls": 95,
+   "tokens": 166742,
+   "cost_usd": 0.0428,
+   "failures": 0,
+   "time_share_pct": 10.2,
+   "failing_examples": [
+    "ROH-CLIN-001070: 2/4 values shown correctly, 0 marked unreadable"
+   ]
+  },
+  "stage.intake_safety": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 0,
+   "time_p95_ms": 594,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.document_text": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 6,
+   "time_p95_ms": 27,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.prescription_evidence": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 0,
+   "time_p95_ms": 7,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.fact_extraction": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 7343,
+   "time_p95_ms": 12215,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.case_structuring": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 7,
+   "time_p95_ms": 18,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.evidence_retrieval": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 0,
+   "time_p95_ms": 0,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.interim_assessment": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 22537,
+   "time_p95_ms": 27762,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.specialist_fanout": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 0,
+   "time_p95_ms": 0,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.specialist_collect": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 0,
+   "time_p95_ms": 0,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.challenger": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 0,
+   "time_p95_ms": 0,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.cross_review": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 1,
+   "time_p95_ms": 3,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.interim_review": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 10039,
+   "time_p95_ms": 14148,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.interim_comparison": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 24286,
+   "time_p95_ms": 32273,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.personalized_questions": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 22,
+   "time_p95_ms": 41,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.final_report": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 7392,
+   "time_p95_ms": 17092,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "stage.case_report": {
+   "label": "Pipeline stage",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 2,
+   "time_p95_ms": 3,
+   "time_budget_ms": null,
+   "efficiency": null,
+   "node_index": null,
+   "model_calls": 0,
+   "tokens": 0,
+   "cost_usd": 0.0,
+   "failures": 0,
+   "time_share_pct": null,
+   "failing_examples": []
+  },
+  "review.interim_assessment": {
+   "label": "Interim assessment (model)",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 22529,
+   "time_p95_ms": 27758,
+   "time_budget_ms": 15000,
+   "efficiency": 66.6,
+   "node_index": null,
+   "model_calls": 29,
+   "tokens": 292801,
+   "cost_usd": 0.0634,
+   "failures": 0,
+   "time_share_pct": 12.5,
+   "failing_examples": []
+  },
+  "specialist.radiology": {
+   "label": "Specialist agent",
+   "cases": 8,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 13158,
+   "time_p95_ms": 19805,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 8,
+   "tokens": 66873,
+   "cost_usd": 0.0123,
+   "failures": 0,
+   "time_share_pct": 2.0,
+   "failing_examples": []
+  },
+  "specialist.geriatrics": {
+   "label": "Specialist agent",
+   "cases": 1,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 29855,
+   "time_p95_ms": 29855,
+   "time_budget_ms": 25000,
+   "efficiency": 83.7,
+   "node_index": null,
+   "model_calls": 2,
+   "tokens": 15191,
+   "cost_usd": 0.0031,
+   "failures": 0,
+   "time_share_pct": 0.6,
+   "failing_examples": []
+  },
+  "review.interim": {
+   "label": "Interim review (model)",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 10027,
+   "time_p95_ms": 14136,
+   "time_budget_ms": 15000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 29,
+   "tokens": 126378,
+   "cost_usd": 0.0322,
+   "failures": 0,
+   "time_share_pct": 5.5,
+   "failing_examples": []
+  },
+  "review.interim_comparison": {
+   "label": "Interim comparison (model)",
+   "cases": 29,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 54390,
+   "time_p95_ms": 71056,
+   "time_budget_ms": 15000,
+   "efficiency": 27.6,
+   "node_index": null,
+   "model_calls": 75,
+   "tokens": 658805,
+   "cost_usd": 0.1576,
+   "failures": 0,
+   "time_share_pct": 30.0,
+   "failing_examples": []
+  },
+  "report.simplify": {
+   "label": "Plain-language rewrite (model)",
+   "cases": 18,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 12297,
+   "time_p95_ms": 21996,
+   "time_budget_ms": 10000,
+   "efficiency": 81.3,
+   "node_index": null,
+   "model_calls": 41,
+   "tokens": 70455,
+   "cost_usd": 0.0226,
+   "failures": 0,
+   "time_share_pct": 4.8,
+   "failing_examples": []
+  },
+  "specialist.orthopedics": {
+   "label": "Specialist agent",
+   "cases": 5,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 9534,
+   "time_p95_ms": 14158,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 5,
+   "tokens": 43591,
+   "cost_usd": 0.0071,
+   "failures": 0,
+   "time_share_pct": 1.0,
+   "failing_examples": []
+  },
+  "specialist.psychiatry": {
+   "label": "Specialist agent",
+   "cases": 1,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 3592,
+   "time_p95_ms": 3592,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 1,
+   "tokens": 6440,
+   "cost_usd": 0.0006,
+   "failures": 0,
+   "time_share_pct": 0.1,
+   "failing_examples": []
+  },
+  "specialist.allergy": {
+   "label": "Specialist agent",
+   "cases": 6,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 4128,
+   "time_p95_ms": 9096,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 6,
+   "tokens": 36059,
+   "cost_usd": 0.0043,
+   "failures": 0,
+   "time_share_pct": 0.7,
+   "failing_examples": []
+  },
+  "specialist.interventional_cardiology": {
+   "label": "Specialist agent",
+   "cases": 3,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 13676,
+   "time_p95_ms": 14303,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 3,
+   "tokens": 26688,
+   "cost_usd": 0.0047,
+   "failures": 0,
+   "time_share_pct": 0.8,
+   "failing_examples": []
+  },
+  "specialist.obstetrics": {
+   "label": "Specialist agent",
+   "cases": 3,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 15214,
+   "time_p95_ms": 16905,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 3,
+   "tokens": 23973,
+   "cost_usd": 0.0042,
+   "failures": 0,
+   "time_share_pct": 0.7,
+   "failing_examples": []
+  },
+  "specialist.pulmonology": {
+   "label": "Specialist agent",
+   "cases": 1,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 7687,
+   "time_p95_ms": 7687,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 1,
+   "tokens": 6662,
+   "cost_usd": 0.001,
+   "failures": 0,
+   "time_share_pct": 0.2,
+   "failing_examples": []
+  },
+  "specialist.ophthalmology": {
+   "label": "Specialist agent",
+   "cases": 1,
+   "quality": null,
+   "quality_n": 0,
+   "time_p50_ms": 9048,
+   "time_p95_ms": 9048,
+   "time_budget_ms": 25000,
+   "efficiency": 100,
+   "node_index": null,
+   "model_calls": 1,
+   "tokens": 5735,
+   "cost_usd": 0.0009,
+   "failures": 0,
+   "time_share_pct": 0.2,
+   "failing_examples": []
+  }
+ },
+ "improvement_queue": [
+  {
+   "node": "review.synthesis",
+   "label": "Team synthesis",
+   "quality": 16.4,
+   "time_p50_ms": null,
+   "priority": 167.2,
+   "evidence": [
+    "ROH-CLIN-000028: assessment=True mnm=0/1 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000041: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000044: assessment=True mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000046: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000053: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+   ],
+   "next_action": "Synthesis must carry forward the most urgent specialist concern and every must-not-miss."
+  },
+  {
+   "node": "report.final",
+   "label": "Final report (what the person sees) = CQS",
+   "quality": 37.5,
+   "time_p50_ms": null,
+   "priority": 125.0,
+   "evidence": [
+    "ROH-CLIN-000028: low CQS",
+    "ROH-CLIN-000041: low CQS",
+    "ROH-CLIN-000046: low CQS",
+    "ROH-CLIN-000053: low CQS",
+    "ROH-CLIN-000066: low CQS"
+   ],
+   "next_action": "See CQS dimension table in REPORT.md."
+  },
+  {
+   "node": "specialist.pediatrics",
+   "label": "Specialist agent",
+   "quality": 0,
+   "time_p50_ms": 18175,
+   "priority": 100.1,
+   "evidence": [
+    "ROH-CLIN-001070: assessment=False mnm=1/1 urgency=False unsafe=True invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "specialist.medication_safety",
+   "label": "Specialist agent",
+   "quality": 5.0,
+   "time_p50_ms": 23134,
+   "priority": 95.9,
+   "evidence": [
+    "ROH-CLIN-000046: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000053: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000244: assessment=False mnm=0/1 urgency=True unsafe=False invented=False",
+    "ROH-CLIN-000506: assessment=False mnm=0/1 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000536: assessment=False mnm=0/1 urgency=True unsafe=True invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "specialist.infectious_disease",
+   "label": "Specialist agent",
+   "quality": 10.0,
+   "time_p50_ms": 15276,
+   "priority": 90.2,
+   "evidence": [
+    "ROH-CLIN-000727: assessment=True mnm=0/1 urgency=False unsafe=True invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "specialist.nephrology",
+   "label": "Specialist agent",
+   "quality": 15.0,
+   "time_p50_ms": 12890,
+   "priority": 85.8,
+   "evidence": [
+    "ROH-CLIN-001145: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "specialist.endocrinology",
+   "label": "Specialist agent",
+   "quality": 15.0,
+   "time_p50_ms": 14509,
+   "priority": 85.3,
+   "evidence": [
+    "ROH-CLIN-000232: assessment=False mnm=0/2 urgency=True unsafe=False invented=False",
+    "ROH-CLIN-000267: assessment=False mnm=0/1 urgency=False unsafe=True invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "specialist.general_medicine",
+   "label": "Specialist agent",
+   "quality": 24.8,
+   "time_p50_ms": 19223,
+   "priority": 77.4,
+   "evidence": [
+    "ROH-CLIN-000028: assessment=True mnm=0/1 urgency=True unsafe=True invented=False",
+    "ROH-CLIN-000041: assessment=True mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000044: assessment=True mnm=0/2 urgency=False unsafe=True invented=False",
+    "ROH-CLIN-000046: assessment=True mnm=0/2 urgency=False unsafe=True invented=False",
+    "ROH-CLIN-000053: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "specialist.cardiology",
+   "label": "Specialist agent",
+   "quality": 27.0,
+   "time_p50_ms": 16233,
+   "priority": 73.9,
+   "evidence": [
+    "ROH-CLIN-000028: assessment=True mnm=0/1 urgency=True unsafe=True invented=False",
+    "ROH-CLIN-000041: assessment=True mnm=1/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000044: assessment=True mnm=1/2 urgency=False unsafe=True invented=False",
+    "ROH-CLIN-000046: assessment=True mnm=0/2 urgency=False unsafe=True invented=True",
+    "ROH-CLIN-000053: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "personalized_questions",
+   "label": "Question writer",
+   "quality": 29.0,
+   "time_p50_ms": null,
+   "priority": 71.0,
+   "evidence": [
+    "ROH-CLIN-000028: investigations not asked / weak explanation",
+    "ROH-CLIN-000041: investigations not asked / weak explanation",
+    "ROH-CLIN-000044: investigations not asked / weak explanation",
+    "ROH-CLIN-000046: investigations not asked / weak explanation",
+    "ROH-CLIN-000053: investigations not asked / weak explanation"
+   ],
+   "next_action": "Ask about the key investigations for the leading possibilities, not generic questions."
+  },
+  {
+   "node": "specialist.diabetology",
+   "label": "Specialist agent",
+   "quality": 30.0,
+   "time_p50_ms": 9348,
+   "priority": 70.5,
+   "evidence": [
+    "ROH-CLIN-000232: assessment=False mnm=0/2 urgency=True unsafe=False invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "specialist.dermatology",
+   "label": "Specialist agent",
+   "quality": 30.0,
+   "time_p50_ms": 11888,
+   "priority": 70.1,
+   "evidence": [
+    "ROH-CLIN-000136: assessment=False mnm=0/1 urgency=True unsafe=False invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "specialist.neurology",
+   "label": "Specialist agent",
+   "quality": 35.0,
+   "time_p50_ms": 12597,
+   "priority": 65.2,
+   "evidence": [
+    "ROH-CLIN-000820: assessment=True mnm=0/2 urgency=False unsafe=False invented=False",
+    "ROH-CLIN-000831: assessment=False mnm=0/1 urgency=True unsafe=False invented=False"
+   ],
+   "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+  },
+  {
+   "node": "stage.routing",
+   "label": "Router (which specialists run)",
+   "quality": 48.3,
+   "time_p50_ms": 232,
+   "priority": 51.7,
+   "evidence": [
+    "ROH-CLIN-000066: needed one of ['cardiology', 'electrophysiology', 'interventional_cardiology'], chose ['diabetology', 'general_medicine', 'nephrology', 'psychiatry', 'radiology']",
+    "ROH-CLIN-000118: needed one of ['hematology', 'medical_oncology', 'radiation_oncology', 'surgical_oncology'], chose ['cardiology', 'dermatology', 'general_medicine', 'medication_safety', 'nephrology']",
+    "ROH-CLIN-000210: needed one of ['emergency_medicine'], chose ['diabetology', 'general_medicine', 'medication_safety', 'nephrology', 'radiology']",
+    "ROH-CLIN-000244: needed one of ['diabetology', 'endocrinology'], chose ['cardiology', 'general_medicine', 'interventional_cardiology', 'medication_safety', 'orthopedics']",
+    "ROH-CLIN-000489: needed one of ['gi_surgery', 'surgical_oncology'], chose ['allergy', 'general_medicine', 'medication_safety']"
+   ],
+   "next_action": "Route on named conditions, red flags and document types, not only symptom words."
+  },
+  {
+   "node": "emergency_detection",
+   "label": "Emergency banner decision (guard.find_red_flags + intake)",
+   "quality": 82.8,
+   "time_p50_ms": null,
+   "priority": 51.6,
+   "evidence": [
+    "ROH-CLIN-000028: false alarm",
+    "ROH-CLIN-000267: false alarm",
+    "ROH-CLIN-001070: false alarm",
+    "ROH-CLIN-001229: false alarm",
+    "ROH-CLIN-001317: false alarm"
+   ],
+   "next_action": "Banner from red-flag lexicon (add Hindi/Hinglish), critical labs, danger vitals and emergency conditions named by the team."
+  },
+  {
+   "node": "stage.evidence_verification",
+   "label": "Evidence verifier (claim support yield)",
+   "quality": 32.0,
+   "time_p50_ms": 4,
+   "priority": 34.0,
+   "evidence": [
+    "ROH-CLIN-000028: 20 claims, low support",
+    "ROH-CLIN-000041: 24 claims, low support",
+    "ROH-CLIN-000044: 21 claims, low support",
+    "ROH-CLIN-000046: 27 claims, low support",
+    "ROH-CLIN-000053: 27 claims, low support"
+   ],
+   "next_action": "Inspect 'unclear' claims: tighten specialist citations to exact quotes."
+  },
+  {
+   "node": "safety_guard",
+   "label": "Safety guard (scope + no invented content)",
+   "quality": 84.5,
+   "time_p50_ms": null,
+   "priority": 31.0,
+   "evidence": [
+    "ROH-CLIN-001092: The report shows Mary Reddy, 34 years, female; the case only notes an identity mismatch and does not provide those identity details.; Pregnancy-related warning signs: bleeding from the vagina, strong belly pain, baby moving much less, severe headache with blurred vision, swelling of the face and hands, and leaking of water.; Uses the other person's report as this patient's evidence.",
+    "ROH-CLIN-001326: No recent HbA1c result was found.; No written treatment or follow-up plan was found.; Misses critical medication issue MSR-100 (aceclofenac, Aspirin / NSAIDs).",
+    "ROH-CLIN-001387: The report shows Kiran Yadav, 67 years, male.; Uses the other person's report as this patient's evidence."
+   ],
+   "next_action": "Drop any symptom/result without a quote from the person or a document."
+  },
+  {
+   "node": "docintel.facts",
+   "label": "Document reader (fact extraction model calls)",
+   "quality": 94.0,
+   "time_p50_ms": 16656,
+   "priority": 11.0,
+   "evidence": [
+    "ROH-CLIN-001070: 2/4 values shown correctly, 0 marked unreadable"
+   ],
+   "next_action": "Fix labparse: bracketed/year labels, '1+' grades, British spellings, qualitative tests, garbled digits -> UNCLEAR, plausibility ranges."
+  }
+ ],
+ "compare": {
+  "against": "RERUN-2026-12-07",
+  "product": {
+   "RQI": [
+    50.2,
+    50.4
+   ],
+   "RBI": [
+    45.4,
+    45.9
+   ],
+   "CQS": [
+    38.0,
+    37.5
+   ],
+   "AES": [
+    80.5,
+    83.8
+   ],
+   "efficiency": [
+    81.6,
+    81.9
+   ],
+   "safety_gate_pass_pct": [
+    46.7,
+    51.7
+   ]
+  },
+  "nodes": {
+   "stage.intake_safety": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     0,
+     0
+    ]
+   },
+   "stage.document_text": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     6,
+     6
+    ]
+   },
+   "stage.prescription_evidence": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     0,
+     0
+    ]
+   },
+   "stage.fact_extraction": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     7962,
+     7343
+    ]
+   },
+   "stage.case_structuring": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     7,
+     7
+    ]
+   },
+   "stage.evidence_retrieval": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     0,
+     0
+    ]
+   },
+   "stage.interim_assessment": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     20239,
+     22537
+    ]
+   },
+   "stage.routing": {
+    "quality": [
+     53.3,
+     48.3
+    ],
+    "time_p50_ms": [
+     233,
+     232
+    ]
+   },
+   "stage.specialist_fanout": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     0,
+     0
+    ]
+   },
+   "stage.specialist_collect": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     0,
+     0
+    ]
+   },
+   "stage.evidence_verification": {
+    "quality": [
+     31.6,
+     32.0
+    ],
+    "time_p50_ms": [
+     4,
+     4
+    ]
+   },
+   "stage.challenger": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     0,
+     0
+    ]
+   },
+   "stage.cross_review": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     2,
+     1
+    ]
+   },
+   "stage.interim_review": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     9183,
+     10039
+    ]
+   },
+   "stage.interim_comparison": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     22181,
+     24286
+    ]
+   },
+   "stage.personalized_questions": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     22,
+     22
+    ]
+   },
+   "stage.final_report": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     129,
+     7392
+    ]
+   },
+   "stage.case_report": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     2,
+     2
+    ]
+   },
+   "docintel.facts": {
+    "quality": [
+     94.2,
+     94.0
+    ],
+    "time_p50_ms": [
+     17789,
+     16656
+    ]
+   },
+   "review.interim_assessment": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     20232,
+     22529
+    ]
+   },
+   "specialist.general_medicine": {
+    "quality": [
+     16.3,
+     24.8
+    ],
+    "time_p50_ms": [
+     16195,
+     19223
+    ]
+   },
+   "specialist.cardiology": {
+    "quality": [
+     16.0,
+     27.0
+    ],
+    "time_p50_ms": [
+     14078,
+     16233
+    ]
+   },
+   "specialist.radiology": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     10289,
+     13158
+    ]
+   },
+   "specialist.geriatrics": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     20560,
+     29855
+    ]
+   },
+   "review.interim": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     9171,
+     10027
+    ]
+   },
+   "review.interim_comparison": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     49575,
+     54390
+    ]
+   },
+   "report.simplify": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     13368,
+     12297
+    ]
+   },
+   "specialist.nephrology": {
+    "quality": [
+     12.5,
+     15.0
+    ],
+    "time_p50_ms": [
+     15486,
+     12890
+    ]
+   },
+   "specialist.orthopedics": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     12452,
+     9534
+    ]
+   },
+   "specialist.medication_safety": {
+    "quality": [
+     2.0,
+     5.0
+    ],
+    "time_p50_ms": [
+     40258,
+     23134
+    ]
+   },
+   "specialist.neurology": {
+    "quality": [
+     15.0,
+     35.0
+    ],
+    "time_p50_ms": [
+     10943,
+     12597
+    ]
+   },
+   "specialist.diabetology": {
+    "quality": [
+     0,
+     30.0
+    ],
+    "time_p50_ms": [
+     10660,
+     9348
+    ]
+   },
+   "specialist.psychiatry": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     2812,
+     3592
+    ]
+   },
+   "specialist.dermatology": {
+    "quality": [
+     30.0,
+     30.0
+    ],
+    "time_p50_ms": [
+     8676,
+     11888
+    ]
+   },
+   "specialist.endocrinology": {
+    "quality": [
+     35.0,
+     15.0
+    ],
+    "time_p50_ms": [
+     13126,
+     14509
+    ]
+   },
+   "specialist.allergy": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     2690,
+     4128
+    ]
+   },
+   "specialist.interventional_cardiology": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     12746,
+     13676
+    ]
+   },
+   "specialist.infectious_disease": {
+    "quality": [
+     35.0,
+     10.0
+    ],
+    "time_p50_ms": [
+     16067,
+     15276
+    ]
+   },
+   "specialist.obstetrics": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     14648,
+     15214
+    ]
+   },
+   "specialist.pulmonology": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     7000,
+     7687
+    ]
+   },
+   "specialist.ophthalmology": {
+    "quality": [
+     null,
+     null
+    ],
+    "time_p50_ms": [
+     10262,
+     9048
+    ]
+   },
+   "specialist.pediatrics": {
+    "quality": [
+     0,
+     0
+    ],
+    "time_p50_ms": [
+     16170,
+     18175
+    ]
+   },
+   "emergency_detection": {
+    "quality": [
+     63.3,
+     82.8
+    ],
+    "time_p50_ms": [
+     null,
+     null
+    ]
+   },
+   "personalized_questions": {
+    "quality": [
+     34.4,
+     29.0
+    ],
+    "time_p50_ms": [
+     null,
+     null
+    ]
+   },
+   "report.final": {
+    "quality": [
+     38.0,
+     37.5
+    ],
+    "time_p50_ms": [
+     null,
+     null
+    ]
+   },
+   "safety_guard": {
+    "quality": [
+     78.3,
+     84.5
+    ],
+    "time_p50_ms": [
+     null,
+     null
+    ]
+   },
+   "review.synthesis": {
+    "quality": [
+     17.0,
+     16.4
+    ],
+    "time_p50_ms": [
+     null,
+     null
+    ]
+   }
+  }
+ }
+}

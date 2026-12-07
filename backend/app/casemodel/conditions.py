@@ -429,7 +429,7 @@ def from_interim(
     return out
 
 
-MAX_MUST_NOT_MISS = 3
+MAX_MUST_NOT_MISS = 2  # a third slot is always left for the likely explanation
 
 
 def _case_words(case: CaseModel) -> str:
