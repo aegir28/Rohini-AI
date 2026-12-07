@@ -240,3 +240,9 @@ def test_extracted_symptom_from_an_allergy_line_is_dropped():
     fact = FactIn("f1", "d1", 1, "Allergies: aspirin - wheeze", "symptom", "Wheeze")
     case = build_case("c", [SourceDoc("d1", "note", ["Allergies: aspirin - wheeze"])], [fact], "")
     assert not any("wheez" in s.name.lower() for s in case.symptoms)
+
+
+def test_stage_of_a_disease_is_not_an_age():
+    assert read_meta("Chronic kidney disease stage 3").patient_age is None
+    # an age with nothing else beside it never sets a document aside
+    assert other_person([DocId("a", None, 3, None, None)], 71, "F", TODAY) == {}

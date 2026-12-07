@@ -96,7 +96,8 @@ def other_person(
     for d in docs:
         if ref_sex and d.sex and d.sex != ref_sex:
             why.setdefault(d.doc_id, []).append("sex")
-        if ref_age and _age_clash(d, ref_age[0], ref_age[1], today):
+        # an age alone (no name, no sex beside it) may be any number in the text: it never decides on its own
+        if ref_age and (d.name or d.sex) and _age_clash(d, ref_age[0], ref_age[1], today):
             why.setdefault(d.doc_id, []).append("age")
     # A different name alone is not enough when the document's age and sex fit (a nickname, a misspelling): rule R02
     # then asks the person. Without a profile, a minority name is only set aside when age or sex also differ.

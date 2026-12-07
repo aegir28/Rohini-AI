@@ -177,7 +177,7 @@ def laterality_of_parts(text: str) -> dict[str, set[str]]:
 
 
 _AGE_SEX = re.compile(
-    r"(?:age|age/sex|age\s*/\s*gender)\s*[:\-]?\s*(?P<n>\d{1,3})\s*(?P<u>years?|yrs?|y|months?|mths?|m|days?|d)?\b"
+    r"\b(?:age|age/sex|age\s*/\s*gender)\s*[:\-]?\s*(?P<n>\d{1,3})\s*(?P<u>years?|yrs?|y|months?|mths?|m|days?|d)?\b"
     r"(?:\s*[/,]?\s*(?P<s1>male|female|m|f)\b)?",
     re.I,
 )
