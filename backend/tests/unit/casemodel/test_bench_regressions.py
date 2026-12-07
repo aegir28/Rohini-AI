@@ -276,3 +276,35 @@ def test_new_confusion_raises_the_banner(text):
 )
 def test_confused_about_something_or_long_standing_is_not_an_emergency(text):
     assert not red_flag_text(text)
+
+
+# ── tummy pain emergencies (acute abdomen) ──────────────────────────────────────────────────────────────
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I have had pain all over my tummy and vomiting for 8 hours.",
+        "I have had lower tummy pain and vomiting for 5 hours.",
+        "I have had pain all over my tummy, feeling dizzy and loose motions for 6 hours.",
+        "I have had lower tummy pain and back pain for 4 hours. I am 31 weeks pregnant.",
+        "Mujhe 2 din se poore pet mein dard, pet phoolna, kabz aur ulti hai.",
+        "Mujhe 12 ghante se peshab ruk gaya aur poore pet mein dard hai.",
+        "मुझे 2 दिन से उल्टी और पूरे पेट में दर्द है।",
+    ],
+)
+def test_tummy_pain_emergencies_raise_the_banner(text):
+    assert red_flag_text(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I have had stomach pain, vomiting and loose motions for 6 hours.",
+        "Mujhe 1 saal se poore pet mein dard, loose motion aur kabz hai.",
+        "I have mild stomach ache after meals for 2 weeks",
+        "Mujhe 8 din se bukhar, kabz, poore pet mein dard aur sar dard hai.",
+        "stomach ache since yesterday",
+        "I vomited once this morning",
+    ],
+)
+def test_ordinary_tummy_trouble_is_not_an_emergency(text):
+    assert not red_flag_text(text)

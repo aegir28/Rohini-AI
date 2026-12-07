@@ -120,13 +120,75 @@ _LONG_STANDING = re.compile(
 )
 
 
+# Acute abdomen: no single word is an emergency ("stomach ache" is common), but these combinations are
+# (strangulated hernia, perforation, bowel ischaemia, torsion, ectopic, obstruction, urine retention).
+_TUMMY_PAIN = re.compile(
+    r"(?:tummy|stomach|abdomen|abdominal|belly)\s*(?:pain|ache)|"
+    r"pain (?:in|all over|across|around) (?:my |the |her |his )?(?:\w+ ){0,3}(?:tummy|stomach|abdomen|belly)|"
+    r"pet (?:mein |me |main |ke \w+ \w+ |ke \w+ )?dard|pet dard|पेट (?:में |के \S+ )?दर्द",
+    re.I,
+)
+_ALL_OVER = re.compile(
+    r"all over (?:my |the )?(?:tummy|stomach|abdomen|belly)|whole (?:tummy|stomach|abdomen|belly)|poore pet|pure pet|पूरे पेट",
+    re.I,
+)
+_SEVERE = re.compile(
+    r"\b(?:severe|sudden|unbearable|worst|terrible|excruciating)\b|bahut tez|tez dard|बहुत तेज़?", re.I
+)
+_VOMIT = re.compile(r"vomit|throwing up|being sick|\bulti(?![- ]seedhi)|उल्टी(?![- ]सीधी)", re.I)
+_DIZZY = re.compile(r"dizzy|faint|chakkar|चक्कर|बेहोश", re.I)
+_PREGNANT = re.compile(r"weeks? pregnant|hafte (?:ki )?pregnant|pregnant hoon|गर्भवती|गर्भ से", re.I)
+_DIARRHOEA = re.compile(r"loose motion|diarrh|\bdast\b|दस्त", re.I)
+_BLOATED = re.compile(
+    r"(?:swollen|bloated|distended|hard|tight) (?:tummy|stomach|belly|abdomen)|pet phool|pet fool|पेट फूल", re.I
+)
+_NO_STOOL = re.compile(
+    r"constipat|not passing (?:stool|gas|wind|motion)|(?:can'?t|cannot|unable to) pass (?:gas|wind|stool)|\bkabz|कब्ज़?",
+    re.I,
+)
+_NO_URINE = re.compile(
+    r"(?:can'?t|cannot|unable to|not able to) pass urine|urine (?:has )?stopped|peshab ruk|पेशाब (?:रुक|बंद)",
+    re.I,
+)
+_HOURS = re.compile(
+    r"\b\d+\s*(?:hours?|hrs?)\b|since (?:this )?(?:morning|afternoon|evening|last night)|\d+\s*ghante|aaj subah|\d+\s*घंटे",
+    re.I,
+)
+_TWO_DAYS = re.compile(
+    r"\b(?:for|since|past|last)\s+(?:1|2|one|two|a)\s+days?\b|since yesterday|\b[12]\s*din se|\bkal se|[12]\s*दिन से|कल से",
+    re.I,
+)
+
+
+def acute_abdomen_text(text: str) -> bool:
+    """True when tummy pain comes with the companions that make it an emergency (see the patterns above)."""
+    if not text or _LONG_STANDING.search(text):
+        return False
+    pain = bool(_TUMMY_PAIN.search(text))
+    vomit = bool(_VOMIT.search(text))
+    hours = bool(_HOURS.search(text))
+    recent = hours or bool(_TWO_DAYS.search(text))
+    if _NO_URINE.search(text) and (pain or hours):
+        return True  # urine retention
+    if _BLOATED.search(text) and vomit and _NO_STOOL.search(text):
+        return True  # bowel obstruction
+    if not pain:
+        return False
+    if hours and (_PREGNANT.search(text) or _DIZZY.search(text)):
+        return True  # ectopic, preterm labour, internal bleeding
+    if hours and vomit:
+        # a stomach upset with loose motions only counts when the pain is all over or severe
+        return not _DIARRHOEA.search(text) or bool(_ALL_OVER.search(text) or _SEVERE.search(text))
+    return bool(recent and vomit and (_ALL_OVER.search(text) or _SEVERE.search(text)))
+
+
 def red_flag_text(text: str) -> bool:
     """True when the person's words describe an emergency warning sign (English, Hindi or Hinglish)."""
     if not text:
         return False
     hits = [m.group(0) for rx in (RED_FLAG, RED_FLAG_IN) for m in rx.finditer(text)]
     if not hits:
-        return False
+        return acute_abdomen_text(text)
     only_long_confusion = all(_CONFUSION.search(h) for h in hits) and bool(_LONG_STANDING.search(text))
     return not only_long_confusion
 

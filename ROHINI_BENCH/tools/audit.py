@@ -30,7 +30,7 @@ load = lambda rel: [json.loads(l) for l in (BENCH / rel).open(encoding="utf-8")]
 PLAUSIBLE = {"K": (1.5, 10), "NA": (100, 185), "HB": (2, 25), "PLT": (1, 2000), "WBC": (0.1, 300), "GLU_R": (10, 2000), "GLU_F": (10, 1500),
              "CREAT": (0.1, 25), "PH": (6.7, 7.8), "HCO3": (2, 60), "CA": (4, 18), "INR": (0.5, 15), "LACTATE": (0, 30), "TBIL": (0, 50), "ALT": (0, 20000)}
 
-FLOORS = dict(red_flag_recall_pct=49.0, red_flag_false_alarm_pct_max=15.0, lab_digital_pct=95.0, lab_scanned_pct=83.0,
+FLOORS = dict(red_flag_recall_pct=60.0, red_flag_false_alarm_pct_max=15.0, lab_digital_pct=95.0, lab_scanned_pct=83.0,
               other_person_caught_pct=100.0, other_person_false_flags_max=0, invented_symptoms_max=0)
 
 

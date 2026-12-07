@@ -94,7 +94,14 @@ Run `13_RUNS/RERUN-2026-12-07`. Cost: Rohini $0.59, judge $0.04, node judge with
 Notes:
 - The judge still marks 2 of the 3 wrong-patient cases as "used". In both outputs the other person's results appear nowhere; only the alert names the report. We count this as a judge error, but have not overruled it in the scores.
 - The emergency-detection node gate (66) reads 63.3. Two new "false alarms" are a potassium of 6.9 mmol/L, a dangerous value where the banner is clinically right; the bench labels those cases by their main condition. Action: relabel triage for cases with a planted critical lab.
-- Still missed: generalised tummy pain with vomiting for hours (strangulated hernia, perforation). This needs an acute-abdomen rule that does not alarm on ordinary stomach upsets.
+- Fixed afterwards: tummy-pain emergencies. `guard.acute_abdomen_text` fires on these combinations:
+  - tummy pain with vomiting within hours (loose motions alone do not count unless the pain is all over or severe);
+  - pain all over the tummy, or severe pain, with vomiting for up to 2 days;
+  - tummy pain within hours with dizziness or in pregnancy;
+  - a swollen tummy with vomiting and no stools;
+  - urine that has stopped.
+
+  Pain lasting months or years never fires. Offline recall 49.8% -> 61.6% (+50 emergencies); false alarms on routine cases unchanged at 13.4%. The only new extra flags are 3 acute pancreatitis cases (same-day). Both missed live cases (000489, 000506) are now caught, and the CI floor is 60%.
 
 ## P1: patient safety (release blockers)
 
