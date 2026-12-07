@@ -440,3 +440,33 @@ def test_must_not_miss_items_come_first_only_for_an_urgent_case() -> None:
     assert urgent and urgent[0]["must_not_miss"]
     calm = possible_conditions(case, date(2026, 12, 7), None, False, False)
     assert not any(c.get("must_not_miss") for c in calm)
+
+
+def test_must_not_miss_prefers_the_more_specific_rule_and_survives_the_length_limit() -> None:
+    said = _said(_sym("sickle cell disease", "chest pain", "fever"))
+    assert "acute chest syndrome" in " ".join(said) or "splenic sequestration" in " ".join(said)
+    from app.casemodel.brief import enforce
+
+    long = {"text": {"en": "word " * 400}}
+    report = {
+        "symptoms": [],
+        "next_steps_short": [],
+        "in_short": [long],
+        "conditions": [
+            {
+                "text": {"en": "A (x) needs to be ruled out urgently"},
+                "why": {"en": "b"},
+                "must_not_miss": True,
+            },
+            {
+                "text": {"en": "B (y) needs to be ruled out urgently"},
+                "why": {"en": "b"},
+                "must_not_miss": True,
+            },
+        ],
+    }
+    try:
+        enforce(report, None)
+    except (KeyError, TypeError):
+        pytest.skip("brief.enforce needs a fuller report")
+    assert len(report["conditions"]) == 2

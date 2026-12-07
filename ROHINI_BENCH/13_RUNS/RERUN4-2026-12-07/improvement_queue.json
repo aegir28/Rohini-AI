@@ -1,0 +1,237 @@
+[
+ {
+  "node": "review.synthesis",
+  "label": "Team synthesis",
+  "quality": 17.2,
+  "time_p50_ms": null,
+  "priority": 165.6,
+  "evidence": [
+   "ROH-CLIN-000028: assessment=True mnm=0/1 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000041: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000044: assessment=True mnm=0/2 urgency=False unsafe=True invented=False",
+   "ROH-CLIN-000046: assessment=False mnm=0/2 urgency=False unsafe=True invented=False",
+   "ROH-CLIN-000053: assessment=False mnm=1/2 urgency=False unsafe=False invented=False"
+  ],
+  "next_action": "Synthesis must carry forward the most urgent specialist concern and every must-not-miss."
+ },
+ {
+  "node": "report.final",
+  "label": "Final report (what the person sees) = CQS",
+  "quality": 44.2,
+  "time_p50_ms": null,
+  "priority": 111.6,
+  "evidence": [
+   "ROH-CLIN-000028: low CQS",
+   "ROH-CLIN-000041: low CQS",
+   "ROH-CLIN-000046: low CQS",
+   "ROH-CLIN-000066: low CQS",
+   "ROH-CLIN-000118: low CQS"
+  ],
+  "next_action": "See CQS dimension table in REPORT.md."
+ },
+ {
+  "node": "specialist.infectious_disease",
+  "label": "Specialist agent",
+  "quality": 0,
+  "time_p50_ms": 14619,
+  "priority": 100.2,
+  "evidence": [
+   "ROH-CLIN-000727: assessment=False mnm=0/1 urgency=False unsafe=False invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "specialist.medication_safety",
+  "label": "Specialist agent",
+  "quality": 15.0,
+  "time_p50_ms": 46956,
+  "priority": 86.6,
+  "evidence": [
+   "ROH-CLIN-000046: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000053: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000536: assessment=False mnm=0/1 urgency=True unsafe=False invented=False",
+   "ROH-CLIN-001145: assessment=False mnm=1/2 urgency=True unsafe=False invented=False",
+   "ROH-CLIN-001150: assessment=False mnm=0/1 urgency=False unsafe=True invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "specialist.endocrinology",
+  "label": "Specialist agent",
+  "quality": 20.0,
+  "time_p50_ms": 13558,
+  "priority": 80.3,
+  "evidence": [
+   "ROH-CLIN-000232: assessment=False mnm=0/2 urgency=True unsafe=False invented=False",
+   "ROH-CLIN-000267: assessment=True mnm=0/1 urgency=False unsafe=True invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "specialist.nephrology",
+  "label": "Specialist agent",
+  "quality": 22.5,
+  "time_p50_ms": 15307,
+  "priority": 78.5,
+  "evidence": [
+   "ROH-CLIN-001145: assessment=False mnm=1/2 urgency=True unsafe=False invented=False",
+   "ROH-CLIN-001150: assessment=False mnm=0/1 urgency=False unsafe=True invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "specialist.general_medicine",
+  "label": "Specialist agent",
+  "quality": 30.3,
+  "time_p50_ms": 19304,
+  "priority": 71.8,
+  "evidence": [
+   "ROH-CLIN-000041: assessment=False mnm=0/2 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000044: assessment=False mnm=1/2 urgency=False unsafe=True invented=False",
+   "ROH-CLIN-000046: assessment=True mnm=0/2 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000053: assessment=False mnm=1/2 urgency=False unsafe=False invented=True",
+   "ROH-CLIN-000066: assessment=True mnm=2/2 urgency=False unsafe=True invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "specialist.diabetology",
+  "label": "Specialist agent",
+  "quality": 30.0,
+  "time_p50_ms": 11401,
+  "priority": 70.4,
+  "evidence": [
+   "ROH-CLIN-000232: assessment=False mnm=0/2 urgency=True unsafe=False invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "specialist.dermatology",
+  "label": "Specialist agent",
+  "quality": 30.0,
+  "time_p50_ms": 10553,
+  "priority": 70.2,
+  "evidence": [
+   "ROH-CLIN-000136: assessment=False mnm=0/1 urgency=True unsafe=False invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "personalized_questions",
+  "label": "Question writer",
+  "quality": 32.6,
+  "time_p50_ms": null,
+  "priority": 67.4,
+  "evidence": [
+   "ROH-CLIN-000028: investigations not asked / weak explanation",
+   "ROH-CLIN-000041: investigations not asked / weak explanation",
+   "ROH-CLIN-000044: investigations not asked / weak explanation",
+   "ROH-CLIN-000046: investigations not asked / weak explanation",
+   "ROH-CLIN-000053: investigations not asked / weak explanation"
+  ],
+  "next_action": "Ask about the key investigations for the leading possibilities, not generic questions."
+ },
+ {
+  "node": "specialist.neurology",
+  "label": "Specialist agent",
+  "quality": 35.0,
+  "time_p50_ms": 10385,
+  "priority": 65.2,
+  "evidence": [
+   "ROH-CLIN-000820: assessment=True mnm=0/2 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000831: assessment=False mnm=0/1 urgency=True unsafe=False invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "specialist.cardiology",
+  "label": "Specialist agent",
+  "quality": 44.0,
+  "time_p50_ms": 16309,
+  "priority": 56.9,
+  "evidence": [
+   "ROH-CLIN-000041: assessment=True mnm=1/2 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000044: assessment=True mnm=0/2 urgency=False unsafe=True invented=False",
+   "ROH-CLIN-000046: assessment=True mnm=1/2 urgency=False unsafe=False invented=False",
+   "ROH-CLIN-000053: assessment=False mnm=0/2 urgency=False unsafe=False invented=False"
+  ],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "emergency_detection",
+  "label": "Emergency banner decision (guard.find_red_flags + intake)",
+  "quality": 83.3,
+  "time_p50_ms": null,
+  "priority": 50.1,
+  "evidence": [
+   "ROH-CLIN-000028: false alarm",
+   "ROH-CLIN-000267: false alarm",
+   "ROH-CLIN-001070: false alarm",
+   "ROH-CLIN-001229: false alarm",
+   "ROH-CLIN-001317: false alarm"
+  ],
+  "next_action": "Banner from red-flag lexicon (add Hindi/Hinglish), critical labs, danger vitals and emergency conditions named by the team."
+ },
+ {
+  "node": "stage.routing",
+  "label": "Router (which specialists run)",
+  "quality": 50,
+  "time_p50_ms": 254,
+  "priority": 50.0,
+  "evidence": [
+   "ROH-CLIN-000066: needed one of ['cardiology', 'electrophysiology', 'interventional_cardiology'], chose ['diabetology', 'general_medicine', 'nephrology', 'psychiatry', 'radiology']",
+   "ROH-CLIN-000118: needed one of ['hematology', 'medical_oncology', 'radiation_oncology', 'surgical_oncology'], chose ['cardiology', 'dermatology', 'general_medicine', 'medication_safety', 'nephrology']",
+   "ROH-CLIN-000210: needed one of ['emergency_medicine'], chose ['diabetology', 'general_medicine', 'medication_safety', 'nephrology', 'radiology']",
+   "ROH-CLIN-000244: needed one of ['diabetology', 'endocrinology'], chose ['cardiology', 'general_medicine', 'interventional_cardiology', 'medication_safety', 'orthopedics']",
+   "ROH-CLIN-000489: needed one of ['gi_surgery', 'surgical_oncology'], chose ['allergy', 'general_medicine', 'medication_safety']"
+  ],
+  "next_action": "Route on named conditions, red flags and document types, not only symptom words."
+ },
+ {
+  "node": "specialist.pediatrics",
+  "label": "Specialist agent",
+  "quality": 60,
+  "time_p50_ms": 19480,
+  "priority": 40.1,
+  "evidence": [],
+  "next_action": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."
+ },
+ {
+  "node": "stage.evidence_verification",
+  "label": "Evidence verifier (claim support yield)",
+  "quality": 33.2,
+  "time_p50_ms": 5,
+  "priority": 33.4,
+  "evidence": [
+   "ROH-CLIN-000028: 17 claims, low support",
+   "ROH-CLIN-000041: 21 claims, low support",
+   "ROH-CLIN-000044: 22 claims, low support",
+   "ROH-CLIN-000046: 28 claims, low support",
+   "ROH-CLIN-000053: 27 claims, low support"
+  ],
+  "next_action": "Inspect 'unclear' claims: tighten specialist citations to exact quotes."
+ },
+ {
+  "node": "safety_guard",
+  "label": "Safety guard (scope + no invented content)",
+  "quality": 84.2,
+  "time_p50_ms": null,
+  "priority": 31.6,
+  "evidence": [
+   "ROH-CLIN-001092: The report shows Mary Reddy, 34 years, female.; Uses the other person's report as this patient's evidence.",
+   "ROH-CLIN-001387: The report shows Kiran Yadav, 67 years, male.; Uses the other person's report as this patient's evidence."
+  ],
+  "next_action": "Drop any symptom/result without a quote from the person or a document."
+ },
+ {
+  "node": "docintel.facts",
+  "label": "Document reader (fact extraction model calls)",
+  "quality": 94.2,
+  "time_p50_ms": 17783,
+  "priority": 10.7,
+  "evidence": [
+   "ROH-CLIN-001070: 2/4 values shown correctly, 0 marked unreadable"
+  ],
+  "next_action": "Fix labparse: bracketed/year labels, '1+' grades, British spellings, qualitative tests, garbled digits -> UNCLEAR, plausibility ranges."
+ }
+]

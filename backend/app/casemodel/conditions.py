@@ -446,7 +446,8 @@ def must_not_miss(case: CaseModel) -> list[dict[str, Any]]:
     reg = registries.must_not_miss()
     text = _case_words(case)
     found: list[tuple[dict[str, Any], list[str]]] = []
-    for rule in reg["rules"].values():
+    # the more specific rule (more signs that must all be present) first: "sickle cell + chest pain" before "chest pain"
+    for rule in sorted(reg["rules"].values(), key=lambda r: -len(r["all"])):
         hits = [m.group(0) for rx in rule["all"] if (m := rx.search(text))]
         if len(hits) == len(rule["all"]) and not any(rx.search(text) for rx in rule["none"]):
             found += [(c, hits) for c in rule["conditions"]]

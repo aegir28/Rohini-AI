@@ -210,6 +210,7 @@ def condition_items(
                 "rank": rank,
                 "evidence": list(dict.fromkeys(ev)),
                 "badge": None,
+                "must_not_miss": bool(c.get("must_not_miss")),
             }
         )
     return out

@@ -320,6 +320,10 @@ def enforce(report: dict[str, Any], case: CaseModel | None, source_text: str = "
         for key in order:
             seq = report.get(key)
             floor = {"symptoms": 3, "next_steps_short": 1, "conditions": 1, "in_short": 3}[key]
+            if key == "conditions" and isinstance(
+                seq, list
+            ):  # a must-not-miss possibility is never trimmed away
+                floor = max(floor, sum(1 for c in seq if isinstance(c, dict) and c.get("must_not_miss")))
             if isinstance(seq, list) and len(seq) > floor:
                 seq.pop()
                 note("default_view_too_long", key)

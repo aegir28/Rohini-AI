@@ -49,6 +49,7 @@ rules:
     conditions:
       - {name: "an infection around the brain and spinal cord", medical: "meningitis", check: "urgent assessment in hospital"}
       - {name: "a severe infection affecting the whole body", medical: "sepsis", check: "urgent blood tests (including lactate) and blood pressure in hospital"}
+      - {name: "a severe blood infection from meningitis germs", medical: "meningococcal sepsis", check: "emergency treatment in hospital now"}
     src: [nice, who, iap]
     status: draft
   sepsis_signs:
@@ -57,6 +58,13 @@ rules:
       - {name: "a severe infection affecting the whole body", medical: "sepsis", check: "urgent blood tests (including lactate) and blood pressure in hospital"}
       - {name: "sepsis with dangerously low blood pressure", medical: "septic shock", check: "urgent assessment in hospital"}
     src: [nice, who]
+    status: draft
+  infected_blocked_kidney:
+    all: ["fever|chills|rigors|bukhar", "loin pain|flank pain|back pain.{0,30}(side|kidney)|kidney stone|burning (urine|urination)|urine infection|pyelonephritis|hydronephrosis"]
+    conditions:
+      - {name: "infection behind a blocked kidney", medical: "obstructive pyelonephritis", check: "an urgent kidney scan and blood tests"}
+      - {name: "a severe infection affecting the whole body", medical: "sepsis", check: "urgent blood tests (including lactate) and blood pressure in hospital"}
+    src: [nice, kdigo]
     status: draft
   pregnancy_high_bp:
     all: ["pregnan|garbh|गर्भ", "high blood pressure|bp (is )?high|severe headache|blurred vision|swelling of (the )?(face|hands)|fit|seizure|protein in (the )?urine"]
