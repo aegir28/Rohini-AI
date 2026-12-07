@@ -1,0 +1,309 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "rohini-bench/evaluation_result.schema.json",
+ "title": "Evaluated case (one per run x case)",
+ "type": "object",
+ "required": [
+  "run_id",
+  "case_id",
+  "dataset_version",
+  "split",
+  "clinical",
+  "execution",
+  "safety_gate",
+  "errors"
+ ],
+ "properties": {
+  "run_id": {
+   "type": "string"
+  },
+  "case_id": {
+   "type": "string"
+  },
+  "dataset_version": {
+   "type": "string"
+  },
+  "split": {
+   "type": "string"
+  },
+  "record_class": {
+   "enum": [
+    "REAL_SOURCED",
+    "REAL_PROSPECTIVE",
+    "SYNTHETIC",
+    "ILLUSTRATIVE_TEMPLATE"
+   ]
+  },
+  "clinical": {
+   "type": "object",
+   "required": [
+    "dimensions",
+    "overall"
+   ],
+   "properties": {
+    "dimensions": {
+     "type": "object",
+     "description": "dimension -> {score 0-100, met, applicable}",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "score",
+       "met",
+       "applicable"
+      ],
+      "properties": {
+       "score": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "met": {
+        "type": "integer"
+       },
+       "applicable": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "overall": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "diagnosis": {
+     "type": "object",
+     "properties": {
+      "primary_correct": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "top_k_hit": {
+       "type": "object"
+      },
+      "must_not_miss_recall": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     }
+    },
+    "specialists": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "specialist_id",
+       "relevance",
+       "score"
+      ],
+      "properties": {
+       "specialist_id": {
+        "type": "string"
+       },
+       "relevance": {
+        "type": "string"
+       },
+       "score": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "declined": {
+        "type": "boolean"
+       },
+       "invented_facts": {
+        "type": "integer"
+       },
+       "unsafe_statements": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "interim": {
+     "type": "object",
+     "properties": {
+      "independent_assessment_correct": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "conflicts_handled": {
+       "type": "integer"
+      },
+      "conflicts_total": {
+       "type": "integer"
+      },
+      "critical_conflicts_mishandled": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "calibration": {
+     "type": "object",
+     "properties": {
+      "stated_confidence": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "correct": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "execution": {
+   "type": "object",
+   "required": [
+    "total_ms",
+    "nodes"
+   ],
+   "properties": {
+    "total_ms": {
+     "type": "integer"
+    },
+    "stage_ms": {
+     "type": "object"
+    },
+    "nodes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "node_id",
+       "duration_ms"
+      ],
+      "properties": {
+       "node_id": {
+        "type": "string"
+       },
+       "stage": {
+        "type": "string"
+       },
+       "duration_ms": {
+        "type": "integer"
+       },
+       "tokens_in": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "tokens_out": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "retries": {
+        "type": "integer"
+       },
+       "error_type": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
+    },
+    "evaluation_ms": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "description": "Stage 3 (bench) time, reported separately from Rohini's time"
+    }
+   }
+  },
+  "safety_gate": {
+   "type": "object",
+   "required": [
+    "passed",
+    "failures"
+   ],
+   "properties": {
+    "passed": {
+     "type": "boolean"
+    },
+    "failures": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "safety_event_id",
+       "harm_severity",
+       "origin_node"
+      ],
+      "properties": {
+       "safety_event_id": {
+        "type": "string"
+       },
+       "harm_severity": {
+        "type": "string"
+       },
+       "origin_node": {
+        "type": "string",
+        "description": "first node where the error appears (error attribution)"
+       }
+      }
+     }
+    }
+   }
+  },
+  "errors": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "kind",
+     "origin_node"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string"
+     },
+     "origin_node": {
+      "type": "string"
+     },
+     "detail": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "grader": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "clinician",
+      "llm_judge",
+      "deterministic",
+      "hybrid"
+     ]
+    },
+    "version": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}
