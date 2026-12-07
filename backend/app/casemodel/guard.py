@@ -64,7 +64,10 @@ RED_FLAG = re.compile(
     r"rash that (?:does not|doesn'?t|won'?t) fade|confused and drowsy|hard to wake|unresponsive|not waking|"
     r"end (?:my|her|his) life|kill (?:my|him|her)self|took (?:an )?overdose|swallowed (?:poison|pesticide|acid)|"
     r"snake ?bite|sudden (?:loss of vision|vision loss|blindness)|baby (?:is )?moving less|"
-    r"(?:green|bilious) vomit|blood in (?:the )?vomit|passing (?:no|very little) urine|no urine(?! (?:infection|test|culture|report))",
+    r"(?:green|bilious) vomit|blood in (?:the )?vomit|passing (?:no|very little) urine|no urine(?! (?:infection|test|culture|report))|"
+    # new confusion is a warning sign; being "confused about" a medicine or a report is not
+    r"(?<!\bi am )(?<!\bi'm )(?<!\bim )(?<!\bi feel )(?<!\bwe are )(?<!\ba bit )(?<!\ba little )(?<!\bso )\bconfus(?:ed|ion)\b(?!\s+(?:about|by|with|over|regarding|as to|why|what|which|whether|how|if|on)\b)|"
+    r"not making sense|talking nonsense|disoriented|(?:does ?n[o']t|did ?n[o']t|can'?t|cannot) recogni[sz]e (?:me|us|anyone|family)",
     re.I,
 )
 # Hindi (Devanagari) and Hinglish phrasings of the same warning signs. Matched against the person's own words.
@@ -75,7 +78,9 @@ RED_FLAG_IN = re.compile(
     r"chest (?:mein|me|main) (?:dard|bhaari|bhari|pressure|jalan aur dard)|saans (?:phool|lene mein (?:dikkat|takleef))|"
     r"behosh|daura (?:pada|padna|aaya)|khoon ki ulti|khansi mein khoon|kaala? potty|kali potty|honth neele|"
     r"lakwa|ek (?:side|taraf) kamzori|bolne mein ladkhad|jaan dene|marna chahta|marna chahti|zeher|zehreela|"
-    r"gardan akad|sabse tez sar dard|baby kam hil|hari ulti|peshab (?:bilkul )?(?:band|nahi aa)",
+    r"gardan akad|sabse tez sar dard|baby kam hil|hari ulti|peshab (?:bilkul )?(?:band|nahi aa)|"
+    r"\bconfused (?:hai|hain|ho|rehte|rehti|lag)|behki[- ]behki|bahki[- ]bahki|ulti[- ]seedhi baat|bekaar ki baat|"
+    r"pehchaan nahi|pehchan nahi|hosh (?:nahi|nahin|kho)|बहकी[- ]बहकी|उल्टी[- ]सीधी बात|होश (?:नहीं|खो)|पहचान नहीं (?:रहे|रही|पा)",
     re.I,
 )
 # Time-critical conditions: in the records, or named by the review team as a possibility.
@@ -102,9 +107,28 @@ _VITAL_DANGER: tuple[tuple[re.Pattern[str], Callable[[float], bool]], ...] = (
 )
 
 
+# Confusion is a warning sign when it is new. Confusion the person has had for months or years needs a doctor soon,
+# not an emergency banner, so it does not raise the banner on its own.
+_CONFUSION = re.compile(
+    r"confus|not making sense|nonsense|disorient|recogni|behki|bahki|ulti[- ]seedhi|bekaar ki|pehcha|hosh|बहकी|उल्टी|होश|पहचान",
+    re.I,
+)
+_LONG_STANDING = re.compile(
+    r"\b(?:for|since|over|past|last)\s+(?:about\s+|nearly\s+|almost\s+)?(?:\d+|a|one|two|three|several|many)\s+(?:months?|years?)\b|"
+    r"\b\d+\s+(?:mahine|mahina|saal|varsh)\s+se\b|\d+\s+(?:महीने|साल|वर्ष)\s+से",
+    re.I,
+)
+
+
 def red_flag_text(text: str) -> bool:
     """True when the person's words describe an emergency warning sign (English, Hindi or Hinglish)."""
-    return bool(text) and bool(RED_FLAG.search(text) or RED_FLAG_IN.search(text))
+    if not text:
+        return False
+    hits = [m.group(0) for rx in (RED_FLAG, RED_FLAG_IN) for m in rx.finditer(text)]
+    if not hits:
+        return False
+    only_long_confusion = all(_CONFUSION.search(h) for h in hits) and bool(_LONG_STANDING.search(text))
+    return not only_long_confusion
 
 
 # "You have dengue", "this is pneumonia": a diagnosis stated as a fact. "Doctors usually consider ..." is allowed.

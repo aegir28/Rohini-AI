@@ -246,3 +246,33 @@ def test_stage_of_a_disease_is_not_an_age():
     assert read_meta("Chronic kidney disease stage 3").patient_age is None
     # an age with nothing else beside it never sets a document aside
     assert other_person([DocId("a", None, 3, None, None)], 71, "F", TODAY) == {}
+
+
+# ── confusion as a warning sign ─────────────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I have had headache, vomiting, confused and not making sense for 1 day",
+        "My mother has had confused and not making sense for 2 days",
+        "Mujhe 4 din se tez bukhar, confused hai aur ulti hai",
+        "papa behki behki baatein kar rahe hain",
+        "वह बहकी बहकी बातें कर रहे हैं",
+        "He is suddenly confused and does not recognise us",
+    ],
+)
+def test_new_confusion_raises_the_banner(text):
+    assert red_flag_text(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I am confused about my medicines",
+        "Please explain, I am confused.",
+        "confused by the two reports",
+        "I have had confused spells and cold sweat for 6 months",
+        "Mujhe 6 mahine se confused hai",
+    ],
+)
+def test_confused_about_something_or_long_standing_is_not_an_emergency(text):
+    assert not red_flag_text(text)
