@@ -12,11 +12,22 @@ Nothing here logs or returns the person's text.
 import re
 from typing import Final, Literal
 
+from app.casemodel import guard
 from app.safety.output_lint import lint_text
 from app.safety.red_flags import check as base_check
 
 UrgentCategory = Literal[
-    "cardiac", "stroke", "breathing", "bleeding", "fainting", "self_harm", "seizure", "allergy"
+    "cardiac",
+    "stroke",
+    "breathing",
+    "bleeding",
+    "fainting",
+    "self_harm",
+    "seizure",
+    "allergy",
+    "confusion",
+    "abdomen",
+    "other",
 ]
 
 _X = re.I
@@ -97,7 +108,14 @@ def urgent_category(text: str) -> UrgentCategory | None:
     if hits:
         return hits[0]
     base = base_check(text, [])  # the same rules the safety screen uses elsewhere in the app
-    return base.category if base.red_flag else None
+    if base.red_flag:
+        return base.category
+    # the case report's warning-sign rules: new confusion, an acute tummy emergency, and the other banner signs
+    if guard.red_flag_text(text):
+        if guard.confusion_text(text):
+            return "confusion"
+        return "abdomen" if guard.acute_abdomen_text(text) else "other"
+    return None
 
 
 # ── requests the chat never answers (a diagnosis; starting / stopping / changing a medicine) ────────────────────

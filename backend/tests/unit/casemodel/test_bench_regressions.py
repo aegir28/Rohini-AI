@@ -308,3 +308,13 @@ def test_tummy_pain_emergencies_raise_the_banner(text):
 )
 def test_ordinary_tummy_trouble_is_not_an_emergency(text):
     assert not red_flag_text(text)
+
+
+def test_chat_urgent_message_covers_confusion_and_tummy_emergency() -> None:
+    from app.chat.safety import urgent_category
+
+    assert urgent_category("my mother is suddenly confused and not making sense") == "confusion"
+    assert urgent_category("papa confused hai, behki behki baatein") == "confusion"
+    assert urgent_category("severe tummy pain since 6 hours and vomiting") == "abdomen"
+    assert urgent_category("I am confused about my report") is None
+    assert urgent_category("what does my HbA1c mean") is None

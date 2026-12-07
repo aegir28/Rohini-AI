@@ -182,6 +182,11 @@ def acute_abdomen_text(text: str) -> bool:
     return bool(recent and vomit and (_ALL_OVER.search(text) or _SEVERE.search(text)))
 
 
+def confusion_text(text: str) -> bool:
+    """True when the words name new confusion (not "I am confused about my report", not months-long confusion)."""
+    return bool(text) and bool(_CONFUSION.search(text)) and not _LONG_STANDING.search(text)
+
+
 def red_flag_text(text: str) -> bool:
     """True when the person's words describe an emergency warning sign (English, Hindi or Hinglish)."""
     if not text:
