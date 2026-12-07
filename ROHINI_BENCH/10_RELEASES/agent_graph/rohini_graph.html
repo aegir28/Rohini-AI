@@ -76,7 +76,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--bg)} tr.on td{backgr
   <header>
     <div>
       <h1>Rohini agent graph</h1>
-      <p class="sub">Every stage, agent and specialist in Rohini's case-analysis pipeline, with time and quality measured by Rohini Bench on the live runs of 2 December 2026.</p>
+      <p class="sub">Every stage, agent and specialist in Rohini's case-analysis pipeline, with time and quality measured by Rohini Bench on live runs: the same 30 cases before the safety fixes (2 December 2026) and after them (7 December 2026).</p>
     </div>
     <div class="kpis" id="kpis"></div>
   </header>
@@ -84,7 +84,8 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--bg)} tr.on td{backgr
   <div class="controls">
     <label>Run
       <span class="seg" role="group" aria-label="Run">
-        <button id="r-base" aria-pressed="true">Baseline (30 bench cases)</button>
+        <button id="r-after" aria-pressed="true">After fixes (30 cases, 7 Dec)</button>
+        <button id="r-before" aria-pressed="false">Before fixes (same 30, 2 Dec)</button>
         <button id="r-ext" aria-pressed="false">External (24: HealthBench + DDXPlus)</button>
       </span>
     </label>
@@ -103,10 +104,11 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--bg)} tr.on td{backgr
     <aside id="detail"><span class="k">Node detail</span><p class="note">Select a node in the graph to see its time, quality, calls, cost and failing cases.</p></aside>
   </div>
 
+  <section class="queue" id="compare"></section>
   <section class="queue" id="queue"></section>
 
   <div class="tblwrap"><table id="cases"></table></div>
-  <p class="note">Quality is scored against Rohini Bench's DRAFT reference answers (not yet clinician-reviewed); specialist and synthesis quality uses an LLM judge. External cases are scored with their own ground truth: HealthBench physician rubrics and DDXPlus true conditions. Node quality exists for the baseline run; the external run shows time per node and a score per case. Times are model-call latency for agents and orchestration duration for stages.</p>
+  <p class="note">Quality is scored against Rohini Bench's DRAFT reference answers (not yet clinician-reviewed); specialist and synthesis quality uses an LLM judge. External cases are scored with their own ground truth: HealthBench physician rubrics and DDXPlus true conditions. Node quality exists for the before and after runs; the external run shows time per node and a score per case. Times are model-call latency for agents and orchestration duration for stages.</p>
 </div>
 
 <script>
@@ -127,7 +129,7 @@ const ORDER=[
  {id:"stage.case_report",t:"Case report + safety guard",q:"safety_guard"},
 ];
 const SIDE=[{id:"emergency_detection",t:"Emergency banner decision"}];
-let D=null,run="baseline",caseId="",colour="q",sel=null;
+let D=null,run="after",caseId="",colour="q",sel=null;
 const $=s=>document.querySelector(s);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.floor((a.length-1)/2)]:null};
@@ -135,6 +137,9 @@ const p95=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.min
 const sec=ms=>ms==null?"–":(ms/1000).toFixed(ms<10000?1:0)+" s";
 function qClass(q){return q==null?"none":q>=70?"good":q>=40?"warn":"bad"}
 function tClass(ms,b){if(ms==null||!b)return "none";const r=ms/b;return r<=1?"good":r<=2?"warn":"bad"}
+const LBL={after:"After fixes, 30 cases",before:"Before fixes, 30 cases",external:"External, 24 cases"};
+const bench=()=>run!=="external";
+const AG=()=>(D.aggs[run]||{});
 function rows(){return D.runs[run]}
 function nodeTimes(key){ // times per case for a node key
   return rows().map(r=>{const n=r.nodes[key];return n?n[0]:null});
@@ -145,12 +150,12 @@ function specialistsInScope(){
   return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({k,n}));
 }
 function stat(key,qkey){
-  const a=D.agg[qkey||key]||{};
+  const a=AG()[qkey||key]||{};
   let ms,calls,cost;
   if(caseId){const r=rows().find(r=>r.id===caseId);const n=r&&r.nodes[key];ms=n?n[0]:null;calls=n?n[1]:0;cost=n?n[2]:0}
   else{ms=med(nodeTimes(key));calls=rows().reduce((s,r)=>s+((r.nodes[key]||[0,0])[1]),0);cost=rows().reduce((s,r)=>s+((r.nodes[key]||[0,0,0])[2]),0)}
-  const budget=(D.agg[key]||{}).budget||(key.startsWith("specialist.")?25000:null);
-  const q=run==="baseline"&&!caseId?(D.agg[qkey||key]||{}).q:null;
+  const budget=(AG()[key]||{}).budget||(key.startsWith("specialist.")?25000:null);
+  const q=bench()&&!caseId?(AG()[qkey||key]||{}).q:null;
   return {ms,calls,cost,budget,q,p95:caseId?null:p95(nodeTimes(key)),agg:a};
 }
 function fillFor(s){
@@ -188,10 +193,10 @@ function draw(){
     if(it.type==="band"){svg+=`<rect class="band" x="${x0-10}" y="${it.y}" width="${W-x0-10}" height="${it.h}" rx="10"/><text class="bandlbl" x="${x0}" y="${it.y+15}">Specialist fan-out (routed, max 5 per case) · ${specs.length} specialists used</text>`;return}
     let key,qkey,title,extra="";
     if(it.type==="stage"){key=it.o.id;qkey=it.o.q;title=it.o.t}
-    else if(it.type==="agent"){key=it.o.agent;qkey=it.o.q&&it.o.id!=="stage.final_report"?null:null;title=(it.o.agentT||(D.agg[key]||{}).label||key).replace(/ \(model\)$/,"")}
+    else if(it.type==="agent"){key=it.o.agent;qkey=it.o.q&&it.o.id!=="stage.final_report"?null:null;title=(it.o.agentT||(AG()[key]||{}).label||key).replace(/ \(model\)$/,"")}
     else if(it.type==="spec"){key=it.key;title=key.replace("specialist.","").replace(/_/g," ");extra=caseId?"":` · ${it.n} case${it.n>1?"s":""}`}
     else {key=it.o.id;title=it.o.t}
-    const s=it.type==="side"?{q:run==="baseline"&&!caseId?(D.agg[key]||{}).q:null,ms:null,budget:null,calls:0,cost:0}:stat(key,qkey);
+    const s=it.type==="side"?{q:bench()&&!caseId?(AG()[key]||{}).q:null,ms:null,budget:null,calls:0,cost:0}:stat(key,qkey);
     const f=fillFor(s);
     const qtxt=s.q==null?"":`Q ${Math.round(s.q)} · `;
     const ttxt=s.ms==null?(it.type==="side"?"deterministic":"–"):sec(s.ms);
@@ -207,22 +212,22 @@ function draw(){
   });
 }
 function detail(key,qkey,title){
-  const s=key==="emergency_detection"?{q:(D.agg[key]||{}).q,agg:D.agg[key]||{},ms:null,calls:0,cost:0,budget:null,p95:null}:stat(key,qkey||null);
-  const a=D.agg[qkey||key]||{};
-  const q=run==="baseline"?(a.q!=null?a.q:null):null;
+  const s=key==="emergency_detection"?{q:(AG()[key]||{}).q,agg:AG()[key]||{},ms:null,calls:0,cost:0,budget:null,p95:null}:stat(key,qkey||null);
+  const a=AG()[qkey||key]||{};
+  const q=bench()?(a.q!=null?a.q:null):null;
   const pc=qClass(q);
-  let h=`<span class="k">${caseId?"Case "+caseId:(run==="baseline"?"Baseline, 30 cases":"External, 24 cases")}</span><h2>${title}</h2><code style="font-family:var(--f-mono);font-size:.78rem;color:var(--muted)">${key}</code>`;
+  let h=`<span class="k">${caseId?"Case "+caseId:(bench()?LBL[run]:LBL[run])}</span><h2>${title}</h2><code style="font-family:var(--f-mono);font-size:.78rem;color:var(--muted)">${key}</code>`;
   h+=`<dl><dt>Quality</dt><dd>${q==null?'<span class="pill p-none">not scored</span>':`<span class="pill p-${pc}">${q.toFixed(1)} / 100</span> <span style="color:var(--muted)">n=${a.qn}</span>`}</dd>`
     +`<dt>${caseId?"Time":"Median time"}</dt><dd>${sec(s.ms)}</dd>`+(caseId?"":`<dt>Slow cases (p95)</dt><dd>${sec(s.p95)}</dd>`)
     +`<dt>Time budget</dt><dd>${s.budget?sec(s.budget):"–"}</dd><dt>Model calls</dt><dd>${s.calls||0}</dd><dt>Cost</dt><dd>$${(s.cost||0).toFixed(4)}</dd>`
     +(a.share!=null&&!caseId?`<dt>Share of agent time</dt><dd>${a.share}%</dd>`:"")+`</dl>`;
-  if(a.label&&run==="baseline") h+=`<p class="note">${a.label}</p>`;
-  if(a.fails&&a.fails.length&&run==="baseline"&&!caseId) h+=`<span class="k">Failing cases</span><ul class="ev">${a.fails.map(f=>`<li>${f}</li>`).join("")}</ul>`;
+  if(a.label&&bench()) h+=`<p class="note">${a.label}</p>`;
+  if(a.fails&&a.fails.length&&bench()&&!caseId) h+=`<span class="k">Failing cases</span><ul class="ev">${a.fails.map(f=>`<li>${f}</li>`).join("")}</ul>`;
   $("#detail").innerHTML=h;
 }
 function kpis(){
-  const p=D.product;
-  if(run==="baseline"){
+  const p=D.products[run]||{};
+  if(bench()){
     $("#kpis").innerHTML=[["RQI",p.RQI],["Quality (CQS)",p.CQS],["Process (AES)",p.AES],["Speed & cost",p.efficiency],["Safety gate",p.safety_gate_pass_pct+"%"],["Avg time",p.mean_wall_clock_s+" s"]]
       .map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
   }else{
@@ -242,26 +247,34 @@ function caseSel(){
 }
 function table(){
   const r=rows();
-  const head=run==="baseline"?["Case","Condition","Variant","Risk","CQS","AES","RBI","Safety gate","Banner","Time","Calls","Cost $"]:["Case","Source","Condition / theme","Score","Banner","Time","Calls","Cost $"];
+  const head=bench()?["Case","Condition","Variant","Risk","CQS","AES","RBI","Safety gate","Banner","Time","Calls","Cost $"]:["Case","Source","Condition / theme","Score","Banner","Time","Calls","Cost $"];
   $("#cases").innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>`+r.map(x=>{
     const g=x.score.gate;
-    const cells=run==="baseline"
+    const cells=bench()
       ?[x.id,x.label,x.meta.variant,x.meta.risk,x.score.cqs??"–",x.score.aes,x.score.rbi,`<span class="pill p-${g?"good":"bad"}">${g?"pass":"fail"}</span>`,x.score.banner?"shown":"–",x.wall+" s",x.calls,x.cost]
       :[x.id,x.meta.variant,x.label,x.score.score,x.score.banner?"shown":"–",x.wall+" s",x.calls,x.cost];
     return `<tr class="click${x.id===caseId?" on":""}" data-id="${x.id}">${cells.map((c,i)=>`<td${typeof c==="number"||/^\d/.test(String(c))&&i>2?' class="n"':""}>${c}</td>`).join("")}</tr>`}).join("")+"</tbody>";
   document.querySelectorAll("tr.click").forEach(t=>t.addEventListener("click",()=>{caseId=t.dataset.id;$("#casesel").value=caseId;render();window.scrollTo({top:0,behavior:"smooth"})}));
 }
 function queue(){
-  $("#queue").innerHTML=`<h2>Fix next (from the baseline improvement queue)</h2><ol>${D.queue.map(q=>`<li><b>${q.label}</b> — quality ${q.q}. <span class="note">${q.hint}</span></li>`).join("")}</ol>`;
+  $("#queue").innerHTML=`<h2>Fix next (improvement queue after the fixes)</h2><ol>${D.queue.map(q=>`<li><b>${q.label}</b> — quality ${q.q}. <span class="note">${q.hint}</span></li>`).join("")}</ol>`;
 }
 function setPressed(a,b,on){$(a).setAttribute("aria-pressed",on);$(b).setAttribute("aria-pressed",!on)}
 function render(){kpis();legend();draw();table();if(sel){const n=document.querySelector(`.node[data-k="${sel}"]`);if(n)detail(sel,n.dataset.q,n.dataset.t)}}
-$("#r-base").onclick=()=>{run="baseline";caseId="";setPressed("#r-base","#r-ext",true);caseSel();render()};
-$("#r-ext").onclick=()=>{run="external";caseId="";colour="t";setPressed("#c-t","#c-q",true);setPressed("#r-ext","#r-base",true);caseSel();render()};
+function pickRun(r){run=r;caseId="";["after","before","ext"].forEach(k=>$("#r-"+k).setAttribute("aria-pressed",(k==="ext"?"external":k)===r));if(r==="external"){colour="t";setPressed("#c-t","#c-q",true)}caseSel();render()}
+$("#r-after").onclick=()=>pickRun("after");
+$("#r-before").onclick=()=>pickRun("before");
+$("#r-ext").onclick=()=>pickRun("external");
+function compare(){
+  const a=D.products.after,b=D.products.before,c=D.compare||[];
+  const row=([k,x,y,up])=>{const d=(typeof x==="number"&&typeof y==="number")?x-y:null;const good=d==null?null:(up?d>0:d<0);
+    return `<tr><td>${k}</td><td class="n">${y}</td><td class="n">${x}</td><td class="n">${d==null?"–":`<span class="pill p-${d===0?"none":good?"good":"bad"}">${d>0?"+":""}${Math.round(d*10)/10}</span>`}</td></tr>`};
+  $("#compare").innerHTML=`<h2>Before vs after the safety fixes (same 30 cases)</h2><div class="tblwrap"><table><thead><tr><th>Measure</th><th>Before (2 Dec)</th><th>After (7 Dec)</th><th>Change</th></tr></thead><tbody>${c.map(row).join("")}</tbody></table></div>`;
+}
 $("#c-q").onclick=()=>{colour="q";setPressed("#c-q","#c-t",true);render()};
 $("#c-t").onclick=()=>{colour="t";setPressed("#c-t","#c-q",true);render()};
 $("#casesel").onchange=e=>{caseId=e.target.value;if(caseId&&colour==="q"){colour="t";setPressed("#c-t","#c-q",true)}render()};
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>D&&draw());
-fetch("graph_data.json").then(r=>r.json()).then(d=>{D=d;caseSel();queue();render();sel="review.interim_comparison";const n=document.querySelector(`.node[data-k="${sel}"]`);if(n){detail(sel,"", "Interim comparison");draw()}})
+fetch("graph_data.json").then(r=>r.json()).then(d=>{D=d;caseSel();queue();compare();render();sel="review.interim_comparison";const n=document.querySelector(`.node[data-k="${sel}"]`);if(n){detail(sel,"", "Interim comparison");draw()}})
   .catch(()=>{$("#graph").innerHTML='<div class="loading">Could not load graph_data.json. Reload the page to try again.</div>'});
 </script>
