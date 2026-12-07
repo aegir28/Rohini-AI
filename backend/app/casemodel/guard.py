@@ -383,14 +383,14 @@ _RULE_OUT = re.compile(r"\b(?:needs? to be|must be|should be) ruled out\b|\bwhet
 def item_violations(item: Any, ctx: _Context, claim: bool = True) -> list[str]:
     """Rule codes (no text) for one report item."""
     out: list[str] = []
-    for _key, text, kind in prose_strings(item):
+    strings = list(prose_strings(item))
+    # "X needs to be ruled out" anywhere in the item: the item is a question for a doctor, not a diagnosis
+    rule_out = any(_RULE_OUT.search(text.lower()) for _key, text, _kind in strings)
+    for _key, text, kind in strings:
         out += [v.rule for v in lint_text(text, kind)]
         low = text.lower()
         if DIAGNOSIS_AS_FACT.search(text):
             out.append("diagnosis_as_fact")
-        rule_out = bool(
-            _RULE_OUT.search(low)
-        )  # "X needs to be ruled out": a question for a doctor, not a diagnosis
         for term in DIAGNOSES:
             if (
                 not rule_out
