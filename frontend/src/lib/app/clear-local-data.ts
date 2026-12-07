@@ -1,3 +1,5 @@
+import { clearCache } from "@/v2/lib/swr";
+
 /**
  * Remove what the app keeps on this phone about a person: unsent chat drafts (health text typed into the box), the
  * last person chosen, which cases were seen, mock-mode data and the pending-consent flag. Called on sign-out and after
@@ -26,6 +28,7 @@ function sweep(store: Storage | undefined) {
 }
 
 export function clearHealthDataOnDevice(): void {
+  clearCache(); // the in-memory read cache (reports, report list) goes with the stored data
   if (typeof window === "undefined") return;
   sweep(window.localStorage);
   sweep(window.sessionStorage);

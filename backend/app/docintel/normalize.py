@@ -189,8 +189,9 @@ _ROUTE_WORDS = "|".join(_ROUTES)
 _ROUTE = re.compile(rf"\b({_ROUTE_WORDS})\b", re.I)
 _FREQ_SRC = (
     r"(?:once daily|twice daily|thrice daily|three times (?:a|per) day|two times (?:a|per) day|"
-    r"\d+ times (?:a|per) day|once a day|twice a day|every \d+ hours?|every (?:other )?day|weekly|"
-    r"once weekly|at night|at bedtime|as needed|prn|od|bd|bid|tid|tds|qid|qd|hs|\d-\d-\d)"
+    r"\d+ times (?:a|per) day|(?:two|three|four|\d+) times daily|once a day|twice a day|every \d+ hours?|"
+    r"every (?:other )?day|weekly|"
+    r"once weekly|at night|at bedtime|as needed|prn|od|bd|bid|tid|tds|qid|qd|hs|\d-\d-\d|daily)"
 )
 _FREQ = re.compile(rf"\b({_FREQ_SRC})\b", re.I)
 _FORM = (
@@ -261,8 +262,8 @@ _FLAG_WORD = r"(?:(?i:high|low|abnormal|critical|elevated|raised|increased|decre
 _FLAG_AFTER_VALUE = re.compile(rf"\d\s*(?:(?i:{_UNIT}))?\s*[,;(]?\s*({_FLAG_WORD})\)?(?=\s*(?:[,.;()]|$))")
 _FLAG_TRAILING = re.compile(rf"\s({_FLAG_WORD})\)?\s*[.;]?\s*$")
 _REF = re.compile(
-    r"(?:ref(?:erence)?(?:\s+range)?|normal(?:\s+range)?)\s*[:=]?\s*"
-    r"((?:[<>]=?\s*)?\d+(?:\.\d+)?(?:\s*(?:-|\u2013|to)\s*\d+(?:\.\d+)?)?\s*[A-Za-z%/µ]*)",
+    r"(?:ref(?:erence)?(?:\s+range)?|normal(?:\s+range)?|target)\s*[:=]?\s*"
+    r"((?:(?:below|under|up\s+to|less\s+than|above|over|greater\s+than)\s+|[<>]=?\s*)?\d+(?:\.\d+)?(?:\s*(?:-|\u2013|to)\s*\d+(?:\.\d+)?)?\s*[A-Za-z%/µ]*)",
     re.I,
 )
 _COLLECTED = re.compile(rf"\bcollected\s+(?:on\s+)?{_DATE_TOKEN}", re.I)
@@ -352,11 +353,30 @@ def _unit(raw: str | None) -> str | None:
     return re.sub(r"\s*/\s*", "/", _tidy(raw) or "") or None
 
 
-def _whole(fact: ExtractedFact) -> str:
+_DOSE_AHEAD = r"[A-Za-z_][\w-]*\s+\d+(?:\.\d+)?\s*(?:mg|mcg|µg|g|ml|iu|units?|%)\b"
+_NEXT_MED = re.compile(rf"[;\n]|,\s*(?={_DOSE_AHEAD})|\s+and\s+(?={_DOSE_AHEAD})", re.I)
+
+
+def own_segment(quote: str, label: str) -> str:
+    """The part of a source line that belongs to ONE medicine: from its name up to the next one.
+    "Metformin 500 mg twice daily; Amlodipine 5 mg once daily" gives each its own frequency. When the
+    name is not found in the line, the whole line is returned."""
+    name = label.strip()
+    i = quote.lower().find(name.lower()) if name else -1
+    if i < 0:
+        return quote
+    rest = quote[i + len(name) :]
+    cut = _NEXT_MED.search(rest)
+    return name + (rest[: cut.start()] if cut else rest)
+
+
+def _whole(fact: ExtractedFact, *, own: bool = False) -> str:
     """The words a fact's details are read from: its text, value and unit, and the quote it was verified
     against. The quote is the document's own wording ("Metformin 500 mg Twice daily"), so a frequency or
     duration written there is the document's, not an inference."""
     quote = fact.source.snippet if fact.source else ""
+    if own and quote:
+        quote = own_segment(quote, fact.text)
     return _SPACE.sub(" ", " ".join(p for p in (fact.text, fact.value, fact.unit, quote) if p))
 
 
@@ -373,7 +393,7 @@ _NO_MEDICINES = re.compile(
 
 
 def _medication(fact: ExtractedFact) -> MedicationDetail:
-    whole = _whole(fact)
+    whole = _whole(fact, own=True)
     dose_match = _DOSE.search(whole)
     dose, unit = (dose_match[1].replace(" ", ""), _unit(dose_match[2])) if dose_match else (None, None)
     if dose is None and fact.value and PLAIN_DOSE.fullmatch(fact.value.strip()):
@@ -404,6 +424,22 @@ def _medication(fact: ExtractedFact) -> MedicationDetail:
     )
 
 
+_RESULT_END = re.compile(r"\.\s+(?=[A-Z])|[;\n]")
+
+
+def _own_result_text(fact: ExtractedFact) -> str:
+    """The part of the quote that belongs to this result, up to the next result on the same line,
+    so a printed reference range is read for the right test (and only what the document printed)."""
+    quote = fact.source.snippet if fact.source else ""
+    name = fact.text.strip()
+    i = quote.lower().find(name.lower()) if name else -1
+    if i < 0:
+        return quote
+    rest = quote[i:]
+    cut = _RESULT_END.search(rest)
+    return rest[: cut.start()] if cut else rest
+
+
 def _lab(fact: ExtractedFact) -> LabDetail:
     whole = _SPACE.sub(" ", " ".join(p for p in (fact.text, fact.value, fact.unit) if p))
     value, unit = fact.value, fact.unit
@@ -416,7 +452,7 @@ def _lab(fact: ExtractedFact) -> LabDetail:
         if re.search(r"\d", fact.text)
         else None
     )
-    ref = _REF.search(whole)
+    ref = _REF.search(whole) or _REF.search(_own_result_text(fact))
     collected = _COLLECTED.search(whole)
     return _build(
         LabDetail,

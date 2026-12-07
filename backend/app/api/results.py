@@ -14,6 +14,8 @@ from fastapi import APIRouter, Path, Request
 from sqlalchemy import text
 
 from app.api.dependencies import DatabaseDep
+from app.api.operator import OPERATOR_ONLY
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.db import cases as case_repo
@@ -74,6 +76,7 @@ async def _results(
 
 @router.get(
     "/timeline",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=TimelineData,
     response_model_exclude_none=True,
     operation_id="getTimeline",
@@ -94,6 +97,7 @@ async def get_timeline(
     response_model=PerspectivesData,
     response_model_exclude_none=True,
     operation_id="getPerspectives",
+    **OPERATOR_ONLY,
     summary="The specialist perspectives and why they were chosen",
     responses=_RESPONSES,
 )
@@ -116,6 +120,7 @@ async def get_perspectives(
     response_model=EvidenceData,
     response_model_exclude_none=True,
     operation_id="getEvidence",
+    **OPERATOR_ONLY,
     summary="The claims that were checked against the records",
     responses=_RESPONSES,
 )
@@ -133,6 +138,7 @@ async def get_evidence(
     response_model=CrossReviewData,
     response_model_exclude_none=True,
     operation_id="getCrossReview",
+    **OPERATOR_ONLY,
     summary="How the perspectives relate, topic by topic",
     responses=_RESPONSES,
 )
@@ -150,6 +156,7 @@ async def get_cross_review(
     response_model=Synthesis,
     response_model_exclude_none=True,
     operation_id="getSynthesis",
+    **OPERATOR_ONLY,
     summary="The combined review the report is written from",
     responses=_RESPONSES,
 )
@@ -167,6 +174,7 @@ async def get_synthesis(
     response_model=PatientReport,
     response_model_exclude_none=True,
     operation_id="getCaseReport",
+    **OPERATOR_ONLY,
     summary="The patient report of the case's newest finished analysis",
     responses=_RESPONSES,
 )
@@ -183,6 +191,7 @@ async def get_case_report(
     "/case-report",
     response_model=dict[str, Any],
     operation_id="getCaseModelReport",
+    **OPERATOR_ONLY,
     summary="The case-model report (case_report.v3) of the case's newest finished analysis",
     responses=_RESPONSES,
 )
@@ -197,6 +206,7 @@ async def get_case_model_report(
 
 @router.get(
     "/questions",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=list[Question],
     response_model_exclude_none=True,
     operation_id="getQuestions",
@@ -214,6 +224,7 @@ async def get_questions(
 
 @router.patch(
     "/questions/{question_id}",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=Question,
     response_model_exclude_none=True,
     operation_id="updateQuestion",
@@ -263,6 +274,7 @@ async def update_question(
     response_model=Trace,
     response_model_exclude_none=True,
     operation_id="getTrace",
+    **OPERATOR_ONLY,
     summary="Where a statement in the report comes from, down to the page",
     responses=_RESPONSES,
 )
@@ -289,6 +301,7 @@ async def get_trace(
 
 @router.get(
     "/comparison",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=Comparison,
     response_model_exclude_none=True,
     operation_id="getComparison",

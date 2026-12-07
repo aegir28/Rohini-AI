@@ -14,14 +14,7 @@ name: accuracy-gate
 # rules so a failure blocks the merge. A frontend-only pull request skips it.
 
 on:
-  pull_request:
-    paths:
-      - "backend/**"
-      - "evals/**"
-      - "registry/**"
-      - "evidence/**"
-      - "workflows/**"
-      - ".github/workflows/accuracy-gate.yml"
+  pull_request:  # no paths filter: this is a REQUIRED check on develop, so it must report on every pull request
   push:
     branches: [develop]
     paths:
@@ -41,7 +34,7 @@ permissions:
 
 jobs:
   gold:
-    name: gold set
+    name: accuracy-gate / gold set   # must equal the required-check context in the develop ruleset
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

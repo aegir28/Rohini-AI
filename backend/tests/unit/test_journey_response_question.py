@@ -27,6 +27,7 @@ def brief(**over: object) -> Brief:
         "cards": [card("Amlodipine"), card("Aspirin", 2)],
         "symptoms": ["chest tightness on climbing stairs"],
         "symptom_when": "Since January",
+        "not_improving": True,
         "links": {"symptoms": ["sym_1"]},
     }
     return Brief(**(base | over))  # type: ignore[arg-type]
@@ -57,3 +58,7 @@ def test_a_stated_duration_is_required() -> None:
 def test_named_medicines_and_a_symptom_are_required() -> None:
     assert _response_question(brief(cards=[])) is None
     assert _response_question(brief(symptoms=[])) is None
+
+
+def test_not_improving_is_asked_only_when_the_person_said_so() -> None:
+    assert _response_question(brief(not_improving=False)) is None

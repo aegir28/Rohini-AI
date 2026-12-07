@@ -7,13 +7,14 @@ from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.api.dependencies import DocumentServiceDep, client_ip
 from app.api.launch_gate import require_new_work_allowed
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.schemas.case_api import DocumentItem, UploadUrlRequest, UploadUrlResponse
 from app.schemas.common import WireModel
 from app.schemas.errors import ErrorCode
 
-router = APIRouter(prefix="/cases/{case_id}/documents", tags=["documents"])
+router = APIRouter(prefix="/cases/{case_id}/documents", tags=["documents"], dependencies=PROFILE_SCOPED_CASE)
 
 _AUTH: dict[int | str, dict[str, Any]] = {401: {"description": "Missing, invalid or expired token."}}
 _NOT_FOUND: dict[int | str, dict[str, Any]] = {

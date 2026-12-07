@@ -5,6 +5,7 @@ import uuid
 from fastapi import APIRouter
 
 from app.api.dependencies import DatabaseDep
+from app.api.operator import OPERATOR_ONLY
 from app.auth.dependencies import CurrentUserDep
 from app.core.errors import AppError
 from app.db.runs import get_run
@@ -43,6 +44,7 @@ def to_wire(run: RunView) -> AnalysisRun:
     response_model_exclude_none=True,
     summary="Status and steps of an analysis run (no content)",
     operation_id="getRun",
+    **OPERATOR_ONLY,
     responses={
         401: {"description": "Missing, invalid or expired token."},
         404: {"description": "No such run."},

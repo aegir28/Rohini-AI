@@ -10,7 +10,15 @@ select tables_are(
         'timeline_events', 'medications', 'lab_results', 'diagnoses', 'procedures',
         'workflow_runs', 'workflow_steps', 'model_usage', 'analysis_artifacts', 'ai_budget_reservations', 'question_states', 'reference_chunks', 'audit_logs', 'eval_runs',
         'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'evidence_reviews', 'people', 'case_chat_messages', 'credit_settings', 'credit_orders', 'credit_ledger',
-        'account_erasure_orders', 'credit_payment_events', 'credit_refunds'],
+        'account_erasure_orders', 'credit_payment_events', 'credit_refunds',
+        -- sharing, clinics, reminders, push, support (migrations 20261110 to 20261128)
+        'push_devices', 'case_share_links', 'case_share_feedback', 'case_share_fact_checks', 'case_share_fact_reviews',
+        'partners', 'partner_redemptions', 'partner_leads', 'partner_reports', 'partner_applications', 'partner_members',
+        'appointment_requests', 'clinic_schedule', 'reminder_preferences', 'reminder_deliveries', 'reminder_cost_ledger',
+        'clinic_billing_settings', 'clinic_billing_events', 'clinic_invoices', 'clinic_invoice_counters', 'clinic_invoice_payments',
+        'clinic_invoice_refunds', 'clinic_play_subscriptions', 'support_tickets',
+        -- Rohini AI 2.0 (20261201000001)
+        'consent_records', 'analysis_events', 'case_chat_allowance'],
   'public schema has exactly the expected tables'
 );
 
@@ -58,7 +66,10 @@ select is(
     where table_schema = 'public'
       -- The one deliberate extension (family members): a label the owner types for their own people and a date of
       -- birth, in an owner-only table that the system (pipeline) role cannot read (asserted in 24_people).
-      and (table_name || '.' || column_name) not in ('profiles.display_name', 'people.display_name', 'people.date_of_birth')
+      -- Deliberate contact numbers: a clinic's own phone (partners, partner_applications) and the number a person gives
+      -- for appointment reminders (reminder_preferences), both owner- or clinic-scoped and never patient-record data.
+      and (table_name || '.' || column_name) not in ('profiles.display_name', 'people.display_name', 'people.date_of_birth',
+          'partners.phone', 'partners.phone_verified_at', 'partner_applications.phone', 'reminder_preferences.phone')
       and (column_name ~* '(email|phone|mobile|address|birth|dob|owner_label|first_name|last_name|full_name|patient_name)'
            or column_name = 'name' or column_name = 'display_name')),
   '', 'no identity column exists outside profiles.display_name and the owner-only people table'
@@ -69,7 +80,8 @@ select is(
     where table_schema = 'public' and column_name ~ '_name$'
       and (table_name || '.' || column_name) not in
           ('profiles.display_name', 'people.display_name', 'medications.medication_name', 'lab_results.test_name',
-           'diagnoses.diagnosis_name', 'procedures.procedure_name')),
+           'diagnoses.diagnosis_name', 'procedures.procedure_name',
+           'clinic_invoices.buyer_name')),  -- the clinic's billing name on a tax invoice, not a patient
   '', '*_name columns are only profiles.display_name and clinical item names'
 );
 select has_column('public', 'profiles', 'display_name', 'profiles.display_name exists');
@@ -136,9 +148,15 @@ select is(
 -- ── Every non-audit table has at least one policy; audit_logs has no client policy ──────────────
 select is(
   (select count(*)::int from pg_tables t
-    where t.schemaname = 'public' and t.tablename not in ('audit_logs', 'reference_chunks', 'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'credit_settings', 'account_erasure_orders', 'credit_payment_events', 'credit_refunds')
+    where t.schemaname = 'public' and t.tablename not in ('audit_logs', 'reference_chunks', 'error_reports', 'report_downloads', 'registry_reviews', 'sample_ratings', 'credit_settings', 'account_erasure_orders', 'credit_payment_events', 'credit_refunds',
+                                -- forced RLS with no client policy: reached only through SECURITY DEFINER functions
+                                'appointment_requests', 'case_share_fact_checks', 'case_share_fact_reviews', 'case_share_feedback', 'case_share_links',
+                                'clinic_billing_events', 'clinic_billing_settings', 'clinic_invoice_counters', 'clinic_invoice_payments', 'clinic_invoice_refunds',
+                                'clinic_invoices', 'clinic_play_subscriptions', 'clinic_schedule', 'partner_applications', 'partner_leads', 'partner_members',
+                                'partner_redemptions', 'partner_reports', 'partners', 'push_devices', 'reminder_cost_ledger', 'reminder_deliveries',
+                                'reminder_preferences', 'support_tickets')
       and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename)),
-  0, 'every table except the deny-all ones (audit_logs, reference_chunks, error_reports, report_downloads, registry_reviews, sample_ratings, credit_settings, account_erasure_orders, credit_payment_events, credit_refunds; SECURITY DEFINER access only) has an RLS policy'
+  0, 'every table except the deny-all ones (SECURITY DEFINER access only) has an RLS policy'
 );
 select is(
   (select count(*)::int from pg_policies

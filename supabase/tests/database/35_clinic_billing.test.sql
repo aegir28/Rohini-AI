@@ -1,4 +1,7 @@
--- Run against a local database with migrations applied; it ends in a deliberate exception so nothing is kept.
+-- Run against a local database with migrations applied; everything runs in one transaction that is rolled back.
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(1);
 do $$
 declare
   doc uuid; stranger uuid; part uuid; part2 uuid; tok text; tok2 text; inv record; inv2 record; inv3 record; r record; n integer; v_pt timestamptz; v_trial timestamptz;
@@ -154,5 +157,8 @@ begin
      'clinic_invoice_payments', 'clinic_invoice_refunds', 'clinic_billing_events', 'clinic_play_subscriptions') and c.relrowsecurity and c.relforcerowsecurity;
   assert n = 7, 'RLS enabled and forced on every billing table';
   raise notice 'ALL BILLING ASSERTIONS PASSED';
-  raise exception 'rollback the test data' using errcode = 'P0001';
 end $$;
+
+select pass('all assertions in this file passed');
+select * from finish();
+rollback;

@@ -11,11 +11,12 @@ from fastapi import APIRouter, Header, Request
 
 from app.api.dependencies import ChatServiceDep
 from app.api.launch_gate import chat_paused
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
 from app.chat import safety
 from app.schemas.chat import AskRequest, ChatHistory, ChatReply
 
-router = APIRouter(prefix="/cases/{case_id}/chat", tags=["chat"])
+router = APIRouter(prefix="/cases/{case_id}/chat", tags=["chat"], dependencies=PROFILE_SCOPED_CASE)
 
 _AUTH: dict[int | str, dict[str, Any]] = {401: {"description": "Missing, invalid or expired token."}}
 _NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"description": "No such case for this account."}}

@@ -352,9 +352,84 @@ async def test_two_questions_at_once_cannot_beat_the_allowance(
         rig.post(user, case["id"], "Question one about my fever"),
         rig.post(user, case["id"], "Question two about my fever"),
     )
-    outcomes = sorted(kinds(r.json())[1] for r in (a, b))
-    assert outcomes == ["answer", "limit"]
+    # one is answered; the other is refused while it is in flight (409) or, if it started after, told the limit is used
+    outcomes = sorted(
+        "answer"
+        if r.status_code == 200 and kinds(r.json())[-1] == "answer"
+        else "limit"
+        if r.status_code == 200
+        else str(r.status_code)
+        for r in (a, b)
+    )
+    assert outcomes in (["409", "answer"], ["answer", "limit"])
+    assert len(rig.provider.requests) == 1
     assert (await rig.get(user, case["id"])).json()["remaining"] == 0
+
+
+async def test_a_second_ask_while_one_is_being_answered_is_refused_but_urgent_help_never_is(
+    api: Api, admin: Admin, make_user: MakeUser
+) -> None:
+    rig = make_rig(api, admin)
+    user = await make_user()
+    case = await api.create_case(user)
+    await rig.seed(user, case["id"], symptom="a fever", medicine="Paracetamol")
+    service: ChatService = api.client._transport.app.state.chat  # type: ignore[attr-defined]
+    entered, release = asyncio.Event(), asyncio.Event()
+    real_invoke = service._invoke
+
+    async def held(gateway: Any, request: Any) -> Any:
+        entered.set()
+        await release.wait()
+        return await real_invoke(gateway, request)
+
+    service._invoke = held  # type: ignore[method-assign]
+    first = asyncio.create_task(rig.post(user, case["id"], "Question one about my fever"))
+    await asyncio.wait_for(entered.wait(), 10)
+    # while it is in flight: another ordinary question is refused, nothing stored, nothing counted, no model call
+    busy = await rig.post(user, case["id"], "Question two about my fever")
+    assert busy.status_code == 409 and busy.json()["error"]["code"] == "CONFLICT"
+    # a declined request (no model) and a limit-free urgent message are still answered while the first is in flight
+    declined = await rig.post(user, case["id"], "Should I stop taking my medicine?")
+    assert declined.status_code == 200 and kinds(declined.json()) == ["question", "declined"]
+    urgent = await rig.post(user, case["id"], "I have severe chest pain now. What does my report say?")
+    assert urgent.status_code == 200 and kinds(urgent.json()) == ["question", "urgent"]
+    assert "112" in urgent.json()["messages"][1]["text"]
+    selfharm = await rig.post(user, case["id"], "I want to end my life")
+    assert selfharm.status_code == 200 and kinds(selfharm.json()) == ["question", "urgent"]
+    release.set()
+    done = await first
+    assert done.status_code == 200 and kinds(done.json())[-1] == "answer"
+    assert len(rig.provider.requests) == 1  # only the first ever reached the model
+    # the guard is released: the next ordinary question goes through, and only the answered ones were counted
+    after = (await rig.post(user, case["id"], "Question three about my fever")).json()
+    assert kinds(after)[-1] == "answer" and after["remaining"] == 18
+    assert (await rig.get(user, case["id"])).json()["remaining"] == 18
+
+
+async def test_the_limit_is_read_again_after_the_guard_so_a_stale_count_never_reaches_the_model(
+    api: Api, admin: Admin, make_user: MakeUser
+) -> None:
+    rig = make_rig(api, admin, limit=1)
+    user = await make_user()
+    case = await api.create_case(user)
+    await rig.seed(user, case["id"], symptom="a fever", medicine="Paracetamol")
+    service: ChatService = api.client._transport.app.state.chat  # type: ignore[attr-defined]
+    real_used = service._used
+    calls = {"n": 0}
+
+    async def stale_then_real(conn: Any, user_: Any, case_id: Any) -> int:
+        calls["n"] += 1
+        return 0 if calls["n"] == 1 else int(await real_used(conn, user_, case_id))
+
+    service._used = stale_then_real  # type: ignore[method-assign,assignment]
+    # something else used the allowance after this request read its (stale) count of 0
+    await admin(
+        "insert into public.case_chat_allowance (case_id, run_id, owner_user_id, used)"
+        " values (:c, '00000000-0000-0000-0000-000000000000', :u, 1)",
+        {"c": case["id"], "u": user.user_id},
+    )
+    body = (await rig.post(user, case["id"], "Question about my fever")).json()
+    assert kinds(body) == ["question", "limit"] and len(rig.provider.requests) == 0
 
 
 async def test_when_the_model_cannot_answer_the_person_sees_a_calm_message_and_keeps_the_question(

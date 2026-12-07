@@ -301,13 +301,32 @@ _REF_TABLE = re.compile(
 _RANGE_CONTINUES = re.compile(r"^\s*(?:-|\u2013|\u2014|to)\s*\d", re.I)
 
 
+_SENTENCE_BREAK = re.compile(r"(?<=[%\w)])\.\s+(?=[A-Z][A-Za-z])")
+
+
+def _split_sentences(lines: list[str]) -> list[str]:
+    """A line that holds several results ("HbA1c 8.1 %. LDL 162 mg/dL (target below 100). Creatinine 1.0 mg/dL.") is
+    read one result at a time, so one result never takes another's value or range. Only done when every piece
+    carries a number."""
+    out: list[str] = []
+    for line in lines:
+        parts = [p.strip().rstrip(".") for p in _SENTENCE_BREAK.split(line) if p.strip()]
+        if len(parts) >= 2 and all(re.search(r"\d", p) for p in parts):
+            out.extend(parts)
+        else:
+            out.append(line)
+    return out
+
+
 def parse_lab_text(text: str) -> LabRead:
     out = LabRead()
     page_text = text
     in_ref_table = (
         False  # the rows of a "Reference ranges" table at the end of a report are ranges, not results
     )
-    for n, raw in enumerate(_join_range_lines(_join_two_row_layout(text.splitlines())), start=1):
+    for n, raw in enumerate(
+        _join_range_lines(_split_sentences(_join_two_row_layout(text.splitlines()))), start=1
+    ):
         line = _tidy(raw)
         if not line:
             in_ref_table = False
@@ -481,4 +500,25 @@ def parse_lab_text(text: str) -> LabRead:
                 line_no=n,
             )
         )
+    return out
+
+
+def _label_key(label: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", label.lower())
+
+
+def missing_lab_rows(pages: list[tuple[int, str]], known_labels: list[str]) -> list[tuple[int, Parsed]]:
+    """Result rows the text reader finds on a page (a value with a printed reference range) for which the model
+    returned no fact: (page, row). A row whose test name is already covered is never repeated."""
+    known = [k for k in (_label_key(x) for x in known_labels) if k]
+    out: list[tuple[int, Parsed]] = []
+    for page, text in pages:
+        for row in parse_lab_text(text).results:
+            if row.qualitative or row.value_num is None or not row.ref_text:
+                continue  # only a result with a PRINTED range: that is what can be read as outside it
+            key = _label_key(row.label)
+            if not key or any(key == k or key.startswith(k) or k.startswith(key) for k in known):
+                continue
+            known.append(key)
+            out.append((page, row))
     return out

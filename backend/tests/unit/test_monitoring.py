@@ -98,7 +98,7 @@ def test_error_fields_use_the_route_template_not_the_raw_path_and_no_message() -
         raise ValueError("secret row: my chest hurts")
     except ValueError as exc:
         scope = {"method": "GET", "path": "/api/v1/shared/SECRETTOKEN", "route": _Route()}
-        line = error_fields(exc, scope, release="1.2.3", environment="production")  # type: ignore[arg-type]
+        line = error_fields(exc, scope, release="1.2.3", environment="production")
     assert "event=unhandled_error" in line and "error_type=ValueError" in line
     assert "route=/api/v1/shared/{token}" in line and "method=GET" in line
     assert "release=1.2.3" in line and "env=production" in line and "where=" in line
@@ -113,7 +113,7 @@ def test_an_unmatched_route_is_reported_as_such() -> None:
 
 def test_report_exception_is_a_no_op_when_off_and_never_raises_when_on() -> None:
     monitoring.set_reporter_for_tests(None)
-    report_exception(RuntimeError("x"), {"method": "GET"})  # type: ignore[arg-type]
+    report_exception(RuntimeError("x"), {"method": "GET"})
     seen: list[tuple[str, dict[str, str]]] = []
 
     def good(exc: BaseException, tags: dict[str, str]) -> None:
@@ -123,12 +123,12 @@ def test_report_exception_is_a_no_op_when_off_and_never_raises_when_on() -> None
         raise OSError("tracker down")
 
     monitoring.set_reporter_for_tests(good)
-    report_exception(RuntimeError("x"), {"method": "POST", "route": _Route()})  # type: ignore[arg-type]
+    report_exception(RuntimeError("x"), {"method": "POST", "route": _Route()})
     assert seen == [
         ("RuntimeError", {"route": "/api/v1/shared/{token}", "method": "POST", "error_type": "RuntimeError"})
     ]
     monitoring.set_reporter_for_tests(bad)
-    report_exception(RuntimeError("x"), {"method": "GET"})  # type: ignore[arg-type]
+    report_exception(RuntimeError("x"), {"method": "GET"})
     monitoring.set_reporter_for_tests(None)
 
 

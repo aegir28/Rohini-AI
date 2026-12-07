@@ -6,6 +6,7 @@ from app.orchestration.journey_base import BuilderBase
 from app.orchestration.journey_models import (
     S_RECORDS,
     S_SUMMARY,
+    S_TESTS,
 )
 from app.orchestration.journey_support import (
     _PLAN_PREFIX,
@@ -16,11 +17,15 @@ from app.orchestration.journey_support import (
     _value,
     _when,
     ev,
+    is_plural_noun_phrase,
     join,
     lower_first,
     plain,
 )
 from app.orchestration.own_description import is_own_description
+
+MAX_KEY_FINDINGS = 3
+MAX_OUTSIDE_RESULTS = 6
 
 
 class RecordSections(BuilderBase):
@@ -82,6 +87,7 @@ class RecordSections(BuilderBase):
             )
         # The headline finding of an imaging report belongs in the summary, once (section 2 then skips it).
         kind = imaging_kind(" ".join(f"{f.label} {f.snippet}" for f in self.ctx.facts))
+        shown_findings = 0
         for f in self.rec:
             if f.category == "imaging_finding" and is_key_finding(f.label):
                 label = lower_first(f.label).rstrip(".")
@@ -89,14 +95,57 @@ class RecordSections(BuilderBase):
                     _node(
                         f"key_{f.fact_id}",
                         S_SUMMARY,
-                        _sentence(f"The {kind} report describes {_a(label)} {label}"),
+                        _sentence(
+                            f"The {kind} report describes "
+                            f"{label if is_plural_noun_phrase(label) else f'{_a(label)} {label}'}"
+                        ),
                         "patient_fact",
                         [ev(f.fact_id)],
                         meta={"role": "key_finding"},
                     )
                 )
                 self._key_finding_ids.add(f.fact_id)
-                break
+                shown_findings += 1
+                if shown_findings >= MAX_KEY_FINDINGS:
+                    break
+        # What the clinician advised or proposed, in the record's own words.
+        for f in [x for x in self.rec if x.category == "recommendation"][:2]:
+            self.add(
+                _node(
+                    f"rec_{f.fact_id}",
+                    S_SUMMARY,
+                    _sentence(f"Your records say: {_PLAN_PREFIX.sub('', f.label)}{_when(f)}"),
+                    "patient_fact",
+                    [ev(f.fact_id)],
+                    meta={"role": "recommendation", "label": lower_first(f.label)},
+                )
+            )
+        # Results outside the range PRINTED on the report (never an outside range), with the value and that range.
+        outside = [
+            n
+            for n in self.nodes
+            if n.section == S_TESTS and n.meta.get("outside") and n.meta.get("kind") == "lab"
+        ][:MAX_OUTSIDE_RESULTS]
+        for n in outside:
+            self.add(
+                _node(
+                    f"out_{n.id}",
+                    S_SUMMARY,
+                    _sentence(
+                        f"Your {n.meta['test']} result is {n.meta['result']}, which is {n.meta['outside']} the range "
+                        f"printed on your report ({n.meta['range_text']})"
+                    ),
+                    "patient_fact",
+                    list(n.derived_from),
+                    meta={
+                        "role": "outside_range",
+                        "test": n.meta["test"],
+                        "result": n.meta["result"],
+                        "direction": n.meta["outside"],
+                        "range": n.meta["range_text"],
+                    },
+                )
+            )
         listed = [c for c in self.med_cards if c.source != "description"]
         own_only = [c for c in self.med_cards if c.source == "description"]
         for group, lead, node_id in (

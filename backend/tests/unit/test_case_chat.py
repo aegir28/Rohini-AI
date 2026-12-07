@@ -184,7 +184,7 @@ def test_every_fixed_message_exists_in_all_three_languages(table: dict[str, str]
 
 
 def test_urgent_text_names_the_emergency_number_in_every_language() -> None:
-    assert all("112" in text.URGENT[lang] for lang in LANGS) and all(
+    assert all("112" in text.URGENT[lang] and "108" in text.URGENT[lang] for lang in LANGS) and all(
         "14416" in text.SELF_HARM[lang] for lang in LANGS
     )
 

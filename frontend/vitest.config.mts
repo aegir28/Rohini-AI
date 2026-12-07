@@ -12,5 +12,6 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     // The mock API simulates network latency, so full-journey tests need headroom.
     testTimeout: 60_000,
+    setupFiles: ["./src/__tests__/setup-dom.ts"],
   },
 });

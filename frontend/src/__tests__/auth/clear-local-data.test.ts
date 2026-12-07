@@ -52,9 +52,11 @@ describe("where it is called", () => {
   const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 
   it("runs on every sign-out (real and mock), on the SIGNED_OUT event, and when an account is deleted", () => {
-    const auth = read("src/features/auth/auth-context.tsx");
+    const auth = read("src/v2/auth/auth.tsx");
     expect(auth.match(/clearHealthDataOnDevice\(\)/g)?.length).toBe(3);
-    expect(auth).toContain('_event === "SIGNED_OUT"');
-    expect(read("src/app/(app)/profile/delete-account/page.tsx")).toContain("clearHealthDataOnDevice()");
+    expect(auth).toContain('event === "SIGNED_OUT"');
+    // Deleting the account signs out through the same provider, which clears the device.
+    const settings = read("src/v2/screens/settings.tsx");
+    expect(settings).toMatch(/deleteMyAccount\(\);\s*signOut\(\)/);
   });
 });

@@ -28,6 +28,9 @@ class Candidate:
     # How strongly the case's signals support this candidate (a count of matching mentions). It only ORDERS
     # candidates of the same priority when the active-agent cap must drop some; it never selects anything.
     score: int = 0
+    # Set when a `*_proposed` trigger chose it: the procedure the person asks a second opinion about. It
+    # outranks other optional candidates when the active-agent cap must drop some (it is the question itself).
+    question_bound: bool = False
 
 
 @dataclass(frozen=True, slots=True)

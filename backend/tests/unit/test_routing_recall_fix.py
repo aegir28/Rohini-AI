@@ -40,8 +40,9 @@ def service() -> OrchestrationService:
 def decision(rows: list[tuple[str, str]], support: dict[str, int] | None = None) -> RoutingDecision:
     plan = RoutingPlan(
         selected=[
-            RoutingSelection(specialist=i, priority=p, reason="the case points to it") for i, p in rows
-        ],  # type: ignore[arg-type]
+            RoutingSelection(specialist=i, priority=p, reason="the case points to it")  # type: ignore[arg-type]
+            for i, p in rows
+        ],
         not_selected=[],
         missing_for_routing=[],
     )
@@ -205,8 +206,29 @@ def test_the_plan_never_exceeds_the_hard_cap_whatever_is_relevant() -> None:
 # ── which specialists count as anchor / document interpreter comes from the registry triggers ────────────
 def test_rank_groups_reads_the_registry_triggers_that_fired() -> None:
     c = case(imaging=["MRI lumbar spine report"], pathology=["Biopsy report"])
-    anchor, bound = service()._rank_groups(c)
+    anchor, bound, _question = service()._rank_groups(c)
     assert "general_medicine" in anchor
     assert {"radiology", "pathology"} <= bound
-    none_anchor, none_bound = service()._rank_groups(case())
+    none_anchor, none_bound, _none_question = service()._rank_groups(case())
     assert "general_medicine" in none_anchor and not none_bound
+
+
+def test_the_specialist_for_the_procedure_being_asked_about_survives_the_cap() -> None:
+    # Found on a real-model run: "angioplasty with stent recommended" proposed interventional cardiology, but four
+    # mandatory background perspectives (one from a normal creatinine) filled the routed cap and pushed it out.
+    d = decision(
+        [
+            ("general_medicine", "mandatory"),
+            ("cardiology", "mandatory"),
+            ("interventional_cardiology", "optional"),
+            ("diabetology", "mandatory"),
+            ("nephrology", "mandatory"),
+        ]
+    )
+    plain = service()._plan_lean(d, has_medications=True, anchor=ANCHOR)
+    assert "interventional_cardiology" not in ids(plain)  # the old ordering
+    out = service()._plan_lean(
+        d, has_medications=True, anchor=ANCHOR, question_bound=frozenset({"interventional_cardiology"})
+    )
+    assert {"interventional_cardiology", "general_medicine", "cardiology"} <= set(ids(out))
+    assert ids(out).count(MED) == 1 and len(ids(out)) <= LEAN_HARD_CAP

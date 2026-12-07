@@ -112,6 +112,7 @@ class Router:
                 reason,
                 f"{existing.proposed_by}+{c.proposed_by}",
                 max(existing.score, c.score),
+                existing.question_bound or c.question_bound,
             )
         return list(merged.values())
 
@@ -122,7 +123,11 @@ class Router:
         room = self._max_active - len(mandatory)
         # Best-supported optional candidates stay; ties keep their first-seen (registry) order (sort is
         # stable).
-        optional = sorted((c for c in candidates if c.priority == "optional"), key=lambda c: -c.score)
+        # A candidate for the procedure the person is asking about is kept before other optional ones.
+        optional = sorted(
+            (c for c in candidates if c.priority == "optional"),
+            key=lambda c: (not c.question_bound, -c.score),
+        )
         keep_optional = optional[:room]
         keep_ids = {id(c) for c in mandatory} | {id(c) for c in keep_optional}
         kept = [c for c in candidates if id(c) in keep_ids]  # original order

@@ -7,6 +7,8 @@ from fastapi import APIRouter, Depends, Header, Request, status
 from pydantic import Field, model_validator
 
 from app.api.launch_gate import require_new_work_allowed
+from app.api.operator import OPERATOR_ONLY
+from app.api.profile_scope import PROFILE_SCOPED_CASE, PROFILE_SCOPED_RUN
 from app.auth.dependencies import CurrentUserDep
 from app.auth.roles import allowed
 from app.core.config import Settings
@@ -110,7 +112,7 @@ def _starter(request: Request) -> AnalysisStarter:
     status_code=status.HTTP_202_ACCEPTED,
     response_model=StartedRun,
     operation_id="startAnalysis",
-    dependencies=[Depends(require_new_work_allowed)],
+    dependencies=[*PROFILE_SCOPED_CASE, Depends(require_new_work_allowed)],
     summary="Start an analysis (idempotent per Idempotency-Key)",
 )
 async def start_analysis(
@@ -128,7 +130,7 @@ async def start_analysis(
     status_code=status.HTTP_202_ACCEPTED,
     response_model=StartedReanalysis,
     operation_id="startReanalysis",
-    dependencies=[Depends(require_new_work_allowed)],
+    dependencies=[*PROFILE_SCOPED_CASE, Depends(require_new_work_allowed)],
     summary="Review the case again with the newest rules (quick reuses the cached reading, full reads all)",
 )
 async def start_reanalysis(
@@ -146,6 +148,7 @@ async def start_reanalysis(
 
 @router.get(
     "/cases/{case_id}/report-versions",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=list[ReportVersion],
     response_model_exclude_none=True,
     operation_id="listReportVersions",
@@ -159,6 +162,7 @@ async def list_report_versions(
 
 @router.get(
     "/analysis/{run_id}/what-changed",
+    dependencies=PROFILE_SCOPED_RUN,
     response_model=WhatChanged,
     operation_id="getWhatChanged",
     summary="What is different from the review before this one, in simple words",
@@ -173,6 +177,7 @@ async def get_what_changed(run_id: uuid.UUID, user: CurrentUserDep, request: Req
 
 @router.post(
     "/analysis/{run_id}/cancel",
+    dependencies=PROFILE_SCOPED_RUN,
     status_code=status.HTTP_202_ACCEPTED,
     operation_id="cancelAnalysis",
     summary="Ask a running analysis to stop",
@@ -183,9 +188,10 @@ async def cancel_analysis(run_id: uuid.UUID, user: CurrentUserDep, request: Requ
 
 @router.post(
     "/analysis/{run_id}/resume",
+    dependencies=PROFILE_SCOPED_RUN,
     status_code=status.HTTP_202_ACCEPTED,
     operation_id="resumeAnalysis",
-    summary="Resume an analysis whose orchestrator stopped (completed steps are not redone)",
+    summary="Resume an analysis that stopped part-way (finished parts are not redone)",
 )
 async def resume_analysis(run_id: uuid.UUID, user: CurrentUserDep, request: Request) -> None:
     await _starter(request).resume(user, run_id)
@@ -195,6 +201,7 @@ async def resume_analysis(run_id: uuid.UUID, user: CurrentUserDep, request: Requ
     "/analysis/{run_id}/report",
     response_model=PatientReport,
     operation_id="getRunReport",
+    **OPERATOR_ONLY,
     summary="The finished patient report of a run",
     responses={404: {"description": "No report for this run (yet)."}},
 )
@@ -209,6 +216,7 @@ async def get_report(run_id: uuid.UUID, user: CurrentUserDep, request: Request) 
     "/analysis/{run_id}/case-report",
     response_model=dict[str, Any],
     operation_id="getRunCaseReport",
+    **OPERATOR_ONLY,
     summary="The case-model report (case_report.v3) of a run; its early preview while the run is still going",
     responses={404: {"description": "No case report for this run (yet)."}},
 )
@@ -226,6 +234,7 @@ async def get_run_case_report(run_id: uuid.UUID, user: CurrentUserDep, request: 
 
 @router.post(
     "/cases/{case_id}/report-downloads",
+    dependencies=PROFILE_SCOPED_CASE,
     status_code=status.HTTP_201_CREATED,
     response_model=dict[str, str],
     operation_id="logReportDownload",

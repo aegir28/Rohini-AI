@@ -3,24 +3,21 @@ import { Baloo_2, Instrument_Sans, Newsreader } from "next/font/google";
 import localFont from "next/font/local";
 import { BRAND } from "@/config/brand";
 import { appContentSecurityPolicy } from "@/config/csp";
-import { AuthProvider } from "@/features/auth/auth-context";
-import { ConnectionBanner } from "@/components/layout/connection-banner";
-import { DisclaimerBar } from "@/components/layout/disclaimer-bar";
+import { Providers } from "@/v2/ui/providers";
 import { NO_FLASH_SCRIPT } from "@/features/settings/theme";
-import { t } from "@/i18n";
-import { LocaleBoundary } from "@/i18n/locale-boundary";
 import "./globals.css";
 
-// Instrument Sans for everything, Newsreader 400 for greetings and report titles only, Noto Sans Devanagari for Hindi.
-const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"], weight: ["400", "500", "600"] });
+// Royal clinical: Newsreader for headings, Instrument Sans for body text, Noto Sans Devanagari for Hindi.
+const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 // The brand wordmark only ("Rohini AI"), as in the design.
-const baloo = Baloo_2({ variable: "--font-baloo", subsets: ["latin"], weight: ["600", "700", "800"], display: "swap" });
-const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], weight: ["400"] });
+// Only the public pages' logo uses it, at weight 700 only; not preloaded, so patient screens never pay for it.
+const baloo = Baloo_2({ variable: "--font-baloo", subsets: ["latin"], weight: ["700"], display: "swap", preload: false });
+const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 // Self-hosted (OFL): Turbopack cannot resolve a multi-subset next/font/google family, and this also works offline in the phone app.
-const devanagari = localFont({ src: "./fonts/NotoSansDevanagari-var.woff2", variable: "--font-devanagari", weight: "400 500", display: "swap" });
+const devanagari = localFont({ src: "./fonts/NotoSansDevanagari-var.woff2", variable: "--font-devanagari", weight: "400 500", display: "swap", preload: false }); // 120 KB: fetched only when a Hindi glyph is on screen, never preloaded
 
 export const metadata: Metadata = {
-  title: { default: `${BRAND.name} — second-opinion preparation`, template: `%s · ${BRAND.name}` },
+  title: { default: `${BRAND.name}: prepare for your next doctor conversation`, template: `%s · ${BRAND.name}` },
   description: BRAND.description,
   applicationName: BRAND.name,
   robots: { index: true, follow: true },
@@ -34,7 +31,7 @@ export const viewport: Viewport = {
   viewportFit: "cover", // draw edge to edge; globals.css pads by the safe-area insets so nothing sits under a notch or gesture bar
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f6f8f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1a19" },
+    { media: "(prefers-color-scheme: dark)", color: "#070d0c" },
   ],
 };
 
@@ -55,16 +52,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
         >
-          {t("common.skipToContent")}
+          Skip to content
         </a>
         <div className="app-scroll">
-          <AuthProvider>
-            <LocaleBoundary>
-              <ConnectionBanner />
-              {children}
-              <DisclaimerBar />
-            </LocaleBoundary>
-          </AuthProvider>
+          <Providers>{children}</Providers>
         </div>
       </body>
     </html>

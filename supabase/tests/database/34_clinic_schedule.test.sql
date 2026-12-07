@@ -1,4 +1,7 @@
--- Run against a local database with migrations applied; it ends in a deliberate exception so nothing is kept.
+-- Run against a local database with migrations applied; everything runs in one transaction that is rolled back.
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(1);
 do $$
 declare
   pt uuid; doc uuid; stranger uuid; part uuid; r record; n integer; rq uuid; rq2 uuid; today date := public.ist_today();
@@ -97,5 +100,8 @@ begin
   assert n = 0, 'system and helper functions are not reachable by signed-in users';
   raise notice 'REMINDERS OK';
   raise notice 'ALL SCHEDULE ASSERTIONS PASSED';
-  raise exception 'rollback the test data' using errcode = 'P0001';
 end $$;
+
+select pass('all assertions in this file passed');
+select * from finish();
+rollback;

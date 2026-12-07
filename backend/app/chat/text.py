@@ -8,16 +8,16 @@ LANGS: Final[tuple[str, ...]] = ("en", "hi", "hinglish")
 # What the person sees for an emergency. Shown FIRST, before anything else, whatever else the message asked.
 URGENT: Final[dict[str, str]] = {
     "en": (
-        "This may be an emergency. Please get urgent medical help now: call 112 or go to the nearest "
-        "emergency department, or ask someone near you to take you there. Do not wait for a reply here."
+        "This may be an emergency. Please get urgent medical help now: call 112 or 108 (ambulance), or go to the "
+        "nearest emergency department, or ask someone near you to take you there. Do not wait for a reply here."
     ),
     "hi": (
-        "यह आपातकालीन स्थिति हो सकती है। कृपया अभी तुरंत चिकित्सा मदद लें: 112 पर कॉल करें या नज़दीकी "
-        "आपातकालीन विभाग जाएँ, या पास के किसी व्यक्ति से कहें कि वह आपको वहाँ ले चले। यहाँ जवाब का इंतज़ार न करें।"
+        "यह आपातकालीन स्थिति हो सकती है। कृपया अभी तुरंत चिकित्सा मदद लें: 112 या 108 (एम्बुलेंस) पर कॉल करें या "
+        "नज़दीकी आपातकालीन विभाग जाएँ, या पास के किसी व्यक्ति से कहें कि वह आपको वहाँ ले चले। यहाँ जवाब का इंतज़ार न करें।"
     ),
     "hinglish": (
-        "Yeh emergency ho sakti hai. Kripya abhi turant medical madad lein: 112 par call karein ya nazdeeki "
-        "emergency department jaayein, ya paas ke kisi vyakti se kahein ki woh aapko wahan le chale. "
+        "Yeh emergency ho sakti hai. Kripya abhi turant medical madad lein: 112 ya 108 (ambulance) par call karein ya "
+        "nazdeeki emergency department jaayein, ya paas ke kisi vyakti se kahein ki woh aapko wahan le chale. "
         "Yahan jawab ka intezaar na karein."
     ),
 }
@@ -37,6 +37,22 @@ SELF_HARM: Final[dict[str, str]] = {
         "Aap akele nahin hain, aur madad abhi uplabdh hai. Kripya Tele-MANAS ko 14416 par call karein (free, "
         "kisi bhi samay) ya 112 par, ya kisi bharosemand vyakti se kahein ki woh aapke paas rahe. Agar aap in "
         "vicharon par amal kar sakte hain, to nazdeeki emergency department jaayein."
+    ),
+}
+# The ONE message a patient sees when an analysis could not be finished (GET /cases/{id}/progress, state `failed`).
+# Fixed wording: it never carries a cause, a stage, a provider or any run detail.
+ANALYSIS_FAILED: Final[dict[str, str]] = {
+    "en": (
+        "We couldn't finish your report this time. Your information is saved and your report credit has been "
+        "returned. You can try again."
+    ),
+    "hi": (
+        "इस बार हम आपकी रिपोर्ट पूरी नहीं कर सके। आपकी जानकारी सुरक्षित है और आपका रिपोर्ट क्रेडिट वापस कर दिया गया "
+        "है। आप फिर से कोशिश कर सकते हैं।"
+    ),
+    "hinglish": (
+        "Is baar hum aapki report poori nahin kar sake. Aapki jaankari surakshit hai aur aapka report credit "
+        "wapas kar diya gaya hai. Aap dobara koshish kar sakte hain."
     ),
 }
 DECLINED: Final[dict[str, str]] = {

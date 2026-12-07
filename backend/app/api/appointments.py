@@ -11,9 +11,10 @@ import uuid
 from datetime import date
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Header, Query, Request, Response, status
 
-from app.api.dependencies import AppointmentServiceDep, ClinicServiceDep
+from app.api.dependencies import AppointmentServiceDep, ClinicServiceDep, DatabaseDep
+from app.api.profile_scope import PROFILE_HEADER, require_case_in_profile, resolve_active_profile
 from app.auth.dependencies import CurrentUser, CurrentUserDep
 from app.core.errors import AppError
 from app.schemas.appointments import (
@@ -105,8 +106,16 @@ async def _require_member(user: CurrentUser, clinics: ClinicServiceDep, partner_
     },
 )
 async def request_appointment(
-    body: RequestAppointment, user: CurrentUserDep, appointments: AppointmentServiceDep
+    body: RequestAppointment,
+    request: Request,
+    user: CurrentUserDep,
+    appointments: AppointmentServiceDep,
+    database: DatabaseDep,
+    x_profile_id: Annotated[str | None, Header(alias=PROFILE_HEADER)] = None,
 ) -> AppointmentCreated:
+    if body.case_id is not None:  # a case attached to the request must belong to the active profile
+        profile = await resolve_active_profile(request, user, database, x_profile_id)
+        await require_case_in_profile(database, user, uuid.UUID(body.case_id), profile)
     if (body.case_id is None) != (body.run_id is None):
         raise AppError(
             ErrorCode.VALIDATION_ERROR, "Send both the case and its run, or neither.", status_code=422

@@ -6,9 +6,10 @@ exist: a plain 404, so nothing here confirms that a clinic or an inbox is real."
 import uuid
 from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Header, Query, Request, Response, status
 
-from app.api.dependencies import ClinicServiceDep
+from app.api.dependencies import ClinicServiceDep, DatabaseDep
+from app.api.profile_scope import PROFILE_HEADER, require_case_in_profile, resolve_active_profile
 from app.auth.dependencies import CurrentUser, CurrentUserDep
 from app.core.errors import AppError
 from app.schemas.case_share import SharedCase
@@ -99,8 +100,17 @@ async def lookup(
     summary="Send one of your own finished cases to a clinic, by its QR code",
     responses=_AUTH | _NOT_FOUND | {409: {"description": "The case is not finished, or has no report yet."}},
 )
-async def send(body: SendToClinic, user: CurrentUserDep, clinics: ClinicServiceDep) -> Response:
+async def send(
+    body: SendToClinic,
+    request: Request,
+    user: CurrentUserDep,
+    clinics: ClinicServiceDep,
+    database: DatabaseDep,
+    x_profile_id: Annotated[str | None, Header(alias=PROFILE_HEADER)] = None,
+) -> Response:
     case_id, run_id = uuid.UUID(body.case_id), uuid.UUID(body.run_id)
+    profile = await resolve_active_profile(request, user, database, x_profile_id)
+    await require_case_in_profile(database, user, case_id, profile)
     if not await clinics.send_case(user, body.code, case_id, run_id, body.label):
         raise _not_found()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

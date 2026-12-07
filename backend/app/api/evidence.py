@@ -10,6 +10,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Header, Request
 
 from app.api.dependencies import DatabaseDep
+from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
 from app.schemas.common import Id
 from app.schemas.evidence_review import EvidenceReviewData, ReviewRequest, ReviewResult
@@ -23,6 +24,7 @@ _NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"description": "No such cas
 
 @router.get(
     "",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=EvidenceReviewData,
     response_model_exclude_none=True,
     operation_id="getEvidenceReview",
@@ -42,6 +44,7 @@ async def get_evidence(
 
 @router.post(
     "/{document_id}/items/{item_id}/review",
+    dependencies=PROFILE_SCOPED_CASE,
     response_model=ReviewResult,
     response_model_exclude_none=True,
     operation_id="reviewEvidenceItem",

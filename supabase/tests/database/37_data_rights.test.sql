@@ -2,14 +2,19 @@
 -- exception so nothing is kept. Synthetic accounts only. NOT run in the session that wrote it (no database there).
 -- Covers 20261128000001_data_rights.sql: export is owner-only, tickets are capped and owner-scoped, withdrawal clears
 -- consents, and account_erase_prepare removes the rows that have no cascade.
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(1);
 do $$
 declare
-  a uuid; b uuid; c1 uuid; t uuid; doc jsonb; r jsonb; n integer;
+  a uuid; b uuid; c1 uuid; t uuid; doc jsonb; r jsonb; n integer; pa uuid; pb uuid;
 begin
   insert into auth.users (id, email) values (gen_random_uuid(), 'a@example.com') returning id into a;
   insert into auth.users (id, email) values (gen_random_uuid(), 'b@example.com') returning id into b;
-  insert into public.cases (owner_user_id, title) values (a, 'Sample case A') returning id into c1;
-  insert into public.cases (owner_user_id, title) values (b, 'Sample case B');
+  insert into public.patients (owner_user_id, age_years, sex) values (a, 40, 'F') returning id into pa;
+  insert into public.patients (owner_user_id, age_years, sex) values (b, 41, 'M') returning id into pb;
+  insert into public.cases (owner_user_id, patient_id, code, concern, title) values (a, pa, 'DR-A1', 'synthetic', 'Sample case A') returning id into c1;
+  insert into public.cases (owner_user_id, patient_id, code, concern, title) values (b, pb, 'DR-B1', 'synthetic', 'Sample case B');
 
   -- export: only A's rows, no secrets
   perform set_config('request.jwt.claim.sub', a::text, true);
@@ -47,5 +52,8 @@ begin
   delete from auth.users where id = a;
   assert (select count(*) from public.cases where owner_user_id = a) = 0, 'cases cascade';
   assert (select count(*) from public.support_tickets where owner_user_id = a) = 0, 'tickets cascade';
-  raise exception 'rolled back on purpose: all assertions passed';
 end $$;
+
+select pass('all assertions in this file passed');
+select * from finish();
+rollback;

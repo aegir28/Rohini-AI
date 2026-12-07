@@ -28,7 +28,8 @@ class Rows:
 
 class Db:
     def __init__(self, batches: list[int]) -> None:
-        self.batches, self.log = list(batches), []
+        self.batches: list[int] = list(batches)
+        self.log: list[Any] = []
 
     @asynccontextmanager
     async def system_session(self, operation: SystemOperation) -> Any:
@@ -149,7 +150,7 @@ def test_the_service_calls_the_ended_hook_and_a_broken_hook_cannot_fail_a_run() 
         raise RuntimeError("nope")
 
     svc = OrchestrationService.__new__(OrchestrationService)
-    svc._ended = None  # type: ignore[attr-defined]
+    svc._ended = None
     run = type("R", (), {"id": uuid.uuid4()})()
     asyncio.run(svc._tell_ended(run, "failed"))  # no hook: nothing happens
     svc.set_ended_hook(good)
