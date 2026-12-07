@@ -387,3 +387,56 @@ def test_guard_keeps_a_medicine_named_by_its_generic_when_the_record_gives_the_b
     assert "unknown_medicine" in item_violations(
         other, ctx
     )  # a medicine the records never name is still removed
+
+
+# ── the reviewed must-not-miss list (registry/must_not_miss.yaml) ───────────────────────────────────────────────────
+def _said(case: CaseModel) -> list[str]:
+    from app.casemodel.conditions import must_not_miss
+
+    return [c["name"]["en"] for c in must_not_miss(case)]
+
+
+def _sym(*names: str) -> CaseModel:
+    return CaseModel(symptoms=[_ent(Symptom, id=f"s{i}", name=n, quote=n) for i, n in enumerate(names)])
+
+
+def test_must_not_miss_list_loads_and_every_rule_is_a_draft_with_sources() -> None:
+    from app.casemodel import registries
+
+    reg = registries.must_not_miss()
+    assert len(reg["rules"]) >= 15 and reg["labs"]
+    assert all(r["status"] in ("draft", "approved") for r in reg["rules"].values())
+    assert any(i["key"] == "chest_pain" for i in registries.review_items()["must_not_miss"])
+
+
+def test_must_not_miss_names_the_dangerous_causes_of_chest_pain_as_rule_out_items() -> None:
+    said = _said(_sym("chest pain", "sweating"))
+    assert len(said) == 3 and all(s.endswith("needs to be ruled out urgently") for s in said)
+    assert "aortic dissection" in " ".join(said)
+
+
+def test_must_not_miss_uses_a_critical_result_and_stays_silent_for_a_cold() -> None:
+    k = _ent(
+        Observation,
+        id="o1",
+        name="Potassium",
+        value="6.9",
+        value_num=6.9,
+        status="high",
+        critical=True,
+        quote="K 6.9",
+    )
+    assert "hyperkalaemia" in " ".join(_said(CaseModel(observations=[k])))
+    assert _said(_sym("mild cough", "runny nose")) == []
+
+
+def test_must_not_miss_items_come_first_only_for_an_urgent_case() -> None:
+    from datetime import date
+
+    from app.casemodel.conditions import possible_conditions
+
+    case = _sym("chest pain")
+    urgent = possible_conditions(case, date(2026, 12, 7), None, False, True)
+    assert urgent and urgent[0]["must_not_miss"]
+    calm = possible_conditions(case, date(2026, 12, 7), None, False, False)
+    assert not any(c.get("must_not_miss") for c in calm)

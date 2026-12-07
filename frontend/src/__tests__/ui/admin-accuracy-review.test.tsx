@@ -37,6 +37,7 @@ const data: Record<string, unknown> = {
     red_flags: [],
     case_types: [],
     specialist_packs: [],
+    must_not_miss: [],
   },
   "admin-sample-queue": [{ run_id: "r1", created_at: "2026-10-12", title: "Fever and cough", in_short: ["Your prescription has 5 medicines."] }],
 };

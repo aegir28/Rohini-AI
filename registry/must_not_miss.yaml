@@ -1,0 +1,160 @@
+# Must-not-miss: warning signs -> the dangerous conditions a doctor must rule out urgently, and the urgent check.
+# Read by backend/app/casemodel/registries.py (must_not_miss) and used by backend/app/casemodel/conditions.py.
+#
+# Rohini never diagnoses. Each condition is shown ONLY as "<plain words> (<medical name>) needs to be ruled out urgently",
+# a question for a doctor, and only when the case also shows an emergency warning sign (or a critical lab value).
+#
+# Matching: a rule fires when EVERY pattern under `all` is found in the case's own words and documents (each pattern is
+# a regular expression, case-insensitive; `|` means "or"). `none` patterns stop the rule. `labs` fires the rule on a
+# critical result of that analyte (registry key in lab_ranges.yaml) and direction ("high" / "low").
+# Conditions are listed most dangerous first; at most three are shown per case.
+#
+# Written from standard emergency-medicine teaching (the sources cited per rule). status: draft until a doctor
+# (emergency medicine or internal medicine) approves each rule: the signs, the conditions, their order and the wording.
+version: 1
+rules:
+  chest_pain:
+    all: ["chest (pain|tightness|pressure|heaviness)|pain in (the |my )?chest|seene (mein|me) dard|सीने में दर्द"]
+    conditions:
+      - {name: "a heart attack", medical: "acute coronary syndrome", check: "an ECG and a troponin blood test now"}
+      - {name: "a tear in the body's main artery", medical: "aortic dissection", check: "an urgent scan of the chest in hospital"}
+      - {name: "a blood clot in the lung", medical: "pulmonary embolism", check: "an urgent check of oxygen and a scan of the lungs"}
+    src: [acc_aha, esc, nice]
+    status: draft
+  sudden_breathlessness:
+    all: ["breathless at rest|sudden(ly)? breathless|can'?t breathe|cannot breathe|gasping|short(ness)? of breath at rest|saans (phool|nahi)"]
+    conditions:
+      - {name: "a blood clot in the lung", medical: "pulmonary embolism", check: "an urgent check of oxygen and a scan of the lungs"}
+      - {name: "fluid on the lungs from the heart", medical: "acute heart failure", check: "a chest X-ray, an ECG and a heart blood test (NT-proBNP)"}
+      - {name: "a severe chest infection", medical: "pneumonia", check: "a chest X-ray and an oxygen check"}
+    src: [nice, esc, ats]
+    status: draft
+  stroke_signs:
+    all: ["weak(ness)? (of|in|on) (one|the left|the right|left|right) (side|arm|leg)|face (is )?droop|slurred speech|could not (lift|move)|sudden (loss of )?vision|lakwa|मुँह टेढ़ा|लकवा"]
+    conditions:
+      - {name: "a stroke", medical: "acute ischaemic stroke", check: "an urgent brain scan in hospital"}
+      - {name: "bleeding in the brain", medical: "intracerebral haemorrhage", check: "an urgent brain scan in hospital"}
+    src: [nice, who]
+    status: draft
+  severe_headache:
+    all: ["worst headache|sudden (severe )?headache|thunderclap|headache.{0,60}(vomit|confus|blurred|fit|seizure)|(vomit|confus|blurred).{0,60}headache"]
+    conditions:
+      - {name: "bleeding in or around the brain", medical: "intracranial haemorrhage", check: "an urgent brain scan in hospital"}
+      - {name: "dangerously high blood pressure harming the body", medical: "hypertensive emergency", check: "an urgent blood pressure check and kidney and eye tests"}
+      - {name: "an infection around the brain", medical: "meningitis", check: "urgent assessment in hospital"}
+    src: [nice, ish, harrison]
+    status: draft
+  fever_brain:
+    all: ["fever|bukhar|बुखार", "stiff neck|neck (is )?stiff|rash that does not fade|non-blanching|confus|drows|hard to wake|fit|seizure"]
+    conditions:
+      - {name: "an infection around the brain and spinal cord", medical: "meningitis", check: "urgent assessment in hospital"}
+      - {name: "a severe infection affecting the whole body", medical: "sepsis", check: "urgent blood tests (including lactate) and blood pressure in hospital"}
+    src: [nice, who, iap]
+    status: draft
+  sepsis_signs:
+    all: ["fever|chills|rigors|infection|bukhar", "confus|low blood pressure|bp (is )?low|fast breathing|very fast heart|cold (and )?clammy|not passing urine|drows|lactate"]
+    conditions:
+      - {name: "a severe infection affecting the whole body", medical: "sepsis", check: "urgent blood tests (including lactate) and blood pressure in hospital"}
+      - {name: "sepsis with dangerously low blood pressure", medical: "septic shock", check: "urgent assessment in hospital"}
+    src: [nice, who]
+    status: draft
+  pregnancy_high_bp:
+    all: ["pregnan|garbh|गर्भ", "high blood pressure|bp (is )?high|severe headache|blurred vision|swelling of (the )?(face|hands)|fit|seizure|protein in (the )?urine"]
+    conditions:
+      - {name: "a serious high blood pressure problem of pregnancy", medical: "pre-eclampsia", check: "an urgent blood pressure, urine protein and blood test check"}
+      - {name: "fits caused by pregnancy blood pressure", medical: "eclampsia", check: "urgent assessment in a maternity unit"}
+    src: [acog, rcog, figo]
+    status: draft
+  early_pregnancy_bleeding:
+    all: ["pregnan|missed (my )?period|garbh|गर्भ", "bleeding|belly pain|tummy pain|pain in (the )?(belly|lower abdomen)|faint"]
+    none: ["\\b(2[4-9]|3[0-9]|40) weeks"]
+    conditions:
+      - {name: "a pregnancy growing outside the womb", medical: "ectopic pregnancy", check: "an urgent ultrasound and pregnancy blood test"}
+    src: [acog, rcog]
+    status: draft
+  acute_abdomen:
+    all: ["(severe|bad|worst|sudden).{0,30}(tummy|belly|abdominal|stomach) pain|(tummy|belly|abdominal|stomach) pain.{0,60}(vomit|no stool|not passed stool|hard|rigid|swollen)|pet (mein|me) (tez )?dard"]
+    conditions:
+      - {name: "a blocked bowel", medical: "intestinal obstruction", check: "an urgent examination and scan of the abdomen"}
+      - {name: "a burst or infected gut lining", medical: "perforation or peritonitis", check: "an urgent examination and scan of the abdomen"}
+      - {name: "poor blood flow to the gut", medical: "mesenteric ischaemia", check: "urgent blood tests (including lactate) and a scan"}
+    src: [nice, harrison]
+    status: draft
+  gi_bleeding:
+    all: ["vomiting blood|blood in (the )?vomit|black (tarry )?stool|black poo|melaena|melena|blood in (the )?stool|khoon ki ulti"]
+    conditions:
+      - {name: "bleeding in the stomach or gut", medical: "gastrointestinal bleeding", check: "an urgent blood count and assessment in hospital"}
+    src: [nice]
+    status: draft
+  diabetes_crisis:
+    all: ["diabet|sugar|insulin|madhumeh|मधुमेह", "vomit|very high sugar|sugar (is )?very high|confus|drows|fast breathing|fruity|ketone"]
+    conditions:
+      - {name: "a dangerous build-up of acid from very high sugar", medical: "diabetic ketoacidosis", check: "an urgent blood sugar, ketone and blood gas test"}
+      - {name: "dangerously low blood sugar", medical: "hypoglycaemia", check: "an immediate blood sugar check"}
+    src: [ada, rssdi]
+    status: draft
+  low_sugar:
+    all: ["insulin|glimepiride|gliclazide|glibenclamide|sulfonylurea|diabet", "sweating|shaking|trembl|confus|faint|low sugar|sugar (is )?low"]
+    conditions:
+      - {name: "dangerously low blood sugar", medical: "hypoglycaemia", check: "an immediate blood sugar check"}
+    src: [ada, rssdi]
+    status: draft
+  fainting:
+    all: ["faint|passed out|black(ed)? out|collapsed|behosh|बेहोश"]
+    conditions:
+      - {name: "a dangerous heart rhythm", medical: "cardiac arrhythmia", check: "an ECG and heart monitoring"}
+      - {name: "a narrowed heart valve", medical: "aortic stenosis", check: "a heart ultrasound (echocardiogram)"}
+      - {name: "hidden bleeding", medical: "occult haemorrhage", check: "an urgent blood count"}
+    src: [esc, nice]
+    status: draft
+  leg_clot:
+    all: ["(swollen|swelling|painful|pain).{0,30}(one|left|right) (leg|calf)|(calf|leg).{0,30}(swollen|swelling) (and|with) pain"]
+    conditions:
+      - {name: "a blood clot in a leg vein", medical: "deep vein thrombosis", check: "an ultrasound of the leg veins"}
+      - {name: "a blood clot that has moved to the lung", medical: "pulmonary embolism", check: "an urgent oxygen check and a scan of the lungs"}
+    src: [nice]
+    status: draft
+  head_injury:
+    all: ["head injury|hit (his|her|my) head|fell on (his|her|my) head|sir (mein|me) chot", "vomit|confus|drows|sleepy|fit|seizure|blood thinner"]
+    conditions:
+      - {name: "bleeding inside the skull", medical: "intracranial haemorrhage", check: "an urgent head scan in hospital"}
+    src: [nice]
+    status: draft
+  severe_allergy:
+    all: ["swelling of (the |my )?(face|lips|tongue|throat)|throat (is )?closing|anaphyla|hives.{0,40}(breath|wheez)"]
+    conditions:
+      - {name: "a severe allergic reaction", medical: "anaphylaxis", check: "emergency treatment now"}
+    src: [nice, who]
+    status: draft
+  sickle_cell_crisis:
+    all: ["sickle", "pale|weak|belly pain|tummy pain|chest pain|breath|fever|weakness of|big spleen|swollen (belly|tummy)"]
+    conditions:
+      - {name: "blood pooling suddenly in the spleen", medical: "splenic sequestration", check: "an urgent blood count and examination"}
+      - {name: "a serious lung problem of sickle cell disease", medical: "acute chest syndrome", check: "a chest X-ray and oxygen check"}
+      - {name: "a stroke", medical: "stroke", check: "an urgent brain scan in hospital"}
+    src: [nice, who]
+    status: draft
+  no_urine:
+    all: ["no urine|not passing urine|not passed urine|very little urine|peshab nahi|पेशाब नहीं"]
+    conditions:
+      - {name: "sudden kidney failure", medical: "acute kidney injury", check: "urgent kidney blood tests (creatinine, potassium)"}
+    src: [kdigo]
+    status: draft
+labs:
+  # a critical result (beyond the reviewed critical limits in lab_ranges.yaml) whose test name matches `match`
+  - match: "potassium|\\bk\\+?$"
+    high: {name: "a dangerous heart rhythm from high potassium", medical: "hyperkalaemia", check: "an urgent ECG and a repeat potassium test"}
+    low: {name: "a dangerous heart rhythm from low potassium", medical: "hypokalaemia", check: "an urgent ECG and a repeat potassium test"}
+  - match: "sodium|\\bna\\+?$"
+    low: {name: "dangerously low salt in the blood", medical: "severe hyponatraemia", check: "an urgent repeat sodium test and assessment"}
+  - match: "ha?emoglobin|\\bhb\\b"
+    low: {name: "very severe anaemia", medical: "severe anaemia", check: "an urgent repeat blood count and assessment"}
+  - match: "glucose|blood sugar"
+    low: {name: "dangerously low blood sugar", medical: "hypoglycaemia", check: "an immediate blood sugar check"}
+    high: {name: "a dangerous build-up of acid from very high sugar", medical: "diabetic ketoacidosis", check: "an urgent blood sugar, ketone and blood gas test"}
+  - match: "lactate"
+    high: {name: "a severe infection affecting the whole body", medical: "sepsis", check: "urgent assessment in hospital"}
+  - match: "creatinine"
+    high: {name: "sudden kidney failure", medical: "acute kidney injury", check: "urgent kidney blood tests (creatinine, potassium)"}
+labs_src: [nice, kdigo]
+labs_status: draft

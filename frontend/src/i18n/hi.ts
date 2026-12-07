@@ -565,6 +565,7 @@ export const hi: Record<MessageKey, string> = {
   "acr.warning": "चेतावनी के संकेत",
   "acr.rules": "केस के प्रकार के नियम",
   "acr.packs": "विशेषज्ञ पैक",
+  "acr.mustNotMiss": "जिन्हें छोड़ना नहीं है",
   "acr.intro": "Rohini AI जो तथ्य इस्तेमाल करता है, उन्हें एक-एक करके मंज़ूर करें। जो मंज़ूर नहीं हैं, वे फिर भी सावधान शब्दों के साथ इस्तेमाल होते हैं और यहाँ चिह्नित रहते हैं।",
   "acr.approvedParen": "मंज़ूर)",
   "acr.search": "खोजें",

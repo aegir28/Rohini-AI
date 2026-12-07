@@ -562,6 +562,7 @@ export const en = {
   "acr.warning": "Warning signs",
   "acr.rules": "Case-type rules",
   "acr.packs": "Specialist packs",
+  "acr.mustNotMiss": "Must-not-miss",
   "acr.intro": "Approve the facts Rohini AI uses, one item at a time. Items that are not approved are still used, with cautious wording, and are flagged here.",
   "acr.approvedParen": "approved)",
   "acr.search": "Search",

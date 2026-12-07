@@ -16,6 +16,7 @@ const tabs = (): { id: RegistryName; label: string }[] => [
   { id: "red_flags", label: t("acr.warning") },
   { id: "case_types", label: t("acr.rules") },
   { id: "specialist_packs", label: t("acr.packs") },
+  { id: "must_not_miss", label: t("acr.mustNotMiss") },
 ];
 
 /** Administrators only: a doctor approves registry items one by one, and rates sample reports. */

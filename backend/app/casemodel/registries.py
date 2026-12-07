@@ -243,6 +243,7 @@ def review_items() -> dict[str, list[dict[str, Any]]]:
         "red_flags": [],
         "case_types": [],
         "specialist_packs": [],
+        "must_not_miss": [],
     }
     from app.casemodel import knowledge  # imports this module, so only here
 
@@ -269,6 +270,29 @@ def review_items() -> dict[str, list[dict[str, Any]]]:
                 "status": e.get("status", "draft"),
                 "text": "; ".join(e["signs"]),
                 "watch": str(e.get("reviewer_note", "")),
+            }
+        )
+    mnm = must_not_miss()
+    for k, e in mnm["rules"].items():
+        out["must_not_miss"].append(
+            {
+                "key": k,
+                "name": k.replace("_", " "),
+                "group": "warning signs",
+                "status": e["status"],
+                "text": "; ".join(f"{c['medical']} (check: {c['check']})" for c in e["conditions"]),
+                "watch": "Signs: " + " AND ".join(rx.pattern for rx in e["all"]),
+            }
+        )
+    for lab in mnm["labs"]:
+        out["must_not_miss"].append(
+            {
+                "key": "lab_" + re.sub(r"\W+", "_", lab["match"].pattern.split("|")[0]).strip("_"),
+                "name": "critical " + lab["match"].pattern.split("|")[0],
+                "group": "critical result",
+                "status": mnm["labs_status"],
+                "text": "; ".join(f"{d}: {lab[d]['medical']}" for d in ("high", "low") if d in lab),
+                "watch": "",
             }
         )
     for k, e in case_types().items():
@@ -324,6 +348,38 @@ def sources() -> dict[str, Any]:
     if not isinstance(src, dict) or not src:
         raise RegistryError("registry_invalid:sources.yaml")
     return src
+
+
+# ── must-not-miss: warning signs -> the dangerous conditions a doctor must rule out (registry/must_not_miss.yaml) ───
+@lru_cache(maxsize=1)
+def must_not_miss() -> dict[str, Any]:
+    """{"rules": {key: {all, none, conditions, status}}, "labs": [{match, high, low}]}, with every pattern compiled.
+    A malformed rule, an unknown source or a condition without a name, medical name or check is refused."""
+    data = _load("must_not_miss.yaml")
+    known = sources()
+    rules: dict[str, Any] = {}
+    try:
+        for key, r in (data.get("rules") or {}).items():
+            conds = list(r["conditions"])
+            if not conds or any(not (c.get("name") and c.get("medical") and c.get("check")) for c in conds):
+                raise RegistryError(f"registry_invalid:must_not_miss.{key}")
+            if any(s not in known for s in r.get("src") or []) or not r.get("src"):
+                raise RegistryError(f"registry_invalid:must_not_miss.{key}.src")
+            rules[str(key)] = {
+                "all": [re.compile(p, re.I) for p in r["all"]],
+                "none": [re.compile(p, re.I) for p in r.get("none") or []],
+                "conditions": conds,
+                "status": r.get("status", "draft"),
+            }
+        labs = [
+            {"match": re.compile(e["match"], re.I), **{d: e[d] for d in ("high", "low") if d in e}}
+            for e in data.get("labs") or []
+        ]
+    except (KeyError, TypeError, re.error) as exc:
+        raise RegistryError("registry_invalid:must_not_miss.yaml") from exc
+    if not rules:
+        raise RegistryError("registry_invalid:must_not_miss.yaml")
+    return {"rules": rules, "labs": labs, "labs_status": data.get("labs_status", "draft")}
 
 
 def medicine_key(name: str) -> str | None:

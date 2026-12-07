@@ -11,7 +11,7 @@ import re
 from datetime import date
 from typing import Any
 
-from app.casemodel import glossary, quality
+from app.casemodel import glossary, quality, registries
 from app.casemodel.cards import from_say, tx
 from app.casemodel.entities import CaseModel, Symptom
 from app.casemodel.symptoms import aligned_days, duration_say
@@ -429,6 +429,59 @@ def from_interim(
     return out
 
 
+MAX_MUST_NOT_MISS = 3
+
+
+def _case_words(case: CaseModel) -> str:
+    """The person's own words and every document quote: what a must-not-miss rule is matched against."""
+    parts = [*case.patient_concerns, *(s.name for s in case.symptoms)]
+    parts += [e.quote or "" for e in case.entities()]
+    return " ".join(p for p in parts if p)
+
+
+def must_not_miss(case: CaseModel) -> list[dict[str, Any]]:
+    """The reviewed must-not-miss conditions this case's warning signs and critical results point to (most dangerous
+    first, no repeats, at most MAX_MUST_NOT_MISS). Each is worded as something a doctor must rule out, never a diagnosis.
+    The caller decides whether the case is urgent enough to show them."""
+    reg = registries.must_not_miss()
+    text = _case_words(case)
+    found: list[tuple[dict[str, Any], list[str]]] = []
+    for rule in reg["rules"].values():
+        hits = [m.group(0) for rx in rule["all"] if (m := rx.search(text))]
+        if len(hits) == len(rule["all"]) and not any(rx.search(text) for rx in rule["none"]):
+            found += [(c, hits) for c in rule["conditions"]]
+    for o in case.observations:
+        if not o.critical or o.status not in ("high", "low"):
+            continue
+        for lab in reg["labs"]:
+            c = lab.get(o.status)
+            if c and lab["match"].search(o.name):
+                found.insert(0, (c, [f"a {o.status} {o.name} result ({o.value})"]))
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for c, hits in found:
+        if c["medical"].lower() in seen:
+            continue
+        seen.add(c["medical"].lower())
+        why = "Because the record mentions " + _join([h.strip() for h in dict.fromkeys(hits)], " and ")
+        out.append(
+            {
+                "key": "mnm_" + re.sub(r"\W+", "_", c["medical"].lower())[:26],
+                "name": tx(
+                    f"{c['name'][0].upper()}{c['name'][1:]} ({c['medical']}) needs to be ruled out urgently"
+                ),
+                "why": tx(why),
+                "confirm": tx(f"A doctor may want {c['check']}."),
+                "fit": 20 - len(out),
+                "must_not_miss": True,
+                "_ev": [s.id for s in case.symptoms[:2]],
+            }
+        )
+        if len(out) == MAX_MUST_NOT_MISS:
+            break
+    return out
+
+
 def possible_conditions(
     case: CaseModel,
     today: date,
@@ -440,4 +493,21 @@ def possible_conditions(
     chosen = from_interim(interim, case, red_flags_neuro, urgent) if interim else []
     if not chosen:
         chosen = baseline(case, today)
-    return chosen[:MAX_CONDITIONS]
+    if not urgent:
+        return chosen[:MAX_CONDITIONS]
+    # the must-not-miss rule: with an emergency warning sign, the reviewed dangerous possibilities come first, then the
+    # best-fitting other possibilities (one at least, so the likely explanation is never pushed out)
+    first = must_not_miss(case)
+    words = " ".join(str((c.get("name") or {}).get("en", "")) for c in first).lower()
+    rest = [
+        c
+        for c in chosen
+        if not (RULE_OUT.search(str((c.get("name") or {}).get("en", ""))) and _overlaps(c, words))
+    ]
+    return [*first, *rest][: max(MAX_CONDITIONS, len(first) + 1)]
+
+
+def _overlaps(c: dict[str, Any], words: str) -> bool:
+    """An Interim Doctor rule-out item that names a condition already in the reviewed list (any shared long word)."""
+    name = str((c.get("name") or {}).get("en", "")).lower()
+    return any(w in words for w in re.findall(r"[a-z]{6,}", name) if w not in {"needs", "urgently", "ruled"})

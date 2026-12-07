@@ -155,7 +155,9 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
     adv.red_flags_neuro = bool(_NEURO_RED.search(texts))
     from app.casemodel.guard import red_flag_text  # local: guard is the single home of the warning-sign rules
 
-    adv.red_flags_any = adv.red_flags_neuro or red_flag_text(texts)
+    adv.red_flags_any = (
+        adv.red_flags_neuro or red_flag_text(texts) or any(o.critical for o in case.observations)
+    )
 
     # ── the onset and today's day of illness ─────────────────────────────────────────────────────────────
     onset_ev = next((e for e in case.events if e.event_type == "onset" and e.extractor == "illness_v1"), None)
