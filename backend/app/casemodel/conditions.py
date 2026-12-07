@@ -383,8 +383,16 @@ def _supported(text: str, case: CaseModel) -> bool:
     return bool(quality.stems(text) & have)
 
 
-def from_interim(interim: list[dict[str, Any]], case: CaseModel, red_flags: bool) -> list[dict[str, Any]]:
-    """The Interim Doctor's possible conditions, kept only when the whole case supports them."""
+RULE_OUT = re.compile(r"\b(?:needs? to be|must be|should be) ruled out\b|\brule[sd]? out\b", re.I)
+
+
+def from_interim(
+    interim: list[dict[str, Any]], case: CaseModel, red_flags: bool, urgent: bool = False
+) -> list[dict[str, Any]]:
+    """The Interim Doctor's possible conditions, kept only when the whole case supports them.
+
+    A serious ("frightening") condition is kept without a record naming it only under the must-not-miss rule: the case
+    shows an emergency warning sign (`urgent`) and the item is worded as something a doctor must rule out."""
     record_text = " ".join(e.quote or "" for e in case.entities()).lower()
     out: list[dict[str, Any]] = []
     for c in interim:
@@ -393,9 +401,14 @@ def from_interim(interim: list[dict[str, Any]], case: CaseModel, red_flags: bool
         confirm = str(c.get("confirm", "")).strip()[:240]
         if not name or not why:
             continue
-        if FRIGHTENING.search(name) and not re.search(re.escape(name.lower().split()[0]), record_text):
+        must_not_miss = urgent and bool(RULE_OUT.search(name))
+        if (
+            FRIGHTENING.search(name)
+            and not must_not_miss
+            and not re.search(re.escape(name.lower().split()[0]), record_text)
+        ):
             continue  # a rare or frightening condition needs a record that names it
-        if quality.NEURO.search(name + " " + confirm) and not red_flags:
+        if quality.NEURO.search(name + " " + confirm) and not (red_flags or must_not_miss):
             continue
         if not _supported(f"{name} {why}", case):
             continue
@@ -417,10 +430,14 @@ def from_interim(interim: list[dict[str, Any]], case: CaseModel, red_flags: bool
 
 
 def possible_conditions(
-    case: CaseModel, today: date, interim: list[dict[str, Any]] | None, red_flags_neuro: bool
+    case: CaseModel,
+    today: date,
+    interim: list[dict[str, Any]] | None,
+    red_flags_neuro: bool,
+    urgent: bool = False,
 ) -> list[dict[str, Any]]:
     """Up to four, best fit first: the Interim Doctor's when it gave any that pass, else the code baseline."""
-    chosen = from_interim(interim, case, red_flags_neuro) if interim else []
+    chosen = from_interim(interim, case, red_flags_neuro, urgent) if interim else []
     if not chosen:
         chosen = baseline(case, today)
     return chosen[:MAX_CONDITIONS]

@@ -78,6 +78,9 @@ class Advice:
     onset_evidence: list[str] = field(default_factory=list)
     day_of_illness: int | None = None
     red_flags_neuro: bool = False
+    red_flags_any: bool = (
+        False  # an emergency warning sign anywhere (guard.red_flag_text): the must-not-miss rule
+    )
     facts: dict[str, object] = field(default_factory=dict)
 
 
@@ -150,6 +153,9 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
     head = _first(case, _HEADACHE)
     face = _first(case, _FACE)
     adv.red_flags_neuro = bool(_NEURO_RED.search(texts))
+    from app.casemodel.guard import red_flag_text  # local: guard is the single home of the warning-sign rules
+
+    adv.red_flags_any = adv.red_flags_neuro or red_flag_text(texts)
 
     # ── the onset and today's day of illness ─────────────────────────────────────────────────────────────
     onset_ev = next((e for e in case.events if e.event_type == "onset" and e.extractor == "illness_v1"), None)

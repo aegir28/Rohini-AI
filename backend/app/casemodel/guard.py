@@ -347,6 +347,18 @@ def _word(term: str, text: str) -> bool:
     return re.search(rf"(?<![a-z]){re.escape(term)}(?![a-z])", text) is not None
 
 
+def _generics_of(names: set[str]) -> set[str]:
+    """The registry's generic names (and the medicines inside a combination brand) for the given medicine names."""
+    out: set[str] = set()
+    for key, entry in registries.medicines().items():
+        if any(rx.search(n) for rx, _ in entry.get("_rx", ()) for n in names):
+            out |= {key.lower(), str(entry.get("generic", "")).lower()}
+    for brand, members in registries.brand_contains().items():
+        if any(_word(brand, n) for n in names):
+            out |= {m.lower() for m in members}
+    return out - {""}
+
+
 class _Context:
     def __init__(self, case: CaseModel, source_text: str) -> None:
         quotes = [e.quote or "" for e in case.entities()]
@@ -356,8 +368,16 @@ class _Context:
             for m in case.medications
             if m.name != UNREADABLE and m.read_confidence >= 0.6 and m.source in ("explicit", "user_reported")
         }
+        self.meds |= _generics_of(self.meds)  # "Cardace" is ramipril: a report may name either
         self.doses = {m.dose.lower().replace(" ", "") for m in case.medications if m.dose}
         self.ents = case.by_id()
+
+    def knows_medicine(self, drug: str) -> bool:
+        """A medicine the person's own records name (by brand or generic, or in a document's text)."""
+        return any(_word(drug, m) for m in self.meds) or _word(drug, self.source)
+
+
+_RULE_OUT = re.compile(r"\b(?:needs? to be|must be|should be) ruled out\b|\bwhether\b.{0,80}\bruled? out\b")
 
 
 def item_violations(item: Any, ctx: _Context, claim: bool = True) -> list[str]:
@@ -368,13 +388,21 @@ def item_violations(item: Any, ctx: _Context, claim: bool = True) -> list[str]:
         low = text.lower()
         if DIAGNOSIS_AS_FACT.search(text):
             out.append("diagnosis_as_fact")
+        rule_out = bool(
+            _RULE_OUT.search(low)
+        )  # "X needs to be ruled out": a question for a doctor, not a diagnosis
         for term in DIAGNOSES:
-            if _word(term, low) and not _word(term, ctx.source) and low.strip() not in _registry_texts():
+            if (
+                not rule_out
+                and _word(term, low)
+                and not _word(term, ctx.source)
+                and low.strip() not in _registry_texts()
+            ):
                 out.append(
                     "new_diagnosis"
                 )  # (a reviewed medicine line says what the medicine is for in general)
         for drug in MEDICINES:
-            if _word(drug, low) and drug not in ctx.meds:
+            if _word(drug, low) and not ctx.knows_medicine(drug):
                 out.append("unknown_medicine")
         for m in _DOSE.finditer(text):
             if m.group(0).lower().replace(" ", "") not in ctx.doses and m.group(0).lower() not in ctx.source:

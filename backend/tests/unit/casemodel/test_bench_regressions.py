@@ -318,3 +318,72 @@ def test_chat_urgent_message_covers_confusion_and_tummy_emergency() -> None:
     assert urgent_category("severe tummy pain since 6 hours and vomiting") == "abdomen"
     assert urgent_category("I am confused about my report") is None
     assert urgent_category("what does my HbA1c mean") is None
+
+
+# ── must-not-miss: a serious possibility is raised as something a doctor must rule out, never as a diagnosis ──────
+def _headache_case() -> CaseModel:
+    return CaseModel(
+        symptoms=[
+            _ent(Symptom, id="sym_1", name="headache", quote="headache"),
+            _ent(Symptom, id="sym_2", name="confusion", quote="confusion"),
+        ]
+    )
+
+
+_ICH = {
+    "name": "bleeding in the brain (intracerebral haemorrhage) needs to be ruled out urgently",
+    "why": "sudden confusion and headache with very high blood pressure",
+    "confirm": "an urgent brain scan in hospital",
+}
+
+
+def test_must_not_miss_condition_is_kept_only_with_a_warning_sign_and_rule_out_wording() -> None:
+    from app.casemodel.conditions import from_interim
+
+    case = _headache_case()
+    assert [c["key"] for c in from_interim([_ICH], case, red_flags=False, urgent=True)]
+    assert from_interim([_ICH], case, red_flags=False, urgent=False) == []  # no warning sign: not raised
+    plain = {**_ICH, "name": "bleeding in the brain (intracerebral haemorrhage)"}
+    assert (
+        from_interim([plain], case, red_flags=False, urgent=True) == []
+    )  # not worded as a rule-out: not raised
+
+
+def test_guard_allows_rule_out_questions_but_not_a_new_diagnosis() -> None:
+    from app.casemodel.guard import _Context, item_violations
+
+    ctx = _Context(CaseModel(), "")
+    ask = {"text": {"en": "Ask a doctor urgently whether a stroke needs to be ruled out."}, "evidence": ["x"]}
+    told = {"text": {"en": "This looks like a stroke."}, "evidence": ["x"]}
+    assert "new_diagnosis" not in item_violations(ask, ctx)
+    assert "new_diagnosis" in item_violations(told, ctx)
+
+
+def test_shared_prompts_carry_the_must_not_miss_rule() -> None:
+    from app.orchestration.promptstore import load, specialist_prompt_parts
+
+    shared, _ = specialist_prompt_parts("Neurology", medication=False)
+    assert "Must-not-miss" in shared
+    assert "needs to be ruled out urgently" in load("interim_assessment", 5).text
+
+
+def test_guard_keeps_a_medicine_named_by_its_generic_when_the_record_gives_the_brand() -> None:
+    from app.casemodel.entities import MedicationStatement
+    from app.casemodel.guard import _Context, item_violations
+
+    med = MedicationStatement.model_construct(
+        id="med_01",
+        name="Cardace",
+        dose="5 mg",
+        read_confidence=0.9,
+        source=SRC,
+        confidence=1.0,
+        quote="Tab Cardace 5 mg OD",
+    )
+    ctx = _Context(CaseModel(medications=[med]), "")
+    card = {"text": {"en": "Cardace (ramipril) 5 mg: lowers blood pressure."}, "evidence": ["med_01"]}
+    assert item_violations(card, ctx) == []
+    other = {"text": {"en": "Aspirin 75 mg."}, "evidence": ["med_01"]}
+    assert "unknown_medicine" in item_violations(
+        other, ctx
+    )  # a medicine the records never name is still removed

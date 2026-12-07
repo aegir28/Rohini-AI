@@ -2766,7 +2766,7 @@ class OrchestrationService:
             result = await self._gw.invoke(
                 GatewayRequest(
                     schema=interim.AssessmentModelOutput,
-                    system=_with_lessons(load("interim_assessment", 4).text),
+                    system=_with_lessons(load("interim_assessment", 5).text),
                     segments=segments,
                     tier=2,
                     task="review",

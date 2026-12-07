@@ -196,10 +196,10 @@ def red_flag_items(case: CaseModel) -> list[dict[str, Any]]:
 
 
 def condition_items(
-    case: CaseModel, today: date, interim: list[dict[str, Any]] | None, neuro: bool
+    case: CaseModel, today: date, interim: list[dict[str, Any]] | None, neuro: bool, urgent: bool = False
 ) -> list[dict[str, Any]]:
     out = []
-    for rank, c in enumerate(conditions.possible_conditions(case, today, interim, neuro), start=1):
+    for rank, c in enumerate(conditions.possible_conditions(case, today, interim, neuro, urgent), start=1):
         ev = c.get("_ev") or [s.id for s in case.symptoms[:2]]
         out.append(
             {
@@ -494,7 +494,9 @@ def build(
     keys = {s.key for s in case.symptoms if s.key}
     rx = cards.prescription_section(case, {k for k in keys if k}, today)
     tc = cards.test_cards(case, today, adv.onset)
-    conds = condition_items(case, today, interim_notes.get("conditions"), adv.red_flags_neuro)
+    conds = condition_items(
+        case, today, interim_notes.get("conditions"), adv.red_flags_neuro, adv.red_flags_any
+    )
     flags = red_flag_items(case)
     unreadable = sum(1 for m in case.medications if m.name == "UNREADABLE")
     rx_lines, rx_status = rx_section(rx["cards"] if rx else [], unreadable)
