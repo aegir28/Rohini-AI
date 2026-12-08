@@ -1813,6 +1813,54 @@ class OrchestrationService:
         except TimeoutError:
             raise GatewayError("stage_deadline_exceeded") from None
 
+    async def _traced_invoke(
+        self, deadline: float | None, request: GatewayRequest[Any], trace: interim.StepTrace
+    ) -> Any:
+        """`_invoke_before` that also adds the call's time-out, failure and tokens to the step's trace."""
+        trace.calls += 1
+        try:
+            result = await self._invoke_before(deadline, request)
+        except GatewayError as exc:
+            trace.calls_failed += 1
+            trace.calls_timed_out += exc.args[0] == "stage_deadline_exceeded"
+            raise
+        usage = result.usage
+        trace.tokens_in += usage.input_tokens
+        trace.cached_in += usage.cached_input_tokens
+        trace.tokens_out += usage.output_tokens
+        return result
+
+    async def _save_trace(
+        self, run: RunRecord, trace: interim.StepTrace, began: float, status: str, code: str | None
+    ) -> None:
+        """Stores the step's time and tokens in the case trace; a failed write is logged, never fatal."""
+        trace.duration_ms = int((time.monotonic() - began) * 1000)
+        trace.status = (
+            "ok"
+            if status == "ok" and not trace.calls_failed
+            else ("unavailable" if status != "ok" else "partial")
+        )
+        trace.reason_code = code
+        try:
+            await self._save(run, "step_trace", trace, "step_trace.v1", key=trace.step)
+        except Exception as exc:  # broad on purpose: tracing must never fail the step
+            logger.warning(
+                "step trace not saved run=%s step=%s error=%s", run.id, trace.step, type(exc).__name__
+            )
+        logger.info(
+            "step_trace run=%s step=%s status=%s calls=%d failed=%d timed_out=%d tokens_in=%d tokens_out=%d "
+            "duration_ms=%d",
+            run.id,
+            trace.step,
+            trace.status,
+            trace.calls,
+            trace.calls_failed,
+            trace.calls_timed_out,
+            trace.tokens_in,
+            trace.tokens_out,
+            trace.duration_ms,
+        )
+
     async def _wait_until(self, done: Callable[[], bool], seconds: float) -> None:
         """Poll `done` until it is true or `seconds` have passed (bounded; used only for in-process hand-offs)."""
         end = time.monotonic() + seconds
@@ -2683,14 +2731,16 @@ class OrchestrationService:
         rows_for = review.assign_rows(batches, cross.rows)
         run_now = batches[: review.MAX_REVIEW_BATCHES]
         budget = self._policy.timeouts.interim_review_seconds
-        deadline = time.monotonic() + budget if budget else None
+        began = time.monotonic()
+        deadline = began + budget if budget else None
+        trace = interim.StepTrace(step="interim_review", budget_seconds=budget)
         dropped: dict[str, int] = {}
         raw_items: list[ReviewItem] = []
         carried: list[Claim] = [c for b in batches[review.MAX_REVIEW_BATCHES :] for c in b]
         pairs = list(zip(run_now, rows_for, strict=False))
 
         async def ask(batch: list[Claim], rows: Any) -> Any:
-            return await self._invoke_before(
+            return await self._traced_invoke(
                 deadline,
                 GatewayRequest(
                     schema=ReviewModelOutput,
@@ -2701,6 +2751,7 @@ class OrchestrationService:
                     max_output_tokens=REVIEW_MAX_OUTPUT_TOKENS,
                     context=self._ctx(run, "interim_review", "review.interim"),
                 ),
+                trace,
             )
 
         # The batches are independent (each holds different claims), so they are asked TOGETHER inside the same stage
@@ -2742,6 +2793,13 @@ class OrchestrationService:
             str(run.id), items, cross, produced_by=produced, reviewer=reviewer, dropped=dropped
         )
         await self._save(run, "synthesis", art, "synthesis_artifact.v1")
+        await self._save_trace(
+            run,
+            trace,
+            began,
+            "ok" if produced == "model" else "unavailable",
+            None if produced == "model" else "reviewer_fallback",
+        )
         counts = {"items": len(art.synthesis.items), "reviewer_items_dropped": sum(dropped.values())}
         if produced == "model":
             return "ok", None, counts, {"escalated": escalated}
@@ -2782,8 +2840,12 @@ class OrchestrationService:
                 ),
                 PromptSegment(ctx.reanalysis_note, "free_text"),
             ]
+        budget = self._policy.timeouts.interim_assessment_seconds
+        began = time.monotonic()
+        trace = interim.StepTrace(step="interim_assessment", budget_seconds=budget)
         try:
-            result = await self._gw.invoke(
+            result = await self._traced_invoke(
+                began + budget if budget else None,
                 GatewayRequest(
                     schema=interim.AssessmentModelOutput,
                     system=_with_lessons(load("interim_assessment", 5).text),
@@ -2792,9 +2854,12 @@ class OrchestrationService:
                     task="review",
                     max_output_tokens=ASSESSMENT_MAX_OUTPUT_TOKENS,
                     context=self._ctx(run, "interim_assessment", "review.interim_assessment"),
-                )
+                ),
+                trace,
             )
         except GatewayError as exc:
+            logger.warning("interim assessment unavailable run=%s code=%s", run.id, exc.args[0])
+            await self._save_trace(run, trace, began, "unavailable", f"assessment_{exc.args[0]}")
             await self._save(
                 run,
                 "interim_assessment",
@@ -2817,6 +2882,7 @@ class OrchestrationService:
             ),
             "interim_assessment.v1",
         )
+        await self._save_trace(run, trace, began, "ok", None)
         # The case report needs the case and the Interim Doctor's own view (who to see first, which tests, what does
         # not bear on this case), so it is built now, in the background, while the specialists run.
         self._start_case_report(run)
@@ -2863,10 +2929,15 @@ class OrchestrationService:
             items, COMPARISON_CHUNK_ITEMS, COMPARISON_TARGET_CHUNK_ITEMS, MAX_PARALLEL_COMPARISON_CHUNKS
         )
         gate = asyncio.Semaphore(MAX_PARALLEL_COMPARISON_CHUNKS)
+        budget = self._policy.timeouts.interim_comparison_seconds
+        began = time.monotonic()
+        deadline = began + budget if budget else None
+        trace = interim.StepTrace(step="interim_comparison", budget_seconds=budget)
 
         async def ask(chunk: list[dict[str, Any]]) -> interim.ComparisonModelOutput:
             async with gate:
-                result = await self._gw.invoke(
+                result = await self._traced_invoke(
+                    deadline,
                     GatewayRequest(
                         schema=interim.ComparisonModelOutput,
                         system=_with_lessons(load("interim_comparison").text),
@@ -2877,9 +2948,10 @@ class OrchestrationService:
                         task="review",
                         max_output_tokens=COMPARISON_MAX_OUTPUT_TOKENS,
                         context=self._ctx(run, "interim_comparison", "review.interim_comparison"),
-                    )
+                    ),
+                    trace,
                 )
-                return result.output
+                return cast(interim.ComparisonModelOutput, result.output)
 
         answers = await asyncio.gather(*(ask(c) for c in chunks), return_exceptions=True)
         good = [a for a in answers if isinstance(a, interim.ComparisonModelOutput)]
@@ -2900,8 +2972,16 @@ class OrchestrationService:
             len(items),
             failed_items,
         )
+        if failed_items:
+            logger.warning(
+                "interim comparison partial run=%s unreconciled=%d timed_out=%d",
+                run.id,
+                failed_items,
+                trace.calls_timed_out,
+            )
         if not good:
             code = f"comparison_{errors_[0].args[0]}" if errors_ else "comparison_no_answer"
+            await self._save_trace(run, trace, began, "unavailable", code)
             await self._save(
                 run,
                 "interim_comparison",
@@ -2932,6 +3012,7 @@ class OrchestrationService:
             ),
             "interim_comparison.v1",
         )
+        await self._save_trace(run, trace, began, "ok", "comparison_partial" if failed_items else None)
         counts = counts | {
             "stances": len(cleaned.stances),
             "chunks": len(chunks),
