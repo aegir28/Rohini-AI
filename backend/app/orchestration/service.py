@@ -35,7 +35,7 @@ from app.agents.validate import (
 )
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
-from app.casemodel import identity, imagequality, knowledge, voice
+from app.casemodel import identity, imagequality, knowledge, medrules, voice
 from app.casemodel import profiles as case_profiles
 from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import FactIn, build_case
@@ -1901,6 +1901,13 @@ class OrchestrationService:
         ]
         for label, body in render_segments(build_specialist_context(ctx, spec)):
             segments += [PromptSegment(f"<<{label}>>", "template"), PromptSegment(body, "free_text")]
+        # Deterministic medicine-safety rules run first; the Medication Safety specialist may add, never remove.
+        rule_findings = medrules.from_case_v1(ctx.case) if spec.extension == "medication_review" else []
+        if spec.extension == "medication_review":
+            segments += [
+                PromptSegment("<<MEDICINE-SAFETY RULE FINDINGS (fixed rules: keep every one)>>", "template"),
+                PromptSegment(medrules.prompt_block(rule_findings), "free_text"),
+            ]
         # The authoritative list of ids, built from the sets the validator checks (agents/validate.py).
         segments += [
             PromptSegment(
@@ -2043,6 +2050,13 @@ class OrchestrationService:
                 PromptSegment(correction_note(violations), "template"),
             ]
         if review_obj is not None:
+            if rule_findings:  # a rule finding the model left out is put back (it may add, never remove)
+                try:
+                    review_obj = MedicationReview.model_validate(
+                        medrules.merge_into_review(_dump(review_obj), rule_findings)
+                    )
+                except ValidationError:
+                    logger.warning("medication rule findings could not be merged run=%s", run.id)
             built = built.model_copy(update={"extensions": {"medication_review": _dump(review_obj)}})
         if fingerprint is not None:
             await self._remember_input(run, agent_id, spec, fingerprint)

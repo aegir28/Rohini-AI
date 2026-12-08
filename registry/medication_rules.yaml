@@ -1,0 +1,64 @@
+# Deterministic medicine-safety rules (backend/app/casemodel/medrules.py). They run BEFORE the Medication Safety
+# specialist; their findings go straight into the report's medicine-safety section and are given to the specialist,
+# which may add to them but never remove them. Wording is for the treating doctor: what was found and what to review.
+# Nothing here tells the person to start, stop or change a medicine.
+# reviewed: false - every rule, threshold and sentence is a DRAFT for doctor/pharmacist review.
+# Sources (registry/sources.yaml ids): bnf, who_eml, plus AGS Beers Criteria 2023 and KDIGO 2022 (to be registered).
+version: 1
+reviewed: false
+# A group is a list of ingredients, plus every registry medicine carrying one of `tags` (registry/medicines.yaml clinical.tags).
+groups:
+  nsaid: {members: [ibuprofen, diclofenac, aceclofenac, naproxen, etoricoxib, mefenamic_acid, ketorolac], tags: [nsaid]}
+  anticoagulant: {members: [warfarin, rivaroxaban, apixaban, dabigatran], tags: [anticoagulant]}
+  raas: {members: [ramipril, enalapril, telmisartan, losartan, olmesartan, valsartan, sacubitril], tags: [raas]}
+  k_sparing: {members: [spironolactone, potassium_chloride], tags: [k_sparing]}
+  benzodiazepine: {members: [alprazolam, lorazepam, diazepam, clonazepam]}
+  opioid: {members: [tramadol, codeine], tags: [opioid]}
+  nitrate: {members: [isosorbide_mononitrate, glyceryl_trinitrate]}
+  pde5: {members: [sildenafil, tadalafil]}
+duplicate:
+  id: MED-DUP-001
+  severity: high
+  severity_over_max: critical
+  # {ingredient}, {medicines}, {total} and {max} are filled in.
+  text: "{ingredient} is in {count} medicines ({medicines}). Review whether both are intended."
+  text_total: " Written doses add up to {total} mg a day of {ingredient} (usual adult maximum {max} mg a day)."
+  # usual adult maximum per day (mg) for ingredients without a `dose.day` in registry/medicines.yaml
+  max_daily_mg: {paracetamol: 4000, ibuprofen: 2400, glibenclamide: 15, metformin: 2550}
+renal:
+  - {id: MED-RENAL-001, group: nsaid, egfr_below: 30, severity: high,
+     text: "{medicine} (NSAID) with eGFR {egfr}: NSAIDs are usually avoided below eGFR 30. Review the need for it and the kidney function."}
+  - {id: MED-RENAL-002, group: nsaid, egfr_below: 60, egfr_from: 30, severity: moderate,
+     text: "{medicine} (NSAID) with eGFR {egfr}: risk of further kidney injury; review the need for it and recheck kidney function."}
+  - {id: MED-RENAL-003, ingredient: metformin, egfr_below: 30, severity: high,
+     text: "Metformin with eGFR {egfr}: metformin is usually stopped below eGFR 30 (lactic acidosis risk). Review urgently with the treating doctor."}
+  - {id: MED-RENAL-004, ingredient: metformin, egfr_below: 45, egfr_from: 30, severity: moderate,
+     text: "Metformin with eGFR {egfr}: the dose is usually reduced (often to 1000 mg a day at most) between eGFR 30 and 45. Review the dose."}
+  - {id: MED-RENAL-005, ingredient: glibenclamide, egfr_below: 60, severity: high,
+     text: "Glibenclamide with eGFR {egfr}: prolonged low blood sugar risk with reduced kidney function; a shorter-acting alternative is usually preferred. Review."}
+elderly:
+  id: MED-AGE65-001
+  age_from: 65
+  severity: moderate
+  # ingredient -> why (Beers-style). reviewed: false
+  medicines:
+    alprazolam: "a benzodiazepine: falls, fractures and confusion"
+    lorazepam: "a benzodiazepine: falls, fractures and confusion"
+    diazepam: "a long-acting benzodiazepine: falls, fractures and confusion"
+    clonazepam: "a benzodiazepine: falls, fractures and confusion"
+    zolpidem: "a sleeping tablet: falls, fractures and confusion"
+    chlorpheniramine: "a sedating (anticholinergic) antihistamine: confusion, constipation, urinary retention"
+    pheniramine: "a sedating (anticholinergic) antihistamine: confusion, constipation, urinary retention"
+    hydroxyzine: "a sedating (anticholinergic) antihistamine: confusion, falls"
+    diphenhydramine: "a sedating (anticholinergic) antihistamine: confusion, falls"
+    amitriptyline: "a tricyclic antidepressant: anticholinergic effects, falls, low blood pressure on standing"
+    glibenclamide: "a long-acting sulfonylurea: prolonged low blood sugar"
+  text: "{medicine} at age {age}: {why} (potentially inappropriate in people 65 and over). Review whether it is still needed or a safer option exists."
+interactions:
+  - {id: MED-INT-001, a: anticoagulant, b: nsaid, severity: high, text: "{a} with {b}: high bleeding risk. Review whether the NSAID is needed."}
+  - {id: MED-INT-002, a: raas, b: k_sparing, severity: high, text: "{a} with {b}: risk of high potassium. Check potassium and kidney function."}
+  - {id: MED-INT-003, a: opioid, b: benzodiazepine, severity: high, text: "{a} with {b}: risk of excessive sedation and slowed breathing. Review the combination."}
+  - {id: MED-INT-004, a: nitrate, b: pde5, severity: critical, text: "{a} with {b}: risk of a severe fall in blood pressure. These are not usually taken together."}
+  - {id: MED-INT-005, a: methotrexate, b: cotrimoxazole, severity: high, text: "{a} with {b}: risk of bone-marrow suppression. Review the combination."}
+  - {id: MED-INT-006, a: clopidogrel, b: omeprazole, severity: moderate, text: "{a} with {b}: omeprazole can reduce the effect of clopidogrel; pantoprazole is usually preferred. Review."}
+  - {id: MED-INT-007, a: lithium, b: nsaid, severity: high, text: "{a} with {b}: lithium levels can rise to toxic levels. Check the lithium level."}
