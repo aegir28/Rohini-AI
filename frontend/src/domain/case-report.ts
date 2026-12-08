@@ -246,6 +246,9 @@ export const CaseReportSchema = z
     labs: z.array(CaseItemSchema),
     medicines: z.array(CaseItemSchema),
     tests: z.array(CaseItemSchema),
+    /** Tests to discuss from the reviewed table (registry/suggested_tests.yaml): each a question for the doctor, with a
+     * Hindi draft line in `text.hi` (reviewed: false). Inserted by code; never dropped. */
+    tests_to_discuss: z.array(CaseItemSchema).default([]),
     usual_practice: z.array(CaseItemSchema),
     specialist: z.object({
       who: z.array(z.object({ who: z.string(), why: z.string(), reviewed: z.boolean(), why_i18n: z.record(z.string(), z.string()).optional() })),
@@ -302,5 +305,12 @@ export function trStr(en: string, i18n: Record<string, string> | undefined, lang
 
 /** True when this text was not translated, so the page can say the English is shown. */
 export function untranslated(t: Text4, lang: Lang): boolean {
+  // A line with its own Hindi (the registry `hi:` drafts) counts as translated for Hindi even when Hinglish is not.
+  if (lang === "hi" && t.hi && t.hi !== t.en) return false;
   return lang !== "en" && t.translated === false;
+}
+
+/** The "Tests to discuss" lines in the person's language (Hindi from the registry's `hi:` drafts). */
+export function testsToDiscuss(report: Pick<CaseReport, "tests_to_discuss">, lang: Lang, level: ReadingLevel = "simple"): string[] {
+  return (report.tests_to_discuss ?? []).map((item) => pick(item.text, lang, level));
 }
