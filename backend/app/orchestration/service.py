@@ -2058,6 +2058,12 @@ class OrchestrationService:
                 except ValidationError:
                     logger.warning("medication rule findings could not be merged run=%s", run.id)
             built = built.model_copy(update={"extensions": {"medication_review": _dump(review_obj)}})
+        if out.triage is not None:  # v5 structured possibilities; merged into the report by casemodel/team.py
+            built = built.model_copy(
+                update={
+                    "extensions": {**(built.extensions or {}), "triage": out.triage.model_dump(mode="json")}
+                }
+            )
         if fingerprint is not None:
             await self._remember_input(run, agent_id, spec, fingerprint)
         return make(
