@@ -320,6 +320,13 @@ def create_app(
             storage=storage,
             **reference_kwargs,
         )
+        if database is not None:
+            from app.metrics.case_metrics import CaseRunMetrics, record
+
+            async def _record_case_metrics(row: CaseRunMetrics) -> None:
+                await record(database, row)
+
+            orchestration.set_metrics_hook(_record_case_metrics)
         if local:
             runner = LocalRunner(
                 orchestration,

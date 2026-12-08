@@ -67,6 +67,7 @@ from app.docintel.extract import ExtractionError, PypdfTextExtractor
 from app.docintel.normalize import NormalizedFact
 from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
 from app.evidence.embedding import Embedder
+from app.metrics.case_metrics import CaseRunMetrics, banner_in, build_metrics
 from app.orchestration import (
     challenger,
     claimcheck,
@@ -330,6 +331,7 @@ class OrchestrationService:
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self._ended: Callable[[RunRecord, str], Awaitable[object]] | None = None
+        self._metrics_sink: Callable[[CaseRunMetrics], Awaitable[object]] | None = None
         self._store, self._gw, self._reg, self._policy = store, gateway, registry, policy
         self._sleep = sleep
         # Specialist items running in THIS process, and when each run's fan-out started (see `_specialist_item`).
@@ -421,6 +423,27 @@ class OrchestrationService:
         """`hook(run, status)` after any run ends (`complete`, `partial` or `failed`), whichever driver ended it
         (the local runner or n8n). A courtesy such as a notice or an alert: it can never change or fail a run."""
         self._ended = hook
+
+    def set_metrics_hook(self, hook: Callable[[CaseRunMetrics], Awaitable[object]]) -> None:
+        """Where the numbers of a finished run go (production monitoring: time, steps, outcome, banner; no content)."""
+        self._metrics_sink = hook
+
+    async def _record_metrics(self, run: RunRecord, status: str, failure_code: str | None) -> None:
+        if self._metrics_sink is None:
+            return
+        try:
+            art = await self._store.get_artifact(run.id, "case_report")
+            row = build_metrics(
+                run.id,
+                self.stage_timings,
+                status,
+                failure_code,
+                banner_in(art.payload if art is not None else None),
+            )
+            await self._metrics_sink(row)
+        # broad on purpose: monitoring must never fail or delay a finished run; logged by type only
+        except Exception as exc:
+            logger.warning("case_metrics_error run=%s error=%s", run.id, type(exc).__name__)
 
     async def _tell_ended(self, run: RunRecord, status: str) -> None:
         if self._ended is None:
@@ -717,6 +740,7 @@ class OrchestrationService:
         else:
             status, failure = ("partial" if warnings else "complete"), None
         await self._store.finish_run(run_id, status, failure, warnings)
+        await self._record_metrics(run, status, failure["code"] if failure else None)
         await self._tell_ended(run, status)
         return FinishResult(schema_version="finish_result.v1", run_id=str(run_id), status=status)  # type: ignore[arg-type]
 
@@ -736,6 +760,7 @@ class OrchestrationService:
             },
             ["The analysis stopped unexpectedly."],
         )
+        await self._record_metrics(run, "failed", "orchestrator_crashed")
         await self._tell_ended(run, "failed")
         return FinishResult(schema_version="finish_result.v1", run_id=str(run.id), status="failed")
 
