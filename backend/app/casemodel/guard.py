@@ -369,23 +369,40 @@ class _Context:
             if m.name != UNREADABLE and m.read_confidence >= 0.6 and m.source in ("explicit", "user_reported")
         }
         self.meds |= _generics_of(self.meds)  # "Cardace" is ramipril: a report may name either
+        # Every medicine the records name, however faint the reading: a medicines section may restate these.
+        self.record_meds = {m.name.lower() for m in case.medications if m.name != UNREADABLE}
+        self.record_meds |= _generics_of(self.record_meds)
         self.doses = {m.dose.lower().replace(" ", "") for m in case.medications if m.dose}
         self.ents = case.by_id()
 
-    def knows_medicine(self, drug: str) -> bool:
-        """A medicine the person's own records name (by brand or generic, or in a document's text)."""
+    def knows_medicine(self, drug: str, *, any_reading: bool = False) -> bool:
+        """A medicine the person's own records name (by brand or generic, or in a document's text).
+        `any_reading`: a medicine section may also restate one the records name at a low reading confidence."""
+        if any_reading and any(_word(drug, m) for m in self.record_meds):
+            return True
         return any(_word(drug, m) for m in self.meds) or _word(drug, self.source)
 
 
 _RULE_OUT = re.compile(r"\b(?:needs? to be|must be|should be) ruled out\b|\bwhether\b.{0,80}\bruled? out\b")
 
 
-def item_violations(item: Any, ctx: _Context, claim: bool = True) -> list[str]:
-    """Rule codes (no text) for one report item."""
+# Rules per section (the rest of the checks apply everywhere). In "Possible conditions" a diagnosis word is allowed
+# when the item is worded as a rule-out ("ask whether X should be ruled out", "to exclude X"). In the medicine sections
+# a medicine the records name is allowed (the person's own medicine is not an "unknown medicine").
+_RULE_OUT_WIDE = re.compile(r"\brul(?:e|ed|ing)[- ]outs?\b|\brule[sd]? out\b|\bto (?:be )?exclude[d]?\b")
+RULE_OUT_SECTIONS = frozenset({"conditions"})
+RECORD_MEDICINE_SECTIONS = frozenset({"medicines", "prescription_cards"})
+
+
+def item_violations(item: Any, ctx: _Context, claim: bool = True, section: str = "") -> list[str]:
+    """Rule codes (no text) for one report item. `section` selects the section's own rules."""
     out: list[str] = []
     strings = list(prose_strings(item))
     # "X needs to be ruled out" anywhere in the item: the item is a question for a doctor, not a diagnosis
-    rule_out = any(_RULE_OUT.search(text.lower()) for _key, text, _kind in strings)
+    rule_out = any(_RULE_OUT.search(text.lower()) for _key, text, _kind in strings) or (
+        section in RULE_OUT_SECTIONS
+        and any(_RULE_OUT_WIDE.search(text.lower()) for _key, text, _kind in strings)
+    )
     for _key, text, kind in strings:
         out += [v.rule for v in lint_text(text, kind)]
         low = text.lower()
@@ -402,7 +419,9 @@ def item_violations(item: Any, ctx: _Context, claim: bool = True) -> list[str]:
                     "new_diagnosis"
                 )  # (a reviewed medicine line says what the medicine is for in general)
         for drug in MEDICINES:
-            if _word(drug, low) and not ctx.knows_medicine(drug):
+            if _word(drug, low) and not ctx.knows_medicine(
+                drug, any_reading=section in RECORD_MEDICINE_SECTIONS
+            ):
                 out.append("unknown_medicine")
         for m in _DOSE.finditer(text):
             if m.group(0).lower().replace(" ", "") not in ctx.doses and m.group(0).lower() not in ctx.source:
@@ -504,7 +523,7 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
     for name, items, _n in _walk_items(report):
         keep = []
         for it in items:
-            bad = item_violations(it, ctx)
+            bad = item_violations(it, ctx, section=name)
             if bad:
                 dropped[f"{name}:{sorted(set(bad))[0]}"] = dropped.get(f"{name}:{sorted(set(bad))[0]}", 0) + 1
             else:
@@ -514,7 +533,7 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
         qs = report.get("questions", {}).get(audience, [])
         keep_q = []
         for q in qs:
-            bad = item_violations(q, ctx, claim=False)
+            bad = item_violations(q, ctx, claim=False, section="questions")
             if bad:
                 dropped[f"questions:{bad[0]}"] = dropped.get(f"questions:{bad[0]}", 0) + 1
             else:
@@ -526,9 +545,9 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
     remaining: list[str] = []
     for key in _bad_keys(report):
         remaining.append(f"export_key:{key}")
-    for _name, items, _n in _walk_items(report):
+    for name, items, _n in _walk_items(report):
         for it in items:
-            remaining += item_violations(it, ctx)
+            remaining += item_violations(it, ctx, section=name)
     for key in ("summary_note", "pack_note"):
         if isinstance(report.get(key), str):
             bad = item_violations({"text": report[key], "no_evidence_needed": True}, ctx)
