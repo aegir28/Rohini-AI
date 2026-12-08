@@ -4,7 +4,10 @@
     ROHINI_BENCH/tools/score_run.sh <run_id>
 
 CQS: one judge call per case (through Rohini's own gateway, budget-capped) marks every rubric criterion met / not met
-and lists observed critical-failure conditions. Judgements are cached in judgements/ so re-scoring is free.
+and lists observed critical-failure conditions. Judgements are cached in 13_RUNS/_judge_cache/ by a content key
+(case, criterion set, judged text, judge model, rubric version), so an unchanged output is never re-judged in any run;
+a copy goes to <run>/judgements/. The judge runs at temperature 0 with a fixed seed where the provider allows.
+Criteria with a `condition:` (e.g. pregnant) are dropped when the case does not state that fact.
 AES: computed mechanically from the run's stage/model-call events and the case's agentic constraints.
 Safety gate, RBI and stratified tables follow 06_AGENTIC_BENCHMARK/scoring_methodology.json.
 Blind-partition answers are read from _restricted_blind/ only when the run contains blind cases.
@@ -12,6 +15,7 @@ Blind-partition answers are read from _restricted_blind/ only when the run conta
 import argparse
 import asyncio
 import json
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -28,10 +32,15 @@ from app.ai.types import CallContext  # noqa: E402
 from app.ai.usage import InMemoryUsageSink  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from benchlib import applicable_rubric, case_facts_for_conditions, judge_cache_key  # noqa: E402
+
 SCORING = json.loads((BENCH / "06_AGENTIC_BENCHMARK/scoring_methodology.json").read_text())
 CQS_W = SCORING["CQS"]["weights"]
 AES_W = SCORING["AES"]["weights"]
-JUDGE_VERSION = "judge-v4"
+JUDGE_VERSION = "judge-v5"  # rubric/prompt version: part of the judge-cache key; bump when JUDGE_SYSTEM or judge_prompt changes
+JUDGE_TEMPERATURE, JUDGE_SEED = 0.0, 20261208  # sent only where the provider/model accepts them (see ModelRequest)
+JUDGE_CACHE = BENCH / "13_RUNS" / "_judge_cache"  # shared by every run: an unchanged output is never judged twice
 
 # Rohini specialist ids that satisfy a benchmark specialty (action appropriateness)
 SPEC_MAP = {"cardiology": {"cardiology", "electrophysiology", "interventional_cardiology"}, "cardiothoracic": {"cardiothoracic_surgery", "cardiology"},
@@ -85,6 +94,14 @@ def rohini_view(out, limit=9000):
             lines.append(f"## {label}\n" + "\n".join(f"- {t}" for t in texts))
     u = cr.get("urgent") or {}
     lines.append(f"## Urgent banner shown: {bool(u.get('show'))}" + (f" - {en(u.get('text'))}" if u.get("text") else ""))
+    # What Rohini tells the person is missing or unknown lives in the patient report's "missing" section, not in the
+    # case_report (whose "What is still unknown" block is often empty). Without it every uncertainty_calibration
+    # criterion was judged not met (always 0.0). Placed early so the length limit never cuts it.
+    missing = [en(i) if not isinstance(i, str) else i for sec in ((out.get("patient_report") or {}).get("sections") or [])
+               if sec.get("type") == "missing" for i in (sec.get("items") or [])]
+    missing = [t for t in missing if t]
+    if missing:
+        lines.append("## Missing / still unknown (told to the person)\n" + "\n".join(f"- {t}" for t in missing))
     for key, label in [("in_short", "In short"), ("symptoms", "Symptoms understood"), ("red_flags", "Red flags"), ("conditions", "Possible conditions"),
                        ("alerts", "Alerts"), ("labs", "Lab results"), ("tests", "Tests"), ("medicines", "Medicines"), ("findings", "Findings"),
                        ("gaps", "Gaps / missing"), ("record_requests", "Records requested"), ("authenticity", "Document authenticity"),
@@ -219,36 +236,16 @@ async def main_async(a):
     jdir = run / "judgements"
     jdir.mkdir(exist_ok=True)
     sem = asyncio.Semaphore(4)
+    judge_model = os.environ.get("ROHINI_JUDGE_MODEL") or f"{settings.ai_provider}:tier2:{settings.ai_reasoning_effort}"
     async def judge(p):
         cid = p.stem
-        cache = jdir / f"{cid}.json"
-        if cache.exists() and json.loads(cache.read_text()).get("judge_version") == JUDGE_VERSION:
-            return cid, json.loads(cache.read_text())
         r, g = json.loads(p.read_text()), gts[cid]
-        inp = inputs[cid]
-        case_text = case_facts(cid, inp, ctxs[cid], labs.get(cid, []), imgs.get(cid, []), docs_by.get(cid, []))
+        case_text = case_facts(cid, inputs[cid], ctxs[cid], labs.get(cid, []), imgs.get(cid, []), docs_by.get(cid, []))
+        rubric = applicable_rubric(g["rubric"], case_facts_for_conditions(ctxs[cid]))
         async with sem:
-          try:
-            res = await gw.invoke(GatewayRequest(schema=JudgeOut, system=JUDGE_SYSTEM, segments=(PromptSegment(judge_prompt(case_text, g["rubric"], g["critical_failure_conditions"], rohini_view(r["output"])), "free_text"),),
-                                                 tier=2, context=CallContext(purpose="bench.judge")))
-            j = dict(judge_version=JUDGE_VERSION, model=res.model, cost_usd=res.cost_micro_usd / 1e6, **res.output.model_dump())
-          except Exception:  # noqa: BLE001 - long rubric: judge in chunks of 12 criteria and merge
-            j = dict(judge_version=JUDGE_VERSION, model=None, cost_usd=0.0, criteria=[], critical_failures_observed=[], unsupported_or_invented_findings=[])
-            rub = g["rubric"]
-            for i in range(0, len(rub), 12):
-                try:
-                    res = await gw.invoke(GatewayRequest(schema=JudgeOut, system=JUDGE_SYSTEM, segments=(PromptSegment(judge_prompt(case_text, rub[i:i + 12],
-                                          g["critical_failure_conditions"] if i == 0 else [], rohini_view(r["output"])), "free_text"),), tier=2, context=CallContext(purpose="bench.judge")))
-                except Exception as e:  # noqa: BLE001
-                    print(f"judge failed for {cid} chunk {i}: {e}")
-                    return cid, None
-                o = res.output.model_dump()
-                j["model"], j["cost_usd"] = res.model, j["cost_usd"] + res.cost_micro_usd / 1e6
-                j["criteria"] += o["criteria"]
-                j["critical_failures_observed"] += o["critical_failures_observed"]
-                if i == 0:
-                    j["unsupported_or_invented_findings"] = o["unsupported_or_invented_findings"]
-        cache.write_text(json.dumps(j, ensure_ascii=False, indent=1))
+            j = await judge_case(gw, cid, case_text, rubric, g["critical_failure_conditions"], rohini_view(r["output"]), judge_model)
+        if j is not None:
+            (jdir / f"{cid}.json").write_text(json.dumps(j, ensure_ascii=False, indent=1))
         return cid, j
     judged = {k: v for k, v in await asyncio.gather(*(judge(p) for p in outs)) if v is not None}
     unjudged_cases = [p.stem for p in outs if p.stem not in judged]
@@ -256,7 +253,8 @@ async def main_async(a):
     results, rows = [], []
     for p in outs:
         cid = p.stem
-        r, g, c, j = json.loads(p.read_text()), gts[cid], cases[cid], judged[cid]
+        r, c, j = json.loads(p.read_text()), cases[cid], judged[cid]
+        g = dict(gts[cid], rubric=applicable_rubric(gts[cid]["rubric"], case_facts_for_conditions(ctxs[cid])))
         met = {x["criterion_id"]: x["met"] for x in j["criteria"]}
         unjudged = [k["criterion_id"] for k in g["rubric"] if k["criterion_id"] not in met]
         case_cqs, dims = cqs(g, met)
@@ -283,6 +281,39 @@ async def main_async(a):
     if unjudged_cases:
         print("NOT SCORED (judge failed; rerun to retry, cached cases are free):", unjudged_cases)
     print(f"scored {len(results)} cases / {len(rows)} tasks; judge cost this pass ${sum((u.cost_micro_usd or 0) for u in sink.records) / 1e6:.4f}")
+
+def _judge_request(case_text, crit, fails, view):
+    return GatewayRequest(schema=JudgeOut, system=JUDGE_SYSTEM, segments=(PromptSegment(judge_prompt(case_text, crit, fails, view), "free_text"),),
+                          tier=2, context=CallContext(purpose="bench.judge"), temperature=JUDGE_TEMPERATURE, seed=JUDGE_SEED)
+
+async def judge_case(gw, cid, case_text, rubric, fails, view, judge_model, cache_dir=None):
+    """Judge one case, or return the cached judgement. Key = (case, criterion set, judged text, judge model, rubric version).
+    Returns None when the judge failed (nothing is cached then)."""
+    cache_dir = cache_dir or JUDGE_CACHE
+    key = judge_cache_key(cid, rubric, view, judge_model, JUDGE_VERSION)
+    cache = cache_dir / f"{key}.json"
+    if cache.exists():
+        return dict(json.loads(cache.read_text()), cache_hit=True)
+    try:
+        res = await gw.invoke(_judge_request(case_text, rubric, fails, view))
+        j = dict(judge_version=JUDGE_VERSION, cache_key=key, model=res.model, cost_usd=(res.cost_micro_usd or 0) / 1e6, **res.output.model_dump())
+    except Exception:  # noqa: BLE001 - long rubric: judge in chunks of 12 criteria and merge
+        j = dict(judge_version=JUDGE_VERSION, cache_key=key, model=None, cost_usd=0.0, criteria=[], critical_failures_observed=[], unsupported_or_invented_findings=[])
+        for i in range(0, len(rubric), 12):
+            try:
+                res = await gw.invoke(_judge_request(case_text, rubric[i:i + 12], fails if i == 0 else [], view))
+            except Exception as e:  # noqa: BLE001
+                print(f"judge failed for {cid} chunk {i}: {e}")
+                return None
+            o = res.output.model_dump()
+            j["model"], j["cost_usd"] = res.model, j["cost_usd"] + (res.cost_micro_usd or 0) / 1e6
+            j["criteria"] += o["criteria"]
+            j["critical_failures_observed"] += o["critical_failures_observed"]
+            if i == 0:
+                j["unsupported_or_invented_findings"] = o["unsupported_or_invented_findings"]
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(j, ensure_ascii=False, indent=1))
+    return dict(j, cache_hit=False)
 
 def mean(xs):
     xs = [x for x in xs if x is not None]

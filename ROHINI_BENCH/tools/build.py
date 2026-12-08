@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine as E  # noqa: E402
+from benchlib import detect_condition  # noqa: E402
 from kb.cond_base import CONDITIONS  # noqa: E402
 from kb.labs import LABS  # noqa: E402
 from kb.meds import PROFILES, ALLERGIES, D as DRUGS, PROFILE_MIN_AGE, PROFILE_SEX  # noqa: E402
@@ -552,7 +553,11 @@ def words(s):
     return [w for w in "".join(ch.lower() if ch.isalnum() else " " for ch in s).split() if len(w) > 3][:6]
 
 def crit(level, dim, text, hints=None, weight=1.0, critical=False):
-    return dict(criterion_id=NEXT["crit"](), level=level, dimension=dim, text=text, match_hints=hints or [], weight=weight, critical_failure_if_missed=critical)
+    c = dict(criterion_id=NEXT["crit"](), level=level, dimension=dim, text=text, match_hints=hints or [], weight=weight, critical_failure_if_missed=critical)
+    cond = detect_condition(text)  # e.g. "Eclampsia if pregnant": applies only when the case states the fact
+    if cond:
+        c["condition"] = cond
+    return c
 
 def build_ground_truth(x):
     c, d = x["c"], x["demo"]
