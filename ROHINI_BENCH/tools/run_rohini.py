@@ -18,21 +18,21 @@ import random
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent.parent
 BACKEND = BENCH.parent / "backend"
 sys.path.insert(0, str(BACKEND))
 
-from app.agents.registry import SpecialtyRegistry  # noqa: E402
+import tests.orch_support as OS  # noqa: E402
+from app.agents.registry import SpecialtyRegistry, registry_file  # noqa: E402
 from app.ai.factory import build_provider  # noqa: E402
 from app.ai.gateway import AIGateway, GatewayConfig  # noqa: E402
 from app.ai.registry import ModelRegistry  # noqa: E402
 from app.ai.usage import InMemoryUsageSink  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.orchestration.results import parse_results  # noqa: E402
-import tests.orch_support as OS  # noqa: E402
 from tests.docs_support import make_pdf  # noqa: E402
 
 SKIP_PARTITION = "blind_evaluation"
@@ -80,7 +80,8 @@ async def run_case(case, inp, ctx, docs, gateway_factory):
     orig = OS.make_gateway
     OS.make_gateway = lambda provider, config=None: (gateway, provider, sink, None)  # real gateway into the rig
     try:
-        registry = SpecialtyRegistry.from_file()
+        # SEVOAI_SPECIALIST_PLAN=generalist runs the three generalist passes (registry/generalists.yaml)
+        registry = SpecialtyRegistry.from_file(registry_file(get_settings().sevoai_specialist_plan))
         demo = ctx["demographics"]
         rig = await OS.make_rig(
             registry=registry, enabled=tuple(registry.enabled_ids()), policy=OS.OrchestrationPolicy.from_file(),
@@ -93,7 +94,7 @@ async def run_case(case, inp, ctx, docs, gateway_factory):
     status, error = {}, None
     try:
         status = await OS.drive(rig)
-    except Exception as e:  # noqa: BLE001 - recorded as a run failure, scored as such
+    except Exception as e:
         error = f"{type(e).__name__}: {e}"[:500]
     wall = round(time.time() - t0, 1)
     rows = [(a.kind, a.key, a.status, a.payload) for (rid, _k, _key), a in rig.store.artifacts.items() if rid == rig.run_id]
@@ -150,7 +151,7 @@ async def main_async(a):
                                         config=GatewayConfig(synthetic_test_opt_in=settings.synthetic_opt_in, run_budget_micro_usd=per_case_cap,
                                                              reasoning_effort=settings.ai_reasoning_effort, request_timeout_s=120,
                                                              backoff_jitter=0.25, max_concurrent_requests=a.parallel * 4))
-    run_id = a.run_id or datetime.now(timezone.utc).strftime("RUN-%Y%m%dT%H%M%SZ")
+    run_id = a.run_id or datetime.now(UTC).strftime("RUN-%Y%m%dT%H%M%SZ")
     out = BENCH / "13_RUNS" / run_id
     (out / "outputs").mkdir(parents=True, exist_ok=True)
     spent, sem, done = 0.0, asyncio.Semaphore(a.parallel), []
@@ -172,7 +173,7 @@ async def main_async(a):
     await asyncio.gather(*(one(c) for c in chosen))
     manifest = dict(benchmark_run_id=run_id, dataset_version="0.1.0", system_under_test=dict(name="Rohini AI case_analysis pipeline", version=_git_rev(),
                     provider=settings.ai_provider, models=sorted({m for c in done for m in _models(out, c)}), specialist_plan=settings.sevoai_specialist_plan),
-                    started_at=datetime.now(timezone.utc).isoformat(), cases=done, total_cost_usd=round(spent, 4), budget_usd=a.budget_usd,
+                    started_at=datetime.now(UTC).isoformat(), cases=done, total_cost_usd=round(spent, 4), budget_usd=a.budget_usd,
                     stopped_by_budget=len(done) < len(chosen))
     (out / "run_manifest.json").write_text(json.dumps(manifest, indent=1))
     print(json.dumps({k: manifest[k] for k in ("benchmark_run_id", "total_cost_usd", "stopped_by_budget")}))
@@ -185,7 +186,7 @@ def _git_rev():
     import subprocess
     try:
         return subprocess.check_output(["git", "-C", str(BENCH.parent), "rev-parse", "--short", "HEAD"], text=True).strip()
-    except Exception:  # noqa: BLE001
+    except Exception:
         return "unknown"
 
 if __name__ == "__main__":

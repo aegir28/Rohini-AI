@@ -1450,6 +1450,8 @@ class OrchestrationService:
                 evidence_bound=evidence_bound,
                 question_bound=question_bound,
             )
+        elif mode == "generalist":  # the rules plus the three generalist passes (registry/generalists.yaml)
+            decision = self._plan_all_enabled(decision, label="generalist")
         else:  # `all_enabled`, or `policy` with the registry policy saying so
             decision = self._plan_all_enabled(decision)
         if not decision.plan.selected:
@@ -1558,7 +1560,7 @@ class OrchestrationService:
             support=decision.support,
         )
 
-    def _plan_all_enabled(self, decision: RoutingDecision) -> RoutingDecision:
+    def _plan_all_enabled(self, decision: RoutingDecision, *, label: str = "all_enabled") -> RoutingDecision:
         """Every enabled specialist that meets the minimum capability gets its own work item, in registry order.
         The router (capped as always at `limits.max_active_agents`) still says which ones the case's signals point
         to, and its reasons are kept for those; the others are planned with a fixed
@@ -1583,7 +1585,7 @@ class OrchestrationService:
         )
         trace = [
             *decision.trace,
-            f"plan all_enabled: {len(selected)} specialists, {len(routed)} pointed to by the case's signals",
+            f"plan {label}: {len(selected)} specialists, {len(routed)} pointed to by the case's signals",
         ]
         return RoutingDecision(plan=plan, trace=trace)
 

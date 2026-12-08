@@ -282,7 +282,7 @@ def create_app(
     runner: Any = None
     local = settings.orchestrator == "local"
     if database is not None and (local or (settings.n8n_enabled and settings.n8n_hmac_secret is not None)):
-        from app.agents.registry import SpecialtyRegistry
+        from app.agents.registry import SpecialtyRegistry, registry_file
         from app.orchestration.n8n_client import HttpN8nClient
         from app.orchestration.policy import OrchestrationPolicy, with_overrides
         from app.orchestration.runner import LocalRunner, RunnerConfig, RunnerStarter
@@ -303,7 +303,7 @@ def create_app(
             charging.refund_run if charging else None,
             progress_weights=workflow_defs.progress_weights(),
         )
-        registry = SpecialtyRegistry.from_file()
+        registry = SpecialtyRegistry.from_file(registry_file(settings.sevoai_specialist_plan))
         orchestration = OrchestrationService(
             store,
             ai_gateway,

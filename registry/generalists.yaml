@@ -1,0 +1,75 @@
+# Generalist pipeline mode (SEVOAI_SPECIALIST_PLAN=generalist): the deterministic rules (must-not-miss, medicine
+# safety rules, red flags) plus THREE broad generalist passes, instead of routing up to 8 of the 51 specialists in
+# registry/agents.yaml. Same format, same pipeline, same shared safety rules (specialist_base); only the set of
+# perspectives differs. Read by backend/app/agents/registry.py when the generalist mode is selected.
+#
+# reviewed: false  (DRAFT: the three scopes and prompts need a doctor's review before any real use)
+version: 2
+agents:
+  - id: generalist_medicine
+    name: "Medicine (generalist)"
+    kind: specialty
+    group: core_general
+    description: "One broad internal-medicine pass over the whole case, including the medicine list."
+    focus: "Looks at the whole case as an internal-medicine generalist: every active problem, the results, and the documented medicines."
+    prompt_mode: file
+    max_output_tokens: 8192
+    version: "0.1.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    extension: medication_review
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference, medication_info]
+    evidence_scopes: [general_medicine_guidelines, lab_reference_ranges, medication_safety, drug_interaction_reference]
+    context_requirements: [symptoms, diagnoses, history, medications, allergies, labs, treatment_history, recommendations]
+    triggers:
+      - {signal: always, priority: mandatory, reason: "The medicine generalist reviews every case."}
+    safety_rules:
+      - "Never advise starting, stopping, changing, skipping or adjusting a medicine or dose; every concern is a discussion point for the prescriber or pharmacist."
+    routing_cases: []
+
+  - id: generalist_surgery_emergency
+    name: "Surgery and emergency (generalist)"
+    kind: specialty
+    group: core_general
+    description: "One broad pass for acute, surgical and time-critical problems: what must be ruled out today, and what a surgeon would ask."
+    focus: "Looks at the case for acute, surgical and time-critical problems: warning signs, sudden changes, injuries, procedures proposed or done."
+    prompt_mode: file
+    version: "0.1.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference]
+    evidence_scopes: [general_medicine_guidelines, lab_reference_ranges]
+    context_requirements: [symptoms, diagnoses, history, labs, treatment_history, recommendations]
+    triggers:
+      - {signal: always, priority: mandatory, reason: "The surgery and emergency generalist reviews every case."}
+    safety_rules:
+      - "Never say an operation is or is not needed; phrase it as a question for the treating surgeon."
+    routing_cases: []
+
+  - id: generalist_women_children
+    name: "Women's and children's health (generalist)"
+    kind: specialty
+    group: core_general
+    description: "One broad pass for pregnancy, gynaecology, and infants, children and adolescents, when the case involves them."
+    focus: "Looks at the case for pregnancy, gynaecological and child-health questions; says plainly when none apply."
+    prompt_mode: file
+    version: "0.1.0"
+    tier: 2
+    prompt_version: 1
+    timeout_s: 90
+    enabled: true
+    capability_status: structural
+    tools: [document_retrieval, evidence_search, citation_resolver, lab_reference]
+    evidence_scopes: [general_medicine_guidelines, lab_reference_ranges]
+    context_requirements: [demographics, symptoms, diagnoses, history, medications, labs, treatment_history]
+    triggers:
+      - {signal: always, priority: mandatory, reason: "The women's and children's generalist reviews every case."}
+    safety_rules:
+      - "In pregnancy or a child, never advise on a medicine or dose; any concern is a question for the treating doctor."
+    routing_cases: []
