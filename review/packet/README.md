@@ -7,10 +7,19 @@ Everything here is an AI-drafted rule or wording that no doctor has approved yet
 | --- | --- |
 | `must_not_miss.csv` | Warning signs -> dangerous conditions the report says to rule out urgently |
 | `suggested_tests.csv` | Findings -> tests the report tells the patient to ask their doctor about |
-| `hindi_text.csv` | Each Hindi line shown to patients, next to its English line |
+| `hindi_text.csv` | Every Hindi line (suggested tests, must-not-miss conditions, lab alerts, medicine rules), next to its English line |
 | `medicine_rules.csv` | Duplicate-ingredient, kidney (eGFR), age 65+ and interaction rules |
+| `rulepacks.csv` | The 10 specialty rulepacks: when each applies, specialists, follow-up checks, usual practice, red flags (raw pattern in the last column) |
 | `brand_ingredients.csv` | Brand name -> active ingredients and mg per tablet |
 | `bench_reports/` + `bench_rating_sheet.csv` | 30 synthetic reports to rate |
+
+## Who reviews what
+| File | Reviewer |
+| --- | --- |
+| `hindi_text.csv` (all Hindi lines; Hindi in the other sheets too) | A native Hindi-speaking doctor: is it correct, simple everyday Hindi, safe for a patient? Drug names stay in English. Write the corrected Hindi in `corrected_wording`. |
+| `rulepacks.csv` | The general physician |
+| `must_not_miss.csv`, `suggested_tests.csv`, `medicine_rules.csv`, `brand_ingredients.csv` | Clinicians as assigned (emergency/internal medicine for must-not-miss; a physician or pharmacist for medicines) |
+| `bench_rating_sheet.csv` | Any reviewing doctor |
 
 ## How to fill in a CSV (open in Excel or Google Sheets; save as CSV)
 One row = one rule. Read **rule_in_plain_english**, the **example_case** and the **current wording** (English, Hindi). Then fill only the last three columns:
