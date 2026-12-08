@@ -28,7 +28,7 @@ Code cannot do these. Do them once before the first real release.
 
 1. **Firebase push (`google-services.json`).** In the Firebase console create (or open) the project, add an Android app
    with the app id from `capacitor.config.ts`, download `google-services.json`, and put it at
-   `mobile/android/app/google-services.json` (git ignores it). Without it the app builds, but push notifications stay off.
+   `mobile/android/app/google-services.json`. It is not secret, but it is specific to your Firebase project, so do not commit someone else's. Without it the app builds, but push notifications stay off.
 2. **Render: allow the app's address.** In the Render dashboard open the backend service → Environment and set
    `ADVISORAI_CORS_ORIGINS=https://localhost` (if the variable already lists other origins, add it, comma-separated; never `*`).
    Then redeploy. Without it the app cannot reach the backend.
