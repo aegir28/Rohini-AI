@@ -154,6 +154,10 @@ class OpenAIProvider:
         effort = request.reasoning_effort or self._effort
         if effort and effort != "none":
             payload["reasoning"] = {"effort": effort}
+        elif (
+            request.temperature is not None
+        ):  # the Responses API has no seed; reasoning models reject temperature
+            payload["temperature"] = request.temperature
         if request.response_schema is not None:
             payload["text"] = {
                 "format": {
@@ -304,6 +308,11 @@ class OpenAIChatProvider(OpenAIProvider):
         effort = request.reasoning_effort or self._effort
         if effort:
             payload["reasoning_effort"] = effort
+        else:  # reasoning models reject sampling controls
+            if request.temperature is not None:
+                payload["temperature"] = request.temperature
+            if request.seed is not None:
+                payload["seed"] = request.seed
         if request.response_schema is not None:
             payload["response_format"] = {
                 "type": "json_schema",
