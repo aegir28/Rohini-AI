@@ -6,6 +6,7 @@
 # Sources (registry/sources.yaml ids): bnf, who_eml, plus AGS Beers Criteria 2023 and KDIGO 2022 (to be registered).
 version: 1
 reviewed: false
+hi_reviewed: false  # every `hi*` Hindi line is a DRAFT translation for a native Hindi-speaking doctor to review
 # A group is a list of ingredients, plus every registry medicine carrying one of `tags` (registry/medicines.yaml clinical.tags).
 groups:
   nsaid: {members: [ibuprofen, diclofenac, aceclofenac, naproxen, etoricoxib, mefenamic_acid, ketorolac], tags: [nsaid]}
@@ -23,19 +24,26 @@ duplicate:
   # {ingredient}, {medicines}, {total} and {max} are filled in.
   text: "{ingredient} is in {count} medicines ({medicines}). Review whether both are intended."
   text_total: " Written doses add up to {total} mg a day of {ingredient} (usual adult maximum {max} mg a day)."
+  hi: "{ingredient} {count} दवाइयों में है ({medicines})। देखें कि क्या दोनों सचमुच ज़रूरी हैं।"
+  hi_total: " लिखी खुराकें मिलाकर रोज़ {total} mg {ingredient} हो जाती हैं (बड़ों के लिए आम तौर पर ज़्यादा से ज़्यादा {max} mg रोज़)।"
   # usual adult maximum per day (mg) for ingredients without a `dose.day` in registry/medicines.yaml
   max_daily_mg: {paracetamol: 4000, ibuprofen: 2400, glibenclamide: 15, metformin: 2550}
 renal:
   - {id: MED-RENAL-001, group: nsaid, egfr_below: 30, severity: high,
-     text: "{medicine} (NSAID) with eGFR {egfr}: NSAIDs are usually avoided below eGFR 30. Review the need for it and the kidney function."}
+     text: "{medicine} (NSAID) with eGFR {egfr}: NSAIDs are usually avoided below eGFR 30. Review the need for it and the kidney function.",
+     hi: "{medicine} (दर्द की दवा, NSAID) और eGFR {egfr}: eGFR 30 से कम होने पर NSAID आम तौर पर नहीं दी जाती। इसकी ज़रूरत और किडनी की जाँच दोबारा देखें।"}
   - {id: MED-RENAL-002, group: nsaid, egfr_below: 60, egfr_from: 30, severity: moderate,
-     text: "{medicine} (NSAID) with eGFR {egfr}: risk of further kidney injury; review the need for it and recheck kidney function."}
+     text: "{medicine} (NSAID) with eGFR {egfr}: risk of further kidney injury; review the need for it and recheck kidney function.",
+     hi: "{medicine} (दर्द की दवा, NSAID) और eGFR {egfr}: किडनी को और नुकसान का खतरा है; इसकी ज़रूरत देखें और किडनी की जाँच दोबारा कराएँ।"}
   - {id: MED-RENAL-003, ingredient: metformin, egfr_below: 30, severity: high,
-     text: "Metformin with eGFR {egfr}: metformin is usually stopped below eGFR 30 (lactic acidosis risk). Review urgently with the treating doctor."}
+     text: "Metformin with eGFR {egfr}: metformin is usually stopped below eGFR 30 (lactic acidosis risk). Review urgently with the treating doctor.",
+     hi: "Metformin और eGFR {egfr}: eGFR 30 से कम होने पर metformin आम तौर पर बंद की जाती है (खून में एसिड बनने का खतरा)। इलाज करने वाले डॉक्टर से तुरंत दिखाएँ।"}
   - {id: MED-RENAL-004, ingredient: metformin, egfr_below: 45, egfr_from: 30, severity: moderate,
-     text: "Metformin with eGFR {egfr}: the dose is usually reduced (often to 1000 mg a day at most) between eGFR 30 and 45. Review the dose."}
+     text: "Metformin with eGFR {egfr}: the dose is usually reduced (often to 1000 mg a day at most) between eGFR 30 and 45. Review the dose.",
+     hi: "Metformin और eGFR {egfr}: eGFR 30 से 45 के बीच खुराक आम तौर पर कम की जाती है (अक्सर रोज़ 1000 mg से ज़्यादा नहीं)। खुराक देखें।"}
   - {id: MED-RENAL-005, ingredient: glibenclamide, egfr_below: 60, severity: high,
-     text: "Glibenclamide with eGFR {egfr}: prolonged low blood sugar risk with reduced kidney function; a shorter-acting alternative is usually preferred. Review."}
+     text: "Glibenclamide with eGFR {egfr}: prolonged low blood sugar risk with reduced kidney function; a shorter-acting alternative is usually preferred. Review.",
+     hi: "Glibenclamide और eGFR {egfr}: किडनी कमज़ोर होने पर शुगर बहुत देर तक कम रहने का खतरा रहता है; आम तौर पर कम देर असर करने वाली दवा बेहतर मानी जाती है। देखें।"}
 elderly:
   id: MED-AGE65-001
   age_from: 65
@@ -54,11 +62,24 @@ elderly:
     amitriptyline: "a tricyclic antidepressant: anticholinergic effects, falls, low blood pressure on standing"
     glibenclamide: "a long-acting sulfonylurea: prolonged low blood sugar"
   text: "{medicine} at age {age}: {why} (potentially inappropriate in people 65 and over). Review whether it is still needed or a safer option exists."
+  hi_medicines:
+    alprazolam: "नींद/घबराहट की दवा (बेंज़ोडायज़ेपाइन): गिरना, हड्डी टूटना और भ्रम"
+    lorazepam: "नींद/घबराहट की दवा (बेंज़ोडायज़ेपाइन): गिरना, हड्डी टूटना और भ्रम"
+    diazepam: "लंबे समय तक असर करने वाली नींद/घबराहट की दवा (बेंज़ोडायज़ेपाइन): गिरना, हड्डी टूटना और भ्रम"
+    clonazepam: "नींद/घबराहट की दवा (बेंज़ोडायज़ेपाइन): गिरना, हड्डी टूटना और भ्रम"
+    zolpidem: "नींद की गोली: गिरना, हड्डी टूटना और भ्रम"
+    chlorpheniramine: "नींद लाने वाली एलर्जी की दवा (एंटीहिस्टामिन): भ्रम, कब्ज़ और पेशाब रुकना"
+    pheniramine: "नींद लाने वाली एलर्जी की दवा (एंटीहिस्टामिन): भ्रम, कब्ज़ और पेशाब रुकना"
+    hydroxyzine: "नींद लाने वाली एलर्जी की दवा (एंटीहिस्टामिन): भ्रम और गिरना"
+    diphenhydramine: "नींद लाने वाली एलर्जी की दवा (एंटीहिस्टामिन): भ्रम और गिरना"
+    amitriptyline: "अवसाद की पुरानी दवा (ट्राइसाइक्लिक): मुँह सूखना, कब्ज़, गिरना और खड़े होने पर ब्लड प्रेशर गिरना"
+    glibenclamide: "लंबे समय तक असर करने वाली शुगर की दवा (सल्फोनिलयूरिया): शुगर बहुत देर तक कम रहना"
+  hi: "{medicine} और उम्र {age}: {why} (65 साल या उससे ज़्यादा उम्र में अक्सर ठीक नहीं मानी जाती)। देखें कि क्या अब भी ज़रूरी है या कोई सुरक्षित विकल्प है।"
 interactions:
-  - {id: MED-INT-001, a: anticoagulant, b: nsaid, severity: high, text: "{a} with {b}: high bleeding risk. Review whether the NSAID is needed."}
-  - {id: MED-INT-002, a: raas, b: k_sparing, severity: high, text: "{a} with {b}: risk of high potassium. Check potassium and kidney function."}
-  - {id: MED-INT-003, a: opioid, b: benzodiazepine, severity: high, text: "{a} with {b}: risk of excessive sedation and slowed breathing. Review the combination."}
-  - {id: MED-INT-004, a: nitrate, b: pde5, severity: critical, text: "{a} with {b}: risk of a severe fall in blood pressure. These are not usually taken together."}
-  - {id: MED-INT-005, a: methotrexate, b: cotrimoxazole, severity: high, text: "{a} with {b}: risk of bone-marrow suppression. Review the combination."}
-  - {id: MED-INT-006, a: clopidogrel, b: omeprazole, severity: moderate, text: "{a} with {b}: omeprazole can reduce the effect of clopidogrel; pantoprazole is usually preferred. Review."}
-  - {id: MED-INT-007, a: lithium, b: nsaid, severity: high, text: "{a} with {b}: lithium levels can rise to toxic levels. Check the lithium level."}
+  - {id: MED-INT-001, a: anticoagulant, b: nsaid, severity: high, text: "{a} with {b}: high bleeding risk. Review whether the NSAID is needed.", hi: "{a} और {b} साथ में: खून बहने का बड़ा खतरा। देखें कि क्या NSAID दवा सचमुच ज़रूरी है।"}
+  - {id: MED-INT-002, a: raas, b: k_sparing, severity: high, text: "{a} with {b}: risk of high potassium. Check potassium and kidney function.", hi: "{a} और {b} साथ में: खून में पोटैशियम बढ़ने का खतरा। पोटैशियम और किडनी की जाँच कराएँ।"}
+  - {id: MED-INT-003, a: opioid, b: benzodiazepine, severity: high, text: "{a} with {b}: risk of excessive sedation and slowed breathing. Review the combination.", hi: "{a} और {b} साथ में: बहुत ज़्यादा नींद और साँस धीमी होने का खतरा। इस मेल को दोबारा देखें।"}
+  - {id: MED-INT-004, a: nitrate, b: pde5, severity: critical, text: "{a} with {b}: risk of a severe fall in blood pressure. These are not usually taken together.", hi: "{a} और {b} साथ में: ब्लड प्रेशर बहुत ज़्यादा गिरने का खतरा। ये आम तौर पर साथ नहीं ली जातीं।"}
+  - {id: MED-INT-005, a: methotrexate, b: cotrimoxazole, severity: high, text: "{a} with {b}: risk of bone-marrow suppression. Review the combination.", hi: "{a} और {b} साथ में: खून बनाने वाली मज्जा (बोन मैरो) दब जाने का खतरा। इस मेल को दोबारा देखें।"}
+  - {id: MED-INT-006, a: clopidogrel, b: omeprazole, severity: moderate, text: "{a} with {b}: omeprazole can reduce the effect of clopidogrel; pantoprazole is usually preferred. Review.", hi: "{a} और {b} साथ में: omeprazole से clopidogrel का असर कम हो सकता है; आम तौर पर pantoprazole बेहतर मानी जाती है। देखें।"}
+  - {id: MED-INT-007, a: lithium, b: nsaid, severity: high, text: "{a} with {b}: lithium levels can rise to toxic levels. Check the lithium level.", hi: "{a} और {b} साथ में: lithium का स्तर खतरनाक रूप से बढ़ सकता है। lithium का स्तर जँचवाएँ।"}
