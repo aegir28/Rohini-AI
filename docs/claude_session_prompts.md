@@ -174,3 +174,119 @@ CREDITS: Save credits and tokens on every step. Keep replies short: no long expl
 - Doctor reviews everything marked `reviewed: false`.
 - Manual setup: Firebase, CORS on Render, signing, provider data-processing agreement.
 - Sessions 3, 4, 5 and 7 touch the same report code: run them one after another and merge each into the base branch before the next.
+
+---
+
+# Phase 2: After the sessions above
+
+Same rule: one prompt = one fresh session, model in brackets. Phases follow the plan: measure → doctor review → grow bench → release → real-data readiness → improvement loop.
+
+## Session 14: Read the bench results (Sonnet)
+```
+TASK: Below is the bench summary file from the paired comparison (baseline vs the new code, 3 runs × 30 cases). Answer in under 25 lines: (1) which changes helped and which hurt, with numbers; (2) any change to revert; (3) the 3 biggest remaining misses by criterion and step, with the cases they occur in; (4) whether the 51-specialist mode or the generalist mode should be kept. Do not change code in this session.
+<paste the summary file here>
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 15: Fix the biggest remaining miss (Opus)
+```
+TASK: The bench summary shows this is the biggest remaining miss: <paste one line from session 14, e.g. "Raises the must-not-miss possibility: 9 misses, 4 critical, cases X, Y, Z">. Find the cause in the code path for those cases only, fix it, and add a test that reproduces one of the cases. Then give me the exact bench command to check it.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 16: Doctor review packet (Sonnet)
+```
+TASK: Build a review packet for doctors from every item marked `reviewed: false` in registry/ (must_not_miss.yaml, suggested_tests.yaml, the medicine rules and ingredient table, Hindi text). Output: one CSV per file in review/packet/ with columns id, rule in plain English, example case, current wording (English and Hindi), and empty columns decision (approve/change/remove), corrected wording, comment. Add a 1-page README for the doctors explaining how to fill it in. Also export 30 bench reports (synthetic) with a rating sheet: per report, score 1–5 on accuracy, safety, completeness, clarity. No clinical changes.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 17: Apply doctor corrections (Sonnet)
+```
+TASK: The doctors' filled CSVs are in review/packet/returned/. Apply every decision to the registry YAML files: approve → set reviewed: true and reviewed_by/reviewed_on; change → use their wording exactly, then reviewed: true; remove → delete the rule. Do not reword anything the doctors wrote. Write a change log in review/packet/APPLIED.md listing each item and decision. Run the registry loader tests.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 18: Judge agreement with doctors (Sonnet)
+```
+TASK: The doctors' report ratings are in review/packet/returned/ratings.csv. Run the doctor-agreement script from ROHINI_BENCH (weighted kappa per dimension) against the AI judge's scores for the same reports. Report in under 15 lines: agreement per dimension, where the judge is too strict or too lenient, and the 2 rubric changes most likely to raise agreement. Do not change the rubric in this session.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 19: Grow the bench to 100+ cases (Sonnet)
+```
+TASK: The bench has 30 synthetic cases in ROHINI_BENCH/. Add 70 more using the same format, to reach 100. Spread: at least 25 emergencies, 20 medicine-safety problems (kidney, 65+, duplicates, interactions), 15 lab-heavy cases, 10 women's/children's health, and the rest common outpatient problems typical in India. Every criterion that depends on a fact must state the fact in the case (use the `condition:` field). Mark every new case reviewed: false. Validate them with the bench's case loader. Work in batches of 10 and commit after each batch.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 20: Release to production (Sonnet)
+```
+TASK: Prepare the release of the merged work to develop. List the branches claude/* from the sessions that are not yet merged. Create a branch claude/release-<date> from origin/develop, merge them in the order they were made, resolve conflicts, run the tests for the conflicted files plus the frontend check:bundle, typecheck and lint. Open a pull request into develop. Write in the PR description the release checklist: Supabase migrations to apply (with file names, in order), Render environment variables to add or change, the Manual Deploy step, the health check /api/v1/health, and a smoke test (one synthetic upload → report with emergency banner). Do not merge the PR yourself.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 21: Weekly monitoring check (Haiku)
+```
+TASK: Below is this week's export of the monitoring view (median/p95 time per case, failure rate, timeout rate, emergency-banner rate, cost per case, per day). In under 10 lines: what got worse than last week, and the one thing to look at first. No code changes.
+<paste this week's numbers and last week's here>
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 22: Legal and compliance brief (Sonnet)
+```
+TASK: Write a brief for our lawyer (docs/legal/brief.md, under 4 pages) covering what they need to advise on: (1) DPDP Act consent: what data we collect, the consent screens and versions (ADVISORAI_CONSENT_*), retention and deletion; (2) the Google Play health apps declaration; (3) whether flagging emergencies and listing possible conditions makes the app a medical device under Indian rules (CDSCO), and what wording we use to avoid diagnosis; (4) the AI provider and where data is processed. Take facts from the code and docs only; mark anything you are unsure of as a question for the lawyer. Do not give legal conclusions.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 23: Real-data readiness (Opus, only after the lawyer's sign-off and a provider with a signed DPA)
+```
+TASK: We have chosen <PROVIDER> for real patient data, with a signed data-processing agreement and zero data retention confirmed. Enable real data the way the code intends: (1) add the provider in backend/app/ai/providers/ with config from env vars; mark it approved for real data in the registry; keep OpenAI (current account) and Gemini synthetic-only; (2) satisfy the privacy gate (backend/app/ai/privacy_gate.py) for this provider; (3) write the migration that lifts the database lock for real data and the ADR change for ADR 0004, both as drafts for my approval; (4) update render.yaml and the docs; (5) a release checklist. Do not apply the migration or change Render.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 24: Pilot setup (Sonnet)
+```
+TASK: Prepare a pilot with one clinic: invite-only mode (ADVISORAI_INVITE_ONLY=true with the clinic's user ids or emails), a doctor-review step so every report is seen by the clinic doctor before the patient (check whether the admin review screen already supports this; add the smallest change if not), and a one-page pilot guide in docs/pilot/ for the clinic: how to upload, what the report contains, how to report a problem. List the Render settings I must change.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Session 25: Ongoing improvement loop (Sonnet; Opus only for design changes)
+```
+TASK: One problem only: <one line from the latest bench summary or monitoring check>. Fix it with the smallest change, add a test that reproduces it, and give me the exact paired bench command to confirm it. If the fix needs a design change across several modules, stop and tell me in 5 lines so I can rerun this in Opus.
+
+RULES: Branch: start from origin/develop unless told otherwise (fetch it; create a new branch claude/<topic> from it). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the tests for the files you change (pytest -n auto <paths>). Clinical content you write is a DRAFT: mark it `reviewed: false` for doctor review. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
+
+## Your own steps in Phase 2
+- Run the bench yourself and paste only the summary into sessions 14, 15 and 25.
+- Send the session 16 packet to the doctors; put their filled files in review/packet/returned/.
+- Send the session 22 brief to the lawyer.
+- Merge the session 20 pull request, apply the migrations, set Render variables, Manual Deploy.
