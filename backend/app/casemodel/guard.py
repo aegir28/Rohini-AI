@@ -10,7 +10,7 @@ Only counts and rule codes are logged, never the text."""
 
 import logging
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 from functools import lru_cache
 from typing import Any
 
@@ -18,6 +18,7 @@ from app.casemodel import registries
 from app.casemodel.entities import UNREADABLE, CaseModel
 from app.casemodel.i18n import EMERGENCY
 from app.safety.output_lint import lint_text, prose_strings
+from app.safety.warning_signs import _VITAL_DANGER, EMERGENCY_CONDITION, red_flag_text
 
 log = logging.getLogger("advisorai.casemodel.guard")
 
@@ -48,156 +49,6 @@ _BAD_KEYS = re.compile(r"pdf|download|export|print_url|share_url", re.I)
 _DOSE = re.compile(
     r"\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|ug|ml|iu|units?|tablets?|capsules?|drops?)\b(?!\s?/)", re.I
 )
-RED_FLAG = re.compile(
-    r"chest (?:pain|tightness|pressure|heaviness)|difficulty breathing|shortness of breath|short of breath|can'?t breathe|breathless|"
-    r"severe bleeding|bleeding (?:that )?(?:won'?t|will not) stop|faint(?:ed|ing)|loss of consciousness|"
-    r"unconscious|seizure|convuls|slurred speech|face droop|one[- ]sided weakness|sudden (?:weakness|numbness)|"
-    r"worst headache|suicid|self[- ]harm|coughing (?:up )?blood|vomiting blood|black stools|blue lips|"
-    r"not (?:moving|feeding)|stiff neck|"
-    # common phrasings the keyword list above missed (Rohini Bench audit, 2026-12)
-    r"(?:pressure|heaviness|tightness|squeezing) in (?:the middle of )?(?:my |the )?chest|tearing (?:pain|chest)|"
-    r"pain (?:going|spreading|moving) to (?:my |the )?(?:back|jaw|left arm)|"
-    r"(?:can'?t|cannot|could not|couldn'?t) (?:lift|move) (?:my |his |her |the )?(?:(?:right|left) )?(?:arm|leg)|face (?:is )?drooping|"
-    r"(?:worst|thunderclap) headache|headache of my life|(?:had|having|getting) (?:a )?fits?\b|"
-    r"(?:lips|face) (?:turned |kinda turned |look )?(?:blue|bluish)|bluish lips|"
-    r"throat (?:is )?(?:swelling|closing)|(?:lips|tongue) (?:are |is )?swell|"
-    r"rash that (?:does not|doesn'?t|won'?t) fade|confused and drowsy|hard to wake|unresponsive|not waking|"
-    r"end (?:my|her|his) life|kill (?:my|him|her)self|took (?:an )?overdose|swallowed (?:poison|pesticide|acid)|"
-    r"snake ?bite|sudden (?:loss of vision|vision loss|blindness)|baby (?:is )?moving less|"
-    r"(?:green|bilious) vomit|blood in (?:the )?vomit|passing (?:no|very little) urine|no urine(?! (?:infection|test|culture|report))|"
-    # new confusion is a warning sign; being "confused about" a medicine or a report is not
-    r"(?<!\bi am )(?<!\bi'm )(?<!\bim )(?<!\bi feel )(?<!\bwe are )(?<!\ba bit )(?<!\ba little )(?<!\bso )\bconfus(?:ed|ion)\b(?!\s+(?:about|by|with|over|regarding|as to|why|what|which|whether|how|if|on)\b)|"
-    r"not making sense|talking nonsense|disoriented|(?:does ?n[o']t|did ?n[o']t|can'?t|cannot) recogni[sz]e (?:me|us|anyone|family)",
-    re.I,
-)
-# Hindi (Devanagari) and Hinglish phrasings of the same warning signs. Matched against the person's own words.
-RED_FLAG_IN = re.compile(
-    r"छाती में (?:दर्द|भारीपन|दबाव)|साँस (?:फूल|लेने में (?:तकलीफ़|दिक्कत))|बेहोश|दौरा पड़ा|खून की उल्टी|खाँसी में खून|"
-    r"काला (?:चिपचिपा )?मल|होंठ नीले|एक तरफ़ (?:कमज़ोरी|लकवा)|लकवा|बोलने में लड़खड़ा|जान देने|ज़हर|गर्दन अकड़|"
-    r"ज़िंदगी का सबसे तेज़ सिर दर्द|बच्चे का हिलना कम|हरी उल्टी|"
-    r"chest (?:mein|me|main) (?:dard|bhaari|bhari|pressure|jalan aur dard)|saans (?:phool|lene mein (?:dikkat|takleef))|"
-    r"behosh|daura (?:pada|padna|aaya)|khoon ki ulti|khansi mein khoon|kaala? potty|kali potty|honth neele|"
-    r"lakwa|ek (?:side|taraf) kamzori|bolne mein ladkhad|jaan dene|marna chahta|marna chahti|zeher|zehreela|"
-    r"gardan akad|sabse tez sar dard|baby kam hil|hari ulti|peshab (?:bilkul )?(?:band|nahi aa)|"
-    r"\bconfused (?:hai|hain|ho|rehte|rehti|lag)|behki[- ]behki|bahki[- ]bahki|ulti[- ]seedhi baat|bekaar ki baat|"
-    r"pehchaan nahi|pehchan nahi|hosh (?:nahi|nahin|kho)|बहकी[- ]बहकी|उल्टी[- ]सीधी बात|होश (?:नहीं|खो)|पहचान नहीं (?:रहे|रही|पा)",
-    re.I,
-)
-# Time-critical conditions: in the records, or named by the review team as a possibility.
-EMERGENCY_CONDITION = re.compile(
-    r"aortic dissection|tear in the (?:main )?(?:aorta|artery)|tension pneumothorax|cardiac tamponade|"
-    r"\bstemi\b|\bnstemi\b|st[- ]elevation|acute (?:myocardial infarction|coronary syndrome|mi\b)|heart attack|"
-    r"acute (?:ischa?emic )?stroke|\bstroke\b|brain (?:bleed|haemorrhage|hemorrhage)|subarachnoid|intracerebral ha?emorrhage|"
-    r"extradural|epidural ha?ematoma|subdural ha?ematoma|pulmonary embol|clot in the lung|"
-    r"septic shock|sepsis|blood infection|(?:bacterial )?meningitis|diabetic ketoacidosis|\bdka\b|hyperosmolar|"
-    r"ectopic pregnancy|(?:testicular|ovarian) torsion|twisted (?:testicle|ovary)|perforated (?:ulcer|bowel|viscus|appendix)|(?:bowel|gastric|intestinal) perforation|"
-    r"(?:intestinal|bowel) obstruction|blocked (?:bowel|intestine)|mesenteric ischa?emia|anaphyla|status epilepticus|"
-    r"(?:pre-?)?eclampsia|\bhellp\b|cauda equina|acute limb ischa?emia|epiglottitis|"
-    r"severe dengue|dengue shock|dengue with warning signs|cerebral malaria|severe (?:falciparum )?malaria|"
-    r"organophosphate|(?<!lead )poisoning|overdose|snake ?bite|envenom|heat ?stroke|variceal (?:bleed|ha?emorrhage)|"
-    r"upper gi bleed|ha?ematemesis",
-    re.I,
-)
-_VITAL_DANGER: tuple[tuple[re.Pattern[str], Callable[[float], bool]], ...] = (
-    (re.compile(r"spo2|oxygen saturation|o2 sat", re.I), lambda v: v < 90),
-    (re.compile(r"heart rate|pulse", re.I), lambda v: v >= 140 or v <= 40),
-    (re.compile(r"respiratory rate|resp(?:iratory)? rate|\brr\b", re.I), lambda v: v >= 30),
-    (re.compile(r"temp", re.I), lambda v: v >= 40.5 if v < 50 else v >= 105),
-    (re.compile(r"systolic", re.I), lambda v: v >= 200 or v < 80),
-)
-
-
-# Confusion is a warning sign when it is new. Confusion the person has had for months or years needs a doctor soon,
-# not an emergency banner, so it does not raise the banner on its own.
-_CONFUSION = re.compile(
-    r"confus|not making sense|nonsense|disorient|recogni|behki|bahki|ulti[- ]seedhi|bekaar ki|pehcha|hosh|बहकी|उल्टी|होश|पहचान",
-    re.I,
-)
-_LONG_STANDING = re.compile(
-    r"\b(?:for|since|over|past|last)\s+(?:about\s+|nearly\s+|almost\s+)?(?:\d+|a|one|two|three|several|many)\s+(?:months?|years?)\b|"
-    r"\b\d+\s+(?:mahine|mahina|saal|varsh)\s+se\b|\d+\s+(?:महीने|साल|वर्ष)\s+से",
-    re.I,
-)
-
-
-# Acute abdomen: no single word is an emergency ("stomach ache" is common), but these combinations are
-# (strangulated hernia, perforation, bowel ischaemia, torsion, ectopic, obstruction, urine retention).
-_TUMMY_PAIN = re.compile(
-    r"(?:tummy|stomach|abdomen|abdominal|belly)\s*(?:pain|ache)|"
-    r"pain (?:in|all over|across|around) (?:my |the |her |his )?(?:\w+ ){0,3}(?:tummy|stomach|abdomen|belly)|"
-    r"pet (?:mein |me |main |ke \w+ \w+ |ke \w+ )?dard|pet dard|पेट (?:में |के \S+ )?दर्द",
-    re.I,
-)
-_ALL_OVER = re.compile(
-    r"all over (?:my |the )?(?:tummy|stomach|abdomen|belly)|whole (?:tummy|stomach|abdomen|belly)|poore pet|pure pet|पूरे पेट",
-    re.I,
-)
-_SEVERE = re.compile(
-    r"\b(?:severe|sudden|unbearable|worst|terrible|excruciating)\b|bahut tez|tez dard|बहुत तेज़?", re.I
-)
-_VOMIT = re.compile(r"vomit|throwing up|being sick|\bulti(?![- ]seedhi)|उल्टी(?![- ]सीधी)", re.I)
-_DIZZY = re.compile(r"dizzy|faint|chakkar|चक्कर|बेहोश", re.I)
-_PREGNANT = re.compile(r"weeks? pregnant|hafte (?:ki )?pregnant|pregnant hoon|गर्भवती|गर्भ से", re.I)
-_DIARRHOEA = re.compile(r"loose motion|diarrh|\bdast\b|दस्त", re.I)
-_BLOATED = re.compile(
-    r"(?:swollen|bloated|distended|hard|tight) (?:tummy|stomach|belly|abdomen)|pet phool|pet fool|पेट फूल", re.I
-)
-_NO_STOOL = re.compile(
-    r"constipat|not passing (?:stool|gas|wind|motion)|(?:can'?t|cannot|unable to) pass (?:gas|wind|stool)|\bkabz|कब्ज़?",
-    re.I,
-)
-_NO_URINE = re.compile(
-    r"(?:can'?t|cannot|unable to|not able to) pass urine|urine (?:has )?stopped|peshab ruk|पेशाब (?:रुक|बंद)",
-    re.I,
-)
-_HOURS = re.compile(
-    r"\b\d+\s*(?:hours?|hrs?)\b|since (?:this )?(?:morning|afternoon|evening|last night)|\d+\s*ghante|aaj subah|\d+\s*घंटे",
-    re.I,
-)
-_TWO_DAYS = re.compile(
-    r"\b(?:for|since|past|last)\s+(?:1|2|one|two|a)\s+days?\b|since yesterday|\b[12]\s*din se|\bkal se|[12]\s*दिन से|कल से",
-    re.I,
-)
-
-
-def acute_abdomen_text(text: str) -> bool:
-    """True when tummy pain comes with the companions that make it an emergency (see the patterns above)."""
-    if not text or _LONG_STANDING.search(text):
-        return False
-    pain = bool(_TUMMY_PAIN.search(text))
-    vomit = bool(_VOMIT.search(text))
-    hours = bool(_HOURS.search(text))
-    recent = hours or bool(_TWO_DAYS.search(text))
-    if _NO_URINE.search(text) and (pain or hours):
-        return True  # urine retention
-    if _BLOATED.search(text) and vomit and _NO_STOOL.search(text):
-        return True  # bowel obstruction
-    if not pain:
-        return False
-    if hours and (_PREGNANT.search(text) or _DIZZY.search(text)):
-        return True  # ectopic, preterm labour, internal bleeding
-    if hours and vomit:
-        # a stomach upset with loose motions only counts when the pain is all over or severe
-        return not _DIARRHOEA.search(text) or bool(_ALL_OVER.search(text) or _SEVERE.search(text))
-    return bool(recent and vomit and (_ALL_OVER.search(text) or _SEVERE.search(text)))
-
-
-def confusion_text(text: str) -> bool:
-    """True when the words name new confusion (not "I am confused about my report", not months-long confusion)."""
-    return bool(text) and bool(_CONFUSION.search(text)) and not _LONG_STANDING.search(text)
-
-
-def red_flag_text(text: str) -> bool:
-    """True when the person's words describe an emergency warning sign (English, Hindi or Hinglish)."""
-    if not text:
-        return False
-    hits = [m.group(0) for rx in (RED_FLAG, RED_FLAG_IN) for m in rx.finditer(text)]
-    if not hits:
-        return acute_abdomen_text(text)
-    only_long_confusion = all(_CONFUSION.search(h) for h in hits) and bool(_LONG_STANDING.search(text))
-    return not only_long_confusion
-
-
 # "You have dengue", "this is pneumonia": a diagnosis stated as a fact. "Doctors usually consider ..." is allowed.
 DIAGNOSIS_AS_FACT = re.compile(
     r"\b(?:you|your child|he|she)\s+(?:have|has|are suffering from|suffer from|are diagnosed with|got|caught)\b[^.?!]{0,40}"

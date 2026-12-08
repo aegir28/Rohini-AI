@@ -56,6 +56,7 @@ from app.core.errors import AppError
 from app.db import cases as case_repo
 from app.db.database import Database
 from app.orchestration.promptstore import load
+from app.safety import warning_signs
 from app.schemas.chat import AskRequest, ChatHistory, ChatMessage, ChatReply
 from app.schemas.errors import ErrorCode
 from app.services.cases import case_not_found
@@ -282,7 +283,7 @@ class ChatService:
         *,
         paused: bool = False,
     ) -> tuple[list[Draft], bool]:
-        urgent = safety.urgent_category(message)
+        urgent = warning_signs.urgent_category(message)
         if urgent == "self_harm":
             return [Draft("urgent", f"{pick(URGENT, lang)}\n\n{pick(SELF_HARM, lang)}")], False
         first = [Draft("urgent", pick(URGENT, lang))] if urgent else []

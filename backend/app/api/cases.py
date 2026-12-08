@@ -18,7 +18,7 @@ from app.auth.dependencies import CurrentUserDep
 from app.chat.text import SELF_HARM, URGENT
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.safety.red_flags import check
+from app.safety.warning_signs import check
 from app.schemas.case_api import (
     CaseSettingsInput,
     CaseSummary,

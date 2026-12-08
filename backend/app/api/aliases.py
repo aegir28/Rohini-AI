@@ -24,7 +24,7 @@ from app.db import cases as case_repo
 from app.orchestration.reader import FINISHED, ResultReader
 from app.orchestration.results import KINDS_FOR, RunResults, perspectives_data, trace_sources, with_states
 from app.orchestration.trace import Tracer
-from app.safety.red_flags import check
+from app.safety.warning_signs import check
 from app.schemas.case_api import SafetyCheckRequest, SafetyCheckResult
 from app.schemas.comparison import Comparison
 from app.schemas.errors import ErrorCode

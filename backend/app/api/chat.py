@@ -13,7 +13,7 @@ from app.api.dependencies import ChatServiceDep
 from app.api.launch_gate import chat_paused
 from app.api.profile_scope import PROFILE_SCOPED_CASE
 from app.auth.dependencies import CurrentUserDep
-from app.chat import safety
+from app.safety import warning_signs
 from app.schemas.chat import AskRequest, ChatHistory, ChatReply
 
 router = APIRouter(prefix="/cases/{case_id}/chat", tags=["chat"], dependencies=PROFILE_SCOPED_CASE)
@@ -55,6 +55,6 @@ async def ask(
     # Kill switch (ADVISORAI_NEW_CASES_ENABLED off): sending a message answers the friendly "paused" message, reading stays
     # open. The one exception is an urgent-help message (a red flag or self-harm words), which still gets the urgent text.
     paused = chat_paused(request)
-    if paused is not None and safety.urgent_category(body.message) is None:
+    if paused is not None and warning_signs.urgent_category(body.message) is None:
         raise paused
     return await chat.ask(user, case_id, body, idempotency_key, paused=paused is not None)
