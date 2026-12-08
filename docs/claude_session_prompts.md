@@ -290,3 +290,18 @@ CREDITS: Save credits and tokens on every step. Keep replies short: no long expl
 - Send the session 16 packet to the doctors; put their filled files in review/packet/returned/.
 - Send the session 22 brief to the lawyer.
 - Merge the session 20 pull request, apply the migrations, set Render variables, Manual Deploy.
+
+---
+
+## Session 16b: Complete the doctor packet: Hindi and rulepacks (Sonnet, run after session 16)
+```
+TASK: Complete the doctor review packet on branch claude/review-packet-v2 (branch from it as claude/review-packet-v3). Three gaps:
+1. Hindi: registry/must_not_miss.yaml and the medicine rules (registry/medication_rules.yaml) have no Hindi. Add an `hi:` field to every user-facing line in both, with a draft Hindi translation: simple everyday Hindi a patient understands, Devanagari script, medical terms in common use kept as people say them (e.g. "kidney" as "गुर्दा/किडनी"), no translation of drug names. Set `hi_reviewed: false`. Do not change any English wording or any rule logic. Make sure the loaders still accept the new field (run only the registry loader tests).
+2. Rulepacks: add review/packet/rulepacks.csv for every rulepack YAML marked clinically_reviewed: false, same columns as the other sheets (id, plain-English rule, example case, current wording, then empty decision, corrected wording, comment). Show trigger patterns in plain English, with the raw pattern in a separate last column.
+3. Rebuild the packet with review/build_packet.py so hindi_text.csv now includes the must-not-miss and medicine lines, and update the README to list the new files and who reviews them (Hindi lines: a native Hindi-speaking doctor; rulepacks: the general physician).
+Do not touch bench cases or the blind partition. Do not open a PR.
+
+RULES: Branch from origin/claude/review-packet-v2 (fetch it; create claude/review-packet-v3). Read CLAUDE.md first. Do not explore the repo beyond the files named. Do not use subagents. Do not run the full backend suite or the paid bench: run only the registry loader tests. Clinical content you write (translations) is a DRAFT: mark it reviewed: false. End with: files changed, row counts per CSV, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
