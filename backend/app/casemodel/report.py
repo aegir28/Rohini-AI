@@ -28,6 +28,7 @@ from app.casemodel.dates import day_month
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
 from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
+from app.casemodel.labs import display_name
 from app.casemodel.namematch import same_person
 from app.casemodel.names import join_points, plain_name, scrub_tree, short_points
 from app.casemodel.packs import RulePack
@@ -80,6 +81,19 @@ def _verify_whole(report: dict[str, Any], case: CaseModel, source_text: str) -> 
     except Exception as exc:
         fixes.append(quality.Fix("checker_error", "verify", type(exc).__name__))
     return fixes
+
+
+def _unique_results(observations: list[Any]) -> list[Any]:
+    """One row per test + value + date (the same eGFR read twice is listed once)."""
+    seen: set[tuple[str, str, str]] = set()
+    out: list[Any] = []
+    for o in observations:
+        key = (display_name(o.name).lower(), (o.value or "").strip().lower(), o.date or "")
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(o)
+    return out
 
 
 def seek_help_for(types: list[str]) -> Say:
@@ -613,8 +627,9 @@ def build_report(
             reference_range=o.reference_range,
             date=o.date,
             category=o.category,
+            note=o.note,
         )
-        for o in case.observations
+        for o in _unique_results(case.observations)
     ]
     medicines = [
         _item(
