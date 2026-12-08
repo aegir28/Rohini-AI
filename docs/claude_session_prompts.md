@@ -305,3 +305,28 @@ RULES: Branch from origin/claude/review-packet-v2 (fetch it; create claude/revie
 
 CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
 ```
+
+---
+
+## Session 20 (FINAL version): Release to production (Sonnet)
+Use this instead of the earlier Session 20. Run it only after the code sessions are finished and the paired bench shows the new code is not worse than the old.
+```
+TASK: Prepare the release of all finished work into develop. Do NOT merge the pull request yourself.
+1. List every remote branch named claude/* that is not yet merged into origin/develop (git branch -r --no-merged origin/develop). Print them with their commit dates and decide the merge order: a branch that another was built from (e.g. claude/bench-precision before claude/bench-100; claude/suggested-tests and claude/med-safety-rules before claude/review-packet-v2/v3) goes first. Skip claude/apk-build and claude/legal-brief (not part of the release; list them as "left out").
+2. Create claude/release-<today's date> from origin/develop. Merge the branches in that order, resolving conflicts without changing behaviour. Registry files copied unchanged into review branches must not conflict: if they do, keep the version from the original branch.
+3. Run, in this order, and stop at the first failure to report it: (a) registry tests and the medrules loader tests: fail if any `hi*` key is rejected; (b) tests only for the backend files that had conflicts; (c) ROHINI_BENCH/tools/tests; (d) frontend: npm run check:bundle, typecheck, lint; (e) mobile: node scripts/check-config.mjs. Do not run the full backend suite or the paid bench.
+4. Open a pull request into develop. In its description write the RELEASE CHECKLIST:
+   - WARNING at the top: the Render service sevoai-backend has autoDeploy ON for the develop branch, so merging the PR deploys to production immediately. Do steps A to C BEFORE merging.
+   - A. Supabase migrations to apply to the live project, in order, with file names (e.g. supabase/migrations/20261207000001_must_not_miss_reviews.sql and any monitoring migration), with the pgTAP tests to run against a real Supabase first.
+   - B. Render environment variables to add or change (list each with the value to set, no secrets): ADVISORAI_DATA_MODE=synthetic_only, ADVISORAI_AI_PROVIDER=openai, ADVISORAI_OPENAI_SYNTHETIC_ONLY=true, ADVISORAI_CORS_ORIGINS must include https://localhost, any new variables this release introduces (search the diff for new ADVISORAI_ names).
+   - C. Items still marked reviewed: false in registry/ (count them by file): list them as "shipping as draft".
+   - D. After merge: watch the Render deploy log, then GET /api/v1/health.
+   - E. Smoke test: one synthetic upload → report shows the emergency banner, possible conditions, medicine safety.
+   - F. Rollback: Render → Events → redeploy the previous successful deploy; note any migration that cannot be undone.
+   - G. Mobile: version in mobile/android/variables.gradle must be higher than the last Play upload; signing must be done on the owner's machine per mobile/RELEASE.md.
+5. End with a table: branch merged, tests run and result, anything left out and why.
+
+RULES: Branch from origin/develop (fetch it). Read CLAUDE.md first. Do not explore the repo beyond what the steps need. Do not use subagents. Do not run the full backend suite or the paid bench. Do not apply migrations, change Render, or merge the PR. End with: files changed, tests run with results, anything left undone. Commit and push.
+
+CREDITS: Save credits and tokens on every step. Keep replies short: no long explanations, plans or recaps. Read only the parts of files you need (grep, line ranges); never re-read a file you already read. Batch related edits into one change. Don't re-run tests that already pass. If the task grows beyond what is written here, stop and ask instead of exploring.
+```
