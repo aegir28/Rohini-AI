@@ -469,10 +469,14 @@ def must_not_miss(case: CaseModel) -> list[dict[str, Any]]:
             {
                 "key": "mnm_" + re.sub(r"\W+", "_", c["medical"].lower())[:26],
                 "name": tx(
-                    f"{c['name'][0].upper()}{c['name'][1:]} ({c['medical']}) needs to be ruled out urgently"
+                    f"{c['name'][0].upper()}{c['name'][1:]} ({c['medical']}) needs to be ruled out urgently",
+                    hi=f"{c['hi']['name']} ({c['medical']}) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",  # reviewed: false
                 ),
                 "why": tx(why),
-                "confirm": tx(f"A doctor may want {c['check']}."),
+                "confirm": tx(
+                    f"A doctor may want {c['check']}.",
+                    hi=f"डॉक्टर शायद {c['hi']['check']} करवाना चाहें।",  # reviewed: false
+                ),
                 "fit": 20 - len(out),
                 "must_not_miss": True,
                 "_ev": [s.id for s in case.symptoms[:2]],

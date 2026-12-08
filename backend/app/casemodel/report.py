@@ -21,6 +21,7 @@ from app.casemodel import (
     quality,
     registries,
     sections,
+    suggested,
     voice,
 )
 from app.casemodel.advice import Advice, Suggestion, build_advice
@@ -501,6 +502,24 @@ def build_report(
     today = today or date.today()
     so = build_second_opinion(case, packs)
     adv = build_advice(case, today)
+    # Tests to discuss from the reviewed table (registry/suggested_tests.yaml): inserted by code, before the Interim
+    # Doctor's own test ideas, so the same case always carries them and a model step can only reword them.
+    table_tests = suggested.for_case(case)
+    have_tests = {s.name.lower() for s in adv.suggestions}
+    adv.suggestions[:0] = [
+        Suggestion(
+            f"table_{t.key}",
+            "test",
+            None,  # one "Tests to discuss" list instead of many near-identical next-step lines
+            t.question,
+            None,
+            [s.id for s in case.symptoms[:2]],
+            ["registry/suggested_tests.yaml", *t.because],
+            t.name,
+        )
+        for t in table_tests
+        if t.name.lower() not in have_tests
+    ]
     interim_notes = _interim_hints(interim, adv, case)
     kinds = profiles.detect(case, interim_notes.get("case_types"), source_text)
     # no gap that does not belong to this kind of case (an ECG is not a gap in a fever case)
@@ -746,6 +765,16 @@ def build_report(
         "images": images,
         "image_reports": reports,
         "labs": labs,
+        "tests_to_discuss": [
+            _item(
+                [s.id for s in case.symptoms[:2]],
+                suggested.text(t),
+                name=t.name,
+                hi_name=t.hi_name,
+                reviewed=t.reviewed,
+            )
+            for t in table_tests
+        ],
         "medicines": medicines,
         "tests": tests,
         "usual_practice": usual,
@@ -784,6 +813,7 @@ def build_report(
             "labs",
             "medicines",
             "tests",
+            "tests_to_discuss",
             "usual_practice",
             "specialist",
             "gaps",

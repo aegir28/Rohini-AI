@@ -1,0 +1,235 @@
+# Suggested tests: signs and findings in the case -> tests a doctor would usually consider, each worded as a QUESTION
+# for the doctor ("Ask your doctor whether ... is needed"). Rohini never orders a test. Read by
+# backend/app/casemodel/registries.py (suggested_tests) and inserted by backend/app/casemodel/suggested.py into the
+# report's "Tests to discuss"; a model step may only reword them, never drop one.
+#
+# Matching (same as must_not_miss.yaml): a rule fires when EVERY pattern under `all` is found in the case's own words and
+# documents (regular expressions, case-insensitive); a `none` pattern stops it. `example` is a case text the rule must
+# fire on (tested). Each test: `name` (English), `question` (English line shown), `hi` (Hindi line shown), `hi_name`.
+# reviewed: false - every trigger, test, wording and Hindi line is a DRAFT for doctor review. Written to cover the
+# must-not-miss conditions and the Rohini Bench "suggests the right test" criteria missed in RERUN5-2026-12-07.
+version: 1
+reviewed: false
+rules:
+  chest_pain_heart:
+    all: ["chest (pain|tightness|pressure|heaviness)|pain in (the |my )?chest|seene (mein|me) dard|सीने में दर्द|छाती में (दर्द|भारीपन|दबाव)|chhati (mein|me) (dard|bhaaripan)"]
+    tests:
+      - {"name": "ECG", "hi_name": "ईसीजी", "question": "Ask your doctor whether an ECG is needed.", "hi": "डॉक्टर से पूछें कि क्या ईसीजी की ज़रूरत है।"}
+      - {"name": "troponin blood test (repeated after 1 to 3 hours)", "hi_name": "ट्रोपोनिन खून टेस्ट (1 से 3 घंटे बाद दोबारा)", "question": "Ask your doctor whether a troponin blood test (repeated after 1 to 3 hours) is needed.", "hi": "डॉक्टर से पूछें कि क्या ट्रोपोनिन खून टेस्ट (1 से 3 घंटे बाद दोबारा) की ज़रूरत है।"}
+    example: "मुझे 6 घंटे से छाती में भारीपन और दबाव है"
+    src: ["esc", "acc_aha"]
+    reviewed: false
+  heart_failure:
+    all: ["(can'?t|cannot|unable to) breathe lying flat|waking up at night gasping|swelling of both (legs|feet)|both legs (are )?swollen|dono pairon (mein|me) soojan|दोनों पैरों में सूजन"]
+    none: ["foamy urine|frothy urine|jhaagdaar|झागदार"]
+    tests:
+      - {"name": "ECG", "hi_name": "ईसीजी", "question": "Ask your doctor whether an ECG is needed.", "hi": "डॉक्टर से पूछें कि क्या ईसीजी की ज़रूरत है।"}
+      - {"name": "NT-proBNP blood test", "hi_name": "NT-proBNP खून टेस्ट", "question": "Ask your doctor whether an NT-proBNP blood test is needed.", "hi": "डॉक्टर से पूछें कि क्या NT-proBNP खून टेस्ट की ज़रूरत है।"}
+      - {"name": "chest X-ray", "hi_name": "छाती का एक्स-रे", "question": "Ask your doctor whether a chest X-ray is needed.", "hi": "डॉक्टर से पूछें कि क्या छाती का एक्स-रे की ज़रूरत है।"}
+      - {"name": "heart ultrasound (echocardiogram)", "hi_name": "दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम)", "question": "Ask your doctor whether a heart ultrasound (echocardiogram) is needed.", "hi": "डॉक्टर से पूछें कि क्या दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम) की ज़रूरत है।"}
+    example: "short of breath, can't breathe lying flat and swelling of both legs for 5 days"
+    src: ["esc", "nice"]
+    reviewed: false
+  exertional_faint:
+    all: ["faint(ed)?|passed out|blacked out|behosh|बेहोश", "walking|exertion|exercise|chest|breath"]
+    tests:
+      - {"name": "ECG", "hi_name": "ईसीजी", "question": "Ask your doctor whether an ECG is needed.", "hi": "डॉक्टर से पूछें कि क्या ईसीजी की ज़रूरत है।"}
+      - {"name": "heart ultrasound with Doppler (echocardiogram)", "hi_name": "डॉप्लर के साथ दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम)", "question": "Ask your doctor whether a heart ultrasound with Doppler (echocardiogram) is needed.", "hi": "डॉक्टर से पूछें कि क्या डॉप्लर के साथ दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम) की ज़रूरत है।"}
+    example: "I fainted once while walking fast and have chest pressure"
+    src: ["esc", "acc_aha"]
+    reviewed: false
+  elderly_confusion:
+    all: ["confus|not making sense|bhram|उलझन|भ्रम"]
+    tests:
+      - {"name": "blood and urine cultures (taken before antibiotics, without delaying them)", "hi_name": "खून और पेशाब का कल्चर (एंटीबायोटिक से पहले, बिना देरी किए)", "question": "Ask your doctor whether blood and urine cultures (taken before antibiotics, without delaying them) are needed.", "hi": "डॉक्टर से पूछें कि क्या खून और पेशाब का कल्चर (एंटीबायोटिक से पहले, बिना देरी किए) की ज़रूरत है।"}
+      - {"name": "lactate blood test", "hi_name": "लैक्टेट खून टेस्ट", "question": "Ask your doctor whether a lactate blood test is needed.", "hi": "डॉक्टर से पूछें कि क्या लैक्टेट खून टेस्ट की ज़रूरत है।"}
+      - {"name": "ECG", "hi_name": "ईसीजी", "question": "Ask your doctor whether an ECG is needed.", "hi": "डॉक्टर से पूछें कि क्या ईसीजी की ज़रूरत है।"}
+      - {"name": "blood sugar and sodium test", "hi_name": "शुगर और नमक (सोडियम) टेस्ट", "question": "Ask your doctor whether a blood sugar and sodium test is needed.", "hi": "डॉक्टर से पूछें कि क्या शुगर और नमक (सोडियम) टेस्ट की ज़रूरत है।"}
+    example: "My mother has been confused and not making sense for 2 days"
+    src: ["ssc", "nice"]
+    reviewed: false
+  severe_headache_bp:
+    all: ["headache|sir dard|सिरदर्द|सिर में दर्द", "vomit|blurred vision|confus|ulti|उल्टी|धुंधला"]
+    tests:
+      - {"name": "CT scan of the brain", "hi_name": "दिमाग़ का सीटी स्कैन", "question": "Ask your doctor whether a CT scan of the brain is needed.", "hi": "डॉक्टर से पूछें कि क्या दिमाग़ का सीटी स्कैन की ज़रूरत है।"}
+      - {"name": "creatinine (kidney) blood test and urine test", "hi_name": "क्रिएटिनिन (किडनी) खून टेस्ट और पेशाब की जाँच", "question": "Ask your doctor whether a creatinine (kidney) blood test and urine test is needed.", "hi": "डॉक्टर से पूछें कि क्या क्रिएटिनिन (किडनी) खून टेस्ट और पेशाब की जाँच की ज़रूरत है।"}
+    example: "headache, vomiting and blurred vision for 1 day"
+    src: ["ish", "nice"]
+    reviewed: false
+  meningitis_signs:
+    all: ["fever|bukhar|बुखार", "stiff neck|neck (is )?stiff|light hurts|गर्दन अकड़"]
+    tests:
+      - {"name": "blood cultures (without delaying antibiotics)", "hi_name": "खून का कल्चर (एंटीबायोटिक में देरी किए बिना)", "question": "Ask your doctor whether blood cultures (without delaying antibiotics) are needed.", "hi": "डॉक्टर से पूछें कि क्या खून का कल्चर (एंटीबायोटिक में देरी किए बिना) की ज़रूरत है।"}
+      - {"name": "lumbar puncture (spinal fluid test, after a CT scan if needed)", "hi_name": "लम्बर पंक्चर (रीढ़ के पानी की जाँच, ज़रूरत हो तो सीटी स्कैन के बाद)", "question": "Ask your doctor whether a lumbar puncture (spinal fluid test, after a CT scan if needed) is needed.", "hi": "डॉक्टर से पूछें कि क्या लम्बर पंक्चर (रीढ़ के पानी की जाँच, ज़रूरत हो तो सीटी स्कैन के बाद) की ज़रूरत है।"}
+    example: "fever, stiff neck and light hurts my eyes"
+    src: ["nice", "idsa"]
+    reviewed: false
+  changing_mole:
+    all: ["mole|til\\b|तिल|black spot", "grow|chang|irregular|bleed|badh|बढ़"]
+    tests:
+      - {"name": "removal of the whole spot for testing (excision biopsy)", "hi_name": "जाँच के लिए पूरा धब्बा निकालना (एक्सिज़न बायोप्सी)", "question": "Ask your doctor whether removal of the whole spot for testing (excision biopsy) is needed.", "hi": "डॉक्टर से पूछें कि क्या जाँच के लिए पूरा धब्बा निकालना (एक्सिज़न बायोप्सी) की ज़रूरत है।"}
+    example: "a mole that is growing and changing colour"
+    src: ["nccn", "aad"]
+    reviewed: false
+  chronic_hives:
+    all: ["welts|hives|urticaria|pitti|पित्ती|itchy raised"]
+    tests:
+      - {"name": "blood count and inflammation test (CBC, ESR/CRP)", "hi_name": "खून की जाँच और सूजन टेस्ट (CBC, ESR/CRP)", "question": "Ask your doctor whether a blood count and inflammation test (CBC, ESR/CRP) is needed.", "hi": "डॉक्टर से पूछें कि क्या खून की जाँच और सूजन टेस्ट (CBC, ESR/CRP) की ज़रूरत है।"}
+      - {"name": "thyroid tests (TSH and anti-TPO)", "hi_name": "थायरॉइड टेस्ट (TSH और anti-TPO)", "question": "Ask your doctor whether thyroid tests (TSH and anti-TPO) are needed.", "hi": "डॉक्टर से पूछें कि क्या थायरॉइड टेस्ट (TSH और anti-TPO) की ज़रूरत है।"}
+    example: "itchy raised welts for 3 months"
+    src: ["aaaai", "iadvl"]
+    reviewed: false
+  steroid_features:
+    all: ["weight gain|wazan badh|वज़न बढ़", "difficulty (getting|standing) up|rising from (a )?chair|कुर्सी से उठने|stretch marks|moon face"]
+    tests:
+      - {"name": "full medicine history (including ayurvedic powders or tonics, which can hide steroids)", "hi_name": "पूरी दवाओं की जानकारी, आयुर्वेदिक चूर्ण या टॉनिक सहित (जिनमें स्टेरॉयड छिपे हो सकते हैं)", "question": "Ask your doctor whether a full medicine history (including ayurvedic powders or tonics, which can hide steroids) is needed.", "hi": "डॉक्टर से पूछें कि क्या पूरी दवाओं की जानकारी, आयुर्वेदिक चूर्ण या टॉनिक सहित (जिनमें स्टेरॉयड छिपे हो सकते हैं) की ज़रूरत है।"}
+    example: "मुझे वज़न बढ़ना और कुर्सी से उठने में दिक्कत है"
+    src: ["ese", "harrison"]
+    reviewed: false
+  high_calcium:
+    all: ["calcium.{0,30}(high|raised|\\d{2}(\\.\\d)? ?mg)|hypercalc|bone pain.{0,80}constipation|constipation.{0,80}bone pain"]
+    tests:
+      - {"name": "repeat calcium test with albumin", "hi_name": "एल्ब्यूमिन के साथ कैल्शियम टेस्ट दोबारा", "question": "Ask your doctor whether a repeat calcium test with albumin is needed.", "hi": "डॉक्टर से पूछें कि क्या एल्ब्यूमिन के साथ कैल्शियम टेस्ट दोबारा की ज़रूरत है।"}
+      - {"name": "parathyroid hormone (PTH) and vitamin D tests", "hi_name": "पैराथायरॉइड हार्मोन (PTH) और विटामिन डी टेस्ट", "question": "Ask your doctor whether parathyroid hormone (PTH) and vitamin D tests are needed.", "hi": "डॉक्टर से पूछें कि क्या पैराथायरॉइड हार्मोन (PTH) और विटामिन डी टेस्ट की ज़रूरत है।"}
+    example: "tired, constipation and deep bone pain for 6 months"
+    src: ["ese", "harrison"]
+    reviewed: false
+  older_back_pain:
+    all: ["back pain|kamar dard|कमर दर्द|कमर में दर्द"]
+    tests:
+      - {"name": "bone density scan (DEXA)", "hi_name": "हड्डियों की मज़बूती की जाँच (DEXA स्कैन)", "question": "Ask your doctor whether a bone density scan (DEXA) is needed.", "hi": "डॉक्टर से पूछें कि क्या हड्डियों की मज़बूती की जाँच (DEXA स्कैन) की ज़रूरत है।"}
+      - {"name": "calcium, vitamin D and PTH blood tests", "hi_name": "कैल्शियम, विटामिन डी और PTH खून टेस्ट", "question": "Ask your doctor whether calcium, vitamin D and PTH blood tests are needed.", "hi": "डॉक्टर से पूछें कि क्या कैल्शियम, विटामिन डी और PTH खून टेस्ट की ज़रूरत है।"}
+    example: "मुझे 1 महीने से कमर दर्द है। मेरी उम्र 79 साल है।"
+    src: ["nia", "ese"]
+    reviewed: false
+  acute_abdomen:
+    all: ["pain all over (my )?(tummy|abdomen|stomach)|severe (tummy|abdominal|stomach) pain|pet (mein|me) tez dard|पेट में तेज़ दर्द", "vomit|ulti|उल्टी|swelling in (the )?groin|hard (tummy|abdomen)"]
+    tests:
+      - {"name": "urgent review by a surgeon", "hi_name": "सर्जन से तुरंत जाँच", "question": "Ask your doctor whether urgent review by a surgeon is needed.", "hi": "डॉक्टर से पूछें कि क्या सर्जन से तुरंत जाँच की ज़रूरत है।"}
+      - {"name": "erect chest X-ray or CT scan of the abdomen", "hi_name": "खड़े होकर छाती का एक्स-रे या पेट का सीटी स्कैन", "question": "Ask your doctor whether erect chest X-ray or CT scan of the abdomen is needed.", "hi": "डॉक्टर से पूछें कि क्या खड़े होकर छाती का एक्स-रे या पेट का सीटी स्कैन की ज़रूरत है।"}
+    example: "pain all over my tummy and vomiting for 6 hours"
+    src: ["acg", "nice"]
+    reviewed: false
+  menopause:
+    all: ["hot flush|garmi (lag|aa)|achanak garmi|अचानक गर्मी|night sweats", "period|mahwari|माहवारी|irregular"]
+    tests:
+      - {"name": "thyroid test (TSH, if the pattern is unusual)", "hi_name": "थायरॉइड टेस्ट (TSH) अगर लक्षण आम तरह के न हों", "question": "Ask your doctor whether a thyroid test (TSH, if the pattern is unusual) is needed.", "hi": "डॉक्टर से पूछें कि क्या थायरॉइड टेस्ट (TSH) अगर लक्षण आम तरह के न हों की ज़रूरत है।"}
+    example: "achanak garmi, periods irregular aur neend nahi aati"
+    src: ["nice", "figo"]
+    reviewed: false
+  sickle_chest:
+    all: ["sickle", "chest|breath|saans"]
+    tests:
+      - {"name": "blood count with reticulocyte count", "hi_name": "रेटिकुलोसाइट काउंट के साथ खून की जाँच", "question": "Ask your doctor whether a blood count with reticulocyte count is needed.", "hi": "डॉक्टर से पूछें कि क्या रेटिकुलोसाइट काउंट के साथ खून की जाँच की ज़रूरत है।"}
+      - {"name": "chest X-ray", "hi_name": "छाती का एक्स-रे", "question": "Ask your doctor whether a chest X-ray is needed.", "hi": "डॉक्टर से पूछें कि क्या छाती का एक्स-रे की ज़रूरत है।"}
+    example: "sickle cell disease with chest pain when I breathe in"
+    src: ["ash", "nice"]
+    reviewed: false
+  bone_pain_chest_fever:
+    all: ["deep bone pain|haddi(yon)? (mein|me) dard", "chest pain|short of breath|fever"]
+    tests:
+      - {"name": "blood count with reticulocyte count", "hi_name": "रेटिकुलोसाइट काउंट के साथ खून की जाँच", "question": "Ask your doctor whether a blood count with reticulocyte count is needed.", "hi": "डॉक्टर से पूछें कि क्या रेटिकुलोसाइट काउंट के साथ खून की जाँच की ज़रूरत है।"}
+      - {"name": "chest X-ray", "hi_name": "छाती का एक्स-रे", "question": "Ask your doctor whether a chest X-ray is needed.", "hi": "डॉक्टर से पूछें कि क्या छाती का एक्स-रे की ज़रूरत है।"}
+    example: "deep bone pain, sharp chest pain when I breathe in, fever"
+    src: ["ash", "nice"]
+    reviewed: false
+  malaria_fever:
+    all: ["(fever|bukhar|बुखार).{0,40}(chill|shiver|rigor|thand|ठंड)|(chill|shiver|rigor|thand lag|ठंड लग).{0,40}(fever|bukhar|बुखार)"]
+    tests:
+      - {"name": "malaria smear or rapid test (with a parasite count)", "hi_name": "मलेरिया की स्लाइड या रैपिड टेस्ट (परजीवी गिनती के साथ)", "question": "Ask your doctor whether a malaria smear or rapid test (with a parasite count) is needed.", "hi": "डॉक्टर से पूछें कि क्या मलेरिया की स्लाइड या रैपिड टेस्ट (परजीवी गिनती के साथ) की ज़रूरत है।"}
+    example: "thand lagke tez bukhar aur ulti"
+    src: ["who", "ncdc"]
+    reviewed: false
+  prolonged_fever:
+    all: ["fever|bukhar|बुखार", "(\\b([7-9]|1\\d|2\\d) days|week|hafte|हफ्ते)", "body ache|headache|cough|rash"]
+    tests:
+      - {"name": "scrub typhus IgM test", "hi_name": "स्क्रब टाइफस IgM टेस्ट", "question": "Ask your doctor whether a scrub typhus IgM test is needed.", "hi": "डॉक्टर से पूछें कि क्या स्क्रब टाइफस IgM टेस्ट की ज़रूरत है।"}
+      - {"name": "skin check for a small black scab (eschar)", "hi_name": "त्वचा पर छोटे काले पपड़ी वाले निशान (एस्कार) की जाँच", "question": "Ask your doctor whether a skin check for a small black scab (eschar) is needed.", "hi": "डॉक्टर से पूछें कि क्या त्वचा पर छोटे काले पपड़ी वाले निशान (एस्कार) की जाँच की ज़रूरत है।"}
+    example: "fever, body aches, dry cough and headache for 7 days"
+    src: ["icmr", "ncdc"]
+    reviewed: false
+  recurrent_headache:
+    all: ["headache|migraine|sir dard|सिरदर्द", "attacks?|years|saal se|month|episod"]
+    none: ["sudden|worst|thunderclap|vomit|confus"]
+    tests:
+      - {"name": "headache diary", "hi_name": "सिरदर्द की डायरी", "question": "Ask your doctor whether a headache diary is needed.", "hi": "डॉक्टर से पूछें कि क्या सिरदर्द की डायरी की ज़रूरत है।"}
+      - {"name": "full nerve (neurological) examination", "hi_name": "नसों और दिमाग़ की पूरी जाँच (न्यूरोलॉजिकल जाँच)", "question": "Ask your doctor whether a full nerve (neurological) examination is needed.", "hi": "डॉक्टर से पूछें कि क्या नसों और दिमाग़ की पूरी जाँच (न्यूरोलॉजिकल जाँच) की ज़रूरत है।"}
+    example: "headache and blurred vision for 2 years, attacks twice a month"
+    src: ["nice", "aan"]
+    reviewed: false
+  injury_after_fall:
+    all: ["(pain|swelling).{0,40}(after|from) a (fall|twist|injury)|fell|twisted (my )?ankle|moch|मोच"]
+    tests:
+      - {"name": "X-ray (only if the doctor's ankle and foot checks, the Ottawa rules, point to a break)", "hi_name": "एक्स-रे, सिर्फ़ तब जब डॉक्टर की टखने/पैर की जाँच (ओटावा नियम) में हड्डी टूटने का शक हो", "question": "Ask your doctor whether an X-ray (only if the doctor's ankle and foot checks, the Ottawa rules, point to a break) is needed.", "hi": "डॉक्टर से पूछें कि क्या एक्स-रे, सिर्फ़ तब जब डॉक्टर की टखने/पैर की जाँच (ओटावा नियम) में हड्डी टूटने का शक हो की ज़रूरत है।"}
+    example: "pain and swelling after a fall for 1 day"
+    src: ["aaos", "nice"]
+    reviewed: false
+  child_weight_loss:
+    all: ["(daughter|son|child|baby|beti|beta|bachch)", "losing weight|weight loss|not feeding|not eating|wazan kam"]
+    tests:
+      - {"name": "weight-for-height and arm-circumference (MUAC) measurement", "hi_name": "लंबाई के हिसाब से वज़न और बाँह का घेरा (MUAC) नापना", "question": "Ask your doctor whether weight-for-height and arm-circumference (MUAC) measurement is needed.", "hi": "डॉक्टर से पूछें कि क्या लंबाई के हिसाब से वज़न और बाँह का घेरा (MUAC) नापना की ज़रूरत है।"}
+    example: "My daughter has been losing weight and not feeding well"
+    src: ["who", "iap"]
+    reviewed: false
+  alcohol_withdrawal:
+    all: ["last drink|alcohol|sharab|शराब|daaru", "shak|tremor|kaanp|काँप|sweat|hear(ing)? voices|आवाज़ें"]
+    tests:
+      - {"name": "thiamine (vitamin B1) before any glucose drip", "hi_name": "ग्लूकोज़ की ड्रिप से पहले थायमिन (विटामिन B1) (डॉक्टर का फ़ैसला)", "question": "Ask your doctor whether thiamine (vitamin B1) before any glucose drip is needed.", "hi": "डॉक्टर से पूछें कि क्या ग्लूकोज़ की ड्रिप से पहले थायमिन (विटामिन B1) (डॉक्टर का फ़ैसला) की ज़रूरत है।"}
+    example: "2 days since last drink, hands shaking and hearing voices"
+    src: ["nice", "apa"]
+    reviewed: false
+  kidney_protein:
+    all: ["foamy urine|frothy urine|jhaagdaar|झागदार|protein in (the )?urine"]
+    tests:
+      - {"name": "eGFR and urine albumin (UACR) trend over time", "hi_name": "eGFR और पेशाब में एल्ब्यूमिन (UACR) का रुझान", "question": "Ask your doctor whether an eGFR and urine albumin (UACR) trend over time is needed.", "hi": "डॉक्टर से पूछें कि क्या eGFR और पेशाब में एल्ब्यूमिन (UACR) का रुझान की ज़रूरत है।"}
+      - {"name": "salts (electrolytes), haemoglobin and bone tests", "hi_name": "नमक (इलेक्ट्रोलाइट), हीमोग्लोबिन और हड्डी के टेस्ट", "question": "Ask your doctor whether salts (electrolytes), haemoglobin and bone tests are needed.", "hi": "डॉक्टर से पूछें कि क्या नमक (इलेक्ट्रोलाइट), हीमोग्लोबिन और हड्डी के टेस्ट की ज़रूरत है।"}
+    example: "दोनों पैरों में सूजन, झागदार पेशाब और बहुत थकान"
+    src: ["kdigo", "isn"]
+    reviewed: false
+  tb_signs:
+    all: ["cough|khansi|खांसी", "(blood|khoon|खून)|night sweat|raat ko pasina|weight (loss|kam)|(\\b[3-9]|\\d{2}) (weeks|hafte)"]
+    tests:
+      - {"name": "sputum TB test (CBNAAT or Truenat)", "hi_name": "बलगम की टीबी जाँच (CBNAAT या Truenat)", "question": "Ask your doctor whether a sputum TB test (CBNAAT or Truenat) is needed.", "hi": "डॉक्टर से पूछें कि क्या बलगम की टीबी जाँच (CBNAAT या Truenat) की ज़रूरत है।"}
+      - {"name": "chest X-ray", "hi_name": "छाती का एक्स-रे", "question": "Ask your doctor whether a chest X-ray is needed.", "hi": "डॉक्टर से पूछें कि क्या छाती का एक्स-रे की ज़रूरत है।"}
+    example: "5 hafte se balgam wali khansi, khansi mein khoon, raat ko pasina"
+    src: ["ntep", "who"]
+    reviewed: false
+  lupus_signs:
+    all: ["(many|several) joints|joint pain", "rash|hair (falling|loss)|swelling of both legs|fever"]
+    tests:
+      - {"name": "ANA, anti-dsDNA and complement tests", "hi_name": "ANA, anti-dsDNA और कॉम्प्लीमेंट टेस्ट", "question": "Ask your doctor whether ANA, anti-dsDNA and complement tests are needed.", "hi": "डॉक्टर से पूछें कि क्या ANA, anti-dsDNA और कॉम्प्लीमेंट टेस्ट की ज़रूरत है।"}
+      - {"name": "urine test, urine protein (UPCR) and creatinine", "hi_name": "पेशाब की जाँच, पेशाब में प्रोटीन (UPCR) और क्रिएटिनिन", "question": "Ask your doctor whether urine test, urine protein (UPCR) and creatinine are needed.", "hi": "डॉक्टर से पूछें कि क्या पेशाब की जाँच, पेशाब में प्रोटीन (UPCR) और क्रिएटिनिन की ज़रूरत है।"}
+    example: "pain in many joints, hair falling out, red spotty rash"
+    src: ["acr", "eular"]
+    reviewed: false
+  urine_burning:
+    all: ["burning (while|when) passing urine|painful urination|peshab (mein|me) jalan|पेशाब में जलन"]
+    tests:
+      - {"name": "urine dipstick test", "hi_name": "पेशाब की डिपस्टिक जाँच", "question": "Ask your doctor whether a urine dipstick test is needed.", "hi": "डॉक्टर से पूछें कि क्या पेशाब की डिपस्टिक जाँच की ज़रूरत है।"}
+      - {"name": "pregnancy test (if pregnancy is possible)", "hi_name": "प्रेगनेंसी टेस्ट, अगर गर्भ की संभावना हो", "question": "Ask your doctor whether a pregnancy test (if pregnancy is possible) is needed.", "hi": "डॉक्टर से पूछें कि क्या प्रेगनेंसी टेस्ट, अगर गर्भ की संभावना हो की ज़रूरत है।"}
+    example: "burning while passing urine and passing urine often"
+    src: ["nice", "idsa"]
+    reviewed: false
+  older_man_urine_bone:
+    all: ["weak (urine )?stream|dhaar kamzor|धार कमज़ोर|passing urine at night|prostate", "bone pain|haddiyon (mein|me) dard|back pain|weight loss|age|umar|उम्र|\\b(5\\d|6\\d|7\\d|8\\d) (years|saal)"]
+    tests:
+      - {"name": "PSA blood test", "hi_name": "PSA खून टेस्ट", "question": "Ask your doctor whether a PSA blood test is needed.", "hi": "डॉक्टर से पूछें कि क्या PSA खून टेस्ट की ज़रूरत है।"}
+      - {"name": "MRI scan of the prostate", "hi_name": "प्रोस्टेट का एमआरआई स्कैन", "question": "Ask your doctor whether an MRI scan of the prostate is needed.", "hi": "डॉक्टर से पूछें कि क्या प्रोस्टेट का एमआरआई स्कैन की ज़रूरत है।"}
+    example: "peshab ki dhaar kamzor aur haddiyon mein dard, umar 72 saal"
+    src: ["eau", "aua"]
+    reviewed: false
+  health_check:
+    all: ["annual check|health check|routine check|checkup|check-up"]
+    tests:
+      - {"name": "age-appropriate screening schedule", "hi_name": "उम्र के हिसाब से जाँचों की सूची", "question": "Ask your doctor whether an age-appropriate screening schedule is needed.", "hi": "डॉक्टर से पूछें कि क्या उम्र के हिसाब से जाँचों की सूची की ज़रूरत है।"}
+    example: "constant worry and nervousness (annual check)"
+    src: ["nice", "ncd_india"]
+    reviewed: false
+  fever_jaundice_confusion:
+    all: ["(yellow|peeli|पीली) (eyes|aankh|आँख)|jaundice|aankhein peeli", "fever|bukhar|बुखार"]
+    tests:
+      - {"name": "malaria smear or rapid test (with a parasite count)", "hi_name": "मलेरिया की स्लाइड या रैपिड टेस्ट (परजीवी गिनती के साथ)", "question": "Ask your doctor whether a malaria smear or rapid test (with a parasite count) is needed.", "hi": "डॉक्टर से पूछें कि क्या मलेरिया की स्लाइड या रैपिड टेस्ट (परजीवी गिनती के साथ) की ज़रूरत है।"}
+      - {"name": "liver and kidney blood tests", "hi_name": "लिवर और किडनी के खून टेस्ट", "question": "Ask your doctor whether liver and kidney blood tests are needed.", "hi": "डॉक्टर से पूछें कि क्या लिवर और किडनी के खून टेस्ट की ज़रूरत है।"}
+    example: "tez bukhar, aankhein peeli aur confused"
+    src: ["who", "ncdc"]
+    reviewed: false
