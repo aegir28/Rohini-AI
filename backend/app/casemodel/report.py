@@ -17,6 +17,7 @@ from app.casemodel import (
     explain,
     grounding,
     ledger,
+    medrules,
     profiles,
     quality,
     registries,
@@ -25,10 +26,12 @@ from app.casemodel import (
 )
 from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.dates import day_month
+from app.casemodel.docmeta import demographics
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
 from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
 from app.casemodel.labs import display_name
+from app.casemodel.medcheck import _context as medcheck_context
 from app.casemodel.namematch import same_person
 from app.casemodel.names import join_points, plain_name, scrub_tree, short_points
 from app.casemodel.packs import RulePack
@@ -631,6 +634,19 @@ def build_report(
         )
         for o in _unique_results(case.observations)
     ]
+    # Deterministic medicine-safety rules (casemodel/medrules.py), for the treating doctor. reviewed: false
+    medicine_safety = [
+        _item(
+            [e for e in f.evidence if e],
+            t4(f.text),
+            severity=f.severity,
+            rule=f.rule_id,
+            medicines=f.medicines,
+            ingredients=f.ingredients,
+            reviewed=f.reviewed,
+        )
+        for f in medrules.from_case_model(case, demographics(medcheck_context(case))[0])
+    ]
     medicines = [
         _item(
             [m.id],
@@ -761,6 +777,7 @@ def build_report(
         "images": images,
         "image_reports": reports,
         "labs": labs,
+        "medicine_safety": medicine_safety,
         "medicines": medicines,
         "tests": tests,
         "usual_practice": usual,
@@ -798,6 +815,7 @@ def build_report(
             "images",
             "labs",
             "medicines",
+            "medicine_safety",
             "tests",
             "usual_practice",
             "specialist",
