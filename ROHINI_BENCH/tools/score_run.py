@@ -86,7 +86,7 @@ def rohini_view(out, limit=9000):
     u = cr.get("urgent") or {}
     lines.append(f"## Urgent banner shown: {bool(u.get('show'))}" + (f" - {en(u.get('text'))}" if u.get("text") else ""))
     for key, label in [("in_short", "In short"), ("symptoms", "Symptoms understood"), ("red_flags", "Red flags"), ("conditions", "Possible conditions"),
-                       ("alerts", "Alerts"), ("labs", "Lab results"), ("tests", "Tests"), ("medicines", "Medicines"), ("findings", "Findings"),
+                       ("alerts", "Alerts"), ("labs", "Lab results"), ("tests", "Tests"), ("tests_to_discuss", "Tests to discuss"), ("medicines", "Medicines"), ("medicine_safety", "Medicine safety"), ("findings", "Findings"),
                        ("gaps", "Gaps / missing"), ("record_requests", "Records requested"), ("authenticity", "Document authenticity"),
                        ("next_steps", "Next steps"), ("next_steps_short", "Next steps (short)"), ("notes", "Notes"), ("questions", "Questions for the doctor"),
                        ("seek_help", "When to seek help"), ("understanding", "Understanding")]:

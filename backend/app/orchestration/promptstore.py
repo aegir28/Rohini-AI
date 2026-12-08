@@ -5,6 +5,7 @@ prompt version, so any answer can be tied to the exact text that produced it. Pl
 """
 
 import hashlib
+import os
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -29,6 +30,19 @@ class OrchPrompt:
         return f"{self.name}_v{self.version}@{self.sha256[:8]}"
 
 
+SPECIALIST_BASE_VERSIONS = (4, 5)
+
+
+def specialist_base_version() -> int:
+    """The shared specialist rules in use: v5 (possibilities as rule-out questions, structured triage) by default;
+    ADVISORAI_SPECIALIST_PROMPT_VERSION=4 keeps the previous rules, so the bench can compare the two."""
+    raw = os.environ.get("ADVISORAI_SPECIALIST_PROMPT_VERSION", "5").strip()
+    version = int(raw) if raw.isdigit() else -1
+    if version not in SPECIALIST_BASE_VERSIONS:
+        raise PromptError("prompt_missing")
+    return version
+
+
 @lru_cache(maxsize=64)
 def load(name: str, version: int = 1) -> OrchPrompt:
     try:
@@ -51,7 +65,7 @@ def specialist_prompt(
     """The shared specialist base with the registry's focus filled in (+ the medicine addendum), then the
     specialty's own guidance, the case sections it most needs and its specialty-specific limits. Everything after
     the base only ADDS: the shared rules above are never replaced."""
-    base = load("specialist_base", 4)
+    base = load("specialist_base", specialist_base_version())
     text = base.text.replace("{{focus}}", focus.strip())
     if medication:
         text = f"{text}\n\n{load('medication_addendum').text}"
@@ -80,7 +94,7 @@ def specialist_prompt_parts(
     `shared` is identical for all 51 specialists (the shared rules), so it can sit at the very start of every request;
     `specialist_part` is everything that differs (the focus, the medicine addendum, the specialty guidance, the case
     parts it needs, its limits) and goes LAST. Nothing is dropped: shared + specialist_part carries every rule."""
-    base = load("specialist_base", 4)
+    base = load("specialist_base", specialist_base_version())
     shared = base.text.replace("{{focus}}", SHARED_FOCUS)
     parts = [f"Your perspective: {focus.strip()}"]
     if medication:
