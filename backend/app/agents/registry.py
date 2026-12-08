@@ -11,6 +11,13 @@ from app.agents.contracts import AgentSpec, SpecialtyAgent
 from app.agents.prompts import PromptStore
 
 DEFAULT_FILE = Path(__file__).resolve().parents[3] / "registry" / "agents.yaml"
+# The generalist pipeline mode (SEVOAI_SPECIALIST_PLAN=generalist): three broad passes, not the 51.
+GENERALIST_FILE = DEFAULT_FILE.parent / "generalists.yaml"
+
+
+def registry_file(plan: str) -> Path:
+    """The registry a deployment runs with: the generalists for `generalist`, else the 51 specialists."""
+    return GENERALIST_FILE if plan == "generalist" else DEFAULT_FILE
 
 
 class RegistryError(Exception):

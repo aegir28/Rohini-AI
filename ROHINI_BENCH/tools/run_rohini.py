@@ -25,7 +25,7 @@ BENCH = Path(__file__).resolve().parent.parent
 BACKEND = BENCH.parent / "backend"
 sys.path.insert(0, str(BACKEND))
 
-from app.agents.registry import SpecialtyRegistry  # noqa: E402
+from app.agents.registry import SpecialtyRegistry, registry_file  # noqa: E402
 from app.ai.factory import build_provider  # noqa: E402
 from app.ai.gateway import AIGateway, GatewayConfig  # noqa: E402
 from app.ai.registry import ModelRegistry  # noqa: E402
@@ -80,7 +80,8 @@ async def run_case(case, inp, ctx, docs, gateway_factory):
     orig = OS.make_gateway
     OS.make_gateway = lambda provider, config=None: (gateway, provider, sink, None)  # real gateway into the rig
     try:
-        registry = SpecialtyRegistry.from_file()
+        # SEVOAI_SPECIALIST_PLAN=generalist runs the three generalist passes (registry/generalists.yaml)
+        registry = SpecialtyRegistry.from_file(registry_file(get_settings().sevoai_specialist_plan))
         demo = ctx["demographics"]
         rig = await OS.make_rig(
             registry=registry, enabled=tuple(registry.enabled_ids()), policy=OS.OrchestrationPolicy.from_file(),

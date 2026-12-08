@@ -177,7 +177,9 @@ class Settings(BaseSettings):
     # Which specialists review a case. `routed` (the default): 3-4 specialists the case's signals point to,
     # plus Medication Safety, never more than 5 in all. `all_enabled`: every enabled specialist (the old
     # behaviour). `policy`: whatever registry/orchestration.yaml `specialists.plan` says.
-    sevoai_specialist_plan: Literal["policy", "routed", "all_enabled"] = Field(
+    # `generalist`: the rules plus three broad passes (medicine; surgery and emergency; women's and
+    # children's health) from registry/generalists.yaml.
+    sevoai_specialist_plan: Literal["policy", "routed", "all_enabled", "generalist"] = Field(
         default="routed",
         validation_alias=AliasChoices("SEVOAI_SPECIALIST_PLAN", "ADVISORAI_SEVOAI_SPECIALIST_PLAN"),
     )
