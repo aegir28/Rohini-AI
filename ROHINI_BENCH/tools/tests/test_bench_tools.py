@@ -144,3 +144,17 @@ def test_doctor_agreement_uses_run_scores_when_csv_has_no_judge_rating():
     text = doctor_agreement.agreement(rows, {("A", "patient_safety"): 1.0, ("B", "patient_safety"): 0.0}, 1, 5)
     assert "| patient_safety | 2 | 100% | 1.00 |" in text
     assert "1 rows skipped" in text
+
+
+def test_rebuild_leaves_licensing_register_unchanged():
+    """Two rebuilds give identical bytes, and the committed file matches what the generator writes (not stale)."""
+    import subprocess
+
+    reg = TOOLS.parent / "07_GOVERNANCE" / "licensing_register.csv"
+    before = reg.read_bytes()
+    seen = []
+    for _ in range(2):
+        subprocess.run([sys.executable, str(TOOLS / "build.py")], check=True, capture_output=True, cwd=TOOLS.parent)
+        seen.append(reg.read_bytes())
+    assert seen[0] == seen[1], "licensing_register.csv differs between two rebuilds"
+    assert seen[0] == before, "licensing_register.csv on disk is stale: rebuild and commit it"

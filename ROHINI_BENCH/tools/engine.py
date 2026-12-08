@@ -9,7 +9,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from kb.cond_base import CONDITIONS
-from kb import (cond_cardio_resp, cond_neuro_psych_hn, cond_gi_renal, cond_endo_heme_id, cond_id_derm_women_peds, cond_extra)  # noqa: F401 (registers)
+from kb import (cond_cardio_resp, cond_neuro_psych_hn, cond_gi_renal, cond_endo_heme_id, cond_id_derm_women_peds, cond_extra, cond_bench100)  # noqa: F401 (registers)
 from kb.labs import LABS, PAED_RANGES, PREG_RANGES, VITAL_NORMALS
 from kb.meds import D as DRUGS, PROFILES, ALLERGIES
 from kb.safety_rules import SAFETY_RULES
