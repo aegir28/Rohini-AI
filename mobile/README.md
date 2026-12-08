@@ -23,6 +23,19 @@ Only the **public** anon key. The build refuses a secret key and any address tha
 The app's screens are served from `https://localhost` inside the phone. Add that to the backend's allowed origins
 (Render setting `ADVISORAI_CORS_ORIGINS`, comma-separated, for example `https://localhost`). No `*`.
 
+## Manual steps only you can do
+Code cannot do these. Do them once before the first real release.
+
+1. **Firebase push (`google-services.json`).** In the Firebase console create (or open) the project, add an Android app
+   with the app id from `capacitor.config.ts`, download `google-services.json`, and put it at
+   `mobile/android/app/google-services.json`. It is not secret, but it is specific to your Firebase project, so do not commit someone else's. Without it the app builds, but push notifications stay off.
+2. **Render: allow the app's address.** In the Render dashboard open the backend service → Environment and set
+   `ADVISORAI_CORS_ORIGINS=https://localhost` (if the variable already lists other origins, add it, comma-separated; never `*`).
+   Then redeploy. Without it the app cannot reach the backend.
+3. **Release signing.** Create the upload keystore and `mobile/android/keystore.properties` as described in
+   [RELEASE.md](RELEASE.md), keep the keystore and both passwords in a password manager, and enrol in Play App Signing.
+   Never commit the keystore or the properties file.
+
 ## First run
     cd mobile
     npm install

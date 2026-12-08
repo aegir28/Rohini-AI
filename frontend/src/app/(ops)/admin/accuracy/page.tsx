@@ -7,6 +7,7 @@ import { AdminNav } from "@/components/layout/admin-nav";
 import { useIsAdmin } from "@/features/case/hooks";
 import type { AccuracyField, AdminAccuracyRun } from "@/lib/api/types";
 import { t } from "@/i18n";
+import { ts } from "@/i18n/staff";
 
 const DAYS = 90;
 const pct = (x: number | null | undefined) => (x === null || x === undefined ? "–" : `${(x * 100).toFixed(2)} %`);
@@ -69,12 +70,12 @@ export default function AdminAccuracyPage() {
           </section>
           {latest.scores.specialists && (
             <section data-testid="specialist-accuracy">
-              <h2 className="mb-2 text-base font-medium">{t("aacc.specialists")}</h2>
+              <h2 className="mb-2 text-base font-medium">{ts("aacc.specialists")}</h2>
               <p className="mb-2 text-sm text-muted-foreground">
-                {t("aacc.specLine", { recall: pct(latest.scores.specialists.recall), precision: pct(latest.scores.specialists.precision), cases: latest.scores.specialists.cases, min: pct(latest.scores.specialists.min_precision) })}
+                {ts("aacc.specLine", { recall: pct(latest.scores.specialists.recall), precision: pct(latest.scores.specialists.precision), cases: latest.scores.specialists.cases, min: pct(latest.scores.specialists.min_precision) })}
               </p>
               {latest.scores.specialists.flagged.length === 0 ? (
-                <p className="text-sm">{t("aacc.noneFlagged")}</p>
+                <p className="text-sm">{ts("aacc.noneFlagged")}</p>
               ) : (
                 <ul className="grid gap-x-6 text-sm sm:grid-cols-2">
                   {latest.scores.specialists.flagged.map((s) => (
