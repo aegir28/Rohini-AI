@@ -4,8 +4,9 @@ Synthetic text only."""
 import pytest
 
 from app.casemodel.entities import CaseModel, Condition, Observation, Symptom
-from app.casemodel.guard import find_red_flags, red_flag_text, team_emergency_evidence
+from app.casemodel.guard import find_red_flags, team_emergency_evidence
 from app.casemodel.labparse import parse_lab_text
+from app.safety.warning_signs import red_flag_text
 
 HEAD = "Test                                        Result  Unit          Ref. range\n"
 SRC = "explicit"
@@ -311,7 +312,7 @@ def test_ordinary_tummy_trouble_is_not_an_emergency(text):
 
 
 def test_chat_urgent_message_covers_confusion_and_tummy_emergency() -> None:
-    from app.chat.safety import urgent_category
+    from app.safety.warning_signs import urgent_category
 
     assert urgent_category("my mother is suddenly confused and not making sense") == "confusion"
     assert urgent_category("papa confused hai, behki behki baatein") == "confusion"

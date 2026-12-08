@@ -1,6 +1,5 @@
-"""The safety rules of the case chat, all deterministic code (no model decides any of them).
+"""The request and reply rules of the case chat (the warning-sign rules are in `app/safety/warning_signs.py`), all deterministic code (no model decides any of them).
 
-* `urgent_category`: red-flag words in English, Hindi and Hinglish -> the urgent-help message is shown FIRST.
 * `ask_kind`: a request for a diagnosis, or to start / stop / change a medicine, is declined before any model runs.
 * `reply_problems`: the gate between the model's reply and the person: the reply must not diagnose, prescribe,
   advise on a medicine, treat a prescription mark as proof of taking a medicine, show a technical word, or cite a
@@ -12,111 +11,9 @@ Nothing here logs or returns the person's text.
 import re
 from typing import Final, Literal
 
-from app.casemodel import guard
 from app.safety.output_lint import lint_text
-from app.safety.red_flags import check as base_check
-
-UrgentCategory = Literal[
-    "cardiac",
-    "stroke",
-    "breathing",
-    "bleeding",
-    "fainting",
-    "self_harm",
-    "seizure",
-    "allergy",
-    "confusion",
-    "abdomen",
-    "other",
-]
 
 _X = re.I
-
-# Words, not whole sentences: an urgent symptom is named in many ways. Each language's own words are included.
-_URGENT: Final[tuple[tuple[re.Pattern[str], UrgentCategory], ...]] = (
-    (
-        re.compile(
-            r"suicid|kill (my|him|her)self|end my life|want to die|wanna die|harm myself|hurt myself|"
-            r"no reason to live|better off dead|jeena nahi|jeene ka (mann|man) nahi|marna (chahta|chahti)|"
-            r"khud ko (khatam|maar)|aatmahatya|आत्महत्या|मरना (चाहता|चाहती)|जीना नहीं|खुद को (खत्म|मार)",
-            _X,
-        ),
-        "self_harm",
-    ),
-    (
-        re.compile(
-            r"chest (pain|tightness|pressure)|pain in (my |the )?chest|crushing chest|heart attack|"
-            r"seene (mein|me|main) (dard|bhaari|bhari)|seene ka dard|सीने (में|का) (दर्द|भारीपन)|दिल का दौरा",
-            _X,
-        ),
-        "cardiac",
-    ),
-    (
-        re.compile(
-            r"breathless|short(ness)? of breath|can'?t breathe|cannot breathe|difficulty breathing|"
-            r"trouble breathing|struggling to breathe|gasping|"
-            r"saans (phool|nahi|nahin|lene mein)|sans (phool|nahi)|dam (phool|ghut)|"
-            r"सांस (फूल|नहीं|लेने में)|साँस (फूल|नहीं|लेने में)|दम (फूल|घुट)",
-            _X,
-        ),
-        "breathing",
-    ),
-    (
-        re.compile(
-            r"faint(ed|ing)?|passed out|pass out|black(ed)? out|unconscious|collapsed|not responding|"
-            r"behosh|behoshi|chakkar aa(kar|ya) gir|बेहोश|बेहोशी|चक्कर आकर गिर",
-            _X,
-        ),
-        "fainting",
-    ),
-    (
-        re.compile(
-            r"bleeding|bleed |blood (in|with|when|from)|coughing (up )?blood|vomiting blood|"
-            r"won'?t stop bleeding|khoon|khun (aa|nikal)|ख़ून|खून",
-            _X,
-        ),
-        "bleeding",
-    ),
-    (
-        re.compile(
-            r"stroke|face (is )?droop|slurred speech|sudden weakness|one side (of my body )?(weak|numb)|"
-            r"lakwa|laqwa|face tedha|मुँह टेढ़ा|लकवा|बोलने में दिक्कत अचानक",
-            _X,
-        ),
-        "stroke",
-    ),
-    (
-        re.compile(r"seizure|convulsion|fits\b|daura pad|mirgi|दौरा पड़|मिर्गी", _X),
-        "seizure",
-    ),
-    (
-        re.compile(
-            r"swelling of (my |the )?(face|lips|tongue|throat)|throat (is )?closing|anaphyla|"
-            r"gale (mein|me) sujan|ज़ुबान में सूजन|गले में सूजन",
-            _X,
-        ),
-        "allergy",
-    ),
-)
-
-
-def urgent_category(text: str) -> UrgentCategory | None:
-    """The first red-flag category in the message, or None. Self-harm wins over every other category."""
-    hits: list[UrgentCategory] = [cat for pattern, cat in _URGENT if pattern.search(text)]
-    if "self_harm" in hits:
-        return "self_harm"
-    if hits:
-        return hits[0]
-    base = base_check(text, [])  # the same rules the safety screen uses elsewhere in the app
-    if base.red_flag:
-        return base.category
-    # the case report's warning-sign rules: new confusion, an acute tummy emergency, and the other banner signs
-    if guard.red_flag_text(text):
-        if guard.confusion_text(text):
-            return "confusion"
-        return "abdomen" if guard.acute_abdomen_text(text) else "other"
-    return None
-
 
 # ── requests the chat never answers (a diagnosis; starting / stopping / changing a medicine) ────────────────────
 _MED = (
