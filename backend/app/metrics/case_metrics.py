@@ -1,10 +1,11 @@
-"""Production monitoring of finished analyses: per run, the time per step, model calls, cost, outcome, whether it
-timed out and whether the emergency banner was shown. NUMBERS AND FIXED CODES ONLY: no patient text, no person or
-case id.
+"""Production monitoring of finished analyses: per run, the time per step, model calls, cost,
+outcome, whether it timed out and whether the emergency banner was shown. NUMBERS AND FIXED
+CODES ONLY: no patient text, no person or case id.
 
-The database function `record_case_run_metrics` (migration 20261208000001) adds the total time, the model calls and
-the cost from the usage ledger; this module sends the step times, the outcome and the banner flag. A failed write is
-logged by type and never touches the run. Table and view are readable by the service role only."""
+The database function `record_case_run_metrics` (migration 20261208000001) adds the total time,
+the model calls and the cost from the usage ledger; this module sends the step times, the
+outcome and the banner flag. A failed write is logged by type and never touches the run. The
+table and the daily view are readable by the service role only."""
 
 import json
 import logging
@@ -41,8 +42,8 @@ def build_metrics(
     failure_code: str | None,
     banner_shown: bool,
 ) -> CaseRunMetrics:
-    """`stage_timings` are the service's (run, stage, status, ms) rows; only this run's are used. A stage that ran
-    twice (a retry) counts its total time."""
+    """`stage_timings` are the service's (run, stage, status, ms) rows; only this run's are used.
+    A stage that ran twice (a retry) counts its total time."""
     steps: dict[str, int] = {}
     timed_out = bool(failure_code and _TIMEOUT.search(failure_code))
     for rid, stage, stage_status, ms in stage_timings:
