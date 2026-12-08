@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app.casemodel import checklist, docmeta, identity, illness, labs, ranges, symptoms
+from app.casemodel import checklist, docmeta, identity, illness, labs, ranges, registries, symptoms
 from app.casemodel.entities import (
     UNREADABLE,
     AuthenticityFlag,
@@ -39,6 +39,11 @@ _NUM = re.compile(r"-?\d+(?:\.\d+)?")
 _KIT_CONTROL = re.compile(
     r"internal control|control line|quality control|kit control|test validity|control band", re.I
 )
+_DEMOGRAPHIC = re.compile(
+    r"^\s*(?:patient\s*'?s?\s*)?(?:age|sex|gender|dob|date of birth)\s*(?:/\s*(?:sex|gender))?\s*:?\s*$", re.I
+)
+_HAEMOLYSED = re.compile(r"h(?:ae)?mol[iy]s(?:ed|is)", re.I)
+HAEMOLYSED_K_LINE = "Potassium may be falsely high (haemolysed sample); repeat the test"  # reviewed: false (draft wording, doctor review)
 _GLUCOSE = re.compile(r"glucose|sugar|\bfbs\b|\brbs\b|\bppbs\b", re.I)
 _GLUCOSE_CONTEXT = re.compile(
     r"fasting|random|post-?prandial|post meal|\bpp\b|before (?:food|meal)|ogtt|\bfbs\b|\bfbg\b|\brbs\b|\bppbs\b|\bppg\b",
@@ -277,6 +282,8 @@ def build_case(
                 len(f.label.split()) > 6 and cat == "lab_result"
             ):
                 continue  # a kit quality line or a lab comment sentence: not a test
+            if _DEMOGRAPHIC.match(f.label):
+                continue  # age, sex and date of birth are about the person, never a lab value
             value_num = _num(f.value)
             text = page_text.get((f.doc_id, f.page), "")
             doc_text = next((d.text for d in docs if d.doc_id == f.doc_id), "")
@@ -299,6 +306,11 @@ def build_case(
                 status = "no_range"
             elif _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(context):
                 status = "not_classifiable"
+            haemolysed_k = (
+                res.critical
+                and registries.lab_analyte(f.label) == "potassium"
+                and bool(_HAEMOLYSED.search(f"{own_line} {doc_text}"))
+            )
             twin = (display_name(f.label).lower(), f.date_iso, value_num, (f.unit or "").lower())
             if value_num is not None and twin in seen_results:
                 continue  # the same test, date and value read twice (two pages, two documents): one result
@@ -320,12 +332,14 @@ def build_case(
                     interpretation=res.interpretation,
                     read_by=f.read_by if f.read_by in ("text", "model", "both") else "model",
                     unreadable=low_read,
-                    critical=res.critical and not low_read,
+                    critical=res.critical and not low_read and not haemolysed_k,
                     date=f.date_iso,
                     date_precision="day" if f.date_precision == "day" else "unknown",
                     category={"lab_result": "lab", "vital_sign": "vital"}.get(cat, "measurement"),
                     note="Fasting status not stated: this value cannot be classified."
                     if status == "not_classifiable"
+                    else HAEMOLYSED_K_LINE
+                    if haemolysed_k
                     else None,
                     **common,
                 )
