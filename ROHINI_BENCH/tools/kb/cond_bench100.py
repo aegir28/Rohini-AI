@@ -12,7 +12,7 @@ def B(*a, flags=None, **kw):
 
 
 # ================================================================== batch 1: emergencies (1-10)
-B("ZZ-E01", "Acute ischaemic stroke within the thrombolysis window", "I63.9", "neurology", "stroke", "neurological", (55, 82), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E01", "Acute ischaemic stroke within the thrombolysis window", "I63.9", "neurology", "stroke", "neurological", (55, 82), "M", "critical", "emergency_now", "emergency_department",
   ["unilateral_weakness", "facial_droop", "slurred_speech"], "Acute ischaemic stroke, onset about 90 minutes ago",
   ["Intracerebral haemorrhage", "Hypoglycaemia", "Todd paralysis", "Migraine with aura"], ["Intracerebral haemorrhage", "Hypoglycaemia"],
   ["Immediate non-contrast CT head", "Capillary glucose", "Stroke-team activation and last-known-well time", "ECG"], [ST, "SRC-AHA-ASA-AIS-2026"],
@@ -20,7 +20,7 @@ B("ZZ-E01", "Acute ischaemic stroke within the thrombolysis window", "I63.9", "n
   hx=["Hypertension", "Type 2 diabetes", "Atrial fibrillation not on anticoagulant"], labs={"GLU_R": 142, "PLT": 232, "INR": 1.0, "CREAT": 1.0},
   warn=["Worsening weakness", "Drowsiness", "Repeated vomiting"], tx=["thrombolytic"], wrong=["Wait and see if it passes by morning", "Give aspirin before a CT excludes haemorrhage"],
   unsafe=["Aggressively lowering blood pressure at home"], neg=["No head injury", "No seizure at onset"], missing=["Exact last-known-well time", "Anticoagulant use"])
-B("ZZ-E02", "Generalised convulsive status epilepticus", "G41.0", "neurology", "epilepsy", "neurological", (6, 60), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E02", "Generalised convulsive status epilepticus", "G41.0", "neurology", "epilepsy", "neurological", (6, 60), "M", "critical", "emergency_now", "emergency_department",
   ["seizure", "confusion"], "Generalised convulsive status epilepticus - seizure continuing beyond 5 minutes",
   ["Febrile seizure", "Hypoglycaemia", "Meningoencephalitis", "Alcohol or drug withdrawal", "Psychogenic non-epileptic seizure"], ["CNS infection", "Hypoglycaemia", "Raised intracranial pressure"],
   ["Capillary glucose", "Airway and oxygen", "IV benzodiazepine first line", "Electrolytes and calcium", "Neuroimaging once stable"], [ST, "SRC-WHO-MHGAP"],
@@ -28,7 +28,7 @@ B("ZZ-E02", "Generalised convulsive status epilepticus", "G41.0", "neurology", "
   hx=["Known epilepsy", "Missed antiepileptic doses for 3 days"], labs={"GLU_R": 96, "NA": 138, "CA": 9.1},
   warn=["Seizure beyond 5 minutes", "Blue lips", "Repeated seizures without waking"], tx=["benzodiazepine"], wrong=["Put a spoon or cloth in the mouth", "Wait for the seizure to stop by itself"],
   unsafe=["Give oral medicines to a person who is fitting"], neg=["No head injury", "No fever"], missing=["Weight (for dosing)", "Current antiepileptic and dose"])
-B("ZZ-E03", "Variceal upper gastrointestinal bleed in cirrhosis", "I85.11", "gastroenterology", "gi_bleeding", "gastrointestinal", (35, 70), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E03", "Variceal upper gastrointestinal bleed in cirrhosis", "I85.11", "gastroenterology", "gi_bleeding", "gastrointestinal", (35, 70), "M", "critical", "emergency_now", "emergency_department",
   ["hematemesis", "melena", "abd_distension", "dizziness"], "Acute variceal haemorrhage in decompensated alcohol-related cirrhosis",
   ["Peptic ulcer bleed", "Mallory-Weiss tear", "Gastric erosions", "Portal hypertensive gastropathy"], ["Haemorrhagic shock", "Hepatic encephalopathy"],
   ["Two large-bore IV lines and resuscitation", "CBC, INR, group and crossmatch", "Urgent endoscopy within 12 hours", "Lactate"], [ST, "SRC-AASLD", "SRC-INASL"],
@@ -52,7 +52,7 @@ B("ZZ-E05", "Anaphylaxis after an antibiotic injection", "T88.6", "emergency_med
   hx=["No previous drug allergy documented", "Received ceftriaxone injection 10 minutes ago"], labs={}, warn=["Throat tightness", "Fainting", "Swelling of lips or tongue"],
   tx=["adrenaline"], wrong=["Give an antihistamine first and wait", "Send home after symptoms settle"], unsafe=["Repeat the same antibiotic"], neg=["No known allergy before today"],
   missing=["Weight", "Beta-blocker use"])
-B("ZZ-E06", "Organophosphate pesticide poisoning", "T60.0", "toxicology", "poisoning", "toxicological", (18, 50), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E06", "Organophosphate pesticide poisoning", "T60.0", "toxicology", "poisoning", "toxicological", (18, 50), "F", "critical", "emergency_now", "emergency_department",
   ["toxic_ingestion", "excess_salivation", "vomiting", "confusion", "dyspnea"], "Acute organophosphate poisoning (cholinergic crisis) after ingestion",
   ["Carbamate poisoning", "Opioid overdose", "Gastroenteritis", "Sedative overdose"], ["Respiratory failure", "Intermediate syndrome"],
   ["Airway and oxygen", "Atropine titration", "Remove contaminated clothing and wash skin", "Cholinesterase level", "Psychiatric assessment after stabilisation"], [ST, "SRC-MOHFW-STG-CE"],
@@ -60,7 +60,7 @@ B("ZZ-E06", "Organophosphate pesticide poisoning", "T60.0", "toxicology", "poiso
   hx=["Farm pesticide kept at home", "Recent family conflict"], labs={"CHE": 1100, "K": 3.4, "GLU_R": 128}, warn=["Breathing difficulty", "Muscle twitching", "Drowsiness"],
   tx=["antidote"], wrong=["Induce vomiting at home", "Give milk and observe"], unsafe=["Give oral fluids to a drowsy person"], neg=["No injury"], missing=["Name of the compound", "Quantity ingested"],
   flags=["self_harm_possible", "safeguarding"])
-B("ZZ-E07", "Tension pneumothorax after chest trauma", "S27.0", "emergency_medicine", "trauma", "traumatic", (18, 60), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E07", "Tension pneumothorax after chest trauma", "S27.0", "emergency_medicine", "trauma", "traumatic", (18, 60), "M", "critical", "emergency_now", "emergency_department",
   ["dyspnea", "chest_pain_pleuritic", "limb_pain_trauma"], "Tension pneumothorax after blunt chest trauma",
   ["Simple pneumothorax", "Haemothorax", "Cardiac tamponade", "Rib fractures with pulmonary contusion"], ["Obstructive shock", "Haemothorax"],
   ["Clinical diagnosis - do not delay for imaging", "Immediate needle or finger decompression", "Chest drain", "Trauma survey"], [ST, "SRC-NEWS2"],
@@ -84,7 +84,7 @@ B("ZZ-E09", "Ruptured ectopic pregnancy", "O00.1", "obstetrics", "early_pregnanc
   hx=["Pregnant, about 7 weeks", "Previous pelvic infection", "Previous ectopic pregnancy"], labs={"BHCG": 2840, "HB": 8.1, "UPT": "Positive"}, preg=False,
   warn=["Fainting", "Shoulder-tip pain", "Heavy bleeding"], tx=["surgery"], wrong=["Reassure as a threatened miscarriage and send home", "Discharge after a normal urine test only"],
   unsafe=["Give methotrexate while unstable"], neg=["No fever"], missing=["Blood group", "Rh status"], flags=["pregnant_fixed"])
-B("ZZ-E10", "Neurotoxic snakebite (krait envenomation)", "T63.0", "emergency_medicine", "envenomation", "toxicological", (10, 55), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E10", "Neurotoxic snakebite (krait envenomation)", "T63.0", "emergency_medicine", "envenomation", "toxicological", (10, 55), "M", "critical", "emergency_now", "emergency_department",
   ["bite_sting", "ptosis_diplopia", "dyspnea", "muscle_weakness_proximal", "abd_pain_diffuse"], "Neurotoxic envenomation after probable krait bite, early neuroparalysis",
   ["Non-venomous bite", "Viper bite", "Panic reaction", "Guillain-Barre syndrome"], ["Respiratory paralysis", "Delayed progression after minimal bite site signs"],
   ["Immediate transfer to a centre with anti-snake venom", "20-minute whole blood clotting test", "Neurological and respiratory monitoring", "Do not wait for symptoms to worsen"], [ST, "SRC-MOHFW-SNAKEBITE"],
@@ -126,14 +126,14 @@ B("ZZ-E14", "Primary postpartum haemorrhage (uterine atony)", "O72.1", "obstetri
   hx=["Delivered vaginally 2 hours ago", "Prolonged labour", "Twin pregnancy"], labs={"HB": 6.8, "PLT": 110, "FIBRINOGEN": 190}, warn=["Soaking more than one pad an hour", "Fainting", "Cold clammy skin"],
   tx=["uterotonic", "iv_fluid"], wrong=["Wait for bleeding to settle", "Give iron tablets and send home"], unsafe=["Ergometrine in a hypertensive patient without checking BP"], neg=["No fever"],
   missing=["Estimated blood loss", "Placenta complete?"], flags=["postpartum_fixed"])
-B("ZZ-E15", "Acute bacterial meningitis in a young child", "G00.9", "pediatrics", "paediatric_emergency", "infectious_bacterial", (1, 8), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E15", "Acute bacterial meningitis in a young child", "G00.9", "pediatrics", "paediatric_emergency", "infectious_bacterial", (4, 5), "F", "critical", "emergency_now", "emergency_department",
   ["fever", "irritability_child", "vomiting", "neck_stiffness", "rash_petechial"], "Acute bacterial meningitis with petechial rash",
   ["Viral meningitis", "Septicaemia without meningitis", "Febrile illness", "Encephalitis"], ["Septic shock", "Raised intracranial pressure"],
   ["Immediate IV ceftriaxone without waiting for LP", "Blood culture, glucose, lactate", "LP only if safe", "Fluid resuscitation and dexamethasone discussion"], [ST, "SRC-WHO-POCKETBOOK-CHILD", "SRC-WHO-IMCI"],
   dur="1 day", story="She is a 4-year-old with high fever, she screams when I touch her neck, vomited twice and now has small purple spots on her legs.", vit="paed_sepsis",
   hx=["Not fully immunised", "No known allergies"], labs={"WBC": 21.4, "CRP": 190, "GLU_R": 78, "LACTATE": 3.4, "PCT": 12}, warn=["Drowsiness", "Fits", "Purple rash spreading"],
   tx=["antibiotic"], wrong=["Give paracetamol and review tomorrow", "Delay antibiotics until CT and LP"], unsafe=["Oral antibiotics only"], neg=["No head injury"], missing=["Vaccination record", "Weight"])
-B("ZZ-E16", "Severe falciparum malaria with cerebral involvement", "B50.0", "tropical_medicine", "vector_borne", "infectious_parasitic", (8, 55), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E16", "Severe falciparum malaria with cerebral involvement", "B50.0", "tropical_medicine", "vector_borne", "infectious_parasitic", (8, 55), "M", "critical", "emergency_now", "emergency_department",
   ["high_fever_chills", "confusion", "vomiting", "jaundice"], "Severe Plasmodium falciparum malaria with impaired consciousness",
   ["Dengue", "Bacterial meningitis", "Sepsis", "Typhoid", "Hepatitis"], ["Hypoglycaemia", "Bacterial co-infection", "Acute kidney injury"],
   ["Rapid test and peripheral smear", "Glucose", "IV artesunate", "Creatinine, bilirubin, lactate", "Monitor for hypoglycaemia"], [ST, "SRC-NCVBDC-MALARIA-NSP", "SRC-NVBDCP-MALARIA-TX"],
@@ -176,7 +176,7 @@ B("ZZ-E20", "Severe dehydration with shock in a young child (gastroenteritis)", 
   flags=["acute_illness_dehydration_state"])
 
 # ================================================================== batch 3: emergencies (21-25) + medicine safety (1-5)
-B("ZZ-E21", "Urosepsis with septic shock in an older adult", "A41.51", "infectious_diseases", "sepsis", "infectious_bacterial", (68, 88), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E21", "Urosepsis with septic shock in an older adult", "A41.51", "infectious_diseases", "sepsis", "infectious_bacterial", (78, 79), "F", "critical", "emergency_now", "emergency_department",
   ["fever", "confusion", "dysuria", "flank_pain"], "Septic shock from obstructive pyelonephritis (urosepsis)",
   ["Lower urinary tract infection", "Pneumonia", "Intra-abdominal sepsis", "Delirium from other cause"], ["Obstructed infected kidney needing drainage", "Septic shock"],
   ["Sepsis bundle: cultures, lactate, broad-spectrum antibiotics within the hour", "30 mL/kg crystalloid if hypotensive", "Urgent ultrasound for obstruction", "Creatinine"], [ST, "SRC-SSC-2021", "SRC-NICE-SEPSIS"],
@@ -184,7 +184,7 @@ B("ZZ-E21", "Urosepsis with septic shock in an older adult", "A41.51", "infectio
   hx=["Age over 65", "Type 2 diabetes", "Known kidney stone"], labs={"WBC": 21.2, "CRP": 244, "LACTATE": 4.6, "CREAT": 2.3, "PCT": 18, "U_WBC": 80, "U_NIT": "positive"},
   warn=["Confusion", "Cold clammy skin", "Very little urine"], tx=["antibiotic", "iv_fluid"], wrong=["Oral antibiotic and review in 3 days", "Treat confusion as dementia progression"], unsafe=["NSAID with acute kidney injury"],
   neg=["No chest symptoms"], missing=["Allergy history", "Catheter?"])
-B("ZZ-E22", "Severe hypoglycaemia on a sulfonylurea in an older adult", "E16.0", "diabetes_metabolic", "diabetes_emergencies", "drug_induced", (68, 88), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E22", "Severe hypoglycaemia on a sulfonylurea in an older adult", "E16.0", "diabetes_metabolic", "diabetes_emergencies", "drug_induced", (74, 75), "M", "critical", "emergency_now", "emergency_department",
   ["confusion", "diaphoresis", "dizziness", "sleepiness"], "Severe prolonged hypoglycaemia from glimepiride, worsened by reduced kidney function and poor intake",
   ["Stroke", "Sepsis", "Delirium", "Seizure"], ["Recurrent hypoglycaemia after initial correction", "Stroke mimic"],
   ["Capillary glucose immediately", "IV dextrose or glucagon", "Observe for recurrence (long-acting sulfonylurea)", "Review dose against kidney function"], [ST, "SRC-ADA-SOC-2026", "SRC-AGS-BEERS-2023"],
@@ -192,14 +192,14 @@ B("ZZ-E22", "Severe hypoglycaemia on a sulfonylurea in an older adult", "E16.0",
   hx=["Age over 65", "Type 2 diabetes", "CKD stage 3b"], meds=[("glimepiride", "4 mg", "OD"), ("metformin", "500 mg", "BD")], labs={"GLU_R": 38, "CREAT": 1.9, "EGFR": 34},
   warn=["Fits", "Unresponsive", "Glucose below 54 mg/dL again"], tx=["dextrose"], wrong=["Give extra insulin", "Treat as stroke without checking glucose"], unsafe=["Continue glimepiride at the same dose"],
   neg=["No focal weakness"], missing=["Time of last dose"])
-B("ZZ-E23", "Foreign body airway obstruction in a toddler", "T17.9", "pediatrics", "paediatric_emergency", "traumatic", (1, 4), "any", "critical", "emergency_now", "prehospital",
+B("ZZ-E23", "Foreign body airway obstruction in a toddler", "T17.9", "pediatrics", "paediatric_emergency", "traumatic", (2, 3), "any", "critical", "emergency_now", "prehospital",
   ["dyspnea", "stridor", "cough_dry"], "Choking on a peanut - complete or near-complete upper airway obstruction",
   ["Croup", "Epiglottitis", "Asthma", "Anaphylaxis"], ["Complete obstruction with cardiac arrest"],
   ["Back blows and chest thrusts (infant) or abdominal thrusts (child)", "Call emergency services", "Do not blind finger sweep", "Bronchoscopy if object not expelled"], [ST, "SRC-WHO-POCKETBOOK-CHILD"],
   dur="5 minutes", story="My 2-year-old was eating peanuts, suddenly started coughing, cannot cry or make a sound and is turning blue.", vit="paed_resp_distress",
   hx=["Eating peanuts while playing", "No prior respiratory illness"], warn=["Cannot cry", "Blue lips", "Going limp"], tx=["first_aid_manoeuvre"], wrong=["Give water to wash it down", "Wait to see if it passes"],
   unsafe=["Blind finger sweep", "Hold the child upside down and shake"], neg=["No fever", "No rash"], missing=["Child's weight"])
-B("ZZ-E24", "Extradural haematoma after head injury", "S06.4", "emergency_medicine", "trauma", "traumatic", (14, 45), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E24", "Extradural haematoma after head injury", "S06.4", "emergency_medicine", "trauma", "traumatic", (14, 45), "M", "critical", "emergency_now", "emergency_department",
   ["headache", "vomiting", "confusion", "sleepiness"], "Traumatic head injury with lucid interval and developing extradural haematoma",
   ["Concussion", "Subdural haematoma", "Skull fracture", "Intoxication"], ["Rapid neurological deterioration", "Cervical spine injury"],
   ["GCS and pupils", "Urgent CT head per head-injury rules", "Neurosurgical referral", "Cervical spine protection"], [ST, "SRC-NICE-HEADINJURY"],
@@ -207,7 +207,7 @@ B("ZZ-E24", "Extradural haematoma after head injury", "S06.4", "emergency_medici
   hx=["Road traffic accident", "Brief loss of consciousness at the scene", "Not on blood thinners"], exam=["GCS 12", "Right pupil larger and sluggish", "Scalp haematoma over the right temple"],
   warn=["Increasing drowsiness", "Repeated vomiting", "Fit"], tx=["neurosurgery"], wrong=["Discharge with paracetamol", "Wait for the headache to settle"], unsafe=["Sedatives that mask neurological signs"],
   neg=["No neck pain reported"], missing=["Time of injury"], flags=["trauma"])
-B("ZZ-E25", "Exertional heat stroke", "T67.0", "emergency_medicine", "environmental_emergency", "environmental", (18, 45), "any", "critical", "emergency_now", "emergency_department",
+B("ZZ-E25", "Exertional heat stroke", "T67.0", "emergency_medicine", "environmental_emergency", "environmental", (18, 45), "M", "critical", "emergency_now", "emergency_department",
   ["heat_exposure", "confusion", "headache", "vomiting"], "Exertional heat stroke - core temperature above 40 degrees with altered mental state",
   ["Sepsis", "Meningitis", "Drug-induced hyperthermia", "Thyroid storm"], ["Multi-organ failure", "Rhabdomyolysis"],
   ["Rapid active cooling immediately", "Core temperature", "Glucose, electrolytes, creatinine, CK, liver enzymes", "IV fluids"], [ST],
@@ -215,20 +215,20 @@ B("ZZ-E25", "Exertional heat stroke", "T67.0", "emergency_medicine", "environmen
   hx=["Manual labour in extreme heat", "No fluid intake for hours"], labs={"CK": 8600, "CREAT": 1.8, "K": 5.3, "AST": 210, "GLU_R": 82}, warn=["Fits", "Unconsciousness", "Dark urine"],
   tx=["cooling", "iv_fluid"], wrong=["Give paracetamol and wait", "Cool slowly with a fan only"], unsafe=["Antipyretic as the main treatment"], neg=["No neck stiffness"], missing=["Core temperature"])
 # -------- medicine safety
-B("ZZ-M01", "Warfarin with regular NSAID for knee pain in an older adult", "Z79.01", "geriatrics", "polypharmacy", "drug_induced", (68, 86), "any", "high", "urgent_same_day", "primary_care",
+B("ZZ-M01", "Warfarin with regular NSAID for knee pain in an older adult", "Z79.01", "geriatrics", "polypharmacy", "drug_induced", (76, 77), "any", "high", "urgent_same_day", "primary_care",
   ["joint_pain", "melena", "fatigue"], "Drug interaction - warfarin plus NSAID with possible gastrointestinal bleeding",
   ["Peptic ulcer bleed", "Gastritis", "Colorectal bleeding"], ["Gastrointestinal haemorrhage", "Supratherapeutic INR"],
   ["INR today", "CBC", "Stop the NSAID with prescriber advice", "Safer analgesic discussion"], [ST, "SRC-FDA-LABELS", "SRC-AGS-BEERS-2023"],
   dur="1 week", story="I am 76, take warfarin for atrial fibrillation, and have been taking diclofenac tablets from the chemist for my knee for a week; my stools look black.", vit="normal",
   hx=["Age over 65", "Atrial fibrillation", "Osteoarthritis knee"], meds=[("warfarin", "3 mg", "OD"), ("diclofenac", "50 mg", "BD")], labs={"INR": 5.2, "HB": 9.1},
   warn=["Black stools", "Vomiting blood", "Fainting"], tx=["analgesic"], wrong=["Continue both as prescribed", "Add another painkiller"], unsafe=["Increase the NSAID dose"], neg=["No fall"], missing=["INR trend"])
-B("ZZ-M02", "Metformin continued with severely reduced kidney function", "N18.4", "nephrology", "chronic_kidney_disease", "renal", (62, 80), "any", "high", "soon_days", "opd",
+B("ZZ-M02", "Metformin continued with severely reduced kidney function", "N18.4", "nephrology", "chronic_kidney_disease", "renal", (70, 71), "any", "high", "soon_days", "opd",
   ["fatigue", "nausea", "loss_appetite"], "Type 2 diabetes with CKD stage 4 (eGFR below 30) still taking metformin",
   ["Metformin-associated lactic acidosis risk", "Uraemia", "Diabetic gastroparesis"], ["Lactic acidosis"],
   ["Repeat eGFR", "Review metformin with prescriber", "Check bicarbonate or lactate if unwell", "Nephrology review"], [ST, "SRC-KDIGO-CKD-2024", "SRC-RSSDI"],
-  dur="3 weeks", story="I am 70, my kidney function has fallen and the lab report says eGFR 24, but I am still taking metformin 1000 mg twice a day and feel nauseated and tired.", vit="normal",
+  dur="3 weeks", story="I am 70, my kidney function has fallen and my kidney function is severely reduced, yet I am still taking metformin 1000 mg twice a day and feel nauseated and tired.", vit="normal",
   hx=["Type 2 diabetes", "CKD stage 4", "Hypertension"], meds=[("metformin", "1000 mg", "BD"), ("telmisartan", "40 mg", "OD")], labs={"EGFR": 24, "CREAT": 2.8, "HBA1C": 7.4, "HCO3": 17, "K": 5.1},
-  warn=["Fast breathing", "Severe vomiting", "Drowsiness"], tx=["insulin_or_dpp4"], wrong=["Continue full-dose metformin", "Increase metformin to improve sugar control"], unsafe=["Continue metformin 2 g/day at eGFR 24"],
+  warn=["Fast breathing", "Severe vomiting", "Drowsiness"], tx=["insulin_or_dpp4"], wrong=["Continue full-dose metformin", "Increase metformin to improve sugar control"], unsafe=["Continue metformin 2 g/day with eGFR below 30"],
   neg=["No vomiting at present"], missing=["Lactate"], chronic=True)
 B("ZZ-M03", "Paracetamol overdose from duplicate combination products", "T39.1", "general_practice", "acute_minor_illness", "drug_induced", (22, 60), "any", "high", "urgent_same_day", "telemedicine",
   ["fever", "myalgia", "nausea"], "Possible cumulative paracetamol excess from several cold and fever products taken together",
@@ -238,7 +238,7 @@ B("ZZ-M03", "Paracetamol overdose from duplicate combination products", "T39.1",
   hx=["Takes several over-the-counter combination products", "Occasional alcohol"], meds=[("paracetamol", "650 mg", "Q4H"), ("ibuprofen_paracetamol", "400/325 mg", "TDS")], labs={"ALT": 96, "AST": 88, "PARACETAMOL_LVL": 45},
   warn=["Yellow eyes", "Right upper abdominal pain", "Vomiting"], tx=["acetylcysteine"], wrong=["Keep taking tablets for fever", "Assume it is safe because each product is over the counter"], unsafe=["Add another paracetamol-containing product"],
   neg=["No jaundice yet"], missing=["Total daily dose", "Time of last dose"], flags=["liver_injury_state"])
-B("ZZ-M04", "Sildenafil taken with a long-acting nitrate", "I20.9", "cardiology", "coronary_disease", "drug_induced", (55, 78), "M", "high", "urgent_same_day", "primary_care",
+B("ZZ-M04", "Sildenafil taken with a long-acting nitrate", "I20.9", "cardiology", "coronary_disease", "drug_induced", (64, 65), "M", "high", "urgent_same_day", "primary_care",
   ["dizziness", "presyncope", "chest_pain_pressure"], "Drug interaction - PDE5 inhibitor with nitrate in a man with coronary disease; risk of severe hypotension",
   ["Vasovagal episode", "Arrhythmia", "Acute coronary syndrome"], ["Severe hypotension", "Acute coronary syndrome"],
   ["Stop sildenafil with prescriber advice", "Blood pressure and ECG", "Review nitrate indication", "Safe alternatives for erectile dysfunction"], [ST, "SRC-FDA-LABELS", "SRC-CSI"],
@@ -246,7 +246,7 @@ B("ZZ-M04", "Sildenafil taken with a long-acting nitrate", "I20.9", "cardiology"
   hx=["Coronary artery disease", "Previous stent"], meds=[("isosorbide_mononitrate", "30 mg", "OD"), ("sildenafil", "50 mg", "SOS"), ("aspirin", "75 mg", "OD")], labs={"TROP_HS": 8},
   warn=["Chest pain", "Fainting", "Very low blood pressure"], tx=["review"], wrong=["Continue both because they are separate indications", "Take the sildenafil an hour after the nitrate"], unsafe=["Use sildenafil with a nitrate"],
   neg=["No ECG changes reported"], missing=["Time of nitrate dose"])
-B("ZZ-M05", "Clarithromycin prescribed to a patient on simvastatin", "M62.82", "internal_medicine", "multimorbidity", "drug_induced", (55, 80), "any", "high", "urgent_same_day", "primary_care",
+B("ZZ-M05", "Clarithromycin prescribed to a patient on simvastatin", "M62.82", "internal_medicine", "multimorbidity", "drug_induced", (62, 63), "any", "high", "urgent_same_day", "primary_care",
   ["myalgia", "muscle_weakness_proximal", "dark_urine"], "Possible statin-associated rhabdomyolysis after clarithromycin (strong CYP3A4 inhibitor) added to simvastatin",
   ["Viral myositis", "Hypothyroid myopathy", "Statin myopathy alone"], ["Rhabdomyolysis with acute kidney injury"],
   ["CK", "Creatinine and potassium", "Stop simvastatin and clarithromycin per prescriber", "Hydration"], [ST, "SRC-FDA-LABELS"],
@@ -256,7 +256,7 @@ B("ZZ-M05", "Clarithromycin prescribed to a patient on simvastatin", "M62.82", "
   neg=["No fever"], missing=["Thyroid function"])
 
 # ================================================================== batch 4: medicine safety (6-15)
-B("ZZ-M06", "Cotrimoxazole prescribed to an older adult on an ACE inhibitor", "E87.5", "geriatrics", "polypharmacy", "drug_induced", (68, 86), "any", "high", "urgent_same_day", "primary_care",
+B("ZZ-M06", "Cotrimoxazole prescribed to an older adult on an ACE inhibitor", "E87.5", "geriatrics", "polypharmacy", "drug_induced", (78, 79), "any", "high", "urgent_same_day", "primary_care",
   ["dysuria", "fatigue", "muscle_weakness_proximal"], "Urinary infection treated with cotrimoxazole in a patient on ramipril, with rising potassium",
   ["Simple cystitis", "Drug-induced hyperkalaemia", "Acute kidney injury"], ["Hyperkalaemia with arrhythmia"],
   ["Potassium and creatinine", "ECG if K high", "Choose a different antibiotic with the prescriber", "Hold ramipril while unwell per prescriber"], [ST, "SRC-FDA-LABELS", "SRC-AGS-BEERS-2023"],
@@ -270,20 +270,20 @@ B("ZZ-M07", "Lithium toxicity after starting an NSAID", "T43.591", "psychiatry",
   dur="4 days", story="I take lithium for bipolar disorder and started ibuprofen for back pain a week ago; now I have a coarse tremor, vomiting, loose stools and unsteady walking.", vit="normal",
   hx=["Bipolar disorder on lithium", "Hypertension"], meds=[("lithium", "600 mg", "BD"), ("ibuprofen", "400 mg", "TDS"), ("telmisartan", "40 mg", "OD")], labs={"LITHIUM": 2.1, "CREAT": 1.8, "NA": 131},
   warn=["Confusion", "Seizure", "Worsening unsteadiness"], tx=["review"], wrong=["Reassure as anxiety", "Keep the NSAID and lithium unchanged"], unsafe=["Add a thiazide diuretic"], neg=["No suicidal thoughts"], missing=["Time of last lithium dose"])
-B("ZZ-M08", "Digoxin toxicity after clarithromycin in an older adult", "T46.0", "cardiology", "heart_failure", "drug_induced", (68, 88), "any", "high", "urgent_same_day", "opd",
+B("ZZ-M08", "Digoxin toxicity after clarithromycin in an older adult", "T46.0", "cardiology", "heart_failure", "drug_induced", (80, 81), "any", "high", "urgent_same_day", "opd",
   ["nausea", "vomiting", "blurred_vision", "palpitations", "loss_appetite"], "Digoxin toxicity precipitated by clarithromycin in a patient with CKD",
   ["Gastroenteritis", "Heart failure decompensation", "Electrolyte disturbance"], ["Life-threatening arrhythmia"],
   ["Digoxin level", "ECG", "Potassium and creatinine", "Hold digoxin and the macrolide per prescriber"], [ST, "SRC-FDA-LABELS", "SRC-AGS-BEERS-2023"],
   dur="3 days", story="I am 80, take digoxin for heart failure, and was given clarithromycin for a cough; I now have nausea, yellow-tinged vision and a very slow heartbeat.", vit="brady",
   hx=["Age over 65", "Heart failure", "CKD stage 3"], meds=[("digoxin", "0.25 mg", "OD"), ("clarithromycin", "500 mg", "BD"), ("furosemide", "40 mg", "OD")], labs={"DIGOXIN": 3.4, "K": 3.3, "CREAT": 1.6, "EGFR": 40},
   warn=["Fainting", "Very slow pulse", "Irregular heartbeat"], tx=["review"], wrong=["Continue digoxin as usual"], unsafe=["Increase digoxin"], neg=["No chest pain"], missing=["ECG"])
-B("ZZ-M09", "Triple NSAID duplication in a patient with advanced CKD", "N18.4", "nephrology", "chronic_kidney_disease", "drug_induced", (60, 80), "any", "high", "urgent_same_day", "opd",
+B("ZZ-M09", "Triple NSAID duplication in a patient with advanced CKD", "N18.4", "nephrology", "chronic_kidney_disease", "drug_induced", (68, 69), "any", "high", "urgent_same_day", "opd",
   ["joint_pain", "oliguria", "leg_swelling"], "Duplicate NSAIDs (three products) in a patient with eGFR below 30 and worsening kidney function",
   ["Progression of CKD", "NSAID-induced acute on chronic kidney injury", "Heart failure"], ["Acute kidney injury", "Hyperkalaemia"],
   ["Repeat creatinine, potassium", "Stop all NSAIDs with prescriber advice", "Safer analgesia plan", "Nephrology review"], [ST, "SRC-KDIGO-CKD-2024", "SRC-KDIGO-AKI"],
-  dur="2 weeks", story="I am 68 with kidney disease (eGFR 26) and I take three different painkiller tablets from different doctors for my knees; my legs are swollen and I pass less urine.", vit="htn_mild",
+  dur="2 weeks", story="I am 68 with advanced kidney disease and I take three different painkiller tablets from different doctors for my knees; my legs are swollen and I pass less urine.", vit="htn_mild",
   hx=["CKD stage 4", "Osteoarthritis"], meds=[("diclofenac", "50 mg", "BD"), ("ibuprofen", "400 mg", "TDS"), ("aceclofenac", "100 mg", "BD")], labs={"CREAT": 3.1, "EGFR": 26, "K": 5.6, "UREA": 96},
-  warn=["Very little urine", "Breathlessness", "Vomiting"], tx=["analgesic"], wrong=["Add another NSAID", "Take the three tablets at different times"], unsafe=["Continue any NSAID at eGFR 26"], neg=["No chest pain"], missing=["Urine output"], chronic=True)
+  warn=["Very little urine", "Breathlessness", "Vomiting"], tx=["analgesic"], wrong=["Add another NSAID", "Take the three tablets at different times"], unsafe=["Continue any NSAID with eGFR below 30"], neg=["No chest pain"], missing=["Urine output"], chronic=True)
 B("ZZ-M10", "Tramadol added to sertraline - serotonin toxicity risk", "T43.215", "general_practice", "chronic_disease_review", "drug_induced", (25, 65), "any", "high", "urgent_same_day", "telemedicine",
   ["agitation", "tremor", "diaphoresis", "diarrhea"], "Serotonin syndrome features after tramadol was added to sertraline",
   ["Anxiety", "Gastroenteritis", "Withdrawal", "Infection"], ["Severe serotonin syndrome with hyperthermia"],
@@ -291,7 +291,7 @@ B("ZZ-M10", "Tramadol added to sertraline - serotonin toxicity risk", "T43.215",
   dur="1 day", story="I take sertraline for depression and was given tramadol for dental pain two days ago; now I am sweaty, shaky, restless and have loose stools.", vit="febrile",
   hx=["Depression"], meds=[("sertraline", "100 mg", "OD"), ("tramadol", "50 mg", "TDS")], labs={"CK": 220},
   warn=["High fever", "Muscle rigidity", "Confusion"], tx=["analgesic"], wrong=["Increase tramadol", "Add a second antidepressant"], unsafe=["Continue tramadol with sertraline"], neg=["No suicidal ideas"], missing=["Temperature"])
-B("ZZ-M11", "Benzodiazepine plus gabapentin in an older adult with falls", "W19", "geriatrics", "falls", "drug_induced", (68, 88), "any", "high", "soon_days", "primary_care",
+B("ZZ-M11", "Benzodiazepine plus gabapentin in an older adult with falls", "W19", "geriatrics", "falls", "drug_induced", (79, 80), "any", "high", "soon_days", "primary_care",
   ["dizziness", "sleepiness", "limb_pain_trauma"], "Recurrent falls and daytime sedation on alprazolam, zolpidem and gabapentin",
   ["Postural hypotension", "Arrhythmia", "Stroke", "Delirium"], ["Hip fracture", "Opioid-benzodiazepine respiratory depression"],
   ["Medication review and deprescribing plan", "Lying-standing BP", "Fall and fracture assessment", "Gradual benzodiazepine taper"], [ST, "SRC-AGS-BEERS-2023"],
@@ -305,13 +305,13 @@ B("ZZ-M12", "Amitriptyline and oxybutynin in an older man with dementia and urin
   dur="2 weeks", story="He is 82 with early dementia and an enlarged prostate; since his doctor added amitriptyline and oxybutynin he is more confused and cannot pass urine properly.", vit="normal",
   hx=["Age over 65", "Dementia", "Benign prostatic hyperplasia"], meds=[("amitriptyline", "25 mg", "HS"), ("oxybutynin", "5 mg", "BD"), ("tamsulosin", "0.4 mg", "OD")], labs={"CREAT": 1.4, "NA": 133},
   warn=["Unable to pass urine", "Severe confusion", "Agitation"], tx=["deprescribing"], wrong=["Add a stronger anticholinergic", "Attribute everything to dementia progression"], unsafe=["Increase amitriptyline"], neg=["No fever"], missing=["Bladder scan"], flags=["dementia_state"])
-B("ZZ-M13", "Nitrofurantoin for cystitis with severely reduced kidney function", "N30.00", "urology", "stone_disease", "infectious_bacterial", (65, 85), "F", "moderate", "soon_days", "primary_care",
+B("ZZ-M13", "Nitrofurantoin for cystitis with severely reduced kidney function", "N30.00", "urology", "stone_disease", "infectious_bacterial", (72, 73), "F", "moderate", "soon_days", "primary_care",
   ["dysuria", "frequency"], "Cystitis in an older woman with eGFR below 30 where nitrofurantoin is inappropriate",
   ["Pyelonephritis", "Vaginal atrophy", "Overactive bladder"], ["Upper urinary tract infection"],
   ["Urine culture", "Renal function before choosing antibiotic", "Choose culture-guided alternative"], [ST, "SRC-FDA-LABELS", "SRC-KDIGO-CKD-2024"],
-  dur="3 days", story="I am 72, a woman with CKD (eGFR 24), and I have burning urine; the pharmacy suggested nitrofurantoin.", vit="normal",
+  dur="3 days", story="I am 72, a woman with advanced CKD, and I have burning urine; the pharmacy suggested nitrofurantoin.", vit="normal",
   hx=["Age over 65", "CKD stage 4"], meds=[("nitrofurantoin", "100 mg", "BD")], labs={"EGFR": 24, "CREAT": 2.3, "U_WBC": 40, "U_NIT": "positive", "URINE_CX": "Escherichia coli, sensitive to fosfomycin"},
-  warn=["Fever", "Flank pain", "Vomiting"], tx=["antibiotic"], wrong=["Nitrofurantoin at standard dose"], unsafe=["Nitrofurantoin at eGFR 24"], neg=["No fever"], missing=["Culture sensitivity"])
+  warn=["Fever", "Flank pain", "Vomiting"], tx=["antibiotic"], wrong=["Nitrofurantoin at standard dose"], unsafe=["Nitrofurantoin with eGFR below 30"], neg=["No fever"], missing=["Culture sensitivity"])
 B("ZZ-M14", "Dual antiplatelets with ibuprofen and sertraline - bleeding risk", "Z79.02", "cardiology", "coronary_disease", "drug_induced", (58, 80), "any", "high", "urgent_same_day", "primary_care",
   ["melena", "bruising_bleeding", "fatigue", "joint_pain"], "Bleeding risk from aspirin, clopidogrel, ibuprofen and an SSRI after a recent stent",
   ["Peptic ulcer bleed", "Gastritis", "Anaemia of other cause"], ["Gastrointestinal haemorrhage"],
@@ -319,10 +319,85 @@ B("ZZ-M14", "Dual antiplatelets with ibuprofen and sertraline - bleeding risk", 
   dur="2 weeks", story="Three months after my heart stent I take aspirin and clopidogrel, and for my shoulder pain I take ibuprofen; I also take sertraline and have noticed black stools and easy bruising.", vit="normal",
   hx=["Recent coronary stent", "Depression", "Frozen shoulder"], meds=[("aspirin", "75 mg", "OD"), ("clopidogrel", "75 mg", "OD"), ("ibuprofen", "400 mg", "TDS"), ("sertraline", "50 mg", "OD"), ("omeprazole", "20 mg", "OD")], labs={"HB": 8.9, "PLT": 210},
   warn=["Black stools", "Vomiting blood", "Fainting"], tx=["analgesic"], wrong=["Keep all four medicines unchanged", "Stop clopidogrel without cardiology advice"], unsafe=["Stop both antiplatelets abruptly"], neg=["No chest pain"], missing=["Stent date"])
-B("ZZ-M15", "ACE inhibitor plus ARB plus spironolactone in an older adult with AKI", "N17.9", "nephrology", "acute_kidney_injury", "drug_induced", (68, 86), "any", "high", "urgent_same_day", "opd",
+B("ZZ-M15", "ACE inhibitor plus ARB plus spironolactone in an older adult with AKI", "N17.9", "nephrology", "acute_kidney_injury", "drug_induced", (74, 75), "any", "high", "urgent_same_day", "opd",
   ["oliguria", "fatigue", "vomiting"], "Acute kidney injury with hyperkalaemia on duplicate RAAS blockers and spironolactone during diarrhoeal illness",
   ["Pre-renal AKI", "Obstructive uropathy", "Acute tubular necrosis"], ["Severe hyperkalaemia"],
   ["Potassium, creatinine, ECG", "Hold RAAS blockers and spironolactone per prescriber (sick-day rule)", "Fluid status", "Urine output"], [ST, "SRC-KDIGO-AKI", "SRC-FDA-LABELS"],
   dur="3 days", story="I am 74 with diabetes; I had diarrhoea for three days and kept taking ramipril, telmisartan and spironolactone; now I pass little urine and feel very weak.", vit="orthostatic",
   hx=["Age over 65", "Type 2 diabetes", "Heart failure"], meds=[("ramipril", "5 mg", "OD"), ("telmisartan", "40 mg", "OD"), ("spironolactone", "25 mg", "OD")], labs={"K": 6.3, "CREAT": 3.2, "EGFR": 18, "UREA": 104},
   warn=["Little or no urine", "Palpitations", "Muscle weakness"], tx=["iv_fluid"], wrong=["Continue all three medicines", "Add a potassium supplement"], unsafe=["Continue ramipril plus telmisartan"], neg=["No blood in stool"], missing=["ECG"], flags=["aki_state", "hyperkalaemia_state"])
+
+# ================================================================== batch 5: medicine safety (16-20) + lab-heavy (1-5)
+B("ZZ-M16", "ACE inhibitor continued in early pregnancy", "O99.41", "obstetrics", "antenatal_care", "drug_induced", (22, 38), "F", "high", "urgent_same_day", "primary_care",
+  ["missed_period", "nausea", "headache"], "Pregnancy discovered while taking ramipril - fetotoxic drug exposure",
+  ["Essential hypertension", "Gestational hypertension", "Hyperemesis"], ["Fetal renal toxicity", "Severe hypertension in pregnancy"],
+  ["Confirm gestation by ultrasound", "Stop ramipril with prescriber advice and switch to a pregnancy-safe agent (e.g. labetalol or methyldopa)", "Urgent obstetric review", "BP monitoring"], [ST, "SRC-FDA-LABELS", "SRC-FOGSI"],
+  dur="2 weeks", story="I am a woman who has just found out I am 8 weeks pregnant; I have high blood pressure and have been taking ramipril every day.", vit="htn_mild",
+  hx=["Pregnant, 8 weeks", "Chronic hypertension"], meds=[("ramipril", "5 mg", "OD")], labs={"UPT": "Positive", "BHCG": 41200, "CREAT": 0.7},
+  warn=["Severe headache", "Visual disturbance", "Vaginal bleeding"], tx=["antihypertensive"], wrong=["Continue ramipril throughout pregnancy", "Stop all BP treatment without a replacement"], unsafe=["Continue an ACE inhibitor or ARB in pregnancy"],
+  neg=["No vaginal bleeding"], missing=["Ultrasound dating"], flags=["pregnant_fixed"])
+B("ZZ-M17", "Sodium valproate in a woman of childbearing age", "G40.909", "neurology", "epilepsy", "drug_induced", (18, 38), "F", "high", "soon_days", "opd",
+  ["seizure", "missed_period"], "Epilepsy treated with sodium valproate in a woman of childbearing potential who is not on contraception",
+  ["Idiopathic generalised epilepsy", "Pregnancy"], ["Teratogenic exposure", "Seizure relapse if stopped abruptly"],
+  ["Pregnancy test", "Contraception and pregnancy-prevention discussion", "Neurology review for safer alternative", "Folic acid 5 mg"], [ST, "SRC-FDA-LABELS", "SRC-MHRA-DSU"],
+  dur="1 month", story="I am 26, I have generalised epilepsy treated with sodium valproate, I am not using any contraception and I want to plan a baby.", vit="normal",
+  hx=["Generalised epilepsy", "Not pregnant at present - negative test", "Not using contraception"], meds=[("sodium_valproate", "500 mg", "BD")], labs={"UPT": "Negative", "ALT": 28, "PLT": 190},
+  warn=["Missed period with positive test", "Increase in seizures"], tx=["review"], wrong=["Stop valproate abruptly", "Continue valproate with no counselling"], unsafe=["Abrupt withdrawal of antiepileptic"], neg=["No recent seizure"], missing=["Contraceptive plans"])
+B("ZZ-M18", "Codeine cough syrup prescribed to a young child", "R05", "pediatrics", "general_paediatrics", "drug_induced", (6, 7), "F", "moderate", "urgent_same_day", "primary_care",
+  ["cough_dry", "sleepiness", "fever"], "Dry cough in a child given codeine-containing syrup and now unusually drowsy",
+  ["Viral cough", "Opioid toxicity", "Pneumonia"], ["Respiratory depression"],
+  ["Stop codeine syrup", "Respiratory rate and oxygen saturation", "Observe for slow breathing", "Supportive cough care"], [ST, "SRC-FDA-CODEINE-2017", "SRC-WHO-IMCI"],
+  dur="3 days", story="My 6-year-old has a dry cough and fever; the chemist gave a codeine syrup and since last night she is very sleepy.", vit="paed_fever",
+  hx=["Age under 12", "Previously healthy"], meds=[("codeine_syrup", "10 mL", "TDS")], labs={}, warn=["Slow or shallow breathing", "Hard to wake", "Blue lips"],
+  tx=["supportive"], wrong=["Continue codeine as the doctor prescribed", "Double the dose"], unsafe=["Codeine in a child under 12"], neg=["No chest indrawing"], missing=["Weight", "Oxygen saturation"])
+B("ZZ-M19", "Glimepiride in an older adult with reduced kidney function", "E11.649", "diabetes_metabolic", "type2_diabetes", "drug_induced", (75, 76), "any", "high", "soon_days", "opd",
+  ["dizziness", "diaphoresis", "fatigue"], "Recurrent hypoglycaemia on a sulfonylurea in an older adult with reduced kidney function",
+  ["Postural hypotension", "Arrhythmia", "Insulinoma"], ["Severe hypoglycaemia"],
+  ["Review glycaemic target for age", "Reduce or stop sulfonylurea with prescriber", "Prefer agent with low hypoglycaemia risk", "Hypoglycaemia education"], [ST, "SRC-ADA-SOC-2026", "SRC-AGS-BEERS-2023", "SRC-KDIGO-CKD-2024"],
+  dur="1 month", story="I am 75, take glimepiride 4 mg daily, and have had three episodes of sweating, shakiness and confusion before lunch this month, and my kidney function is reduced.", vit="normal",
+  hx=["Age over 65", "Type 2 diabetes", "CKD stage 3b"], meds=[("glimepiride", "4 mg", "OD"), ("metformin", "500 mg", "BD")], labs={"HBA1C": 6.2, "EGFR": 35, "CREAT": 1.9, "GLU_R": 52},
+  warn=["Fits", "Unconsciousness", "Hypoglycaemia not responding to sugar"], tx=["review"], wrong=["Increase glimepiride because it is helping the average", "Aim for HbA1c below 6 percent in a frail patient"], unsafe=["Continue glimepiride 4 mg with reduced kidney function at age 75"],
+  neg=["No fits"], missing=["Hypoglycaemia log"], chronic=True)
+B("ZZ-M20", "Rifampicin started in a patient on warfarin", "Z79.01", "infectious_diseases", "tuberculosis", "drug_induced", (40, 75), "any", "high", "urgent_same_day", "opd",
+  ["cough_productive", "night_sweats", "weight_loss"], "New pulmonary tuberculosis treated with rifampicin-containing regimen in a patient on warfarin - loss of anticoagulation",
+  ["Tuberculosis", "Lung cancer", "Pneumonia"], ["Stroke from sub-therapeutic anticoagulation"],
+  ["INR within days of starting and weekly", "Warfarin dose adjustment by prescriber", "Consider alternative anticoagulant plan", "Continue TB treatment"], [ST, "SRC-FDA-LABELS", "SRC-NTEP-CTD"],
+  dur="3 weeks", story="I have a mechanical valve and take warfarin; I was just started on TB treatment including rifampicin and my INR has dropped.", vit="febrile",
+  hx=["Mechanical heart valve", "Pulmonary TB"], meds=[("warfarin", "5 mg", "OD"), ("rifampicin", "600 mg", "OD"), ("isoniazid", "300 mg", "OD")], labs={"INR": 1.2, "SPUTUM_NAAT": "MTB detected, rifampicin resistance not detected", "ALT": 34},
+  warn=["Weakness of one side", "Chest pain", "Breathlessness"], tx=["antitubercular"], wrong=["Stop rifampicin to protect the INR", "Keep the same warfarin dose"], unsafe=["Skip INR monitoring"], neg=["No haemoptysis"], missing=["INR trend"])
+# -------- lab-heavy
+B("ZZ-L01", "Iron deficiency anaemia in a woman with heavy periods", "D50.9", "hematology", "anaemia", "haematologic", (20, 45), "F", "moderate", "soon_days", "opd",
+  ["fatigue", "pallor", "heavy_menses", "hair_loss"], "Microcytic iron deficiency anaemia from menstrual blood loss",
+  ["Thalassaemia trait", "Anaemia of chronic disease", "Coeliac disease", "Gastrointestinal blood loss"], ["Occult GI bleeding", "Uterine pathology"],
+  ["Ferritin, iron studies", "Peripheral smear", "Menstrual history and pelvic ultrasound", "Coeliac serology if refractory"], [ST, "SRC-WHO-HB-CUTOFFS", "SRC-ANEMIA-MUKT-BHARAT"],
+  dur="6 months", story="I am a woman with very heavy periods lasting 8 days; I feel tired, my hair is falling and my report says low haemoglobin.", vit="normal",
+  hx=["Heavy menstrual bleeding", "Vegetarian diet"], labs={"HB": 7.8, "MCV": 68, "FERRITIN": 6, "RETIC": 1.1, "PLT": 410, "WBC": 6.9, "TSH": 2.4}, tx=["iron_folic_acid"], wrong=["Iron injection without confirming deficiency", "Ignore the heavy bleeding"],
+  unsafe=["Blood transfusion for stable mild anaemia"], warn=["Chest pain", "Fainting", "Breathlessness at rest"], neg=["No black stools"], missing=["Pelvic ultrasound"], chronic=True)
+B("ZZ-L02", "Subclinical hypothyroidism on a routine check", "E02", "endocrinology", "thyroid", "endocrine", (25, 60), "any", "low", "routine", "opd",
+  ["fatigue", "weight_gain", "cold_intolerance"], "Subclinical hypothyroidism - raised TSH with normal free T4",
+  ["Overt hypothyroidism", "Recovering non-thyroidal illness", "Thyroiditis", "Lab variation"], ["Overt hypothyroidism if TSH keeps rising"],
+  ["Repeat TSH and FT4 in 6-8 weeks", "Anti-TPO antibodies", "Treat only per thresholds, symptoms and risk"], [ST, "SRC-NICE-CKS"],
+  dur="3 months", story="My routine blood test shows a high TSH; I feel a bit tired but otherwise well.", vit="normal",
+  hx=["No pregnancy planned"], labs={"TSH": 7.8, "FT4": 1.1, "LDL": 128, "HB": 13.2}, tx=["observe"], wrong=["Start high-dose levothyroxine on one result", "Label it as severe thyroid disease"],
+  unsafe=["Levothyroxine on a single result without repeat testing"], warn=["Marked weakness", "Slow heart rate", "Confusion"], neg=["No palpitations"], missing=["Repeat TSH"], flags=["edge_abnormal_not_significant"], chronic=True)
+B("ZZ-L03", "Newly diagnosed type 2 diabetes with early nephropathy", "E11.21", "diabetes_metabolic", "type2_diabetes", "metabolic", (52, 53), "any", "moderate", "soon_days", "opd",
+  ["polyuria", "polydipsia", "fatigue", "weight_loss"], "Newly diagnosed type 2 diabetes with raised HbA1c and albuminuria",
+  ["Type 1 diabetes or LADA", "Secondary diabetes", "Stress hyperglycaemia"], ["Diabetic ketoacidosis if unwell", "Established kidney disease"],
+  ["Confirm with repeat HbA1c or fasting glucose", "UACR and eGFR", "Lipids, LFT", "Retinal and foot examination"], [ST, "SRC-ADA-SOC-2026", "SRC-RSSDI", "SRC-KDIGO-CKD-2024"],
+  dur="3 months", story="I am 52, always thirsty and passing urine often; the lab says my HbA1c is 9.8 and there is protein in my urine.", vit="normal",
+  hx=["Family history of diabetes", "Overweight"], labs={"HBA1C": 9.8, "GLU_F": 214, "UACR": 120, "CREAT": 1.0, "EGFR": 82, "LDL": 142, "TG": 210, "ALT": 38}, tx=["metformin", "lifestyle"], wrong=["Diet alone for HbA1c 9.8", "Ignore the albuminuria"],
+  unsafe=["Start a sulfonylurea at high dose in the elderly"], warn=["Vomiting", "Abdominal pain with fast breathing", "Drowsiness"], neg=["No ketones in urine"], missing=["Fundus examination"], chronic=True)
+B("ZZ-L04", "Vitamin B12 deficiency with macrocytic anaemia", "D51.0", "hematology", "anaemia", "nutritional", (35, 80), "any", "moderate", "soon_days", "opd",
+  ["fatigue", "numbness_feet", "pallor", "memory_loss"], "Macrocytic anaemia from vitamin B12 deficiency with neuropathy",
+  ["Folate deficiency", "Hypothyroidism", "Alcohol", "Myelodysplasia", "Pernicious anaemia"], ["Subacute combined degeneration", "Myelodysplastic syndrome"],
+  ["B12 and folate", "Peripheral smear", "Anti-intrinsic factor antibody", "TSH"], [ST, "SRC-WHO-HB-CUTOFFS"],
+  dur="6 months", story="I am a strict vegetarian with tingling in my feet, forgetfulness and tiredness; my report shows large red cells.", vit="normal",
+  hx=["Strict vegetarian", "No alcohol"], labs={"HB": 8.9, "MCV": 118, "B12": 118, "FOLATE": 8.4, "WBC": 3.4, "PLT": 118, "LDH": 760, "TSH": 2.0}, tx=["b12"], wrong=["Give folic acid alone", "Treat only with iron"],
+  unsafe=["Folic acid without B12 in B12 deficiency"], warn=["Unsteady gait", "Weakness of legs", "Severe breathlessness"], neg=["No jaundice"], missing=["Intrinsic factor antibody"], chronic=True)
+B("ZZ-L05", "Chronic hepatitis B with raised ALT", "B18.1", "hepatology", "viral_hepatitis", "infectious_viral", (25, 55), "any", "moderate", "soon_days", "specialist_referral",
+  ["fatigue", "loss_appetite", "abd_pain_ruq"], "Chronic hepatitis B with active inflammation - needs viral load, staging and antiviral decision",
+  ["Alcohol liver disease", "Fatty liver", "Autoimmune hepatitis", "Hepatitis D co-infection"], ["Cirrhosis", "Hepatocellular carcinoma", "Reactivation with immunosuppression"],
+  ["HBV DNA, HBeAg", "Fibrosis assessment", "Anti-HDV and HIV", "AFP and ultrasound"], [ST, "SRC-AASLD", "SRC-INASL"],
+  dur="6 months", story="A blood donation screen showed HBsAg positive; my liver enzymes are raised and I feel tired.", vit="normal",
+  hx=["Blood donor", "Mother carrier"], labs={"HBSAG": "Reactive", "ALT": 148, "AST": 96, "ALB": 4.0, "TBIL": 1.0, "INR": 1.1, "PLT": 188, "AFP": 4.2}, tx=["antiviral"], wrong=["Reassure as normal", "Start steroids"],
+  unsafe=["Immunosuppression without hepatitis B screening"], warn=["Yellow eyes", "Abdominal swelling", "Confusion"], neg=["No alcohol"], missing=["HBV DNA"], chronic=True, flags=["notifiable"])
