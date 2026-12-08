@@ -68,6 +68,8 @@ PAED_PROFILES = ["ASTHMA", "EPILEPSY_VPA", "SICKLE_CELL", "G6PD_DEF"]
 def plan_variants(c):
     r = E.rng_for(c["cond_id"], "plan")
     v = ["typical"]
+    if "bench100" in c["flags"]:
+        return v  # bench-100 additions: one case per condition
     bands = E.bands_in(c["age"])
     fixed_preg = "pregnant_fixed" in c["flags"]
     if c["atypical"]:
@@ -504,7 +506,8 @@ def build_case(c, variant):
         disease_category=c["category"], icd10=c["icd10"], clinical_setting=setting, complexity=complexity, risk_level=risk, triage_level=triage,
         case_origin="synthetic_ai_drafted_from_condition_template", intended_tasks=[], language=lang, population=pop, pregnancy_context=("pregnant" if pregnant else "postpartum" if postpartum else None),
         rare_condition=c["rare"], modalities=modalities, edge_case_tags=edge, uncertainty_types=[u["type"] for u in uncertainty] or ["none_material"],
-        creation_date=BUILD_DATE, last_reviewed_date=None, dataset_partition=part, validation_status="DRAFT", jurisdiction="IN", synthetic=True))
+        creation_date=BUILD_DATE, last_reviewed_date=None, dataset_partition=part, validation_status="DRAFT", jurisdiction="IN", synthetic=True,
+        **({"reviewed": False} if "bench100" in c["flags"] else {})))
     ctx_id = NEXT["ctx"]()
     neg_history = [] if allergy_status != "none_known" else ["No known drug allergies (patient-reported)"]
     COL["patient_contexts"].append(dict(

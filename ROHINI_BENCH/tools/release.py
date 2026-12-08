@@ -52,7 +52,7 @@ def main():
     cases = [json.loads(l) for l in (ROOT / "02_CORE_DATASET/clinical_cases.jsonl").open()]
     tmpl_cases = Counter(c["condition_template_id"] for c in cases)
     mods = {}
-    import kb.cond_cardio_resp as m1, kb.cond_neuro_psych_hn as m2, kb.cond_gi_renal as m3, kb.cond_endo_heme_id as m4, kb.cond_id_derm_women_peds as m5, kb.cond_extra as m6  # noqa
+    import kb.cond_cardio_resp as m1, kb.cond_neuro_psych_hn as m2, kb.cond_gi_renal as m3, kb.cond_endo_heme_id as m4, kb.cond_id_derm_women_peds as m5, kb.cond_extra as m6, kb.cond_bench100 as m7  # noqa
     src = {}
     for m in (m1, m2, m3, m4, m5, m6):
         text = Path(m.__file__).read_text()
