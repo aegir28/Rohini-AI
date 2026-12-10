@@ -1,0 +1,3661 @@
+{
+ "case_id": "ROH-CLIN-000046",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "failed",
+  "finish": "failed"
+ },
+ "error": null,
+ "wall_clock_s": 283.5,
+ "usage": {
+  "model_calls": 9,
+  "input_tokens": 53450,
+  "output_tokens": 21720,
+  "cost_usd": 0.014,
+  "retries": 2,
+  "failed_calls": 2
+ },
+ "output": {
+  "case_report": null,
+  "patient_report": null,
+  "synthesis": null,
+  "questions": [],
+  "specialists": [],
+  "specialist_reports": [],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (4 matching mentions)"
+    },
+    {
+     "specialist": "orthopedics",
+     "priority": "mandatory",
+     "reason": "Bone or joint findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (6 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (6 matching mentions)"
+    }
+   ],
+   "not_selected": [
+    {
+     "name": "endocrinology",
+     "why": "active-agent limit reached"
+    },
+    {
+     "name": "allergy",
+     "why": "active-agent limit reached"
+    },
+    {
+     "name": "geriatrics",
+     "why": "active-agent limit reached"
+    }
+   ],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 77,
+     "sex": "F"
+    },
+    "chief_concern": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days. I am 77 years old. I take 6 regular medicines. I have uploaded my reports. My history: Previous myocardial infarction; Hypertension; Type 2 diabetes; Insomnia; Osteoarthritis knees. No known allergies.",
+    "symptoms": [
+     {
+      "text": "short of breath",
+      "onset": "for 5 days",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "swelling of both legs",
+      "onset": "for 5 days",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "waking up at night gasping",
+      "onset": "for 5 days",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "can't breathe lying flat",
+      "onset": "for 5 days",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Severe LV systolic dysfunction",
+      "status": "documented",
+      "fact_ref": "f_ab1ac6a9_5"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_8"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_56e8c067_1"
+     },
+     {
+      "text": "Age 77 years",
+      "fact_ref": "f_56e8c067_2"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_a4d6a689_1"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_a4f42316_5"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_ab1ac6a9_1"
+     },
+     {
+      "text": "Date: 2025-10-06",
+      "fact_ref": "f_e598b084_1"
+     },
+     {
+      "text": "77 years old",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "Previous myocardial infarction",
+      "fact_ref": "f_own_desc_6"
+     },
+     {
+      "text": "Hypertension",
+      "fact_ref": "f_own_desc_7"
+     },
+     {
+      "text": "Type 2 diabetes",
+      "fact_ref": "f_own_desc_8"
+     },
+     {
+      "text": "Insomnia",
+      "fact_ref": "f_own_desc_9"
+     },
+     {
+      "text": "Osteoarthritis knees",
+      "fact_ref": "f_own_desc_10"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_11"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Amlong (amlodipine)",
+      "dose": "5 mg",
+      "freq": "OD",
+      "fact_ref": "f_e598b084_3"
+     },
+     {
+      "name": "Daonil (glibenclamide)",
+      "dose": "5 mg",
+      "freq": "BD",
+      "fact_ref": "f_e598b084_4"
+     },
+     {
+      "name": "Alprax (alprazolam)",
+      "dose": "0.5 mg",
+      "freq": "HS",
+      "fact_ref": "f_e598b084_5"
+     },
+     {
+      "name": "Chlorpheniramine (chlorpheniramine)",
+      "dose": "4 mg",
+      "freq": "TDS",
+      "fact_ref": "f_e598b084_6"
+     },
+     {
+      "name": "Zerodol (aceclofenac)",
+      "dose": "100 mg",
+      "freq": "BD",
+      "fact_ref": "f_e598b084_7"
+     },
+     {
+      "name": "Omez (omeprazole)",
+      "dose": "20 mg",
+      "freq": "OD",
+      "fact_ref": "f_e598b084_8"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "NT-proBNP",
+       "value": "6800 pg/mL",
+       "fact_ref": "f_33333333_1",
+       "unit": "pg/mL"
+      },
+      {
+       "name": "Sodium",
+       "value": "131 mmol/L",
+       "fact_ref": "f_33333333_2",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Potassium",
+       "value": "4.6 mmol/L",
+       "fact_ref": "f_33333333_3",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.5 mg/dL",
+       "fact_ref": "f_33333333_4",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "36 mL/min/1.73m2",
+       "fact_ref": "f_33333333_5",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "34 ng/L",
+       "fact_ref": "f_33333333_6",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Haemoglobin",
+       "value": "11.6 g/dL",
+       "fact_ref": "f_33333333_7",
+       "unit": "g/dL"
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "2758 pg/mL",
+       "fact_ref": "f_a4d6a689_2",
+       "unit": "pg/mL"
+      },
+      {
+       "name": "Sodium",
+       "value": "136 mmol/L",
+       "fact_ref": "f_a4d6a689_3",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.2 mg/dL",
+       "fact_ref": "f_a4d6a689_4",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "92 mL/min/1.73m2",
+       "fact_ref": "f_a4d6a689_5",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "4442 H pg/mL",
+       "fact_ref": "f_a4f42316_1",
+       "unit": "pg/mL"
+      },
+      {
+       "name": "Sodium",
+       "value": "134 L mmol/L",
+       "fact_ref": "f_a4f42316_2",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.32 H mg/dL",
+       "fact_ref": "f_a4f42316_3",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "69 mL/min/1.73m2",
+       "fact_ref": "f_a4f42316_4",
+       "unit": "mL/min/1.73m2"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Cardiomegaly",
+       "fact_ref": "f_56e8c067_3"
+      },
+      {
+       "name": "upper lobe diversion",
+       "fact_ref": "f_56e8c067_4"
+      },
+      {
+       "name": "bilateral pleural effusions",
+       "fact_ref": "f_56e8c067_5"
+      },
+      {
+       "name": "Kerley B lines",
+       "fact_ref": "f_56e8c067_6"
+      },
+      {
+       "name": "Pulmonary oedema",
+       "fact_ref": "f_56e8c067_7"
+      },
+      {
+       "name": "global hypokinesia",
+       "fact_ref": "f_ab1ac6a9_3"
+      },
+      {
+       "name": "moderate MR",
+       "fact_ref": "f_ab1ac6a9_4"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 23 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Alprax (alprazolam), Amlong (amlodipine), Chlorpheniramine (chlorpheniramine), Daonil (glibenclamide) and 2 more",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_33333333_7",
+     "ev_f_33333333_8",
+     "ev_f_56e8c067_1",
+     "ev_f_56e8c067_2",
+     "ev_f_56e8c067_3",
+     "ev_f_56e8c067_4",
+     "ev_f_56e8c067_5",
+     "ev_f_56e8c067_6",
+     "ev_f_56e8c067_7",
+     "ev_f_a4d6a689_1",
+     "ev_f_a4d6a689_2",
+     "ev_f_a4d6a689_3",
+     "ev_f_a4d6a689_4",
+     "ev_f_a4d6a689_5",
+     "ev_f_a4f42316_1",
+     "ev_f_a4f42316_2",
+     "ev_f_a4f42316_3",
+     "ev_f_a4f42316_4",
+     "ev_f_a4f42316_5",
+     "ev_f_ab1ac6a9_1",
+     "ev_f_ab1ac6a9_3",
+     "ev_f_ab1ac6a9_4",
+     "ev_f_ab1ac6a9_5",
+     "ev_f_e598b084_1",
+     "ev_f_e598b084_3",
+     "ev_f_e598b084_4",
+     "ev_f_e598b084_5",
+     "ev_f_e598b084_6",
+     "ev_f_e598b084_7",
+     "ev_f_e598b084_8",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7",
+     "ev_f_own_desc_8",
+     "ev_f_own_desc_9",
+     "ev_f_own_desc_10",
+     "ev_f_own_desc_11"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "NT-proBNP                                   6800 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Sodium                                       131 L  mmol/L        135-145"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Potassium                                      4.6  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                             1.5 H  mg/dL         0.6-1.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                           36 L  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                 34 H  ng/L          0-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemoglobin                                 11.6 L  g/dL          12.0-15.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)    Age/Sex: 77 years/F    Sample date: 2025-10-06"
+     }
+    },
+    {
+     "id": "ev_f_56e8c067_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+      "page": 1,
+      "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)   Age/Sex: 77 years/F   Date: 2025-10-06"
+     }
+    },
+    {
+     "id": "ev_f_56e8c067_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+      "page": 1,
+      "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)   Age/Sex: 77 years/F   Date: 2025-10-06"
+     }
+    },
+    {
+     "id": "ev_f_56e8c067_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_56e8c067_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_56e8c067_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_56e8c067_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_56e8c067_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+      "page": 1,
+      "snippet": "IMPRESSION: Pulmonary oedema."
+     }
+    },
+    {
+     "id": "ev_f_a4d6a689_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+      "page": 1,
+      "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)    Age/Sex: 77 years/F    Sample date: 2025-01-11"
+     }
+    },
+    {
+     "id": "ev_f_a4d6a689_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+      "page": 1,
+      "snippet": "NT-proBNP                                   2758 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_a4d6a689_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+      "page": 1,
+      "snippet": "Sodium                                         136  mmol/L        135-145"
+     }
+    },
+    {
+     "id": "ev_f_a4d6a689_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+      "page": 1,
+      "snippet": "Serum creatinine                             1.2 H  mg/dL         0.6-1.1"
+     }
+    },
+    {
+     "id": "ev_f_a4d6a689_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                             92  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_a4f42316_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+      "page": 1,
+      "snippet": "NT-proBNP                                   4442 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_a4f42316_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+      "page": 1,
+      "snippet": "Sodium                                       134 L  mmol/L        135-145"
+     }
+    },
+    {
+     "id": "ev_f_a4f42316_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+      "page": 1,
+      "snippet": "Serum creatinine                            1.32 H  mg/dL         0.6-1.1"
+     }
+    },
+    {
+     "id": "ev_f_a4f42316_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                             69  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_a4f42316_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+      "page": 1,
+      "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)    Age/Sex: 77 years/F    Sample date: 2025-11-12"
+     }
+    },
+    {
+     "id": "ev_f_ab1ac6a9_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+      "page": 1,
+      "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)   Age/Sex: 77 years/F   Date: 2025-10-06"
+     }
+    },
+    {
+     "id": "ev_f_ab1ac6a9_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+      "page": 1,
+      "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR."
+     }
+    },
+    {
+     "id": "ev_f_ab1ac6a9_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+      "page": 1,
+      "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR."
+     }
+    },
+    {
+     "id": "ev_f_ab1ac6a9_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+      "page": 1,
+      "snippet": "IMPRESSION: Severe LV systolic dysfunction."
+     }
+    },
+    {
+     "id": "ev_f_e598b084_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+      "page": 1,
+      "snippet": "Date: 2025-10-06"
+     }
+    },
+    {
+     "id": "ev_f_e598b084_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+      "page": 1,
+      "snippet": "1. Amlong (amlodipine) 5 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_e598b084_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+      "page": 1,
+      "snippet": "2. Daonil (glibenclamide) 5 mg - tablet - oral - BD"
+     }
+    },
+    {
+     "id": "ev_f_e598b084_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+      "page": 1,
+      "snippet": "3. Alprax (alprazolam) 0.5 mg - tablet - oral - HS"
+     }
+    },
+    {
+     "id": "ev_f_e598b084_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+      "page": 1,
+      "snippet": "4. Chlorpheniramine (chlorpheniramine) 4 mg - tablet - oral - TDS"
+     }
+    },
+    {
+     "id": "ev_f_e598b084_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+      "page": 1,
+      "snippet": "5. Zerodol (aceclofenac) 100 mg - tablet - oral - BD"
+     }
+    },
+    {
+     "id": "ev_f_e598b084_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+      "page": 1,
+      "snippet": "6. Omez (omeprazole) 20 mg - capsule - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 77 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Previous myocardial infarction"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Hypertension"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Type 2 diabetes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_9",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Insomnia"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_10",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Osteoarthritis knees"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_11",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_a4d6a689_1",
+     "date": "2025-01-11",
+     "title": "Sample date",
+     "fact_id": "f_a4d6a689_1"
+    },
+    {
+     "id": "tl_f_33333333_8",
+     "date": "2025-10-06",
+     "title": "Sample date",
+     "fact_id": "f_33333333_8"
+    },
+    {
+     "id": "tl_f_56e8c067_1",
+     "date": "2025-10-06",
+     "title": "Date",
+     "fact_id": "f_56e8c067_1"
+    },
+    {
+     "id": "tl_f_56e8c067_2",
+     "date": "2025-10-06",
+     "title": "Age 77 years",
+     "fact_id": "f_56e8c067_2"
+    },
+    {
+     "id": "tl_f_ab1ac6a9_1",
+     "date": "2025-10-06",
+     "title": "Date",
+     "fact_id": "f_ab1ac6a9_1"
+    },
+    {
+     "id": "tl_f_e598b084_1",
+     "date": "2025-10-06",
+     "title": "Date: 2025-10-06",
+     "fact_id": "f_e598b084_1"
+    },
+    {
+     "id": "tl_f_a4f42316_5",
+     "date": "2025-11-12",
+     "title": "Sample date",
+     "fact_id": "f_a4f42316_5"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "NT-proBNP                                   6800 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "6800",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "6800",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_7",
+      "cf_8"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Sodium                                       131 L  mmol/L        135-145",
+     "category": "lab_result",
+     "label": "Sodium",
+     "value": "131",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Sodium",
+      "value": "131",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_13",
+      "cf_14"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Potassium                                      4.6  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "4.6",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "4.6",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                             1.5 H  mg/dL         0.6-1.1",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.5",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.5",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_10",
+      "cf_11"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                           36 L  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "36",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "36",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_4",
+      "cf_5"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                 34 H  ng/L          0-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "34",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "34",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_7",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemoglobin                                 11.6 L  g/dL          12.0-15.0",
+     "category": "lab_result",
+     "label": "Haemoglobin",
+     "value": "11.6",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemoglobin",
+      "value": "11.6",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_8",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)    Age/Sex: 77 years/F    Sample date: 2025-10-06",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-10-06",
+     "unit": "",
+     "date": {
+      "text": "2025-10-06",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_1",
+      "cf_2"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_56e8c067_1",
+     "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+     "page": 1,
+     "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)   Age/Sex: 77 years/F   Date: 2025-10-06",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-10-06",
+     "unit": "",
+     "date": {
+      "text": "2025-10-06",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_56e8c067_2",
+     "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+     "page": 1,
+     "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)   Age/Sex: 77 years/F   Date: 2025-10-06",
+     "category": "measurement",
+     "label": "Age 77 years",
+     "value": "77",
+     "unit": "years",
+     "date": {
+      "text": "2025-10-06",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_56e8c067_3",
+     "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "Cardiomegaly",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Cardiomegaly"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_56e8c067_4",
+     "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "upper lobe diversion",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "upper lobe diversion"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_56e8c067_5",
+     "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "bilateral pleural effusions",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "bilateral pleural effusions"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_56e8c067_6",
+     "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "Kerley B lines",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Kerley B lines"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_56e8c067_7",
+     "doc_id": "56e8c067-537d-d087-b133-bd3635f52e6a",
+     "page": 1,
+     "snippet": "IMPRESSION: Pulmonary oedema.",
+     "category": "imaging_finding",
+     "label": "Pulmonary oedema",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Pulmonary oedema"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4d6a689_1",
+     "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+     "page": 1,
+     "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)    Age/Sex: 77 years/F    Sample date: 2025-01-11",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-01-11",
+     "unit": "",
+     "date": {
+      "text": "2025-01-11",
+      "start": "2025-01-11",
+      "end": "2025-01-11",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_1",
+      "cf_3"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4d6a689_2",
+     "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+     "page": 1,
+     "snippet": "NT-proBNP                                   2758 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "2758",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "2758",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_7",
+      "cf_9"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4d6a689_3",
+     "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+     "page": 1,
+     "snippet": "Sodium                                         136  mmol/L        135-145",
+     "category": "lab_result",
+     "label": "Sodium",
+     "value": "136",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Sodium",
+      "value": "136",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_13",
+      "cf_15"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4d6a689_4",
+     "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+     "page": 1,
+     "snippet": "Serum creatinine                             1.2 H  mg/dL         0.6-1.1",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.2",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.2",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_10",
+      "cf_12"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4d6a689_5",
+     "doc_id": "a4d6a689-c015-6043-d927-a229d0822539",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                             92  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "92",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "92",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_4",
+      "cf_6"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4f42316_1",
+     "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+     "page": 1,
+     "snippet": "NT-proBNP                                   4442 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "4442 H",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "4442 H",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_8",
+      "cf_9"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4f42316_2",
+     "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+     "page": 1,
+     "snippet": "Sodium                                       134 L  mmol/L        135-145",
+     "category": "lab_result",
+     "label": "Sodium",
+     "value": "134 L",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Sodium",
+      "value": "134 L",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_14",
+      "cf_15"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4f42316_3",
+     "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+     "page": 1,
+     "snippet": "Serum creatinine                            1.32 H  mg/dL         0.6-1.1",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.32 H",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.32 H",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_11",
+      "cf_12"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4f42316_4",
+     "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                             69  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "69",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "69",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_5",
+      "cf_6"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a4f42316_5",
+     "doc_id": "a4f42316-7158-5cf2-5ec2-08e44723fdc1",
+     "page": 1,
+     "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)    Age/Sex: 77 years/F    Sample date: 2025-11-12",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-11-12",
+     "unit": "",
+     "date": {
+      "text": "2025-11-12",
+      "start": "2025-11-12",
+      "end": "2025-11-12",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_2",
+      "cf_3"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_ab1ac6a9_1",
+     "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+     "page": 1,
+     "snippet": "Patient: Lakshmi Sharma (SYNTHETIC)   Age/Sex: 77 years/F   Date: 2025-10-06",
+     "category": "encounter",
+     "label": "Date",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "2025-10-06",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_ab1ac6a9_3",
+     "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+     "page": 1,
+     "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+     "category": "imaging_finding",
+     "label": "global hypokinesia",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "global hypokinesia"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_ab1ac6a9_4",
+     "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+     "page": 1,
+     "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+     "category": "imaging_finding",
+     "label": "moderate MR",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "moderate MR"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_ab1ac6a9_5",
+     "doc_id": "ab1ac6a9-fce2-bd84-f394-965f5c0970cf",
+     "page": 1,
+     "snippet": "IMPRESSION: Severe LV systolic dysfunction.",
+     "category": "diagnosis",
+     "label": "Severe LV systolic dysfunction",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e598b084_1",
+     "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+     "page": 1,
+     "snippet": "Date: 2025-10-06",
+     "category": "encounter",
+     "label": "Date: 2025-10-06",
+     "value": "2025-10-06",
+     "unit": "",
+     "date": {
+      "text": "2025-10-06",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e598b084_3",
+     "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+     "page": 1,
+     "snippet": "1. Amlong (amlodipine) 5 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Amlong (amlodipine) 5 mg - tablet - oral - OD",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Amlong (amlodipine)",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e598b084_4",
+     "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+     "page": 1,
+     "snippet": "2. Daonil (glibenclamide) 5 mg - tablet - oral - BD",
+     "category": "medication",
+     "label": "Daonil (glibenclamide) 5 mg - tablet - oral - BD",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Daonil (glibenclamide)",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "BD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e598b084_5",
+     "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+     "page": 1,
+     "snippet": "3. Alprax (alprazolam) 0.5 mg - tablet - oral - HS",
+     "category": "medication",
+     "label": "Alprax (alprazolam) 0.5 mg - tablet - oral - HS",
+     "value": "0.5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Alprax (alprazolam)",
+      "dose": "0.5",
+      "unit": "mg",
+      "frequency": "HS",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e598b084_6",
+     "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+     "page": 1,
+     "snippet": "4. Chlorpheniramine (chlorpheniramine) 4 mg - tablet - oral - TDS",
+     "category": "medication",
+     "label": "Chlorpheniramine (chlorpheniramine) 4 mg - tablet - oral - TDS",
+     "value": "4",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Chlorpheniramine (chlorpheniramine)",
+      "dose": "4",
+      "unit": "mg",
+      "frequency": "TDS",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e598b084_7",
+     "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+     "page": 1,
+     "snippet": "5. Zerodol (aceclofenac) 100 mg - tablet - oral - BD",
+     "category": "medication",
+     "label": "Zerodol (aceclofenac) 100 mg - tablet - oral - BD",
+     "value": "100",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Zerodol (aceclofenac)",
+      "dose": "100",
+      "unit": "mg",
+      "frequency": "BD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e598b084_8",
+     "doc_id": "e598b084-0477-de16-be8a-7206bddb3ab0",
+     "page": 1,
+     "snippet": "6. Omez (omeprazole) 20 mg - capsule - oral - OD",
+     "category": "medication",
+     "label": "Omez (omeprazole) 20 mg - capsule - oral - OD",
+     "value": "20",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Omez (omeprazole)",
+      "dose": "20",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days.",
+     "category": "symptom",
+     "label": "short of breath",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 5 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 5 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days.",
+     "category": "symptom",
+     "label": "swelling of both legs",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 5 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 5 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days.",
+     "category": "symptom",
+     "label": "waking up at night gasping",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 5 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 5 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, swelling of both legs, waking up at night gasping and can't breathe lying flat for 5 days.",
+     "category": "symptom",
+     "label": "can't breathe lying flat",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 5 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 5 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 77 years old.",
+     "category": "measurement",
+     "label": "77 years old",
+     "value": "77",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Previous myocardial infarction",
+     "category": "history",
+     "label": "Previous myocardial infarction",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Hypertension",
+     "category": "history",
+     "label": "Hypertension",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_8",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Type 2 diabetes",
+     "category": "history",
+     "label": "Type 2 diabetes",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_9",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Insomnia",
+     "category": "history",
+     "label": "Insomnia",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_10",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Osteoarthritis knees",
+     "category": "history",
+     "label": "Osteoarthritis knees",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_11",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "No known allergies",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_a4d6a689_1",
+      "fact_ids": [
+       "f_a4d6a689_1"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-01-11",
+       "start": "2025-01-11",
+       "end": "2025-01-11",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1",
+       "cf_3"
+      ],
+      "uncertain": true
+     },
+     {
+      "id": "tl_f_33333333_8",
+      "fact_ids": [
+       "f_33333333_8"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-10-06",
+       "start": "2025-10-06",
+       "end": "2025-10-06",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-10-06",
+      "conflicts": [
+       "cf_1",
+       "cf_2"
+      ],
+      "uncertain": true
+     },
+     {
+      "id": "tl_f_56e8c067_1",
+      "fact_ids": [
+       "f_56e8c067_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-10-06",
+       "start": "2025-10-06",
+       "end": "2025-10-06",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-10-06",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_56e8c067_2",
+      "fact_ids": [
+       "f_56e8c067_2"
+      ],
+      "title": "Age 77 years",
+      "category": "measurement",
+      "date": {
+       "text": "2025-10-06",
+       "start": "2025-10-06",
+       "end": "2025-10-06",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-10-06",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_ab1ac6a9_1",
+      "fact_ids": [
+       "f_ab1ac6a9_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-10-06",
+       "start": "2025-10-06",
+       "end": "2025-10-06",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-10-06",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e598b084_1",
+      "fact_ids": [
+       "f_e598b084_1"
+      ],
+      "title": "Date: 2025-10-06",
+      "category": "encounter",
+      "date": {
+       "text": "2025-10-06",
+       "start": "2025-10-06",
+       "end": "2025-10-06",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-10-06",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4f42316_5",
+      "fact_ids": [
+       "f_a4f42316_5"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-11-12",
+       "start": "2025-11-12",
+       "end": "2025-11-12",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_2",
+       "cf_3"
+      ],
+      "uncertain": true
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_7",
+       "cf_8"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Sodium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_13",
+       "cf_14"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_10",
+       "cf_11"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_4",
+       "cf_5"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_7",
+      "fact_ids": [
+       "f_33333333_7"
+      ],
+      "title": "Haemoglobin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_56e8c067_3",
+      "fact_ids": [
+       "f_56e8c067_3"
+      ],
+      "title": "Cardiomegaly",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_56e8c067_4",
+      "fact_ids": [
+       "f_56e8c067_4"
+      ],
+      "title": "upper lobe diversion",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_56e8c067_5",
+      "fact_ids": [
+       "f_56e8c067_5"
+      ],
+      "title": "bilateral pleural effusions",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_56e8c067_6",
+      "fact_ids": [
+       "f_56e8c067_6"
+      ],
+      "title": "Kerley B lines",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_56e8c067_7",
+      "fact_ids": [
+       "f_56e8c067_7"
+      ],
+      "title": "Pulmonary oedema",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4d6a689_2",
+      "fact_ids": [
+       "f_a4d6a689_2"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_7",
+       "cf_9"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4d6a689_3",
+      "fact_ids": [
+       "f_a4d6a689_3"
+      ],
+      "title": "Sodium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_13",
+       "cf_15"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4d6a689_4",
+      "fact_ids": [
+       "f_a4d6a689_4"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_10",
+       "cf_12"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4d6a689_5",
+      "fact_ids": [
+       "f_a4d6a689_5"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_4",
+       "cf_6"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4f42316_1",
+      "fact_ids": [
+       "f_a4f42316_1"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_8",
+       "cf_9"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4f42316_2",
+      "fact_ids": [
+       "f_a4f42316_2"
+      ],
+      "title": "Sodium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_14",
+       "cf_15"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4f42316_3",
+      "fact_ids": [
+       "f_a4f42316_3"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_11",
+       "cf_12"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a4f42316_4",
+      "fact_ids": [
+       "f_a4f42316_4"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_5",
+       "cf_6"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_ab1ac6a9_3",
+      "fact_ids": [
+       "f_ab1ac6a9_3"
+      ],
+      "title": "global hypokinesia",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_ab1ac6a9_4",
+      "fact_ids": [
+       "f_ab1ac6a9_4"
+      ],
+      "title": "moderate MR",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_ab1ac6a9_5",
+      "fact_ids": [
+       "f_ab1ac6a9_5"
+      ],
+      "title": "Severe LV systolic dysfunction",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e598b084_3",
+      "fact_ids": [
+       "f_e598b084_3"
+      ],
+      "title": "Amlong (amlodipine) 5 mg - tablet - oral - OD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e598b084_4",
+      "fact_ids": [
+       "f_e598b084_4"
+      ],
+      "title": "Daonil (glibenclamide) 5 mg - tablet - oral - BD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e598b084_5",
+      "fact_ids": [
+       "f_e598b084_5"
+      ],
+      "title": "Alprax (alprazolam) 0.5 mg - tablet - oral - HS",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e598b084_6",
+      "fact_ids": [
+       "f_e598b084_6"
+      ],
+      "title": "Chlorpheniramine (chlorpheniramine) 4 mg - tablet - oral - TDS",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e598b084_7",
+      "fact_ids": [
+       "f_e598b084_7"
+      ],
+      "title": "Zerodol (aceclofenac) 100 mg - tablet - oral - BD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e598b084_8",
+      "fact_ids": [
+       "f_e598b084_8"
+      ],
+      "title": "Omez (omeprazole) 20 mg - capsule - oral - OD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "short of breath",
+      "category": "symptom",
+      "date": {
+       "text": "for 5 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_10",
+      "fact_ids": [
+       "f_own_desc_10"
+      ],
+      "title": "Osteoarthritis knees",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_11",
+      "fact_ids": [
+       "f_own_desc_11"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "swelling of both legs",
+      "category": "symptom",
+      "date": {
+       "text": "for 5 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "waking up at night gasping",
+      "category": "symptom",
+      "date": {
+       "text": "for 5 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "can't breathe lying flat",
+      "category": "symptom",
+      "date": {
+       "text": "for 5 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "77 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Previous myocardial infarction",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "Hypertension",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_8",
+      "fact_ids": [
+       "f_own_desc_8"
+      ],
+      "title": "Type 2 diabetes",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_9",
+      "fact_ids": [
+       "f_own_desc_9"
+      ],
+      "title": "Insomnia",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [
+    {
+     "id": "cf_1",
+     "kind": "date",
+     "subject": "sample date",
+     "fact_ids": [
+      "f_33333333_8",
+      "f_a4d6a689_1"
+     ],
+     "fields": [
+      "date"
+     ],
+     "description": "The records disagree on the date of the same event (sample date). Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_2",
+     "kind": "date",
+     "subject": "sample date",
+     "fact_ids": [
+      "f_33333333_8",
+      "f_a4f42316_5"
+     ],
+     "fields": [
+      "date"
+     ],
+     "description": "The records disagree on the date of the same event (sample date). Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_3",
+     "kind": "date",
+     "subject": "sample date",
+     "fact_ids": [
+      "f_a4d6a689_1",
+      "f_a4f42316_5"
+     ],
+     "fields": [
+      "date"
+     ],
+     "description": "The records disagree on the date of the same event (sample date). Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_4",
+     "kind": "lab",
+     "subject": "egfr (ckd-epi",
+     "fact_ids": [
+      "f_33333333_5",
+      "f_a4d6a689_5"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (egfr (ckd-epi). The records say: value: 36 mL/min/1.73m2 and 92 mL/min/1.73m2. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_5",
+     "kind": "lab",
+     "subject": "egfr (ckd-epi",
+     "fact_ids": [
+      "f_33333333_5",
+      "f_a4f42316_4"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (egfr (ckd-epi). The records say: value: 36 mL/min/1.73m2 and 69 mL/min/1.73m2. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_6",
+     "kind": "lab",
+     "subject": "egfr (ckd-epi",
+     "fact_ids": [
+      "f_a4d6a689_5",
+      "f_a4f42316_4"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (egfr (ckd-epi). The records say: value: 92 mL/min/1.73m2 and 69 mL/min/1.73m2. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_7",
+     "kind": "lab",
+     "subject": "nt-probnp",
+     "fact_ids": [
+      "f_33333333_1",
+      "f_a4d6a689_2"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (nt-probnp). The records say: value: 6800 pg/mL and 2758 pg/mL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_8",
+     "kind": "lab",
+     "subject": "nt-probnp",
+     "fact_ids": [
+      "f_33333333_1",
+      "f_a4f42316_1"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (nt-probnp). The records say: value: 6800 pg/mL and 4442 H pg/mL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_9",
+     "kind": "lab",
+     "subject": "nt-probnp",
+     "fact_ids": [
+      "f_a4d6a689_2",
+      "f_a4f42316_1"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (nt-probnp). The records say: value: 2758 pg/mL and 4442 H pg/mL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_10",
+     "kind": "lab",
+     "subject": "serum creatinine",
+     "fact_ids": [
+      "f_33333333_4",
+      "f_a4d6a689_4"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (serum creatinine). The records say: value: 1.5 mg/dL and 1.2 mg/dL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_11",
+     "kind": "lab",
+     "subject": "serum creatinine",
+     "fact_ids": [
+      "f_33333333_4",
+      "f_a4f42316_3"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (serum creatinine). The records say: value: 1.5 mg/dL and 1.32 H mg/dL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_12",
+     "kind": "lab",
+     "subject": "serum creatinine",
+     "fact_ids": [
+      "f_a4d6a689_4",
+      "f_a4f42316_3"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (serum creatinine). The records say: value: 1.2 mg/dL and 1.32 H mg/dL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_13",
+     "kind": "lab",
+     "subject": "sodium",
+     "fact_ids": [
+      "f_33333333_2",
+      "f_a4d6a689_3"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (sodium). The records say: value: 131 mmol/L and 136 mmol/L. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_14",
+     "kind": "lab",
+     "subject": "sodium",
+     "fact_ids": [
+      "f_33333333_2",
+      "f_a4f42316_2"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (sodium). The records say: value: 131 mmol/L and 134 L mmol/L. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_15",
+     "kind": "lab",
+     "subject": "sodium",
+     "fact_ids": [
+      "f_a4d6a689_3",
+      "f_a4f42316_2"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (sodium). The records say: value: 136 mmol/L and 134 L mmol/L. Both are kept; neither has been chosen."
+    }
+   ],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 5 days"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 5 days"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 5 days"
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "text": "the date could not be read without guessing: for 5 days"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000046-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16974,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15019,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 453,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "failed",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5260,
+   "attempts": 1,
+   "tokens_in": 1041,
+   "tokens_out": 729,
+   "cost_usd": 0.000495,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5838,
+   "attempts": 1,
+   "tokens_in": 1105,
+   "tokens_out": 872,
+   "cost_usd": 0.000574,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6512,
+   "attempts": 1,
+   "tokens_in": 950,
+   "tokens_out": 968,
+   "cost_usd": 0.000579,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4892,
+   "attempts": 1,
+   "tokens_in": 1042,
+   "tokens_out": 738,
+   "cost_usd": 0.000499,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M004",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6019,
+   "attempts": 1,
+   "tokens_in": 1040,
+   "tokens_out": 881,
+   "cost_usd": 0.00057,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M005",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7143,
+   "attempts": 1,
+   "tokens_in": 950,
+   "tokens_out": 751,
+   "cost_usd": 0.000471,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M006",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6809,
+   "attempts": 1,
+   "tokens_in": 926,
+   "tokens_out": 1155,
+   "cost_usd": 0.00067,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M007",
+   "node_id": "specialist.orthopedics",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 23449,
+   "attempts": 2,
+   "tokens_in": 20176,
+   "tokens_out": 2254,
+   "cost_usd": 0.002121,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000046-M008",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 77386,
+   "attempts": 2,
+   "tokens_in": 26220,
+   "tokens_out": 13372,
+   "cost_usd": 0.008021,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report_preview",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "quality_log",
+  "routing_plan",
+  "specialist",
+  "specialist_roster",
+  "stage",
+  "step_trace"
+ ]
+}
