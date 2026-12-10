@@ -1,0 +1,5975 @@
+{
+ "case_id": "ROH-CLIN-000072",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 136.2,
+ "usage": {
+  "model_calls": 16,
+  "input_tokens": 61497,
+  "output_tokens": 27028,
+  "cost_usd": 0.018899,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    },
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart",
+     "infection"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines",
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs",
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended"
+    ],
+    "charts": [
+     "trend_lines",
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, chest pain, for 3 days.",
+      "simple": "Your main problems are fever, chest pain, for 3 days.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, सीने में दर्द, 3 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, seene mein dard, 3 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "2 of your 2 results need attention: C-reactive protein and Total leucocyte count.",
+      "simple": "2 of your 2 results need attention: C-reactive protein and Total leucocyte count.",
+      "hi": "आपके 2 में से 2 नतीजों पर ध्यान चाहिए: C-reactive protein and Total leucocyte count।",
+      "hinglish": "Aapke 2 mein se 2 nateejon par dhyan chahiye: C-reactive protein and Total leucocyte count.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_04",
+      "obs_01",
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Cardiologist.",
+      "simple": "Start with your Cardiologist.",
+      "hi": "सबसे पहले अपने Cardiologist से मिलें।",
+      "hinglish": "Sabse pehle apne Cardiologist se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Chest pain, for 3 days",
+      "simple": "Chest pain, for 3 days",
+      "hi": "सीने में दर्द, 3 दिन से",
+      "hinglish": "Seene mein dard, 3 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "सीने में दर्द",
+      "hinglish": "Seene mein dard"
+     },
+     "group": "chest",
+     "key": "chest_pain",
+     "days": 3,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Fever, for 3 days",
+      "simple": "Fever, for 3 days",
+      "hi": "बुखार, 3 दिन से",
+      "hinglish": "Bukhar, 3 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": 3,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Sharp chest pain when breathe",
+      "simple": "Sharp chest pain when breathe",
+      "hi": "Sharp chest pain when breathe",
+      "hinglish": "Sharp chest pain when breathe",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "Fever",
+      "hinglish": "Fever",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "Inflammation around the heart",
+      "simple": "Inflammation around the heart",
+      "hi": "Inflammation around the heart",
+      "hinglish": "Inflammation around the heart",
+      "translated": false
+     },
+     "short": {
+      "en": "Inflammation around the heart",
+      "simple": "Inflammation around the heart",
+      "hi": "Inflammation around the heart",
+      "hinglish": "Inflammation around the heart",
+      "translated": false
+     },
+     "why": {
+      "en": "Because pain with breathing, fever, raised CRP, ECG pattern, and small pericardial effusion.",
+      "simple": "Because pain with breathing, fever, raised CRP, ECG pattern, and small pericardial effusion.",
+      "hi": "Because pain with breathing, fever, raised CRP, ECG pattern, and small pericardial effusion.",
+      "hinglish": "Because pain with breathing, fever, raised CRP, ECG pattern, and small pericardial effusion.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician's assessment and heart tests would help confirm it.",
+      "simple": "A clinician's assessment and heart tests would help confirm it.",
+      "hi": "A clinician's assessment and heart tests would help confirm it.",
+      "hinglish": "A clinician's assessment and heart tests would help confirm it.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Viral illness causing inflammation",
+      "simple": "Viral illness causing inflammation",
+      "hi": "Viral illness causing inflammation",
+      "hinglish": "Viral illness causing inflammation",
+      "translated": false
+     },
+     "short": {
+      "en": "Viral illness causing inflammation",
+      "simple": "Viral illness causing inflammation",
+      "hi": "Viral illness causing inflammation",
+      "hinglish": "Viral illness causing inflammation",
+      "translated": false
+     },
+     "why": {
+      "en": "Because fever, raised CRP, and a pericarditis-pattern ECG are reported.",
+      "simple": "Because fever, raised CRP, and a pericarditis-pattern ECG are reported.",
+      "hi": "Because fever, raised CRP, and a pericarditis-pattern ECG are reported.",
+      "hinglish": "Because fever, raised CRP, and a pericarditis-pattern ECG are reported.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician would assess for a viral illness and other causes.",
+      "simple": "A clinician would assess for a viral illness and other causes.",
+      "hi": "A clinician would assess for a viral illness and other causes.",
+      "hinglish": "A clinician would assess for a viral illness and other causes.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Lung or lung-lining infection",
+      "simple": "Lung or lung-lining infection",
+      "hi": "Lung or lung-lining infection",
+      "hinglish": "Lung or lung-lining infection",
+      "translated": false
+     },
+     "short": {
+      "en": "Lung or lung-lining infection",
+      "simple": "Lung or lung-lining infection",
+      "hi": "Lung or lung-lining infection",
+      "hinglish": "Lung or lung-lining infection",
+      "translated": false
+     },
+     "why": {
+      "en": "Because fever and sharp pain when breathing in are reported.",
+      "simple": "Because fever and sharp pain when breathing in are reported.",
+      "hi": "Because fever and sharp pain when breathing in are reported.",
+      "hinglish": "Because fever and sharp pain when breathing in are reported.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A chest examination and, if needed, chest imaging could check.",
+      "simple": "A chest examination and, if needed, chest imaging could check.",
+      "hi": "A chest examination and, if needed, chest imaging could check.",
+      "hinglish": "A chest examination and, if needed, chest imaging could check.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "C-reactive protein: High (48 mg/L). Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+       "simple": "C-reactive protein: High (48 mg/L). Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+       "hi": "C-reactive protein: ज़्यादा (48 mg/L). आपके शरीर में स्मोक अलार्म की तरह: सूजन या संक्रमण होने पर यह बढ़ जाता है।",
+       "hinglish": "C-reactive protein: Zyada (48 mg/L). Aapke sharir mein smoke alarm ki tarah: sujan ya infection hone par yeh badh jata hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04",
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Total leucocyte count: Slightly high (11.8 x10^3/uL). Your body's soldiers that fight germs.",
+       "simple": "Total leucocyte count: Slightly high (11.8 x10^3/uL). Your body's soldiers that fight germs.",
+       "hi": "Total leucocyte count: थोड़ा ज़्यादा (11.8 x10^3/uL). आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+       "hinglish": "Total leucocyte count: Thoda zyada (11.8 x10^3/uL). Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_03"
+      ],
+      "badge": null,
+      "colour": "amber"
+     }
+    ],
+    "normal_line": null,
+    "other_reports": [
+     {
+      "text": {
+       "en": "Report (30 Oct): Small pericardial effusion, no tamponade.",
+       "simple": "Report (30 Oct): Small pericardial effusion, no tamponade.",
+       "hi": "Report (30 Oct): Small pericardial effusion, no tamponade.",
+       "hinglish": "Report (30 Oct): Small pericardial effusion, no tamponade.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "ECG (30 Oct): Diffuse concave ST elevation with PR depression.",
+       "simple": "ECG (30 Oct): Diffuse concave ST elevation with PR depression.",
+       "hi": "ECG (30 Oct): Diffuse concave ST elevation with PR depression.",
+       "hinglish": "ECG (30 Oct): Diffuse concave ST elevation with PR depression.",
+       "translated": false
+      },
+      "evidence": [
+       "img_02"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "infection_marker",
+     "title": {
+      "en": "Infection marker",
+      "simple": "Infection marker",
+      "hi": "संक्रमण का संकेतक",
+      "hinglish": "Infection ka sanketak",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: C-reactive protein.",
+      "simple": "1 of 1 result needs attention: C-reactive protein.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: C-reactive protein।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: C-reactive protein.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "C-reactive protein",
+       "value": "48 mg/L",
+       "range": "0-5",
+       "date": "2026-10-30",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+        "simple": "Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+        "hi": "आपके शरीर में स्मोक अलार्म की तरह: सूजन या संक्रमण होने पर यह बढ़ जाता है।",
+        "hinglish": "Aapke sharir mein smoke alarm ki tarah: sujan ya infection hone par yeh badh jata hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (48 mg/L) is above the lab's range (0-5). The alarm is ringing, so the body is fighting inflammation or an infection.",
+        "simple": "Your result (48 mg/L) is above the lab's range (0-5). The alarm is ringing, so the body is fighting inflammation or an infection.",
+        "hi": "आपका नतीजा (48 mg/L) लैब की सीमा (0-5) से ऊपर है। अलार्म बज रहा है, यानी शरीर सूजन या संक्रमण से लड़ रहा है।",
+        "hinglish": "Aapka nateeja (48 mg/L) lab ki seema (0-5) se upar hai. Alarm baj raha hai, yaani sharir sujan ya infection se lad raha hai.",
+        "translated": true
+       },
+       "trend": {
+        "direction": "up",
+        "points": [
+         {
+          "date": "2024-09-27",
+          "value": 2.5
+         },
+         {
+          "date": "2026-10-30",
+          "value": 48.0
+         }
+        ],
+        "text": {
+         "en": "It has been checked 2 times (27 Sep: 2.5, 30 Oct: 48 mg/L). It is going up.",
+         "simple": "It has been checked 2 times (27 Sep: 2.5, 30 Oct: 48 mg/L). It is going up.",
+         "hi": "यह 2 बार जाँचा गया है (27 Sep: 2.5, 30 Oct: 48 mg/L)। यह बढ़ रहा है।",
+         "hinglish": "Yeh 2 baar jaancha gaya hai (27 Sep: 2.5, 30 Oct: 48 mg/L). Yeh badh raha hai.",
+         "translated": true
+        }
+       },
+       "evidence": [
+        "obs_04",
+        "obs_01"
+       ]
+      }
+     ],
+     "together": {
+      "en": "The CRP is raised. The body is showing inflammation, which often happens with an infection.",
+      "simple": "The CRP is raised. The body is showing inflammation, which often happens with an infection.",
+      "hi": "सीआरपी बढ़ा हुआ है। शरीर में सूजन दिख रही है, जो अक्सर संक्रमण में होती है।",
+      "hinglish": "CRP badha hua hai. Sharir mein sujan dikh rahi hai, jo aksar infection mein hoti hai.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_04",
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "hs-Troponin I",
+       "value": "15 ng/L",
+       "range": null,
+       "date": "2026-10-30",
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is 15 ng/L. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is 15 ng/L. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा 15 ng/L है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja 15 ng/L hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Total leucocyte count.",
+      "simple": "1 of 1 result needs attention: Total leucocyte count.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Total leucocyte count।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Total leucocyte count.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Total leucocyte count",
+       "value": "11.8 x10^3/uL",
+       "range": "4.0-11.0",
+       "date": "2026-10-30",
+       "status": "slightly_high",
+       "status_word": {
+        "en": "Slightly high",
+        "simple": "Slightly high",
+        "hi": "थोड़ा ज़्यादा",
+        "hinglish": "Thoda zyada",
+        "translated": true
+       },
+       "colour": "amber",
+       "measures": {
+        "en": "Your body's soldiers that fight germs.",
+        "simple": "Your body's soldiers that fight germs.",
+        "hi": "आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+        "hinglish": "Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (11.8 x10^3/uL) is a little above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "simple": "Your result (11.8 x10^3/uL) is a little above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "hi": "आपका नतीजा (11.8 x10^3/uL) लैब की सीमा (4.0-11.0) से थोड़ा ऊपर है। कीटाणुओं से लड़ने वाली कोशिकाएँ ज़्यादा हैं, अक्सर संक्रमण से लड़ते समय।",
+        "hinglish": "Aapka nateeja (11.8 x10^3/uL) lab ki seema (4.0-11.0) se thoda upar hai. Keetanuon se ladne wali cells zyada hain, aksar infection se ladte samay.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": [
+     "C-reactive protein",
+     "Total leucocyte count"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Cardiologist.",
+      "simple": "Start with your Cardiologist.",
+      "hi": "Start with your Cardiologist.",
+      "hinglish": "Start with your Cardiologist.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Pericarditis pattern",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02",
+      "sym_01"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "C-reactive protein is raised: 48 mg/L.",
+      "simple": "C-reactive protein is raised: 48 mg/L.",
+      "hi": "C-reactive protein is raised: 48 mg/L.",
+      "hinglish": "C-reactive protein is raised: 48 mg/L.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "C-reactive protein"
+     ]
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count is raised: 11.8 x10^3/uL.",
+      "simple": "Total leucocyte count is raised: 11.8 x10^3/uL.",
+      "hi": "Total leucocyte count is raised: 11.8 x10^3/uL.",
+      "hinglish": "Total leucocyte count is raised: 11.8 x10^3/uL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "items": [
+      "Total leucocyte count"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: sharp chest pain when breathe in, fever.",
+      "simple": "You told us about: sharp chest pain when breathe in, fever.",
+      "hi": "आपने बताया: sharp chest pain when breathe in, fever।",
+      "hinglish": "Aapne bataya: sharp chest pain when breathe in, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "sharp chest pain when breathe in",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_02"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03",
+      "auth_04",
+      "auth_06"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02",
+      "auth_05"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "C-reactive protein is raised: 48 mg/L (the lab's range is 0-5). Total leucocyte count is raised: 11.8 x10^3/uL (the lab's range is 4.0-11.0). hs-Troponin I: 15 ng/L.",
+      "simple": "C-reactive protein is raised: 48 mg/L (the lab's range is 0-5). Total leucocyte count is raised: 11.8 x10^3/uL (the lab's range is 4.0-11.0). hs-Troponin I: 15 ng/L.",
+      "hi": "C-reactive protein is raised: 48 mg/L (the lab's range is 0-5). Total leucocyte count is raised: 11.8 x10^3/uL (the lab's range is 4.0-11.0). hs-Troponin I: 15 ng/L.",
+      "hinglish": "C-reactive protein is raised: 48 mg/L (the lab's range is 0-5). Total leucocyte count is raised: 11.8 x10^3/uL (the lab's range is 4.0-11.0). hs-Troponin I: 15 ng/L.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03"
+     ],
+     "badge": null,
+     "title": "What your tests show (30 Oct 2026)",
+     "items": [
+      "C-reactive protein",
+      "hs-Troponin I",
+      "Total leucocyte count"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "Your imaging report (30 Oct 2026): FINDINGS: Small pericardial effusion, no tamponade. Your ECG report (30 Oct 2026): FINDINGS: Diffuse concave ST elevation with PR depression.",
+      "simple": "Your imaging report (30 Oct 2026): FINDINGS: Small pericardial effusion, no tamponade. Your ECG report (30 Oct 2026): FINDINGS: Diffuse concave ST elevation with PR depression.",
+      "hi": "Your imaging report (30 Oct 2026): FINDINGS: Small pericardial effusion, no tamponade. Your ECG report (30 Oct 2026): FINDINGS: Diffuse concave ST elevation with PR depression.",
+      "hinglish": "Your imaging report (30 Oct 2026): FINDINGS: Small pericardial effusion, no tamponade. Your ECG report (30 Oct 2026): FINDINGS: Diffuse concave ST elevation with PR depression.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01",
+      "img_02"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "imaging report",
+      "ECG report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "simple": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "hi": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Cardiologist.",
+      "simple": "Start with your Cardiologist.",
+      "hi": "Start with your Cardiologist.",
+      "hinglish": "Start with your Cardiologist.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Pericarditis pattern.",
+      "simple": "Records mention: Pericarditis pattern.",
+      "hi": "Records mention: Pericarditis pattern.",
+      "hinglish": "Records mention: Pericarditis pattern.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Reported symptom: sharp chest pain when breathe in.",
+      "simple": "Reported symptom: sharp chest pain when breathe in.",
+      "hi": "Reported symptom: sharp chest pain when breathe in.",
+      "hinglish": "Reported symptom: sharp chest pain when breathe in.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2024-09-27",
+     "date_label": "27 Sep 2024",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-10-30",
+     "date_label": "30 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-10-30",
+     "date_label": "30 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_04"
+     ],
+     "badge": null,
+     "date": "2026-10-30",
+     "date_label": "30 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Pericarditis pattern",
+      "simple": "Pericarditis pattern",
+      "hi": "Pericarditis pattern",
+      "hinglish": "Pericarditis pattern",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "documented",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "sharp chest pain when breathe in",
+      "simple": "sharp chest pain when breathe in",
+      "hi": "sharp chest pain when breathe in",
+      "hinglish": "sharp chest pain when breathe in",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Pericarditis pattern",
+        "simple": "Pericarditis pattern",
+        "hi": "Pericarditis pattern",
+        "hinglish": "Pericarditis pattern",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "documented",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "sharp chest pain when breathe in",
+        "simple": "sharp chest pain when breathe in",
+        "hi": "sharp chest pain when breathe in",
+        "hinglish": "sharp chest pain when breathe in",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion",
+      "simple": "FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion",
+      "hi": "FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion",
+      "hinglish": "FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "imaging",
+     "date": "2026-10-30"
+    },
+    {
+     "text": {
+      "en": "FINDINGS: Diffuse concave ST elevation with PR depression",
+      "simple": "FINDINGS: Diffuse concave ST elevation with PR depression",
+      "hi": "FINDINGS: Diffuse concave ST elevation with PR depression",
+      "hinglish": "FINDINGS: Diffuse concave ST elevation with PR depression",
+      "translated": false
+     },
+     "evidence": [
+      "img_02"
+     ],
+     "badge": null,
+     "modality": "ECG",
+     "date": "2026-10-30"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "C-reactive protein: 48 mg/L",
+      "simple": "C-reactive protein: 48 mg/L",
+      "hi": "C-reactive protein: 48 mg/L",
+      "hinglish": "C-reactive protein: 48 mg/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-5",
+     "date": "2026-10-30",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "hs-Troponin I: 15 ng/L",
+      "simple": "hs-Troponin I: 15 ng/L",
+      "hi": "hs-Troponin I: 15 ng/L",
+      "hinglish": "hs-Troponin I: 15 ng/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2026-10-30",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count: 11.8 x10^3/uL",
+      "simple": "Total leucocyte count: 11.8 x10^3/uL",
+      "hi": "Total leucocyte count: 11.8 x10^3/uL",
+      "hinglish": "Total leucocyte count: 11.8 x10^3/uL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "4.0-11.0",
+     "date": "2026-10-30",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "C-reactive protein: 2.5 mg/L",
+      "simple": "C-reactive protein: 2.5 mg/L",
+      "hi": "C-reactive protein: 2.5 mg/L",
+      "hinglish": "C-reactive protein: 2.5 mg/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0-5",
+     "date": "2024-09-27",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "I am 28 years old.: 28 years old",
+      "simple": "I am 28 years old.: 28 years old",
+      "hi": "I am 28 years old.: 28 years old",
+      "hinglish": "I am 28 years old.: 28 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [
+    {
+     "text": {
+      "en": "imaging report present",
+      "simple": "imaging report present",
+      "hi": "imaging report present",
+      "hinglish": "imaging report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    },
+    {
+     "text": {
+      "en": "ECG report present",
+      "simple": "ECG report present",
+      "hi": "ECG report present",
+      "hinglish": "ECG report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_02"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "simple": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hi": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hinglish": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "topic": "First tests",
+     "usual": "A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+     "records_show": "The records do not say.",
+     "question": "Which heart tests were done, and which, if any, are still planned?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "Cardiologist",
+      "why": "",
+      "reviewed": false
+     },
+     {
+      "who": "Cardiologist",
+      "why": "They interpret the heart tracing and decide which heart tests are needed.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "The ECG tracing itself, not only the report",
+     "Blood test reports and any scan reports",
+     "A list of medicines, especially blood thinners",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no heart tracing (ECG) result was found",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the ECG (film, CD or digital copy)",
+      "simple": "The pictures of the ECG (film, CD or a digital copy)",
+      "hi": "ECG की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "ECG ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_02"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "My Total leucocyte count was 11.8 x10^3/uL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_03"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my sharp chest pain when breathe in, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "Should I have a heart tracing (ECG) test or review now, and how often after that?",
+      "evidence": [
+       "R10_01"
+      ],
+      "trigger": "gap",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "My C-reactive protein was 48 mg/L (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my raised Total leucocyte count (11.8) point to something that needs treatment?",
+      "evidence": [
+       "obs_03"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my pericarditis pattern over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my pericarditis pattern, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which tests would you do to find the cause of my fever?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-10-30",
+     "takeaway": "2 of 3 results are outside the laboratory's printed range: C-reactive protein, Total leucocyte count.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_03",
+        "obs_02"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "C-reactive protein 48 mg/L (above range); Total leucocyte count 11.8 x10^3/uL (above range); hs-Troponin I 15 ng/L (not classifiable)",
+     "data": {
+      "date": "2026-10-30",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "C-reactive protein",
+        "value": 48.0,
+        "unit": "mg/L",
+        "low": 0.0,
+        "high": 5.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_03",
+        "name": "Total leucocyte count",
+        "value": 11.8,
+        "unit": "x10^3/uL",
+        "low": 4.0,
+        "high": 11.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "hs-Troponin I",
+        "value": 15.0,
+        "unit": "ng/L",
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_02",
+        "img_01",
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "ECG report (2026-10-30): in records; imaging report (2026-10-30): in records; No heart tracing (ECG) result was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_02",
+        "item": "ECG report (2026-10-30)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "img_01",
+        "item": "imaging report (2026-10-30)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No heart tracing (ECG) result was found.",
+        "status": "not found",
+        "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "1 of 4 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 1 (25.0%); high: 2 (50.0%); no range: 1 (25.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 1,
+        "pct": 25.0,
+        "entity_ids": [
+         "obs_04"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 2,
+        "pct": 50.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_03"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 25.0,
+        "entity_ids": [
+         "obs_02"
+        ]
+       }
+      ],
+      "total": 4
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Pericarditis pattern"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_03",
+      "text": "2024-09-27: Sample date"
+     },
+     {
+      "id": "evt_01",
+      "text": "2026-10-30: Sample date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2026-10-30: Date"
+     },
+     {
+      "id": "evt_04",
+      "text": "2026-10-30: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "sharp chest pain when breathe in"
+     },
+     {
+      "id": "sym_02",
+      "text": "fever"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "C-reactive protein 48 mg/L (high)"
+     },
+     {
+      "id": "obs_03",
+      "text": "Total leucocyte count 11.8 x10^3/uL (high)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "imaging report 2026-10-30: FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion"
+     },
+     {
+      "id": "img_02",
+      "text": "ECG report 2026-10-30: FINDINGS: Diffuse concave ST elevation with PR depression"
+     }
+    ],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No heart tracing (ECG) result was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Cardiologist",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Fever and chest pain (10 Dec)",
+   "default_words": 258,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_05": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_06": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Pericarditis pattern.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Imran Joshi (SYNTHETIC)    Age/Sex: 28 years/M    Sample date: 2026-10-30",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2026-10-30",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Imran Joshi (SYNTHETIC)    Age/Sex: 28 years/M    Sample date: 2024-09-27",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_04": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Imran Joshi (SYNTHETIC)   Age/Sex: 28 years/M   Date: 2026-10-30",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Small pericardial effusion, no tamponade.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "img_02": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Diffuse concave ST elevation with PR depression.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "C-reactive protein  48 H  mg/L  0-5",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "hs-Troponin I  15  ng/L  O-26",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Total leucocyte count  11.8 H  x10^3/uL  4.0-11.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "C-reactive protein  2.5  mg/L  0-5",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 28 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had sharp chest pain when I breathe in and fever for 3 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had sharp chest pain when I breathe in and fever for 3 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "You report fever and sharp pain when breathing in for 3 days. The record does not give the start date.",
+       "simple": "You report fever and sharp pain when breathing in for 3 days. The record does not give the start date.",
+       "hi": "You report fever and sharp pain when breathing in for 3 days. The record does not give the start date.",
+       "hinglish": "You report fever and sharp pain when breathing in for 3 days. The record does not give the start date.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report sharp chest pain when breathing in and fever, both for 3 days. The record does not give a calendar date for when these symptoms began.",
+       "simple": "You report sharp chest pain when breathing in and fever, both for 3 days. The record does not give a calendar date for when these symptoms began.",
+       "hi": "You report sharp chest pain when breathing in and fever, both for 3 days. The record does not give a calendar date for when these symptoms began.",
+       "hinglish": "You report sharp chest pain when breathing in and fever, both for 3 days. The record does not give a calendar date for when these symptoms began.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report sharp chest pain when breathing in and fever for 3 days. The calendar date of these symptoms is not clear.",
+       "simple": "You report sharp chest pain when breathing in and fever for 3 days. The calendar date of these symptoms is not clear.",
+       "hi": "You report sharp chest pain when breathing in and fever for 3 days. The calendar date of these symptoms is not clear.",
+       "hinglish": "You report sharp chest pain when breathing in and fever for 3 days. The calendar date of these symptoms is not clear.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_a0588689-e217-40cb-acff-ee12c94830f5",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "a0588689-e217-40cb-acff-ee12c94830f5",
+   "generated_at": "2026-12-10T12:23:28Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: sharp chest pain when you breathe in (for 3 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "syn_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "sharp chest pain when I breathe in"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: fever (for 3 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      },
+      {
+       "id": "fact_f_eca7ff62_2",
+       "text": "Your records document pericarditis pattern.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_eca7ff62_2"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "pericarditis pattern"
+       }
+      },
+      {
+       "id": "key_f_4209231b_2",
+       "text": "The imaging report describes a small pericardial effusion, no tamponade.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_4209231b_2"
+       ],
+       "meta": {
+        "role": "key_finding"
+       }
+      },
+      {
+       "id": "key_f_4209231b_3",
+       "text": "The imaging report describes a small effusion.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_4209231b_3"
+       ],
+       "meta": {
+        "role": "key_finding"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_4",
+       "text": "A visit in your records: Sample date (2026-10-30).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_4209231b_1",
+       "text": "A visit in your records: Date (2026-10-30).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_4209231b_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_ac264ea0_2",
+       "text": "A visit in your records: Sample date (2024-09-27).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_ac264ea0_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_eca7ff62_1",
+       "text": "Your imaging report states: diffuse concave ST elevation with PR depression.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_eca7ff62_1"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_eca7ff62_3",
+       "text": "A visit in your records: Date (2026-10-30).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_eca7ff62_3"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "conf_cf_1",
+       "text": "The records disagree on the date of the same event (sample date). Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "ev_f_33333333_4",
+        "ev_f_ac264ea0_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "conf_cf_2",
+       "text": "The records disagree on the value of the same lab result (c-reactive protein). The records say: value: 48 H mg/L and 2.5 mg/L. Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_ac264ea0_1"
+       ],
+       "meta": {
+        "priority": "high"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "An ECG report dated 2026-10-30 describes widespread ST elevation with PR depression and calls this a “pericarditis pattern.” The review says this finding is only partly verified.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_cardiology_card_f2",
+        "mx_rec_10",
+        "mx_rec_11",
+        "mx_rec_12"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "A heart scan report dated 2026-10-30 describes a small amount of fluid around the heart and says there was no tamponade. Review of this finding is partly verified.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_cardiology_card_f3",
+        "cl_radiology_rad_f1",
+        "mx_rec_6",
+        "mx_rec_7"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The 2026-10-30 lab claims report CRP 48 mg/L and white blood cells 11.8, both above the printed ranges. They report troponin I 15 ng/L, within its printed range. Review of these results is unclear or partial.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "cl_cardiology_card_f4",
+        "cl_infectious_disease_id_inflammation",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_rec_3",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "4 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_ac264ea0_1"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_cardiology_card_m1",
+       "text": "No repeat troponin results are shown: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "item": "No repeat troponin results are shown",
+        "short": "no repeat troponin results are shown",
+        "why": "One result alone does not show how the level changed during the episode.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no repeat troponin results are shown. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_m2",
+       "text": "No heart-pumping result, such as ejection fraction, is shown: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m2"
+       ],
+       "meta": {
+        "item": "No heart-pumping result, such as ejection fraction, is shown",
+        "short": "no heart-pumping result, such as ejection fraction, is shown",
+        "why": "This would add information about how well the heart is pumping.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no heart-pumping result, such as ejection fraction, is shown. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_m3",
+       "text": "No current treatment or medication plan is listed: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m3"
+       ],
+       "meta": {
+        "item": "No current treatment or medication plan is listed",
+        "short": "no current treatment or medication plan is listed",
+        "why": "The record does not show what care has been given or planned for the heart findings.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no current treatment or medication plan is listed. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_m4",
+       "text": "The record does not describe whether the pain happens with activity, or whether there is breathlessness, fainting, or a racing heartbeat: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m4",
+        "syn_8"
+       ],
+       "meta": {
+        "item": "The record does not describe whether the pain happens with activity, or whether there is breathlessness, fainting, or a racing heartbeat",
+        "short": "the record does not describe whether the pain happens with activity, or whether there is breathlessness, fainting, or a racing heartbeat",
+        "why": "These details help place the chest symptoms in context.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not describe whether the pain happens with activity, or whether there is breathlessness, fainting, or a racing heartbeat. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "No medicines or treatment history are documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "No medicines or treatment history are documented",
+        "short": "no medicines or treatment history are documented",
+        "why": "This leaves unclear what care has already been given and what medicines, if any, are part of the current plan.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no medicines or treatment history are documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: sharp chest pain when you breathe in and fever.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were asked and 5 completed. 3 raised a material concern, 1 raised a point to discuss, 0 needed more information, 1 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_a0588689",
+        "sr_general_medicine_a0588689",
+        "sr_infectious_disease_a0588689",
+        "sr_psychiatry_a0588689",
+        "sr_radiology_a0588689"
+       ],
+       "meta": {
+        "material_concern": "3",
+        "no_material_concern": "1",
+        "discussion_point": "1",
+        "asked": "5",
+        "completed": "5"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_card_c1",
+       "text": "The ECG impression, small fluid collection, pain with breathing, and fever may point to inflammation around the heart, but the record alone cannot confirm the cause or show the full effect on heart function.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_card_c1"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i1",
+       "text": "The chest pain, fever, ECG pattern, small fluid collection, and raised inflammation result may be related, but the records do not establish their cause or show whether they are still present now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "A cardiology perspective may also be useful because the records include an ECG pattern and fluid around the heart. A general medicine review can help connect these findings with the fever, symptoms, and overall plan.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_infection_consideration",
+       "text": "Fever with raised inflammation results may fit an infection, but these records do not identify the cause. The documented pericarditis pattern is also a heart-related finding and needs the treating team's assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_infection_consideration"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_mx_con_infectious_disease_id_crp_conflict",
+       "text": "A review found a conflict in your records: the record lists CRP as 48 mg/L on a report dated 2026-10-30 and 2.5 mg/L on a report dated 2024-09-27. The dates and values differ, so it is unclear whether…. Both views are kept.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "mx_con_infectious_disease_id_crp_conflict"
+       ],
+       "meta": {
+        "outcome": "disagreement",
+        "topic": "The record lists CRP as 48 mg/L on a report dated 2026-10-30 and 2.5 mg/L on a report dated 2024-09-27. The dates and values differ, so it is unclear whether…",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 reviews found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_psychiatry_a0588689"
+       ],
+       "meta": {
+        "names": "Psychiatry",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "You report sharp pain when breathing in and fever for 3 days.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_ecg",
+       "text": "The October 30, 2026 ECG report describes widespread concave ST elevation with PR depression and gives the impression of a pericarditis pattern.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_eca7ff62_1",
+        "f_eca7ff62_2",
+        "f_eca7ff62_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_echo",
+       "text": "The October 30, 2026 report describes a small pericardial effusion and says there is no tamponade.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_4209231b_1",
+        "f_4209231b_2",
+        "f_4209231b_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_labs_2026",
+       "text": "On the October 30, 2026 blood test, CRP was high at 48 mg/L and white blood cells were slightly high at 11.8; hs-troponin I was within the printed range at 15 ng/L.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_old_crp",
+       "text": "A CRP result was normal at 2.5 mg/L on September 27, 2024; this is much older than the 2026 results.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_ac264ea0_1",
+        "f_ac264ea0_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_interpretation",
+       "text": "Together, the reported symptoms and October 2026 findings raise concern for inflammation around the heart, but the records do not prove its cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_33333333_1",
+        "f_4209231b_2",
+        "f_eca7ff62_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Chest pain with fever and a reported pericardial effusion needs prompt human assessment. The report says there is no tamponade.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_4209231b_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "soon",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "5 of 51 specialist reviews finished. The other 46 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 10 specialist findings with its own assessment: 4 agreed, 6 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "4",
+        "partially_agrees": "6",
+        "total": "10"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Treat the ECG pattern, small effusion, and lab values as findings reported in the records, with the added caveat that specialist review of these findings was partial or unclear. Reason: The synthesis identifies limits in how fully the ECG, heart scan, and lab findings were verified; my assessment did not state that review limitation.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Add that the available records do not show repeat troponin results, a heart-pumping result, whether follow-up imaging was advised, or a current treatment or medicine history. Reason: The verified review identified these record gaps, which my assessment did not state explicitly. Their absence from the records does not establish that no follow-up or treatment occurred.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that the record does not describe whether pain occurs with activity or whether there is a racing heartbeat, and does not provide infection test results or exposure history. Reason: These additional record gaps are identified in the specialist findings and were not covered in my assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that antibiotic or antiviral use is not documented, while making clear this does not show what treatment is needed. Reason: The specialist finding adds treatment-status information that my assessment did not address.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "The ECG impression, small fluid collection, pain with breathing, and fever may point to inflammation around the heart, but the record alone cannot confirm the cause or show the full effect on heart function.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_card_c1"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The chest pain, fever, ECG pattern, small fluid collection, and raised inflammation result may be related, but the records do not establish their cause or show whether they are still present now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The records disagree on the date of the same event (sample date). Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "why": "When records disagree, a doctor needs to say which one is right.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your no repeat troponin results are shown is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "why": "One result alone does not show how the level changed during the episode.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Not in your records: no heart-pumping result, such as ejection fraction, is shown.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m2"
+       ],
+       "meta": {
+        "why": "This would add information about how well the heart is pumping.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your no current treatment or medication plan is listed is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m3"
+       ],
+       "meta": {
+        "why": "The record does not show what care has been given or planned for the heart findings.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Not in your records: the record does not describe whether the pain happens with activity, or whether there is breathlessness, fainting, or a racing heartbeat.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m4"
+       ],
+       "meta": {
+        "why": "These details help place the chest symptoms in context.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Your no medicines or treatment history are documented are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "This leaves unclear what care has already been given and what medicines, if any, are part of the current plan.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_a0588689_1",
+       "text": "The records disagree on the date of the same event (sample date). Which one is correct for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "differing records"
+       }
+      },
+      {
+       "id": "q_a0588689_2",
+       "text": "The records disagree on the value of the same lab result (c-reactive protein). The records say: value: 48 H mg/L and 2.5 mg/L. Which one is correct for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "differing records"
+       }
+      },
+      {
+       "id": "q_a0588689_3",
+       "text": "I still have painful; I also have fever. The latest imaging report describes a small pericardial effusion, no tamponade. Could you explain what it means for my recovery and my symptoms and clarify whether my current treatment and follow-up plan are appropriate?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "key_f_4209231b_2",
+        "j_miss_cardiology_card_m3",
+        "j_miss_general_medicine_gm_m1",
+        "syn_7",
+        "syn_9"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: sharp chest pain when I breathe in and fever. Background conditions in the records: pericarditis pattern. Recorded symptoms: sharp chest pain when I breathe in and fever. Documented finding (imaging report): small pericardial effusion, no tamponade. The supplied records do not establish what treatment was given or what follow-up is planned; it should not be assumed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "key_f_4209231b_2",
+        "j_miss_cardiology_card_m3",
+        "j_miss_general_medicine_gm_m1",
+        "syn_7",
+        "syn_9"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_a0588689_4",
+       "text": "My records describe a small pericardial effusion, no tamponade, ongoing pain. The records I have do not show what treatment was given or planned. Could you independently assess what the findings mean and how they affect my recovery, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "key_f_4209231b_2",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_a0588689_5",
+       "text": "Different reviews of my records differ: the record lists CRP as 48 mg/L on a report dated 2026-10-30 and 2.5 mg/L on a report dated 2024-09-27. The dates and values differ, so it is unclear whether…. How would you weigh this for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_mx_con_infectious_disease_id_crp_conflict"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "specialist"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_4209231b-a534-fa39-ea03-6616b2c364be",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_4209231b_1",
+        "ev_f_4209231b_2",
+        "ev_f_4209231b_3"
+       ],
+       "meta": {
+        "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+        "pages": "1",
+        "facts": "3"
+       }
+      },
+      {
+       "id": "src_ac264ea0-1037-423c-7d74-2c25c76c1296",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_ac264ea0_1",
+        "ev_f_ac264ea0_2"
+       ],
+       "meta": {
+        "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+       "text": "Your uploaded document 4 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_eca7ff62_1",
+        "ev_f_eca7ff62_2",
+        "ev_f_eca7ff62_3"
+       ],
+       "meta": {
+        "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+        "pages": "1",
+        "facts": "3"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The records do not give calendar dates for when the chest pain and fever began, so their timing relative to the October 30 tests remains uncertain. What could settle it: A clear symptom start date and confirmation of whether the symptoms are still present.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The extent to which the ECG, heart scan, and lab findings were verified remains unclear or partial. What could settle it: A clinician's assessment using the original test results and the person's current symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The CRP results have different dates, but the reason the review marked the entry disputed or unclear is not shown. What could settle it: Check the dated CRP entries and any record of a data-entry or interpretation concern.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The records do not establish whether the chest pain and fever are still present or how their timing relates to the October 30, 2026 tests. What could settle it: A current symptom history and clinician assessment would clarify the timing and whether the findings need follow-up.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The specific conflict behind the patient-detail entry cannot be checked because the other view is not shown. What could settle it: Provide the conflicting record or statement so the two versions can be compared.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "The record does not establish whether the unreported symptoms, exposures, infection tests, or treatments were actually absent or simply not recorded. What could settle it: A focused history from the patient and relevant test and treatment records would clarify these points.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "7 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1",
+        "j_miss_cardiology_card_m2",
+        "j_miss_cardiology_card_m3",
+        "j_miss_cardiology_card_m4",
+        "j_miss_general_medicine_gm_m1",
+        "syn_7",
+        "syn_9"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_u1",
+       "text": "The Cardiology perspective was unsure: The record does not clearly link the 3 days of chest pain and fever to the reports dated 2026-10-30.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The symptom report has no calendar date. It is unclear whether the 3 days of pain and fever happened around the reports dated 2026-10-30 or at another time.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The records do not say what care or follow-up was planned after the ECG and heart scan findings.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_uncertain_crp",
+       "text": "The Infectious Disease perspective was unsure: It is unclear whether the CRP result of 2.5 mg/L from 2024-09-27 belongs to a different episode or conflicts with the 48 mg/L result.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_uncertain_crp"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target",
+    "section_7_above_limit"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_a0588689-e217-40cb-acff-ee12c94830f5",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 3,
+    "escalated": true,
+    "escalation_reason": "Several perspectives disagree."
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report sharp chest pain when breathing in and fever for 3 days. The record does not say when these symptoms began on the calendar.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_cardiology_card_f1",
+      "cl_infectious_disease_id_fever",
+      "mx_rec_13",
+      "mx_rec_14"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "An ECG report dated 2026-10-30 describes widespread ST elevation with PR depression and calls this a “pericarditis pattern.” The review says this finding is only partly verified.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_cardiology_card_f2",
+      "mx_rec_10",
+      "mx_rec_11",
+      "mx_rec_12"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "A heart scan report dated 2026-10-30 describes a small amount of fluid around the heart and says there was no tamponade. Review of this finding is partly verified.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_cardiology_card_f3",
+      "cl_radiology_rad_f1",
+      "mx_rec_6",
+      "mx_rec_7"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The 2026-10-30 lab claims report CRP 48 mg/L and white blood cells 11.8, both above the printed ranges. They report troponin I 15 ng/L, within its printed range. Review of these results is unclear or partial.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_cardiology_card_f4",
+      "cl_infectious_disease_id_inflammation",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_3",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The review marks the CRP entry as disputed or unclear. The claims report CRP 48 mg/L on 2026-10-30 and a separate CRP of 2.5 mg/L on 2024-09-27. The records do not show that these were repeat tests from the same episode.",
+     "kind": "patient_fact",
+     "group": "disagreement",
+     "confidence": "low",
+     "flag": "disagreement",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_general_medicine_gm_f4",
+      "cl_cardiology_card_f4",
+      "cl_cardiology_card_f5",
+      "mx_rec_1",
+      "mx_rec_8",
+      "mx_rec_9",
+      "mx_con_infectious_disease_id_crp_conflict"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "One interpretation says fever and raised inflammation results may fit an infection, but the cause is not identified. Another says the ECG pattern, fluid, pain, and fever may point to inflammation around the heart. The records do not establish the cause or show whether these findings are still present now.",
+     "kind": "interpretation",
+     "group": "disagreement",
+     "confidence": "low",
+     "flag": "disagreement",
+     "derived_from": [
+      "cl_infectious_disease_id_infection_consideration",
+      "cl_cardiology_card_c1",
+      "cl_general_medicine_gm_i1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not show repeat troponin results, a heart-pumping result, or whether follow-up imaging was advised. It also does not list a current treatment or medicine plan, or a history of medicines or treatment.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_2",
+      "mx_gap_3",
+      "mx_gap_5",
+      "mx_gap_9"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "The record does not say whether pain happens with activity, or whether there is breathlessness, fainting, or a racing heartbeat. It also does not include culture or other infection test results, or travel, contact, and other exposure history.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_4",
+      "mx_gap_6",
+      "mx_gap_7"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_9",
+     "text": "No antibiotic or antiviral treatment is documented. This means the record does not show whether either was used; it does not establish what treatment is needed.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_8"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_10",
+     "text": "Records or perspectives differ here, and both views are kept: What the record says: Patient: Imran Joshi (SYNTHETIC) Age/Sex: 28 years/M Sample date: 2026-10-30",
+     "kind": "interpretation",
+     "group": "disagreement",
+     "confidence": "moderate",
+     "flag": "disagreement",
+     "derived_from": [
+      "mx_rec_4"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_a0588689_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "differing records",
+    "text": "The records disagree on the date of the same event (sample date). Which one is correct for me?",
+    "trigger": "Your records or lists differ",
+    "linked_item_ids": [
+     "conf_cf_1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_a0588689_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "differing records",
+    "text": "The records disagree on the value of the same lab result (c-reactive protein). The records say: value: 48 H mg/L and 2.5 mg/L. Which one is correct for me?",
+    "trigger": "Your records or lists differ",
+    "linked_item_ids": [
+     "conf_cf_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_a0588689_3",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I still have painful; I also have fever. The latest imaging report describes a small pericardial effusion, no tamponade. Could you explain what it means for my recovery and my symptoms and clarify whether my current treatment and follow-up plan are appropriate?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "key_f_4209231b_2",
+     "j_miss_cardiology_card_m3",
+     "j_miss_general_medicine_gm_m1",
+     "syn_7",
+     "syn_9"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_a0588689_4",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe a small pericardial effusion, no tamponade, ongoing pain. The records I have do not show what treatment was given or planned. Could you independently assess what the findings mean and how they affect my recovery, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "key_f_4209231b_2",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_a0588689_5",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "specialist",
+    "text": "Different reviews of my records differ: the record lists CRP as 48 mg/L on a report dated 2026-10-30 and 2.5 mg/L on a report dated 2024-09-27. The dates and values differ, so it is unclear whether…. How would you weigh this for me?",
+    "trigger": "A review of your records raised this",
+    "linked_item_ids": [
+     "j_mx_con_infectious_disease_id_crp_conflict"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "general_medicine",
+   "infectious_disease",
+   "psychiatry",
+   "radiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_a0588689",
+    "run_id": "a0588689-e217-40cb-acff-ee12c94830f5",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record has dated ECG and heart-imaging findings, symptoms, and blood tests. It does not show repeat troponin results or a heart-pumping measure, and the symptom dates are not tied clearly to the report dates."
+    },
+    "findings": [
+     {
+      "id": "card_f1",
+      "statement": "You report sharp chest pain when breathing in and fever, both for 3 days. The record does not give a calendar date for when these symptoms began.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f2",
+      "statement": "An ECG finding dated 2026-10-30 describes widespread ST elevation with PR depression. The report impression says “Pericarditis pattern.”",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_eca7ff62_1",
+       "f_eca7ff62_2",
+       "f_eca7ff62_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f3",
+      "statement": "A heart-imaging report dated 2026-10-30 describes a small fluid collection around the heart and says there is no tamponade.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_4209231b_1",
+       "f_4209231b_2",
+       "f_4209231b_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f4",
+      "statement": "The 2026-10-30 blood results show CRP 48 mg/L (above the lab range), white blood cell count 11.8 x10^3/uL (above the lab range), and hs-troponin I 15 ng/L (within the printed range of 0–26).",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f5",
+      "statement": "A separate CRP result dated 2024-09-27 is 2.5 mg/L, within that lab's printed range. Since this result has a different date from the 2026 result, the two values are not clearly repeat tests from the same episode.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_ac264ea0_1",
+       "f_ac264ea0_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "card_u1",
+      "text": "The record does not clearly link the 3 days of chest pain and fever to the reports dated 2026-10-30.",
+      "impact": "medium",
+      "resolvable_by": "Confirming when the symptoms began and whether they were present on the report date."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "card_m1",
+      "item": "No repeat troponin results are shown.",
+      "why_it_matters": "One result alone does not show how the level changed during the episode."
+     },
+     {
+      "id": "card_m2",
+      "item": "No heart-pumping result, such as ejection fraction, is shown.",
+      "why_it_matters": "This would add information about how well the heart is pumping."
+     },
+     {
+      "id": "card_m3",
+      "item": "No current treatment or medication plan is listed.",
+      "why_it_matters": "The record does not show what care has been given or planned for the heart findings."
+     },
+     {
+      "id": "card_m4",
+      "item": "The record does not describe whether the pain happens with activity, or whether there is breathlessness, fainting, or a racing heartbeat.",
+      "why_it_matters": "These details help place the chest symptoms in context."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "card_c1",
+      "statement": "The ECG impression, small fluid collection, pain with breathing, and fever may point to inflammation around the heart, but the record alone cannot confirm the cause or show the full effect on heart function.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_eca7ff62_1",
+       "f_eca7ff62_2",
+       "f_4209231b_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "card_q1",
+      "text": "Were repeat troponin tests done during this episode, and was heart-pumping function measured?",
+      "priority": 1,
+      "linked_to": [
+       "card_m1",
+       "card_m2"
+      ]
+     },
+     {
+      "id": "card_q2",
+      "text": "What follow-up is planned for the small fluid collection and the ECG pattern?",
+      "priority": 1,
+      "linked_to": [
+       "card_f2",
+       "card_f3",
+       "card_c1"
+      ]
+     },
+     {
+      "id": "card_q3",
+      "text": "Could the link to activity, breathlessness, fainting, or a racing heartbeat change what follow-up is needed?",
+      "priority": 2,
+      "linked_to": [
+       "card_m4"
+      ]
+     },
+     {
+      "id": "card_q4",
+      "text": "What treatment plan is intended for these heart findings?",
+      "priority": 2,
+      "linked_to": [
+       "card_m3"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record gives brief ECG and heart-imaging findings, but no heart-pumping result or repeat troponin values.",
+     "The symptom dates are not clearly connected to the dated reports."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_a0588689",
+    "run_id": "a0588689-e217-40cb-acff-ee12c94830f5",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The records show several important heart-related findings, but the symptom date and treatment and follow-up plan are not recorded."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "You report sharp chest pain when breathing in and fever for 3 days. The calendar date of these symptoms is not clear.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "An ECG report dated 2026-10-30 describes a pericarditis pattern. A heart scan report from that date describes a small fluid collection around the heart and says there was no tamponade.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_eca7ff62_1",
+       "f_eca7ff62_2",
+       "f_eca7ff62_3",
+       "f_4209231b_1",
+       "f_4209231b_2",
+       "f_4209231b_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The 2026-10-30 lab report shows CRP 48 mg/L, above its printed range, and white blood cells 11.8, just above their printed range. Troponin I was 15 ng/L, within its printed range.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "A separate CRP result was 2.5 mg/L, within its printed range, on 2024-09-27. It is much older than the 2026 report and does not show the CRP level during the newer episode.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_ac264ea0_1",
+       "f_ac264ea0_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_i1",
+      "statement": "The chest pain, fever, ECG pattern, small fluid collection, and raised inflammation result may be related, but the records do not establish their cause or show whether they are still present now.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_eca7ff62_1",
+       "f_4209231b_2",
+       "f_33333333_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The symptom report has no calendar date. It is unclear whether the 3 days of pain and fever happened around the reports dated 2026-10-30 or at another time.",
+      "impact": "high",
+      "resolvable_by": "Ask when the symptoms began and whether they are still happening."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The records do not say what care or follow-up was planned after the ECG and heart scan findings.",
+      "impact": "high",
+      "resolvable_by": "Ask the treating doctor what follow-up was planned and what is needed now."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "No medicines or treatment history are documented.",
+      "why_it_matters": "This leaves unclear what care has already been given and what medicines, if any, are part of the current plan."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "A cardiology perspective may also be useful because the records include an ECG pattern and fluid around the heart. A general medicine review can help connect these findings with the fever, symptoms, and overall plan.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_eca7ff62_1",
+       "f_4209231b_2",
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Do my current chest pain and fever match the ECG and small fluid collection reported on October 30, and what follow-up is needed?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f1",
+       "gm_f2",
+       "gm_u1",
+       "gm_u2"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "Which findings, including the raised CRP and normal-range troponin, most affect the care plan?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f3",
+       "gm_i1"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "What treatment have I received, and what is the planned next step?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m1",
+       "gm_u2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The symptom report has no calendar date, so it cannot be matched with certainty to the dated test results.",
+     "The records do not show current symptoms, treatment, or later follow-up."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_a0588689",
+    "run_id": "a0588689-e217-40cb-acff-ee12c94830f5",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "Fever and inflammation results are recorded, but the records do not show a cause, cultures, or treatment. Dates and CRP results also conflict."
+    },
+    "findings": [
+     {
+      "id": "id_fever",
+      "statement": "You report fever and sharp pain when breathing in for 3 days. The record does not give the start date.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_inflammation",
+      "statement": "A report dated 2026-10-30 lists CRP 48 mg/L (above its printed range) and white blood cells 11.8 x10^3/uL (above its printed range).",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_no_cause_recorded",
+      "statement": "The records provided do not show a culture result or an identified infectious cause.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "id_uncertain_crp",
+      "text": "It is unclear whether the CRP result of 2.5 mg/L from 2024-09-27 belongs to a different episode or conflicts with the 48 mg/L result.",
+      "impact": "medium",
+      "resolvable_by": "The treating team may be able to match each result to the correct visit and date."
+     },
+     {
+      "id": "id_uncertain_infection",
+      "text": "The records do not say whether tests found a cause for the fever or whether symptoms have resolved.",
+      "impact": "medium",
+      "resolvable_by": "The treating team can discuss test results and how the illness has changed."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "id_missing_cultures",
+      "item": "Culture or other infection test results are not included.",
+      "why_it_matters": "These could help show whether a cause was found."
+     },
+     {
+      "id": "id_missing_exposures",
+      "item": "Travel, contact, and other exposure history is not recorded.",
+      "why_it_matters": "This information may help the treating team assess possible causes of fever."
+     },
+     {
+      "id": "id_missing_meds",
+      "item": "No antibiotic or antiviral treatment is documented.",
+      "why_it_matters": "It is not clear from these records whether treatment was given or how symptoms responded."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "id_crp_conflict",
+      "description": "The record lists CRP as 48 mg/L on a report dated 2026-10-30 and 2.5 mg/L on a report dated 2024-09-27. The dates and values differ, so it is unclear whether these are separate episodes or conflicting records.",
+      "between": [
+       "f_33333333_1",
+       "f_33333333_4",
+       "f_ac264ea0_1",
+       "f_ac264ea0_2"
+      ]
+     }
+    ],
+    "considerations": [
+     {
+      "id": "id_infection_consideration",
+      "statement": "Fever with raised inflammation results may fit an infection, but these records do not identify the cause. The documented pericarditis pattern is also a heart-related finding and needs the treating team's assessment.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_33333333_1",
+       "f_33333333_3",
+       "f_eca7ff62_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "id_question_cause",
+      "text": "Did any test identify a cause for the fever, and are any infection test results still pending?",
+      "priority": 1,
+      "linked_to": [
+       "id_no_cause_recorded",
+       "id_missing_cultures",
+       "id_uncertain_infection"
+      ]
+     },
+     {
+      "id": "id_question_crp",
+      "text": "Do the two CRP results belong to separate episodes, and which one relates to this fever?",
+      "priority": 2,
+      "linked_to": [
+       "id_crp_conflict",
+       "id_uncertain_crp"
+      ]
+     },
+     {
+      "id": "id_question_exposure",
+      "text": "Could any recent travel, close contacts, or other exposures help explain this fever?",
+      "priority": 3,
+      "linked_to": [
+       "id_missing_exposures"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The records do not show cultures, exposure history, or a documented antimicrobial course.",
+     "The fever start date is not recorded, and the CRP results have different dates and values."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_psychiatry_a0588689",
+    "run_id": "a0588689-e217-40cb-acff-ee12c94830f5",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "psychiatry",
+    "name": "Psychiatry",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A mental-health finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The available information does not document mental-health symptoms or care, so this perspective has little to assess."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The records provided do not describe mood, anxiety, sleep, thinking symptoms, or mental-health treatment."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_radiology_a0588689",
+    "run_id": "a0588689-e217-40cb-acff-ee12c94830f5",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "radiology",
+    "name": "Radiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "Imaging results are documented. (3 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The written report gives a date, findings, and impression, but the available text does not include technique or comparison details."
+    },
+    "findings": [
+     {
+      "id": "rad_f1",
+      "statement": "The heart scan report dated 2026-10-30 describes a small fluid collection around the heart and says there is no tamponade. Its impression also says small effusion.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_4209231b_1",
+       "f_4209231b_2",
+       "f_4209231b_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "rad_u1",
+      "text": "The symptom note says the chest pain and fever have lasted 3 days, but it is not clear from the available record when those symptoms began compared with the scan date.",
+      "impact": "medium",
+      "resolvable_by": "Confirming the symptom start date and how it relates to the scan date."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "rad_m1",
+      "item": "The available report text does not state the scan technique, whether an earlier scan was compared, or whether follow-up imaging was advised.",
+      "why_it_matters": "These details could help show how the report was made and whether the small fluid collection has changed."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "rad_q1",
+      "text": "Was this small fluid collection compared with an earlier heart scan, and is follow-up imaging needed given my chest pain and fever?",
+      "priority": 2,
+      "linked_to": [
+       "rad_m1",
+       "rad_u1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review uses only the written report text; the images were not reviewed.",
+     "The available report text does not include technique or comparison details."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (3 matching mentions)"
+    },
+    {
+     "specialist": "psychiatry",
+     "priority": "mandatory",
+     "reason": "A mental-health finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_card_f1",
+    "text": "You report sharp chest pain when breathing in and fever, both for 3 days. The record does not give a calendar date for when these symptoms began.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f2",
+    "text": "An ECG finding dated 2026-10-30 describes widespread ST elevation with PR depression. The report impression says “Pericarditis pattern.”",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_eca7ff62_1",
+     "f_eca7ff62_2",
+     "f_eca7ff62_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f3",
+    "text": "A heart-imaging report dated 2026-10-30 describes a small fluid collection around the heart and says there is no tamponade.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_4209231b_1",
+     "f_4209231b_2",
+     "f_4209231b_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f4",
+    "text": "The 2026-10-30 blood results show CRP 48 mg/L (above the lab range), white blood cell count 11.8 x10^3/uL (above the lab range), and hs-troponin I 15 ng/L (within the printed range of 0–26).",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f5",
+    "text": "A separate CRP result dated 2024-09-27 is 2.5 mg/L, within that lab's printed range. Since this result has a different date from the 2026 result, the two values are not clearly repeat tests from the same episode.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record does not clearly contain the stated numbers.",
+    "patient_fact_ids": [
+     "f_ac264ea0_1",
+     "f_ac264ea0_2"
+    ],
+    "external_source_ids": [],
+    "removed": true,
+    "removal_reason": "claim_check:number_not_in_record"
+   },
+   {
+    "id": "cl_cardiology_card_c1",
+    "text": "The ECG impression, small fluid collection, pain with breathing, and fever may point to inflammation around the heart, but the record alone cannot confirm the cause or show the full effect on heart function.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_eca7ff62_1",
+     "f_eca7ff62_2",
+     "f_4209231b_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "You report sharp chest pain when breathing in and fever for 3 days. The calendar date of these symptoms is not clear.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "An ECG report dated 2026-10-30 describes a pericarditis pattern. A heart scan report from that date describes a small fluid collection around the heart and says there was no tamponade.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_eca7ff62_1",
+     "f_eca7ff62_2",
+     "f_eca7ff62_3",
+     "f_4209231b_1",
+     "f_4209231b_2",
+     "f_4209231b_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The 2026-10-30 lab report shows CRP 48 mg/L, above its printed range, and white blood cells 11.8, just above their printed range. Troponin I was 15 ng/L, within its printed range.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "A separate CRP result was 2.5 mg/L, within its printed range, on 2024-09-27. It is much older than the 2026 report and does not show the CRP level during the newer episode.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record does not clearly contain the stated numbers.",
+    "patient_fact_ids": [
+     "f_ac264ea0_1",
+     "f_ac264ea0_2"
+    ],
+    "external_source_ids": [],
+    "removed": true,
+    "removal_reason": "claim_check:number_not_in_record"
+   },
+   {
+    "id": "cl_general_medicine_gm_i1",
+    "text": "The chest pain, fever, ECG pattern, small fluid collection, and raised inflammation result may be related, but the records do not establish their cause or show whether they are still present now.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_eca7ff62_1",
+     "f_4209231b_2",
+     "f_33333333_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "A cardiology perspective may also be useful because the records include an ECG pattern and fluid around the heart. A general medicine review can help connect these findings with the fever, symptoms, and overall plan.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_eca7ff62_1",
+     "f_4209231b_2",
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_fever",
+    "text": "You report fever and sharp pain when breathing in for 3 days. The record does not give the start date.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_inflammation",
+    "text": "A report dated 2026-10-30 lists CRP 48 mg/L (above its printed range) and white blood cells 11.8 x10^3/uL (above its printed range).",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_no_cause_recorded",
+    "text": "The records provided do not show a culture result or an identified infectious cause.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "insufficient_evidence",
+    "rationale": "No record item that exists is cited.",
+    "patient_fact_ids": [],
+    "external_source_ids": [],
+    "removed": true,
+    "removal_reason": "Removed before the report: No record item that exists is cited."
+   },
+   {
+    "id": "cl_infectious_disease_id_infection_consideration",
+    "text": "Fever with raised inflammation results may fit an infection, but these records do not identify the cause. The documented pericarditis pattern is also a heart-related finding and needs the treating team's assessment.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_33333333_1",
+     "f_33333333_3",
+     "f_eca7ff62_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_f1",
+    "text": "The heart scan report dated 2026-10-30 describes a small fluid collection around the heart and says there is no tamponade. Its impression also says small effusion.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_4209231b_1",
+     "f_4209231b_2",
+     "f_4209231b_3"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 28,
+     "sex": "M"
+    },
+    "chief_concern": "I have had sharp chest pain when I breathe in and fever for 3 days. I am 28 years old. I have uploaded my reports. No known allergies.",
+    "symptoms": [
+     {
+      "text": "sharp chest pain when I breathe in",
+      "onset": "for 3 days",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "fever",
+      "onset": "for 3 days",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Pericarditis pattern",
+      "status": "documented",
+      "fact_ref": "f_eca7ff62_2"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_4"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_4209231b_1"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_ac264ea0_2"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_eca7ff62_3"
+     },
+     {
+      "text": "I am 28 years old.",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "C-reactive protein",
+       "value": "48 H mg/L",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/L"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "15 ng/L",
+       "fact_ref": "f_33333333_2",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Total leucocyte count",
+       "value": "11.8 H x10^3/uL",
+       "fact_ref": "f_33333333_3",
+       "unit": "x10^3/uL"
+      },
+      {
+       "name": "C-reactive protein",
+       "value": "2.5 mg/L",
+       "fact_ref": "f_ac264ea0_1",
+       "unit": "mg/L"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Small pericardial effusion, no tamponade.",
+       "value": "Small pericardial effusion, no tamponade.",
+       "fact_ref": "f_4209231b_2"
+      },
+      {
+       "name": "Small effusion.",
+       "value": "Small effusion.",
+       "fact_ref": "f_4209231b_3"
+      },
+      {
+       "name": "Diffuse concave ST elevation with PR depression",
+       "value": "Diffuse concave ST elevation with PR depression",
+       "fact_ref": "f_eca7ff62_1"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 8 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_4209231b_1",
+     "ev_f_4209231b_2",
+     "ev_f_4209231b_3",
+     "ev_f_ac264ea0_1",
+     "ev_f_ac264ea0_2",
+     "ev_f_eca7ff62_1",
+     "ev_f_eca7ff62_2",
+     "ev_f_eca7ff62_3",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "C-reactive protein                            48 H  mg/L          0-5"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                   15  ng/L          O-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Total leucocyte count                       11.8 H  x10^3/uL      4.0-11.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Imran Joshi (SYNTHETIC)    Age/Sex: 28 years/M    Sample date: 2026-10-30"
+     }
+    },
+    {
+     "id": "ev_f_4209231b_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+      "page": 1,
+      "snippet": "Date: 2026-10-30"
+     }
+    },
+    {
+     "id": "ev_f_4209231b_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+      "page": 1,
+      "snippet": "FINDINGS: Small pericardial effusion, no tamponade."
+     }
+    },
+    {
+     "id": "ev_f_4209231b_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+      "page": 1,
+      "snippet": "IMPRESSION: Small effusion."
+     }
+    },
+    {
+     "id": "ev_f_ac264ea0_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+      "page": 1,
+      "snippet": "C-reactive protein                             2.5  mg/L          0-5"
+     }
+    },
+    {
+     "id": "ev_f_ac264ea0_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+      "page": 1,
+      "snippet": "Patient: Imran Joshi (SYNTHETIC)    Age/Sex: 28 years/M    Sample date: 2024-09-27"
+     }
+    },
+    {
+     "id": "ev_f_eca7ff62_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+      "page": 1,
+      "snippet": "FINDINGS: Diffuse concave ST elevation with PR depression."
+     }
+    },
+    {
+     "id": "ev_f_eca7ff62_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+      "page": 1,
+      "snippet": "IMPRESSION: Pericarditis pattern."
+     }
+    },
+    {
+     "id": "ev_f_eca7ff62_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+      "page": 1,
+      "snippet": "Patient: Imran Joshi (SYNTHETIC)   Age/Sex: 28 years/M   Date: 2026-10-30"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had sharp chest pain when I breathe in and fever for 3 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had sharp chest pain when I breathe in and fever for 3 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 28 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_ac264ea0_2",
+     "date": "2024-09-27",
+     "title": "Sample date",
+     "fact_id": "f_ac264ea0_2"
+    },
+    {
+     "id": "tl_f_33333333_4",
+     "date": "2026-10-30",
+     "title": "Sample date",
+     "fact_id": "f_33333333_4"
+    },
+    {
+     "id": "tl_f_4209231b_1",
+     "date": "2026-10-30",
+     "title": "Date",
+     "fact_id": "f_4209231b_1"
+    },
+    {
+     "id": "tl_f_eca7ff62_3",
+     "date": "2026-10-30",
+     "title": "Date",
+     "fact_id": "f_eca7ff62_3"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "C-reactive protein                            48 H  mg/L          0-5",
+     "category": "lab_result",
+     "label": "C-reactive protein",
+     "value": "48 H",
+     "unit": "mg/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "C-reactive protein",
+      "value": "48 H",
+      "unit": "mg/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_2"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                   15  ng/L          O-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "15",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "15",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Total leucocyte count                       11.8 H  x10^3/uL      4.0-11.0",
+     "category": "lab_result",
+     "label": "Total leucocyte count",
+     "value": "11.8 H",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Total leucocyte count",
+      "value": "11.8 H",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Imran Joshi (SYNTHETIC)    Age/Sex: 28 years/M    Sample date: 2026-10-30",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-10-30",
+     "unit": "",
+     "date": {
+      "text": "2026-10-30",
+      "start": "2026-10-30",
+      "end": "2026-10-30",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_4209231b_1",
+     "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+     "page": 1,
+     "snippet": "Date: 2026-10-30",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-10-30",
+     "unit": "",
+     "date": {
+      "text": "2026-10-30",
+      "start": "2026-10-30",
+      "end": "2026-10-30",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_4209231b_2",
+     "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+     "page": 1,
+     "snippet": "FINDINGS: Small pericardial effusion, no tamponade.",
+     "category": "imaging_finding",
+     "label": "Small pericardial effusion, no tamponade.",
+     "value": "Small pericardial effusion, no tamponade.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Small pericardial effusion, no tamponade."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_4209231b_3",
+     "doc_id": "4209231b-a534-fa39-ea03-6616b2c364be",
+     "page": 1,
+     "snippet": "IMPRESSION: Small effusion.",
+     "category": "imaging_finding",
+     "label": "Small effusion.",
+     "value": "Small effusion.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Small effusion."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_ac264ea0_1",
+     "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+     "page": 1,
+     "snippet": "C-reactive protein                             2.5  mg/L          0-5",
+     "category": "lab_result",
+     "label": "C-reactive protein",
+     "value": "2.5",
+     "unit": "mg/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "C-reactive protein",
+      "value": "2.5",
+      "unit": "mg/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_2"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_ac264ea0_2",
+     "doc_id": "ac264ea0-1037-423c-7d74-2c25c76c1296",
+     "page": 1,
+     "snippet": "Patient: Imran Joshi (SYNTHETIC)    Age/Sex: 28 years/M    Sample date: 2024-09-27",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2024-09-27",
+     "unit": "",
+     "date": {
+      "text": "2024-09-27",
+      "start": "2024-09-27",
+      "end": "2024-09-27",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_eca7ff62_1",
+     "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+     "page": 1,
+     "snippet": "FINDINGS: Diffuse concave ST elevation with PR depression.",
+     "category": "imaging_finding",
+     "label": "Diffuse concave ST elevation with PR depression",
+     "value": "Diffuse concave ST elevation with PR depression",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Diffuse concave ST elevation with PR depression"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_eca7ff62_2",
+     "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+     "page": 1,
+     "snippet": "IMPRESSION: Pericarditis pattern.",
+     "category": "diagnosis",
+     "label": "Pericarditis pattern",
+     "value": "Pericarditis pattern",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_eca7ff62_3",
+     "doc_id": "eca7ff62-64c6-ad1a-cd60-9049a7c84c1e",
+     "page": 1,
+     "snippet": "Patient: Imran Joshi (SYNTHETIC)   Age/Sex: 28 years/M   Date: 2026-10-30",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-10-30",
+     "unit": "",
+     "date": {
+      "text": "2026-10-30",
+      "start": "2026-10-30",
+      "end": "2026-10-30",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had sharp chest pain when I breathe in and fever for 3 days.",
+     "category": "symptom",
+     "label": "sharp chest pain when I breathe in",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had sharp chest pain when I breathe in and fever for 3 days.",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 28 years old.",
+     "category": "measurement",
+     "label": "I am 28 years old.",
+     "value": "28",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_ac264ea0_2",
+      "fact_ids": [
+       "f_ac264ea0_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2024-09-27",
+       "start": "2024-09-27",
+       "end": "2024-09-27",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": true
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-30",
+       "start": "2026-10-30",
+       "end": "2026-10-30",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-30",
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": true
+     },
+     {
+      "id": "tl_f_4209231b_1",
+      "fact_ids": [
+       "f_4209231b_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-30",
+       "start": "2026-10-30",
+       "end": "2026-10-30",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-30",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_eca7ff62_3",
+      "fact_ids": [
+       "f_eca7ff62_3"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-30",
+       "start": "2026-10-30",
+       "end": "2026-10-30",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-30",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "C-reactive protein",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_2"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Total leucocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_4209231b_2",
+      "fact_ids": [
+       "f_4209231b_2"
+      ],
+      "title": "Small pericardial effusion, no tamponade.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_4209231b_3",
+      "fact_ids": [
+       "f_4209231b_3"
+      ],
+      "title": "Small effusion.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_ac264ea0_1",
+      "fact_ids": [
+       "f_ac264ea0_1"
+      ],
+      "title": "C-reactive protein",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_2"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_eca7ff62_1",
+      "fact_ids": [
+       "f_eca7ff62_1"
+      ],
+      "title": "Diffuse concave ST elevation with PR depression",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_eca7ff62_2",
+      "fact_ids": [
+       "f_eca7ff62_2"
+      ],
+      "title": "Pericarditis pattern",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "sharp chest pain when I breathe in",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "I am 28 years old.",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [
+    {
+     "id": "cf_1",
+     "kind": "date",
+     "subject": "sample date",
+     "fact_ids": [
+      "f_33333333_4",
+      "f_ac264ea0_2"
+     ],
+     "fields": [
+      "date"
+     ],
+     "description": "The records disagree on the date of the same event (sample date). Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_2",
+     "kind": "lab",
+     "subject": "c-reactive protein",
+     "fact_ids": [
+      "f_33333333_1",
+      "f_ac264ea0_1"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (c-reactive protein). The records say: value: 48 H mg/L and 2.5 mg/L. Both are kept; neither has been chosen."
+    }
+   ],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 3 days"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 3 days"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000072-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9429,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 22220,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 182,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 12793,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 23276,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 19,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 8526,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3406,
+   "attempts": 1,
+   "tokens_in": 975,
+   "tokens_out": 357,
+   "cost_usd": 0.000276,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3823,
+   "attempts": 1,
+   "tokens_in": 946,
+   "tokens_out": 508,
+   "cost_usd": 0.000349,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6967,
+   "attempts": 1,
+   "tokens_in": 1021,
+   "tokens_out": 902,
+   "cost_usd": 0.000553,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3401,
+   "attempts": 1,
+   "tokens_in": 885,
+   "tokens_out": 459,
+   "cost_usd": 0.000318,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M004",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6015,
+   "attempts": 1,
+   "tokens_in": 942,
+   "tokens_out": 821,
+   "cost_usd": 0.000505,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M005",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22216,
+   "attempts": 1,
+   "tokens_in": 6152,
+   "tokens_out": 3318,
+   "cost_usd": 0.002108,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M006",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15500,
+   "attempts": 1,
+   "tokens_in": 5931,
+   "tokens_out": 2310,
+   "cost_usd": 0.001634,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M007",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19346,
+   "attempts": 1,
+   "tokens_in": 6021,
+   "tokens_out": 3015,
+   "cost_usd": 0.001997,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M008",
+   "node_id": "specialist.psychiatry",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4324,
+   "attempts": 1,
+   "tokens_in": 5678,
+   "tokens_out": 294,
+   "cost_usd": 0.000594,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M009",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11217,
+   "attempts": 1,
+   "tokens_in": 5966,
+   "tokens_out": 1704,
+   "cost_usd": 0.001335,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M010",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9290,
+   "attempts": 1,
+   "tokens_in": 5662,
+   "tokens_out": 1420,
+   "cost_usd": 0.001155,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M011",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12782,
+   "attempts": 1,
+   "tokens_in": 3110,
+   "tokens_out": 1948,
+   "cost_usd": 0.001363,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M012",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16963,
+   "attempts": 1,
+   "tokens_in": 5768,
+   "tokens_out": 2593,
+   "cost_usd": 0.001834,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M013",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17156,
+   "attempts": 1,
+   "tokens_in": 5578,
+   "tokens_out": 2452,
+   "cost_usd": 0.00174,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M014",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 23263,
+   "attempts": 1,
+   "tokens_in": 5723,
+   "tokens_out": 3449,
+   "cost_usd": 0.002257,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000072-M015",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8458,
+   "attempts": 1,
+   "tokens_in": 1139,
+   "tokens_out": 1478,
+   "cost_usd": 0.000881,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

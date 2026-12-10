@@ -1,0 +1,5207 @@
+{
+ "case_id": "ROH-CLIN-000080",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 122.6,
+ "usage": {
+  "model_calls": 13,
+  "input_tokens": 54833,
+  "output_tokens": 23682,
+  "cost_usd": 0.016438,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    },
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart",
+     "long_term"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines",
+     "trend_over_time",
+     "complication_screening",
+     "targets",
+     "follow_up"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs",
+     "trend",
+     "complication_screening",
+     "targets"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are chest pain, heavy pressure in the middle, for about 3 months.",
+      "simple": "Your main problems are chest pain, heavy pressure in the middle, for about 3 months.",
+      "hi": "आपकी मुख्य परेशानियाँ: सीने में दर्द, Heavy pressure in the middle, लगभग 3 महीने से।",
+      "hinglish": "Aapki mukhya pareshaniyan: seene mein dard, heavy pressure in the middle, lagbhag 3 mahine se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "2 of your 3 results need attention: LDL cho1esterol and HbA1c.",
+      "simple": "2 of your 3 results need attention: LDL cho1esterol and HbA1c.",
+      "hi": "आपके 3 में से 2 नतीजों पर ध्यान चाहिए: LDL cho1esterol and HbA1c।",
+      "hinglish": "Aapke 3 mein se 2 nateejon par dhyan chahiye: LDL cho1esterol and HbA1c.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Cardiologist.",
+      "simple": "Start with your Cardiologist.",
+      "hi": "सबसे पहले अपने Cardiologist से मिलें।",
+      "hinglish": "Sabse pehle apne Cardiologist se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Heavy pressure in the middle, for about 3 months",
+      "simple": "Heavy pressure in the middle, for about 3 months",
+      "hi": "Heavy pressure in the middle, लगभग 3 महीने से",
+      "hinglish": "Heavy pressure in the middle, lagbhag 3 mahine se",
+      "translated": false
+     },
+     "label": {
+      "en": "Heavy pressure in the middle",
+      "simple": "Heavy pressure in the middle",
+      "hi": "Heavy pressure in the middle",
+      "hinglish": "Heavy pressure in the middle"
+     },
+     "group": "chest",
+     "key": null,
+     "days": 90,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "सीने में दर्द",
+      "hinglish": "Seene mein dard",
+      "translated": true
+     },
+     "label": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "सीने में दर्द",
+      "hinglish": "Seene mein dard"
+     },
+     "group": "chest",
+     "key": "chest_pain",
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Chest tightness after walking about",
+      "simple": "Chest tightness after walking about",
+      "hi": "Chest tightness after walking about",
+      "hinglish": "Chest tightness after walking about",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "Angina from reduced blood flow to the heart",
+      "simple": "Angina from reduced blood flow to the heart",
+      "hi": "Angina from reduced blood flow to the heart",
+      "hinglish": "Angina from reduced blood flow to the heart",
+      "translated": false
+     },
+     "short": {
+      "en": "Angina from reduced blood flow to the heart",
+      "simple": "Angina from reduced blood flow to the heart",
+      "hi": "Angina from reduced blood flow to the heart",
+      "hinglish": "Angina from reduced blood flow to the heart",
+      "translated": false
+     },
+     "why": {
+      "en": "Because chest tightness comes with walking and settles within 5 minutes of rest.",
+      "simple": "Because chest tightness comes with walking and settles within 5 minutes of rest.",
+      "hi": "Because chest tightness comes with walking and settles within 5 minutes of rest.",
+      "hinglish": "Because chest tightness comes with walking and settles within 5 minutes of rest.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A heart assessment and suitable stress test can check for this.",
+      "simple": "A heart assessment and suitable stress test can check for this.",
+      "hi": "A heart assessment and suitable stress test can check for this.",
+      "hinglish": "A heart assessment and suitable stress test can check for this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Chest discomfort from another heart cause",
+      "simple": "Chest discomfort from another heart cause",
+      "hi": "Chest discomfort from another heart cause",
+      "hinglish": "Chest discomfort from another heart cause",
+      "translated": false
+     },
+     "short": {
+      "en": "Chest discomfort from another heart cause",
+      "simple": "Chest discomfort from another heart cause",
+      "hi": "Chest discomfort from another heart cause",
+      "hinglish": "Chest discomfort from another heart cause",
+      "translated": false
+     },
+     "why": {
+      "en": "Because exertion brings on tightness, but the resting ECG does not show its cause.",
+      "simple": "Because exertion brings on tightness, but the resting ECG does not show its cause.",
+      "hi": "Because exertion brings on tightness, but the resting ECG does not show its cause.",
+      "hinglish": "Because exertion brings on tightness, but the resting ECG does not show its cause.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A cardiologist can choose tests based on your assessment.",
+      "simple": "A cardiologist can choose tests based on your assessment.",
+      "hi": "A cardiologist can choose tests based on your assessment.",
+      "hinglish": "A cardiologist can choose tests based on your assessment.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reflux or chest-wall discomfort",
+      "simple": "Reflux or chest-wall discomfort",
+      "hi": "Reflux or chest-wall discomfort",
+      "hinglish": "Reflux or chest-wall discomfort",
+      "translated": false
+     },
+     "short": {
+      "en": "Reflux or chest-wall discomfort",
+      "simple": "Reflux or chest-wall discomfort",
+      "hi": "Reflux or chest-wall discomfort",
+      "hinglish": "Reflux or chest-wall discomfort",
+      "translated": false
+     },
+     "why": {
+      "en": "Because these can cause chest pressure, though the walking pattern fits less well.",
+      "simple": "Because these can cause chest pressure, though the walking pattern fits less well.",
+      "hi": "Because these can cause chest pressure, though the walking pattern fits less well.",
+      "hinglish": "Because these can cause chest pressure, though the walking pattern fits less well.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor can assess for these if heart causes are not found.",
+      "simple": "A doctor can assess for these if heart causes are not found.",
+      "hi": "A doctor can assess for these if heart causes are not found.",
+      "hinglish": "A doctor can assess for these if heart causes are not found.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "LDL cho1esterol: High (168 mg/dL). Fats in your blood. Too much can slowly clog the pipes of the heart.",
+       "simple": "LDL cho1esterol: High (168 mg/dL). Fats in your blood. Too much can slowly clog the pipes of the heart.",
+       "hi": "LDL cho1esterol: ज़्यादा (168 mg/dL). आपके खून में वसा। ज़्यादा होने पर दिल की नलियाँ धीरे-धीरे जाम हो सकती हैं।",
+       "hinglish": "LDL cho1esterol: Zyada (168 mg/dL). Aapke khoon mein fat. Zyada hone par dil ki nalian dheere-dheere jam ho sakti hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "HbA1c: Slightly high (6.2 %). Your average blood sugar over the last 3 months, like a school report card for sugar.",
+       "simple": "HbA1c: Slightly high (6.2 %). Your average blood sugar over the last 3 months, like a school report card for sugar.",
+       "hi": "HbA1c: थोड़ा ज़्यादा (6.2 %). पिछले 3 महीनों की औसत शर्करा, शर्करा के लिए रिपोर्ट कार्ड की तरह।",
+       "hinglish": "HbA1c: Thoda zyada (6.2 %). Pichhle 3 mahino ki average sugar, sugar ke liye report card ki tarah.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_02"
+      ],
+      "badge": null,
+      "colour": "amber"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 1 results are normal.",
+     "simple": "All your other 1 results are normal.",
+     "hi": "आपके बाक़ी सभी 1 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 1 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "cholesterol",
+     "title": {
+      "en": "Cholesterol",
+      "simple": "Cholesterol",
+      "hi": "कोलेस्ट्रॉल",
+      "hinglish": "Cholesterol",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: LDL cho1esterol.",
+      "simple": "1 of 1 result needs attention: LDL cho1esterol.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: LDL cho1esterol।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: LDL cho1esterol.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "LDL cho1esterol",
+       "value": "168 mg/dL",
+       "range": "0-100",
+       "date": "2025-09-18",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Fats in your blood. Too much can slowly clog the pipes of the heart.",
+        "simple": "Fats in your blood. Too much can slowly clog the pipes of the heart.",
+        "hi": "आपके खून में वसा। ज़्यादा होने पर दिल की नलियाँ धीरे-धीरे जाम हो सकती हैं।",
+        "hinglish": "Aapke khoon mein fat. Zyada hone par dil ki nalian dheere-dheere jam ho sakti hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (168 mg/dL) is above the usual range (0-100).",
+        "simple": "Your result (168 mg/dL) is above the usual range (0-100).",
+        "hi": "आपका नतीजा (168 mg/dL) सामान्य सीमा (0-100) से ऊपर है।",
+        "hinglish": "Aapka nateeja (168 mg/dL) usual seema (0-100) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "sugar",
+     "title": {
+      "en": "Blood sugar",
+      "simple": "Blood sugar",
+      "hi": "ख़ून में शर्करा",
+      "hinglish": "Khoon mein sugar",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: HbA1c.",
+      "simple": "1 of 1 result needs attention: HbA1c.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: HbA1c।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: HbA1c.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "HbA1c",
+       "value": "6.2 %",
+       "range": "4.0-5.6",
+       "date": "2025-09-18",
+       "status": "slightly_high",
+       "status_word": {
+        "en": "Slightly high",
+        "simple": "Slightly high",
+        "hi": "थोड़ा ज़्यादा",
+        "hinglish": "Thoda zyada",
+        "translated": true
+       },
+       "colour": "amber",
+       "measures": {
+        "en": "Your average blood sugar over the last 3 months, like a school report card for sugar.",
+        "simple": "Your average blood sugar over the last 3 months, like a school report card for sugar.",
+        "hi": "पिछले 3 महीनों की औसत शर्करा, शर्करा के लिए रिपोर्ट कार्ड की तरह।",
+        "hinglish": "Pichhle 3 mahino ki average sugar, sugar ke liye report card ki tarah.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (6.2 %) is a little above the lab's range (4.0-5.6).",
+        "simple": "Your result (6.2 %) is a little above the lab's range (4.0-5.6).",
+        "hi": "आपका नतीजा (6.2 %) लैब की सीमा (4.0-5.6) से थोड़ा ऊपर है।",
+        "hinglish": "Aapka nateeja (6.2 %) lab ki seema (4.0-5.6) se thoda upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Haemoglobin",
+       "value": "13.8 g/dL",
+       "range": "12.0-15.0",
+       "date": "2025-09-18",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Carries oxygen around your body, like delivery vans.",
+        "simple": "Carries oxygen around your body, like delivery vans.",
+        "hi": "पूरे शरीर में ऑक्सीजन पहुँचाता है, डिलीवरी वैन की तरह।",
+        "hinglish": "Poore sharir mein oxygen pahunchata hai, delivery van ki tarah.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (13.8 g/dL) is inside the lab's normal range (12.0-15.0).",
+        "simple": "Your result (13.8 g/dL) is inside the lab's normal range (12.0-15.0).",
+        "hi": "आपका नतीजा (13.8 g/dL) लैब की सामान्य सीमा में है (12.0-15.0)।",
+        "hinglish": "Aapka nateeja (13.8 g/dL) lab ki normal seema mein hai (12.0-15.0).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 2 results are fine.",
+      "simple": "All 2 results are fine.",
+      "hi": "सभी 2 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 2 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Sinus rhythm, no acute ST changes",
+       "value": "Sinus rhythm, no acute ST changes",
+       "range": null,
+       "date": null,
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is Sinus rhythm, no acute ST changes. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is Sinus rhythm, no acute ST changes. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा Sinus rhythm, no acute ST changes है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja Sinus rhythm, no acute ST changes hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_05"
+       ]
+      },
+      {
+       "name": "Normal resting ECG",
+       "value": "Normal resting ECG",
+       "range": null,
+       "date": null,
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is Normal resting ECG. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is Normal resting ECG. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा Normal resting ECG है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja Normal resting ECG hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_06"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_05",
+      "obs_06"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "Haemoglobin"
+    ],
+    "attention": [
+     "LDL cho1esterol",
+     "HbA1c"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Cardiologist.",
+      "simple": "Start with your Cardiologist.",
+      "hi": "Start with your Cardiologist.",
+      "hinglish": "Start with your Cardiologist.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about a heart stress test, chosen by the cardiologist.",
+      "simple": "Ask about a heart stress test, chosen by the cardiologist.",
+      "hi": "Ask about a heart stress test, chosen by the cardiologist.",
+      "hinglish": "Ask about a heart stress test, chosen by the cardiologist.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_a_heart_stress_test_chosen_by_"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": null,
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "1 points to check",
+      "simple": "1 points to check",
+      "hi": "1 बातें जाँचने की हैं",
+      "hinglish": "1 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "A heart stress test, chosen by the cardiologist"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 1 of 3 are in the normal range.",
+      "simple": "Blood values: 1 of 3 are in the normal range.",
+      "hi": "खून की जाँच: 3 में से 1 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 3 mein se 1 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03"
+     ],
+     "badge": null,
+     "items": [
+      "Haemoglobin"
+     ]
+    },
+    {
+     "text": {
+      "en": "LDL cho1esterol is raised: 168 mg/dL.",
+      "simple": "LDL cho1esterol is raised: 168 mg/dL.",
+      "hi": "LDL cho1esterol is raised: 168 mg/dL.",
+      "hinglish": "LDL cho1esterol is raised: 168 mg/dL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "LDL cho1esterol"
+     ]
+    },
+    {
+     "text": {
+      "en": "HbA1c is raised: 6.2 %.",
+      "simple": "HbA1c is raised: 6.2 %.",
+      "hi": "HbA1c is raised: 6.2 %.",
+      "hinglish": "HbA1c is raised: 6.2 %.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "items": [
+      "HbA1c"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: chest tightness after walking, heavy pressure in the middle of chest.",
+      "simple": "You told us about: chest tightness after walking, heavy pressure in the middle of chest.",
+      "hi": "आपने बताया: chest tightness after walking, heavy pressure in the middle of chest।",
+      "hinglish": "Aapne bataya: chest tightness after walking, heavy pressure in the middle of chest.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "chest tightness after walking",
+      "heavy pressure in the middle of chest"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_02"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "1 of 3 results are in the normal range: Haemoglobin. LDL cho1esterol is raised: 168 mg/dL (the usual range is 0-100). HbA1c is raised: 6.2 % (the lab's range is 4.0-5.6). Sinus rhythm, no acute ST changes: Sinus rhythm, no acute ST changes. Normal resting ECG: Normal resting ECG.",
+      "simple": "1 of 3 results are in the normal range: Haemoglobin. LDL cho1esterol is raised: 168 mg/dL (the usual range is 0-100). HbA1c is raised: 6.2 % (the lab's range is 4.0-5.6). Sinus rhythm, no acute ST changes: Sinus rhythm, no acute ST changes. Normal resting ECG: Normal resting ECG.",
+      "hi": "1 of 3 results are in the normal range: Haemoglobin. LDL cho1esterol is raised: 168 mg/dL (the usual range is 0-100). HbA1c is raised: 6.2 % (the lab's range is 4.0-5.6). Sinus rhythm, no acute ST changes: Sinus rhythm, no acute ST changes. Normal resting ECG: Normal resting ECG.",
+      "hinglish": "1 of 3 results are in the normal range: Haemoglobin. LDL cho1esterol is raised: 168 mg/dL (the usual range is 0-100). HbA1c is raised: 6.2 % (the lab's range is 4.0-5.6). Sinus rhythm, no acute ST changes: Sinus rhythm, no acute ST changes. Normal resting ECG: Normal resting ECG.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_05",
+      "obs_06"
+     ],
+     "badge": null,
+     "title": "What your tests show (18 Sep 2025)",
+     "items": [
+      "LDL cho1esterol",
+      "HbA1c",
+      "Haemoglobin",
+      "Sinus rhythm, no acute ST changes",
+      "Normal resting ECG"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "Your ECG report (18 Sep 2025) is in your records.",
+      "simple": "Your ECG report (18 Sep 2025) is in your records.",
+      "hi": "Your ECG report (18 Sep 2025) is in your records.",
+      "hinglish": "Your ECG report (18 Sep 2025) is in your records.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "ECG report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Cardiologist.",
+      "simple": "Start with your Cardiologist.",
+      "hi": "Start with your Cardiologist.",
+      "hinglish": "Start with your Cardiologist.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about a heart stress test, chosen by the cardiologist.",
+      "simple": "Ask about a heart stress test, chosen by the cardiologist.",
+      "hi": "Ask about a heart stress test, chosen by the cardiologist.",
+      "hinglish": "Ask about a heart stress test, chosen by the cardiologist.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_a_heart_stress_test_chosen_by_"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: heavy pressure in the middle of chest.",
+      "simple": "Reported symptom: heavy pressure in the middle of chest.",
+      "hi": "Reported symptom: heavy pressure in the middle of chest.",
+      "hinglish": "Reported symptom: heavy pressure in the middle of chest.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: chest tightness after walking about 500 metres.",
+      "simple": "Reported symptom: chest tightness after walking about 500 metres.",
+      "hi": "Reported symptom: chest tightness after walking about 500 metres.",
+      "hinglish": "Reported symptom: chest tightness after walking about 500 metres.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2025-09-18",
+     "date_label": "18 Sep 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2025-09-18",
+     "date_label": "18 Sep 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "heavy pressure in the middle of chest",
+      "simple": "heavy pressure in the middle of chest",
+      "hi": "heavy pressure in the middle of chest",
+      "hinglish": "heavy pressure in the middle of chest",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "chest tightness after walking about 500 metres",
+      "simple": "chest tightness after walking about 500 metres",
+      "hi": "chest tightness after walking about 500 metres",
+      "hinglish": "chest tightness after walking about 500 metres",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "heavy pressure in the middle of chest",
+        "simple": "heavy pressure in the middle of chest",
+        "hi": "heavy pressure in the middle of chest",
+        "hinglish": "heavy pressure in the middle of chest",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "chest tightness after walking about 500 metres",
+        "simple": "chest tightness after walking about 500 metres",
+        "hi": "chest tightness after walking about 500 metres",
+        "hinglish": "chest tightness after walking about 500 metres",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "ECG report",
+      "simple": "ECG report",
+      "hi": "ECG report",
+      "hinglish": "ECG report",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "ECG",
+     "date": "2025-09-18"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "LDL cho1esterol: 168 mg/dL",
+      "simple": "LDL cho1esterol: 168 mg/dL",
+      "hi": "LDL cho1esterol: 168 mg/dL",
+      "hinglish": "LDL cho1esterol: 168 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-100",
+     "date": "2025-09-18",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "HbA1c: 6.2 %",
+      "simple": "HbA1c: 6.2 %",
+      "hi": "HbA1c: 6.2 %",
+      "hinglish": "HbA1c: 6.2 %",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "4.0-5.6",
+     "date": "2025-09-18",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Haemoglobin: 13.8 g/dL",
+      "simple": "Haemoglobin: 13.8 g/dL",
+      "hi": "Haemoglobin: 13.8 g/dL",
+      "hinglish": "Haemoglobin: 13.8 g/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "12.0-15.0",
+     "date": "2025-09-18",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Age: 74 years",
+      "simple": "Age: 74 years",
+      "hi": "Age: 74 years",
+      "hinglish": "Age: 74 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    },
+    {
+     "text": {
+      "en": "Sinus rhythm, no acute ST changes: Sinus rhythm, no acute ST changes",
+      "simple": "Sinus rhythm, no acute ST changes: Sinus rhythm, no acute ST changes",
+      "hi": "Sinus rhythm, no acute ST changes: Sinus rhythm, no acute ST changes",
+      "hinglish": "Sinus rhythm, no acute ST changes: Sinus rhythm, no acute ST changes",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Normal resting ECG: Normal resting ECG",
+      "simple": "Normal resting ECG: Normal resting ECG",
+      "hi": "Normal resting ECG: Normal resting ECG",
+      "hinglish": "Normal resting ECG: Normal resting ECG",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "I am 74 years old.: 74 years",
+      "simple": "I am 74 years old.: 74 years",
+      "hi": "I am 74 years old.: 74 years",
+      "hinglish": "I am 74 years old.: 74 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_07"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [
+    {
+     "text": {
+      "en": "ECG report present",
+      "simple": "ECG report present",
+      "hi": "ECG report present",
+      "hinglish": "ECG report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Cardiologist",
+      "why": "Chest discomfort with heart tests or heart medicines is followed up by a heart doctor.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the ECG (film, CD or digital copy)",
+      "simple": "The pictures of the ECG (film, CD or a digital copy)",
+      "hi": "ECG की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "ECG ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have an a heart stress test, chosen by the cardiologist?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "What could be causing my heavy pressure in the middle of chest, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "My LDL cho1esterol was 168 mg/dL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my chest tightness after walking, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "Do I need a repeat ECG to check my progress, and when?",
+      "evidence": [
+       "img_01"
+      ],
+      "trigger": "condition",
+      "score": 10.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my heavy pressure in the middle of chest settles, and which signs should worry me?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which risks should I watch for with my heavy pressure in the middle of chest over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Could my raised LDL cho1esterol (168) point to something that needs treatment?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my heavy pressure in the middle of chest, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "What would make you change course on my heavy pressure in the middle of chest, and when should I return?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2025-09-18",
+     "takeaway": "2 of 3 results are outside the laboratory's printed range: LDL cho1esterol, HbA1c.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "LDL cho1esterol 168 mg/dL (above range); HbA1c 6.2 % (above range); Haemoglobin 13.8 g/dL (in range)",
+     "data": {
+      "date": "2025-09-18",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "LDL cho1esterol",
+        "value": 168.0,
+        "unit": "mg/dL",
+        "low": 0.0,
+        "high": 100.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "HbA1c",
+        "value": 6.2,
+        "unit": "%",
+        "low": 4.0,
+        "high": 5.6,
+        "status": "high"
+       },
+       {
+        "id": "obs_03",
+        "name": "Haemoglobin",
+        "value": 13.8,
+        "unit": "g/dL",
+        "low": 12.0,
+        "high": 15.0,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "1 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_01",
+        "R10_01"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "ECG report (2025-09-18): in records; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_01",
+        "item": "ECG report (2025-09-18)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "1 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_05",
+        "obs_06"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 1 (20.0%); high: 2 (40.0%); no range: 2 (40.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_03"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 2,
+        "pct": 40.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_02"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 2,
+        "pct": 40.0,
+        "entity_ids": [
+         "obs_05",
+         "obs_06"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2025-09-18: Sample date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2025-09-18: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "heavy pressure in the middle of chest"
+     },
+     {
+      "id": "sym_02",
+      "text": "chest tightness after walking about 500 metres"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "LDL cho1esterol 168 mg/dL (high)"
+     },
+     {
+      "id": "obs_02",
+      "text": "HbA1c 6.2 % (high)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "ECG report 2025-09-18: "
+     }
+    ],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Angina from reduced blood flow to the heart (10 Dec)",
+   "default_words": 267,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Divya Das (SYNTHETIC)    Age/Sex: 74 years/F    Sample date: 2025-09-18",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Divya Das (SYNTHETIC)   Age/Sex: 74 years/F   Date: 2025-09-18",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "LDL cho1esterol  168 H  mg/dL  O-100",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "HbA1c  6.2 H  %  4.0-5.6",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Haemoglobin  13.8  g/dL  12.0-15.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Divya Das (SYNTHETIC)    Age/Sex: 74 years/F    Sample date: 2025-09-18",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Sinus rhythm, no acute ST changes.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Normal resting ECG.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_07": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 74 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had heavy pressure in the middle of my chest for 3 months.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I get chest tightness after walking about 500 metres; it settles within 5 minutes when I stop.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "This exertion-linked chest pressure is an important heart symptom to assess. The record does not establish its cause.",
+       "simple": "This exertion-linked chest pressure is an important heart symptom to assess. The record does not establish its cause.",
+       "hi": "This exertion-linked chest pressure is an important heart symptom to assess. The record does not establish its cause.",
+       "hinglish": "This exertion-linked chest pressure is an important heart symptom to assess. The record does not establish its cause.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The chest pressure and tightness with walking are outside endocrinology’s focus. A heart or general medical perspective may also be important.",
+       "simple": "The chest pressure and tightness with walking are outside endocrinology’s focus. A heart or general medical perspective may also be important.",
+       "hi": "The chest pressure and tightness with walking are outside endocrinology’s focus. A heart or general medical perspective may also be important.",
+       "hinglish": "The chest pressure and tightness with walking are outside endocrinology’s focus. A heart or general medical perspective may also be important.",
+       "translated": false
+      },
+      "specialist": "Endocrinology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes when you stop.",
+       "simple": "You report heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes when you stop.",
+       "hi": "You report heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes when you stop.",
+       "hinglish": "You report heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes when you stop.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record says you have had heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes of stopping.",
+       "simple": "The record says you have had heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes of stopping.",
+       "hi": "The record says you have had heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes of stopping.",
+       "hinglish": "The record says you have had heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes of stopping.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_8413baa6-f071-4993-b3b3-1533acdef67e",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "8413baa6-f071-4993-b3b3-1533acdef67e",
+   "generated_at": "2026-12-10T12:29:38Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: heavy pressure in the middle of your chest (for 3 months).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "heavy pressure in the middle of my chest"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: chest tightness after walking about 500 metres; it settles within 5 minutes when you stop.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "chest tightness after walking about 500 metres; it settles within 5 minutes when I stop"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_4",
+       "text": "A visit in your records: Sample date (2025-09-18).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_f64bdcf8_3",
+       "text": "A visit in your records: Date (2025-09-18).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_f64bdcf8_3"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "sum_measurements",
+       "text": "Measurements in your records: age 74 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ]
+      },
+      {
+       "id": "syn_1",
+       "text": "The record says you have had heavy pressure in the middle of your chest for 3 months. It comes after walking about 500 metres and settles within 5 minutes after you stop. The record does not show what is causing it.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_cardiology_card_f1",
+        "cl_cardiology_card_f2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "test_f_f64bdcf8_2",
+       "text": "Normal resting ECG: Normal resting ECG.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_f64bdcf8_2"
+       ],
+       "meta": {
+        "test": "Normal resting ECG",
+        "result": "Normal resting ECG.",
+        "date": "No date in the records",
+        "why": "It records the electrical activity of the heart.",
+        "quote": "IMPRESSION: Normal resting ECG.",
+        "kind": "lab",
+        "relation": "You describe chest discomfort. Doctors look at it when a person has breathlessness or chest discomfort.",
+        "value": "Normal resting ECG."
+       }
+      },
+      {
+       "id": "tests_not_shown",
+       "text": "4 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_f64bdcf8_1"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      },
+      {
+       "id": "test_measurements",
+       "text": "Measurements: age 74 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "test": "Height, weight and BMI",
+        "result": "age 74 years",
+        "date": "No date in the records",
+        "why": "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol.",
+        "relation": "Doctors read them together with other results; they do not settle a treatment on their own.",
+        "quote": "Patient: Divya Das (SYNTHETIC)    Age/Sex: 74 years/F    Sample date: 2025-09-18",
+        "kind": "measurement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_cardiology_card_m1",
+       "text": "Echocardiogram (heart ultrasound): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "item": "Echocardiogram (heart ultrasound)",
+        "short": "echocardiogram",
+        "why": "These results could add information about the heart and help the clinician assess the reported chest pressure.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my echocardiogram been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_m2",
+       "text": "Blood pressure: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m2",
+        "miss_diabetology_diab_missing_3",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "These details would help show the wider heart-health picture and what care has already been planned.",
+        "decision": "How your doctor understands chest discomfort.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "Cardiology and Diabetology",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_miss_diabetology_diab_missing_1",
+       "text": "Blood sugar (glucose): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_diabetology_diab_missing_1"
+       ],
+       "meta": {
+        "item": "Blood sugar (glucose)",
+        "short": "blood sugar",
+        "why": "This context would help the doctor understand what the HbA1c result means and what monitoring has been done.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my blood sugar been checked recently, and what did it show?",
+        "raised_by": "Diabetology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_diabetology_diab_missing_2",
+       "text": "Kidney, urine albumin, eye, and foot check results are not documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_diabetology_diab_missing_2"
+       ],
+       "meta": {
+        "item": "Kidney, urine albumin, eye, and foot check results are not documented",
+        "short": "kidney, urine albumin, eye, and foot check results are not documented",
+        "why": "These checks help assess for diabetes-related problems.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that kidney, urine albumin, eye, and foot check results are not documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Diabetology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "No diagnosis, treatment history, current medicines, or follow-up plan is recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "No diagnosis, treatment history, current medicines, or follow-up plan is recorded",
+        "short": "no diagnosis, treatment history, current medicines, or follow-up plan is recorded",
+        "why": "These details would show what has already been assessed and what next steps are planned.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no diagnosis, treatment history, current medicines, or follow-up plan is recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_9",
+       "text": "Not in your records: Earlier or later HbA1c results are not shown.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: Earlier or later HbA1c results are not shown",
+        "short": "not in your records: Earlier or later HbA1c results are not shown",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: Earlier or later HbA1c results are not shown. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: heavy pressure in the middle of your chest and chest tightness after walking about 500 metres; it settles within 5 minutes when you stop.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_test_f_f64bdcf8_2",
+       "text": "Normal resting ECG (Normal resting ECG.) is a result doctors look at when a person has chest discomfort. This is general background; the records do not say how it relates to your symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_f64bdcf8_2",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 4 raised a material concern, 0 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_8413baa6",
+        "sr_diabetology_8413baa6",
+        "sr_endocrinology_8413baa6",
+        "sr_general_medicine_8413baa6"
+       ],
+       "meta": {
+        "material_concern": "4",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_card_f2",
+       "text": "This exertion-linked chest pressure is an important heart symptom to assess. The record does not establish its cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_card_f2"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_diabetology_diab_finding_3",
+       "text": "The record also describes chest pressure with walking, smoking, and relief after stopping. These concerns are outside diabetes review; a heart-care perspective may also be needed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_diabetology_diab_finding_3"
+       ],
+       "meta": {
+        "by": "Diabetology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_endocrinology_endo_consideration_1",
+       "text": "The chest pressure and tightness with walking are outside endocrinology’s focus. A heart or general medical perspective may also be important.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_endocrinology_endo_consideration_1"
+       ],
+       "meta": {
+        "by": "Endocrinology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i1",
+       "text": "Chest pressure brought on by walking and eased by stopping is an important concern. The record does not show what is causing it. The general medicine reference lists chest pain as a warning sign.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "The chest symptoms are the main concern in this record. The cholesterol and HbA1c results are also above the ranges printed by the lab and may need to be considered in the overall health review.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "You report central chest pressure for 3 months and tightness after walking about 500 metres that settles within 5 minutes of stopping.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_risk",
+       "text": "You are 74 and report smoking.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_lipids",
+       "text": "LDL cholesterol was 168 mg/dL, above the lab's printed range of 0–100.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_a1c",
+       "text": "HbA1c was 6.2%, above the lab's printed range of 4.0–5.6%.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_2",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_hemoglobin",
+       "text": "Haemoglobin was 13.8 g/dL, within the lab's printed range of 12.0–15.0.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_3",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_ecg",
+       "text": "The ECG report says sinus rhythm, no acute ST changes, and a normal resting ECG. It is dated 2025-09-18.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_f64bdcf8_1",
+        "f_f64bdcf8_2",
+        "f_f64bdcf8_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Chest pressure brought on by walking and relieved by rest needs prompt human assessment, especially with your age and smoking history.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "soon",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 4 agreed, 5 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "4",
+        "partially_agrees": "5",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Qualify the LDL finding: the lab report lists 168 mg/dL, above its printed limit, but verification across reviews was partial or unclear. Reason: The specialist synthesis supports the reported lab value while noting uncertainty in its verification.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Describe age 74 and smoking as reported details, not as independently verified facts. Reason: The reviews indicate support for these details was partial or unclear.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "State that the supplied record has no stress test, heart-function study, angiogram report, or troponin results; do not imply these tests were never performed. Reason: The reviews identify these results as absent from the supplied record, a gap my assessment did not spell out.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that the record does not include a blood pressure result, cardiac medicine list, current medicines, or a documented diagnosis, treatment history, or follow-up plan. Reason: The completed specialist reviews identified these gaps, which I had not specifically noted and which matter when arranging the heart assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "Add that no diabetes diagnosis, treatment history, home glucose readings, or earlier or later HbA1c results are documented. Reason: The specialist findings add relevant context for interpreting the raised HbA1c; it still does not establish diabetes by itself.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "This exertion-linked chest pressure is an important heart symptom to assess. The record does not establish its cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_card_f2"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The record also describes chest pressure with walking, smoking, and relief after stopping. These concerns are outside diabetes review; a heart-care perspective may also be needed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_diabetology_diab_finding_3"
+       ],
+       "meta": {
+        "why": "Raised by Diabetology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The chest pressure and tightness with walking are outside endocrinology’s focus. A heart or general medical perspective may also be important.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_endocrinology_endo_consideration_1"
+       ],
+       "meta": {
+        "why": "Raised by Endocrinology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Chest pressure brought on by walking and eased by stopping is an important concern. The record does not show what is causing it. The general medicine reference lists chest pain as a warning sign.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your echocardiogram is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "why": "These results could add information about the heart and help the clinician assess the reported chest pressure.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Not in your records: kidney, urine albumin, eye, and foot check results are not documented.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_diabetology_diab_missing_2"
+       ],
+       "meta": {
+        "why": "These checks help assess for diabetes-related problems.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_8413baa6_2",
+       "text": "Has my blood pressure been checked recently, and what did it show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m2"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: heavy pressure in the middle of my chest and chest tightness after walking about 500 metres; it settles within 5 minutes when I stop. Recorded symptoms: heavy pressure in the middle of my chest and chest tightness after walking about 500 metres; it settles within 5 minutes when I stop.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_8413baa6_1",
+       "text": "My records describe heavy pressure in the middle of my chest and chest tightness after walking about 500 metres; it settles within 5 minutes when I stop. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_8413baa6_3",
+       "text": "I could not find blood pressure in my records. Which of these would you need to see to give a reliable second opinion?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m2"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "records needed"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_f64bdcf8_1",
+        "ev_f_f64bdcf8_2",
+        "ev_f_f64bdcf8_3"
+       ],
+       "meta": {
+        "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+        "pages": "1",
+        "facts": "3"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_3",
+       "text": "The September 18, 2025 lab report lists LDL cholesterol as 168 mg/dL, above the lab's printed limit of 100 mg/dL. Verification of this result was partial or unclear across the reviews.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f4",
+        "cl_cardiology_card_f4",
+        "cl_diabetology_diab_finding_2",
+        "mx_rec_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The lab report lists HbA1c as 6.2%, above its printed range of 4.0–5.6%. One result alone does not show a trend or confirm a diagnosis. Verification was partial or unclear across the reviews.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f4",
+        "cl_cardiology_card_f5",
+        "cl_endocrinology_endo_finding_1",
+        "cl_diabetology_diab_finding_1",
+        "mx_rec_2",
+        "mx_gap_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The record says you are 74 and smoke, but support for these details was partial or unclear in the reviews.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_cardiology_card_f4",
+        "mx_rec_4",
+        "mx_rec_11"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The cause of the walking-related chest pressure remains unknown. What could settle it: A clinician's heart-focused assessment and any further evaluation they consider appropriate.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "It remains unclear how fully the LDL result was verified across reviews. What could settle it: Clinical confirmation of the LDL result.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The available reviews do not establish how well age 74 and smoking were verified. What could settle it: Direct confirmation of these details with the person or a reliable history.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "It is unclear whether the listed heart tests were performed but their results were not supplied, or were not performed. What could settle it: The test reports or confirmation from the treating clinician.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "It is not clear whether the person has a diabetes diagnosis or prior glucose results beyond the single HbA1c reported. What could settle it: A clinician can review the person's history and any prior or current glucose and HbA1c results.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "The record does not establish the person's current blood pressure, medicines, or prior heart treatment and follow-up. What could settle it: A blood pressure measurement and a medication and treatment-history review during the heart assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "8 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1",
+        "j_miss_cardiology_card_m2",
+        "j_miss_diabetology_diab_missing_1",
+        "j_miss_diabetology_diab_missing_2",
+        "j_miss_general_medicine_gm_m1",
+        "syn_6",
+        "syn_8",
+        "syn_9"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_u1",
+       "text": "The Cardiology perspective was unsure: The chest symptoms are described as lasting 3 months, but their start date is not clear. It is not clear whether the symptoms were present when the ECG and blood tests were done on 2025-09-18.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_u1"
+       ]
+      },
+      {
+       "id": "j_unc_diabetology_diab_uncertainty_1",
+       "text": "The Diabetology perspective was unsure: It is unclear whether the HbA1c result reflects a longer-term pattern, because only one result is provided.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_diabetology_diab_uncertainty_1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The record does not give a calendar date for the chest symptoms, so it is unclear how they relate in time to the 2025-09-18 ECG.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The record does not state whether the chest pressure has been assessed or what follow-up was planned.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_8413baa6-f071-4993-b3b3-1533acdef67e",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record says you have had heavy pressure in the middle of your chest for 3 months. It comes after walking about 500 metres and settles within 5 minutes after you stop. The record does not show what is causing it.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_cardiology_card_f1",
+      "cl_cardiology_card_f2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "A resting ECG from September 18, 2025, was reported as normal, with sinus rhythm and no acute ST changes. This does not establish the cause of the chest pressure with walking.",
+     "kind": "patient_fact",
+     "group": "agreement",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_cardiology_card_f3",
+      "mx_rec_5",
+      "mx_rec_6"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The September 18, 2025 lab report lists LDL cholesterol as 168 mg/dL, above the lab's printed limit of 100 mg/dL. Verification of this result was partial or unclear across the reviews.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_cardiology_card_f4",
+      "cl_diabetology_diab_finding_2",
+      "mx_rec_1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_4",
+     "text": "The lab report lists HbA1c as 6.2%, above its printed range of 4.0–5.6%. One result alone does not show a trend or confirm a diagnosis. Verification was partial or unclear across the reviews.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_cardiology_card_f5",
+      "cl_endocrinology_endo_finding_1",
+      "cl_diabetology_diab_finding_1",
+      "mx_rec_2",
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The record says you are 74 and smoke, but support for these details was partial or unclear in the reviews.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_cardiology_card_f4",
+      "mx_rec_4",
+      "mx_rec_11"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "The supplied record does not include a stress test, heart-function study, angiogram report, or troponin results.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_7",
+     "text": "No blood pressure result or cardiac medicine list is included. The record also does not include a diagnosis, treatment history, current medicines, or follow-up plan.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2",
+      "mx_gap_5",
+      "mx_gap_7"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "The supplied information does not document a diabetes diagnosis, treatment history, home glucose readings, or kidney, urine albumin, eye, and foot check results.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3",
+      "mx_gap_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_9",
+     "text": "Not in your records: Earlier or later HbA1c results are not shown.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_6"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_8413baa6_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe heavy pressure in the middle of my chest and chest tightness after walking about 500 metres; it settles within 5 minutes when I stop. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_8413baa6_2",
+    "audience": "current_doctor",
+    "priority": 2,
+    "category": "missing information",
+    "text": "Has my blood pressure been checked recently, and what did it show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_cardiology_card_m2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_8413baa6_3",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "records needed",
+    "text": "I could not find blood pressure in my records. Which of these would you need to see to give a reliable second opinion?",
+    "trigger": "A doctor will need more records",
+    "linked_item_ids": [
+     "j_miss_cardiology_card_m2"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "diabetology",
+   "endocrinology",
+   "general_medicine"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_8413baa6",
+    "run_id": "8413baa6-f071-4993-b3b3-1533acdef67e",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (3 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record includes the chest symptom pattern, a resting ECG, and some risk-factor results. It lacks several tests and dates needed to judge the full heart picture."
+    },
+    "findings": [
+     {
+      "id": "card_f1",
+      "statement": "You report heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes when you stop.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f2",
+      "statement": "This exertion-linked chest pressure is an important heart symptom to assess. The record does not establish its cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f3",
+      "statement": "A resting ECG dated 2025-09-18 was reported as sinus rhythm, with no acute ST changes, and as normal.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_f64bdcf8_1",
+       "f_f64bdcf8_2",
+       "f_f64bdcf8_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f4",
+      "statement": "The 2025-09-18 lab report lists LDL cholesterol as 168 mg/dL, above that lab's printed limit of 100 mg/dL. You also report smoking.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_4",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f5",
+      "statement": "The 2025-09-18 lab report lists HbA1c as 6.2%, above that lab's printed range of 4.0–5.6%.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "card_u1",
+      "text": "The chest symptoms are described as lasting 3 months, but their start date is not clear. It is not clear whether the symptoms were present when the ECG and blood tests were done on 2025-09-18.",
+      "impact": "high",
+      "resolvable_by": "Clarifying the symptom start date and whether the symptoms have changed since the dated tests."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "card_m1",
+      "item": "No stress-test, heart-function study such as an echocardiogram, angiogram report, or troponin results are included.",
+      "why_it_matters": "These results could add information about the heart and help the clinician assess the reported chest pressure."
+     },
+     {
+      "id": "card_m2",
+      "item": "No blood-pressure history or cardiac medicine list is included.",
+      "why_it_matters": "These details would help show the wider heart-health picture and what care has already been planned."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "card_q1",
+      "text": "How soon should I be assessed for chest pressure that comes with walking and settles when I stop?",
+      "priority": 1,
+      "linked_to": [
+       "card_f1",
+       "card_u1"
+      ]
+     },
+     {
+      "id": "card_q2",
+      "text": "Given these symptoms and my normal resting ECG, what further heart tests, if any, would help assess the cause?",
+      "priority": 1,
+      "linked_to": [
+       "card_f2",
+       "card_f3",
+       "card_m1"
+      ]
+     },
+     {
+      "id": "card_q3",
+      "text": "Could we review my blood-pressure history and discuss the plan for my LDL result and smoking?",
+      "priority": 2,
+      "linked_to": [
+       "card_f4",
+       "card_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The available record does not show whether the chest symptoms were present on the date of the ECG and blood tests.",
+     "No further heart tests, blood-pressure history, or cardiac medicine list are included."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_diabetology_8413baa6",
+    "run_id": "8413baa6-f071-4993-b3b3-1533acdef67e",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "diabetology",
+    "name": "Diabetology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A diabetes-related finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The dated HbA1c and LDL results are clear, but there is only one HbA1c result and little information about diabetes care or checks."
+    },
+    "findings": [
+     {
+      "id": "diab_finding_1",
+      "statement": "The HbA1c was 6.2%, above this lab's printed range of 4.0–5.6%. This single result does not show a trend or by itself confirm a diagnosis.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "diab_finding_2",
+      "statement": "The LDL cholesterol was 168 mg/dL, above this lab's printed range of 0–100 mg/dL.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "diab_finding_3",
+      "statement": "The record also describes chest pressure with walking, smoking, and relief after stopping. These concerns are outside diabetes review; a heart-care perspective may also be needed.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "diab_uncertainty_1",
+      "text": "It is unclear whether the HbA1c result reflects a longer-term pattern, because only one result is provided.",
+      "impact": "medium",
+      "resolvable_by": "Ask the doctor about past or planned HbA1c tests and any home glucose results."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "diab_missing_1",
+      "item": "Diabetes diagnosis, treatment history, and any home glucose readings are not documented in the supplied information.",
+      "why_it_matters": "This context would help the doctor understand what the HbA1c result means and what monitoring has been done."
+     },
+     {
+      "id": "diab_missing_2",
+      "item": "Kidney, urine albumin, eye, and foot check results are not documented.",
+      "why_it_matters": "These checks help assess for diabetes-related problems."
+     },
+     {
+      "id": "diab_missing_3",
+      "item": "No blood pressure result is provided.",
+      "why_it_matters": "It is useful to review blood pressure alongside cholesterol and sugar results."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "diab_question_1",
+      "text": "When should my HbA1c be checked again, and what other information is needed to understand this result?",
+      "priority": 1,
+      "linked_to": [
+       "diab_uncertainty_1",
+       "diab_missing_1"
+      ]
+     },
+     {
+      "id": "diab_question_2",
+      "text": "Which kidney, urine, eye, and foot checks are due?",
+      "priority": 2,
+      "linked_to": [
+       "diab_missing_2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The available record has one dated HbA1c result and does not document diabetes treatment or complication-check results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_endocrinology_8413baa6",
+    "run_id": "8413baa6-f071-4993-b3b3-1533acdef67e",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "endocrinology",
+    "name": "Endocrinology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "A diabetes-related finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record has one dated HbA1c result, but no earlier or later result to show a trend."
+    },
+    "findings": [
+     {
+      "id": "endo_finding_1",
+      "statement": "The lab report lists HbA1c as 6.2%, above that lab’s printed range of 4.0–5.6%. The report is dated September 18, 2025.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [],
+    "missing_info": [
+     {
+      "id": "endo_missing_1",
+      "item": "Earlier or later HbA1c results are not shown.",
+      "why_it_matters": "Without other results, this record does not show whether the value is changing over time."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "endo_consideration_1",
+      "statement": "The chest pressure and tightness with walking are outside endocrinology’s focus. A heart or general medical perspective may also be important.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "endo_question_1",
+      "text": "What follow-up, if any, is right for my HbA1c of 6.2%, and when should it be checked again?",
+      "priority": 2,
+      "linked_to": [
+       "endo_missing_1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to the records provided. It does not show an HbA1c trend or other hormone test results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_8413baa6",
+    "run_id": "8413baa6-f071-4993-b3b3-1533acdef67e",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The chest symptoms and test results are documented, but the symptom dates, current assessment, and follow-up plan are unclear."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The record says you have had heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes of stopping.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The record says you smoke and are 74 years old.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "A resting ECG dated 2025-09-18 was reported as sinus rhythm, with no acute ST changes, and as normal.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_f64bdcf8_1",
+       "f_f64bdcf8_2",
+       "f_f64bdcf8_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "The 2025-09-18 lab report lists LDL cholesterol as 168 mg/dL (lab range 0–100) and HbA1c as 6.2% (lab range 4.0–5.6). It lists haemoglobin as 13.8 g/dL (lab range 12.0–15.0).",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_i1",
+      "statement": "Chest pressure brought on by walking and eased by stopping is an important concern. The record does not show what is causing it. The general medicine reference lists chest pain as a warning sign.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_4"
+      ],
+      "source_ids": [
+       "kp-general_medicine-red-flags#1"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The record does not give a calendar date for the chest symptoms, so it is unclear how they relate in time to the 2025-09-18 ECG.",
+      "impact": "high",
+      "resolvable_by": "Clarifying when the symptoms began and whether they have changed since the ECG."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The record does not state whether the chest pressure has been assessed or what follow-up was planned.",
+      "impact": "high",
+      "resolvable_by": "A discussion with the treating clinician."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "No diagnosis, treatment history, current medicines, or follow-up plan is recorded.",
+      "why_it_matters": "These details would show what has already been assessed and what next steps are planned."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "The chest symptoms are the main concern in this record. The cholesterol and HbA1c results are also above the ranges printed by the lab and may need to be considered in the overall health review.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Given the chest pressure with walking that eases when you stop, what assessment is needed now, and which specialty should lead?",
+      "priority": 1,
+      "linked_to": [
+       "gm_i1",
+       "gm_u2"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "Does the September 2025 resting ECG change what further assessment is needed for these chest symptoms?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f3",
+       "gm_u1"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "What follow-up is planned for the LDL and HbA1c results?",
+      "priority": 3,
+      "linked_to": [
+       "gm_c1",
+       "gm_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-general_medicine-red-flags#1",
+      "title": "General medicine red flags",
+      "section": "Chest pain"
+     }
+    ],
+    "limitations": [
+     "The record does not include a physical exam, vital signs, or a clear date for when the chest symptoms began.",
+     "The resting ECG and lab results are dated 2025-09-18; the record does not show whether there are newer results."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (3 matching mentions)"
+    },
+    {
+     "specialist": "endocrinology",
+     "priority": "optional",
+     "reason": "A diabetes-related finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "diabetology",
+     "priority": "mandatory",
+     "reason": "A diabetes-related finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_card_f1",
+    "text": "You report heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes when you stop.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f2",
+    "text": "This exertion-linked chest pressure is an important heart symptom to assess. The record does not establish its cause.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f3",
+    "text": "A resting ECG dated 2025-09-18 was reported as sinus rhythm, with no acute ST changes, and as normal.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_f64bdcf8_1",
+     "f_f64bdcf8_2",
+     "f_f64bdcf8_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f4",
+    "text": "The 2025-09-18 lab report lists LDL cholesterol as 168 mg/dL, above that lab's printed limit of 100 mg/dL. You also report smoking.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_4",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f5",
+    "text": "The 2025-09-18 lab report lists HbA1c as 6.2%, above that lab's printed range of 4.0–5.6%.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_diab_finding_1",
+    "text": "The HbA1c was 6.2%, above this lab's printed range of 4.0–5.6%. This single result does not show a trend or by itself confirm a diagnosis.",
+    "kind": "patient_fact",
+    "agent": "diabetology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_diab_finding_2",
+    "text": "The LDL cholesterol was 168 mg/dL, above this lab's printed range of 0–100 mg/dL.",
+    "kind": "patient_fact",
+    "agent": "diabetology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_diab_finding_3",
+    "text": "The record also describes chest pressure with walking, smoking, and relief after stopping. These concerns are outside diabetes review; a heart-care perspective may also be needed.",
+    "kind": "interpretation",
+    "agent": "diabetology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_endo_finding_1",
+    "text": "The lab report lists HbA1c as 6.2%, above that lab’s printed range of 4.0–5.6%. The report is dated September 18, 2025.",
+    "kind": "patient_fact",
+    "agent": "endocrinology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_endo_consideration_1",
+    "text": "The chest pressure and tightness with walking are outside endocrinology’s focus. A heart or general medical perspective may also be important.",
+    "kind": "interpretation",
+    "agent": "endocrinology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The record says you have had heavy pressure in the middle of your chest for 3 months. Tightness comes after walking about 500 metres and settles within 5 minutes of stopping.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The record says you smoke and are 74 years old.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "A resting ECG dated 2025-09-18 was reported as sinus rhythm, with no acute ST changes, and as normal.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_f64bdcf8_1",
+     "f_f64bdcf8_2",
+     "f_f64bdcf8_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "The 2025-09-18 lab report lists LDL cholesterol as 168 mg/dL (lab range 0–100) and HbA1c as 6.2% (lab range 4.0–5.6). It lists haemoglobin as 13.8 g/dL (lab range 12.0–15.0).",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_i1",
+    "text": "Chest pressure brought on by walking and eased by stopping is an important concern. The record does not show what is causing it. The general medicine reference lists chest pain as a warning sign.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": [
+     "kp-general_medicine-red-flags#1"
+    ]
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "The chest symptoms are the main concern in this record. The cholesterol and HbA1c results are also above the ranges printed by the lab and may need to be considered in the overall health review.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 74,
+     "sex": "F"
+    },
+    "chief_concern": "I have had heavy pressure in the middle of my chest for 3 months. I get chest tightness after walking about 500 metres; it settles within 5 minutes when I stop. I am 74 years old. I have uploaded my reports. My history: Smoker. No known allergies.",
+    "symptoms": [
+     {
+      "text": "heavy pressure in the middle of my chest",
+      "onset": "for 3 months",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "chest tightness after walking about 500 metres; it settles within 5 minutes when I stop",
+      "onset": "",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_4"
+     },
+     {
+      "text": "Age",
+      "fact_ref": "f_33333333_5"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_f64bdcf8_3"
+     },
+     {
+      "text": "I am 74 years old.",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "Smoker",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "LDL cho1esterol",
+       "value": "168 mg/dL",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "HbA1c",
+       "value": "6.2 %",
+       "fact_ref": "f_33333333_2",
+       "unit": "%"
+      },
+      {
+       "name": "Haemoglobin",
+       "value": "13.8 g/dL",
+       "fact_ref": "f_33333333_3",
+       "unit": "g/dL"
+      },
+      {
+       "name": "Sinus rhythm, no acute ST changes",
+       "value": "Sinus rhythm, no acute ST changes.",
+       "fact_ref": "f_f64bdcf8_1"
+      },
+      {
+       "name": "Normal resting ECG",
+       "value": "Normal resting ECG.",
+       "fact_ref": "f_f64bdcf8_2"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 6 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_f64bdcf8_1",
+     "ev_f_f64bdcf8_2",
+     "ev_f_f64bdcf8_3",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "LDL cho1esterol                              168 H  mg/dL         O-100"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "HbA1c                                        6.2 H  %             4.0-5.6"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemoglobin                                   13.8  g/dL          12.0-15.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Divya Das (SYNTHETIC)    Age/Sex: 74 years/F    Sample date: 2025-09-18"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Divya Das (SYNTHETIC)    Age/Sex: 74 years/F    Sample date: 2025-09-18"
+     }
+    },
+    {
+     "id": "ev_f_f64bdcf8_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+      "page": 1,
+      "snippet": "FINDINGS: Sinus rhythm, no acute ST changes."
+     }
+    },
+    {
+     "id": "ev_f_f64bdcf8_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+      "page": 1,
+      "snippet": "IMPRESSION: Normal resting ECG."
+     }
+    },
+    {
+     "id": "ev_f_f64bdcf8_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+      "page": 1,
+      "snippet": "Patient: Divya Das (SYNTHETIC)   Age/Sex: 74 years/F   Date: 2025-09-18"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had heavy pressure in the middle of my chest for 3 months."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I get chest tightness after walking about 500 metres; it settles within 5 minutes when I stop."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 74 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Smoker."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_4",
+     "date": "2025-09-18",
+     "title": "Sample date",
+     "fact_id": "f_33333333_4"
+    },
+    {
+     "id": "tl_f_f64bdcf8_3",
+     "date": "2025-09-18",
+     "title": "Date",
+     "fact_id": "f_f64bdcf8_3"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "LDL cho1esterol                              168 H  mg/dL         O-100",
+     "category": "lab_result",
+     "label": "LDL cho1esterol",
+     "value": "168",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "LDL cho1esterol",
+      "value": "168",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "HbA1c                                        6.2 H  %             4.0-5.6",
+     "category": "lab_result",
+     "label": "HbA1c",
+     "value": "6.2",
+     "unit": "%",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "HbA1c",
+      "value": "6.2",
+      "unit": "%",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemoglobin                                   13.8  g/dL          12.0-15.0",
+     "category": "lab_result",
+     "label": "Haemoglobin",
+     "value": "13.8",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemoglobin",
+      "value": "13.8",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Divya Das (SYNTHETIC)    Age/Sex: 74 years/F    Sample date: 2025-09-18",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-09-18",
+     "unit": "",
+     "date": {
+      "text": "2025-09-18",
+      "start": "2025-09-18",
+      "end": "2025-09-18",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Divya Das (SYNTHETIC)    Age/Sex: 74 years/F    Sample date: 2025-09-18",
+     "category": "measurement",
+     "label": "Age",
+     "value": "74",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_f64bdcf8_1",
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "page": 1,
+     "snippet": "FINDINGS: Sinus rhythm, no acute ST changes.",
+     "category": "lab_result",
+     "label": "Sinus rhythm, no acute ST changes.",
+     "value": "Sinus rhythm, no acute ST changes.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Sinus rhythm, no acute ST changes",
+      "value": "Sinus rhythm, no acute ST changes",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_f64bdcf8_2",
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "page": 1,
+     "snippet": "IMPRESSION: Normal resting ECG.",
+     "category": "lab_result",
+     "label": "Normal resting ECG.",
+     "value": "Normal resting ECG.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Normal resting ECG",
+      "value": "Normal resting ECG",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_f64bdcf8_3",
+     "doc_id": "f64bdcf8-6658-a9f2-ff93-d213d572caa0",
+     "page": 1,
+     "snippet": "Patient: Divya Das (SYNTHETIC)   Age/Sex: 74 years/F   Date: 2025-09-18",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-09-18",
+     "unit": "",
+     "date": {
+      "text": "2025-09-18",
+      "start": "2025-09-18",
+      "end": "2025-09-18",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had heavy pressure in the middle of my chest for 3 months.",
+     "category": "symptom",
+     "label": "heavy pressure in the middle of my chest",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 months",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 months"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I get chest tightness after walking about 500 metres; it settles within 5 minutes when I stop.",
+     "category": "symptom",
+     "label": "chest tightness after walking about 500 metres; it settles within 5 minutes when I stop",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 74 years old.",
+     "category": "measurement",
+     "label": "I am 74 years old.",
+     "value": "74",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Smoker.",
+     "category": "history",
+     "label": "Smoker",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-09-18",
+       "start": "2025-09-18",
+       "end": "2025-09-18",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-09-18",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_f64bdcf8_3",
+      "fact_ids": [
+       "f_f64bdcf8_3"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-09-18",
+       "start": "2025-09-18",
+       "end": "2025-09-18",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-09-18",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "LDL cho1esterol",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "HbA1c",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Haemoglobin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Age",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_f64bdcf8_1",
+      "fact_ids": [
+       "f_f64bdcf8_1"
+      ],
+      "title": "Sinus rhythm, no acute ST changes.",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_f64bdcf8_2",
+      "fact_ids": [
+       "f_f64bdcf8_2"
+      ],
+      "title": "Normal resting ECG.",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "heavy pressure in the middle of my chest",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 months",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "chest tightness after walking about 500 metres; it settles within 5 minutes when I stop",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "I am 74 years old.",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "Smoker",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 3 months"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000080-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 19,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7062,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16822,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 138,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9589,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 18267,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 15,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 35,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4657,
+   "attempts": 1,
+   "tokens_in": 1016,
+   "tokens_out": 655,
+   "cost_usd": 0.000429,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6084,
+   "attempts": 1,
+   "tokens_in": 938,
+   "tokens_out": 750,
+   "cost_usd": 0.000469,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7057,
+   "attempts": 1,
+   "tokens_in": 912,
+   "tokens_out": 863,
+   "cost_usd": 0.000523,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M003",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16818,
+   "attempts": 1,
+   "tokens_in": 5891,
+   "tokens_out": 2458,
+   "cost_usd": 0.001645,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M004",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 13387,
+   "attempts": 1,
+   "tokens_in": 5550,
+   "tokens_out": 2163,
+   "cost_usd": 0.001512,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M005",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16473,
+   "attempts": 1,
+   "tokens_in": 5550,
+   "tokens_out": 2565,
+   "cost_usd": 0.001713,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M006",
+   "node_id": "specialist.diabetology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16043,
+   "attempts": 1,
+   "tokens_in": 5482,
+   "tokens_out": 2480,
+   "cost_usd": 0.001662,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M007",
+   "node_id": "specialist.diabetology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12961,
+   "attempts": 1,
+   "tokens_in": 5666,
+   "tokens_out": 1898,
+   "cost_usd": 0.001394,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M008",
+   "node_id": "specialist.endocrinology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11753,
+   "attempts": 1,
+   "tokens_in": 5462,
+   "tokens_out": 1690,
+   "cost_usd": 0.001265,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M009",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9580,
+   "attempts": 1,
+   "tokens_in": 2495,
+   "tokens_out": 1577,
+   "cost_usd": 0.0011,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10699,
+   "attempts": 1,
+   "tokens_in": 5340,
+   "tokens_out": 1628,
+   "cost_usd": 0.001298,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16411,
+   "attempts": 1,
+   "tokens_in": 5305,
+   "tokens_out": 2494,
+   "cost_usd": 0.001727,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000080-M012",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18243,
+   "attempts": 1,
+   "tokens_in": 5226,
+   "tokens_out": 2461,
+   "cost_usd": 0.001701,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}
